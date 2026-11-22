@@ -1,6 +1,6 @@
 # Local skill routing
 
-Skills add focused context for specialized workflows; ordinary implementation rarely needs one. [AGENTS.md](../../AGENTS.md#find-the-owner) covers general discovery and [review/handoff](../../AGENTS.md#review-and-handoff).
+Skills add focused context for specialized workflows; ordinary implementation rarely needs one. [AGENTS.md](../../AGENTS.md#find-the-owner) covers owner routing and [task lifecycle](../../AGENTS.md#task-lifecycle).
 
 | When                                                                             | Skill                                           |
 | -------------------------------------------------------------------------------- | ----------------------------------------------- |
