@@ -1,15 +1,15 @@
 # Local skill routing
 
-Use a skill when its workflow applies. [AGENTS.md](../../AGENTS.md#find-the-owner) owns owner routing and [task lifecycle](../../AGENTS.md#task-lifecycle). Ordinary implementation needs no skill.
+Skills add focused context for specialized workflows; ordinary implementation rarely needs one. [AGENTS.md](../../AGENTS.md#find-the-owner) covers owner routing and [task lifecycle](../../AGENTS.md#task-lifecycle).
 
-| When                                                                                                                                                                        | Skill                                           |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Add or structurally redesign a contract across a feature boundary (e.g. new capability port, store schema, or persistence contract; not ordinary use or a private helper)   | [`architect`](./architect/SKILL.md)             |
-| Design or review player-facing UI, layout, visual polish, copy density, or artwork composition; excludes purely mechanical edits with no presentation or interaction effect | [`frontend-design`](./frontend-design/SKILL.md) |
-| Write/debug Alchemy Playwright tests or use its browser fixtures/page objects                                                                                               | [`playwright-e2e`](./playwright-e2e/SKILL.md)   |
-| Change player-facing text, game content wording, generated descriptions, or Steam copy                                                                                      | [`localization`](./localization/SKILL.md)       |
-| Run a user-cited audit or all audits                                                                                                                                        | [`run-audits`](./run-audits/SKILL.md)           |
+| When                                                                             | Skill                                           |
+| -------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Designing or structurally revising a contract across a feature boundary          | [`architect`](./architect/SKILL.md)             |
+| Designing or reviewing player-facing UI, layout, visual polish, copy, or artwork | [`frontend-design`](./frontend-design/SKILL.md) |
+| Writing or debugging Alchemy Playwright tests, fixtures, or page objects         | [`playwright-e2e`](./playwright-e2e/SKILL.md)   |
+| Changing player-facing text, game content wording, or Steam copy                 | [`localization`](./localization/SKILL.md)       |
+| Running a requested audit or all audits from `Docs/Audits`                       | [`run-audits`](./run-audits/SKILL.md)           |
 
-Verification follows [CONTRIBUTING](../../CONTRIBUTING.md#what-to-run-when-you-change) directly; there is no separate verification skill.
+Verification follows [CONTRIBUTING](../../CONTRIBUTING.md#what-to-run-when-you-change) directly.
 
-[AGENTS.md](../../AGENTS.md#find-the-owner) routes implementation work to canonical owners. In particular, use [asset workflows](../../Docs/WORKFLOWS-ASSETS.md) for generated assets, [boot and loading](../../Docs/ARCHITECTURE.md#boot-and-loading) for route loading, and [Armory write paths](../../Docs/ARMORY.md#write-paths) for gear mutations.
+For general implementation routing, see [AGENTS.md](../../AGENTS.md#find-the-owner) — including [asset workflows](../../Docs/WORKFLOWS-ASSETS.md) for generated assets, [boot and loading](../../Docs/ARCHITECTURE.md#boot-and-loading) for route loading, and [Armory write paths](../../Docs/ARMORY.md#write-paths) for gear mutations.

@@ -1,30 +1,24 @@
 ---
 name: run-audits
-description: Run user-requested Alchemy audits from Docs/Audits. Use for a named audit or all audits; do not activate for unrelated cleanup or edits to the guides themselves.
+description: Run user-requested Alchemy audits from Docs/Audits (either a named audit or all audits).
 ---
 
 # Run Alchemy audits
 
-`Docs/Audits/README.md` is the shared policy source; each audit guide owns its distinct scope, evidence bar, and hard stops.
+[Docs/Audits/README.md](../../../Docs/Audits/README.md) owns the shared audit conventions; each guide under `Docs/Audits/` defines its own scope, evidence bar, and hard stops.
 
-## Establish scope
+## Scoping
 
-1. Read `Docs/Audits/README.md` fully, then each cited guide fully before probing its scope (read large sets incrementally).
-2. Resolve citations: "all audits" means every guide directly under `Docs/Audits/` except `README.md`.
-3. Inspect the worktree and preserve the intent of existing changes. Surgical edits to an already-modified file are allowed when separable. Check current owner rationale and unresolved choices in the audit README before confirming candidates.
+- Read `Docs/Audits/README.md` and the requested guide(s) so your checks match their criteria. "All audits" means every guide directly under `Docs/Audits/` except `README.md`.
+- Stay focused on the requested audit(s) rather than expanding into uncited audits or unrelated cleanup. Zero confirmed findings is a good outcome—don't manufacture findings. Clear incidental issues you run into can still be fixed under normal repo conventions.
 
-Do not run an uncited sibling audit, broaden into standing cleanup, or manufacture findings — zero confirmed findings is success. A clear issue encountered during the audit may still be fixed under the repository's incidental-fix policy, including its causal neighborhood, without turning it into another audit.
+## Investigating and verifying
 
-## Investigate
-
-Follow the [shared discovery and confirmation contract](../../../Docs/Audits/README.md#discover-and-confirm) for scope coverage, repeat-pass starting points, evidence, and counterevidence. Choose probes that answer the requested audit question; `npm run audit:all` is an optional measurable sweep, not a prerequisite for each audit. Keep probe output compact, use summaries when the cause is unclear, and open relevant evidence directly for a specific hypothesis. Group connected findings by cause and choose the cheapest matching verification.
-
-## Review and verify
-
-Inspect the final diff against the requested scope and the audit evidence bar; reject speculative growth, forwarding wrappers, duplicate paths, concealed defects, or tests whose cost is unjustified by their distinct protection. Use the shared [test value policy](../../../CONTRIBUTING.md#test-value-and-coverage-strategy) for additions and retirements. Verify per the README verification contract.
-
-Do not edit guides to record results. Move reusable rationale into its canonical owner; keep only unresolved product choices in the audit README, and delete completed records.
+- See the [discovery and confirmation contract](../../../Docs/Audits/README.md#discover-and-confirm) for evidence and coverage guidance, and the [test value policy](../../../CONTRIBUTING.md#test-value-and-coverage-strategy) when adding or retiring tests.
+- Pick probes that directly answer the audit question; `npm run audit:all` is an optional sweep, not a prerequisite for every audit.
+- Group connected findings by root cause and verify with the lightest check that matches the change.
+- Don't edit audit guides to log run results—put reusable rationale in the canonical owner doc and keep only unresolved product choices in `Docs/Audits/README.md`.
 
 ## Handoff
 
-Report findings fixed by audit, zero-finding audits, unresolved decisions, verification status, and toolchain limitations. Distinguish scope inspected, sampled and unavailable; do not present sampling as exhaustive proof. Summarize diagnostics; never paste long output.
+Summarize findings fixed by audit, zero-finding audits, unresolved decisions, verification status, and any toolchain limitations. Be clear about what was inspected versus sampled.
