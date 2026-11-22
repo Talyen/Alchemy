@@ -1,18 +1,23 @@
 ---
 name: playwright-e2e
-description: Use when writing or debugging Alchemy Playwright tests, using its browser fixtures or page objects, or diagnosing E2E failures.
+description: Guidance for writing or debugging Alchemy Playwright tests, using its browser fixtures or page objects, and diagnosing E2E failures.
 ---
 
 # Playwright E2E authoring and debugging
 
-Read [tests/e2e/README.md](../../../tests/e2e/README.md) before authoring or diagnosing a spec;
-it owns imports, fixtures, page objects, tags, helpers, and diagnostics.
-[CONTRIBUTING.md](../../../CONTRIBUTING.md) owns changed-path and CI tiers.
+[tests/e2e/README.md](../../../tests/e2e/README.md) is the canonical reference for E2E imports, fixtures, page objects, tags, helpers, and diagnostics.
 
-## Workflow
+## Authoring coverage
 
-1. Apply [coverage selection](../../../tests/e2e/README.md#choosing-browser-coverage) before adding a journey: establish the consequential browser-specific risk and why existing or cheaper protection cannot catch it. Follow the shared [test value policy](../../../CONTRIBUTING.md#test-value-and-coverage-strategy) for additions and task-relevant retirement.
-2. For a failure, identify the failing spec, project, source revision and available report or trace. Read the relevant fixture and page object before choosing a reproduction; distinguish setup failures from the player behavior the assertion protects. Use [failure-first triage](../../../scripts/VERIFICATION.md#failure-first-triage) when the cause is unclear.
-3. Follow [execution and resource coordination](../../../CONTRIBUTING.md#what-to-run-when-you-change). Local browser and Electron tests need no separate permission request. Report source review, existing trace evidence and checks actually run separately.
+- Check [choosing browser coverage](../../../tests/e2e/README.md#choosing-browser-coverage) and the [test value policy](../../../CONTRIBUTING.md#test-value-and-coverage-strategy) to make sure a Playwright journey is the right layer for the risk rather than a faster unit or component test.
+- Reuse existing fixtures and page objects so specs stay aligned with the rest of the suite.
 
-Use this skill for authoring/debugging browser tests; ordinary verification follows CONTRIBUTING directly. Keep mechanics in the canonical README; update this skill only when the task-selection or execution strategy changes.
+## Debugging failures
+
+- Start from the failing spec, project, and any available report or trace before running a reproduction.
+- Inspect the relevant fixture and page object to separate setup/harness issues from actual player-facing regressions.
+- When the root cause is unclear, [failure-first triage](../../../scripts/VERIFICATION.md#failure-first-triage) has helpful diagnostic patterns.
+
+## Running tests
+
+Local browser and Electron tests do not require a separate permission request—follow [CONTRIBUTING.md](../../../CONTRIBUTING.md#what-to-run-when-you-change) for managed runners and resource coordination, and distinguish in your handoff between what you inspected and what you ran.
