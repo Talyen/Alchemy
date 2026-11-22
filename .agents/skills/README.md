@@ -1,6 +1,6 @@
 # Local skill routing
 
-Use a skill when its workflow applies. [AGENTS.md](../../AGENTS.md#find-the-owner) owns discovery requirements and [verification](../../AGENTS.md#review-and-handoff). Ordinary implementation needs no skill.
+Use a skill when its workflow applies. [AGENTS.md](../../AGENTS.md#find-the-owner) owns owner routing and [task lifecycle](../../AGENTS.md#task-lifecycle). Ordinary implementation needs no skill.
 
 | When                                                                                                                                                                        | Skill                                           |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |

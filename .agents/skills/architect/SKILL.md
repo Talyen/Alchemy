@@ -13,4 +13,4 @@ Read the relevant [architecture owner](../../../AGENTS.md#find-the-owner), then 
 - For asynchronous contracts, identify who owns completion, cancellation and stale callbacks.
 - Update consumers and the canonical owner together.
 
-Ordinary changes within an existing contract follow [AGENTS.md](../../../AGENTS.md#review-and-handoff) without a separate design workflow.
+Ordinary changes within an existing contract follow [AGENTS.md](../../../AGENTS.md#task-lifecycle) without a separate design workflow.
