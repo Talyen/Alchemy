@@ -84,7 +84,7 @@ export function payKillPayouts(
     state.talentEffects.goldOnPoisonedKill > 0 &&
     rollBattleChance(state.talentEffects.goldOnPoisonedKillChance, state)
   ) {
-    state = addGoldWithCombatText(state, state.talentEffects.goldOnPoisonedKill, combatTexts);
+    state = addGoldWithCombatText(state, state.talentEffects.goldOnPoisonedKill, combatTexts, { theft: true });
   }
   const afterBoneCharm = applyKillHeal(state, state.trinketEffects.boneCharmHealOnKill, combatTexts);
   const rewarded = applyGearKillRewards(afterBoneCharm, enemyWasAlive, combatTexts, statuses, forgeAtKill);

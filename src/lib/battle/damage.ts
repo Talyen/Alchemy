@@ -277,6 +277,7 @@ export function dealDamageToEnemy(
       resolvedDamage: modifiedDamage,
       critical,
       origin: context?.origin,
+      attackLeechBlock: context?.attackLeechBlock,
       ...(context?.feedback ? { feedback: context.feedback } : {}),
       ...(context?.forgeTriggers ? { forgeTriggers: context.forgeTriggers } : {}),
       onDamageDealt: (amount) => {

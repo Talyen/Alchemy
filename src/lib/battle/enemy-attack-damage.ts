@@ -105,8 +105,17 @@ function resolveEnemyDamageEffectCore(
     dodged: false,
     killed: !isPlayerDefeated(state) && isPlayerDefeated(damaged),
   };
+  const afterBlock = {
+    ...damaged,
+    playerStatuses: { ...damaged.playerStatuses, block: hitState.playerStatuses.block - blockLost },
+  };
+  const stunBonus = state.gearEffects.stunBuildupOnFullBlock;
+  const prepared =
+    stunBonus > 0 && options.triggerBlockRetaliation && mitigation.blockAbsorb > 0 && mitigation.remainingDamage === 0
+      ? { ...afterBlock, flags: { ...afterBlock.flags, nextStunBuildupBonus: stunBonus } }
+      : afterBlock;
   let nextState = applyPlayerDefensiveReactions(
-    { ...damaged, playerStatuses: { ...damaged.playerStatuses, block: hitState.playerStatuses.block - blockLost } },
+    prepared,
     effect,
     { before: state, mitigation, isBlockDepleted },
     combatTexts,

@@ -1,7 +1,7 @@
 import { gearAffixRows, type GearAffixEffectKey } from "./affix-rows";
 import { createNumericManifest } from "@/lib/manifest-utils";
 
-// Independent-roll policies own list aggregation; every other effect sums.
+// Independent-roll policies own list aggregation. Numeric effects aggregate in affixes.ts.
 // Chance keys are the effect keys ending in "Chances", derived here so a new
 // row cannot silently aggregate as a numeric bonus. (A regex keeps the suffix
 // out of the localization extractor, which claims capitalized string literals.)

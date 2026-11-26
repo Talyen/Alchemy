@@ -100,6 +100,6 @@ export function resolveBleedGoldReward(
   combatTexts: CombatTextEvent[],
 ): BattleState {
   return healthDamage > 0 && rollBattleChance(state.trinketEffects.cutpurseGoldChance, state)
-    ? addGoldWithCombatText(state, healthDamage, combatTexts)
+    ? addGoldWithCombatText(state, healthDamage, combatTexts, { theft: true })
     : state;
 }

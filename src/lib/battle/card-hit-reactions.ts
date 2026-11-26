@@ -72,6 +72,8 @@ export function applyCardHitReactions(
   if (isPlayerDefeated(nextState)) return nextState;
   nextState = applyDamageStatuses(nextState, effect, modifiedDamage, combatTexts, previousHealth, {
     cardLeech: request.origin !== "companion",
+    heroAttack: request.origin !== "companion",
+    attackLeechBlock: request.attackLeechBlock,
     eligibility,
     critical: facts.critical,
     forgeBeforeHit: eligibility.playerStatuses.forge,
@@ -126,6 +128,7 @@ export function applyCardHitReactions(
       effect.damageType === "poison" ? facts.healthDamage : modifiedDamage,
       combatTexts,
       cardHealing && !!effect.lifesteal,
+      request.attackLeechBlock,
     );
   }
 

@@ -1,8 +1,10 @@
 import type { BattleCard, BattleCardEffect, BattleCardEffectKind } from "@/lib/game-data";
 import type { BattleState, CombatTextEvent } from "../types";
+import type { AttackLeechBlockBudget } from "../stun-leech-resolution";
 
 export interface CardEffectResolutionContext {
   forgeTriggers?: Set<string>;
+  attackLeechBlock?: AttackLeechBlockBudget | undefined;
   manaAtStart: number;
   origin?: "played-card" | "triggered-card" | "companion";
   feedback?: CombatTextEvent["feedback"];

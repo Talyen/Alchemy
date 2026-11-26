@@ -39,6 +39,16 @@ import {
 import { applyGearCcPhysicalDamage, dealEnemyScaledDamage, scaledGearLeechHeal } from "./scaled-damage";
 import { decayArmorAfterDamage, getEnemyDamageMultiplier } from "./status-helpers";
 
+export interface AttackLeechBlockBudget {
+  remaining: number;
+}
+
+interface LeechOptions {
+  cardHealing?: boolean;
+  afflicted?: boolean;
+  attackLeechBlock?: AttackLeechBlockBudget | undefined;
+}
+
 export function computeLeechHeal(damageDealt: number): number {
   if (damageDealt <= 0) return 0;
   return Math.round(damageDealt * LEECH_HEAL_FRACTION);
@@ -70,7 +80,7 @@ export function applyLeechHealing(
   state: BattleState,
   amount: number,
   combatTexts: CombatTextEvent[],
-  options: { cardHealing?: boolean; afflicted?: boolean } = {},
+  options: LeechOptions = {},
 ): BattleState {
   if (hasEnemyTrait(state, "hollow-frame")) return state;
   const healing = leechHealingAmount(state, amount, options.afflicted);
@@ -87,7 +97,7 @@ export function applyScaledLeechHealing(
   state: BattleState,
   rawAmount: number,
   combatTexts: CombatTextEvent[],
-  options: { cardHealing?: boolean; afflicted?: boolean } = {},
+  options: LeechOptions = {},
 ): BattleState {
   if (rawAmount <= 0) return state;
   return applyLeechHealing(state, scaleLeechBase(state, rawAmount), combatTexts, options);
@@ -98,9 +108,9 @@ function resolveLeechResourceRewards(
   state: BattleState,
   amount: number,
   texts: CombatTextEvent[],
-  options: { cardHealing?: boolean } = {},
+  options: LeechOptions = {},
 ): BattleState {
-  const restoredHealth = resolvePlayerHealing(state, amount).restored;
+  const { restored: restoredHealth, overflow } = resolvePlayerHealing(state, amount);
   const belowHalf = state.playerHealth < state.playerMaxHealth / HALF_DIVISOR;
   const restoredToFull = restoredHealth > 0 && state.playerHealth + restoredHealth >= state.playerMaxHealth;
   let restored =
@@ -121,6 +131,12 @@ function resolveLeechResourceRewards(
       restored = addGoldWithCombatText(restored, restoredHealth, texts);
   }
   if (amount <= 0 || isPlayerDefeated(restored)) return restored;
+  const budget = options.attackLeechBlock;
+  if (budget && budget.remaining > 0 && overflow > 0) {
+    const block = Math.min(budget.remaining, overflow);
+    budget.remaining -= block;
+    restored = addPlayerStatusWithCombatText(restored, "block", block, texts, { skipFightPacing: true });
+  }
   return resolveLeechGainRewards(restored, texts);
 }
 
@@ -142,10 +158,11 @@ export function applyLeechHitHealing(
   damage: number,
   combatTexts: CombatTextEvent[],
   cardHealing = false,
+  attackLeechBlock?: AttackLeechBlockBudget,
 ) {
   if (damage <= 0) return state;
   const healAmount = scaleLeechBase(state, computeLeechHeal(damage));
-  return healAmount > 0 ? applyLeechHealing(state, healAmount, combatTexts, { cardHealing }) : state;
+  return healAmount > 0 ? applyLeechHealing(state, healAmount, combatTexts, { cardHealing, attackLeechBlock }) : state;
 }
 
 export function applyHolyLifesteal(
@@ -153,6 +170,7 @@ export function applyHolyLifesteal(
   damage: number,
   combatTexts: CombatTextEvent[],
   eligibility = state,
+  attackLeechBlock?: AttackLeechBlockBudget,
 ) {
   if (
     damage <= 0 ||
@@ -162,7 +180,7 @@ export function applyHolyLifesteal(
     return state;
   const healAmount = scalePercent(damage, state.talentEffects.holyLifestealPercent);
   if (healAmount <= 0) return state;
-  return applyScaledLeechHealing(state, healAmount, combatTexts);
+  return applyScaledLeechHealing(state, healAmount, combatTexts, { attackLeechBlock });
 }
 
 export function applyHolyBlockChance(state: BattleState, healthDamage: number, combatTexts: CombatTextEvent[]) {
@@ -301,7 +319,7 @@ export function resolveStunTrigger(
   next = applyGearCcPhysicalDamage(next, next.gearEffects.damageOnStunPhysical, texts);
   next = applyStunTrinketEffects(next, texts);
   if (fromHolyDamage && next.gearEffects.holyStunBuildupGold > 0)
-    next = addGoldWithCombatText(next, next.gearEffects.holyStunBuildupGold, texts);
+    next = addGoldWithCombatText(next, next.gearEffects.holyStunBuildupGold, texts, { theft: true });
   // Purge rewards can cause more hits; settle them after Stun's own rewards.
   return purge ? writeCombatFlag(next, "pendingDisruptingPurge", true) : next;
 }

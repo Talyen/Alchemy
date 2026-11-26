@@ -1,5 +1,6 @@
 import { BATTLE_CONFIG, MIN_CC_THRESHOLD_FRACTION, FREEZE_THRESHOLD_FRACTION } from "../game-constants";
-import { writeCombatFlag } from "./action-context";
+import { readCombatFlag, writeCombatFlag } from "./action-context";
+import { isStunFreezeBuildupBlocked } from "./crowd-control-policy";
 import { tryTriggerEnemyCc } from "./status-cc";
 import { halveRounded } from "./amount-helpers";
 import { rollBattleChance } from "./chance-roll";
@@ -9,7 +10,12 @@ import type { BattleState, CombatTextEvent } from "./types";
 import { addEnemyStatus } from "./status-state";
 import { reduceEnemyArmor } from "./enemy-mitigation-state";
 import { addPlayerStatusWithCombatText, gainManaWithCombatText } from "./player-rewards";
-import { resolveStunTrigger, applyScaledLeechHealing, computeLeechHeal } from "./stun-leech-resolution";
+import {
+  resolveStunTrigger,
+  applyScaledLeechHealing,
+  computeLeechHeal,
+  type AttackLeechBlockBudget,
+} from "./stun-leech-resolution";
 import { applyPoisonDamageArmorRider } from "./status-helpers";
 import { getBattleRng, rollPercent } from "@/lib/rng";
 import { BLEED_STATUS_MULTIPLIER, BURN_BLEED_MIRROR_CHANCE_PERCENT, HALF_DIVISOR } from "../game-constants";
@@ -32,6 +38,7 @@ function applyGearBurnBleedMirrorLeech(
   mirrorTarget: "bleed" | "burn",
   combatTexts: CombatTextEvent[],
   alreadyBurningAndBleeding: boolean,
+  attackLeechBlock?: AttackLeechBlockBudget,
 ): BattleState {
   if (state.gearEffects.burnBleedMirrorAndLeech <= 0 || actualDamage <= 0) return state;
   let nextState = state;
@@ -46,10 +53,15 @@ function applyGearBurnBleedMirrorLeech(
     state.gearEffects.burnBleedMirrorAndLeech > 0 && actualDamage > 0 && alreadyBurningAndBleeding
       ? Math.max(1, Math.round(actualDamage / HALF_DIVISOR))
       : 0;
-  return healAmount > 0 ? applyScaledLeechHealing(nextState, healAmount, combatTexts) : nextState;
+  return healAmount > 0 ? applyScaledLeechHealing(nextState, healAmount, combatTexts, { attackLeechBlock }) : nextState;
 }
 
-function applyBurnStatusRider(state: BattleState, actualDamage: number, combatTexts: CombatTextEvent[]): BattleState {
+function applyBurnStatusRider(
+  state: BattleState,
+  actualDamage: number,
+  combatTexts: CombatTextEvent[],
+  attackLeechBlock?: AttackLeechBlockBudget,
+): BattleState {
   let nextState = addEnemyStatus(state, "burn", actualDamage);
   if (nextState.talentEffects.burnRemovesEnemyArmor) {
     nextState = removeEnemyArmorWithFeedback(nextState, actualDamage, combatTexts);
@@ -60,6 +72,7 @@ function applyBurnStatusRider(state: BattleState, actualDamage: number, combatTe
     "bleed",
     combatTexts,
     state.enemyStatuses.burn > 0 && state.enemyStatuses.bleed > 0,
+    attackLeechBlock,
   );
 }
 
@@ -69,6 +82,7 @@ function applyPoisonStatusRider(
   combatTexts: CombatTextEvent[],
   preHitHealth: number,
   onPoisonBleedConversion?: (state: BattleState, damage: number, combatTexts: CombatTextEvent[]) => BattleState,
+  attackLeechBlock?: AttackLeechBlockBudget,
 ): BattleState {
   let nextState = addEnemyStatus(state, "poison", actualDamage, { combatTexts });
   nextState = applyPoisonDamageArmorRider(nextState, actualDamage, combatTexts);
@@ -77,6 +91,7 @@ function applyPoisonStatusRider(
     Math.min(actualDamage, preHitHealth),
     combatTexts,
     onPoisonBleedConversion,
+    attackLeechBlock,
   );
   return nextState;
 }
@@ -87,6 +102,7 @@ export function applyPoisonTalentRiders(
   damage: number,
   combatTexts: CombatTextEvent[],
   onPoisonBleedConversion?: (state: BattleState, damage: number, combatTexts: CombatTextEvent[]) => BattleState,
+  attackLeechBlock?: AttackLeechBlockBudget,
 ): BattleState {
   let nextState = state;
 
@@ -96,7 +112,10 @@ export function applyPoisonTalentRiders(
       nextState.talentEffects.poisonLeechChance + nextState.gearEffects.poisonLeechChance,
     ]) {
       if (rollBattleChance(chance, nextState))
-        nextState = applyScaledLeechHealing(nextState, computeLeechHeal(damage), combatTexts, { afflicted: true });
+        nextState = applyScaledLeechHealing(nextState, computeLeechHeal(damage), combatTexts, {
+          afflicted: true,
+          attackLeechBlock,
+        });
     }
     if (onPoisonBleedConversion && rollBattleChance(nextState.talentEffects.poisonBleedDamageChance, nextState)) {
       nextState = onPoisonBleedConversion(nextState, damage, combatTexts);
@@ -112,6 +131,7 @@ function applyBleedStatusRider(
   combatTexts: CombatTextEvent[],
   cardLeech: boolean,
   healthDamage: number,
+  attackLeechBlock?: AttackLeechBlockBudget,
 ): BattleState {
   let nextState = addEnemyStatus(state, "bleed", actualDamage * BLEED_STATUS_MULTIPLIER);
   const bleedAmount = nextState.enemyStatuses.bleed - state.enemyStatuses.bleed;
@@ -137,6 +157,7 @@ function applyBleedStatusRider(
     "burn",
     combatTexts,
     state.enemyStatuses.burn > 0 && state.enemyStatuses.bleed > 0,
+    attackLeechBlock,
   );
   return resolveBleedGoldReward(nextState, healthDamage, combatTexts);
 }
@@ -147,11 +168,17 @@ function applyStunStatusRider(
   combatTexts: CombatTextEvent[],
   preHitHealth: number,
   fromHolyDamage = false,
+  heroAttack = false,
 ): BattleState {
   if (actualDamage <= 0) return state;
   emitEnemyBuildupImmunity(state, "stun", actualDamage, combatTexts);
+  const buildupBonus =
+    heroAttack && state.enemyHealth > 0 && !isStunFreezeBuildupBlocked(state.enemyCC)
+      ? readCombatFlag(state, "nextStunBuildupBonus")
+      : 0;
+  const prepared = buildupBonus > 0 ? writeCombatFlag(state, "nextStunBuildupBonus", 0) : state;
   return resolveStunTrigger(
-    addEnemyStatus(state, "stun", actualDamage),
+    addEnemyStatus(prepared, "stun", actualDamage + buildupBonus),
     combatTexts,
     preHitHealth,
     fromHolyDamage,
@@ -266,6 +293,8 @@ export function applyDamageStatuses(
   preHitHealth = state.enemyHealth,
   options: {
     cardLeech?: boolean;
+    heroAttack?: boolean;
+    attackLeechBlock?: AttackLeechBlockBudget | undefined;
     eligibility?: BattleState;
     onPoisonBleedConversion?: (state: BattleState, damage: number, combatTexts: CombatTextEvent[]) => BattleState;
     critical?: boolean;
@@ -275,9 +304,16 @@ export function applyDamageStatuses(
 ) {
   switch (effect.damageType) {
     case "burn":
-      return applyBurnStatusRider(state, actualDamage, combatTexts);
+      return applyBurnStatusRider(state, actualDamage, combatTexts, options.attackLeechBlock);
     case "poison":
-      return applyPoisonStatusRider(state, actualDamage, combatTexts, preHitHealth, options.onPoisonBleedConversion);
+      return applyPoisonStatusRider(
+        state,
+        actualDamage,
+        combatTexts,
+        preHitHealth,
+        options.onPoisonBleedConversion,
+        options.attackLeechBlock,
+      );
     case "bleed":
       return applyBleedStatusRider(
         state,
@@ -286,9 +322,10 @@ export function applyDamageStatuses(
         combatTexts,
         options.cardLeech === true,
         Math.min(actualDamage, Math.max(0, preHitHealth)),
+        options.attackLeechBlock,
       );
     case "stun":
-      return applyStunStatusRider(state, actualDamage, combatTexts, preHitHealth);
+      return applyStunStatusRider(state, actualDamage, combatTexts, preHitHealth, false, options.heroAttack);
     case "freeze":
       return applyFreezeStatusRider(state, actualDamage, combatTexts, preHitHealth, options.eligibility ?? state);
     case "physical":

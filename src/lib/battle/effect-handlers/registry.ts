@@ -216,6 +216,10 @@ function resolveCardEffects(
   context = {
     ...context,
     forgeTriggers: new Set<string>(),
+    attackLeechBlock:
+      state.gearEffects.attackLeechOverflowBlockCap > 0 && context.origin !== "companion"
+        ? { remaining: state.gearEffects.attackLeechOverflowBlockCap }
+        : undefined,
     feedback:
       context.feedback ??
       (context.origin === "played-card" ? "primary" : context.origin || state.action ? "secondary" : undefined),

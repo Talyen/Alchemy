@@ -114,5 +114,9 @@ export function addEnemyStatus(
 
 export function setEnemyStatus(state: BattleState, status: EnemyStatusId, value: number): BattleState {
   if (Object.is(state.enemyStatuses[status], value)) return state;
-  return { ...state, enemyStatuses: { ...state.enemyStatuses, [status]: value } };
+  const flags =
+    status === "burn" && value === 0 && state.flags.bankedEmberTickSpent
+      ? { ...state.flags, bankedEmberTickSpent: false }
+      : state.flags;
+  return { ...state, flags, enemyStatuses: { ...state.enemyStatuses, [status]: value } };
 }

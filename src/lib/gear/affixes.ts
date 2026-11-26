@@ -27,6 +27,8 @@ function addAffixEffect(effects: GearEffectManifest, key: keyof GearEffectManife
   if (CHANCE_EFFECT_KEYS.has(key)) {
     const chanceKey = key as GearChanceEffectKey;
     effects[chanceKey].push(value);
+  } else if (key === "fullManaBlockRetentionPercent") {
+    effects[key] = Math.max(effects[key], value);
   } else {
     effects[key as Exclude<keyof GearEffectManifest, GearChanceEffectKey>] += value;
   }

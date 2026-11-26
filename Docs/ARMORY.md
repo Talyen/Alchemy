@@ -244,8 +244,9 @@ restricts an affix to Uniques. Shared validation requires ordinary affixes to be
 reachable on Basic/Astral Gear, including Mana-affinity Wish effects such as Fateful.
 
 Typed rows derive `GearEffectManifest`, defaults and effect keys. Keys ending in
-`Chances` retain independent roll lists; other effects sum. Preserve row, slot and
-affix order because seeded generation and proc order depend on them. Duplicate IDs
+`Chances` retain independent roll lists. Deepwell keeps the strongest roll. Other effects
+sum. Preserve row, slot and affix order because seeded generation and proc order
+depend on them. Duplicate IDs
 are rejected; display-name, range and reachability checks belong to content validation.
 `affix-catalog.ts` adds tooltip keywords without becoming a manifest dependency.
 
@@ -272,6 +273,15 @@ The following timing/source distinctions supplement the catalog:
 | Recovery and charges   | Blur respects the Dodge cap. Hero Second Wind heals only the first surviving quarter-Health crossing, including self-damage, with a saved allowance separate from the enemy's. Whiplash readies one Stun hit after Dodge; further Dodges refresh, while non-Stun, Companion, secondary and dodged hits preserve it.                                                                                                                |
 | Magnitude modifiers    | Conditional hero-attack bonuses change existing packets without new hits, flags or allowances. Last Bastion modifies positive Block below half Health; Mending modifies positive healing below half Health before multipliers, rechecking Health per heal. Neither creates resources. Spentward preserves contact/Dodge, applies before Block only to enemy attacks while Mana is empty, and respects mitigation bypasses.         |
 | Stun and Purge         | Disrupting settles an ordinary Purge after successful Stun, retaining rewards and additive copy chances. Its pending reward and Whiplash/recovery state use safe additive save defaults rather than new per-turn allowances.                                                                                                                                                                                                       |
+
+Blood Groove checks Bleed before each hero attack packet. Bell-Metal readies when
+Block absorbs an entire enemy attack packet and spends its bonus on the next
+hero Stun hit that adds buildup. Tolltaker readies on a positive Gold theft and
+spends on the next landed hero attack. Bypassed Block remains in place. Red
+Temper shares one Block allowance across the direct Leech payouts of an attack.
+Banked Ember eases decay during the first natural tick of a new Burn pool.
+Adding Burn to an existing pool keeps its current allowance. Deepwell checks
+Mana at player turn end and applies to remaining Block at ordinary turn decay.
 
 [Game rules](./GAME_RULES.md#direct-player-hit-resolution) own shared packet stages;
 [resource rules](./GAME_RULES.md#armor-forge-and-gold) own shared resource recipes;

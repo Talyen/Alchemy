@@ -4,7 +4,7 @@ import { emitNoticeText, emitDamageText } from "./combat-text-events";
 import { resolveSecondaryAction } from "./action-context";
 import { resolvePendingBattleReactions } from "./enemy-attack-damage";
 import { hasEncounterBenefit, hasEnemyTrait } from "./encounter-trait-state";
-import { LABYRINTH_MODIFIER_CONFIG } from "../game-constants";
+import { LABYRINTH_MODIFIER_CONFIG, PERCENT_DENOMINATOR } from "../game-constants";
 import type { BattleCard } from "@/lib/game-data";
 import { processArcheryEchoes } from "./unique-card-effects";
 import { CARDS_PER_TURN } from "../game-constants";
@@ -102,6 +102,14 @@ function resetPlayerTurnState(
   state: BattleState,
   options?: { preserveBlock?: boolean; manaAtTurnEnd?: number },
 ): BattleState {
+  const block = state.playerStatuses.block;
+  const fullManaRetention = state.gearEffects.fullManaBlockRetentionPercent;
+  const endedAtFullMana = state.maxMana > 0 && (options?.manaAtTurnEnd ?? state.mana) === state.maxMana;
+  const ordinaryBlock = decayHalvedStatus(block);
+  const retainedBlock =
+    fullManaRetention > 0 && endedAtFullMana
+      ? Math.max(ordinaryBlock, Math.round((block * fullManaRetention) / PERCENT_DENOMINATOR))
+      : ordinaryBlock;
   return {
     ...state,
     turn: state.turn + 1,
@@ -116,8 +124,8 @@ function resetPlayerTurnState(
         options?.preserveBlock ||
         hasEncounterBenefit(state, "unbroken") ||
         state.gearEffects.dodgeSpendsPreservedBlock > 0
-          ? state.playerStatuses.block
-          : decayHalvedStatus(state.playerStatuses.block),
+          ? block
+          : retainedBlock,
     },
     cardsPlayedThisTurn: 0,
     uniqueGear: {

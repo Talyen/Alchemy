@@ -61,6 +61,7 @@ export type FollowUpHitRequest =
 export type CardHitRequest = Readonly<{
   source: "card-attack";
   forgeTriggers?: Set<string>;
+  attackLeechBlock?: CardEffectResolutionContext["attackLeechBlock"];
   card: BattleCard;
   effect: DamageEffect;
   /** Already scaled and mitigated by attack orchestration. */

@@ -146,7 +146,7 @@ export function createPlayerResourceResolver(port: PlayerResourceResolutionPort)
     state: BattleState,
     amount: number,
     combatTexts?: CombatTextEvent[],
-    options?: FeedbackOptions,
+    options?: FeedbackOptions & { theft?: boolean },
   ): BattleState {
     if (amount <= 0) return state;
 
@@ -154,6 +154,8 @@ export function createPlayerResourceResolver(port: PlayerResourceResolutionPort)
     const scaledGold = gold - state.gold;
     if (scaledGold <= 0) return state;
     let nextState = { ...state, gold };
+    if (options?.theft && state.gearEffects.goldTheftBlockBypass > 0)
+      nextState = setFlag(nextState, "nextAttackBlockBypass", state.gearEffects.goldTheftBlockBypass);
     if (combatTexts) {
       emitStatusText(combatTexts, "player", "gold", scaledGold, { ...feedbackIntent(options) });
     }

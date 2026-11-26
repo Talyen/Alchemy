@@ -768,6 +768,50 @@ export const gearAffixRows = [
       "Enemy attacks deal {value} less damage while you have no Mana",
     ],
   ),
+  offensiveAffix(
+    ["blood-groove", "Blood Groove", "bleed"],
+    [
+      "bleedAttackBonusVsUnbled",
+      rollRange(1, 1, 2, 3),
+      "Bleed attacks deal {value} additional damage to enemies without Bleed",
+    ],
+  ),
+  offensiveAffix(
+    ["red-temper", "Red Temper", "leech"],
+    [
+      "attackLeechOverflowBlockCap",
+      rollRange(1, 2, 3, 4),
+      "Excess Leech healing grants up to {value} Block per attack",
+    ],
+  ),
+  offensiveAffix(
+    ["bell-metal", "Bell-Metal", "stun", "block"],
+    [
+      "stunBuildupOnFullBlock",
+      rollRange(1, 2, 3, 4),
+      "When your Block absorbs an entire hit, add {value} buildup to your next Stun attack",
+    ],
+  ),
+  offensiveAffix(
+    ["banked-ember", "Banked Ember", "burn"],
+    ["firstBurnTickPreserve", rollRange(1, 1, 2, 3), "New Burn loses up to {value} fewer stacks on its first tick"],
+  ),
+  offensiveAffix(
+    ["tolltaker", "Tolltaker", "gold"],
+    [
+      "goldTheftBlockBypass",
+      rollRange(1, 2, 3, 5),
+      "Stealing Gold lets your next landed attack ignore up to {value} Block",
+    ],
+  ),
+  defensiveAffix(
+    ["deepwell", "Deepwell", "mana", "block"],
+    [
+      "fullManaBlockRetentionPercent",
+      rollRange(60, 64, 65, 70),
+      "If you end your turn with full Mana, retain {value}% of remaining Block",
+    ],
+  ),
 ] as const satisfies readonly AffixRowInput[];
 
 export type GearAffixId = (typeof gearAffixRows)[number]["id"];

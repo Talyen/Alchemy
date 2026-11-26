@@ -50,9 +50,14 @@ function tickBurn(state: BattleState, combatTexts: CombatTextEvent[]) {
     state.talentEffects.burnPreventDecayChance > 0 &&
     rollBattleChance(state.talentEffects.burnPreventDecayChance, state);
   if (!preventsDecay && !hasEncounterBenefit(state, "eternal-flame")) {
-    nextBurn = decayHalvedStatus(nextBurn);
+    nextBurn = decayHalvedStatus(damage);
+    if (!state.flags.bankedEmberTickSpent)
+      nextBurn = Math.min(damage, nextBurn + state.gearEffects.firstBurnTickPreserve);
   }
-  return dealEnemyDotTick(state, "burn", finalDamage, nextBurn, combatTexts, (next, hit) => {
+  const ticked = !state.flags.bankedEmberTickSpent
+    ? { ...state, flags: { ...state.flags, bankedEmberTickSpent: true } }
+    : state;
+  return dealEnemyDotTick(ticked, "burn", finalDamage, nextBurn, combatTexts, (next, hit) => {
     return recordNaturalReactionTick(next, "burn", hit.healthDamage);
   });
 }

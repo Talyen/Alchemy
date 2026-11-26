@@ -261,6 +261,102 @@ describe("Trinket affix additions", () => {
     expect(play({ ...next, rng: () => 0.01 }, attack("stun")).state.flags.nextStunAttackBonus).toBe(4);
   });
 
+  it("applies Blood Groove to the first Bleed hit and caps Red Temper across the whole attack", () => {
+    const gearEffects = effectsForAffixRolls([
+      { id: "blood-groove", value: 3 },
+      { id: "red-temper", value: 4 },
+    ]);
+    const state = battle({ gearEffects });
+    const damage = { kind: "damage", damageType: "bleed", amount: 10, lifesteal: true } as const;
+    const card = makeTestCard({ cost: 0, effects: [damage, damage] });
+    const first = play(state, card).state;
+    expect(first.enemyHealth).toBe(77);
+    expect(first.playerStatuses.block).toBe(4);
+    const ticked = tickEnemyStatuses(first, []);
+    expect(ticked.playerStatuses.block).toBe(4);
+    expect(play(ticked, card).state.playerStatuses.block).toBe(8);
+  });
+
+  it("readies Bell-Metal only on a full Block and preserves its buildup charge across saves", () => {
+    const armor = battle({ gearEffects: { stunBuildupOnFullBlock: 4 }, playerStatuses: { block: 1, armor: 10 } });
+    const incoming = attack("physical", 3);
+    const partlyBlocked = applyEnemyAbility(armor, incoming, []);
+    expect(partlyBlocked.playerHealth).toBe(40);
+    expect(partlyBlocked.flags.nextStunBuildupBonus).toBe(0);
+    const fullyBlocked = applyEnemyAbility(
+      battle({
+        gearEffects: { stunBuildupOnFullBlock: 4 },
+        playerStatuses: { block: 10 },
+      }),
+      incoming,
+      [],
+    );
+    const loaded = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(fullyBlocked)));
+    expect(loaded.flags.nextStunBuildupBonus).toBe(4);
+    const ready = { ...loaded, rng: () => 0.99 };
+    const immune = play({ ...ready, enemyCC: { ...ready.enemyCC, cooldown: 1 } }, attack("stun")).state;
+    expect(immune.enemyStatuses.stun).toBe(0);
+    expect(immune.flags.nextStunBuildupBonus).toBe(4);
+    const stung = play(ready, attack("stun")).state;
+    expect(stung.enemyHealth).toBe(97);
+    expect(stung.enemyStatuses.stun).toBe(7);
+    expect(stung.flags.nextStunBuildupBonus).toBe(0);
+  });
+
+  it("preserves only the first natural Burn decay, even across a reload and more Burn", () => {
+    const state = battle({ enemyStatuses: { burn: 6 }, gearEffects: { firstBurnTickPreserve: 3 } });
+    const ticked = tickEnemyStatuses(state, []);
+    expect(ticked.enemyHealth).toBe(94);
+    expect(ticked.enemyStatuses.burn).toBe(6);
+    const loaded = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(ticked)));
+    const fed = play({ ...loaded, rng: () => 0.99 }, attack("burn", 2)).state;
+    expect(tickEnemyStatuses(fed, []).enemyStatuses.burn).toBe(4);
+    const extinguished = detonateEnemyStatuses(fed, ["burn"], []);
+    expect(extinguished.flags.bankedEmberTickSpent).toBe(false);
+    const reignited = play(extinguished, attack("burn", 4)).state;
+    expect(tickEnemyStatuses(reignited, []).enemyStatuses.burn).toBe(4);
+  });
+
+  it("uses positive theft to prepare Tolltaker and leaves the bypassed Block in place", () => {
+    const state = battle({ gearEffects: { goldTheftBlockBypass: 3 } });
+    const ordinaryGold = makeTestCard({ cost: 0, effects: [{ kind: "gain-gold", amount: 1 }] });
+    expect(play(state, ordinaryGold).state.flags.nextAttackBlockBypass).toBe(0);
+    const robbed = play(state, { ...cardById.steal!, cost: 0 }).state;
+    expect(robbed.flags.nextAttackBlockBypass).toBe(3);
+    const blocked = { ...robbed, enemyMitigation: { ...robbed.enemyMitigation, block: 5 } };
+    const dodged = play({ ...blocked, rng: () => 0.01 }, attack("physical", 5)).state;
+    expect(dodged.flags.nextAttackBlockBypass).toBe(3);
+    const hit = play(blocked, attack("physical", 5)).state;
+    expect(hit.enemyHealth).toBe(robbed.enemyHealth - 3);
+    expect(hit.enemyMitigation.block).toBe(3);
+    expect(hit.flags.nextAttackBlockBypass).toBe(0);
+  });
+
+  it("checks Deepwell before the refill and preserves stronger Block retention", () => {
+    const state = battle({
+      maxMana: 4,
+      mana: 4,
+      playerStatuses: { block: 10 },
+      gearEffects: effectsForAffixRolls([
+        { id: "deepwell", value: 70 },
+        { id: "deepwell", value: 65 },
+      ]),
+    });
+    expect(advanceToPlayerTurn(state, []).playerStatuses.block).toBe(7);
+    const spent = advanceToPlayerTurn({ ...state, mana: 3 }, []);
+    expect(spent.mana).toBe(4);
+    expect(spent.playerStatuses.block).toBe(5);
+    expect(
+      advanceToPlayerTurn(
+        {
+          ...state,
+          gearEffects: { ...state.gearEffects, dodgeSpendsPreservedBlock: 1 },
+        },
+        [],
+      ).playerStatuses.block,
+    ).toBe(10);
+  });
+
   it("defaults new saved effects and charges, and adds equipped copies without sharing the enemy's recovery allowance", () => {
     const gearEffects = effectsForAffixRolls([
       { id: "next-stun-attack-on-dodge", value: 4 },

@@ -13,6 +13,7 @@ import {
   applyHolyLifesteal,
   applyHolyTithe,
   applyLeechHitHealing,
+  type AttackLeechBlockBudget,
 } from "./stun-leech-resolution";
 import { applyBrassCenser, applyTalentHitConversions, resolveFollowUpHit } from "./follow-up-hit-resolution";
 import type { BattleState, CombatTextEvent } from "./types";
@@ -23,13 +24,14 @@ export function applyNatureDamageRiders(
   facts: HitFacts,
   combatTexts: CombatTextEvent[],
   alreadyLeeches = false,
+  attackLeechBlock?: AttackLeechBlockBudget,
 ): BattleState {
   const { resolvedDamage: modifiedDamage } = facts;
   if (modifiedDamage <= 0) return state;
   let nextState = applyLuckyCloverGold(state, facts.healthDamage, combatTexts);
   nextState = applyNatureGoldReward(nextState, facts.healthDamage, combatTexts);
   nextState = applyNatureManaRefund(nextState, modifiedDamage, combatTexts);
-  nextState = resolveNatureRestorationRewards(nextState, facts, combatTexts, alreadyLeeches);
+  nextState = resolveNatureRestorationRewards(nextState, facts, combatTexts, alreadyLeeches, attackLeechBlock);
   nextState = applyTalentHitConversions(nextState, "nature", modifiedDamage, combatTexts);
   if (nextState.enemyHealth > 0 && rollBattleChance(state.talentEffects.natureStunChance, nextState)) {
     nextState = resolveFollowUpHit(
@@ -49,10 +51,13 @@ export function applyHolyDamageRiders(
   heroAttack = true,
   forgeTriggers?: Set<string>,
   alreadyLeeches = false,
+  attackLeechBlock?: AttackLeechBlockBudget,
 ) {
   const { resolvedDamage: damage, eligibility } = facts;
   if (damage <= 0) return state;
-  let nextState = alreadyLeeches ? state : applyHolyLifesteal(state, damage, combatTexts, eligibility);
+  let nextState = alreadyLeeches
+    ? state
+    : applyHolyLifesteal(state, damage, combatTexts, eligibility, attackLeechBlock);
   if (state.gearEffects.oathkeeperHolyAndBlock > 0 && !forgeTriggers?.has("oathkeeper")) {
     forgeTriggers?.add("oathkeeper");
     nextState = applyBlockReward(nextState, 1, combatTexts);
@@ -83,6 +88,7 @@ function resolveNatureRestorationRewards(
   facts: Pick<HitFacts, "resolvedDamage" | "healthDamage" | "eligibility">,
   texts: CombatTextEvent[],
   alreadyLeeches = false,
+  attackLeechBlock?: AttackLeechBlockBudget,
 ): BattleState {
   const { resolvedDamage: damage, healthDamage, eligibility } = facts;
   if (damage <= 0) return state;
@@ -94,13 +100,14 @@ function resolveNatureRestorationRewards(
   if (rollBattleChance(state.talentEffects.healOnNatureDamageChance, state))
     next = applyHealingWithCombatText(next, damage, texts);
   const chance = state.talentEffects.natureLeechChance + state.gearEffects.natureLeechChance;
-  if (chance > 0 && rollBattleChance(chance, next)) next = applyLeechHitHealing(next, damage, texts);
+  if (chance > 0 && rollBattleChance(chance, next))
+    next = applyLeechHitHealing(next, damage, texts, false, attackLeechBlock);
   else if (
     !alreadyLeeches &&
     healthDamage > 0 &&
     eligibility.enemyStatuses.poison > 0 &&
     rollBattleChance(state.gearEffects.natureLeechVsPoisoned, next)
   )
-    next = applyLeechHitHealing(next, healthDamage, texts);
+    next = applyLeechHitHealing(next, healthDamage, texts, false, attackLeechBlock);
   return next;
 }

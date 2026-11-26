@@ -38,7 +38,8 @@ export const UTILITY_HANDLERS = createCardUtilityHandlers({
     emitNoticeText(texts, "player", status, "", { signal: "cleanse", ...(feedback ? { feedback } : {}) });
     return applyCleanseHeals(setPlayerStatus(state, status, 0), texts);
   },
-  gold: (state, amount, texts, feedback) => addGoldWithCombatText(state, amount, texts, { feedback }),
+  gold: (state, amount, texts, feedback, theft = false) =>
+    addGoldWithCombatText(state, amount, texts, { feedback, theft }),
   summon: (state, texts) =>
     state.gearEffects.blockOnCompanionSummon > 0
       ? applyBlockReward(state, state.gearEffects.blockOnCompanionSummon, texts)

@@ -139,6 +139,7 @@ function conditionalAttackBonus(
     bonus += gear.attackBonusVsLowHealth;
   if (state.enemyCC.stunSkipTurns > 0) bonus += gear.attackBonusVsStunned;
   if (state.enemyStatuses.poison > 0 && card.tags?.includes("archery")) bonus += gear.archeryAttackBonusVsPoisoned;
+  if (damageType === "bleed" && state.enemyStatuses.bleed === 0) bonus += gear.bleedAttackBonusVsUnbled;
   if (damageType === "holy" && state.enemyStatuses.burn > 0) bonus += gear.holyAttackBonusVsBurning;
   if (damageType === "freeze") {
     if (state.enemyStatuses.burn > 0) bonus += gear.freezeAttackBonusVsBurning;

@@ -46,9 +46,9 @@ function applyCrit(
 function applyBlockAbsorption(
   state: BattleState,
   damage: number,
-  ignoreBlock = false,
+  blockBypass = 0,
 ): { state: BattleState; remainingDamage: number } {
-  const effectiveBlock = ignoreBlock ? 0 : state.enemyMitigation.block;
+  const effectiveBlock = Math.max(0, state.enemyMitigation.block - blockBypass);
   const blockAbsorbed = Math.min(damage, effectiveBlock);
   const remainingDamage = Math.max(0, damage - blockAbsorbed);
   let nextState = state;
@@ -135,11 +135,12 @@ function resolveDamageAfterMitigation(
   critical: boolean,
   physicalCritReady: boolean,
   kingbreaker: boolean,
+  tolltakerBypass: number,
 ): { nextState: BattleState; modifiedDamage: number; critical: boolean } {
   const { state: stateAfterBlock, remainingDamage: damageAfterBlock } = applyBlockAbsorption(
     state,
     finalDamage,
-    effect.ignoreBlock === true,
+    effect.ignoreBlock ? state.enemyMitigation.block : tolltakerBypass,
   );
   const critReady = readCombatFlag(stateAfterBlock, "nextHitCrit");
   const isPhysicalOrStun = effect.damageType === "physical" || effect.damageType === "stun";
@@ -222,14 +223,20 @@ export function computeCardDamageToEnemy(
       (context?.enemyHitFlatBonus ?? 0),
   );
 
+  const tolltakerBypass =
+    finalDamage > 0 && card && context?.origin !== "companion"
+      ? readCombatFlag(stateAfterFirst, "nextAttackBlockBypass")
+      : 0;
+  const prepared = tolltakerBypass > 0 ? setFlag(stateAfterFirst, "nextAttackBlockBypass", 0) : stateAfterFirst;
   const result = resolveDamageAfterMitigation(
-    stateAfterFirst,
+    prepared,
     effect,
     card,
     finalDamage,
     criticalResult.critical,
     physicalCritReady,
     kingbreaker,
+    tolltakerBypass,
   );
   return hawkEyeCritReady && result.modifiedDamage > 0
     ? { ...result, nextState: setFlag(result.nextState, "hawkEyeReady", false) }

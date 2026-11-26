@@ -187,9 +187,16 @@ function resolveCardHit(
       !companionAttack,
       request.forgeTriggers,
       effect.lifesteal === true,
+      request.attackLeechBlock,
     );
   } else if (effect.damageType === "nature") {
-    nextState = applyNatureDamageRiders(nextState, facts, combatTexts, effect.lifesteal === true);
+    nextState = applyNatureDamageRiders(
+      nextState,
+      facts,
+      combatTexts,
+      effect.lifesteal === true,
+      request.attackLeechBlock,
+    );
   }
 
   nextState = applyElementalDamageManaRestore(nextState, effect.damageType, facts.healthDamage, combatTexts);
