@@ -44,7 +44,7 @@ The earliest full release is the **latest** of fee eligibility, public page date
 
 - [ ] Close verification, assign the real full and demo App IDs and depots, associate the demo with the base game and confirm publisher permissions. Submit the full page for review promptly. Work through the demo and full review queues as their Steamworks checklists unlock. Use the base-game page as the demo destination under the [approved demo scope](../STEAM_DEMO_CHECKLIST.md#1-approved-demo-scope).
 - [ ] After approval and the owner’s go-ahead, publish Coming Soon. Record the first public timestamp. Check title, trailer, screenshot order, language, platform and display date while signed out. Wishlist on an ordinary signed-in account. Save the canonical URL and test the tagged links in Steamworks.
-- [ ] Switch the website, press kit and profiles to the verified wishlist link. Check localized pages and ZIP after publication. Record opening wishlists and traffic. Send the approved page-reveal batch with the existing [Knight and Blood Countess trailer](https://alchemythegame.com/press/#trailer). Offer previews privately where the access test passed.
+- [ ] Switch the website, press kit and profiles to the verified wishlist link. Check localized pages and ZIP after publication. Record opening wishlists and traffic. Send the approved page-reveal batch with the existing [Knight and Blood Countess trailer](https://alchemythegame.com/press/#trailer). Include tested access in the same private message for approved preview recipients.
 
 ## Release the public demo
 
