@@ -1,82 +1,82 @@
 {
   "en": {
     "demo": {
-      "about": "Build a deck, face the first Campaign boss, and develop your Homestead. Replay the demo and carry your earned permanent progress into the full game.",
-      "shortDescription": "Explore Act I of Alchemy, a fantasy roguelite deckbuilder with lasting progression."
+      "about": "Start as the Knight on Novice and play the first act of the Campaign. Shape your deck after battles, fight alongside companions, and develop your Homestead between runs. Unlock the Rogue and Ranger and replay Act 1 with a different deck.",
+      "shortDescription": "Play Act 1 of Alchemy's Campaign in this free fantasy roguelite deckbuilder demo. Build a deck, experiment with combat keywords, and unlock the Rogue and Ranger as you play."
     },
     "full": {
-      "about": "Fight one-on-one card battles across the Campaign, the Labyrinth, and Wildwood Draft. Earn Talents, build a Homestead, and collect Gear and Trinkets for future runs.",
-      "shortDescription": "Choose a hero, build a deck, and grow stronger between runs in a fantasy roguelite deckbuilder."
+      "about": "Choose a hero, build a deck, and fight one-on-one card battles. Stack Poison for damage over time or build up Stun to make an enemy miss a turn. Some keywords also trigger reactions when combined. Freeze an enemy with Burn to set off Frostfire and strip its Armor.\n\nFight alongside a companion. Bring a Wolf, a Fox, a Frost Whelp, or another companion into battle. They bring abilities of their own, and you can strengthen your bonds at the Homestead.\n\nChoose where to play. Take on the three-act Campaign, find your way through the branching Labyrinth, or draft a deck in Wildwood Draft and see how far it takes you through an endless gauntlet of bosses.\n\nMake progress between runs. Earn Talents, upgrade your Homestead, and collect Gear and Trinkets that give you new ways to build your next deck.",
+      "shortDescription": "Build a deck around combat keywords like Burn, Poison, and Stun in Alchemy, a fantasy roguelite deckbuilder. Fight alongside companions, collect gear, and grow stronger between runs in the Campaign, Labyrinth, and Wildwood Draft."
     }
   },
   "de": {
     "demo": {
-      "about": "Baue ein Deck, stelle dich dem ersten Kampagnenboss und entwickle deine Heimstatt. Spiele die Demo erneut und übernimm deinen erspielten dauerhaften Fortschritt in das vollständige Spiel.",
-      "shortDescription": "Erkunde Akt I von Alchemy, einem Fantasy-Roguelite-Deckbuilder mit dauerhaftem Fortschritt."
+      "about": "Beginne als Ritter auf Neuling und spiele den ersten Akt der Kampagne. Passe nach Kämpfen dein Deck an, kämpfe mit Begleitern und baue zwischen Läufen deine Heimstatt aus. Schalte den Schurken und den Waldläufer frei und spiele Akt 1 mit einem anderen Deck erneut.",
+      "shortDescription": "Spiele Akt 1 der Kampagne von Alchemy in dieser kostenlosen Demo eines Fantasy-Roguelite-Deckbuilders. Baue ein Deck, probiere Kampf-Schlüsselwörter aus und schalte den Schurken und den Waldläufer frei."
     },
     "full": {
-      "about": "Kämpfe in der Kampagne, im Labyrinth und im Wildwald-Draft in Kartenkämpfen eins gegen eins. Verdiene Talente, baue eine Heimstatt und sammle Ausrüstung und Schmuckstücke für künftige Läufe.",
-      "shortDescription": "Wähle einen Helden, baue ein Deck und werde zwischen den Läufen stärker in einem Fantasy-Roguelite-Deckbuilder."
+      "about": "Wähle einen Helden, baue ein Deck und tritt in Kartenkämpfen eins gegen eins an. Häufe Gift für Schaden über mehrere Runden an oder baue Betäubung auf, damit ein Gegner eine Runde aussetzt. Manche Schlüsselwörter lösen in Kombination Reaktionen aus. Friere einen brennenden Gegner ein, um Frostfeuer auszulösen und seine Rüstung zu entfernen.\n\nKämpfe an der Seite eines Begleiters. Nimm einen Wolf, einen Fuchs, ein Frostjunges oder einen anderen Begleiter mit in den Kampf. Sie haben eigene Fähigkeiten, und in der Heimstatt kannst du eure Bindung stärken.\n\nWähle deinen Spielmodus. Stelle dich der Kampagne mit drei Akten, finde deinen Weg durch das verzweigte Labyrinth oder stelle im Wildwald-Draft ein Deck zusammen und sieh, wie weit du in einer endlosen Reihe von Bosskämpfen kommst.\n\nWerde zwischen den Läufen stärker. Verdiene Talente, baue deine Heimstatt aus und sammle Ausrüstung und Schmuckstücke für neue Deckideen.",
+      "shortDescription": "Baue in Alchemy, einem Fantasy-Roguelite-Deckbuilder, ein Deck rund um Kampf-Schlüsselwörter wie Brand, Gift und Betäubung. Kämpfe mit Begleitern, sammle Ausrüstung und werde zwischen deinen Läufen in der Kampagne, im Labyrinth und im Wildwald-Draft stärker."
     }
   },
   "zh-Hans": {
     "demo": {
-      "about": "构筑牌组，挑战战役首位首领，发展你的家园。重玩试玩版，并将已获得的永久进度带入完整版。",
-      "shortDescription": "探索Alchemy的第一幕，这是一款具有永久成长的奇幻轻度肉鸽牌组构筑游戏。"
+      "about": "以骑士身份在新手难度下挑战战役第一幕。战斗后调整牌组，与伙伴一起作战，并在每次冒险之间发展家园。解锁盗贼和游侠，用不同的牌组重玩第 1 幕。",
+      "shortDescription": "在这款免费的奇幻 Roguelite 牌组构筑游戏试玩版中，挑战 Alchemy 战役第 1 幕。组建牌组、试用各种战斗关键词，并在游玩过程中解锁盗贼和游侠。"
     },
     "full": {
-      "about": "在战役、迷宫和荒林选牌中进行一对一卡牌战斗。获得天赋，建设家园，收集装备与饰品，为未来冒险做好准备。",
-      "shortDescription": "选择英雄，构筑牌组，在冒险之间不断成长。踏入这款奇幻轻度肉鸽牌组构筑游戏。"
+      "about": "选择英雄、组建牌组，展开一对一的卡牌战斗。叠加中毒来持续造成伤害，或积累眩晕让敌人跳过一回合。部分关键词组合起来还会触发反应。冻结处于灼烧状态的敌人，即可触发霜火并移除其护甲。\n\n与伙伴一起作战。带上狼、狐狸、幼霜龙或其他伙伴加入战斗。每位伙伴都有自己的能力，你还可以在家园加深与伙伴的羁绊。\n\n选择玩法。挑战三幕战役，在有分支的迷宫中寻找出路，或在荒林选牌中组建牌组，看看自己能在无尽的首领战中走多远。\n\n在每次冒险之间继续成长。获取天赋、升级家园，收集装备和饰品，为下一次组建牌组带来更多选择。",
+      "shortDescription": "在奇幻 Roguelite 牌组构筑游戏 Alchemy 中，围绕灼烧、中毒和眩晕等战斗关键词组建牌组。与伙伴一起战斗，收集装备，在战役、迷宫和荒林选牌中一次次变强。"
     }
   },
   "ru": {
     "demo": {
-      "about": "Соберите колоду, сразитесь с первым боссом кампании и развивайте поместье. Играйте в демоверсию снова и переносите заслуженный постоянный прогресс в полную игру.",
-      "shortDescription": "Исследуйте акт I в Alchemy — фэнтезийной roguelite-игре о сборке колоды с постоянным развитием."
+      "about": "Начните за Рыцаря на сложности «Новичок» и пройдите первый акт Кампании. Меняйте колоду после боёв, сражайтесь со спутниками и развивайте Поместье между забегами. Откройте Разбойника и Следопыта и сыграйте в акт 1 снова с другой колодой.",
+      "shortDescription": "Сыграйте в акт 1 Кампании Alchemy в бесплатной демоверсии фэнтезийного рогалита с построением колоды. Соберите колоду, опробуйте боевые ключевые слова и откройте Разбойника и Следопыта."
     },
     "full": {
-      "about": "Сражайтесь один на один в карточных боях кампании, Лабиринта и Драфта Диколесья. Получайте таланты, стройте поместье и собирайте снаряжение и талисманы для будущих забегов.",
-      "shortDescription": "Выберите героя, соберите колоду и становитесь сильнее между забегами в фэнтезийной roguelite-игре о сборке колоды."
+      "about": "Выберите героя, соберите колоду и сражайтесь один на один в карточных боях. Накапливайте Яд, чтобы наносить урон несколько ходов, или Оглушение, чтобы заставить врага пропустить ход. Некоторые сочетания ключевых слов вызывают реакции. Заморозьте горящего врага, чтобы вызвать Морозное пламя и снять его Броню.\n\nСражайтесь со спутником. Возьмите в бой Волка, Лису, Морозного дракончика или другого спутника. У каждого свои способности, а в Поместье можно укрепить вашу связь.\n\nВыберите режим. Пройдите Кампанию из трёх актов, найдите дорогу в разветвлённом Лабиринте или соберите колоду в Драфте Диколесья и проверьте, как далеко она заведёт вас в бесконечной череде боёв с боссами.\n\nРазвивайтесь между забегами. Получайте Таланты, улучшайте Поместье и собирайте Снаряжение и Талисманы, чтобы по-новому собрать следующую колоду.",
+      "shortDescription": "Соберите колоду вокруг таких боевых ключевых слов, как Горение, Яд и Оглушение, в фэнтезийном рогалите Alchemy. Сражайтесь со спутниками, собирайте снаряжение и становитесь сильнее между забегами в Кампании, Лабиринте и Драфте Диколесья."
     }
   },
   "es": {
     "demo": {
-      "about": "Construye un mazo, enfréntate al primer jefe de la campaña y desarrolla tu hogar. Vuelve a jugar la demo y lleva tu progreso permanente al juego completo.",
-      "shortDescription": "Explora el acto I de Alchemy, un roguelite de construcción de mazos de fantasía con progresión permanente."
+      "about": "Empieza como Caballero en dificultad Principiante y juega el primer acto de la Campaña. Ajusta tu mazo tras los combates, lucha con compañeros y mejora tu Hogar entre partidas. Desbloquea al Pícaro y al Explorador y vuelve a jugar el acto 1 con otro mazo.",
+      "shortDescription": "Juega el acto 1 de la Campaña de Alchemy en esta demo gratuita de un roguelite de fantasía de construcción de mazos. Construye un mazo, prueba las palabras clave de combate y desbloquea al Pícaro y al Explorador."
     },
     "full": {
-      "about": "Libra combates de cartas uno contra uno en la campaña, el laberinto y la Selección del Bosque Salvaje. Consigue talentos, construye un hogar y reúne equipo y abalorios para futuras aventuras.",
-      "shortDescription": "Elige un héroe, construye un mazo y hazte más fuerte entre aventuras en un roguelite de construcción de mazos de fantasía."
+      "about": "Elige un héroe, construye un mazo y libra combates de cartas uno contra uno. Acumula Veneno para causar daño durante varios turnos o Aturdimiento para que el enemigo pierda un turno. Algunas palabras clave provocan reacciones al combinarse. Congela a un enemigo con Quemadura para activar Fuego gélido y quitarle la Armadura.\n\nLucha junto a un compañero. Lleva al combate a un Lobo, un Zorro, una Cría de escarcha u otro compañero. Cada uno tiene sus propias habilidades, y en el Hogar puedes reforzar vuestro vínculo.\n\nElige un modo. Juega la Campaña de tres actos, ábrete paso por las bifurcaciones del Laberinto o elige cartas en la Selección del Bosque Salvaje para ver hasta dónde te lleva el mazo en una sucesión interminable de jefes.\n\nProgresa entre partidas. Consigue Talentos, mejora tu Hogar y reúne Equipo y Abalorios que te permitan construir el próximo mazo de otra forma.",
+      "shortDescription": "Construye un mazo en torno a palabras clave de combate como Quemadura, Veneno y Aturdimiento en Alchemy, un roguelite de fantasía. Lucha con compañeros, reúne equipo y hazte más fuerte entre partidas en la Campaña, el Laberinto y la Selección del Bosque Salvaje."
     }
   },
   "pt-BR": {
     "demo": {
-      "about": "Monte um baralho, enfrente o primeiro chefe da campanha e desenvolva sua propriedade. Jogue a demo novamente e leve seu progresso permanente para o jogo completo.",
-      "shortDescription": "Explore o ato I de Alchemy, um roguelite de fantasia de construção de baralhos com progressão permanente."
+      "about": "Comece como Cavaleiro na dificuldade Iniciante e jogue o primeiro ato da Campanha. Ajuste seu baralho após as batalhas, lute ao lado de companheiros e desenvolva sua Propriedade entre jornadas. Desbloqueie o Ladino e o Patrulheiro e jogue novamente o ato 1 com outro baralho.",
+      "shortDescription": "Jogue o ato 1 da Campanha de Alchemy nesta demo gratuita de um roguelite de fantasia com construção de baralhos. Monte um baralho, teste as palavras-chave de combate e desbloqueie o Ladino e o Patrulheiro."
     },
     "full": {
-      "about": "Trave batalhas de cartas um contra um na campanha, no labirinto e na Seleção do Bosque Selvagem. Ganhe talentos, construa uma propriedade e reúna equipamentos e amuletos para futuras jornadas.",
-      "shortDescription": "Escolha um herói, monte um baralho e fique mais forte entre jornadas em um roguelite de fantasia de construção de baralhos."
+      "about": "Escolha um herói, monte um baralho e enfrente batalhas de cartas um contra um. Acumule Veneno para causar dano ao longo de vários turnos ou Atordoamento para fazer o inimigo perder um turno. Algumas palavras-chave também provocam reações quando combinadas. Congele um inimigo com Queimadura para ativar Chama gélida e remover a Armadura dele.\n\nLute ao lado de um companheiro. Leve um Lobo, uma Raposa, um Filhote gélido ou outro companheiro para a batalha. Cada um tem habilidades próprias, e você pode fortalecer seus laços na Propriedade.\n\nEscolha como jogar. Enfrente a Campanha de três atos, encontre seu caminho pelo Labirinto cheio de bifurcações ou monte um baralho na Seleção do Bosque Selvagem e veja até onde chega em uma sequência interminável de chefes.\n\nProgrida entre jornadas. Conquiste Talentos, melhore sua Propriedade e reúna Equipamentos e Amuletos para montar seu próximo baralho de outras maneiras.",
+      "shortDescription": "Monte um baralho em torno de palavras-chave de combate como Queimadura, Veneno e Atordoamento em Alchemy, um roguelite de fantasia. Lute com companheiros, reúna equipamentos e fique mais forte entre jornadas na Campanha, no Labirinto e na Seleção do Bosque Selvagem."
     }
   },
   "ja": {
     "demo": {
-      "about": "デッキを組み、キャンペーン最初のボスに挑み、拠点を発展させましょう。デモは何度でもプレイでき、獲得した永続的な進行状況は製品版に引き継げます。",
-      "shortDescription": "永続的な成長を楽しめるファンタジー・ローグライト・デッキ構築ゲーム、Alchemyの第I幕を探索しましょう。"
+      "about": "難易度「初心者」の騎士でキャンペーンの第一幕を始めましょう。戦いのあとにデッキを調整し、仲間と共に戦い、ランの合間に拠点を発展させます。ローグとレンジャーを解放したら、別のデッキで第1幕に再挑戦できます。",
+      "shortDescription": "ファンタジー・ローグライトのデッキ構築ゲームAlchemyの無料デモで、キャンペーンの第1幕をプレイ。デッキを組み、戦闘キーワードを試しながら、ローグとレンジャーを解放しましょう。"
     },
     "full": {
-      "about": "キャンペーン、迷宮、ワイルドウッド・ドラフトで一対一のカードバトルに挑みましょう。タレントを獲得し、拠点を築き、装備や装身具を集めて次のランに備えましょう。",
-      "shortDescription": "英雄を選び、デッキを組み、ランを重ねて強くなるファンタジー・ローグライト・デッキ構築ゲーム。"
+      "about": "英雄を選んでデッキを組み、一対一のカードバトルに挑みましょう。毒を重ねて継続ダメージを与えたり、気絶を蓄積して敵のターンを飛ばしたりできます。一部のキーワードは組み合わせると反応も起こします。炎上した敵を凍結させると氷炎が発動し、敵の装甲を取り除けます。\n\n仲間と戦いましょう。オオカミ、キツネ、霜の幼竜などを戦いに連れていけます。仲間はそれぞれの能力を持ち、拠点で絆を深められます。\n\n遊び方を選びましょう。全三幕のキャンペーンに挑むことも、道が分かれる迷宮を進むことも、ワイルドウッド・ドラフトでデッキを組んで果てしなく続くボス戦にどこまで勝ち進めるか試すこともできます。\n\nランの合間にも成長できます。タレントを獲得し、拠点を発展させ、装備や装身具を集めて次のデッキの選択肢を広げましょう。",
+      "shortDescription": "炎上、毒、気絶などの戦闘キーワードを使ってデッキを組む、ファンタジー・ローグライトのデッキ構築ゲームAlchemy。仲間と戦い、装備を集め、キャンペーン、迷宮、ワイルドウッド・ドラフトでランを重ねて強くなりましょう。"
     }
   },
   "fr": {
     "demo": {
-      "about": "Construisez un deck, affrontez le premier boss de la Campagne et développez votre Domaine. Rejouez la démo et transférez votre progression permanente acquise vers le jeu complet.",
-      "shortDescription": "Explorez l'acte I d'Alchemy, un deckbuilder roguelite fantastique à progression permanente."
+      "about": "Commencez avec le Chevalier en difficulté Novice et jouez le premier acte de la Campagne. Ajustez votre deck après les combats, combattez aux côtés de compagnons et développez votre Domaine entre les parties. Débloquez le Voleur et le Rôdeur, puis rejouez l’acte 1 avec un autre deck.",
+      "shortDescription": "Jouez l’acte 1 de la Campagne d’Alchemy dans cette démo gratuite d’un deckbuilder roguelite de fantasy. Construisez un deck, essayez les mots-clés de combat et débloquez le Voleur et le Rôdeur."
     },
     "full": {
-      "about": "Livrez des duels de cartes dans la Campagne, le Labyrinthe et le Draft du Bois sauvage. Gagnez des talents, bâtissez un Domaine et collectionnez équipement et bibelots pour vos prochaines parties.",
-      "shortDescription": "Choisissez un héros, construisez un deck et renforcez-vous entre les parties dans un deckbuilder roguelite fantastique."
+      "about": "Choisissez un héros, construisez un deck et livrez des combats de cartes en duel. Accumulez du Poison pour infliger des dégâts au fil des tours ou de l’Étourdissement pour faire passer un tour à l’ennemi. Certains mots-clés déclenchent aussi des réactions quand ils se combinent. Gelez un ennemi atteint de Brûlure pour déclencher Feu de givre et lui retirer son Armure.\n\nCombattez aux côtés d’un compagnon. Emmenez un Loup, un Renard, un Dragonnet de givre ou un autre compagnon au combat. Chacun a ses propres capacités, et vous pouvez renforcer vos liens au Domaine.\n\nChoisissez votre mode de jeu. Affrontez les trois actes de la Campagne, trouvez votre chemin dans les embranchements du Labyrinthe, ou composez un deck dans le Draft du Bois sauvage et voyez jusqu’où il vous mène dans une succession sans fin de boss.\n\nProgressez entre les parties. Gagnez des Talents, améliorez votre Domaine et collectez de l’Équipement et des Bibelots pour renouveler la construction de votre prochain deck.",
+      "shortDescription": "Créez un deck autour de mots-clés comme Brûlure, Poison et Étourdissement dans Alchemy, un deckbuilder roguelite de fantasy. Combattez avec des compagnons, collectez de l’équipement et gagnez en puissance entre vos parties dans la Campagne, le Labyrinthe et le Draft du Bois sauvage."
     }
   }
 }
