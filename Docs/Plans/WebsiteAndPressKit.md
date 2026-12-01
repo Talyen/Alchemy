@@ -35,23 +35,13 @@ The [Trinket homepage](https://trinketrpg.com/) pairs footage with an immediate 
 - **Facts.** Start from the [store descriptions](../../steam/store-copy.source.json), [game overview](../../README.md), [reaction definitions](../../src/lib/battle/reaction-definitions.ts), [hero roster](../../src/lib/game-data/characters.ts), [companion roster](../../src/lib/game-data/companions.ts) and [demo scope](../STEAM_DEMO.md). The [longer store copy](../../steam/store-page/store-copy-review.md) is a discussion draft. Confirm public platform, pricing, timing, languages, developer credit, contact and rights with the owner before release.
 - **Maintenance.** Keep one reviewed set of facts and one media manifest with original files, captions, credit, sizes and release scope. Generate both pages, the text fact sheet and the ZIP inventory from those inputs. Review figures and media whenever a Steam store update changes what players can see. Translate settled player-facing copy and review each shipped language under the [localization workflow](../LOCALIZATION.md).
 
-## Domain shortlist
+## Registered domain
 
-Vercel’s public registrar returned these standard one-year USD quotes on November 30, 2026. Recheck the chosen spelling, registration price and renewal price before purchase. Source: [Vercel Registrar search](https://vercel.com/docs/domains/registrar-api#search-for-domains).
-
-| Domain                 | First year | Annual renewal | Why choose it                                                    |
-| ---------------------- | ---------: | -------------: | ---------------------------------------------------------------- |
-| alchemydeck.com        |      $6.99 |         $12.03 | Short, easy to dictate and suggests the card game. First choice. |
-| alchemydeckbuilder.com |      $6.99 |         $12.03 | Communicates the exact genre in a press link.                    |
-| alchemythegame.com     |      $6.99 |         $12.03 | Keeps the title intact and works when spoken.                    |
-| playalchemy.net        |      $9.99 |         $13.50 | Short “play Alchemy” address if a .net is preferred.             |
-| playalchemy.games      |     $14.99 |         $31.00 | Reads naturally, with a higher recurring cost.                   |
-
-The registrar also quoted alchemy.game at $349.99 for the first year and $366.77 to renew. One inexpensive canonical name is sufficient for both pages.
+The marketing site will use **alchemythegame.com**, with the press kit at **alchemythegame.com/press/**. Vercel confirmed the one-year registration on November 30, 2026 for $6.99 USD. Annual auto-renewal is on, with a current renewal price of $12.03 USD.
 
 ## Build and launch order
 
 1. **Assemble the content.** Confirm the public credit and contact, Steam destination, claims and rights. Select the trailer poster and four homepage captures. Review plain-text copy first so both pages and the downloadable kit agree.
 2. **Build a private preview.** Start from static HTML, CSS and a small gallery script. The existing [game deployment](../../vercel.json) rewrites all routes to the game. Use a dedicated marketing project with its root in `Website/` so direct visits to `/press/` resolve to the kit. Keep high-resolution downloads and masters out of the game bundle. Serve responsive thumbnails and a poster on first load. Load the film on request.
 3. **Test two journeys.** On desktop and phone, play, pause, seek, enable captions and reach the correct Steam page. Starting at `/press/` in a signed-out window, copy the description, open an original image, download the ZIP, extract it, and match captions and credits to files. Check links, keyboard and Escape behavior, contrast, alt text, hero crops, file sizes and mobile loading. Verify each page’s title, social preview image and canonical URL.
-4. **Publish after owner approval.** Requote and register the selected domain for the agreed term and renewal setting. Attach it to the marketing project, redirect the alternate www/apex hostname, verify HTTPS and repeat both journeys on the public domain. Link the website from the Steam listing when available and use the stable press URL in outreach. Schedule the next content review with the next store-page update.
+4. **Publish after owner approval.** Attach the registered domain to the marketing project, redirect the alternate www/apex hostname, verify HTTPS and repeat both journeys on the public domain. Link the website from the Steam listing when available and use the stable press URL in outreach. Schedule the next content review with the next store-page update.
