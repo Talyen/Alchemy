@@ -1,0 +1,6 @@
+# Generated press files are prepared from the tracked Steam assets.
+downloads/
+dist/
+facts.txt
+captions.txt
+.vercel/
