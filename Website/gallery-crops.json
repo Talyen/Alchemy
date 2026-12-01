@@ -45,13 +45,28 @@
     "box": [518, 150, 1492, 881]
   },
   "12": {
-    "source": "details/12-transmutation.png",
-    "stem": "12-transmutation",
-    "box": [0, 0, 900, 675]
+    "source": "details/12-homestead-blacksmith.png",
+    "stem": "12-homestead-blacksmith",
+    "box": [0, 0, 395, 542]
   },
   "13": {
-    "source": "details/13-knight-starting-deck.png",
-    "stem": "13-knight-starting-deck",
-    "box": [0, 0, 1095, 821]
+    "source": "details/13-homestead-alchemy-lab.png",
+    "stem": "13-homestead-alchemy-lab",
+    "box": [0, 0, 395, 508]
+  },
+  "14": {
+    "source": "details/14-homestead-wishing-well.png",
+    "stem": "14-homestead-wishing-well",
+    "box": [0, 0, 395, 509]
+  },
+  "15": {
+    "source": "details/15-draw-pile.png",
+    "stem": "15-draw-pile",
+    "box": [0, 0, 662, 466]
+  },
+  "16": {
+    "source": "details/16-astral-equipment.png",
+    "stem": "16-astral-equipment",
+    "box": [0, 0, 246, 675]
   }
 }

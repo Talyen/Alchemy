@@ -18,7 +18,7 @@
     "wildwoodDesc": "Draft a deck and face an endless gauntlet of bosses.",
     "heroes": "Heroes",
     "companions": "Companions",
-    "reactions": "Elemental reactions",
+    "reactions": "Reactions",
     "pressHeading": "Alchemy press kit",
     "pressIntro": "Game information, screenshots, artwork, and footage for press and creators",
     "downloadKit": "Download press kit",
@@ -65,8 +65,11 @@
       "Lucky Clover trinket",
       "This Frostbolt deals Freeze damage and grants a Wish.",
       "Ranger and Wolf in battle",
-      "Transmute Sunder into Concussive Sunder.",
-      "The Knight starts with Block, Armor, and Forge cards."
+      "Blacksmith upgrade",
+      "Alchemy Lab upgrade",
+      "Wishing Well upgrade",
+      "Draw pile inspection",
+      "Astral equipment rewards"
     ],
     "steamSoon": "Coming to Steam",
     "rights": "Journalists and creators may use the trailer, including its soundtrack, in editorial coverage of Alchemy.",
@@ -142,7 +145,12 @@
     "navMain": "Main navigation",
     "navModes": "Modes",
     "navOverview": "Overview",
-    "steamLegal": "©2026 Valve Corporation. Steam and the Steam logo are trademarks and/or registered trademarks of Valve Corporation in the U.S. and/or other countries."
+    "steamLegal": "©2026 Valve Corporation. Steam and the Steam logo are trademarks and/or registered trademarks of Valve Corporation in the U.S. and/or other countries.",
+    "moreTrailers": "More trailers",
+    "soundtrack": "Boss soundtrack",
+    "storeHeader": "Store header",
+    "verticalArt": "Vertical key art",
+    "appIcon": "App icon"
   },
   "de": {
     "navGame": "Das Spiel",
@@ -163,7 +171,7 @@
     "wildwoodDesc": "Stelle ein Deck zusammen und tritt gegen eine endlose Folge von Bossen an.",
     "heroes": "Helden",
     "companions": "Gefährten",
-    "reactions": "Elementare Reaktionen",
+    "reactions": "Reaktionen",
     "pressHeading": "Alchemy Pressekit",
     "pressIntro": "Spielinformationen, Screenshots, Artwork und Videomaterial für Presse und Content Creator",
     "downloadKit": "Pressekit herunterladen",
@@ -210,8 +218,11 @@
       "Schmuckstück Glücksklee",
       "Dieser Frostblitz verursacht Frostschaden und gewährt einen Wunsch.",
       "Waldläufer und Wolf im Kampf",
-      "Wandle Zerschmettern in Zerschmettern der Betäubung um.",
-      "Der Ritter beginnt mit Karten für Block, Rüstung und Schmiedekraft."
+      "Schmiedenausbau",
+      "Ausbau des Alchemielabors",
+      "Ausbau des Wunschbrunnens",
+      "Blick auf den Nachziehstapel",
+      "Astrale Ausrüstung als Belohnung"
     ],
     "steamSoon": "Demnächst auf Steam",
     "rights": "Presse und Content Creator dürfen den Trailer einschließlich seines Soundtracks für redaktionelle Beiträge über Alchemy verwenden.",
@@ -287,7 +298,12 @@
     "navMain": "Hauptnavigation",
     "navModes": "Spielmodi",
     "navOverview": "Überblick",
-    "steamLegal": "©2026 Valve Corporation. Steam und das Steam Logo sind Marken und/oder eingetragene Warenzeichen von Valve Corporation in den USA und/oder anderen Ländern."
+    "steamLegal": "©2026 Valve Corporation. Steam und das Steam Logo sind Marken und/oder eingetragene Warenzeichen von Valve Corporation in den USA und/oder anderen Ländern.",
+    "moreTrailers": "Weitere Trailer",
+    "soundtrack": "Boss-Soundtrack",
+    "storeHeader": "Shop-Header",
+    "verticalArt": "Hochformat-Key-Art",
+    "appIcon": "App-Symbol"
   },
   "zh-Hans": {
     "navGame": "游戏介绍",
@@ -308,7 +324,7 @@
     "wildwoodDesc": "选取卡牌构筑牌组，迎接无尽的首领挑战。",
     "heroes": "英雄",
     "companions": "伙伴",
-    "reactions": "元素反应",
+    "reactions": "反应",
     "pressHeading": "Alchemy 媒体资料包",
     "pressIntro": "供媒体和创作者使用的游戏信息、截图、美术素材和视频",
     "downloadKit": "下载媒体资料包",
@@ -355,8 +371,11 @@
       "幸运三叶草饰品",
       "这张寒冰弹造成冻结伤害，并让你祈愿一次。",
       "游侠与狼的战斗",
-      "将破甲转化为震荡破甲。",
-      "骑士初始拥有格挡、护甲和锻造卡牌。"
+      "铁匠铺升级",
+      "炼金实验室升级",
+      "许愿井升级",
+      "查看抽牌堆",
+      "星界装备奖励"
     ],
     "steamSoon": "即将登陆 Steam",
     "rights": "媒体和创作者可在对 Alchemy 的报道中使用本预告片及其配乐。",
@@ -432,7 +451,12 @@
     "navMain": "主导航",
     "navModes": "游戏模式",
     "navOverview": "概览",
-    "steamLegal": "©2026 Valve Corporation。Steam 和 Steam 徽标均为 Valve Corporation 在美国和/或其他国家（地区）的商标和/或注册商标。"
+    "steamLegal": "©2026 Valve Corporation。Steam 和 Steam 徽标均为 Valve Corporation 在美国和/或其他国家（地区）的商标和/或注册商标。",
+    "moreTrailers": "更多预告片",
+    "soundtrack": "首领原声音乐",
+    "storeHeader": "商店页横幅",
+    "verticalArt": "竖版主视觉",
+    "appIcon": "应用图标"
   },
   "ru": {
     "navGame": "Об игре",
@@ -453,7 +477,7 @@
     "wildwoodDesc": "Соберите колоду и сразитесь с бесконечной чередой боссов.",
     "heroes": "Герои",
     "companions": "Спутники",
-    "reactions": "Стихийные реакции",
+    "reactions": "Реакции",
     "pressHeading": "Пресс-кит Alchemy",
     "pressIntro": "Информация об игре, скриншоты, иллюстрации и видео для прессы и авторов",
     "downloadKit": "Скачать пресс-кит",
@@ -500,8 +524,11 @@
       "Талисман «Счастливый клевер»",
       "Эта Ледяная стрела наносит урон заморозкой и даёт Желание.",
       "Следопыт и Волк в бою",
-      "Превратите «Раскол» в «Сотрясение: Раскол».",
-      "Рыцарь начинает с карт Блока, Брони и Закалки."
+      "Улучшение кузницы",
+      "Улучшение алхимической лаборатории",
+      "Улучшение колодца желаний",
+      "Просмотр стопки добора",
+      "Астральное снаряжение в награду"
     ],
     "steamSoon": "Скоро в Steam",
     "rights": "Журналисты и авторы могут использовать трейлер вместе с музыкой в редакционных материалах об Alchemy.",
@@ -577,7 +604,12 @@
     "navMain": "Главная навигация",
     "navModes": "Режимы",
     "navOverview": "Обзор",
-    "steamLegal": "©2026 Valve Corporation. Название и логотип Steam являются торговыми знаками и/или зарегистрированными торговыми знаками Valve Corporation в США и других странах."
+    "steamLegal": "©2026 Valve Corporation. Название и логотип Steam являются торговыми знаками и/или зарегистрированными торговыми знаками Valve Corporation в США и других странах.",
+    "moreTrailers": "Другие трейлеры",
+    "soundtrack": "Музыка боссов",
+    "storeHeader": "Шапка страницы в магазине",
+    "verticalArt": "Вертикальный постер",
+    "appIcon": "Значок приложения"
   },
   "es": {
     "navGame": "El juego",
@@ -598,7 +630,7 @@
     "wildwoodDesc": "Elige cartas para formar un mazo y enfréntate a una sucesión interminable de jefes.",
     "heroes": "Héroes",
     "companions": "Compañeros",
-    "reactions": "Reacciones elementales",
+    "reactions": "Reacciones",
     "pressHeading": "Kit de prensa de Alchemy",
     "pressIntro": "Información del juego, capturas, ilustraciones y vídeos para prensa y creadores",
     "downloadKit": "Descargar kit de prensa",
@@ -645,8 +677,11 @@
       "Abalorio Trébol de la suerte",
       "Esta Descarga de escarcha inflige daño de Congelación y concede un Deseo.",
       "El Explorador y el lobo en combate",
-      "Transmuta Hender en Conmoción: Hender.",
-      "El Caballero comienza con cartas de Bloqueo, Armadura y Forja."
+      "Mejora de la herrería",
+      "Mejora del laboratorio de alquimia",
+      "Mejora del pozo de los deseos",
+      "Consulta de la pila de robo",
+      "Recompensas de equipo astral"
     ],
     "steamSoon": "Próximamente en Steam",
     "rights": "Periodistas y creadores pueden usar el tráiler, incluida su banda sonora, en contenidos editoriales sobre Alchemy.",
@@ -722,7 +757,12 @@
     "navMain": "Navegación principal",
     "navModes": "Modos",
     "navOverview": "Información",
-    "steamLegal": "©2026 Valve Corporation. Steam y el logotipo de Steam son marcas comerciales o marcas registradas de Valve Corporation en EE. UU. y otros países."
+    "steamLegal": "©2026 Valve Corporation. Steam y el logotipo de Steam son marcas comerciales o marcas registradas de Valve Corporation en EE. UU. y otros países.",
+    "moreTrailers": "Más tráileres",
+    "soundtrack": "Banda sonora de los jefes",
+    "storeHeader": "Cabecera de la tienda",
+    "verticalArt": "Arte principal vertical",
+    "appIcon": "Icono de la aplicación"
   },
   "pt-BR": {
     "navGame": "O jogo",
@@ -743,7 +783,7 @@
     "wildwoodDesc": "Monte um baralho por seleção de cartas e enfrente uma sequência interminável de chefes.",
     "heroes": "Heróis",
     "companions": "Companheiros",
-    "reactions": "Reações elementais",
+    "reactions": "Reações",
     "pressHeading": "Kit de imprensa de Alchemy",
     "pressIntro": "Informações do jogo, capturas de tela, artes e vídeos para imprensa e criadores",
     "downloadKit": "Baixar kit de imprensa",
@@ -790,8 +830,11 @@
       "Amuleto Trevo da Sorte",
       "Esta Seta de gelo causa dano de Congelamento e concede um Desejo.",
       "Patrulheiro e lobo em batalha",
-      "Transmute Romper em Concussão: Romper.",
-      "O Cavaleiro começa com cartas de Bloqueio, Armadura e Forja."
+      "Melhoria da ferraria",
+      "Melhoria do laboratório de alquimia",
+      "Melhoria do poço dos desejos",
+      "Inspeção da pilha de compra",
+      "Recompensas de equipamento astral"
     ],
     "steamSoon": "Em breve na Steam",
     "rights": "Jornalistas e criadores podem usar o trailer, incluindo sua trilha sonora, em cobertura editorial de Alchemy.",
@@ -867,7 +910,12 @@
     "navMain": "Navegação principal",
     "navModes": "Modos",
     "navOverview": "Visão geral",
-    "steamLegal": "©2026 Valve Corporation. Steam e o logotipo Steam são marcas e/ou marcas registradas da Valve Corporation nos EUA e/ou em outros países."
+    "steamLegal": "©2026 Valve Corporation. Steam e o logotipo Steam são marcas e/ou marcas registradas da Valve Corporation nos EUA e/ou em outros países.",
+    "moreTrailers": "Mais trailers",
+    "soundtrack": "Trilha sonora dos chefes",
+    "storeHeader": "Cabeçalho da loja",
+    "verticalArt": "Arte principal vertical",
+    "appIcon": "Ícone do aplicativo"
   },
   "ja": {
     "navGame": "ゲーム紹介",
@@ -888,7 +936,7 @@
     "wildwoodDesc": "カードを選んでデッキを作り、果てしなく続くボスに挑みます。",
     "heroes": "英雄",
     "companions": "仲間",
-    "reactions": "元素反応",
+    "reactions": "反応",
     "pressHeading": "Alchemy プレスキット",
     "pressIntro": "報道関係者やクリエイター向けのゲーム情報、スクリーンショット、アート、動画です。",
     "downloadKit": "プレスキットをダウンロード",
@@ -935,8 +983,11 @@
       "装身具「幸運のクローバー」",
       "この氷の矢は冷気ダメージを与え、願いを1回使える。",
       "レンジャーとオオカミの戦闘",
-      "粉砕を衝撃の粉砕に変成しよう。",
-      "騎士はブロック、装甲、鍛造のカードで戦い始める。"
+      "鍛冶場の強化",
+      "錬金術工房の強化",
+      "願いの井戸の強化",
+      "山札の確認",
+      "星界装備の報酬"
     ],
     "steamSoon": "Steamで近日登場",
     "rights": "報道関係者やクリエイターは、Alchemyに関する記事や紹介動画で、サウンドトラックを含むトレーラーを使用できます。",
@@ -1012,7 +1063,12 @@
     "navMain": "メインナビゲーション",
     "navModes": "モード",
     "navOverview": "概要",
-    "steamLegal": "©2026 Valve Corporation. SteamおよびSteamロゴは、米国および／またはその他の国のValve Corporationの商標および／または登録商標です。"
+    "steamLegal": "©2026 Valve Corporation. SteamおよびSteamロゴは、米国および／またはその他の国のValve Corporationの商標および／または登録商標です。",
+    "moreTrailers": "その他のトレーラー",
+    "soundtrack": "ボスのサウンドトラック",
+    "storeHeader": "ストアヘッダー",
+    "verticalArt": "縦型キービジュアル",
+    "appIcon": "アプリアイコン"
   },
   "fr": {
     "navGame": "Le jeu",
@@ -1033,7 +1089,7 @@
     "wildwoodDesc": "Composez un deck par sélection de cartes et affrontez une succession sans fin de boss.",
     "heroes": "Héros",
     "companions": "Compagnons",
-    "reactions": "Réactions élémentaires",
+    "reactions": "Réactions",
     "pressHeading": "Kit presse Alchemy",
     "pressIntro": "Informations sur le jeu, captures, illustrations et vidéos pour la presse et les créateurs",
     "downloadKit": "Télécharger le kit presse",
@@ -1080,8 +1136,11 @@
       "Bibelot Trèfle porte-bonheur",
       "Ce Trait de givre inflige des dégâts de Gel et accorde un Souhait.",
       "Rôdeur et loup au combat",
-      "Transmutez Fracassement en Fracassement de commotion.",
-      "Le Chevalier commence avec des cartes de Blocage, d’Armure et de Forge."
+      "Amélioration de la forge",
+      "Amélioration du laboratoire d’alchimie",
+      "Amélioration du puits aux souhaits",
+      "Consultation de la pioche",
+      "Récompenses d’équipement astral"
     ],
     "steamSoon": "Bientôt sur Steam",
     "rights": "Les journalistes et les créateurs peuvent utiliser la bande-annonce, y compris sa bande-son, dans leur couverture éditoriale d’Alchemy.",
@@ -1157,6 +1216,11 @@
     "navMain": "Navigation principale",
     "navModes": "Modes",
     "navOverview": "Présentation",
-    "steamLegal": "©2026 Valve Corporation. Steam et le logo Steam sont des marques déposées et/ou des marques enregistrées par Valve Corporation aux É.U. et/ou dans d'autres pays."
+    "steamLegal": "©2026 Valve Corporation. Steam et le logo Steam sont des marques déposées et/ou des marques enregistrées par Valve Corporation aux É.U. et/ou dans d'autres pays.",
+    "moreTrailers": "Autres bandes-annonces",
+    "soundtrack": "Musique des boss",
+    "storeHeader": "Bannière de la boutique",
+    "verticalArt": "Illustration principale verticale",
+    "appIcon": "Icône de l’application"
   }
 }

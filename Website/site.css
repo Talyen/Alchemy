@@ -220,7 +220,7 @@ footer a:hover {
 }
 .hero-inner {
   display: grid;
-  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.55fr);
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.55fr);
   align-items: center;
   gap: clamp(24px, 4vw, 75px);
   padding-block: clamp(35px, 4.1vw, 76px);
@@ -228,12 +228,12 @@ footer a:hover {
 .hero-copy {
   min-width: 0;
   display: grid;
-  justify-items: start;
+  justify-items: center;
   align-content: center;
+  text-align: center;
 }
 .hero-copy h1 {
-  width: min(100%, clamp(260px, 29vw, 423px));
-  margin-left: -6px;
+  width: min(100%, 474px);
   filter: drop-shadow(0 4px 12px #10080d);
 }
 .hero-copy h1 img {
@@ -433,7 +433,7 @@ footer {
     url("/media/hero.webp") center 36% / cover;
 }
 .press-hero h1 {
-  font-size: clamp(49px, 6.1vw, 92px);
+  font-size: clamp(37px, 4.7vw, 73px);
   letter-spacing: -0.047em;
   line-height: 1;
 }
@@ -444,8 +444,8 @@ footer {
 }
 .press-hero p {
   color: #e9decf;
-  margin-top: 18px;
-  max-width: 40ch;
+  margin-top: 14px;
+  max-width: 32ch;
 }
 .press-overview {
   display: grid;
@@ -453,12 +453,10 @@ footer {
   gap: 10%;
   align-items: start;
 }
-.press-overview h2 + *,
-.film-info h2 + * {
+.press-overview h2 + * {
   margin-top: 21px;
 }
-.press-overview .text-link,
-.film-info .button {
+.press-overview .text-link {
   margin-top: 18px;
 }
 .press-overview h3 + p {
@@ -477,30 +475,19 @@ dt {
 dd {
   font-weight: 600;
 }
-.film-grid {
-  display: grid;
-  grid-template-columns: 0.8fr 1.55fr;
-  align-items: center;
-  gap: 6%;
-}
+
 video {
   display: block;
   width: 100%;
   aspect-ratio: 16/9;
   background: #0e0c0c;
 }
-.film-info h3 {
-  font-size: clamp(21px, 2vw, 31px);
-  color: #e9cda6;
-}
+
 .file-spec {
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
-.film-info .file-spec {
-  color: #cdbbaf;
-  margin-top: 6px;
-}
+
 .small-links {
   display: flex;
   gap: 16px;
@@ -605,15 +592,12 @@ dialog video {
     gap: 22px;
   }
   .hero-copy h1 {
-    width: min(100%, 34vw);
+    width: 100%;
   }
   .press-shots {
     --columns: 2;
   }
-  .film-grid {
-    grid-template-columns: 1fr;
-    gap: 25px;
-  }
+
   .modes {
     gap: 16px;
   }
@@ -662,7 +646,7 @@ dialog video {
     max-width: 100%;
   }
   .hero-copy h1 {
-    width: min(65vw, 255px);
+    width: min(73vw, 290px);
     margin: 0;
   }
   .genre {
@@ -748,12 +732,6 @@ dialog video {
   border: 1px solid #8b7056;
   box-shadow: 0 16px 44px #0b080c75;
 }
-@media (max-width: 600px) {
-  .hero-copy {
-    justify-items: center;
-    text-align: center;
-  }
-}
 
 .art-frame.wordmark img {
   width: 87%;
@@ -784,21 +762,26 @@ dialog video {
   gap: 14px;
 }
 .damage-grid > article {
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
   border: 1px solid #584b45;
   border-top: 2px solid var(--type-color);
-  border-radius: 3px;
-  background: linear-gradient(145deg, #312a2b, #211e21 80%);
+  border-radius: 5px;
+  background: #211d21;
 }
 .damage-grid img {
-  width: 70px;
-  height: 70px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 6/5;
   object-fit: cover;
-  border-radius: 4px;
+  object-position: center 38%;
+  mask-image: linear-gradient(to bottom, #000 74%, transparent 100%);
+}
+.damage-grid article > div {
+  position: relative;
+  margin-top: -8px;
+  padding: 7px clamp(12px, 1.5vw, 22px) clamp(15px, 1.6vw, 24px);
 }
 .damage-grid h3,
 .glossary dt {
@@ -989,22 +972,10 @@ dialog video {
   .damage-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .damage-grid > article {
-    flex-direction: row;
-  }
-  .damage-grid img {
-    width: 56px;
-    height: 56px;
-  }
 }
 @media (max-width: 660px) {
   .damage-grid {
     gap: 10px;
-  }
-  .damage-grid > article {
-    flex-direction: column;
-    padding: 14px;
-    gap: 9px;
   }
   .glossary dl {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1042,9 +1013,6 @@ dialog video {
   min-width: 0;
   hyphens: auto;
   overflow-wrap: anywhere;
-}
-.damage-grid article > div {
-  min-width: 0;
 }
 
 /* Keep short display copy balanced and let longer paragraphs use their natural measure. */
@@ -1115,6 +1083,7 @@ dd {
   color: #ffe1ad;
 }
 .steam {
+  justify-content: center;
   margin-top: 19px;
   display: flex;
   align-items: center;
@@ -1245,23 +1214,186 @@ dd {
   }
 }
 @media (max-width: 400px) {
-  .damage-grid {
-    grid-template-columns: 1fr;
-  }
-  .damage-grid > article {
-    flex-direction: row;
-    align-items: center;
-    gap: 14px;
-    padding: 13px 15px;
-  }
   .hero-inner {
     padding-block-start: 14px;
     gap: 17px;
   }
   .hero-copy h1 {
-    width: min(61vw, 238px);
+    width: min(70vw, 275px);
   }
   .damage-grid h3 {
     font-size: 21px;
+  }
+}
+
+.press-hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.69fr) minmax(0, 1.55fr);
+  grid-template-areas:
+    "heading film"
+    "downloads film";
+  align-items: center;
+  align-content: center;
+  gap: 18px clamp(26px, 4vw, 64px);
+}
+.press-heading {
+  grid-area: heading;
+  align-self: end;
+}
+.press-hero .feature-film {
+  grid-area: film;
+}
+.press-downloads {
+  grid-area: downloads;
+  align-self: start;
+}
+.press-downloads .actions {
+  margin-top: 0;
+  gap: 10px 14px;
+}
+.press-downloads .small-links {
+  margin-top: 14px;
+  gap: 7px 18px;
+}
+.press-trailers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 44px);
+}
+.press-trailers h3 {
+  margin: 16px 0 5px;
+}
+.soundtrack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(24px, 4vw, 52px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.soundtrack a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 49px;
+  padding-block: 10px;
+  border-bottom: 1px solid #5a4a45;
+  color: var(--gold);
+}
+.soundtrack .file-spec {
+  text-decoration: none;
+  color: #d2c4b5;
+}
+.shot-portrait .open-shot {
+  width: min(100%, 332px);
+  margin-inline: auto;
+}
+.press-portrait-shots {
+  --columns: 4;
+  margin-top: 32px;
+}
+.press-portrait-shots .open-shot {
+  width: 100%;
+  max-width: 270px;
+}
+.press-portrait-shots .shot:last-child .open-shot {
+  width: min(100%, 166px);
+}
+.press-art .art-frame:is(.storeHeader, .verticalArt, .appIcon) img {
+  width: 94%;
+  height: 93%;
+  object-fit: contain;
+}
+.roster-group + .roster-group {
+  margin-top: clamp(35px, 5vw, 64px);
+}
+.roster-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 18px clamp(10px, 1.45vw, 22px);
+}
+.roster-companions .roster-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  width: min(100%, 1020px);
+  margin-inline: auto;
+}
+.roster-grid img {
+  width: 100%;
+  height: auto;
+  border: 1px solid #6e5449;
+  border-radius: 3px;
+}
+.roster-grid li {
+  min-width: 0;
+  text-align: center;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.32;
+}
+.roster-grid span {
+  display: block;
+  margin-top: 8px;
+  text-wrap: balance;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 880px) {
+  .press-portrait-shots {
+    --columns: 2;
+  }
+  .roster-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .press-hero-inner {
+    grid-template-columns: 1fr;
+    grid-template-areas: "heading" "film" "downloads";
+    gap: 18px;
+  }
+  .press-heading p {
+    margin-top: 8px;
+  }
+  .roster-companions .roster-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .press-portrait-shots {
+    --columns: 1;
+  }
+  .press-portrait-shots .open-shot {
+    width: min(100%, 332px);
+  }
+  .press-hero {
+    padding-block: 25px 32px;
+  }
+  .press-trailers,
+  .soundtrack {
+    grid-template-columns: 1fr;
+  }
+  .roster-grid li {
+    font-size: 13px;
+  }
+  .roster-companions .roster-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 350px) {
+  .hero-inner {
+    gap: 12px;
+  }
+  .hero-copy h1 {
+    width: 67vw;
+  }
+  .hero-copy .steam {
+    margin-top: 10px;
+    padding-top: 12px;
+    row-gap: 9px;
   }
 }

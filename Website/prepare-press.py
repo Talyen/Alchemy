@@ -28,6 +28,9 @@ files = {
 
     repo / "steam/store-page/masters/wordmark-reconstruction-2172x724.png": downloads / "alchemy-wordmark.png",
     repo / "steam/store-page/capsules/library-hero-3840x1240.png": downloads / "alchemy-key-art.png",
+    repo / "steam/store-page/capsules/store-header-920x430.png": downloads / "alchemy-store-header.png",
+    repo / "steam/store-page/capsules/store-vertical-748x896.png": downloads / "alchemy-vertical-art.png",
+    repo / "steam/store-page/capsules/app-icon-184.jpg": downloads / "alchemy-app-icon.jpg",
 }
 details = []
 for spec in crop_specs.values():

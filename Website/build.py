@@ -1,23 +1,60 @@
 """Build the public static site from the reviewed game copy and press assets."""
 import json
+import re
 import shutil
 import subprocess
 import sys
 from html import escape
 from pathlib import Path
+from PIL import Image, ImageOps
 
 root = Path(__file__).resolve().parent
 dist = root / "dist"
+repo = root.parent
+optimized = repo / "src/assets/optimized"
 domain = "https://alchemythegame.com"
 email = "rymcintire@gmail.com"
 video_path = "/media/knight-and-blood-countess.mp4"
 author = "Ryan McIntire"
-languages = json.loads((root.parent / "src/lib/localization/locales/languages.json").read_text())
+locales = repo / "src/lib/localization/locales"
+languages = json.loads((locales / "languages.json").read_text())
+catalog = json.loads((locales / "runtime.json").read_text())
+hero_ids = ("knight", "rogue", "ranger", "wizard", "alchemist", "warlock", "druid", "wildcard")
+companion_ids = ("wolf", "lizard-scout", "frost-whelp", "bear", "panther", "phoenix", "skeleton",
+                 "pixie", "mana-moth", "will-o-wisp", "golden-retriever", "shield-scarab", "library-owl", "fox")
+roster = {
+    "heroes": [(f"catalog.characters.{hero}.name", hero) for hero in hero_ids],
+    "companions": [(f"catalog.cardLibrary.{companion}-companion.title",
+                    ("risen-skeleton" if companion == "skeleton" else companion) + "-companion")
+                   for companion in companion_ids],
+}
+other_trailers = (
+    ("ranger-and-blight-treant", "Ranger and Blight Treant"),
+    ("warlock-and-seraph", "Warlock and Seraph"),
+)
+soundtrack = (
+    ("blood-countess", "The Blood Countess - Boss Track.mp3"),
+    ("blight-treant", "The Blight Treant.mp3"),
+    ("seraph", "The Seraph - Be Not Afraid - Boss Song.mp3"),
+    ("forge-golem", "The Forge Golem.mp3"),
+    ("frostwarden", "The Frostwarden.mp3"),
+    ("iron-bear", "The Iron Bear.mp3"),
+    ("stone-titan", "The Stone Titan - Stone Reclaims - Boss Song.mp3"),
+)
+press_art = (
+    ("logo", "alchemy-logo.webp", "logo", "png"),
+    ("wordmark", "wordmark.webp", "wordmark", "png"),
+    ("keyArt", "hero.webp", "key-art", "png"),
+    ("storeHeader", "press/store-header.webp", "store-header", "png"),
+    ("verticalArt", "press/vertical-art.webp", "vertical-art", "png"),
+    ("appIcon", "press/app-icon.webp", "app-icon", "jpg"),
+)
 copy = json.loads((root / "copy.json").read_text())
 screens = {int(k): v for k, v in json.loads((root / "gallery-crops.json").read_text()).items()}
-featured = (12, 2, 13, 10, 8, 7)
-press_order = (*featured, 11, 9, 1, 5, 6)
-stats = ((110, "cards"), (6, "reactions"), (200, "talents"), (8, "heroes"), (24, "trinkets"), (14, "companions"))
+featured = (2, 10, 8, 7, 12, 13)
+press_order = (2, 10, 8, 7, 11, 9, 1, 5, 6, 15, 12, 13, 14, 16)
+press_detail_order = (12, 13, 14, 16)
+stats = ((110, "cards"), (6, "reactions"), (200, "talents"), (len(hero_ids), "heroes"), (24, "trinkets"), (len(companion_ids), "companions"))
 damage_types = ("Burn", "Freeze", "Stun", "Poison", "Bleed", "Physical", "Holy", "Nature")
 other_keywords = ("Mana", "Health", "Block", "Armor", "Forge", "Dodge", "Thorns",
                   "Archery", "Consume", "Wish", "Leech", "Gold", "Companion")
@@ -31,6 +68,8 @@ reactions = (
     ("Venomflash", "Poison", "Burn"),
 )
 assert set(languages) == set(copy) and set(press_order) == screens.keys()
+assert set(hero_ids) == {key.split(".")[2] for key in (*catalog["messages"], *catalog["aliases"]) if key.startswith("catalog.characters.") and key.endswith(".name")}
+assert set(companion_ids) == {key.split(".")[2] for key in catalog["aliases"] if key.startswith("catalog.companionLibrary.") and key.endswith(".title")}
 assert all(set(t) == set(copy["en"]) and len(t["screenshotCaptions"]) == max(screens) for t in copy.values())
 
 icons = {
@@ -87,7 +126,7 @@ def header(t, lang, press):
     destinations = (
         [(home, "navHome"), ("#overview", "navOverview"), ("#trailer", "navTrailer"),
          ("#content", "navContent"), ("#screenshots", "navGallery"), ("#artwork", "artwork"), ("#contact", "contact")]
-        if press else [("#game", "navFeatures"), ("#modes", "navModes"), ("#screens", "navGallery"), (press_url, "pressKit")]
+        if press else [("#game", "navFeatures"), ("#heroes", "heroes"), ("#modes", "navModes"), ("#screens", "navGallery"), (press_url, "pressKit")]
     )
     links = "".join(f'<a href="{url}">{t[key]}</a>' for url, key in destinations)
     return f'''<a class="skip" href="#main">{t['skip']}</a><header class="mast"><div class="shell mast-inner">
@@ -100,10 +139,11 @@ def button(url, label, symbol, variant="red", args=""):
     return f'<a href="{url}" class="button {variant}" {args}>{icon(symbol)}<span>{label}</span></a>'
 
 
-def player(t):
-    return f'''<video controls playsinline preload="none" poster="/media/trailer-poster.webp" aria-label="Alchemy: Knight and Blood Countess">
-<source src="{video_path}" type="video/mp4"><track kind="captions" src="/media/trailer.en.vtt" srclang="en" label="English">
-<a href="{video_path}">{t['downloadTrailer']}</a></video>'''
+def player(t, url=video_path, poster="/media/trailer-poster.webp", title="Knight and Blood Countess"):
+    captions = "/media/trailer.en.vtt" if url == video_path else url.removesuffix(".mp4") + ".en.vtt"
+    return f'''<video controls playsinline preload="none" poster="{poster}" aria-label="Alchemy: {escape(title)}">
+<source src="{url}" type="video/mp4"><track kind="captions" src="{captions}" srclang="en" label="English">
+<a href="{url}">{t['downloadTrailer']}</a></video>'''
 
 
 def gallery_dialog(t):
@@ -115,8 +155,9 @@ def shot(t, n):
     name = screen["stem"]
     left, top, right, bottom = screen["box"]
     cap = caption(t, n)
+    shape = " shot-portrait" if right-left < bottom-top else ""
     preview = f'/media/screens/{name}.webp'
-    return f'''<figure class="shot"><a class="open-shot" href="/downloads/details/{name}.png" data-preview="{preview}" aria-label="{cap} {t['fullSize']}">{img(preview, cap, loading='lazy', width=right-left, height=bottom-top)}</a><figcaption>{cap}</figcaption></figure>'''
+    return f'''<figure class="shot{shape}"><a class="open-shot" href="/downloads/details/{name}.png" data-preview="{preview}" aria-label="{cap} {t['fullSize']}">{img(preview, cap, loading='lazy', width=right-left, height=bottom-top)}</a><figcaption>{cap}</figcaption></figure>'''
 
 
 def keyword_art(name):
@@ -168,6 +209,26 @@ def steam_status(t):
     return f'<span class="steam">{prefix}{logo}{suffix}</span>'
 
 
+def catalog_name(key, lang):
+    if key in catalog["aliases"]:
+        key = catalog["aliases"][key]["id"]
+    text = catalog["messages"][key][catalog["languages"].index(lang)]
+    return escape(re.sub(r"</?keyword[0-9]+>", "", text), quote=True)
+
+
+def roster_section(t, lang):
+    groups = []
+    for group, people in roster.items():
+        entries = "".join(
+            f'<li>{img("/media/roster/"+art+".webp", width=288, height=360, loading="lazy")}'
+            f'<span>{catalog_name(name, lang)}</span></li>' for name, art in people
+        )
+        groups.append(f'''<section class="roster-group roster-{group}" id="{group}" aria-labelledby="{group}-title">
+<div class="section-title"><h2 id="{group}-title">{t[group]}</h2><i></i></div>
+<ul class="roster-grid">{entries}</ul></section>''')
+    return f'<div class="ink block roster-section"><div class="shell">{"".join(groups)}</div></div>'
+
+
 def home_page(t, lang):
     press = route(lang, True)
     return f'''<main id="main"><section class="hero">
@@ -176,9 +237,9 @@ def home_page(t, lang):
 {steam_status(t)}</div>
 <figure class="feature-film" id="trailer">{player(t)}</figure></div></section>
 {stat_band(t)}
-{keyword_guide(t)}<section class="ink block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2><i></i></div><div class="modes">
+{keyword_guide(t)}{roster_section(t, lang)}<section class="charcoal block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2><i></i></div><div class="modes">
 {''.join(f'<article><div class="mode-image">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{t[key+"Desc"]}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
-<section class="charcoal block" id="screens"><div class="shell"><div class="section-title"><h2>{t["gameGallery"]}</h2><i></i><a class="text-link" href="{press}#screenshots">{t["seeAll"]}{icon("arrow")}</a></div>
+<section class="ink block" id="screens"><div class="shell"><div class="section-title"><h2>{t["gameGallery"]}</h2><i></i><a class="text-link" href="{press}#screenshots">{t["seeAll"]}{icon("arrow")}</a></div>
 <div class="home-shots">{''.join(shot(t,n) for n in featured)}</div></div></section></main>{gallery_dialog(t)}'''
 
 
@@ -186,18 +247,48 @@ def size(url):
     return f'{(root / url.lstrip("/")).stat().st_size / 1_000_000:.1f} MB'
 
 
+def press_media(t, lang):
+    videos = []
+    for slug, title in other_trailers:
+        url = f"/media/trailers/{slug}.mp4"
+        poster = f"/media/trailers/{slug}.webp"
+        videos.append(f'''<article><figure class="feature-film">{player(t, url, poster, title)}</figure>
+<h3>{title}</h3><div class="small-links"><a href="{url}" download>{t["downloadTrailer"]} (MP4)</a><a href="/media/trailers/{slug}.en.vtt" download>{t["captions"]} (EN)</a></div></article>''')
+    tracks = "".join(
+        f'<li><a href="/media/soundtrack/{key}.mp3"><span>{catalog_name(f"catalog.enemyBestiary.{key}.title", lang)}</span><span class="file-spec">MP3</span></a></li>'
+        for key, _ in soundtrack
+    )
+    return f'''<section class="ink block" id="trailers"><div class="shell">
+<div class="section-title"><h2>{t["moreTrailers"]}</h2><i></i></div>
+<div class="press-trailers">{"".join(videos)}</div></div></section>
+<section class="charcoal block" id="soundtrack"><div class="shell">
+<div class="section-title"><h2>{t["soundtrack"]}</h2><i></i></div>
+<ul class="soundtrack">{tracks}</ul></div></section>'''
+
+
 def press_page(t, lang):
     kit = "/downloads/alchemy-press-kit.zip"
     fact_url = route(lang,True)+"facts.txt"
-    art = [("logo","alchemy-logo.webp", "logo"),("wordmark","wordmark.webp","wordmark"),("keyArt","hero.webp","key-art")]
     rows = [("platform","Windows (Steam)"),("genreLabel",t['genre']),("format",t['singlePlayer']),("status",t['statusValue']),("credit",author)]
     facts_rows = "".join(f'<div><dt>{t[key]}</dt><dd>{value}</dd></div>' for key,value in rows)
-    return f'''<main id="main"><section class="press-hero"><div class="shell"><h1>{t['pressHeading']}</h1><p>{t['pressIntro']}</p><div class="actions">{button(kit,t["downloadKit"],"download",args="download")}<span class="file-spec">ZIP / {size(kit)}</span></div></div></section>
+    artwork = []
+    for key, thumb, file, extension in press_art:
+        url = f"/downloads/alchemy-{file}.{extension}"
+        artwork.append(f'''<article><a class="art-frame {key}" href="{url}" download>{img("/media/"+thumb,t[key],loading="lazy")}</a>
+<h3>{t[key]}</h3><a class="text-link" href="{url}" download>{icon("download")}{t["downloadOriginal"]} ({extension.upper()})</a></article>''')
+    return f'''<main id="main"><section class="press-hero" id="trailer"><div class="shell press-hero-inner">
+<div class="press-heading"><h1>{t['pressHeading']}</h1><p>{t['pressIntro']}</p></div>
+<figure class="feature-film">{player(t)}</figure>
+<div class="press-downloads"><div class="actions">{button(kit,t["downloadKit"],"download",args="download")}<span class="file-spec">ZIP / {size(kit)}</span></div>
+<div class="small-links"><a href="{video_path}" download>{t['downloadTrailer']} (MP4)</a><a href="/media/trailer.en.vtt" download>{t['captions']} (EN)</a><a href="/media/trailer.txt">{t['transcript']} (EN)</a></div>
+<p class="small-links"><a href="#trailers">{t["moreTrailers"]}</a><a href="#soundtrack">{t["soundtrack"]}</a></p></div>
+</div></section>
 <section class="charcoal block" id="overview"><div class="shell press-overview"><div><h2>{t['overview']}</h2><p class="intro">{t['factsDescription']}</p><a class="text-link" href="{fact_url}" download>{icon('download')}{t['factSheet']} (TXT)</a></div><dl>{facts_rows}</dl></div></section>
-<section class="ink block" id="trailer"><div class="shell film-grid"><div class="film-info"><h2>{t['footage']}</h2><h3>Knight and Blood Countess</h3><p class="file-spec">1:44 / 1080p / 60 fps</p>{button(video_path,t['downloadTrailer'],'download','outline','download')}<p class="file-spec">MP4 / {size(video_path)}</p><p class="small-links"><a href="/media/trailer.en.vtt" download>{t['captions']} (EN)</a><a href="/media/trailer.txt">{t['transcript']} (EN)</a></p></div>{player(t)}</div></section>
 {stat_band(t, press=True)}
-<section class="charcoal block" id="screenshots"><div class="shell"><div class="section-title"><h2>{t['screenshots']}</h2><i></i><span class="file-spec">PNG</span></div><div class="press-shots">{''.join(shot(t,n) for n in press_order)}</div></div></section>
-<section class="charcoal block art-section" id="artwork"><div class="shell"><div class="section-title"><h2>{t['artwork']}</h2><i></i></div><div class="press-art">{''.join(f'<article><a class="art-frame {key}" href="/downloads/alchemy-{file}.png" download>{img("/media/"+thumb,t[key],loading="lazy")}</a><h3>{t[key]}</h3><a class="text-link" href="/downloads/alchemy-{file}.png" download>{icon("download")}{t["downloadOriginal"]} (PNG)</a></article>' for key,thumb,file in art)}</div></div></section>
+<section class="charcoal block" id="screenshots"><div class="shell"><div class="section-title"><h2>{t['screenshots']}</h2><i></i><span class="file-spec">PNG</span></div><div class="press-shots">{''.join(shot(t,n) for n in press_order if n not in press_detail_order)}</div>
+<div class="press-shots press-portrait-shots">{''.join(shot(t,n) for n in press_detail_order)}</div></div></section>
+<section class="charcoal block art-section" id="artwork"><div class="shell"><div class="section-title"><h2>{t['artwork']}</h2><i></i></div><div class="press-art">{"".join(artwork)}</div></div></section>
+{press_media(t, lang)}
 <section class="ink block" id="contact"><div class="shell press-overview"><div><h2>{t['contactLabel']}</h2><h3>{author}</h3><a class="text-link" href="mailto:{email}">{icon('mail')}{email}</a></div><div><h3>{t['credit']}</h3><p class="intro">{t['rights']}</p><p>Alchemy / {author}</p></div></div></section></main>{gallery_dialog(t)}'''
 
 
@@ -211,6 +302,20 @@ def render(lang, press):
     return f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171416"><title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canonical}">{alternates}<link rel="alternate" hreflang="x-default" href="{domain+route("en",press)}"><meta property="og:title" content="{title}"><meta property="og:type" content="website"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{domain}/media/social.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/media/favicon.png"><link rel="stylesheet" href="/site.css"><script type="module" src="/site.js"></script></head><body>{header(t,lang,press)}{press_page(t,lang) if press else home_page(t,lang)}<footer><div class="shell footer-inner">{brand(route(lang))}<span>© {author}</span><a href="{route(lang,True)}">{t['pressKit']}</a><a href="{route(lang,True)}#contact">{t['contact']}</a><p class="steam-legal">{t["steamLegal"]}</p></div></footer></body></html>'''
 
 
+def prepare_site_art():
+    portraits = dist / "media/roster"
+    portraits.mkdir()
+    for group in roster.values():
+        for _, art in group:
+            with Image.open(optimized / f"{art}.webp") as original:
+                image = ImageOps.fit(original, (288, 360), method=Image.Resampling.LANCZOS, centering=(0.5, 0.35))
+                image.save(portraits / f"{art}.webp", quality=84)
+    music = dist / "media/soundtrack"
+    music.mkdir()
+    for slug, name in soundtrack:
+        shutil.copy2(repo / "public/Music" / name, music / f"{slug}.mp3")
+
+
 def build():
     (root / "facts.txt").write_text(facts(copy["en"], "en"))
     captions = [f'details/{screens[n]["stem"]}.png: {copy["en"]["screenshotCaptions"][n-1]}' for n in press_order]
@@ -221,7 +326,8 @@ def build():
     dist.mkdir()
     for folder in ["downloads","media"]:
         shutil.copytree(root/folder, dist/folder, ignore=shutil.ignore_patterns("details") if folder == "media" else None)
-    shutil.copy2(root.parent/"src/assets/optimized/alchemy-logo.webp",dist/"media/alchemy-logo.webp")
+    shutil.copy2(optimized/"alchemy-logo.webp",dist/"media/alchemy-logo.webp")
+    prepare_site_art()
     for asset in ["site.css","site.js","vercel.json"]:
         shutil.copy2(root/asset,dist/asset)
     for lang in languages:
