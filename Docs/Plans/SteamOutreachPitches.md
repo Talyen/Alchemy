@@ -5,13 +5,13 @@ updated: 2026-12-01
 
 # Alchemy pitch drafts
 
-Unsent drafts for the [vetted shortlist](./SteamOutreachShortlist.md). The first three are complete Steam-key emails with placeholders for the public store URL and a unique key per recipient. Assemble the later drafts with the appropriate access block before owner review. The existing [Knight and Blood Countess trailer](https://alchemythegame.com/press/#trailer) is the only video asset in the packet.
+Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md). The first three and all [second-wave pitches](#second-wave-pitches) have their own access lines. Assemble any draft marked `[playable access]` with the appropriate block before owner review. The existing [Knight and Blood Countess trailer](https://alchemythegame.com/press/#trailer) is the only video asset in the packet.
 
 ## Finish each message before sending
 
 - Wait for the public Steam page and a playable route. Include a tested full-game Steam key in the first message for full-game coverage. Use the public Steam demo link for demo coverage. Include the public full-game Steam page in each pitch.
 - For a Steam key, include the actual key, what it unlocks and when it becomes playable, along with [browser redemption](https://store.steampowered.com/account/registerkey). Use Release State Override keys for prerelease play and validate a test key on a non-partner account. Keep the unique recipient keys in the private delivery record. A demo pitch includes the live demo link and the full-game page if they differ.
-- Keep the press kit and trailer clickable. Include the current windows or approved dates, accurate capture permission, and the short disclosure below. Assume the recipient may record and publish once the approved wording says they can. If publication needs to wait, put the precise date, time and time zone in the initial message. If their policy requires agreement before receiving an embargoed build, send once coverage can be open instead.
+- Keep the press kit and trailer clickable. Include dates once approved, accurate capture permission and the short disclosure below. Assume the recipient may record and publish once the approved wording says they can. If publication needs to wait, put the precise date, time and time zone in the initial message. If their policy requires agreement before receiving an embargoed build, send once coverage can be open instead.
 - Check links and instructions once more from the assembled message. Use one named recipient or official inbox. Reserve follow-up for a correction or a meaningful new beat. The copy has no request for acknowledgement, coverage, or a reply.
 
 For the later drafts, use the matching text for the line marked `[playable access]`. Bracketed values are internal placeholders.
@@ -24,11 +24,11 @@ For the later drafts, use the matching text for the line marked `[playable acces
 
 > Play the free Windows demo on Steam [live demo URL]. It covers Campaign Act 1 and is available to download now. [Approved recording and publication timing.]
 
-For open coverage, use “You’re welcome to record, stream or publish from this build now” once the owner has cleared that wording. Keep the dates tentative while Steam verification is outstanding. Refresh the timing and access language to match the day of delivery. Use the January target until a date is confirmed.
+For open coverage, use “You’re welcome to record, stream or publish from this build now” once the owner has cleared that wording. Refresh the timing and access language to match the day of delivery.
 
-Use this plain-text disclosure in the later drafts. The first three already include it. It matches the [release disclosure](../RELEASE_SETUP.md#steam-ai-disclosure).
+Use this plain-text disclosure when assembling a draft with an access block. The complete pitches already include it. It matches the [release disclosure](../RELEASE_SETUP.md#steam-ai-disclosure).
 
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t generate content during play.
+> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
 
 Sign with Alchemy and the contact in the press kit. Keep both press links in the message. Recipients can get the downloadable film, captions, screenshots and fact sheet from the kit without contacting anyone.
 
@@ -42,7 +42,7 @@ Sign with Alchemy and the contact in the press kit. Keep both press links in the
 >
 > Your _Serial World_ demo piece gave readers a clear idea of what they could play. I’m making Alchemy, a single-player fantasy deckbuilder for Windows. You can build around Poison to wear enemies down over several turns, or pack Stun cards to make them skip a turn.
 >
-> Heroes head out from a Homestead to face enemies like the Blood Countess. The Steam demo covers the first act of the Campaign. I’m aiming for December for the demo and early January for the full game.
+> Heroes head out from a Homestead to face enemies like the Blood Countess. The Steam demo covers the first act of the Campaign.
 >
 > Here’s a Windows Steam key for the full game. You can play as soon as you redeem it, and you’re welcome to record or publish gameplay from the preview.
 >
@@ -52,7 +52,7 @@ Sign with Alchemy and the contact in the press kit. Keep both press links in the
 >
 > [Press kit and fact sheet](https://alchemythegame.com/press/) · [Knight and Blood Countess trailer](https://alchemythegame.com/press/#trailer)
 >
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t generate content during play.
+> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
 >
 > Thanks,
 >
@@ -68,7 +68,7 @@ Sign with Alchemy and the contact in the press kit. Keep both press links in the
 >
 > James’s _Pocket Legend_ review explained how the inventory changes what you do with a hand. In Alchemy, a fantasy roguelite deckbuilder for Windows, keywords give your deck its direction. You can stack Poison for damage over time or pick up cards that build Stun to interrupt an enemy. The gear and talents you earn give you new ways to build the next deck.
 >
-> I’m aiming for a December Steam demo and an early January full release. The key below opens the full game as soon as you redeem it. You’re welcome to capture and publish gameplay from the preview.
+> The key below opens the full game as soon as you redeem it. You’re welcome to capture and publish gameplay from the preview.
 >
 > Your key · **[STEAM_KEY_LADIESGAMERS]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
 >
@@ -76,7 +76,7 @@ Sign with Alchemy and the contact in the press kit. Keep both press links in the
 >
 > [Press kit and fact sheet](https://alchemythegame.com/press/) · [Knight and Blood Countess trailer](https://alchemythegame.com/press/#trailer)
 >
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t generate content during play.
+> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
 >
 > Thanks,
 >
@@ -92,7 +92,7 @@ Sign with Alchemy and the contact in the press kit. Keep both press links in the
 >
 > Your _Grail_ run got into how cards work together. In Alchemy, a deckbuilder I’m making for Windows, you can lean into Poison to win a long fight or pick up Stun cards to stop an enemy’s turn. There are some fun reactions along the way, too.
 >
-> The Knight is a good place to start. The full game also has Wildwood Draft if you want to pick a deck and see how far it gets against a string of bosses. I’m aiming for a December Steam demo and an early January full release.
+> The Knight is a good place to start. The full game also has Wildwood Draft if you want to pick a deck and see how far it gets against a string of bosses.
 >
 > This key unlocks the full game right away. You’re welcome to stream it or post a video from the preview.
 >
@@ -102,7 +102,7 @@ Sign with Alchemy and the contact in the press kit. Keep both press links in the
 >
 > [Press kit](https://alchemythegame.com/press/) · [Knight and Blood Countess trailer](https://alchemythegame.com/press/#trailer)
 >
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t generate content during play.
+> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
 >
 > Thanks,
 >
@@ -116,7 +116,7 @@ Sign with Alchemy and the contact in the press kit. Keep both press links in the
 >
 > Alchemy is a fantasy roguelite deckbuilder I’ve been making for Windows. Battles are one-on-one, and the order you play cards matters. Follow prepared Poison with a Burn hit and both go off together, stripping a benefit from the enemy.
 >
-> The Knight is the easiest place to get a feel for it. The build below includes the Campaign, Labyrinth and Wildwood Draft. The public Steam demo is targeted for December and the full game for early January, with exact dates still to come.
+> The Knight is the easiest place to get a feel for it. The build below includes the Campaign, Labyrinth and Wildwood Draft.
 >
 > [playable access]
 >
@@ -130,7 +130,7 @@ Sign with Alchemy and the contact in the press kit. Keep both press links in the
 >
 > Your _Shroom and Gloom_ piece got into what makes the second run interesting. I’ve been working on that part of Alchemy, a Windows roguelite deckbuilder. You can build around a reaction in one run, then come back with new gear and talents and take the same hero in a different direction.
 >
-> The Windows preview below is the full game. The Steam demo is planned for December and covers Campaign Act 1. I’m aiming for early January for the full release, with exact dates still to come.
+> The Windows preview below is the full game. The Steam demo covers Campaign Act 1.
 >
 > [playable access]
 >
@@ -146,7 +146,7 @@ Hold this draft until a private developer-contact route is verified. Use a publi
 >
 > Your _Slay the Spire 2_ beginner guide started fresh and explained each choice as it came up. Alchemy is a Windows deckbuilder where those decisions are fun to talk through. For example, you can play a Freeze for its immediate effect or set up Burn first so the same Freeze also strips Armor.
 >
-> I’d start with the Knight. The Steam demo covers Act 1, and I’m targeting early January for the full game.
+> I’d start with the Knight. The Steam demo covers Act 1.
 >
 > [playable access]
 >
@@ -162,8 +162,200 @@ Use the free First Signal route during demo week.
 >
 > Your _Rogue Wheels_ piece made it easy to see how one system changes the choices in a deckbuilder. Alchemy’s hook is the order of attacks. Freeze an enemy after building up Burn and you set off Frostfire, detonating the Burn and removing its Armor.
 >
-> I’m targeting early January for the full release.
->
 > [playable access]
 >
 > [Knight and Blood Countess trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+
+## Second-wave pitches
+
+Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choose the approved batch. Replace the Steam link with the verified public full-game page, where players can download the associated demo. Use one tested key per full-game recipient and fill the approved coverage terms before delivery. For demo pitches, send after the public install check.
+
+### Thumb Culture
+
+**To** · `enquiries@thumbculture.co.uk`
+
+**Subject** · Alchemy Windows review key
+
+> Hi Thumb Culture team,
+>
+> Your Dupery review looked at how the upgrades you earn change your next decisions. That’s a big part of Alchemy, a Windows fantasy roguelite deckbuilder. You can take the Knight out with a Burn deck, then head back to the Homestead and use the gear and talents you’ve earned to try a different build.
+>
+> Here’s a complimentary key for the full Windows game on Steam. It unlocks as soon as you redeem it. **[STEAM_KEY_THUMB_CULTURE]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+>
+> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
+>
+> Thanks,
+>
+> Alchemy
+
+### I Dream of Indie Games
+
+**To** · `angela@idreamofindie.com`
+
+**Subject** · Alchemy Steam review copy for I Dream of Indie Games
+
+> Hi Angela,
+>
+> Tricky Tom’s Shroom and Gloom review got into what you can do between fights and how that affects your next hand. I thought your team might enjoy Alchemy, a fantasy roguelite deckbuilder for Windows. Build around Poison to wear an enemy down, or lean into Stun to deny its turn. Between runs, companions, gear and Homestead upgrades give you new ways to build the same hero.
+>
+> I’d like to share a complimentary copy for editorial consideration. This key opens the full Windows game immediately. **[STEAM_KEY_I_DREAM_OF_INDIE]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+>
+> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
+>
+> Thanks,
+>
+> Alchemy
+
+### Into Indie Games
+
+**To** · `info@intoindiegames.com`
+
+**Subject** · Alchemy PC review copy for Muhit Rahman
+
+> Hi Muhit,
+>
+> Your Vampire Crawlers review asked how much the next run changes after you’ve learned the main combo. Alchemy gives you three places to test that question. Bring a build through the Campaign, take it down a branching Labyrinth route, or draft a fresh deck for a string of bosses in Wildwood Draft.
+>
+> Alchemy is a fantasy roguelite deckbuilder for Windows. Here’s a complimentary Steam key for the full game that unlocks immediately. **[STEAM_KEY_INTO_INDIE_GAMES]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+>
+> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
+>
+> Thanks,
+>
+> Alchemy
+
+### Gematsu
+
+**To** · `editor@gematsu.com`
+
+**Subject** · Fantasy deckbuilder Alchemy’s free Windows demo is live on Steam
+
+> Hi Gematsu team,
+>
+> I saw your coverage of the Serial World demo and wanted to share a Steam demo release. Alchemy is a single-player fantasy roguelite deckbuilder for Windows. In the free demo, players start Campaign Act 1 as the Knight, build around keywords like Burn or Poison, and unlock the Rogue and Ranger as they play.
+>
+> Play the free demo on Steam · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit with screenshots and fact sheet](https://alchemythegame.com/press/)
+>
+> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
+>
+> Thanks,
+>
+> Alchemy
+
+### Indie Game Demos
+
+**To** · `indiegamedemos@gmail.com`
+
+**Subject** · A Frostfire encounter for Indie Game Demos
+
+> Hi Indie Game Demos,
+>
+> I found your Shroom & Gloom gameplay short through the card-game section of Indie Game Demos. Alchemy has a moment I think would fit that format. Get Burn onto an armored enemy, then play Freeze to trigger Frostfire and strip its Armor. You can show the setup and payoff in one fight.
+>
+> The free Windows demo covers Campaign Act 1 and is playable from the Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
+>
+> Thanks,
+>
+> Alchemy
+
+### Dabble
+
+**To** · `dabblegamingyt@gmail.com`
+
+**Subject** · Alchemy demo for a deckbuilding first look
+
+> Hi Dabble,
+>
+> I liked that your Shroom & Gloom videos showed both the first run and what a build can do once the pieces come together. In Alchemy’s free demo, the Knight can lean into Poison for a long fight or start picking up Stun to interrupt enemy turns. The rewards you see along the way give you a reason to change course.
+>
+> The Windows demo covers Campaign Act 1 and is live on Steam · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
+>
+> Thanks,
+>
+> Alchemy
+
+### Nookrium
+
+**To** · `nook@nookrium.com`
+
+**Subject** · Alchemy’s playable Steam demo for a strategy roundup
+
+> Hi Nook,
+>
+> Your October Steam demo roundup made it easy to see which strategy games were worth trying. I’m making Alchemy, a Windows fantasy deckbuilder you can play one fight at a time. In the free demo, the Knight starts with Campaign Act 1. You can build around Burn, Poison or Stun and see how your companion fits the deck as you go.
+>
+> If you’re putting together another demo roundup, Alchemy is live on Steam · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+>
+> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
+>
+> Thanks,
+>
+> Alchemy
+
+### Qcento
+
+**To** · Chris via the business email in the [official YouTube bio](https://www.youtube.com/@Qcento/about)
+
+**Subject** · Alchemy Steam key for a Wildwood Draft walkthrough
+
+> Hi Chris,
+>
+> Your Journey to the Void first look gave the card decisions room to breathe. Alchemy has a mode that might suit that format. In Wildwood Draft, you pick a deck and see how far it gets against a gauntlet of bosses. The first picks give you a question to talk through. How much of the deck do you commit to one keyword when you still need a way to survive a bad hand?
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_QCENTO]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
+>
+> Thanks,
+>
+> Alchemy
+
+### Gohjoe
+
+**To** · `gohjoebusiness@gmail.com`
+
+**Subject** · Alchemy Steam key for a Poison draft run
+
+> Hey Gohjoe,
+>
+> Your Slotbound run made a whole episode out of seeing how far one build could go. Alchemy is a fantasy roguelite deckbuilder for Windows with a similar challenge in Wildwood Draft. Pick a deck with Poison as the goal, then see how many bosses it can take down before you need a different plan.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_GOHJOE]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
+>
+> Thanks,
+>
+> Alchemy
