@@ -47,7 +47,7 @@ press_art = (
     ("keyArt", "hero.webp", "key-art", "png"),
     ("storeHeader", "press/store-header.webp", "store-header", "png"),
     ("verticalArt", "press/vertical-art.webp", "vertical-art", "png"),
-    ("appIcon", "press/app-icon.webp", "app-icon", "jpg"),
+    ("appIcon", "press/app-icon.webp", "app-icon", "png"),
 )
 copy = json.loads((root / "copy.json").read_text())
 screens = {int(k): v for k, v in json.loads((root / "gallery-crops.json").read_text()).items()}

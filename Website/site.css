@@ -508,16 +508,6 @@ video {
   display: grid;
   place-items: center;
 }
-.art-frame.logo img {
-  height: 94%;
-  width: 100%;
-  object-fit: contain;
-}
-.art-frame.keyArt img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 dialog {
   width: min(1024px, calc(100% - 32px));
   max-height: calc(100dvh - 32px);
@@ -731,11 +721,6 @@ dialog video {
   background: #171417;
   border: 1px solid #8b7056;
   box-shadow: 0 16px 44px #0b080c75;
-}
-
-.art-frame.wordmark img {
-  width: 87%;
-  height: auto;
 }
 
 .shot figcaption {
@@ -1300,10 +1285,18 @@ dd {
 .press-portrait-shots .shot:last-child .open-shot {
   width: min(100%, 166px);
 }
-.press-art .art-frame:is(.storeHeader, .verticalArt, .appIcon) img {
-  width: 94%;
-  height: 93%;
+.press-art .art-frame img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 92%;
+  height: 90%;
   object-fit: contain;
+}
+.press-art .art-frame.keyArt img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .roster-group + .roster-group {
   margin-top: clamp(35px, 5vw, 64px);

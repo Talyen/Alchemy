@@ -30,7 +30,7 @@ files = {
     repo / "steam/store-page/capsules/library-hero-3840x1240.png": downloads / "alchemy-key-art.png",
     repo / "steam/store-page/capsules/store-header-920x430.png": downloads / "alchemy-store-header.png",
     repo / "steam/store-page/capsules/store-vertical-748x896.png": downloads / "alchemy-vertical-art.png",
-    repo / "steam/store-page/capsules/app-icon-184.jpg": downloads / "alchemy-app-icon.jpg",
+    repo / "steam/store-page/capsules/shortcut-icon-256.png": downloads / "alchemy-app-icon.png",
 }
 details = []
 for spec in crop_specs.values():
