@@ -748,35 +748,6 @@ dialog video {
   border: 1px solid #8b7056;
   box-shadow: 0 16px 44px #0b080c75;
 }
-.video-wrap {
-  position: relative;
-}
-.film-play {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: clamp(48px, 6vw, 62px);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 1px solid #da9d79;
-  border-radius: 50%;
-  background: #792c30eb;
-  color: #fff2e2;
-  box-shadow: 0 2px 12px #160d13b3;
-}
-.film-play svg {
-  width: 24px;
-  height: 24px;
-}
-.film-play:hover {
-  background: #9f3438;
-}
-.film-play[hidden] {
-  display: none;
-}
 @media (max-width: 600px) {
   .hero-copy {
     justify-items: center;

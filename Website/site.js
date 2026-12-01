@@ -12,24 +12,6 @@ for (const menu of document.querySelectorAll(".mast details")) {
   });
 }
 
-const playButton = document.querySelector("[data-play]");
-if (playButton) {
-  const video = playButton.parentElement.querySelector("video");
-  playButton.hidden = false;
-  playButton.addEventListener("click", () => {
-    video
-      .play()
-      .then(() => video.focus())
-      .catch(() => video.focus());
-  });
-  video.addEventListener("play", () => {
-    playButton.hidden = true;
-  });
-  video.addEventListener("ended", () => {
-    playButton.hidden = false;
-  });
-}
-
 const viewer = document.querySelector("#viewer");
 const shots = Array.from(document.querySelectorAll(".open-shot"));
 const fullImage = document.querySelector("#view-image");

@@ -34,7 +34,6 @@ assert set(languages) == set(copy) and set(press_order) == screens.keys()
 assert all(set(t) == set(copy["en"]) and len(t["screenshotCaptions"]) == max(screens) for t in copy.values())
 
 icons = {
-    "play": '<path d="M8 4.5v15L20 12Z" fill="currentColor" stroke="none"/>',
     "arrow": '<path d="M4 12h15m-6-6 6 6-6 6"/>',
     "download": '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
     "close": '<path d="m6 6 12 12M18 6 6 18"/>',
@@ -175,7 +174,7 @@ def home_page(t, lang):
 <img class="hero-art" src="/media/hero.webp" alt="" fetchpriority="high" width="2400" height="775">
 <div class="shell hero-inner"><div class="hero-copy"><h1>{img("/media/alchemy-logo.webp","Alchemy",width=1200,height=896)}</h1><p class="genre">{t['genre']}</p><p class="pitch">{t['heroPitch']}</p>
 {steam_status(t)}</div>
-<figure class="feature-film" id="trailer"><div class="video-wrap">{player(t)}<button type="button" class="film-play" data-play hidden aria-label="{t["playTrailer"]}">{icon("play")}</button></div></figure></div></section>
+<figure class="feature-film" id="trailer">{player(t)}</figure></div></section>
 {stat_band(t)}
 {keyword_guide(t)}<section class="ink block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2><i></i></div><div class="modes">
 {''.join(f'<article><div class="mode-image">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{t[key+"Desc"]}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
