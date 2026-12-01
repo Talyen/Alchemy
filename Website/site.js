@@ -12,11 +12,11 @@ for (const menu of document.querySelectorAll(".mast details")) {
   });
 }
 
-const trailers = document.querySelectorAll("main video");
-for (const trailer of trailers) {
-  trailer.addEventListener("play", () => {
-    for (const other of trailers) {
-      if (other !== trailer) other.pause();
+const players = document.querySelectorAll("main :is(video, audio)");
+for (const player of players) {
+  player.addEventListener("play", () => {
+    for (const other of players) {
+      if (other !== player) other.pause();
     }
   });
 }

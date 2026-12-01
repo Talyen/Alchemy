@@ -29,17 +29,17 @@ roster = {
                    for companion in companion_ids],
 }
 other_trailers = (
-    ("ranger-and-blight-treant", "Ranger and Blight Treant"),
-    ("warlock-and-seraph", "Warlock and Seraph"),
+    ("ranger-and-blight-treant", "trailerRanger"),
+    ("warlock-and-seraph", "trailerWarlock"),
 )
 soundtrack = (
-    ("blood-countess", "The Blood Countess - Boss Track.mp3"),
-    ("blight-treant", "The Blight Treant.mp3"),
-    ("seraph", "The Seraph - Be Not Afraid - Boss Song.mp3"),
-    ("forge-golem", "The Forge Golem.mp3"),
-    ("frostwarden", "The Frostwarden.mp3"),
-    ("iron-bear", "The Iron Bear.mp3"),
-    ("stone-titan", "The Stone Titan - Stone Reclaims - Boss Song.mp3"),
+    ("blood-countess", "The Blood Countess - Boss Track.mp3", "One More Heartbeat"),
+    ("blight-treant", "The Blight Treant.mp3", ""),
+    ("seraph", "The Seraph - Be Not Afraid - Boss Song.mp3", "Be Not Afraid"),
+    ("forge-golem", "The Forge Golem.mp3", ""),
+    ("frostwarden", "The Frostwarden.mp3", ""),
+    ("iron-bear", "The Iron Bear.mp3", ""),
+    ("stone-titan", "The Stone Titan - Stone Reclaims - Boss Song.mp3", "Stone Reclaims"),
 )
 press_art = (
     ("logo", "alchemy-logo.webp", "logo", "png"),
@@ -52,8 +52,13 @@ press_art = (
 copy = json.loads((root / "copy.json").read_text())
 screens = {int(k): v for k, v in json.loads((root / "gallery-crops.json").read_text()).items()}
 featured = (2, 10, 8, 7, 12, 13)
-press_order = (2, 10, 8, 7, 11, 9, 1, 5, 6, 15, 12, 13, 14, 16)
-press_detail_order = (12, 13, 14, 16)
+press_gallery = (
+    ("combat", "galleryCombat", (2, 10, 11, 1, 15)),
+    ("gear", "galleryGear", (7, 6, 8, 9, 16)),
+    ("homestead", "homestead", (12, 13, 14, 5)),
+)
+press_order = tuple(number for _, _, group in press_gallery for number in group)
+home_detail_shots = (12, 13)
 stats = ((110, "cards"), (6, "reactions"), (200, "talents"), (len(hero_ids), "heroes"), (24, "trinkets"), (len(companion_ids), "companions"))
 press_stat_groups = (
     ("combat", ("cards", "reactions"), ("fireball", "frostbolt", "blackjack")),
@@ -78,7 +83,7 @@ reactions = (
     ("Consecration", "Bleed", "Holy"),
     ("Venomflash", "Poison", "Burn"),
 )
-assert set(languages) == set(copy) and set(press_order) == screens.keys()
+assert set(languages) == set(copy) and len(press_order) == len(screens) and set(press_order) == screens.keys()
 assert set(hero_ids) == {key.split(".")[2] for key in (*catalog["messages"], *catalog["aliases"]) if key.startswith("catalog.characters.") and key.endswith(".name")}
 assert set(companion_ids) == {key.split(".")[2] for key in catalog["aliases"] if key.startswith("catalog.companionLibrary.") and key.endswith(".title")}
 assert all(set(t) == set(copy["en"]) and len(t["screenshotCaptions"]) == max(screens) for t in copy.values())
@@ -93,6 +98,9 @@ icons = {
     "globe": '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
     "chevron": '<path d="m6 9 6 6 6-6"/>',
     "mail": '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m4 7 8 6 8-6"/>',
+    "film": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 6 4-6 4z"/>',
+    "image": '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1"/><path d="m3 17 5-4 4 3 4-6 5 7"/>',
+    "music": '<path d="M9 18V5l11-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/>',
 }
 
 def icon(name):
@@ -115,7 +123,7 @@ def facts(t, lang):
         " / ".join(f"{number} {t[key]}" for number, key in stats),
         "", t["campaign"] + ": " + t["campaignDesc"], t["labyrinth"] + ": " + t["labyrinthDesc"],
         t["wildwood"] + ": " + t["wildwoodDesc"], "",
-        t["credit"] + ": " + author, t["contactLabel"] + ": " + email,
+        t["developer"] + ": " + author, t["contactLabel"] + ": " + email,
         domain + route(lang), domain + route(lang, True), "", t["rights"],
     ]
     return "\n".join(lines) + "\n"
@@ -146,13 +154,13 @@ def header(t, lang, press):
 <details class="language"><summary aria-label="{t["language"]}">{icon("globe")}<span>{lang.split("-")[0].upper()}</span>{icon("chevron")}</summary><ul>{options}</ul></details></div></header>'''
 
 
-def button(url, label, symbol, variant="red", args=""):
-    return f'<a href="{url}" class="button {variant}" {args}>{icon(symbol)}<span>{label}</span></a>'
+def archive_link(url, label, variant="outline"):
+    return f'<a href="{url}" class="button {variant}" download>{icon("download")}<span>{label}<small class="file-spec">ZIP / {size(url)}</small></span></a>'
 
 
-def player(t, url=video_path, poster="/media/trailer-poster.webp", title="Knight and Blood Countess"):
+def player(t, url=video_path, poster="/media/trailer-poster.webp", title_key="trailerKnight"):
     captions = "/media/trailer.en.vtt" if url == video_path else url.removesuffix(".mp4") + ".en.vtt"
-    return f'''<video controls playsinline preload="none" poster="{poster}" aria-label="Alchemy: {escape(title)}">
+    return f'''<video controls playsinline preload="none" poster="{poster}" aria-label="Alchemy: {t[title_key]}">
 <source src="{url}" type="video/mp4"><track kind="captions" src="{captions}" srclang="en" label="English">
 <a href="{url}">{t['downloadTrailer']}</a></video>'''
 
@@ -295,8 +303,8 @@ def home_page(t, lang):
 {''.join(f'<article><div class="mode-image">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{t[key+"Desc"]}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
 {keyword_guide(t, lang)}{homestead_section(t, lang)}{roster_section(t, lang)}
 <section class="charcoal block" id="screens"><div class="shell"><div class="section-title"><h2>{t["screenshots"]}</h2><i></i><a class="text-link" href="{press}#screenshots">{t["seeAll"]}{icon("arrow")}</a></div>
-<div class="home-shots">{''.join(shot(t,n) for n in featured if n not in press_detail_order)}</div>
-<div class="home-shots portrait-shots">{''.join(shot(t,n) for n in featured if n in press_detail_order)}</div></div></section></main>{gallery_dialog(t)}'''
+<div class="home-shots">{''.join(shot(t,n) for n in featured if n not in home_detail_shots)}</div>
+<div class="home-shots portrait-shots">{''.join(shot(t,n) for n in home_detail_shots)}</div></div></section></main>{gallery_dialog(t)}'''
 
 
 def size(url):
@@ -305,31 +313,61 @@ def size(url):
 
 def press_videos(t):
     videos = []
-    for slug, title in other_trailers:
+    for slug, title_key in other_trailers:
         url = f"/media/trailers/{slug}.mp4"
         poster = f"/media/trailers/{slug}.webp"
-        videos.append(f'''<article><figure class="feature-film">{player(t, url, poster, title)}</figure>
-<h3>{title}</h3><div class="small-links"><a href="{url}" download aria-label="{t["downloadTrailer"]} (MP4) / {escape(title, quote=True)}">{t["downloadTrailer"]} (MP4)</a><a href="/media/trailers/{slug}.en.vtt" download aria-label="{t["captions"]} (EN) / {escape(title, quote=True)}">{t["captions"]} (EN)</a></div></article>''')
+        title = t[title_key]
+        videos.append(f'''<article><figure class="feature-film">{player(t, url, poster, title_key)}</figure>
+<h3>{title}</h3><div class="small-links"><a href="{url}" download aria-label="{t["downloadTrailer"]} (MP4) / {title}">{t["downloadTrailer"]} (MP4)</a><a href="/media/trailers/{slug}.en.vtt" download aria-label="{t["captions"]} (EN) / {title}">{t["captions"]} (EN)</a></div></article>''')
     return f'''<section class="ink block" id="trailers"><div class="shell">
 <div class="section-title"><h2>{t["moreTrailers"]}</h2><i></i></div>
 <div class="press-trailers">{"".join(videos)}</div></div></section>'''
 
 
 def press_soundtrack(t, lang):
-    tracks = "".join(
-        f'<li><a href="/media/soundtrack/{key}.mp3"><span>{catalog_name(f"catalog.enemyBestiary.{key}.title", lang)}</span><span class="file-spec">MP3</span></a></li>'
-        for key, _ in soundtrack
-    )
+    tracks = []
+    for key, _, song in soundtrack:
+        name = catalog_name(f"catalog.enemyBestiary.{key}.title", lang)
+        subtitle = f'<p lang="en">{song}</p>' if song else ""
+        tracks.append(f'''<li class="track">
+{img(f"/media/bosses/{key}.webp", loading="lazy", width=640, height=384)}
+<div class="track-body"><div><h3 id="track-{key}">{name}</h3>{subtitle}</div>
+<audio aria-labelledby="track-{key}" controls controlslist="nodownload" preload="none" src="/media/soundtrack/{key}.mp3"></audio>
+<a class="text-link" href="/media/soundtrack/{key}.mp3" download aria-label="{t["download"]} MP3 / {name}">{icon("download")}{t["download"]} MP3</a>
+</div></li>''')
     return f'''<section class="charcoal block" id="soundtrack"><div class="shell">
 <div class="section-title"><h2>{t["soundtrack"]}</h2><i></i></div>
-<ul class="soundtrack">{tracks}</ul></div></section>'''
+<ul class="soundtrack">{"".join(tracks)}</ul></div></section>'''
+
+
+def press_screenshots(t):
+    links = "".join(f'<a href="#screenshots-{section}">{t[key]}</a>' for section, key, _ in press_gallery)
+    groups = "".join(f'''<section class="gallery-group" id="screenshots-{section}" aria-labelledby="gallery-{section}-title">
+<h3 id="gallery-{section}-title">{t[key]}</h3>
+<div class="press-shots">{''.join(shot(t,n) for n in numbers)}</div></section>'''
+                     for section, key, numbers in press_gallery)
+    return f'''<section class="charcoal block" id="screenshots"><div class="shell">
+<div class="section-title"><h2>{t['screenshots']}</h2><i></i></div>
+<div class="gallery-tools">{archive_link("/downloads/alchemy-screenshots.zip", t["downloadScreenshots"])}
+<nav class="gallery-index" aria-label="{t["galleryCategories"]}">{links}</nav></div>
+{groups}</div></section>'''
 
 
 def press_page(t, lang):
     kit = "/downloads/alchemy-press-kit.zip"
     fact_url = route(lang,True)+"facts.txt"
-    rows = [("platform","Windows (Steam)"),("genreLabel",t['genre']),("format",t['singlePlayer']),("status",t['statusValue']),("credit",author)]
+    rows = [("platform","Windows (Steam)"),("format",t['singlePlayer']),("status",t['statusValue']),("developer",author)]
     facts_rows = "".join(f'<div><dt>{t[key]}</dt><dd>{value}</dd></div>' for key,value in rows)
+    resources = (
+        (fact_url, "factSheet", "download", "download"),
+        ("#trailers", "moreTrailers", "film", ""),
+        ("#screenshots", "screenshots", "image", ""),
+        ("#artwork", "artwork", "image", ""),
+        ("#soundtrack", "soundtrack", "music", ""),
+        ("#contact", "contactLabel", "mail", ""),
+    )
+    resource_links = "".join(f'<a href="{url}" {attribute}>{icon(symbol)}<span>{t[key]}</span></a>'
+                             for url, key, symbol, attribute in resources)
     artwork = []
     artwork_formats = " / ".join(sorted({item[-1].upper() for item in press_art}))
     for key, thumb, file, extension in press_art:
@@ -340,17 +378,19 @@ def press_page(t, lang):
     return f'''<main id="main"><section class="press-hero" id="trailer"><div class="shell press-hero-inner">
 <div class="press-heading"><h1>{t['pressHeading']}</h1><p>{t['pressIntro']}</p></div>
 <figure class="feature-film">{player(t)}</figure>
-<div class="press-downloads"><div class="actions">{button(kit,t["downloadKit"],"download",args="download")}<span class="file-spec">ZIP / {size(kit)}</span></div>
-<div class="small-links"><a href="{video_path}" download>{t['downloadTrailer']} (MP4)</a><a href="/media/trailer.en.vtt" download>{t['captions']} (EN)</a><a href="/media/trailer.txt">{t['transcript']} (EN)</a></div>
-<p class="small-links"><a href="#trailers">{t["moreTrailers"]}</a><a href="#soundtrack">{t["soundtrack"]}</a></p></div>
+<div class="small-links press-trailer-files"><a href="{video_path}" download aria-label="{t['downloadTrailer']} (MP4)">{t['navTrailer']} (MP4)</a><a href="/media/trailer.en.vtt" download>{t['captions']} (EN)</a><a href="/media/trailer.txt">{t['transcript']} (EN)</a></div>
 </div></section>
-<section class="charcoal block" id="overview"><div class="shell press-overview"><div><h2>{t['overview']}</h2><p class="intro">{t['factsDescription']}</p><a class="text-link" href="{fact_url}" download>{icon('download')}{t['factSheet']} (TXT)</a></div><dl>{facts_rows}</dl></div></section>
-{press_videos(t)}{press_stats(t)}
-<section class="charcoal block" id="screenshots"><div class="shell"><div class="section-title"><h2>{t['screenshots']}</h2><i></i><span class="file-spec">PNG</span></div><div class="press-shots press-wide-shots">{''.join(shot(t,n) for n in press_order if n not in press_detail_order)}</div>
-<div class="press-shots press-portrait-shots portrait-shots">{''.join(shot(t,n) for n in press_detail_order)}</div></div></section>
+<div class="press-resource-band"><nav class="shell press-resources" aria-label="{t['pressResources']}">{archive_link(kit, t["downloadKit"], "red")}{resource_links}</nav></div>
+<section class="charcoal block" id="overview"><div class="shell press-overview">
+<div><h2>{t['overview']}</h2><p class="intro">{keyword_text(t, lang, t['factsDescription'])}</p></div>
+<dl>{facts_rows}</dl></div></section>
+{press_videos(t)}{press_stats(t)}{press_screenshots(t)}
 <section class="charcoal block art-section" id="artwork"><div class="shell"><div class="section-title"><h2>{t['artwork']}</h2><i></i><span class="file-spec">{artwork_formats}</span></div><div class="press-art">{"".join(artwork)}</div></div></section>
 {press_soundtrack(t, lang)}
-<section class="ink block" id="contact"><div class="shell press-overview"><div><h2>{t['contactLabel']}</h2><h3>{author}</h3><a class="text-link" href="mailto:{email}">{icon('mail')}{email}</a></div><div><h3>{t['credit']}</h3><p class="intro">{t['rights']}</p><p>Alchemy / {author}</p></div></div></section></main>{gallery_dialog(t)}'''
+<section class="ink block" id="contact"><div class="shell press-overview">
+<div><h2>{t['contactLabel']}</h2><p class="intro">{author}</p><a class="text-link" href="mailto:{email}">{icon('mail')}{email}</a></div>
+<div class="press-usage"><h3>{t['editorialUse']}</h3><p>{t['rights']}</p></div>
+</div></section></main>{gallery_dialog(t)}'''
 
 
 def render(lang, press):
@@ -381,8 +421,14 @@ def prepare_site_art():
             original.save(editorial / f"{art}.webp", quality=84)
     music = dist / "media/soundtrack"
     music.mkdir()
-    for slug, name in soundtrack:
+    bosses = dist / "media/bosses"
+    bosses.mkdir()
+    for slug, name, _ in soundtrack:
         shutil.copy2(repo / "public/Music" / name, music / f"{slug}.mp3")
+        art = slug if slug == "iron-bear" else f"the-{slug}"
+        with Image.open(optimized / f"{art}.webp") as original:
+            preview = ImageOps.fit(original, (640, 384), Image.Resampling.LANCZOS, centering=(0.5, 0.38))
+            preview.save(bosses / f"{slug}.webp", quality=84)
 
 
 def build():

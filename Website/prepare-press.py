@@ -63,15 +63,23 @@ else:
     with logo.open("wb") as output:
         subprocess.run(["git", "show", "HEAD:" + logo_path], cwd=repo, stdout=output, check=True)
 targets = [*files.values(), *details, logo]
+screenshots_zip = downloads / "alchemy-screenshots.zip"
+press_zip = downloads / "alchemy-press-kit.zip"
+archives = {press_zip, screenshots_zip}
 for old in downloads.rglob("*"):
-    if old.is_file() and old not in targets and old.name != "alchemy-press-kit.zip":
+    if old.is_file() and old not in targets and old not in archives:
         old.unlink()
 
-temporary_archive = downloads / ".alchemy-press-kit.zip.tmp"
-archive = downloads / "alchemy-press-kit.zip"
-with zipfile.ZipFile(temporary_archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as bundle:
-    for target in targets:
-        bundle.write(target, Path("alchemy-press-kit") / target.relative_to(downloads))
-temporary_archive.replace(archive)
 
-print(f"Prepared {len(targets)} files and {archive.name} ({archive.stat().st_size / 1024 / 1024:.1f} MiB).")
+def bundle_files(archive, items):
+    temporary_archive = downloads / f".{archive.name}.tmp"
+    with zipfile.ZipFile(temporary_archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as bundle:
+        for target in items:
+            bundle.write(target, Path(archive.stem) / target.relative_to(downloads))
+    temporary_archive.replace(archive)
+    print(f"Prepared {archive.name} with {len(items)} files ({archive.stat().st_size / 1024 / 1024:.1f} MiB).")
+
+
+bundle_files(press_zip, targets)
+bundle_files(screenshots_zip, [target for target in targets if target.parent in (screenshots, detail_dir)
+                              or target.name == "screenshot-captions.txt"])
