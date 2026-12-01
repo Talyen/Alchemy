@@ -9,21 +9,16 @@ Unsent drafts for the [vetted shortlist](./SteamOutreachShortlist.md). Each mess
 
 ## Finish each message before sending
 
-- Choose one playable route and include it in the first private message. Use a tested recipient-specific full-build download during Steam verification, a suitable Steam key once available, or the playable Steam demo for demo coverage. Wait for a working route before sending a hands-on pitch.
-- For a standalone build, put a direct download in the email plus a short readme with Windows requirements, installation and launch steps, the build version and any known issues. Test the link from a fresh Windows machine as a recipient, including download, install, launch, first fight, save and relaunch. The recipient can use the link without requesting access or signing in to a file host. Set the link to last through the coverage window. [Standalone build check](./SteamLaunchMarketing.md#choose-a-playable-access-route)
-- For a Steam key, include the actual key, what it unlocks and when it becomes playable, along with [browser redemption](https://store.steampowered.com/account/registerkey). Keep unique keys and private build links in the private delivery record. A demo pitch includes the live demo link and the full-game page if they differ.
+- Wait for the public Steam page and a playable route. Include a tested full-game Steam key in the first message for full-game coverage. Use the public Steam demo link for demo coverage. Include the public full-game Steam page in each pitch.
+- For a Steam key, include the actual key, what it unlocks and when it becomes playable, along with [browser redemption](https://store.steampowered.com/account/registerkey). Use Release State Override keys for prerelease play and validate a test key on a non-partner account. Keep the unique recipient keys in the private delivery record. A demo pitch includes the live demo link and the full-game page if they differ.
 - Keep the press kit and trailer clickable. Include the current windows or approved dates, accurate capture permission, and the short disclosure below. Assume the recipient may record and publish once the approved wording says they can. If publication needs to wait, put the precise date, time and time zone in the initial message. If their policy requires agreement before receiving an embargoed build, send once coverage can be open instead.
 - Check links and instructions once more from the assembled message. Use one named recipient or official inbox. Reserve follow-up for a correction or a meaningful new beat. The copy has no request for acknowledgement, coverage, or a reply.
 
 Choose the matching text for the line marked `[playable access]`. Bracketed values are internal placeholders.
 
-**Standalone Windows preview**
-
-> Windows full-game preview [private download]. [One sentence with the actual install and launch steps.] The included readme covers requirements, build [version] and [known issues, if any]. [Approved recording and publication timing.]
-
 **Steam review key**
 
-> Full game on Windows via Steam. Redeem [key] at https://store.steampowered.com/account/registerkey. It [unlocks immediately / unlocks at verified release time]. [Approved recording and publication timing.]
+> Full game on Windows via Steam [public store page]. Redeem [key] at https://store.steampowered.com/account/registerkey. It [unlocks immediately / unlocks at verified release time]. [Approved recording and publication timing.]
 
 **Public demo**
 
@@ -45,7 +40,7 @@ Sign with Alchemy and the contact in the press kit. Keep both press links in the
 >
 > I’m making Alchemy, a single-player fantasy deckbuilder for Windows. In a fight, you can build up Burn and then Freeze the enemy to detonate it and strip its Armor. That’s the sort of choice I wanted each hand to give you.
 >
-> Your piece on the first _Serial World_ demo covered what players could actually try. Alchemy’s demo covers the first act of its Campaign. I’m aiming for December for the Steam demo and early January for the full game, pending Steam verification. The setting follows heroes out from a Homestead into a world of hostile creatures and bosses, including the Blood Countess in the trailer.
+> Your piece on the first _Serial World_ demo covered what players could actually try. Alchemy’s demo covers the first act of its Campaign. I’m aiming for December for the Steam demo and early January for the full game, with exact dates still to come. The setting follows heroes out from a Homestead into a world of hostile creatures and bosses, including the Blood Countess in the trailer.
 >
 > [playable access]
 >
@@ -59,7 +54,7 @@ Sign with Alchemy and the contact in the press kit. Keep both press links in the
 >
 > James’s _Pocket Legend_ review took the time to explain how the inventory changes what you do on a turn. In Alchemy, it’s the order of the cards. A Freeze can set off the Burn you built up earlier, which changes what you want to keep in your deck.
 >
-> Alchemy is a fantasy roguelite deckbuilder for Windows. As you come back from runs, the gear and talents you’ve earned give you different ways to build the next deck. I’m aiming for a December demo on Steam and an early January full release, pending Steam verification.
+> Alchemy is a fantasy roguelite deckbuilder for Windows. As you come back from runs, the gear and talents you’ve earned give you different ways to build the next deck. I’m aiming for a December demo on Steam and an early January full release, with exact dates still to come.
 >
 > [playable access]
 >
@@ -73,7 +68,7 @@ Sign with Alchemy and the contact in the press kit. Keep both press links in the
 >
 > Your _Grail_ run showed what happens when cards start setting each other off. There’s a version of that in Alchemy where you pick the order yourself. Build up Burn, then Freeze the target and you’ll detonate it and strip its Armor.
 >
-> The Knight is a good place to start blind. The full build also has Wildwood Draft if you’d rather lean straight into picking a deck and seeing how far it gets you. I’m targeting a December Steam demo and early January release, pending Steam verification.
+> The Knight is a good place to start blind. The full build also has Wildwood Draft if you’d rather lean straight into picking a deck and seeing how far it gets you. I’m targeting a December Steam demo and early January release, with exact dates still to come.
 >
 > [playable access]
 >
@@ -87,7 +82,7 @@ Sign with Alchemy and the contact in the press kit. Keep both press links in the
 >
 > Alchemy is a fantasy roguelite deckbuilder I’ve been making for Windows. Battles are one-on-one, and the order you play cards matters. Follow prepared Poison with a Burn hit and both go off together, stripping a benefit from the enemy.
 >
-> The Knight is the easiest place to get a feel for it. The build below includes the Campaign, Labyrinth and Wildwood Draft. The public Steam demo is targeted for December and the full game for early January, pending Steam verification.
+> The Knight is the easiest place to get a feel for it. The build below includes the Campaign, Labyrinth and Wildwood Draft. The public Steam demo is targeted for December and the full game for early January, with exact dates still to come.
 >
 > [playable access]
 >
@@ -101,7 +96,7 @@ Sign with Alchemy and the contact in the press kit. Keep both press links in the
 >
 > Your _Shroom and Gloom_ piece got into what makes the second run interesting. I’ve been working on that part of Alchemy, a Windows roguelite deckbuilder. You can build around a reaction in one run, then come back with new gear and talents and take the same hero in a different direction.
 >
-> The Windows preview below is the full game. The Steam demo is planned for December and covers Campaign Act 1. I’m aiming for early January for the full release, pending Steam verification.
+> The Windows preview below is the full game. The Steam demo is planned for December and covers Campaign Act 1. I’m aiming for early January for the full release, with exact dates still to come.
 >
 > [playable access]
 >
