@@ -5,7 +5,7 @@ updated: 2026-12-01
 
 # Alchemy press and creator shortlist
 
-December 2026 demo and early January 2027 full release remain internal targets while Steam verification is pending. This plan covers the first English-language batch and an unsent second wave. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) for every trailer link and the [press kit](https://alchemythegame.com/press/) for the fact sheet, images and downloads.
+December 2026 demo and early January 2027 full release remain internal targets while Steam verification is pending. This plan covers three English-language outreach waves. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) for every trailer link and the [press kit](https://alchemythegame.com/press/) for the fact sheet, images and downloads.
 
 ## Due diligence
 
@@ -51,3 +51,24 @@ Use the [nine new pitches](./SteamOutreachPitches.md#second-wave-pitches) as the
 
 - **Retromation** explicitly declines games with AI-generated content in the channel’s 2026 policy. [Channel policy](https://www.youtube.com/channel/UC4Xj6emHTXnKHUq8btUuN6A)
 - **So Many Games** says it avoids reviewing games with disclosed AI assets. [Editorial statement](https://somanygames.co.uk/review/restory-chill-electronics-repairs/)
+
+## Third wave
+
+Start with MonsterVine for demo news and GameSpew or RPGFan for a full-game review. Dex is the reach prospect for a challenge run. Use the [seven unsent drafts](./SteamOutreachPitches.md#third-wave-pitches) with the same owner approval, disclosure and playable-access checks as the earlier batches. Willingness to cover Alchemy’s AI-generated assets remains unconfirmed. Prefer one relevant, private route per recipient.
+
+### Press outlets
+
+- **GameSpew** · Full-game PC review. Kim Snaith covered _Shroom & Gloom_ in September, making a case for what it adds to an already familiar genre. Pitch how Alchemy’s companions and Homestead change what a player can build on the next run. Its developer inbox is `hello@gamespew.com` and its review policy rules out payment for reviews. [Coverage](https://www.gamespew.com/2026/09/shroom-and-gloom-early-access/) · [Developer contact](https://www.gamespew.com/contact/) · [Review policy](https://www.gamespew.com/review-policy/)
+- **RPGFan** · Full-game review from a turn-based RPG perspective. Jerry Williams covered how unlocks change runs in _Slay the Spire II_, and the outlet covered the resource decisions in _HARMA_ hands-on. Pitch the three-act Campaign, companion abilities and progression back at the Homestead. Use the **Press Inquiry** option on the official form. [Slay the Spire II hands-on](https://www.rpgfan.com/2026/03/14/slay-the-spire-ii-hands-on-and-slay-some-monsters-while-youre-at-it/) · [HARMA hands-on](https://www.rpgfan.com/2026/03/25/tokyo-indie-games-summit-2026-overview/) · [Press form](https://www.rpgfan.com/contact/)
+- **MonsterVine** · Public-demo news. Will Saw published a standalone announcement for the _Veil of Madness_ Steam demo and the site also covers PC deckbuilders such as _Monster Train 2_. Pitch an already-playable Windows demo and a concrete card interaction to show in the story. Will publishes `will@monstervine.com` on the demo article. The site has reviewed games containing AI assets and criticized their use. [Demo coverage and contact](https://monstervine.com/2026/08/veil-of-madness-steam-demo-release/) · [Monster Train 2 review](https://monstervine.com/2025/05/monster-train-2-review/) · [Dark Auction review](https://monstervine.com/2026/02/dark-auction-review/)
+- **GamingTrend** · Public-demo announcement. The news desk covered the Steam demo for _Zodiac Mountain_ and more recently reported on the playable _Mr Magpie’s Harmless Card Game_ demo alongside launch news. Offer a concise demo item to `news@gamingtrend.com`, its designated announcement inbox. [Zodiac Mountain demo](https://gamingtrend.com/news/zodiac-mountain-demo-out-now-on-steam/) · [Mr Magpie news](https://gamingtrend.com/news/mr-magpies-harmless-card-game-gets-matt-mercer-and-a-console-launch/) · [News desk](https://gamingtrend.com/about-us/)
+
+### Content creators and podcasts
+
+- **Dex** · Full-game video challenge. His September _Dungeon Clawler_ video beat the final boss without the claw and showed roughly 101K views in the indexed snapshot. Pitch a Wildwood Draft run that leans on Stun and see how far that strategy holds up. His official channel designates an address for business inquiries. Confirm the address there before delivery. [Official channel](https://www.youtube.com/@DexTag/about) · [Dungeon Clawler challenge](https://www.youtube.com/watch?v=f_FvPju1Fjw)
+- **Fresh Juice** · Playable demo for an indie podcast segment. Episode 149 reviewed _Shroom and Gloom_, and the show notes invite developers to pitch at `freshjuicepod@gmail.com`. The show has discussed AI clones and its editors’ appetite for Alchemy’s disclosed assets is unknown. Pitch Act 1 as something the hosts can compare notes on after choosing different keywords. [Episode and developer inbox](https://podcasts.apple.com/fr/podcast/fresh-juice-an-indie-game-podcast/id1711412023?l=en-GB) · [Official channel](https://www.youtube.com/@FreshJuicePod)
+- **Shrike** · Public-demo walkthrough. The channel’s _Mechborn_ video played a Campaign run and then tested Swarm mode. Its long-form format fits explaining Act 1 card picks as they come up. The creator’s site links an official social account. Hold the draft until a private business contact or an open DM route is confirmed. [Mechborn demo video](https://www.youtube.com/watch?v=D4p-jRaUf20) · [Creator site and links](https://www.shrikegames.com/about.html)
+
+### Exclusion from this search
+
+- **Gideon’s Gaming** has relevant review coverage and a published policy against covering games with generative AI art. [Coverage policy](https://gideonsgaming.com/about-us/)
