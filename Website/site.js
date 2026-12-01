@@ -25,6 +25,7 @@ const viewer = document.querySelector("#viewer");
 const shots = Array.from(document.querySelectorAll(".open-shot"));
 const fullImage = document.querySelector("#view-image");
 let current = 0;
+let opener;
 function showShot(index) {
   current = (index + shots.length) % shots.length;
   const shot = shots[current];
@@ -40,6 +41,7 @@ shots.forEach((shot, index) => {
     if (typeof viewer.showModal !== "function" || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
       return;
     event.preventDefault();
+    opener = shot;
     showShot(index);
     viewer.showModal();
   });
@@ -53,6 +55,7 @@ viewer.addEventListener("keydown", (event) => {
     showShot(current + (event.key === "ArrowRight" ? 1 : -1));
   }
 });
+viewer.addEventListener("close", () => opener?.focus({ preventScroll: true }));
 document.querySelectorAll("dialog").forEach((dialog) => {
   dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => {

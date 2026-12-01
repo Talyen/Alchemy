@@ -532,9 +532,13 @@ video:focus-visible {
   display: grid;
   place-items: center;
 }
-dialog {
+#viewer {
+  --viewer-top: clamp(12px, 6dvh, 64px);
+  position: fixed;
+  inset-block: var(--viewer-top) auto;
+  margin: 0 auto;
   width: min(1024px, calc(100% - 32px));
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100dvh - var(--viewer-top) - 12px);
   padding: 0;
   color: var(--paper);
   background: #201b1c;
@@ -564,13 +568,16 @@ body:has(dialog[open]) {
   font-size: 15px;
 }
 .dialog-foot a {
+  display: inline-grid;
+  place-items: center;
+  min-height: 36px;
   color: #e9c99f;
   font-size: 13px;
 }
-dialog img,
-dialog video {
+#view-image {
+  display: block;
   width: 100%;
-  max-height: 69dvh;
+  max-height: min(69dvh, max(88px, calc(100dvh - var(--viewer-top) - 152px)));
   object-fit: contain;
   background: #111;
 }
@@ -579,8 +586,8 @@ dialog video {
   gap: 6px;
 }
 .icon-button {
-  min-width: 40px;
-  min-height: 40px;
+  min-width: 44px;
+  min-height: 44px;
   display: grid;
   place-items: center;
   border: 1px solid #66544c;
@@ -590,6 +597,9 @@ dialog video {
 }
 .icon-button:hover {
   background: #4b3534;
+}
+#viewer [data-close] {
+  margin-inline-start: 8px;
 }
 @media (min-width: 1600px) {
   .hero-art {
@@ -749,11 +759,9 @@ dialog video {
 #viewer .dialog-foot {
   display: grid;
   grid-template-columns: 1fr;
+  gap: 0;
   justify-items: center;
   text-align: center;
-}
-#viewer #view-image {
-  display: block;
 }
 .guide-intro {
   margin: -15px 0 25px;
@@ -1661,6 +1669,98 @@ dd {
     margin-top: 10px;
     padding-top: 12px;
     row-gap: 9px;
+  }
+}
+
+@media (max-width: 600px) and (max-height: 700px) and (orientation: portrait) {
+  .hero-inner {
+    gap: 9px;
+    padding-block-start: 12px;
+  }
+  .hero-copy {
+    display: contents;
+  }
+  .hero-copy > * {
+    justify-self: center;
+    text-align: center;
+  }
+  .hero-copy h1 {
+    width: min(68vw, 265px);
+  }
+  .hero .genre {
+    margin-top: 0;
+    font-size: clamp(20px, 6vw, 24px);
+  }
+  .hero .pitch {
+    margin-top: 0;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .hero-copy .steam {
+    order: 1;
+    margin-top: 0;
+    padding-block: 7px 0;
+    column-gap: 12px;
+  }
+  .hero-copy .steam img {
+    height: 35px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero-inner,
+  .press-hero-inner {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.45fr);
+    gap: 10px clamp(16px, 4vw, 42px);
+  }
+  .hero-inner,
+  .press-hero {
+    padding-block: clamp(12px, 4dvh, 22px);
+  }
+  .hero-copy h1 {
+    width: min(100%, 39dvh);
+  }
+  .hero .genre {
+    margin-top: 6px;
+    font-size: clamp(20px, 5.5dvh, 26px);
+  }
+  .hero .pitch,
+  .press-hero p {
+    margin-top: 7px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .hero-copy .steam {
+    margin-top: 8px;
+    padding-block: 7px 0;
+    gap: 5px 9px;
+    font-size: 13px;
+  }
+  .hero-copy .steam img {
+    height: 32px;
+  }
+  .hero .feature-film,
+  .press-hero .feature-film {
+    width: min(100%, calc((100dvh - 100px) * 16 / 9));
+    justify-self: center;
+  }
+  .press-hero-inner {
+    grid-template-areas: "heading film" "files film";
+  }
+  .press-hero h1 {
+    font-size: clamp(27px, 5vw, 46px);
+  }
+  .press-trailer-files {
+    column-gap: 10px;
+  }
+  .press-trailer-files a {
+    font-size: 13px;
+  }
+}
+
+@media (max-height: 360px) and (orientation: landscape) {
+  .hero .feature-film {
+    align-self: start;
   }
 }
 

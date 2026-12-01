@@ -166,7 +166,15 @@ def player(t, url=video_path, poster="/media/trailer-poster.webp", title_key="tr
 
 
 def gallery_dialog(t):
-    return f'''<dialog id="viewer" aria-label="{t['gallery']}"><div class="dialog-head"><span id="position"></span><button class="icon-button" data-close aria-label="{t['close']}">{icon("close")}</button></div><img id="view-image" alt=""><div class="dialog-foot"><div><p id="view-caption"></p><a id="original" download>{t['downloadOriginal']} (PNG)</a></div><div class="controls"><button class="icon-button" data-step="-1" aria-label="{t['previous']}">{icon("previous")}</button><button class="icon-button" data-step="1" aria-label="{t['next']}">{icon("next")}</button></div></div></dialog>'''
+    return f'''<dialog id="viewer" aria-label="{t['gallery']}">
+<div class="dialog-head"><span id="position"></span><div class="controls">
+<button class="icon-button" data-step="-1" aria-label="{t['previous']}">{icon("previous")}</button>
+<button class="icon-button" data-step="1" aria-label="{t['next']}">{icon("next")}</button>
+<button class="icon-button" data-close autofocus aria-label="{t['close']}">{icon("close")}</button>
+</div></div>
+<img id="view-image" alt="">
+<div class="dialog-foot"><p id="view-caption" role="status"></p><a id="original" download>{t['downloadOriginal']} (PNG)</a></div>
+</dialog>'''
 
 
 def shot(t, n):
