@@ -55,6 +55,17 @@ featured = (2, 10, 8, 7, 12, 13)
 press_order = (2, 10, 8, 7, 11, 9, 1, 5, 6, 15, 12, 13, 14, 16)
 press_detail_order = (12, 13, 14, 16)
 stats = ((110, "cards"), (6, "reactions"), (200, "talents"), (len(hero_ids), "heroes"), (24, "trinkets"), (len(companion_ids), "companions"))
+press_stat_groups = (
+    ("combat", ("cards", "reactions"), ("fireball", "frostbolt", "blackjack")),
+    ("progression", ("talents", "trinkets"), ("talent-forge", "lucky-clover")),
+    ("party", ("heroes", "companions"), ("ranger", "wolf-companion")),
+)
+homestead_features = (
+    ("Buildings", "alchemy-lab"),
+    ("Farm", "wheat-field"),
+    ("Research", "detect-magic"),
+    ("Bonds", "companion-sanctuary"),
+)
 damage_types = ("Burn", "Freeze", "Stun", "Poison", "Bleed", "Physical", "Holy", "Nature")
 other_keywords = ("Mana", "Health", "Block", "Armor", "Forge", "Dodge", "Thorns",
                   "Archery", "Consume", "Wish", "Leech", "Gold", "Companion")
@@ -126,7 +137,7 @@ def header(t, lang, press):
     destinations = (
         [(home, "navHome"), ("#overview", "navOverview"), ("#trailer", "navTrailer"),
          ("#content", "navContent"), ("#screenshots", "navGallery"), ("#artwork", "artwork"), ("#contact", "contact")]
-        if press else [("#game", "navFeatures"), ("#heroes", "heroes"), ("#modes", "navModes"), ("#screens", "navGallery"), (press_url, "pressKit")]
+        if press else [("#modes", "navModes"), ("#game", "mechanicsTitle"), ("#homestead", "homestead"), ("#heroes", "heroes"), ("#screens", "navGallery"), (press_url, "pressKit")]
     )
     links = "".join(f'<a href="{url}">{t[key]}</a>' for url, key in destinations)
     return f'''<a class="skip" href="#main">{t['skip']}</a><header class="mast"><div class="shell mast-inner">
@@ -155,49 +166,92 @@ def shot(t, n):
     name = screen["stem"]
     left, top, right, bottom = screen["box"]
     cap = caption(t, n)
-    shape = " shot-portrait" if right-left < bottom-top else ""
     preview = f'/media/screens/{name}.webp'
-    return f'''<figure class="shot{shape}"><a class="open-shot" href="/downloads/details/{name}.png" data-preview="{preview}" aria-label="{cap} {t['fullSize']}">{img(preview, cap, loading='lazy', width=right-left, height=bottom-top)}</a><figcaption>{cap}</figcaption></figure>'''
-
+    source = f'/media/screens/{screen["thumb"]}.webp' if "thumb" in screen else preview
+    width, height = screen.get("thumbSize", (right-left, bottom-top))
+    return f'''<figure class="shot"><a class="open-shot" href="/downloads/details/{name}.png" data-preview="{preview}" aria-label="{cap} {t['fullSize']}">{img(source, cap, loading='lazy', width=width, height=height)}</a><figcaption>{cap}</figcaption></figure>'''
 
 def keyword_art(name):
     return img(f"/media/keywords/{name.lower()}.webp", loading="lazy", width=320, height=320)
 
 
-def keyword_guide(t):
-    tiles = []
-    for name in damage_types:
-        tiles.append(f'''<article class="damage damage-{name.lower()}">{keyword_art(name)}<div>
-<h3>{t["keyword"+name]}</h3><p>{t["keyword"+name+"Desc"]}</p></div></article>''')
-    glossary = "".join(f'<div><dt>{t["keyword"+name]}</dt><dd>{t["keyword"+name+"Desc"]}</dd></div>' for name in other_keywords)
+def keyword_icon(name):
+    return f'<svg class="keyword-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="/media/keyword-icons.svg#{name.lower()}"></use></svg>'
+
+
+def keyword_label(t, name):
+    return f'<span class="keyword kw-{name.lower()}">{keyword_icon(name)}{t["keyword"+name]}</span>'
+
+
+def keyword_text(t, lang, text):
+    labels = {t["keyword" + name]: name.lower() for name in (*damage_types, *other_keywords)}
+    alternatives = "|".join(re.escape(label) for label in sorted(labels, key=len, reverse=True))
+    pattern = alternatives if lang in {"ja", "zh-Hans"} else r"(?<!\w)(?:" + alternatives + r")(?!\w)"
+    return re.sub(pattern, lambda match: f'<span class="keyword-term kw-{labels[match[0]]}">{match[0]}</span>', text)
+
+
+def keyword_guide(t, lang):
+    tiles = "".join(
+        f'''<article class="damage kw-{name.lower()}">{keyword_art(name)}<div class="damage-copy">
+<h3>{keyword_label(t, name)}</h3><p>{keyword_text(t, lang, t["keyword"+name+"Desc"])}</p></div></article>'''
+        for name in damage_types
+    )
+    glossary = "".join(
+        f'<div><dt>{keyword_label(t, name)}</dt><dd>{keyword_text(t, lang, t["keyword"+name+"Desc"])}</dd></div>'
+        for name in other_keywords
+    )
     choices = []
     for index, (name, first, second) in enumerate(reactions):
         radio = "reaction-" + name.lower()
         title = t["reaction"+name]
-        first_type = f'<div class="ingredient">{keyword_art(first)}<strong>{t["keyword"+first]}</strong></div>'
-        second_type = f'<div class="ingredient">{keyword_art(second)}<strong>{t["keyword"+second]}</strong></div>'
+        first_type = f'<div class="ingredient"><span class="ingredient-icon kw-{first.lower()}">{keyword_icon(first)}</span><strong class="keyword-term kw-{first.lower()}">{t["keyword"+first]}</strong></div>'
+        second_type = f'<div class="ingredient"><span class="ingredient-icon kw-{second.lower()}">{keyword_icon(second)}</span><strong class="keyword-term kw-{second.lower()}">{t["keyword"+second]}</strong></div>'
         choices.append(f'''<div class="reaction-choice" style="--slot:{index+1};--mobile-row:{index//3+1};--mobile-slot:{index%3+1}">
 <input type="radio" id="{radio}" name="reaction" aria-controls="{radio}-panel" {"checked" if index == 0 else ""}>
 <label for="{radio}">{title}</label>
 <div class="reaction-panel" id="{radio}-panel" role="region" aria-label="{title}"><div class="ingredients">{first_type}<span class="join" aria-hidden="true">+</span>{second_type}</div>
-<span class="reaction-arrow" aria-hidden="true">→</span><div class="payoff"><h4>{title}</h4><p>{t["reaction"+name+"Desc"]}</p></div></div></div>''')
+<span class="reaction-arrow" aria-hidden="true">→</span><div class="payoff"><h4>{title}</h4><p>{keyword_text(t, lang, t["reaction"+name+"Desc"])}</p></div></div></div>''')
     return f'''<section class="charcoal block" id="game"><div class="shell">
 <div class="section-title"><h2>{t["mechanicsTitle"]}</h2><i></i></div>
-<p class="guide-intro">{t["mechanicsIntro"]}</p><div class="damage-grid">{"".join(tiles)}</div>
+<p class="guide-intro">{t["mechanicsIntro"]}</p><div class="damage-grid">{tiles}</div>
 <details class="glossary"><summary>{t["otherKeywords"]}{icon("chevron")}</summary><dl>{glossary}</dl></details>
-<div class="reaction-guide"><h3 id="reaction-heading">{t["reactionTitle"]}</h3><p>{t["reactionIntro"]}</p>
+<div class="reaction-guide"><h3 id="reaction-heading">{t["reactionTitle"]}</h3><p>{keyword_text(t, lang, t["reactionIntro"])}</p>
 <div class="reaction-board" role="radiogroup" aria-labelledby="reaction-heading">{"".join(choices)}</div></div>
 </div></section>'''
 
 
-def stat_band(t, press=False):
-    heading = f'<h2 id="content-title">{t["navContent"]}</h2>' if press else ""
-    label = 'aria-labelledby="content-title"' if press else f'aria-label="{t["gameHeading"]}"'
+def stat_band(t):
     items = "".join(
         f'<li class="stat-{key}">{img("/media/stats/"+key+".webp", width=192, height=192, loading="lazy")}'
         f'<b>{number}</b><span>{t[key]}</span></li>' for number, key in stats
     )
-    return f'<section id="content" class="stat-band" {label}><div class="shell">{heading}<ul class="stats">{items}</ul></div></section>'
+    return f'<section id="content" class="stat-band" aria-label="{t["gameHeading"]}"><div class="shell"><ul class="stats">{items}</ul></div></section>'
+
+
+def press_stats(t):
+    counts = {key: count for count, key in stats}
+    panels = []
+    for group, keys, artwork in press_stat_groups:
+        values = "".join(f'<li class="stat-{key}"><b>{counts[key]}</b><span>{t[key]}</span></li>' for key in keys)
+        art = "".join(img(f"/media/editorial/{name}.webp", loading="lazy") for name in artwork)
+        panels.append(f'<div class="press-stat press-stat-{group}"><div class="press-stat-art">{art}</div><ul>{values}</ul></div>')
+    return f'''<section id="content" class="ink block" aria-labelledby="content-title"><div class="shell">
+<div class="section-title"><h2 id="content-title">{t["pressContent"]}</h2><i></i></div>
+<div class="press-stats-grid">{"".join(panels)}</div></div></section>'''
+
+
+def homestead_section(t, lang):
+    cards = []
+    for name, art in homestead_features:
+        title = t["homestead" + name]
+        detail = keyword_text(t, lang, t["homestead" + name + "Desc"])
+        cards.append(f'''<article class="homestead-feature homestead-{name.lower()}">
+{img("/media/editorial/"+art+".webp", loading="lazy")}
+<div><h3>{title}</h3><p>{detail}</p></div></article>''')
+    return f'''<section class="ink block" id="homestead" aria-labelledby="homestead-title"><div class="shell">
+<div class="section-title"><h2 id="homestead-title">{t["homestead"]}</h2><i></i></div>
+<p class="guide-intro">{t["homesteadIntro"]}</p><div class="homestead-grid">{"".join(cards)}</div>
+</div></section>'''
 
 
 def steam_status(t):
@@ -233,35 +287,40 @@ def home_page(t, lang):
     press = route(lang, True)
     return f'''<main id="main"><section class="hero">
 <img class="hero-art" src="/media/hero.webp" alt="" fetchpriority="high" width="2400" height="775">
-<div class="shell hero-inner"><div class="hero-copy"><h1>{img("/media/alchemy-logo.webp","Alchemy",width=1200,height=896)}</h1><p class="genre">{t['genre']}</p><p class="pitch">{t['heroPitch']}</p>
+<div class="shell hero-inner"><div class="hero-copy"><h1>{img("/media/alchemy-logo.webp","Alchemy",width=1200,height=896)}</h1><p class="genre">{t['genre']}</p><p class="pitch">{keyword_text(t, lang, t['heroPitch'])}</p>
 {steam_status(t)}</div>
 <figure class="feature-film" id="trailer">{player(t)}</figure></div></section>
 {stat_band(t)}
-{keyword_guide(t)}{roster_section(t, lang)}<section class="charcoal block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2><i></i></div><div class="modes">
+<section class="ink block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2><i></i></div><div class="modes">
 {''.join(f'<article><div class="mode-image">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{t[key+"Desc"]}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
-<section class="ink block" id="screens"><div class="shell"><div class="section-title"><h2>{t["gameGallery"]}</h2><i></i><a class="text-link" href="{press}#screenshots">{t["seeAll"]}{icon("arrow")}</a></div>
-<div class="home-shots">{''.join(shot(t,n) for n in featured)}</div></div></section></main>{gallery_dialog(t)}'''
+{keyword_guide(t, lang)}{homestead_section(t, lang)}{roster_section(t, lang)}
+<section class="charcoal block" id="screens"><div class="shell"><div class="section-title"><h2>{t["screenshots"]}</h2><i></i><a class="text-link" href="{press}#screenshots">{t["seeAll"]}{icon("arrow")}</a></div>
+<div class="home-shots">{''.join(shot(t,n) for n in featured if n not in press_detail_order)}</div>
+<div class="home-shots portrait-shots">{''.join(shot(t,n) for n in featured if n in press_detail_order)}</div></div></section></main>{gallery_dialog(t)}'''
 
 
 def size(url):
     return f'{(root / url.lstrip("/")).stat().st_size / 1_000_000:.1f} MB'
 
 
-def press_media(t, lang):
+def press_videos(t):
     videos = []
     for slug, title in other_trailers:
         url = f"/media/trailers/{slug}.mp4"
         poster = f"/media/trailers/{slug}.webp"
         videos.append(f'''<article><figure class="feature-film">{player(t, url, poster, title)}</figure>
 <h3>{title}</h3><div class="small-links"><a href="{url}" download>{t["downloadTrailer"]} (MP4)</a><a href="/media/trailers/{slug}.en.vtt" download>{t["captions"]} (EN)</a></div></article>''')
+    return f'''<section class="ink block" id="trailers"><div class="shell">
+<div class="section-title"><h2>{t["moreTrailers"]}</h2><i></i></div>
+<div class="press-trailers">{"".join(videos)}</div></div></section>'''
+
+
+def press_soundtrack(t, lang):
     tracks = "".join(
         f'<li><a href="/media/soundtrack/{key}.mp3"><span>{catalog_name(f"catalog.enemyBestiary.{key}.title", lang)}</span><span class="file-spec">MP3</span></a></li>'
         for key, _ in soundtrack
     )
-    return f'''<section class="ink block" id="trailers"><div class="shell">
-<div class="section-title"><h2>{t["moreTrailers"]}</h2><i></i></div>
-<div class="press-trailers">{"".join(videos)}</div></div></section>
-<section class="charcoal block" id="soundtrack"><div class="shell">
+    return f'''<section class="charcoal block" id="soundtrack"><div class="shell">
 <div class="section-title"><h2>{t["soundtrack"]}</h2><i></i></div>
 <ul class="soundtrack">{tracks}</ul></div></section>'''
 
@@ -284,11 +343,11 @@ def press_page(t, lang):
 <p class="small-links"><a href="#trailers">{t["moreTrailers"]}</a><a href="#soundtrack">{t["soundtrack"]}</a></p></div>
 </div></section>
 <section class="charcoal block" id="overview"><div class="shell press-overview"><div><h2>{t['overview']}</h2><p class="intro">{t['factsDescription']}</p><a class="text-link" href="{fact_url}" download>{icon('download')}{t['factSheet']} (TXT)</a></div><dl>{facts_rows}</dl></div></section>
-{stat_band(t, press=True)}
-<section class="charcoal block" id="screenshots"><div class="shell"><div class="section-title"><h2>{t['screenshots']}</h2><i></i><span class="file-spec">PNG</span></div><div class="press-shots">{''.join(shot(t,n) for n in press_order if n not in press_detail_order)}</div>
-<div class="press-shots press-portrait-shots">{''.join(shot(t,n) for n in press_detail_order)}</div></div></section>
+{press_videos(t)}{press_stats(t)}
+<section class="charcoal block" id="screenshots"><div class="shell"><div class="section-title"><h2>{t['screenshots']}</h2><i></i><span class="file-spec">PNG</span></div><div class="press-shots press-wide-shots">{''.join(shot(t,n) for n in press_order if n not in press_detail_order)}</div>
+<div class="press-shots press-portrait-shots portrait-shots">{''.join(shot(t,n) for n in press_detail_order)}</div></div></section>
 <section class="charcoal block art-section" id="artwork"><div class="shell"><div class="section-title"><h2>{t['artwork']}</h2><i></i></div><div class="press-art">{"".join(artwork)}</div></div></section>
-{press_media(t, lang)}
+{press_soundtrack(t, lang)}
 <section class="ink block" id="contact"><div class="shell press-overview"><div><h2>{t['contactLabel']}</h2><h3>{author}</h3><a class="text-link" href="mailto:{email}">{icon('mail')}{email}</a></div><div><h3>{t['credit']}</h3><p class="intro">{t['rights']}</p><p>Alchemy / {author}</p></div></div></section></main>{gallery_dialog(t)}'''
 
 
@@ -310,6 +369,14 @@ def prepare_site_art():
             with Image.open(optimized / f"{art}.webp") as original:
                 image = ImageOps.fit(original, (288, 360), method=Image.Resampling.LANCZOS, centering=(0.5, 0.35))
                 image.save(portraits / f"{art}.webp", quality=84)
+    editorial = dist / "media/editorial"
+    editorial.mkdir()
+    art_names = {art for _, _, artwork in press_stat_groups for art in artwork}
+    art_names.update(art for _, art in homestead_features)
+    for art in sorted(art_names):
+        with Image.open(optimized / f"{art}.webp") as original:
+            original.thumbnail((820, 640), Image.Resampling.LANCZOS)
+            original.save(editorial / f"{art}.webp", quality=84)
     music = dist / "media/soundtrack"
     music.mkdir()
     for slug, name in soundtrack:

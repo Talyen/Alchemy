@@ -12,6 +12,15 @@ for (const menu of document.querySelectorAll(".mast details")) {
   });
 }
 
+const trailers = document.querySelectorAll("main video");
+for (const trailer of trailers) {
+  trailer.addEventListener("play", () => {
+    for (const other of trailers) {
+      if (other !== trailer) other.pause();
+    }
+  });
+}
+
 const viewer = document.querySelector("#viewer");
 const shots = Array.from(document.querySelectorAll(".open-shot"));
 const fullImage = document.querySelector("#view-image");
