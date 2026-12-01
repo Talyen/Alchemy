@@ -1,23 +1,31 @@
-# Full-game Steam store copy — discussion draft
+# Alchemy Steam store copy for review
 
-This English proposal was drafted in the Steam asset workshop. It is **not approved
-or published**. It does not replace the existing full-game and demo
-[store-copy source](../store-copy.source.json) or [localized drafts](../localized-store-copy.json).
-Review launch scope and wording first; update and review all supported languages
-only after the English wording is settled. The demo has separate, narrower scope.
+English review copy for the [Steam packet](./review-packet.md). The current [full-game and demo source](../store-copy.source.json) and [localized drafts](../localized-store-copy.json) remain the baseline until this wording is approved. After approval, apply the final wording through the [localization workflow](../../Docs/LOCALIZATION.md#qualification-and-steam).
 
-## Short description
+## Alchemy
 
-Build your deck, fight alongside animal companions, and grow stronger between runs in Alchemy, a fantasy roguelite deckbuilder. Choose a hero and take on the Campaign, Labyrinth, or Wildwood Draft.
+### Short description
 
-## About this game
+Build a deck around elemental reactions in Alchemy, a fantasy roguelite deckbuilder. Fight alongside companions, collect gear, and grow stronger between runs in the Campaign, Labyrinth, and Wildwood Draft.
 
-Choose a hero, build a deck, and face enemies one card at a time. In Alchemy, each run is a chance to explore new card combinations, find equipment, and bring a companion into battle.
+### About this game
 
-**Build around your hero.** Start with a distinctive deck and shape it as you play. Combine attacks, defenses, and effects such as Burn, Poison, Bleed, and Freeze to suit the challenges ahead.
+Choose a hero, build a deck, and fight one-on-one card battles. The order you play your cards matters. Build up Burn, then Freeze an enemy to trigger Frostfire and strip its Armor.
 
-**Bring a companion.** Fight alongside creatures with their own abilities, from a loyal Wolf to a Fox or Frost Whelp. Strengthen your bonds as you develop your Homestead.
+**Fight alongside a companion.** Bring a Wolf, a Fox, a Frost Whelp, or another companion into battle. They bring abilities of their own, and you can strengthen your bonds at the Homestead.
 
-**Choose your path.** Journey through the three-act Campaign, navigate the branching Labyrinth, or draft a deck for the Wildwood's endless boss gauntlet.
+**Choose where to play.** Take on the three-act Campaign, find your way through the branching Labyrinth, or draft a deck in Wildwood Draft and see how far it takes you through an endless gauntlet of bosses.
 
-**Make progress between runs.** Earn talents, develop your Homestead, and collect Gear and Trinkets to prepare for future adventures.
+**Make progress between runs.** Earn Talents, upgrade your Homestead, and collect Gear and Trinkets that give you new ways to build your next deck.
+
+## Alchemy Demo
+
+### Short description
+
+Play Act 1 of Alchemy's Campaign in this free fantasy roguelite deckbuilder demo. Build a deck, try elemental reactions, and unlock the Rogue and Ranger as you play.
+
+### About the demo
+
+Start as the Knight on Novice and play the first act of the Campaign. Shape your deck after battles, fight alongside companions, and develop your Homestead between runs. Unlock the Rogue and Ranger and replay Act 1 with a different deck.
+
+Use this scope for the demo's text on the full-game page. Keep save-transfer claims out of this draft until the [demo-to-full import and Steam Cloud checks](../../Docs/STEAM_DEMO_CHECKLIST.md#physical-steam-acceptance-evidence) pass.

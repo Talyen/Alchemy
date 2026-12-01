@@ -57,9 +57,11 @@ for example:
 > artwork, music, in-game descriptions, and localization. The game does not
 > generate AI content during gameplay.
 
-Sound effects are not AI-generated, per the owner's later clarification; their
-sources and rights still require the provenance review. Include AI-assisted
-localization in the survey when used. Valve's
+The owner confirmed commercial-use permission for all current music and sound
+effects. Sound effects are not AI-generated. The
+[canonical rights record](../THIRD_PARTY_NOTICES.md#asset-provenance-register)
+links to the sound-effect inventory and records gaps in upstream source evidence.
+Include AI-assisted localization in the survey when used. Valve's
 [Content Survey](https://partner.steamgames.com/doc/gettingstarted/contentsurvey)
 requires disclosure of shipped player-consumed AI content and adequate rights;
 it does not require a public per-asset rights inventory. Keep the survey current

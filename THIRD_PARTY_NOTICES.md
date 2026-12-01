@@ -8,10 +8,15 @@ On October 23, 2026, Ryan McIntire confirmed that original game artwork and
 music were created by him using AI tools, that the applicable tools/accounts
 permitted commercial use at creation, and that no third-party samples or source
 material were used for those assets. He later clarified that sound effects are
-not AI-generated. Their actual sources and distribution terms require review;
-the earlier AI-audio provenance assertion must not be relied on for sound
-effects. AI content is prepared during development; the game does not generate
-AI content during play. Third-party fonts and software retain the notices below.
+not AI-generated. AI content is prepared during development. The game does not
+generate AI content during play.
+
+On December 1, 2026, the project owner confirmed commercial-use permission for
+all current Alchemy music and sound effects. This is the owner's confirmation of
+permission for the current assets. Some effects have incomplete upstream
+source, license-document or attribution records. The
+[shipped sound-effect inventory](./Docs/design/audio-review/shipped-sound-inventory.md)
+records the evidence that is available.
 
 ## Software dependencies
 
@@ -32,19 +37,21 @@ option have been removed; this notice retains the attribution for that earlier w
 
 ## Asset provenance register
 
-Every third-party art, audio, music, or font source must be recorded before a
-public release. Keep one row per source pack or licensor and link the local
-license or receipt when redistribution terms are not public.
+Record permission for all distributed assets. For identified third-party
+sources, keep the pack or licensor and the applicable license or evidence
+location. Use the dated owner confirmation above as the permission record for
+the current audio. Record gaps and add individual evidence when available.
+Honor any attribution conditions attached to the source.
 
-| Asset group                                          | Source / licensor                                                                        | License or permission                                      | Attribution required                         | Local evidence                                                                                        |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Original Alchemy code, documentation, and visual art | Ryan McIntire                                                                            | CC BY-NC 4.0                                               | Yes                                          | [LICENSE.md](./LICENSE.md); Owner confirmation above; artwork created using AI                        |
-| Inter font (`public/fonts/Inter.woff2`)              | [The Inter Project Authors](https://github.com/rsms/inter/tree/66647c0bb)                | SIL Open Font License 1.1                                  | Preserve license notice                      | [Local license copy](./public/licenses/inter-ofl.txt)                                                 |
-| Noto Sans SC (`public/fonts/noto-sans-sc.ttf`)       | [Noto Sans SC authors](https://github.com/google/fonts/tree/main/ofl/notosanssc)         | SIL Open Font License 1.1; catalog subset of variable font | Preserve license notice                      | [Local license copy](./public/licenses/noto-sans-sc-ofl.txt)                                          |
-| Noto Sans (`public/fonts/noto-sans.ttf`)             | [Noto Sans authors](https://github.com/google/fonts/tree/main/ofl/notosans)              | SIL Open Font License 1.1; catalog subset of variable font | Preserve license notice                      | [Local license copy](./public/licenses/noto-sans-ofl.txt)                                             |
-| Noto Sans JP (`public/fonts/noto-sans-jp.ttf`)       | Adobe; see local copyright notice                                                        | SIL Open Font License 1.1; catalog subset of variable font | Preserve license notice                      | [Local license copy](./public/licenses/noto-sans-jp-ofl.txt)                                          |
-| Registered and curated game sound effects            | [Sound asset registry](./scripts/assets/sound-assets.mjs); source identification pending | Not AI-generated; distribution terms pending review        | Pending source and license review            | [Approved source ledger](./Docs/design/audio-review/approved-choices.json); owner clarification above |
-| Registered game music                                | [Track links below](#music-source-links)                                                 | Commercial-use entitlement at creation confirmed           | No third-party source attribution identified | Owner confirmation above; source registry and embedded metadata where present                         |
+| Asset group                                          | Source / licensor                                                                       | License or permission                                        | Attribution required                                                | Local evidence                                                                                         |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Original Alchemy code, documentation, and visual art | Ryan McIntire                                                                           | CC BY-NC 4.0                                                 | Yes                                                                 | [LICENSE.md](./LICENSE.md); Owner confirmation above; artwork created using AI                         |
+| Inter font (`public/fonts/Inter.woff2`)              | [The Inter Project Authors](https://github.com/rsms/inter/tree/66647c0bb)               | SIL Open Font License 1.1                                    | Preserve license notice                                             | [Local license copy](./public/licenses/inter-ofl.txt)                                                  |
+| Noto Sans SC (`public/fonts/noto-sans-sc.ttf`)       | [Noto Sans SC authors](https://github.com/google/fonts/tree/main/ofl/notosanssc)        | SIL Open Font License 1.1; catalog subset of variable font   | Preserve license notice                                             | [Local license copy](./public/licenses/noto-sans-sc-ofl.txt)                                           |
+| Noto Sans (`public/fonts/noto-sans.ttf`)             | [Noto Sans authors](https://github.com/google/fonts/tree/main/ofl/notosans)             | SIL Open Font License 1.1; catalog subset of variable font   | Preserve license notice                                             | [Local license copy](./public/licenses/noto-sans-ofl.txt)                                              |
+| Noto Sans JP (`public/fonts/noto-sans-jp.ttf`)       | Adobe; see local copyright notice                                                       | SIL Open Font License 1.1; catalog subset of variable font   | Preserve license notice                                             | [Local license copy](./public/licenses/noto-sans-jp-ofl.txt)                                           |
+| Registered and curated game sound effects            | [Shipped sound-effect inventory](./Docs/design/audio-review/shipped-sound-inventory.md) | Commercial use confirmed by the owner on December 1, 2026    | Follow applicable source terms. Some source records are incomplete. | [Sound approval ledger](./Docs/design/audio-review/approved-choices.json) and owner confirmation above |
+| Registered game music                                | [Track links below](#music-source-links)                                                | Commercial use confirmed at creation and on December 1, 2026 | No third-party source attribution identified                        | Owner confirmation above; source registry and embedded metadata where present                          |
 
 Files whose provenance is not represented above are not cleared for public
 distribution merely because they exist in `assets/sources/`, `public/`,
@@ -58,8 +65,9 @@ The Inter WOFF2 name table identifies version 4.001 and project commit
 The [sound asset registry](./scripts/assets/sound-assets.mjs) and
 [approved cue mappings](./Docs/design/audio-review/approved-choices.json) retain
 source paths, hashes and excerpt boundaries for processing and listening review.
-Those technical records do not themselves establish ownership or commercial-use
-permission. Review each source and its terms before public distribution.
+Commercial-release permission rests on the license, permission or ownership
+behind each source. The current audio confirmation and technical evidence are
+recorded together above.
 
 ### Music source links
 
@@ -102,5 +110,5 @@ Before promoting a public build:
 5. Reconfirm commercial-use terms if new tools, account tiers or third-party
    source material are introduced; disclose shipped AI content in Steamworks.
 
-The sound-effect source and rights review remains open. New third-party sources
-also require their own permission and notices.
+For new sources or a change in how an asset is distributed, confirm permission
+and document any required notices for that use.
