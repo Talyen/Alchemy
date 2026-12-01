@@ -40,9 +40,9 @@ icons = {
     "close": '<path d="m6 6 12 12M18 6 6 18"/>',
     "previous": '<path d="m14.5 5-7 7 7 7"/>',
     "next": '<path d="m9.5 5 7 7-7 7"/>',
+    "menu": '<path d="M3 6h18M3 12h18M3 18h18"/>',
     "globe": '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
     "chevron": '<path d="m6 9 6 6 6-6"/>',
-    "steam": '<circle cx="16.2" cy="7.8" r="4.6"/><circle cx="16.2" cy="7.8" r="2.3"/><path d="m12 9-4.3 5.1 3.5 2.5 5.3-4.4M2 14l5.6 2.4m-2.9.9a4 4 0 1 0 4.5-5"/>',
     "mail": '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m4 7 8 6 8-6"/>',
 }
 
@@ -85,9 +85,15 @@ def header(t, lang, press):
     home = route(lang)
     press_url = route(lang, True)
     options = "".join(f'<li><a href="{route(k, press)}" lang="{k}" hreflang="{k}" {"aria-current=page" if k == lang else ""}>{v["name"]}</a></li>' for k, v in languages.items())
-    current = ' aria-current="page"' if press else ""
+    destinations = (
+        [(home, "navHome"), ("#overview", "navOverview"), ("#trailer", "navTrailer"),
+         ("#content", "navContent"), ("#screenshots", "navGallery"), ("#artwork", "artwork"), ("#contact", "contact")]
+        if press else [("#game", "navFeatures"), ("#modes", "navModes"), ("#screens", "navGallery"), (press_url, "pressKit")]
+    )
+    links = "".join(f'<a href="{url}">{t[key]}</a>' for url, key in destinations)
     return f'''<a class="skip" href="#main">{t['skip']}</a><header class="mast"><div class="shell mast-inner">
-{brand(home)}<nav class="main-nav" aria-label="{t['navGame']}"><a href="{home}#game">{t['navGame']}</a><a href="{home}#screens">{t['navGallery']}</a><a href="{press_url}"{current}>{t['pressKit']}</a></nav>
+{brand(home)}<nav class="main-nav" aria-label="{t['navMain']}">{links}</nav>
+<details class="compact-nav"><summary aria-label="{t['navMain']}">{icon("menu")}</summary><nav aria-label="{t['navMain']}">{links}</nav></details>
 <details class="language"><summary aria-label="{t["language"]}">{icon("globe")}<span>{lang.split("-")[0].upper()}</span>{icon("chevron")}</summary><ul>{options}</ul></details></div></header>'''
 
 
@@ -144,14 +150,33 @@ def keyword_guide(t):
 </div></section>'''
 
 
+def stat_band(t, press=False):
+    heading = f'<h2 id="content-title">{t["navContent"]}</h2>' if press else ""
+    label = 'aria-labelledby="content-title"' if press else f'aria-label="{t["gameHeading"]}"'
+    items = "".join(
+        f'<li class="stat-{key}">{img("/media/stats/"+key+".webp", width=192, height=192, loading="lazy")}'
+        f'<b>{number}</b><span>{t[key]}</span></li>' for number, key in stats
+    )
+    return f'<section id="content" class="stat-band" {label}><div class="shell">{heading}<ul class="stats">{items}</ul></div></section>'
+
+
+def steam_status(t):
+    before, platform, after = t["steamSoon"].partition("Steam")
+    assert platform, "The localized Steam status must include the platform name."
+    logo = img("/media/steam-logo.png", "Steam", width=890, height=269)
+    prefix = f'<span>{before.strip()}</span>' if before else ""
+    suffix = f'<span>{after.strip()}</span>' if after else ""
+    return f'<span class="steam">{prefix}{logo}{suffix}</span>'
+
+
 def home_page(t, lang):
     press = route(lang, True)
     return f'''<main id="main"><section class="hero">
 <img class="hero-art" src="/media/hero.webp" alt="" fetchpriority="high" width="2400" height="775">
 <div class="shell hero-inner"><div class="hero-copy"><h1>{img("/media/alchemy-logo.webp","Alchemy",width=1200,height=896)}</h1><p class="genre">{t['genre']}</p><p class="pitch">{t['heroPitch']}</p>
-<span class="steam">{icon("steam")}{t['steamSoon']}</span></div>
-<figure class="feature-film" id="trailer"><div class="video-wrap">{player(t)}<button type="button" class="film-play" data-play hidden>{icon("play")}{t["playTrailer"]}</button></div><figcaption><span>Knight and Blood Countess</span><span>1:44</span></figcaption></figure></div></section>
-<section class="stat-band" aria-label="{t['gameHeading']}"><div class="shell stats">{''.join(f'<div><b>{n}</b><span>{t[k]}</span></div>' for n,k in stats)}</div></section>
+{steam_status(t)}</div>
+<figure class="feature-film" id="trailer"><div class="video-wrap">{player(t)}<button type="button" class="film-play" data-play hidden>{icon("play")}{t["playTrailer"]}</button></div></figure></div></section>
+{stat_band(t)}
 {keyword_guide(t)}<section class="ink block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2><i></i></div><div class="modes">
 {''.join(f'<article><div class="mode-image">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{t[key+"Desc"]}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
 <section class="charcoal block" id="screens"><div class="shell"><div class="section-title"><h2>{t["gameGallery"]}</h2><i></i><a class="text-link" href="{press}#screenshots">{t["seeAll"]}{icon("arrow")}</a></div>
@@ -166,13 +191,12 @@ def press_page(t, lang):
     kit = "/downloads/alchemy-press-kit.zip"
     fact_url = route(lang,True)+"facts.txt"
     art = [("logo","alchemy-logo.webp", "logo"),("wordmark","wordmark.webp","wordmark"),("keyArt","hero.webp","key-art")]
-    links = "".join(f'<a href="#{target}">{t[key]}</a>' for target,key in [('overview','overview'),('trailer','footage'),('screenshots','screenshots'),('artwork','artwork'),('contact','contact')])
     rows = [("platform","Windows (Steam)"),("genreLabel",t['genre']),("format",t['singlePlayer']),("status",t['statusValue']),("credit",author)]
     facts_rows = "".join(f'<div><dt>{t[key]}</dt><dd>{value}</dd></div>' for key,value in rows)
     return f'''<main id="main"><section class="press-hero"><div class="shell"><h1>{t['pressHeading']}</h1><p>{t['pressIntro']}</p><div class="actions">{button(kit,t["downloadKit"],"download",args="download")}<span class="file-spec">ZIP / {size(kit)}</span></div></div></section>
-<nav class="section-nav" aria-label="{t['pressKit']}"><div class="shell">{links}</div></nav>
 <section class="charcoal block" id="overview"><div class="shell press-overview"><div><h2>{t['overview']}</h2><p class="intro">{t['factsDescription']}</p><a class="text-link" href="{fact_url}" download>{icon('download')}{t['factSheet']} (TXT)</a></div><dl>{facts_rows}</dl></div></section>
 <section class="ink block" id="trailer"><div class="shell film-grid"><div class="film-info"><h2>{t['footage']}</h2><h3>Knight and Blood Countess</h3><p class="file-spec">1:44 / 1080p / 60 fps</p>{button(video_path,t['downloadTrailer'],'download','outline','download')}<p class="file-spec">MP4 / {size(video_path)}</p><p class="small-links"><a href="/media/trailer.en.vtt" download>{t['captions']} (EN)</a><a href="/media/trailer.txt">{t['transcript']} (EN)</a></p></div>{player(t)}</div></section>
+{stat_band(t, press=True)}
 <section class="charcoal block" id="screenshots"><div class="shell"><div class="section-title"><h2>{t['screenshots']}</h2><i></i><span class="file-spec">PNG</span></div><div class="press-shots">{''.join(shot(t,n) for n in press_order)}</div></div></section>
 <section class="charcoal block art-section" id="artwork"><div class="shell"><div class="section-title"><h2>{t['artwork']}</h2><i></i></div><div class="press-art">{''.join(f'<article><a class="art-frame {key}" href="/downloads/alchemy-{file}.png" download>{img("/media/"+thumb,t[key],loading="lazy")}</a><h3>{t[key]}</h3><a class="text-link" href="/downloads/alchemy-{file}.png" download>{icon("download")}{t["downloadOriginal"]} (PNG)</a></article>' for key,thumb,file in art)}</div></div></section>
 <section class="ink block" id="contact"><div class="shell press-overview"><div><h2>{t['contactLabel']}</h2><h3>{author}</h3><a class="text-link" href="mailto:{email}">{icon('mail')}{email}</a></div><div><h3>{t['credit']}</h3><p class="intro">{t['rights']}</p><p>Alchemy / {author}</p></div></div></section></main>{gallery_dialog(t)}'''
@@ -185,7 +209,7 @@ def render(lang, press):
     title = t['pressHeading'] if press else "Alchemy | " + t["genre"]
     desc = t['pressIntro'] if press else t['heroPitch']
     alternates = "".join(f'<link rel="alternate" hreflang="{k}" href="{domain+route(k,press)}">' for k in languages)
-    return f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171416"><title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canonical}">{alternates}<link rel="alternate" hreflang="x-default" href="{domain+route("en",press)}"><meta property="og:title" content="{title}"><meta property="og:type" content="website"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{domain}/media/social.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/media/favicon.png"><link rel="stylesheet" href="/site.css"><script type="module" src="/site.js"></script></head><body>{header(t,lang,press)}{press_page(t,lang) if press else home_page(t,lang)}<footer><div class="shell footer-inner">{brand(route(lang))}<span>© {author}</span><a href="{route(lang,True)}">{t['pressKit']}</a><a href="{route(lang,True)}#contact">{t['contact']}</a></div></footer></body></html>'''
+    return f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171416"><title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canonical}">{alternates}<link rel="alternate" hreflang="x-default" href="{domain+route("en",press)}"><meta property="og:title" content="{title}"><meta property="og:type" content="website"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{domain}/media/social.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/media/favicon.png"><link rel="stylesheet" href="/site.css"><script type="module" src="/site.js"></script></head><body>{header(t,lang,press)}{press_page(t,lang) if press else home_page(t,lang)}<footer><div class="shell footer-inner">{brand(route(lang))}<span>© {author}</span><a href="{route(lang,True)}">{t['pressKit']}</a><a href="{route(lang,True)}#contact">{t['contact']}</a><p class="steam-legal">{t["steamLegal"]}</p></div></footer></body></html>'''
 
 
 def build():
