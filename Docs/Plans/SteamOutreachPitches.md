@@ -40,7 +40,7 @@ Sign with Alchemy and the contact in the press kit. Keep both press links in the
 
 > Hi Marcello,
 >
-> Your _Serial World_ demo piece gave readers a clear idea of what they could play. I’m making Alchemy, a single-player fantasy deckbuilder where the order you play cards can change a fight. Build up Burn, then Freeze the enemy to set it off and strip their Armor.
+> Your _Serial World_ demo piece gave readers a clear idea of what they could play. I’m making Alchemy, a single-player fantasy deckbuilder for Windows. You can build around Poison to wear enemies down over several turns, or pack Stun cards to make them skip a turn.
 >
 > Heroes head out from a Homestead to face enemies like the Blood Countess. The Steam demo covers the first act of the Campaign. I’m aiming for December for the demo and early January for the full game.
 >
@@ -66,7 +66,7 @@ Sign with Alchemy and the contact in the press kit. Keep both press links in the
 
 > Hi Yvonne,
 >
-> James’s _Pocket Legend_ review explained how the inventory changes what you do with a hand. In Alchemy, a fantasy roguelite deckbuilder for Windows, the order of your cards can make that kind of difference. A Freeze can set off the Burn you built up earlier, and the gear and talents you earn give you new ways to build the next deck.
+> James’s _Pocket Legend_ review explained how the inventory changes what you do with a hand. In Alchemy, a fantasy roguelite deckbuilder for Windows, keywords give your deck its direction. You can stack Poison for damage over time or pick up cards that build Stun to interrupt an enemy. The gear and talents you earn give you new ways to build the next deck.
 >
 > I’m aiming for a December Steam demo and an early January full release. The key below opens the full game as soon as you redeem it. You’re welcome to capture and publish gameplay from the preview.
 >
@@ -90,7 +90,7 @@ Sign with Alchemy and the contact in the press kit. Keep both press links in the
 
 > Hey Tyler,
 >
-> Your _Grail_ run showed what happens when cards start setting each other off. I’m making Alchemy, a Windows deckbuilder where you pick the order yourself. Poison an enemy first, then hit them with Burn and both go off together.
+> Your _Grail_ run got into how cards work together. In Alchemy, a deckbuilder I’m making for Windows, you can lean into Poison to win a long fight or pick up Stun cards to stop an enemy’s turn. There are some fun reactions along the way, too.
 >
 > The Knight is a good place to start. The full game also has Wildwood Draft if you want to pick a deck and see how far it gets against a string of bosses. I’m aiming for a December Steam demo and an early January full release.
 >

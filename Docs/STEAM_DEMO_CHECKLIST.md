@@ -16,8 +16,9 @@ not authorize publishing. Local execution follows
 
 Steam ID verification and store setup are pending. Configure the demo and full
 App IDs, depots, shared Cloud and AI disclosure, then complete the physical
-Steam acceptance, minimum-spec validation, unfamiliar-player and listening
-feedback, copy review, Steamworks review and candidate sign-off below. Publish
+Steam acceptance, minimum-spec validation, packaged audio checks, copy review,
+Steamworks review and candidate sign-off below. The owner confirmed on December 1
+that development and player playtesting are complete for both editions. Publish
 recommended controller layouts and record their configuration IDs with the
 candidate evidence. Do not claim controller, Deck or carryover support before
 the applicable checks pass.
@@ -54,7 +55,6 @@ Use [game rules](./GAME_RULES.md), [demo scope](./STEAM_DEMO.md),
 - [ ] Exercise each approved hero and genuinely earned unlock, combat input and feedback, shops, Mystery, Corruption, Campfires and Transmutation, including resume and departure. Label fixture grants and sampled seeds separately from earned progress and human results.
 - [ ] Exercise rewards, victory, defeat, abandonment, progression, purchases, crafting and Companion Bonds through another run. Verify the correct recap and demo ending, full-game locks and rejection of out-of-scope active runs under the demo contract.
 - [ ] Exercise keyboard, pointer and scrolling across navigation, inspection, Options and dialogs; verify pause and focus recovery. Follow [interaction](./UI_INTERACTION.md) and [motion](./UI_MOTION.md).
-- [ ] **HUMAN:** Observe an unfamiliar player's first run and retry under [human playtest](#human-playtest); record comprehension, difficulty, progression and time to meaningful play.
 
 ## 3. Save, interruption and quit
 
@@ -69,7 +69,7 @@ Use [game rules](./GAME_RULES.md), [demo scope](./STEAM_DEMO.md),
 - [ ] Inspect battle, inspection and tooltips at 1280×720 and 1280×800 with Game Size 80/100/120 and Tooltip Size 90/125. Inspect menu and Options at size extremes in Electron, record actual native bounds, and validate native display modes on the target platform. Follow [display sizing](./UI.md#display-sizing).
 - [ ] Check hover, focus, disabled and modal behavior, reduced motion, consecutive keyboard plays, persisted sizing and volume/mute, and background/foreground audio recovery. Temporary comparison tools must be absent.
 - [ ] Match store-language claims to qualified catalogs and rendered evidence; bundle marketing artwork for each shipped language.
-- [ ] Verify packaged music and affected audio behavior under [audio](./AUDIO.md). **HUMAN:** Listen at defaults and record device, settings, comfort and overlap.
+- [ ] Verify packaged music and affected audio behavior under [audio](./AUDIO.md).
 - [ ] Profile cold startup, dense combat and repeated lifecycles in native Electron under [performance](./PERFORMANCE.md). **EXTERNAL:** Validate minimum-spec Windows and actual Deck performance and suspend/resume; workstation results do not establish a Deck rating.
 
 ## 5. Steam packaging and launch
@@ -104,15 +104,9 @@ profiles and Steam Cloud; progress uses `scratch/demo-playtest-profile`.
 Clear Save Data in Options starts a fresh playtest. Prepare changed assets through
 [asset authoring](./WORKFLOWS-ASSETS.md) first; the launcher does not regenerate them.
 
-1. Let an unfamiliar player begin without coaching. Observe whether Mana/Block,
-   enemy inspection, End Turn, rewards, destinations and earned unlocks make sense.
-2. Observe a first run and retry. Record confusing labels, missed controls,
-   unexpected difficulty and whether affordable upgrades feel useful.
-3. Listen to menu, combat, boss and reward sounds at defaults on speakers or
-   headphones. Record the device, changed settings and any mix problems.
-
-Keep subjective checks open until actual feedback exists. Automated journeys
-exclude human reading time and cannot certify comprehension or audio comfort.
+This launcher remains available for local reproduction and smoke checks. The
+release uses the playtesting already completed. Candidate qualification still
+checks the packaged player journey and Steam behavior.
 
 ## Physical Steam acceptance evidence
 

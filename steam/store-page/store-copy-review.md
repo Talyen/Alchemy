@@ -1,16 +1,16 @@
 # Alchemy Steam store copy for review
 
-English review copy for the [Steam packet](./review-packet.md). The current [full-game and demo source](../store-copy.source.json) and [localized drafts](../localized-store-copy.json) remain the baseline until this wording is approved. After approval, apply the final wording through the [localization workflow](../../Docs/LOCALIZATION.md#qualification-and-steam).
+English copy for the [Steam packet](./review-packet.md), updated after owner review to lead with combat keywords. The [store source](../store-copy.source.json) and [localized drafts](../localized-store-copy.json) carry this wording.
 
 ## Alchemy
 
 ### Short description
 
-Build a deck around elemental reactions in Alchemy, a fantasy roguelite deckbuilder. Fight alongside companions, collect gear, and grow stronger between runs in the Campaign, Labyrinth, and Wildwood Draft.
+Build a deck around combat keywords like Burn, Poison, and Stun in Alchemy, a fantasy roguelite deckbuilder. Fight alongside companions, collect gear, and grow stronger between runs in the Campaign, Labyrinth, and Wildwood Draft.
 
 ### About this game
 
-Choose a hero, build a deck, and fight one-on-one card battles. The order you play your cards matters. Build up Burn, then Freeze an enemy to trigger Frostfire and strip its Armor.
+Choose a hero, build a deck, and fight one-on-one card battles. Stack Poison for damage over time or build up Stun to make an enemy miss a turn. Some keywords also trigger reactions when combined. Freeze an enemy with Burn to set off Frostfire and strip its Armor.
 
 **Fight alongside a companion.** Bring a Wolf, a Fox, a Frost Whelp, or another companion into battle. They bring abilities of their own, and you can strengthen your bonds at the Homestead.
 
@@ -22,7 +22,7 @@ Choose a hero, build a deck, and fight one-on-one card battles. The order you pl
 
 ### Short description
 
-Play Act 1 of Alchemy's Campaign in this free fantasy roguelite deckbuilder demo. Build a deck, try elemental reactions, and unlock the Rogue and Ranger as you play.
+Play Act 1 of Alchemy's Campaign in this free fantasy roguelite deckbuilder demo. Build a deck, experiment with combat keywords, and unlock the Rogue and Ranger as you play.
 
 ### About the demo
 
