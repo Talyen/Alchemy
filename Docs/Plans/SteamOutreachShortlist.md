@@ -5,7 +5,7 @@ updated: 2026-12-01
 
 # Alchemy press and creator shortlist
 
-December 2026 demo and early January 2027 full release remain internal targets while Steam verification is pending. The fourth outreach wave adds a Brazilian Portuguese pitch alongside the English drafts. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) for every trailer link and the [press kit](https://alchemythegame.com/press/) for the fact sheet, images and downloads.
+December 2026 demo and early January 2027 full release remain internal targets while Steam verification is pending. The shortlist includes Brazilian Portuguese and Spain Spanish pitches alongside the English drafts. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) for every trailer link and the [press kit](https://alchemythegame.com/press/) for the fact sheet, images and downloads.
 
 ## Due diligence
 
@@ -95,3 +95,25 @@ For each fit, confirm the profile appears in Curator Connect, verify the reviewe
 
 - **Card Game KING** · Card-game specialist with active recommendations in November. Its review of the fantasy deckbuilder _Mythical Mayhem_ highlights the Campaign and freedom in how players tackle fights. That store page discloses AI-generated art and campaign voice, providing a precedent for coverage of a game with disclosed AI assets. Offer the full Windows game with both the Campaign and Wildwood Draft as options. [Curator page](https://store.steampowered.com/curator/36948155/) · [Mythical Mayhem recommendation and disclosure](https://store.steampowered.com/app/2388600/Mythical_Mayhem/?l=dutch)
 - **TimeToGrindGaming** · Roguelite curator with a September _Shroom and Gloom_ recommendation and a companion YouTube hands-on video. Offer the full Windows game through the Steam curator route. The message points to combat keywords and the choice to draft for a boss gauntlet. [Curator page](https://store.steampowered.com/curator/37595085-TimeToGrindGaming/) · [Hands-on video](https://www.youtube.com/watch?v=A5VlxsPbcZk)
+
+## Fifth wave
+
+Lead with Noisy Pixel for a demo announcement, TheSixthAxis for a full-game review and ROGUELIKE gems for a curator copy. Use the [seven unsent drafts](./SteamOutreachPitches.md#fifth-wave-pitches) after reviewing this batch, verifying access and checking submission requirements. Use one route per recipient.
+
+### Press outlets
+
+- **Noisy Pixel** · Public-demo news. Azario Lopez’s November 30 story covered _Grimoire of Hecate: Tower of Starlight_, a solo-developed Steam deckbuilder, its playable demo update and its developer’s disclosure. Pitch Alchemy’s Act 1 demo and a concrete interaction players can try. Use the newsroom contact on the staff page. [Grimoire of Hecate coverage](https://noisypixel.net/grimoire-of-hecate-tower-of-starlight-january-2027-release-date/) · [Staff contact](https://noisypixel.net/staff/)
+- **TheSixthAxis** · Full-game PC review. Jason Coles’s _Shroom and Gloom_ review compared what the player learns during runs with what carries between them. Pitch Alchemy’s Homestead and Talents alongside the card choices in combat. Address the pitch to Jason through the published developer contact for review codes. [Hands-on review](https://www.thesixthaxis.com/2026/09/10/shroom-and-gloom-early-access-review-this-fungus-packs-a-punch/) · [Developer contact](https://www.thesixthaxis.com/staff/)
+- **3DJuegos** · Spain Spanish demo first look. Rubén Márquez’s _Shroom and Gloom_ piece explored what makes one deckbuilder stand out among similar Steam releases. Lead with the companion’s role in a fight and an example of Burn reacting with Freeze. Send the Spanish pitch and press kit to the editorial desk at `3djuegos-redaccion@webedia-group.com` once the public Windows demo and its Spain Spanish interface are verified. [Rubén’s article](https://www.3djuegos.com/juegos/shroom-and-gloom/noticias/mala-noticia-que-estamos-narices-ver-como-steam-lanzan-clon-otro-slay-the-spire-buena-que-este-diferente) · [Press contact](https://www.3djuegos.com/contacto) · [Spanish press kit](https://alchemythegame.com/es/press/)
+
+### Content creators
+
+- **Caleb Gannon Gaming** · Full-game draft walkthrough. Caleb’s _Slay the Spire 2_ guides dig into how to choose cards for a build. He’s also developing his own roguelike deckbuilder, _AZOTH_. Offer a complimentary copy as a peer and suggest explaining the first few Wildwood Draft picks. His website lists `calebgannonllc@gmail.com` for business inquiries. [Regent guide](https://www.youtube.com/watch?v=RSAXZ2K75xo) · [AZOTH coverage on his channel](https://www.youtube.com/channel/UCR8akk6X76sLi7RowfJAEbA) · [Business contact](https://calebgannon.com/about-me/)
+- **The Gaming CPA** · Full-game challenge video. The channel’s zero-energy _Slay the Spire 2_ run gives a concrete format to pitch. Offer a Wildwood Draft run built around damage over time and use its published developer address, `devs@thegamingcpa.com`, for editorial consideration. The channel also offers a scheduling form that requires a full-game key. Use the email route first and verify terms before booking a slot. [Challenge run](https://www.youtube.com/watch?v=yHnL6NFJ1Ck) · [Developer address](https://www.youtube.com/channel/UCedVkfY0JJnehsTxwbL0MuQ) · [Developer calendar](https://devs.thegamingcpa.com/)
+
+### Steam curators
+
+Use Curator Connect when the public store page and playable reviewer package are ready. Confirm the profiles are available there and offer one license per approved recipient. [Valve’s Curator Connect guide](https://partner.steamgames.com/doc/marketing/curators)
+
+- **ROGUELIKE gems** · Its catalog includes a dedicated deckbuilding list, and it covered _Slotbound_ and _RuinsGate Survivors_, both of which have Steam asset disclosures. Offer the full Windows game and point the curator toward the branching Labyrinth as a mode to try. [Curator page](https://store.steampowered.com/curator/38337801-ROGUELIKE-gems/) · [Slotbound recommendation](https://store.steampowered.com/app/4459590/Slotbound/?curator_clanid=38337801&l=portuguese) · [RuinsGate Survivors recommendation](https://store.steampowered.com/app/5132750/RuinsGate_Survivors/?curator_clanid=38337801)
+- **IndieGems** · Its autumn coverage includes _Burn With Me_ and _Balingo_, and its profile says it reviews full games and declines demos. Offer the full Windows build with a short note about how hero, companion and keyword choices can change the next run. [Curator page and eligibility](https://store.steampowered.com/curator/32732116-IndieGems/) · [Burn With Me recommendation](https://store.steampowered.com/app/2954010/Burn_With_Me/?curator_clanid=32732116) · [Balingo recommendation](https://store.steampowered.com/app/4716880/Balingo/?curator_clanid=32732116)
