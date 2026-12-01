@@ -1386,7 +1386,7 @@ dd {
 }
 .track-body {
   display: grid;
-  grid-template-rows: 1fr auto auto;
+  grid-template-rows: 1fr auto;
   min-width: 0;
   gap: 10px;
   padding: clamp(10px, 1.3vw, 18px);
@@ -1589,10 +1589,12 @@ dd {
   .track {
     grid-template:
       "art title" auto
-      "player player" auto
-      "download download" auto / 62px minmax(0, 1fr);
+      "player player" auto / 62px minmax(0, 1fr);
     gap: 7px 12px;
-    padding: 12px 13px 6px;
+    padding: 12px 13px;
+  }
+  .track:has(.text-link) {
+    padding-bottom: 6px;
   }
   .track > img {
     grid-area: art;
@@ -1614,7 +1616,7 @@ dd {
     grid-area: player;
   }
   .track .text-link {
-    grid-area: download;
+    grid-column: 1/-1;
     justify-self: end;
   }
   .roster-grid li {

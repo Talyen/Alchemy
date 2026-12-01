@@ -304,7 +304,8 @@ def home_page(t, lang):
 {keyword_guide(t, lang)}{homestead_section(t, lang)}{roster_section(t, lang)}
 <section class="charcoal block" id="screens"><div class="shell"><div class="section-title"><h2>{t["screenshots"]}</h2><i></i><a class="text-link" href="{press}#screenshots">{t["seeAll"]}{icon("arrow")}</a></div>
 <div class="home-shots">{''.join(shot(t,n) for n in featured if n not in home_detail_shots)}</div>
-<div class="home-shots portrait-shots">{''.join(shot(t,n) for n in home_detail_shots)}</div></div></section></main>{gallery_dialog(t)}'''
+<div class="home-shots portrait-shots">{''.join(shot(t,n) for n in home_detail_shots)}</div></div></section>
+{soundtrack_section(t, lang)}</main>{gallery_dialog(t)}'''
 
 
 def size(url):
@@ -324,19 +325,24 @@ def press_videos(t):
 <div class="press-trailers">{"".join(videos)}</div></div></section>'''
 
 
-def press_soundtrack(t, lang):
+def soundtrack_section(t, lang, *, press=False):
     tracks = []
     for key, _, song in soundtrack:
         name = catalog_name(f"catalog.enemyBestiary.{key}.title", lang)
         subtitle = f'<p lang="en">{song}</p>' if song else ""
+        url = f"/media/soundtrack/{key}.mp3"
+        download = (
+            f'<a class="text-link" href="{url}" download aria-label="{t["download"]} MP3 / {name}">'
+            f'{icon("download")}{t["download"]} MP3</a>' if press else ""
+        )
         tracks.append(f'''<li class="track">
 {img(f"/media/bosses/{key}.webp", loading="lazy", width=640, height=384)}
 <div class="track-body"><div><h3 id="track-{key}">{name}</h3>{subtitle}</div>
-<audio aria-labelledby="track-{key}" controls controlslist="nodownload" preload="none" src="/media/soundtrack/{key}.mp3"></audio>
-<a class="text-link" href="/media/soundtrack/{key}.mp3" download aria-label="{t["download"]} MP3 / {name}">{icon("download")}{t["download"]} MP3</a>
-</div></li>''')
-    return f'''<section class="charcoal block" id="soundtrack"><div class="shell">
-<div class="section-title"><h2>{t["soundtrack"]}</h2><i></i></div>
+<audio aria-labelledby="track-{key}" controls controlslist="nodownload" preload="none" src="{url}"></audio>
+{download}</div></li>''')
+    tone = "charcoal" if press else "ink"
+    return f'''<section class="{tone} block" id="soundtrack" aria-labelledby="soundtrack-title"><div class="shell">
+<div class="section-title"><h2 id="soundtrack-title">{t["soundtrack"]}</h2><i></i></div>
 <ul class="soundtrack">{"".join(tracks)}</ul></div></section>'''
 
 
@@ -386,7 +392,7 @@ def press_page(t, lang):
 <dl>{facts_rows}</dl></div></section>
 {press_videos(t)}{press_stats(t)}{press_screenshots(t)}
 <section class="charcoal block art-section" id="artwork"><div class="shell"><div class="section-title"><h2>{t['artwork']}</h2><i></i><span class="file-spec">{artwork_formats}</span></div><div class="press-art">{"".join(artwork)}</div></div></section>
-{press_soundtrack(t, lang)}
+{soundtrack_section(t, lang, press=True)}
 <section class="ink block" id="contact"><div class="shell press-overview">
 <div><h2>{t['contactLabel']}</h2><p class="intro">{author}</p><a class="text-link" href="mailto:{email}">{icon('mail')}{email}</a></div>
 <div class="press-usage"><h3>{t['editorialUse']}</h3><p>{t['rights']}</p></div>
