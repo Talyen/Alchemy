@@ -5,6 +5,8 @@ Run after editing facts.txt and captions.txt. The downloads directory is generat
 and can be recreated for a deployment from a complete repository checkout.
 """
 from pathlib import Path
+import json
+from PIL import Image
 import shutil
 import subprocess
 import zipfile
@@ -15,15 +17,10 @@ downloads = website / "downloads"
 screenshots = downloads / "screenshots"
 screenshots.mkdir(parents=True, exist_ok=True)
 
-# These older reaction screenshots no longer reflect the current combat rules.
-source_screenshots = sorted(
-    source
-    for source in (repo / "steam/store-page/screenshots").glob("*.png")
-    if source.name not in {"03-battle-warlock-phoenix.png", "04-battle-druid-bear.png"}
-)
-if len(source_screenshots) != 9:
-    raise SystemExit("Expected nine current selected screenshots in steam/store-page/screenshots.")
-
+crop_specs = json.loads((website / "gallery-crops.json").read_text())
+detail_dir = downloads / "details"
+detail_dir.mkdir(exist_ok=True)
+original_dir = repo / "steam/store-page/screenshots"
 
 files = {
     website / "facts.txt": downloads / "fact-sheet.txt",
@@ -32,7 +29,21 @@ files = {
     repo / "steam/store-page/masters/wordmark-reconstruction-2172x724.png": downloads / "alchemy-wordmark.png",
     repo / "steam/store-page/capsules/library-hero-3840x1240.png": downloads / "alchemy-key-art.png",
 }
-files.update({source: screenshots / source.name for source in source_screenshots})
+details = []
+for spec in crop_specs.values():
+    source = Path(spec["source"])
+    target = detail_dir / (spec["stem"] + ".png")
+    if source.parent == Path("details"):
+        files[website / "media" / source] = target
+        continue
+    original = original_dir / source
+    files[original] = screenshots / source
+    with Image.open(original) as capture:
+        left, top, right, bottom = spec["box"]
+        if not (0 <= left < right <= capture.width and 0 <= top < bottom <= capture.height):
+            raise ValueError(f"Crop outside screenshot: {source}")
+        capture.crop((left, top, right, bottom)).save(target)
+    details.append(target)
 missing = [str(source) for source in files if not source.is_file()]
 if missing:
     raise SystemExit("Missing press inputs:\n" + "\n".join(missing))
@@ -48,7 +59,7 @@ if (repo / logo_path).is_file():
 else:
     with logo.open("wb") as output:
         subprocess.run(["git", "show", "HEAD:" + logo_path], cwd=repo, stdout=output, check=True)
-targets = [*files.values(), logo]
+targets = [*files.values(), *details, logo]
 for old in downloads.rglob("*"):
     if old.is_file() and old not in targets and old.name != "alchemy-press-kit.zip":
         old.unlink()

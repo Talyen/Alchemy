@@ -14,16 +14,28 @@ video_path = "/media/knight-and-blood-countess.mp4"
 author = "Ryan McIntire"
 languages = json.loads((root.parent / "src/lib/localization/locales/languages.json").read_text())
 copy = json.loads((root / "copy.json").read_text())
-screens = {int(p.name[:2]): p.stem for p in sorted((root / "media/screens").glob("*.webp"))}
-featured = (10, 1, 7, 5)
-press_order = (10, 2, 11, 1, 5, 6, 7, 8, 9)
+screens = {int(k): v for k, v in json.loads((root / "gallery-crops.json").read_text()).items()}
+featured = (12, 2, 13, 10, 8, 7)
+press_order = (*featured, 11, 9, 1, 5, 6)
+stats = ((110, "cards"), (6, "reactions"), (200, "talents"), (8, "heroes"), (24, "trinkets"), (14, "companions"))
+damage_types = ("Burn", "Freeze", "Stun", "Poison", "Bleed", "Physical", "Holy", "Nature")
+other_keywords = ("Mana", "Health", "Block", "Armor", "Forge", "Dodge", "Thorns",
+                  "Archery", "Consume", "Wish", "Leech", "Gold", "Companion")
+# Order the ingredients for the illustrated example; the description explains the trigger.
+reactions = (
+    ("Frostfire", "Burn", "Freeze"),
+    ("Shatter", "Freeze", "Physical"),
+    ("Rupture", "Stun", "Bleed"),
+    ("ToxicShock", "Poison", "Stun"),
+    ("Consecration", "Bleed", "Holy"),
+    ("Venomflash", "Poison", "Burn"),
+)
 assert set(languages) == set(copy) and set(press_order) == screens.keys()
-assert all(set(t) == set(copy["en"]) and len(t["screenshotCaptions"]) == 11 for t in copy.values())
+assert all(set(t) == set(copy["en"]) and len(t["screenshotCaptions"]) == max(screens) for t in copy.values())
 
 icons = {
     "play": '<path d="M8 4.5v15L20 12Z" fill="currentColor" stroke="none"/>',
     "arrow": '<path d="M4 12h15m-6-6 6 6-6 6"/>',
-    "expand": '<path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/>',
     "download": '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
     "close": '<path d="m6 6 12 12M18 6 6 18"/>',
     "previous": '<path d="m14.5 5-7 7 7 7"/>',
@@ -51,7 +63,7 @@ def facts(t, lang):
         "Alchemy", t["factsDescription"], "",
         f'{t["platform"]}: Windows (Steam)', f'{t["status"]}: {t["statusValue"]}',
         f'{t["format"]}: {t["singlePlayer"]}', f'{t["genreLabel"]}: {t["genre"]}',
-        f'8 {t["heroes"]} / 14 {t["companions"]} / 6 {t["reactions"]}',
+        " / ".join(f"{number} {t[key]}" for number, key in stats),
         "", t["campaign"] + ": " + t["campaignDesc"], t["labyrinth"] + ": " + t["labyrinthDesc"],
         t["wildwood"] + ": " + t["wildwoodDesc"], "",
         t["credit"] + ": " + author, t["contactLabel"] + ": " + email,
@@ -66,7 +78,7 @@ def img(src, alt="", **attrs):
 
 
 def brand(home):
-    return f'<a class="brand" href="{home}" aria-label="Alchemy"><svg class="sigil" aria-hidden="true" viewBox="0 0 34 36" fill="none" stroke="currentColor"><path d="M17 2 31 29H3L17 2ZM9 22h16M17 10v24M8 32h18"/><circle cx="17" cy="19" r="5.5"/></svg>Alchemy</a>'
+    return f'<a class="brand" href="{home}">{img("/media/wordmark.webp", "Alchemy", width=1100, height=359)}</a>'
 
 
 def header(t, lang, press):
@@ -94,9 +106,42 @@ def gallery_dialog(t):
 
 
 def shot(t, n):
-    name = screens[n]
+    screen = screens[n]
+    name = screen["stem"]
+    left, top, right, bottom = screen["box"]
     cap = caption(t, n)
-    return f'''<figure class="shot"><a class="open-shot" href="/downloads/screenshots/{name}.png" data-preview="/media/screens/{name}.webp" aria-label="{cap} {t['fullSize']}">{img('/media/screens/'+name+'.webp', cap, loading='lazy', width=1920, height=1080)}<span class="expand">{icon("expand")}</span></a><figcaption>{cap}</figcaption></figure>'''
+    preview = f'/media/screens/{name}.webp'
+    return f'''<figure class="shot"><a class="open-shot" href="/downloads/details/{name}.png" data-preview="{preview}" aria-label="{cap} {t['fullSize']}">{img(preview, cap, loading='lazy', width=right-left, height=bottom-top)}</a><figcaption>{cap}</figcaption></figure>'''
+
+
+def keyword_art(name):
+    return img(f"/media/keywords/{name.lower()}.webp", loading="lazy", width=320, height=320)
+
+
+def keyword_guide(t):
+    tiles = []
+    for name in damage_types:
+        tiles.append(f'''<article class="damage damage-{name.lower()}">{keyword_art(name)}<div>
+<h3>{t["keyword"+name]}</h3><p>{t["keyword"+name+"Desc"]}</p></div></article>''')
+    glossary = "".join(f'<div><dt>{t["keyword"+name]}</dt><dd>{t["keyword"+name+"Desc"]}</dd></div>' for name in other_keywords)
+    choices = []
+    for index, (name, first, second) in enumerate(reactions):
+        radio = "reaction-" + name.lower()
+        title = t["reaction"+name]
+        first_type = f'<div class="ingredient">{keyword_art(first)}<strong>{t["keyword"+first]}</strong></div>'
+        second_type = f'<div class="ingredient">{keyword_art(second)}<strong>{t["keyword"+second]}</strong></div>'
+        choices.append(f'''<div class="reaction-choice" style="--slot:{index+1};--mobile-row:{index//3+1};--mobile-slot:{index%3+1}">
+<input type="radio" id="{radio}" name="reaction" aria-controls="{radio}-panel" {"checked" if index == 0 else ""}>
+<label for="{radio}">{title}</label>
+<div class="reaction-panel" id="{radio}-panel" role="region" aria-label="{title}"><div class="ingredients">{first_type}<span class="join" aria-hidden="true">+</span>{second_type}</div>
+<span class="reaction-arrow" aria-hidden="true">→</span><div class="payoff"><h4>{title}</h4><p>{t["reaction"+name+"Desc"]}</p></div></div></div>''')
+    return f'''<section class="charcoal block" id="game"><div class="shell">
+<div class="section-title"><h2>{t["mechanicsTitle"]}</h2><i></i></div>
+<p class="guide-intro">{t["mechanicsIntro"]}</p><div class="damage-grid">{"".join(tiles)}</div>
+<details class="glossary"><summary>{t["otherKeywords"]}{icon("chevron")}</summary><dl>{glossary}</dl></details>
+<div class="reaction-guide"><h3 id="reaction-heading">{t["reactionTitle"]}</h3><p>{t["reactionIntro"]}</p>
+<div class="reaction-board" role="radiogroup" aria-labelledby="reaction-heading">{"".join(choices)}</div></div>
+</div></section>'''
 
 
 def home_page(t, lang):
@@ -106,10 +151,10 @@ def home_page(t, lang):
 <div class="shell hero-inner"><div class="hero-copy"><h1>{img("/media/alchemy-logo.webp","Alchemy",width=1200,height=896)}</h1><p class="genre">{t['genre']}</p><p class="pitch">{t['heroPitch']}</p>
 <span class="steam">{icon("steam")}{t['steamSoon']}</span></div>
 <figure class="feature-film" id="trailer"><div class="video-wrap">{player(t)}<button type="button" class="film-play" data-play hidden>{icon("play")}{t["playTrailer"]}</button></div><figcaption><span>Knight and Blood Countess</span><span>1:44</span></figcaption></figure></div></section>
-<section class="stat-band" aria-label="{t['gameHeading']}"><div class="shell stats">{''.join(f'<div><b>{n}</b><span>{t[k]}</span></div>' for n,k in [(8,'heroes'),(14,'companions'),(6,'reactions')])}</div></section>
-<section class="charcoal block" id="game"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2><i></i></div><div class="modes">
+<section class="stat-band" aria-label="{t['gameHeading']}"><div class="shell stats">{''.join(f'<div><b>{n}</b><span>{t[k]}</span></div>' for n,k in stats)}</div></section>
+{keyword_guide(t)}<section class="ink block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2><i></i></div><div class="modes">
 {''.join(f'<article><div class="mode-image">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{t[key+"Desc"]}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
-<section class="ink block" id="screens"><div class="shell"><div class="section-title"><h2>{t["gameGallery"]}</h2><i></i><a class="text-link" href="{press}#screenshots">{t["seeAll"]}{icon("arrow")}</a></div>
+<section class="charcoal block" id="screens"><div class="shell"><div class="section-title"><h2>{t["gameGallery"]}</h2><i></i><a class="text-link" href="{press}#screenshots">{t["seeAll"]}{icon("arrow")}</a></div>
 <div class="home-shots">{''.join(shot(t,n) for n in featured)}</div></div></section></main>{gallery_dialog(t)}'''
 
 
@@ -128,7 +173,7 @@ def press_page(t, lang):
 <nav class="section-nav" aria-label="{t['pressKit']}"><div class="shell">{links}</div></nav>
 <section class="charcoal block" id="overview"><div class="shell press-overview"><div><h2>{t['overview']}</h2><p class="intro">{t['factsDescription']}</p><a class="text-link" href="{fact_url}" download>{icon('download')}{t['factSheet']} (TXT)</a></div><dl>{facts_rows}</dl></div></section>
 <section class="ink block" id="trailer"><div class="shell film-grid"><div class="film-info"><h2>{t['footage']}</h2><h3>Knight and Blood Countess</h3><p class="file-spec">1:44 / 1080p / 60 fps</p>{button(video_path,t['downloadTrailer'],'download','outline','download')}<p class="file-spec">MP4 / {size(video_path)}</p><p class="small-links"><a href="/media/trailer.en.vtt" download>{t['captions']} (EN)</a><a href="/media/trailer.txt">{t['transcript']} (EN)</a></p></div>{player(t)}</div></section>
-<section class="charcoal block" id="screenshots"><div class="shell"><div class="section-title"><h2>{t['screenshots']}</h2><i></i><span class="file-spec">1920 × 1080 / PNG</span></div><div class="press-shots">{''.join(shot(t,n) for n in press_order)}</div></div></section>
+<section class="charcoal block" id="screenshots"><div class="shell"><div class="section-title"><h2>{t['screenshots']}</h2><i></i><span class="file-spec">PNG</span></div><div class="press-shots">{''.join(shot(t,n) for n in press_order)}</div></div></section>
 <section class="charcoal block art-section" id="artwork"><div class="shell"><div class="section-title"><h2>{t['artwork']}</h2><i></i></div><div class="press-art">{''.join(f'<article><a class="art-frame {key}" href="/downloads/alchemy-{file}.png" download>{img("/media/"+thumb,t[key],loading="lazy")}</a><h3>{t[key]}</h3><a class="text-link" href="/downloads/alchemy-{file}.png" download>{icon("download")}{t["downloadOriginal"]} (PNG)</a></article>' for key,thumb,file in art)}</div></div></section>
 <section class="ink block" id="contact"><div class="shell press-overview"><div><h2>{t['contactLabel']}</h2><h3>{author}</h3><a class="text-link" href="mailto:{email}">{icon('mail')}{email}</a></div><div><h3>{t['credit']}</h3><p class="intro">{t['rights']}</p><p>Alchemy / {author}</p></div></div></section></main>{gallery_dialog(t)}'''
 
@@ -145,14 +190,14 @@ def render(lang, press):
 
 def build():
     (root / "facts.txt").write_text(facts(copy["en"], "en"))
-    captions = [f'{screens[n]}.png: {copy["en"]["screenshotCaptions"][n-1]}' for n in press_order]
+    captions = [f'details/{screens[n]["stem"]}.png: {copy["en"]["screenshotCaptions"][n-1]}' for n in press_order]
     (root / "captions.txt").write_text("Alchemy / " + author + "\n\n" + "\n".join(captions) + "\n")
     subprocess.run([sys.executable, str(root/"prepare-press.py")], check=True)
     if dist.exists():
         shutil.rmtree(dist)
     dist.mkdir()
     for folder in ["downloads","media"]:
-        shutil.copytree(root/folder,dist/folder)
+        shutil.copytree(root/folder, dist/folder, ignore=shutil.ignore_patterns("details") if folder == "media" else None)
     shutil.copy2(root.parent/"src/assets/optimized/alchemy-logo.webp",dist/"media/alchemy-logo.webp")
     for asset in ["site.css","site.js","vercel.json"]:
         shutil.copy2(root/asset,dist/asset)

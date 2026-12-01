@@ -1,0 +1,57 @@
+{
+  "1": {
+    "source": "01-labyrinth.png",
+    "stem": "01-labyrinth",
+    "box": [240, 150, 1128, 816]
+  },
+  "2": {
+    "source": "02-battle-rogue-fox.png",
+    "stem": "02-battle-rogue-fox",
+    "box": [542, 135, 1472, 832]
+  },
+  "5": {
+    "source": "05-homestead.png",
+    "stem": "05-homestead",
+    "box": [675, 292, 1275, 742]
+  },
+  "6": {
+    "source": "06-talent-categories.png",
+    "stem": "06-talent-categories",
+    "box": [432, 117, 1488, 909]
+  },
+  "7": {
+    "source": "07-talent-tree.png",
+    "stem": "07-talent-tree",
+    "box": [394, 114, 1522, 960]
+  },
+  "8": {
+    "source": "08-unique.png",
+    "stem": "08-unique",
+    "box": [753, 210, 1785, 984]
+  },
+  "9": {
+    "source": "09-trinket.png",
+    "stem": "09-trinket",
+    "box": [880, 231, 1720, 861]
+  },
+  "10": {
+    "source": "10-battle-wizard-frost-whelp.png",
+    "stem": "10-battle-wizard-frost-whelp",
+    "box": [518, 150, 1492, 881]
+  },
+  "11": {
+    "source": "11-battle-ranger-wolf.png",
+    "stem": "11-battle-ranger-wolf",
+    "box": [518, 150, 1492, 881]
+  },
+  "12": {
+    "source": "details/12-transmutation.png",
+    "stem": "12-transmutation",
+    "box": [0, 0, 900, 675]
+  },
+  "13": {
+    "source": "details/13-knight-starting-deck.png",
+    "stem": "13-knight-starting-deck",
+    "box": [0, 0, 1095, 821]
+  }
+}
