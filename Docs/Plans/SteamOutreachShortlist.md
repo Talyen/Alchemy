@@ -5,7 +5,7 @@ updated: 2026-12-01
 
 # Alchemy press and creator shortlist
 
-December 2026 demo and early January 2027 full release remain internal targets while Steam verification is pending. This plan covers three English-language outreach waves. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) for every trailer link and the [press kit](https://alchemythegame.com/press/) for the fact sheet, images and downloads.
+December 2026 demo and early January 2027 full release remain internal targets while Steam verification is pending. The fourth outreach wave adds a Brazilian Portuguese pitch alongside the English drafts. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) for every trailer link and the [press kit](https://alchemythegame.com/press/) for the fact sheet, images and downloads.
 
 ## Due diligence
 
@@ -72,3 +72,26 @@ Start with MonsterVine for demo news and GameSpew or RPGFan for a full-game revi
 ### Exclusion from this search
 
 - **Gideon’s Gaming** has relevant review coverage and a published policy against covering games with generative AI art. [Coverage policy](https://gideonsgaming.com/about-us/)
+
+## Fourth wave
+
+Start with The Outerhaven for a hands-on look at the demo and Card Game KING for a full-game curator copy. Saving Content has a direct route for the release announcement. The [eight unsent drafts](./SteamOutreachPitches.md#fourth-wave-pitches) include a Brazilian Portuguese option, two creator pitches and two short Steam curator messages. Use the existing approval, disclosure and contact checks. Prior coverage helps establish fit. Interest in covering Alchemy remains unconfirmed.
+
+### Press outlets
+
+- **The Outerhaven** · Public-demo first look with a full-game review option. Games editor Leonardo Faierman’s November _Attack of the Astrals_ review examined how a small turn-based battlefield creates difficult choices. Pitch Alchemy’s one-on-one battles and the decision to stop an enemy’s turn or build for later damage. Use the review contact to reach out with the public demo first. The outlet asks developers to contact it before sending products, so supply a key after interest is confirmed. [Attack of the Astrals review](https://www.theouterhaven.net/attack-of-the-astrals-review-small-battlefields-extraordinary-tactical-depth/) · [Editorial contact](https://www.theouterhaven.net/got-a-tip-for-us/)
+- **Saving Content** · Full-release availability news. It published announcements for _9 Kings_ 1.0 and _Tower Tactics II_ and covered _Shroom & Gloom_ at its Steam launch. Use `staff@savingcontent.com` with the live store link, Windows platform, three modes and free demo in one short note. [9 Kings 1.0 coverage](https://www.savingcontent.com/2026/09/16/roguelike-deckbuilder-9-kings-set-to-leave-early-access-and-release-1-0-in-november/) · [Tower Tactics II launch](https://www.savingcontent.com/2026/10/09/tower-tactics-ii-the-roguelike-deck-builder-tower-defense-game-is-now-available-in-steam-early-access/) · [Staff inbox](https://www.savingcontent.com/contact-us/)
+- **GameBlast** · Brazilian Portuguese demo coverage. The outlet reported on the PC release of _Decklings_ and published hands-on impressions of _Shroom and Gloom_. Send the Portuguese pitch and local press kit to `contato@gameblast.com.br` once the public Windows demo and its Brazilian Portuguese interface are verified. [Decklings news](https://www.gameblast.com.br/2026/09/decklings-chega-ao-pc-via-steam-em-25-de-setembro.html) · [Shroom and Gloom impressions](https://www.gameblast.com.br/2026/09/primeiras-impressoes-shroom-and-gloom-.html) · [Network contact](https://www.nintendoblast.com.br/p/contato.html) · [Portuguese press kit](https://alchemythegame.com/pt-BR/press/)
+- **Destructoid** · Reach pitch for a demo first look. Scott Duwe’s September _Shroom and Gloom_ hands-on piece examined how the two decks create trade-offs after a fight. Offer playable Act 1 and an angle about when to take a card for its immediate value or for the build it opens. Address the pitch to Scott via the published **Got news?** route. [Hands-on coverage](https://www.destructoid.com/shroom-and-gloom-impressions-hands-on/) · [Editorial contact](https://www.destructoid.com/contact-us/)
+
+### Content creators
+
+- **Best Indie Games (Clemmy)** · Public demo for an indie roundup. The channel has a Steam Deckbuilders Fest roundup and covered the October 2026 Steam demo slate. Use its game submission form for unpaid consideration. Answer its generative-AI question accurately and include the playable demo link in the submission. [Deckbuilders Fest roundup](https://www.youtube.com/watch?v=OyeZ4HJhM8Y) · [October demo coverage](https://www.youtube.com/watch?v=CMgfxDex3ic) · [Submission form](https://www.thebestindiegames.com/contact)
+- **DansGaming** · Reach pitch for a full-game first stream. Dan posted two _Vampire Crawlers_ sessions in April. Offer a Wildwood Draft run where viewers can suggest a keyword and see how long that plan lasts. Use `dansgaming@loaded.gg`, the business contact in the channel’s video descriptions, for unpaid consideration. [Vampire Crawlers first stream and contact](https://www.youtube.com/watch?v=nO_E0dTCz-o) · [Second stream](https://www.youtube.com/watch?v=I9rNvgH7ZJU)
+
+### Steam curators
+
+For each fit, confirm the profile appears in Curator Connect, verify the reviewer package and send one complimentary license after approval. Use the store’s first three screenshots to represent the Windows build accurately. A license sent via Curator Connect can be playable before the full release once the store page is public and the build is uploaded. [Valve’s Curator Connect guide](https://partner.steamgames.com/doc/marketing/curators)
+
+- **Card Game KING** · Card-game specialist with active recommendations in November. Its review of the fantasy deckbuilder _Mythical Mayhem_ highlights the Campaign and freedom in how players tackle fights. That store page discloses AI-generated art and campaign voice, providing a precedent for coverage of a game with disclosed AI assets. Offer the full Windows game with both the Campaign and Wildwood Draft as options. [Curator page](https://store.steampowered.com/curator/36948155/) · [Mythical Mayhem recommendation and disclosure](https://store.steampowered.com/app/2388600/Mythical_Mayhem/?l=dutch)
+- **TimeToGrindGaming** · Roguelite curator with a September _Shroom and Gloom_ recommendation and a companion YouTube hands-on video. Offer the full Windows game through the Steam curator route. The message points to combat keywords and the choice to draft for a boss gauntlet. [Curator page](https://store.steampowered.com/curator/37595085-TimeToGrindGaming/) · [Hands-on video](https://www.youtube.com/watch?v=A5VlxsPbcZk)

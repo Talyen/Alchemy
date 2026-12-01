@@ -5,7 +5,7 @@ updated: 2026-12-01
 
 # Alchemy pitch drafts
 
-Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md). The first three and all [second-wave](#second-wave-pitches) and [third-wave](#third-wave-pitches) pitches have their own access lines. Assemble any draft marked `[playable access]` with the appropriate block before owner review. The existing [Knight and Blood Countess trailer](https://alchemythegame.com/press/#trailer) is the only video asset in the packet.
+Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md). The first three and the [second-wave](#second-wave-pitches), [third-wave](#third-wave-pitches) and [fourth-wave](#fourth-wave-pitches) pitches specify how to play. Assemble any draft marked `[playable access]` with the appropriate block before owner review. The existing [Knight and Blood Countess trailer](https://alchemythegame.com/press/#trailer) is the only video asset in the packet.
 
 ## Finish each message before sending
 
@@ -509,3 +509,147 @@ Hold until a private contact route is confirmed from the [creator’s links](htt
 > Thanks,
 >
 > Alchemy
+
+## Fourth-wave pitches
+
+Use the [fourth-wave shortlist](./SteamOutreachShortlist.md#fourth-wave) and approve each delivery batch. Demo pitches go out after the public install check. Saving Content’s launch-news pitch goes out once the full game is available to buy and install. For Curator Connect, check the complimentary Windows reviewer package and send the note with one license per selected profile after approval.
+
+### The Outerhaven
+
+**To** · For Leonardo Faierman via [The Outerhaven’s review contact](https://www.theouterhaven.net/got-a-tip-for-us/)
+
+**Subject** · Alchemy’s Windows demo for a tactical first look
+
+> Hi Leonardo,
+>
+> Your Attack of the Astrals review showed how much room there is for tactical decisions in a small fight. Alchemy is a Windows fantasy roguelite deckbuilder where each fight is one-on-one, with a companion fighting alongside you. Stun can buy you a turn right away, while Poison pays off if you can keep the fight going.
+>
+> The free demo covers Campaign Act 1 and is live on Steam · **[STEAM_PAGE_URL]**
+>
+> I’d be happy to arrange a full-game review copy if the demo fits what you cover.
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+>
+> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
+>
+> Thanks,
+>
+> Alchemy
+
+### Saving Content
+
+**To** · `staff@savingcontent.com`
+
+**Subject** · Fantasy deckbuilder Alchemy is out on Steam for Windows
+
+> Hi Saving Content team,
+>
+> I saw your coverage of the 9 Kings 1.0 announcement and wanted to share a PC launch. Alchemy is a single-player fantasy roguelite deckbuilder, out now on Steam for Windows. Build around Burn, Poison or Stun alongside a companion. The full game includes a three-act Campaign, a branching Labyrinth and Wildwood Draft, where you draft a deck for a gauntlet of bosses.
+>
+> Buy Alchemy or play the free Act 1 demo on Steam · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit with screenshots and fact sheet](https://alchemythegame.com/press/)
+>
+> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
+>
+> Thanks,
+>
+> Alchemy
+
+### GameBlast
+
+**To** · `contato@gameblast.com.br`
+
+**Subject** · Alchemy ganha demo gratuita em português do Brasil no Steam
+
+Use after the live Windows demo’s Brazilian Portuguese interface and the localized store and press links are verified.
+
+> Olá, equipe do GameBlast!
+>
+> Vi a notícia de vocês sobre a chegada de Decklings ao Steam e queria compartilhar uma demo. Alchemy é um roguelite de fantasia com construção de baralhos para Windows. Na demo gratuita, com interface em português do Brasil, você começa como Cavaleiro no primeiro ato da Campanha. Dá para montar um baralho em torno de Queimadura, Veneno ou Atordoamento e desbloquear o Ladino e o Patrulheiro ao jogar.
+>
+> Demo gratuita no Steam · **[STEAM_PAGE_URL_PT_BR]**
+>
+> [Trailer de gameplay de Knight and Blood Countess](https://alchemythegame.com/pt-BR/press/#trailer) · [Kit de imprensa em português](https://alchemythegame.com/pt-BR/press/)
+>
+> Alchemy usa arte e música geradas por IA durante o desenvolvimento. Ferramentas de IA também auxiliaram na programação, nas descrições do jogo e na localização. O jogo não usa IA generativa durante as partidas.
+>
+> Agradecemos a atenção,
+>
+> Alchemy
+
+### Destructoid
+
+**To** · For Scott Duwe via [Destructoid’s news desk](https://www.destructoid.com/contact-us/)
+
+**Subject** · Alchemy’s free Windows deckbuilder demo is live
+
+> Hi Scott,
+>
+> Your Shroom and Gloom hands-on piece got into what makes the reward choice after a fight interesting. In Alchemy, that choice can be between a card that helps right away and one that pays off if you find the right setup. A Freeze can stop an enemy’s turn, and if the enemy already has Burn it can trigger Frostfire and strip its Armor.
+>
+> Alchemy’s free Windows demo covers Campaign Act 1 and is live on Steam · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+>
+> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
+>
+> Thanks,
+>
+> Alchemy
+
+### Best Indie Games (Clemmy)
+
+**To** · [Best Indie Games submission form](https://www.thebestindiegames.com/contact)
+
+**Submission title** · Alchemy’s free Windows demo for an indie roundup
+
+Select unpaid consideration and answer the generative-AI field with the disclosure below.
+
+> Hi Clemmy,
+>
+> I saw your Steam Deckbuilders Fest roundup and wanted to share a playable demo for a future indie roundup. Alchemy is a fantasy roguelite deckbuilder where companions fight alongside you. The demo lets you play Campaign Act 1 as the Knight and unlock the Rogue and Ranger for another run with a different deck.
+>
+> Play the free Windows demo on Steam · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
+>
+> Thanks,
+>
+> Alchemy
+
+### DansGaming
+
+**To** · `dansgaming@loaded.gg`
+
+**Subject** · Alchemy Steam preview for a Wildwood Draft stream
+
+> Hi Dan,
+>
+> I saw your Vampire Crawlers streams and thought Alchemy might fit a card-game night. It’s a Windows fantasy roguelite deckbuilder. In Wildwood Draft, chat could pick a keyword for the run, like Burn or Poison, and you can see how far the deck takes you through a gauntlet of bosses.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_DANSGAMING]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
+>
+> Thanks,
+>
+> Alchemy
+
+### Card Game KING
+
+**To** · [Card Game KING](https://store.steampowered.com/curator/36948155/) via Curator Connect
+
+> Windows fantasy deckbuilder with a three-act Campaign and Burn + Freeze combos. AI-generated art and music, plus AI-assisted code, descriptions and localization. No generative AI during play.
+
+### TimeToGrindGaming
+
+**To** · [TimeToGrindGaming](https://store.steampowered.com/curator/37595085-TimeToGrindGaming/) via Curator Connect
+
+> Draft around Burn for a boss gauntlet in Alchemy, a Windows roguelite deckbuilder. AI-generated art and music, plus AI-assisted code, descriptions and localization. No generative AI during play.
