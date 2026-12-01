@@ -109,6 +109,7 @@ Start with the document for your question:
 | How do I test player interactions and layout? | [E2E guide](./tests/e2e/README.md)                                       |
 | How do I investigate balance or performance?  | [Simulation](./Docs/SIMULATION.md), [Performance](./Docs/PERFORMANCE.md) |
 | How do I ship?                                | [Release](./Docs/RELEASE.md)                                             |
+| How do we launch and promote Alchemy?         | [Steam launch and first month](./Docs/Plans/SteamLaunch.md)              |
 | What is included in the Steam demo?           | [Demo contract](./Docs/STEAM_DEMO.md)                                    |
 | How do agents work here?                      | [AGENTS.md](./AGENTS.md)                                                 |
 

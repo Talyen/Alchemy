@@ -14,6 +14,11 @@ warns about stale plans; `npm run docs:check` also checks explicit local links,
 anchors, npm script names and discovery references, and advises on document
 reachability. Bare paths and command arguments still need source review.
 
+## Steam launch
+
+- [Demo, full release and first-month checklist](./SteamLaunch.md)
+- [Press, creator previews and advertising](./SteamLaunchMarketing.md)
+
 ## Task handoff
 
 1. Move any enduring rules or rationale into their current owner and repair links
