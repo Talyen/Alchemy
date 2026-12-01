@@ -67,6 +67,8 @@
   "16": {
     "source": "details/16-astral-equipment.png",
     "stem": "16-astral-equipment",
-    "box": [0, 0, 246, 675]
+    "box": [0, 0, 246, 675],
+    "thumb": "16-astral-equipment-thumb",
+    "thumbSize": [480, 600]
   }
 }
