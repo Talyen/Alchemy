@@ -309,7 +309,7 @@ def press_videos(t):
         url = f"/media/trailers/{slug}.mp4"
         poster = f"/media/trailers/{slug}.webp"
         videos.append(f'''<article><figure class="feature-film">{player(t, url, poster, title)}</figure>
-<h3>{title}</h3><div class="small-links"><a href="{url}" download>{t["downloadTrailer"]} (MP4)</a><a href="/media/trailers/{slug}.en.vtt" download>{t["captions"]} (EN)</a></div></article>''')
+<h3>{title}</h3><div class="small-links"><a href="{url}" download aria-label="{t["downloadTrailer"]} (MP4) / {escape(title, quote=True)}">{t["downloadTrailer"]} (MP4)</a><a href="/media/trailers/{slug}.en.vtt" download aria-label="{t["captions"]} (EN) / {escape(title, quote=True)}">{t["captions"]} (EN)</a></div></article>''')
     return f'''<section class="ink block" id="trailers"><div class="shell">
 <div class="section-title"><h2>{t["moreTrailers"]}</h2><i></i></div>
 <div class="press-trailers">{"".join(videos)}</div></div></section>'''
@@ -331,10 +331,12 @@ def press_page(t, lang):
     rows = [("platform","Windows (Steam)"),("genreLabel",t['genre']),("format",t['singlePlayer']),("status",t['statusValue']),("credit",author)]
     facts_rows = "".join(f'<div><dt>{t[key]}</dt><dd>{value}</dd></div>' for key,value in rows)
     artwork = []
+    artwork_formats = " / ".join(sorted({item[-1].upper() for item in press_art}))
     for key, thumb, file, extension in press_art:
         url = f"/downloads/alchemy-{file}.{extension}"
-        artwork.append(f'''<article><a class="art-frame {key}" href="{url}" download>{img("/media/"+thumb,t[key],loading="lazy")}</a>
-<h3>{t[key]}</h3><a class="text-link" href="{url}" download>{icon("download")}{t["downloadOriginal"]} ({extension.upper()})</a></article>''')
+        artwork.append(f'''<article><a class="art-download" href="{url}" download aria-label="{t["download"]} / {t[key]} ({extension.upper()})">
+<span class="art-frame {key}">{img("/media/"+thumb, loading="lazy")}</span>
+<h3>{t[key]}</h3><span class="text-link">{icon("download")}{t["download"]}</span></a></article>''')
     return f'''<main id="main"><section class="press-hero" id="trailer"><div class="shell press-hero-inner">
 <div class="press-heading"><h1>{t['pressHeading']}</h1><p>{t['pressIntro']}</p></div>
 <figure class="feature-film">{player(t)}</figure>
@@ -346,7 +348,7 @@ def press_page(t, lang):
 {press_videos(t)}{press_stats(t)}
 <section class="charcoal block" id="screenshots"><div class="shell"><div class="section-title"><h2>{t['screenshots']}</h2><i></i><span class="file-spec">PNG</span></div><div class="press-shots press-wide-shots">{''.join(shot(t,n) for n in press_order if n not in press_detail_order)}</div>
 <div class="press-shots press-portrait-shots portrait-shots">{''.join(shot(t,n) for n in press_detail_order)}</div></div></section>
-<section class="charcoal block art-section" id="artwork"><div class="shell"><div class="section-title"><h2>{t['artwork']}</h2><i></i></div><div class="press-art">{"".join(artwork)}</div></div></section>
+<section class="charcoal block art-section" id="artwork"><div class="shell"><div class="section-title"><h2>{t['artwork']}</h2><i></i><span class="file-spec">{artwork_formats}</span></div><div class="press-art">{"".join(artwork)}</div></div></section>
 {press_soundtrack(t, lang)}
 <section class="ink block" id="contact"><div class="shell press-overview"><div><h2>{t['contactLabel']}</h2><h3>{author}</h3><a class="text-link" href="mailto:{email}">{icon('mail')}{email}</a></div><div><h3>{t['credit']}</h3><p class="intro">{t['rights']}</p><p>Alchemy / {author}</p></div></div></section></main>{gallery_dialog(t)}'''
 

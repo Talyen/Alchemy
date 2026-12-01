@@ -399,7 +399,7 @@ footer a:hover {
   transition: transform 0.22s ease;
 }
 .open-shot:hover img,
-.art-frame:hover img {
+.art-download:hover .art-frame img {
   transform: scale(1.018);
 }
 figcaption {
@@ -490,9 +490,12 @@ video {
 
 .small-links {
   display: flex;
-  gap: 16px;
+  gap: 0 16px;
   flex-wrap: wrap;
   margin-top: 18px;
+}
+.small-links a {
+  min-height: 32px;
 }
 .art-section {
   border-top: 1px solid #58494a;
@@ -501,6 +504,16 @@ video {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 28px;
+}
+.art-download {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100%;
+  text-decoration: none;
+}
+.art-download .text-link {
+  justify-self: center;
+  min-height: 32px;
 }
 .art-frame {
   background: #221c20;
@@ -1213,21 +1226,15 @@ dd {
   --accent: #b3d5a4;
 }
 
-@media (max-width: 1150px) {
-  .mast:has(.main-nav a:nth-child(7)) .main-nav {
-    display: none;
-  }
-  .mast:has(.main-nav a:nth-child(7)) .compact-nav {
-    display: block;
-  }
-}
-@media (max-width: 780px) {
+@media (max-width: 1200px) {
   .main-nav {
     display: none;
   }
   .compact-nav {
     display: block;
   }
+}
+@media (max-width: 780px) {
   .stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     row-gap: 23px;
@@ -1289,15 +1296,23 @@ dd {
 }
 .press-downloads .small-links {
   margin-top: 14px;
-  gap: 7px 18px;
+  gap: 0 15px;
 }
 .press-trailers {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(24px, 4vw, 44px);
 }
+.press-trailers article {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 8px;
+}
 .press-trailers h3 {
-  margin: 16px 0 5px;
+  margin-top: 5px;
+}
+.press-trailers .small-links {
+  margin-top: 0;
 }
 .soundtrack {
   display: grid;
@@ -1373,9 +1388,17 @@ dd {
   gap: 18px clamp(10px, 1.45vw, 22px);
 }
 .roster-companions .roster-grid {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  --columns: 7;
+  --item-gap: clamp(10px, 1.45vw, 22px);
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: var(--item-gap);
   width: min(100%, 1020px);
   margin-inline: auto;
+}
+.roster-companions li {
+  width: calc((100% - (var(--columns) - 1) * var(--item-gap)) / var(--columns));
 }
 .roster-grid img {
   width: 100%;
@@ -1404,8 +1427,21 @@ dd {
   .roster-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+  .roster-companions .roster-grid {
+    --columns: 4;
+    max-width: 620px;
+  }
 }
-@media (max-width: 700px) {
+@media (min-width: 861px) and (max-width: 1050px) {
+  .press-hero-inner {
+    grid-template-columns: minmax(234px, 1fr) minmax(0, 1.65fr);
+    column-gap: 26px;
+  }
+}
+@media (max-width: 860px) {
+  .press-hero {
+    padding-block: clamp(25px, 5vw, 45px);
+  }
   .press-hero-inner {
     grid-template-columns: 1fr;
     grid-template-areas: "heading" "film" "downloads";
@@ -1413,9 +1449,6 @@ dd {
   }
   .press-heading p {
     margin-top: 8px;
-  }
-  .roster-companions .roster-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 @media (max-width: 600px) {
@@ -1433,7 +1466,25 @@ dd {
     font-size: 13px;
   }
   .roster-companions .roster-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --columns: 3;
+  }
+}
+@media (380px <= width <= 600px) {
+  .press-shots {
+    --columns: 2;
+    --column-gap: 12px;
+    row-gap: 18px;
+  }
+  .press-shots figcaption {
+    margin-top: 7px;
+    font-size: 13px;
+  }
+  .press-art {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+  .press-art h3 {
+    font-size: 20px;
   }
 }
 
@@ -1604,6 +1655,7 @@ dd {
   max-width: 38ch;
   margin-top: 5px;
   color: #f2e5d9;
+  text-wrap: balance;
   text-shadow: 0 1px 8px #151013;
 }
 @media (max-width: 760px) {
