@@ -756,19 +756,20 @@ dialog video {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  min-height: 46px;
-  padding: 10px 17px;
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  justify-content: center;
+  width: clamp(48px, 6vw, 62px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
   border: 1px solid #da9d79;
-  border-radius: 3px;
+  border-radius: 50%;
   background: #792c30eb;
   color: #fff2e2;
-  font-size: 14px;
-  font-weight: 650;
-  white-space: nowrap;
+  box-shadow: 0 2px 12px #160d13b3;
+}
+.film-play svg {
+  width: 24px;
+  height: 24px;
 }
 .film-play:hover {
   background: #9f3438;

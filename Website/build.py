@@ -175,7 +175,7 @@ def home_page(t, lang):
 <img class="hero-art" src="/media/hero.webp" alt="" fetchpriority="high" width="2400" height="775">
 <div class="shell hero-inner"><div class="hero-copy"><h1>{img("/media/alchemy-logo.webp","Alchemy",width=1200,height=896)}</h1><p class="genre">{t['genre']}</p><p class="pitch">{t['heroPitch']}</p>
 {steam_status(t)}</div>
-<figure class="feature-film" id="trailer"><div class="video-wrap">{player(t)}<button type="button" class="film-play" data-play hidden>{icon("play")}{t["playTrailer"]}</button></div></figure></div></section>
+<figure class="feature-film" id="trailer"><div class="video-wrap">{player(t)}<button type="button" class="film-play" data-play hidden aria-label="{t["playTrailer"]}">{icon("play")}</button></div></figure></div></section>
 {stat_band(t)}
 {keyword_guide(t)}<section class="ink block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2><i></i></div><div class="modes">
 {''.join(f'<article><div class="mode-image">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{t[key+"Desc"]}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
