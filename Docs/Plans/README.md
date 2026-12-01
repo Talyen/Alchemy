@@ -18,6 +18,7 @@ reachability. Bare paths and command arguments still need source review.
 
 - [Demo, full release and first-month checklist](./SteamLaunch.md)
 - [Press, creator previews and advertising](./SteamLaunchMarketing.md)
+- [First outreach shortlist](./SteamOutreachShortlist.md)
 
 ## Task handoff
 
