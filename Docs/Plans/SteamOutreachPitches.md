@@ -11,7 +11,8 @@ Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md). The fir
 
 - Wait for the public Steam page and a playable route. Include a tested full-game Steam key in the first message for full-game coverage. Use the public Steam demo link for demo coverage. Include the public full-game Steam page in each pitch.
 - For a Steam key, include the actual key, what it unlocks and when it becomes playable, along with [browser redemption](https://store.steampowered.com/account/registerkey). Use Release State Override keys for prerelease play and validate a test key on a non-partner account. Keep the unique recipient keys in the private delivery record. A demo pitch includes the live demo link and the full-game page if they differ.
-- Keep the press kit and trailer clickable. Include dates once approved, accurate capture permission and the short disclosure below. Assume the recipient may record and publish once the approved wording says they can. If publication needs to wait, put the precise date, time and time zone in the initial message. If their policy requires agreement before receiving an embargoed build, send once coverage can be open instead.
+- Keep the press kit and trailer clickable. Include dates once approved and accurate capture permission. Assume the recipient may record and publish once the approved wording says they can. If publication needs to wait, put the precise date, time and time zone in the initial message. If their policy requires agreement before receiving an embargoed build, send once coverage can be open instead.
+- Include an AI disclosure only when required and use the requested field or format. [Outreach submission requirements](./SteamLaunchMarketing.md#press-and-creator-checklist)
 - Check links and instructions once more from the assembled message. Use one named recipient or official inbox. Reserve follow-up for a correction or a meaningful new beat. The copy has no request for acknowledgement, coverage, or a reply.
 
 For the later drafts, use the matching text for the line marked `[playable access]`. Bracketed values are internal placeholders.
@@ -25,10 +26,6 @@ For the later drafts, use the matching text for the line marked `[playable acces
 > Play the free Windows demo on Steam [live demo URL]. It covers Campaign Act 1 and is available to download now. [Approved recording and publication timing.]
 
 For open coverage, use “You’re welcome to record, stream or publish from this build now” once the owner has cleared that wording. Refresh the timing and access language to match the day of delivery.
-
-Use this plain-text disclosure when assembling a draft with an access block. The complete pitches already include it. It matches the [release disclosure](../RELEASE_SETUP.md#steam-ai-disclosure).
-
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
 
 Sign with Alchemy and the contact in the press kit. Keep both press links in the message. Recipients can get the downloadable film, captions, screenshots and fact sheet from the kit without contacting anyone.
 
@@ -52,8 +49,6 @@ Sign with Alchemy and the contact in the press kit. Keep both press links in the
 >
 > [Press kit and fact sheet](https://alchemythegame.com/press/) · [Knight and Blood Countess trailer](https://alchemythegame.com/press/#trailer)
 >
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
->
 > Thanks,
 >
 > Alchemy
@@ -75,8 +70,6 @@ Sign with Alchemy and the contact in the press kit. Keep both press links in the
 > Steam page · **[STEAM_PAGE_URL]**
 >
 > [Press kit and fact sheet](https://alchemythegame.com/press/) · [Knight and Blood Countess trailer](https://alchemythegame.com/press/#trailer)
->
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
 >
 > Thanks,
 >
@@ -101,8 +94,6 @@ Sign with Alchemy and the contact in the press kit. Keep both press links in the
 > Steam page · **[STEAM_PAGE_URL]**
 >
 > [Press kit](https://alchemythegame.com/press/) · [Knight and Blood Countess trailer](https://alchemythegame.com/press/#trailer)
->
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
 >
 > Thanks,
 >
@@ -186,8 +177,6 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
 >
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
->
 > Thanks,
 >
 > Alchemy
@@ -207,8 +196,6 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 > Steam page · **[STEAM_PAGE_URL]**
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
->
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
 >
 > Thanks,
 >
@@ -230,8 +217,6 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
 >
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
->
 > Thanks,
 >
 > Alchemy
@@ -249,8 +234,6 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 > Play the free demo on Steam · **[STEAM_PAGE_URL]**
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit with screenshots and fact sheet](https://alchemythegame.com/press/)
->
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
 >
 > Thanks,
 >
@@ -270,8 +253,6 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
->
 > Thanks,
 >
 > Alchemy
@@ -290,8 +271,6 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
->
 > Thanks,
 >
 > Alchemy
@@ -309,8 +288,6 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 > If you’re putting together another demo roundup, Alchemy is live on Steam · **[STEAM_PAGE_URL]**
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
->
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
 >
 > Thanks,
 >
@@ -332,8 +309,6 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
->
 > Thanks,
 >
 > Alchemy
@@ -353,8 +328,6 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 > Steam page · **[STEAM_PAGE_URL]**
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
->
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
 >
 > Thanks,
 >
@@ -380,8 +353,6 @@ Use the [third-wave shortlist](./SteamOutreachShortlist.md#third-wave) and the s
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
 >
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
->
 > Thanks,
 >
 > Alchemy
@@ -402,8 +373,6 @@ Use the [third-wave shortlist](./SteamOutreachShortlist.md#third-wave) and the s
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
 >
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
->
 > Thanks,
 >
 > Alchemy
@@ -422,8 +391,6 @@ Use the [third-wave shortlist](./SteamOutreachShortlist.md#third-wave) and the s
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit with screenshots and fact sheet](https://alchemythegame.com/press/)
 >
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
->
 > Thanks,
 >
 > Alchemy
@@ -441,8 +408,6 @@ Use the [third-wave shortlist](./SteamOutreachShortlist.md#third-wave) and the s
 > Play the free Windows demo on Steam · **[STEAM_PAGE_URL]**
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit with screenshots and fact sheet](https://alchemythegame.com/press/)
->
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
 >
 > Thanks,
 >
@@ -464,8 +429,6 @@ Use the [third-wave shortlist](./SteamOutreachShortlist.md#third-wave) and the s
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
->
 > Thanks,
 >
 > Alchemy
@@ -484,8 +447,6 @@ Use the [third-wave shortlist](./SteamOutreachShortlist.md#third-wave) and the s
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
->
 > Thanks,
 >
 > Alchemy
@@ -503,8 +464,6 @@ Hold until a private contact route is confirmed from the [creator’s links](htt
 > Play the free Windows demo on Steam · **[STEAM_PAGE_URL]**
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
->
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
 >
 > Thanks,
 >
@@ -530,8 +489,6 @@ Use the [fourth-wave shortlist](./SteamOutreachShortlist.md#fourth-wave) and app
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
 >
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
->
 > Thanks,
 >
 > Alchemy
@@ -549,8 +506,6 @@ Use the [fourth-wave shortlist](./SteamOutreachShortlist.md#fourth-wave) and app
 > Buy Alchemy or play the free Act 1 demo on Steam · **[STEAM_PAGE_URL]**
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit with screenshots and fact sheet](https://alchemythegame.com/press/)
->
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
 >
 > Thanks,
 >
@@ -572,8 +527,6 @@ Use after the live Windows demo’s Brazilian Portuguese interface and the local
 >
 > [Trailer de gameplay de Knight and Blood Countess](https://alchemythegame.com/pt-BR/press/#trailer) · [Kit de imprensa em português](https://alchemythegame.com/pt-BR/press/)
 >
-> Alchemy usa arte e música geradas por IA durante o desenvolvimento. Ferramentas de IA também auxiliaram na programação, nas descrições do jogo e na localização. O jogo não usa IA generativa durante as partidas.
->
 > Agradecemos a atenção,
 >
 > Alchemy
@@ -592,8 +545,6 @@ Use after the live Windows demo’s Brazilian Portuguese interface and the local
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
 >
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
->
 > Thanks,
 >
 > Alchemy
@@ -604,7 +555,7 @@ Use after the live Windows demo’s Brazilian Portuguese interface and the local
 
 **Submission title** · Alchemy’s free Windows demo for an indie roundup
 
-Select unpaid consideration and answer the generative-AI field with the disclosure below.
+Select unpaid consideration. Answer **Yes** in the form’s required generative AI field.
 
 > Hi Clemmy,
 >
@@ -613,8 +564,6 @@ Select unpaid consideration and answer the generative-AI field with the disclosu
 > Play the free Windows demo on Steam · **[STEAM_PAGE_URL]**
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
->
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
 >
 > Thanks,
 >
@@ -636,8 +585,6 @@ Select unpaid consideration and answer the generative-AI field with the disclosu
 >
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
-> Alchemy uses AI-generated artwork and music made during development. AI tools also assisted with code, in-game descriptions and localization. The game doesn’t use generative AI during play.
->
 > Thanks,
 >
 > Alchemy
@@ -646,10 +593,10 @@ Select unpaid consideration and answer the generative-AI field with the disclosu
 
 **To** · [Card Game KING](https://store.steampowered.com/curator/36948155/) via Curator Connect
 
-> Windows fantasy deckbuilder with a three-act Campaign and Burn + Freeze combos. AI-generated art and music, plus AI-assisted code, descriptions and localization. No generative AI during play.
+> Windows fantasy deckbuilder with a three-act Campaign and Burn + Freeze combos.
 
 ### TimeToGrindGaming
 
 **To** · [TimeToGrindGaming](https://store.steampowered.com/curator/37595085-TimeToGrindGaming/) via Curator Connect
 
-> Draft around Burn for a boss gauntlet in Alchemy, a Windows roguelite deckbuilder. AI-generated art and music, plus AI-assisted code, descriptions and localization. No generative AI during play.
+> Draft around Burn for a boss gauntlet in Alchemy, a Windows roguelite deckbuilder.
