@@ -162,14 +162,43 @@ footer a:hover {
   width: 12px;
   height: 12px;
 }
-.language select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
+.language summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  list-style: none;
+  min-height: 24px;
 }
-.language:focus-within {
-  outline: 2px solid var(--gold);
+.language summary::-webkit-details-marker {
+  display: none;
+}
+.language ul {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 185px;
+  list-style: none;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid #786354;
+  background: #221d20;
+  box-shadow: 0 8px 25px #0009;
+}
+.language li a {
+  display: block;
+  padding: 7px 12px;
+  color: #eadfd0;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.language a:hover,
+.language a:focus-visible,
+.language a[aria-current] {
+  color: #ffe1ad;
+  background: #443436;
 }
 .hero {
   position: relative;

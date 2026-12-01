@@ -72,11 +72,11 @@ def brand(home):
 def header(t, lang, press):
     home = route(lang)
     press_url = route(lang, True)
-    options = "".join(f'<option value="{route(k, press)}" {"selected" if k == lang else ""}>{v["name"]}</option>' for k, v in languages.items())
+    options = "".join(f'<li><a href="{route(k, press)}" lang="{k}" hreflang="{k}" {"aria-current=page" if k == lang else ""}>{v["name"]}</a></li>' for k, v in languages.items())
     current = ' aria-current="page"' if press else ""
     return f'''<a class="skip" href="#main">{t['skip']}</a><header class="mast"><div class="shell mast-inner">
 {brand(home)}<nav class="main-nav" aria-label="{t['navGame']}"><a href="{home}#game">{t['navGame']}</a><a href="{home}#screens">{t['navGallery']}</a><a href="{press_url}"{current}>{t['pressKit']}</a></nav>
-<label class="language">{icon("globe")}<span>{lang.split("-")[0].upper()}</span>{icon("chevron")}<select aria-label="{t["language"]}">{options}</select></label></div></header>'''
+<details class="language"><summary aria-label="{t["language"]}">{icon("globe")}<span>{lang.split("-")[0].upper()}</span>{icon("chevron")}</summary><ul>{options}</ul></details></div></header>'''
 
 
 def button(url, label, symbol, variant="red", args=""):

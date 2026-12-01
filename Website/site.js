@@ -1,6 +1,15 @@
-const { document, location } = globalThis;
-const language = document.querySelector(".language select");
-language.addEventListener("change", () => location.assign(language.value));
+const { document } = globalThis;
+
+const menu = document.querySelector(".language");
+document.addEventListener("click", (event) => {
+  if (menu.open && !menu.contains(event.target)) menu.open = false;
+});
+menu.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && menu.open) {
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  }
+});
 
 const playButton = document.querySelector("[data-play]");
 if (playButton) {
