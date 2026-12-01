@@ -3,7 +3,7 @@
 This directory retains the selected working set for the full-game Steam store page.
 The player selected the images on November 1, 2026. They have not been uploaded,
 previewed in Steamworks, or approved by Valve. Do not interpret selection as final
-release qualification. The user is producing trailers separately.
+release qualification. The [store review packet](./review-packet.md) proposes the existing Knight and Blood Countess trailer and the first screenshot order.
 
 ## Graphical uploads
 
@@ -62,18 +62,17 @@ states were used for setup; card alterations used game logic, and floating comba
 feedback came from actions in the game. Recheck that the depicted state and content
 are attainable and accurate in the final release build. Check screenshot freshness
 against later gameplay, balance, art, or UI changes; recapture rather than edit
-screenshots to conceal changes. Select the final order and review at least four
-for Steam's all-ages flag if appropriate. The earlier Homestead companion-bond
-screenshot was discussed but not selected.
+screenshots to conceal changes. Use the [proposed gallery and suitability review](./review-packet.md#screenshot-order) when finalizing the upload. The earlier Homestead companion-bond screenshot was discussed but not selected.
 
 ## Publishing decisions and remaining work
 
-- [Store copy review](./store-copy-review.md) retains the unapproved English draft
-  and points to the existing canonical full-game/demo source and localizations.
+- [Store review packet](./review-packet.md) collects the proposed gallery, trailer,
+  listing choices and next review steps. [Store copy review](./store-copy-review.md)
+  contains the English full-game and demo drafts.
 - [Release setup](../../Docs/RELEASE_SETUP.md#steam-ai-disclosure) owns the current
   draft AI disclosure. [Third-party notices](../../THIRD_PARTY_NOTICES.md) owns
-  provenance; sound effects are not AI-generated and their source/rights review
-  remains open.
+  the owner's commercial-use confirmation for music and sound effects. It also
+  links to the sound inventory and identifies gaps in the upstream records.
 - Confirm final full-game scope, supported languages, screenshot suitability,
   rights and notices, and current Steam requirements. Once the Steam page exists,
   upload and preview the assets, complete the content survey, and submit for review.
