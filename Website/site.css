@@ -390,6 +390,8 @@ footer a:hover {
 .open-shot,
 .art-frame {
   display: block;
+}
+.art-frame {
   overflow: hidden;
   position: relative;
   border: 1px solid #685346;
@@ -399,11 +401,9 @@ footer a:hover {
   width: 100%;
   height: auto;
 }
-.open-shot img,
 .art-frame img {
   transition: transform 0.22s ease;
 }
-.open-shot:hover img,
 .art-download:hover .art-frame img {
   transform: scale(1.018);
 }
@@ -778,6 +778,42 @@ body:has(dialog[open]) {
   color: #d7c9bd;
   font-size: 17px;
 }
+.hover-frame {
+  --hover-frame-radius: clamp(1rem, 2vw, 1.875rem);
+  --hover-frame-gold: #cd9b51;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--active-frame-color, hsl(30 8% 16% / 80%));
+  border-radius: var(--hover-frame-radius);
+  transition:
+    scale 200ms ease-out,
+    border-color 200ms ease-out;
+}
+.hover-frame::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 2px solid var(--active-frame-color, transparent);
+  border-radius: calc(var(--hover-frame-radius) - 1px);
+  pointer-events: none;
+  content: "";
+  transition: border-color 200ms ease-out;
+}
+.hover-frame:is(:focus-visible, :has(:focus-visible)),
+.card-example:has(.card-tooltip:not([hidden])) > .hover-frame {
+  --active-frame-color: var(--hover-frame-gold);
+}
+@media (hover: hover) {
+  :is(.hover-frame:hover, .hover-frame-group:hover > .hover-frame) {
+    --active-frame-color: var(--hover-frame-gold);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.hover-frame:hover, .hover-frame-group:hover > .hover-frame) {
+    z-index: 1;
+    scale: 1.035;
+  }
+}
 .card-examples {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -789,32 +825,11 @@ body:has(dialog[open]) {
   display: block;
   width: 100%;
   padding: 0;
-  border: 1px solid color-mix(in srgb, var(--keyword-color) 30%, #453638);
-  border-radius: clamp(1rem, 2vw, 1.875rem);
-  overflow: hidden;
   background: #1e191d;
-}
-.card-example-trigger:hover,
-.card-example-trigger:focus-visible,
-.card-example:has(.card-tooltip:not([hidden])) .card-example-trigger {
-  border-color: var(--keyword-color);
 }
 .card-example-trigger img {
   width: 100%;
   height: auto;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .card-example-trigger {
-    position: relative;
-    transition:
-      transform 180ms ease-out,
-      box-shadow 180ms ease-out;
-  }
-  .card-example:hover .card-example-trigger {
-    z-index: 1;
-    transform: translateY(-4px) scale(1.035);
-    box-shadow: 0 10px 24px #0008;
-  }
 }
 .card-tooltip {
   position: fixed;
@@ -871,10 +886,7 @@ body:has(dialog[open]) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(96px, 12vw, 158px);
   min-height: clamp(106px, 10vw, 136px);
-  border: 1px solid color-mix(in srgb, var(--keyword-color) 28%, #453638);
-  border-inline-start: 3px solid var(--keyword-color);
   background: radial-gradient(ellipse at 100% 50%, color-mix(in srgb, var(--keyword-color) 14%, #211b20), #211b20 65%);
-  overflow: hidden;
 }
 .damage-copy {
   grid-area: 1 / 1;
@@ -1480,15 +1492,12 @@ dd {
   grid-template-rows: auto 1fr;
   width: calc((100% - (var(--columns) - 1) * var(--track-gap)) / var(--columns));
   min-width: 0;
-  border: 1px solid #655149;
-  border-radius: 7px;
   background: #211a1e;
-  overflow: clip;
 }
 .track > img {
   width: 100%;
   height: auto;
-  border-bottom: 1px solid #655149;
+  border-bottom: 1px solid hsl(30 8% 16% / 80%);
 }
 .track-body {
   display: grid;
@@ -1612,8 +1621,9 @@ dd {
 .roster-grid img {
   width: 100%;
   height: auto;
-  border: 1px solid #6e5449;
-  border-radius: 3px;
+}
+.roster-grid .hover-frame {
+  --hover-frame-radius: clamp(0.75rem, 1.5vw, 1.5rem);
 }
 .roster-grid li {
   min-width: 0;
