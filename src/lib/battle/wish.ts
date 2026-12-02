@@ -13,7 +13,7 @@ import {
 import { getEditableCorruptionTargets, updateCardNumericValue } from "@/lib/corruption";
 import { cardHasKeyword } from "./card-classification";
 import { addCardToHandOrQueue, deliverPendingHandCards } from "./draw";
-import type { BattleState, CombatTextEvent } from "./types";
+import type { BattleSnapshot, BattleState, CombatTextEvent } from "./types";
 import { getBattleRng, pickRandom } from "@/lib/rng";
 import { WISH_CHOICE_COUNT } from "../game-constants";
 import { appendUniqueMany } from "@/lib/utils";
@@ -128,38 +128,73 @@ export function applyEmergencyWishForEmptyDraw(state: BattleState, amount: numbe
     : state;
 }
 
-export function offerDiscardChoice(state: BattleState, keyword: "burn"): BattleState {
-  if (state.flags.recoveringDiscard) return state;
+export function offerDiscardChoice<T extends BattleSnapshot>(state: T, keyword: "burn"): T {
   let nextCardUid = state.nextCardUid;
-  const cards: BattleCard[] = [];
+  const cards: Array<BattleCard & { uid: number }> = [];
   const discard = state.discard.map((card) => {
     if (!cardHasKeyword(card, keyword)) return card;
-    const choice = card.uid === undefined ? { ...card, uid: nextCardUid++ } : card;
+    const choice = { ...card, uid: card.uid ?? nextCardUid++ };
     cards.push(choice);
-    return choice;
+    return card.uid === undefined ? choice : card;
   });
   if (cards.length === 0) return state;
   return state.wishOptions
-    ? { ...state, flags: { ...state.flags, pendingDiscardChoice: true } }
+    ? {
+        ...state,
+        discard,
+        nextCardUid,
+        queuedDiscardChoices: [...state.queuedDiscardChoices, cards.map(({ uid }) => uid)],
+      }
     : {
         ...state,
         discard,
         nextCardUid,
         wishOptions: cards,
-        flags: { ...state.flags, recoveringDiscard: true, pendingDiscardChoice: false },
+        flags: { ...state.flags, recoveringDiscard: true },
       };
 }
 
-export function reconcileDiscardChoice(state: BattleState): BattleState {
-  if (!state.flags.recoveringDiscard) return state;
-  const cards = state.discard.filter((card) => cardHasKeyword(card, "burn"));
-  if (cards.length > 0)
-    return cards.every((card, index) => card === state.wishOptions?.[index]) &&
-      cards.length === state.wishOptions?.length
-      ? state
-      : { ...state, wishOptions: cards };
+function openQueuedDiscardChoice<T extends BattleSnapshot>(state: T): T {
+  if (state.wishOptions || state.queuedDiscardChoices.length === 0) return state;
+  for (const [index, choice] of state.queuedDiscardChoices.entries()) {
+    const uids = new Set(choice);
+    const options = state.discard.filter((card) => card.uid !== undefined && uids.has(card.uid));
+    if (options.length > 0)
+      return {
+        ...state,
+        wishOptions: options,
+        queuedDiscardChoices: state.queuedDiscardChoices.slice(index + 1),
+        flags: { ...state.flags, recoveringDiscard: true },
+      };
+  }
+  return { ...state, queuedDiscardChoices: [] };
+}
+
+export function reconcileDiscardChoice<T extends BattleSnapshot>(state: T): T {
+  if (!state.flags.recoveringDiscard) return openQueuedDiscardChoice(state);
+  // Only instances present when the effect fired can be recovered. In
+  // particular, the Rekindle that opened the modal is discarded afterward.
+  const offered = new Map(state.wishOptions?.map(({ uid, id }) => [uid, id]));
+  const cards = state.discard.filter((card) => card.uid !== undefined && offered.get(card.uid) === card.id);
+  if (cards.length > 0) {
+    const unchanged =
+      cards.length === state.wishOptions?.length && cards.every((card, index) => card === state.wishOptions?.[index]);
+    return unchanged ? state : { ...state, wishOptions: cards };
+  }
   const [wishOptions = null, ...wishQueue] = state.wishQueue;
-  return { ...state, wishOptions, wishQueue, flags: { ...state.flags, recoveringDiscard: false } };
+  return openQueuedDiscardChoice({
+    ...state,
+    wishOptions,
+    wishQueue,
+    flags: { ...state.flags, recoveringDiscard: false },
+  });
+}
+
+export function restoreDiscardChoice(state: BattleSnapshot, hadLegacyQueuedChoice: boolean): BattleSnapshot {
+  // Earlier current-format saves used a flag for one recovery waiting behind Wish.
+  const restored =
+    hadLegacyQueuedChoice && state.queuedDiscardChoices.length === 0 ? offerDiscardChoice(state, "burn") : state;
+  return reconcileDiscardChoice(restored);
 }
 
 export function chooseWishCard(state: BattleState, cardId: string, cardUid?: number) {
@@ -182,9 +217,11 @@ export function chooseWishCard(state: BattleState, cardId: string, cardUid?: num
       discard: state.discard.filter((_, itemIndex) => itemIndex !== index),
       flags: { ...state.flags, recoveringDiscard: false },
     };
-    return recovered.uid === undefined
-      ? addCardToHandOrQueue(next, recovered)
-      : deliverPendingHandCards({ ...next, pendingHandCards: [...next.pendingHandCards, recovered] });
+    return openQueuedDiscardChoice(
+      recovered.uid === undefined
+        ? addCardToHandOrQueue(next, recovered)
+        : deliverPendingHandCards({ ...next, pendingHandCards: [...next.pendingHandCards, recovered] }),
+    );
   }
   let nextState = addCardToHandOrQueue({ ...state, wishOptions: nextWishOptions, wishQueue }, chosenCard);
   const acquiredIds = [chosenCard.id];
@@ -199,9 +236,8 @@ export function chooseWishCard(state: BattleState, cardId: string, cardUid?: num
       }
     }
   }
-  nextState = { ...nextState, discoveredCardIds: appendUniqueMany(nextState.discoveredCardIds, acquiredIds) };
-  if (nextState.flags.pendingDiscardChoice && !nextState.wishOptions) {
-    return offerDiscardChoice({ ...nextState, flags: { ...nextState.flags, pendingDiscardChoice: false } }, "burn");
-  }
-  return nextState;
+  return openQueuedDiscardChoice({
+    ...nextState,
+    discoveredCardIds: appendUniqueMany(nextState.discoveredCardIds, acquiredIds),
+  });
 }

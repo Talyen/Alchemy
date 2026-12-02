@@ -76,7 +76,14 @@ function commitDevBattleVictory(gameSession: GameSession): void {
   dispatchGameplayCommand(
     (draft) => {
       if (draft.session.activity.kind !== "battle") return rejectCommand("There is no active battle", undefined);
-      setBattleState(draft, (state) => ({ ...state, enemyHealth: 0, wishOptions: null, wishQueue: [] }));
+      setBattleState(draft, (state) => ({
+        ...state,
+        enemyHealth: 0,
+        wishOptions: null,
+        wishQueue: [],
+        queuedDiscardChoices: [],
+        flags: { ...state.flags, recoveringDiscard: false },
+      }));
 
       return acceptCommand();
     },

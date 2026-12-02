@@ -126,7 +126,10 @@ export function drawCards(
   };
 }
 
-export function takeRandomCardFromDeck(state: BattleState): {
+export function takeRandomCardFromDeck(
+  state: BattleState,
+  accept?: (card: BattleCard) => boolean,
+): {
   card: BattleCard;
   deck: BattleCard[];
   discard: BattleCard[];
@@ -140,7 +143,7 @@ export function takeRandomCardFromDeck(state: BattleState): {
   // A reshuffle already returned an owned deck; copy only an existing pile.
   const deck = refilled.deck === state.deck ? [...refilled.deck] : refilled.deck;
   const rawCard = takeRandomItem(deck, battleRng);
-  if (!rawCard) return null;
+  if (!rawCard || (accept && !accept(rawCard))) return null;
   state.onCardsDrawn?.([state.nextCardUid]);
   const remaining = refillDeck(deck, refilled.discard, battleRng);
   return {

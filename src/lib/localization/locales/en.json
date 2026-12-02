@@ -5148,5 +5148,6 @@
   "ui.wish-overlay.2": {"text":"Wish","context":"features/alchemy/run-loop/screens/battle-screen/wish-overlay.tsx","aliasOf":"description.57d09853da8c954f","values":{},"terms":["Wish"]},
   "ui.wish-overlay.d1": {"text":"Your hand is full. Choose one card to wait until space opens.","context":"features/alchemy/run-loop/screens/battle-screen/wish-overlay.tsx","terms":[]},
   "ui.wish-overlay.d2": {"text":"Choose one card to add to your hand.","context":"features/alchemy/run-loop/screens/battle-screen/wish-overlay.tsx","terms":[]},
+  "ui.wish-overlay.mana-cost": {"text":"{{value0}} Mana","context":"features/alchemy/run-loop/screens/battle-screen/wish-overlay.tsx","parameters":{"value0":"card.cost"},"terms":["Mana"]},
   "ui.wish-overlay.recover": {"text":"Rekindle","context":"features/alchemy/run-loop/screens/battle-screen/wish-overlay.tsx","terms":[],"aliasOf":"catalog.cardLibrary.rekindle.title"}
 }

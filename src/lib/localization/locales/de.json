@@ -2476,5 +2476,6 @@
   "ui.trinket-shop-screen.2": {"text":"Alle Schmuckstücke wurden gesammelt.","sourceHash":"764424846c1c47e31eae1c63b1cf2f05b94dd9e118f62833b6f812d973fb9eeb","reviewed":true},
   "ui.wildwood-removal-screen.1": {"text":"Deck verfeinern","sourceHash":"004afa50fb80c43457c46ed02affa4550e4ef18022c1f547d0c5ff66856d715f","reviewed":true},
   "ui.wish-overlay.d1": {"text":"Deine Hand ist voll. Wähle eine Karte, die wartet, bis Platz frei wird.","sourceHash":"1c2db8fe65674065d3e12ff7c81f0534f9b3f6e99bb29b7528ce352fed93d390","reviewed":true},
-  "ui.wish-overlay.d2": {"text":"Wähle eine Karte für deine Hand.","sourceHash":"cf5d27aaf0a464ef8dcb7582f2c36d0338c9c1be2a63ff440b1b894263fc8707","reviewed":true}
+  "ui.wish-overlay.d2": {"text":"Wähle eine Karte für deine Hand.","sourceHash":"cf5d27aaf0a464ef8dcb7582f2c36d0338c9c1be2a63ff440b1b894263fc8707","reviewed":true},
+  "ui.wish-overlay.mana-cost": {"text":"{{value0}} Mana","sourceHash":"fa2b39eaa4035e5f245a50b1cc1482bfe2105faa02a0eb740a46e8e2b4baed39","reviewed":true}
 }

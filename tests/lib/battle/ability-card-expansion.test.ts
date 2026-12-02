@@ -4,6 +4,7 @@ import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { resolveEnemyAttackHit } from "@/lib/battle/enemy-attack-hit";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
+import { endPlayerTurn } from "@/lib/battle/enemy-turn";
 import { tickEnemyPoison } from "@/lib/battle/status-ticks";
 import { processCompanionTurnStart } from "@/lib/battle/companion";
 import {
@@ -16,7 +17,7 @@ import {
 import { extractKeywordIds } from "@/lib/keyword-text";
 import { expansionCards } from "@/lib/game-data/cards/library/expansion";
 import { companionTierItems } from "@/lib/homestead/companions";
-import { normalizePersistedBattleState } from "@/lib/validation/normalize-persisted-battle-state";
+import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
 import { makeTestCard, patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
 
 const never = () => 0.99;
@@ -81,6 +82,21 @@ describe("general-pool ability cards", () => {
     expect(advanceToPlayerTurn(fuse).enemyHealth).toBe(46);
   });
 
+  it("restores a lethal Poison Trap and expires a trap after a skipped enemy turn", () => {
+    const armed = play("poison-trap", { enemyHealth: 3 });
+    const restored = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(battleSnapshot(armed))));
+    const attack = makeTestCard({ effects: [enemyHit] });
+    const sprung = applyEnemyAbility({ ...restored, rng: never }, attack, []);
+    expect(sprung.enemyHealth).toBe(0);
+    expect(sprung.playerHealth).toBe(30);
+    expect(sprung.pendingTurnStartEffects).toEqual([]);
+
+    const skipped = endPlayerTurn(play("poison-trap", { enemyCC: { stunSkipTurns: 1 } }));
+    expect(skipped.kind).toBe("skipped");
+    expect(skipped.state.enemyHealth).toBe(50);
+    expect(skipped.state.pendingTurnStartEffects).toEqual([]);
+  });
+
   it("preserves Poison only on the next natural tick and applies Gut Punch to one landed enemy hit", () => {
     const festering = play("fester", { enemyStatuses: { poison: 10 } });
     const extra = tickEnemyPoison(festering, [], false);
@@ -107,6 +123,34 @@ describe("general-pool ability cards", () => {
     expect(normal.healthDamage).toBe(6);
   });
 
+  it("deducts exactly 2 damage from a scaled attack hit", () => {
+    const state = play("gut-punch");
+    const hit = resolveEnemyAttackHit(state, enemyHit, [], { canDodge: true, amountMultiplier: 2 });
+    expect(hit.healthDamage).toBe(10);
+    expect(hit.state.flags.gutPunchReduction).toBe(0);
+  });
+
+  it("leaves an unaffordable Bladedance card in the deck without reporting a draw", () => {
+    const offering = cardById["coin-offering"]!;
+    const receipts: number[] = [];
+    const state = {
+      ...baseline({
+        gold: 2,
+        deck: [offering],
+        nextCardUid: 20,
+        flags: { dodgeNextAttack: true },
+        gearEffects: { dodgeDrawAndPlay: 1 },
+        rng: () => 0,
+      }),
+      onCardsDrawn: (uids: readonly number[]) => receipts.push(...uids),
+    };
+    const result = resolveEnemyAttackHit(state, enemyHit, [], { canDodge: true }).state;
+    expect(result.deck).toEqual([offering]);
+    expect(result.gold).toBe(2);
+    expect(result.nextCardUid).toBe(20);
+    expect(receipts).toEqual([]);
+  });
+
   it("resolves Burning and Frozen conditions before the attack", () => {
     expect(play("flash-freeze").enemyHealth).toBe(48);
     expect(play("flash-freeze", { enemyStatuses: { burn: 5 } }).enemyHealth).toBe(46);
@@ -114,6 +158,49 @@ describe("general-pool ability cards", () => {
     const frozen = play("ice-pick", { enemyCC: { freezeSkipTurns: 1 }, enemyMitigation: { armor: 9 } });
     expect(frozen.enemyMitigation.armor).toBe(0);
     expect(frozen.enemyHealth).toBeLessThan(50);
+  });
+
+  it("applies Forge costs, Purge, Block removal and keyword draws in effect order", () => {
+    const forge = play("forge-armor", { playerStatuses: { forge: 2 } });
+    expect(forge.playerStatuses).toMatchObject({ forge: 1, armor: 3 });
+    const purged = play("purifying-light", { enemyMitigation: { armor: 3, forge: 5 } });
+    expect(purged.enemyMitigation).toMatchObject({ armor: 0, forge: 5 });
+    expect(purged.enemyHealth).toBe(49);
+    const hooked = play("hook-arrow", { enemyMitigation: { block: 4 } });
+    expect(hooked.enemyMitigation.block).toBe(0);
+    expect(hooked.enemyHealth).toBe(49);
+    const smith = play("smiths-kit", { deck: [cardById.slash!, cardById.anvil!] });
+    expect(smith.playerStatuses.armor).toBe(1);
+    expect(smith.hand.map((card) => card.id)).toEqual(["anvil"]);
+  });
+
+  it("uses actual Health and status stacks for Brambles, Stitch Up and Pass the Flame", () => {
+    const brambles = play("blood-brambles", { playerStatuses: { block: 8 } });
+    expect(brambles.playerHealth).toBe(29);
+    expect(brambles.playerStatuses).toMatchObject({ thorns: 6, block: 8 });
+    const stitched = play("stitch-up", { playerStatuses: { bleed: 4, poison: 3 } });
+    expect(stitched.playerStatuses).toMatchObject({ bleed: 0, poison: 3 });
+    expect(stitched.playerHealth).toBe(34);
+    const passed = play("pass-the-flame", { playerStatuses: { burn: 4 }, enemyStatuses: { burn: 3 } });
+    expect(passed.playerStatuses.burn).toBe(0);
+    expect(passed.enemyStatuses.burn).toBe(7);
+    expect(passed.enemyHealth).toBe(50);
+  });
+
+  it("carries Mana once and saves Stand Firm through a Haste turn", () => {
+    const retained = play("stand-firm", { playerStatuses: { block: 8 } });
+    const haste = advanceToPlayerTurn(retained, [], { preserveBlock: true });
+    expect(haste.flags.keepBlock).toBe(true);
+    const next = advanceToPlayerTurn(haste);
+    expect(next.playerStatuses.block).toBe(8);
+    expect(next.flags.keepBlock).toBe(false);
+    expect(advanceToPlayerTurn(next).playerStatuses.block).toBe(4);
+
+    const reserved = play("reserve", { mana: 4, maxMana: 3 });
+    const spentDuringAttack = { ...reserved, mana: 0 };
+    const refilled = advanceToPlayerTurn(spentDuringAttack, [], { manaAtTurnEnd: reserved.mana });
+    expect(refilled.mana).toBe(5);
+    expect(advanceToPlayerTurn(refilled).mana).toBe(3);
   });
 
   it("lets Decoy grant one Companion action on its Dodge and only heals after Health damage", () => {
@@ -136,7 +223,7 @@ describe("general-pool ability cards", () => {
     const second = { ...cardById.fireball!, uid: 9, cost: 0 };
     const pending = play("rekindle", { discard: [first, second], deck: [cardById.slash!], nextCardUid: 10 });
     expect(pending.flags.recoveringDiscard).toBe(true);
-    const saved = normalizePersistedBattleState(JSON.parse(JSON.stringify(battleSnapshot(pending))));
+    const saved = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(battleSnapshot(pending))));
     const picked = resolveBattleAction(saved, { kind: "wish", cardId: "fireball", cardUid: 9 }, { rng: never });
     expect(picked.kind).toBe("accepted");
     if (picked.kind !== "accepted") return;
@@ -144,6 +231,43 @@ describe("general-pool ability cards", () => {
     expect(picked.resolution.state.discard).toContainEqual(expect.objectContaining({ uid: 4 }));
     expect(picked.resolution.state.discard).not.toContainEqual(expect.objectContaining({ uid: 9 }));
     expect(picked.resolution.state.wishOptions).toBeNull();
+  });
+
+  it("resumes both choices of doubled Rekindle and pays Mana once", () => {
+    const cards = [
+      { ...cardById.fireball!, uid: 4 },
+      { ...cardById.fireball!, uid: 9, cost: 0 },
+    ];
+    const cast = resolveBattleAction(
+      baseline({
+        hand: [{ ...cardById.rekindle!, uid: 3 }],
+        discard: cards,
+        deck: [cardById.slash!],
+        nextCardUid: 10,
+        mana: 3,
+        flags: { playNextCardTwice: true },
+      }),
+      { kind: "card", cardId: "rekindle", index: 0 },
+      { rng: never },
+    );
+    expect(cast.kind).toBe("accepted");
+    if (cast.kind !== "accepted") return;
+    const saved = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(cast.resolution.state)));
+    expect(saved.wishOptions?.map((card) => card.uid)).toEqual([4, 9]);
+    const first = resolveBattleAction(saved, { kind: "wish", cardId: "fireball", cardUid: 9 }, { rng: never });
+    expect(first.kind).toBe("accepted");
+    if (first.kind !== "accepted") return;
+    expect(first.resolution.state.wishOptions?.map((card) => card.uid)).toEqual([4]);
+    const second = resolveBattleAction(
+      first.resolution.state,
+      { kind: "wish", cardId: "fireball", cardUid: 4 },
+      { rng: never },
+    );
+    expect(second.kind).toBe("accepted");
+    if (second.kind !== "accepted") return;
+    expect(second.resolution.state.hand.map((card) => card.uid)).toEqual([9, 4]);
+    expect(second.resolution.state.mana).toBe(2);
+    expect(second.resolution.state.wishOptions).toBeNull();
   });
 
   it("awards Claim Bounty only on its kill and gives Hedgehog the usual Bond tiers", () => {

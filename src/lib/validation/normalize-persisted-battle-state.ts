@@ -9,6 +9,7 @@ import {
   defaultBattleState,
   expireCcReactions,
   createElementalReactionState,
+  restoreDiscardChoice,
   type BattleSnapshot,
 } from "@/lib/battle";
 import {
@@ -344,7 +345,9 @@ function normalizeWishChoices(state: BattleSnapshot) {
     const options = filterLiveCards(choices);
     if (options.length > 0) wishQueue.push(options);
   }
-  if (wishOptions?.length) return { wishOptions, wishQueue };
+  if (wishOptions?.length || state.flags.recoveringDiscard) {
+    return { wishOptions: wishOptions?.length ? wishOptions : null, wishQueue };
+  }
   return { wishOptions: wishQueue.shift() ?? null, wishQueue };
 }
 
@@ -388,6 +391,7 @@ export function normalizePersistedBattleState(saved: DecodedPersistedBattle): Ba
   }
   saved = knownSaved;
   const currentEnemy = normalizeEnemy(saved.currentEnemy, defaults.currentEnemy);
+  const savedFlags = isRecord(saved.flags) ? saved.flags : {};
   const merged: BattleSnapshot = {
     ...defaults,
     ...saved,
@@ -398,12 +402,7 @@ export function normalizePersistedBattleState(saved: DecodedPersistedBattle): Ba
     trinketEffects: normalizeManifest(defaults.trinketEffects, saved.trinketEffects, isMagnitude),
     gearEffects: normalizeGearEffects(saved.gearEffects),
     talentEffects: normalizeTalentEffects(defaults.talentEffects, saved.talentEffects),
-    flags: normalizeManifest(
-      defaults.flags,
-      isRecord(saved.flags) ? saved.flags : {},
-      (value) => isCounter(value) && isMagnitude(value),
-      true,
-    ),
+    flags: normalizeManifest(defaults.flags, savedFlags, (value) => isCounter(value) && isMagnitude(value), true),
     reactions: normalizeReactions(saved.reactions),
     uniqueGear: normalizeManifest(defaults.uniqueGear, saved.uniqueGear, isCounter),
     playerStatuses: normalizeNonNegativeRecord(defaults.playerStatuses, saved.playerStatuses),
@@ -438,7 +437,7 @@ export function normalizePersistedBattleState(saved: DecodedPersistedBattle): Ba
     clampNonNegative(merged.pendingBleedLeechHealing, 0),
     merged.enemyStatuses.bleed,
   );
-  return {
+  const restored: BattleSnapshot = {
     ...merged,
     ...resources,
     ...normalizeWishChoices(merged),
@@ -459,4 +458,5 @@ export function normalizePersistedBattleState(saved: DecodedPersistedBattle): Ba
         ? companionLibrary[companion.id]
         : null,
   };
+  return restoreDiscardChoice(restored, savedFlags.pendingDiscardChoice === true);
 }

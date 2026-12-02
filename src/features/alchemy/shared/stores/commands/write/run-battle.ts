@@ -56,7 +56,8 @@ export function commitResolvedBattle(draft: GameplayDraft, before: BattleSnapsho
   const goldDelta = after.gold - before.gold;
   const gold = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, draft.runProfile.gold + goldDelta));
   setSyncedBattleState(draft, { ...after, gold });
-  addRunGoldEarned(draft, Math.max(0, gold - draft.runProfile.gold));
+  const spent = Math.max(0, after.flags.goldSpentOnCards - before.flags.goldSpentOnCards);
+  addRunGoldEarned(draft, Math.max(0, gold - draft.runProfile.gold + spent));
   draft.runProfile.gold = gold;
 }
 

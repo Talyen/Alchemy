@@ -65,7 +65,6 @@ export const FLAG_DEFINITIONS = {
   reserveMana: { default: 0 as const, secondaryValue: null, lifetime: "player-turn" },
   decoyCompanion: { default: false as const, secondaryValue: null, lifetime: "until-consumed" },
   recoveringDiscard: { default: false as const, secondaryValue: null, lifetime: "until-consumed" },
-  pendingDiscardChoice: { default: false as const, secondaryValue: null, lifetime: "until-consumed" },
 
   enemyAttackDamageReduction: { default: 0 as const, secondaryValue: null, lifetime: "combat" },
   concussionReady: { default: false as const, secondaryValue: null, lifetime: "combat" },

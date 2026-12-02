@@ -70,6 +70,7 @@ export function defaultBattleState(): BattleState {
     enemyCC: { stunSkipTurns: 0, freezeSkipTurns: 0, cooldown: 0 },
     wishOptions: null,
     wishQueue: [],
+    queuedDiscardChoices: [],
     activeCompanion: null,
     currentEnemy: {
       id: "skeleton",

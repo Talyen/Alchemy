@@ -31,6 +31,7 @@ export { addEnemyStatus, addPlayerStatus } from "./status-state";
 export { applyPlayerCombatDamage } from "./health-state";
 export { getBattleOutcome, isPlayerDefeated, type BattleOutcome } from "./battle-outcome";
 export { resolveBattleAction, resolveBattleCard, resolveBattleWish, resolveBattleTurn } from "./battle-actions";
+export { restoreDiscardChoice } from "./wish";
 
 export { createUniqueGearBattleState } from "./unique-gear-state";
 

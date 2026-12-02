@@ -2507,7 +2507,8 @@
   "ui.trinket-shop-screen.2": ["All Trinkets have been collected.","Alle Schmuckstücke wurden gesammelt.","所有饰品均已收集。","Все талисманы собраны.","Se han obtenido todos los abalorios.","Todos os amuletos foram coletados.","すべての装身具を収集済みです。","Tous les bibelots ont été collectés."],
   "ui.wildwood-removal-screen.1": ["Refine Your Deck","Deck verfeinern","精简牌组","Улучшите колоду","Refina tu mazo","Refine seu baralho","デッキを調整","Affinez votre deck"],
   "ui.wish-overlay.d1": ["Your hand is full. Choose one card to wait until space opens.","Deine Hand ist voll. Wähle eine Karte, die wartet, bis Platz frei wird.","你的手牌已满。选择一张卡牌，等待空位。","Ваша рука полна. Выберите карту, которая подождёт свободного места.","Tu mano está llena. Elige una carta que espere hasta que haya sitio.","Sua mão está cheia. Escolha uma carta para esperar até abrir espaço.","手札が満杯です。空きができるまで待機するカードを一枚選んでください。","Votre main est pleine. Choisissez une carte à mettre en attente jusqu'à ce qu'une place se libère."],
-  "ui.wish-overlay.d2": ["Choose one card to add to your hand.","Wähle eine Karte für deine Hand.","选择一张卡牌加入手牌。","Выберите карту для добавления в руку.","Elige una carta para añadir a tu mano.","Escolha uma carta para adicionar à sua mão.","手札に加えるカードを一枚選んでください。","Choisissez une carte à ajouter à votre main."]
+  "ui.wish-overlay.d2": ["Choose one card to add to your hand.","Wähle eine Karte für deine Hand.","选择一张卡牌加入手牌。","Выберите карту для добавления в руку.","Elige una carta para añadir a tu mano.","Escolha uma carta para adicionar à sua mão.","手札に加えるカードを一枚選んでください。","Choisissez une carte à ajouter à votre main."],
+  "ui.wish-overlay.mana-cost": ["{{value0}} Mana","{{value0}} Mana","{{value0}}魔力","{{value0}} ед. маны","{{value0}} de Maná","{{value0}} de Mana","マナ{{value0}}","{{value0}} Mana"]
 },
   "aliases": {
   "catalog.CRAFTING_CURRENCY_LIST.smiths-whetstone.description": {"id":"description.a8e297c7a95b373d","values":{"value0":1}},

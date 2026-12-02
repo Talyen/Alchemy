@@ -2476,5 +2476,6 @@
   "ui.trinket-shop-screen.2": {"text":"Se han obtenido todos los abalorios.","sourceHash":"68513ca8731afc0df0619ae12a4b5ec915febbb53e3ec6dda9533c62d3667339","reviewed":true},
   "ui.wildwood-removal-screen.1": {"text":"Refina tu mazo","sourceHash":"701a51f37ae708dd52855b1242c80c11762956e0859fac95c03196a0bf53e1fb","reviewed":true},
   "ui.wish-overlay.d1": {"text":"Tu mano está llena. Elige una carta que espere hasta que haya sitio.","sourceHash":"ae2d49d4f40d11f282bcaf140a50660a170320cc3427717a15ce2333eacf28d5","reviewed":true},
-  "ui.wish-overlay.d2": {"text":"Elige una carta para añadir a tu mano.","sourceHash":"be65a18646bda8b1916a35e0c80de05f8d03cc76ddb2a384189c3b72354d5df9","reviewed":true}
+  "ui.wish-overlay.d2": {"text":"Elige una carta para añadir a tu mano.","sourceHash":"be65a18646bda8b1916a35e0c80de05f8d03cc76ddb2a384189c3b72354d5df9","reviewed":true},
+  "ui.wish-overlay.mana-cost": {"text":"{{value0}} de Maná","sourceHash":"3a8983caa34b40e6642630c4a3a33788596eadceb9d5cc0f796e5980749cbd49","reviewed":true}
 }

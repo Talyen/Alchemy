@@ -100,6 +100,22 @@ describe("WishOverlay", () => {
     expect(onWishChoice).toHaveBeenLastCalledWith(wishCard);
   });
 
+  it("distinguishes Rekindle choices with identical art and different Mana costs", async () => {
+    const user = userEvent.setup();
+    const onWishChoice = vi.fn();
+    const freeCopy = { ...wishCard, uid: 2, cost: 0 };
+    const battleState = patchBattleState({
+      wishOptions: [{ ...wishCard, uid: 1, cost: 1 }, freeCopy],
+      flags: { recoveringDiscard: true },
+    });
+    const actions = { onWishChoice } as unknown as BattleActionsProps;
+    render(<WishOverlay open battleState={battleState} actions={actions} />);
+    await waitForArtwork();
+    expect(screen.getByRole("button", { name: "Choose Wish Card, 1 Mana" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Choose Wish Card, 0 Mana" }));
+    expect(onWishChoice).toHaveBeenCalledExactlyOnceWith(freeCopy);
+  });
+
   it("holds outgoing choices and scaling through exit, then uses the next Wish's context", async () => {
     const battleState = patchBattleState({ wishOptions: [wishCard], talentEffects: { companionDamage: 3 } });
     const actions = { onWishChoice: vi.fn() } as unknown as BattleActionsProps;
