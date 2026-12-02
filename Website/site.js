@@ -48,6 +48,50 @@ updateNavigationLayout();
 const navResizeObserver = new ResizeObserver(updateNavigationLayout);
 for (const element of [mast, brandLink, mainNav, languageMenu]) navResizeObserver.observe(element);
 
+const sectionLinks = [...document.querySelectorAll('.mast nav a[href^="#"]')];
+const navTargets = new Map();
+for (const link of sectionLinks) {
+  const id = link.getAttribute("href").slice(1);
+  const section = id && document.getElementById(id);
+  if (!section) continue;
+  const list = navTargets.get(section) ?? [];
+  list.push(link);
+  navTargets.set(section, list);
+}
+if (navTargets.size && "IntersectionObserver" in globalThis) {
+  const visibleSections = new Map();
+  let activeSection;
+  const syncActiveNav = () => {
+    let next;
+    let bestTop = Number.POSITIVE_INFINITY;
+    for (const [section, top] of visibleSections) {
+      if (top < bestTop) {
+        bestTop = top;
+        next = section;
+      }
+    }
+    if (next === activeSection) return;
+    activeSection = next;
+    for (const [section, links] of navTargets) {
+      for (const link of links) {
+        if (section === activeSection) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    }
+  };
+  const sectionObserver = new globalThis.IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visibleSections.set(entry.target, entry.boundingClientRect.top);
+        else visibleSections.delete(entry.target);
+      }
+      syncActiveNav();
+    },
+    { rootMargin: "-18% 0px -62% 0px" },
+  );
+  for (const section of navTargets.keys()) sectionObserver.observe(section);
+}
+
 const exampleCards = document.querySelectorAll(".card-example");
 let activeCardTooltip;
 
@@ -154,14 +198,6 @@ function promotePreload(media, target) {
 
 const priorityVideos = document.querySelectorAll('video[data-preload="priority"]');
 if (priorityVideos.length && !constrainedNetwork) {
-  const warmPriority = () => {
-    for (const video of priorityVideos) promotePreload(video, "auto");
-  };
-  if (document.readyState === "complete") {
-    globalThis.setTimeout(warmPriority, 150);
-  } else {
-    globalThis.addEventListener("load", () => globalThis.setTimeout(warmPriority, 150), { once: true });
-  }
   for (const video of priorityVideos) {
     for (const eventName of ["pointerenter", "focus"]) {
       video.addEventListener(eventName, () => promotePreload(video, "auto"), { once: true });
@@ -240,16 +276,22 @@ viewer.addEventListener("close", () => opener?.focus({ preventScroll: true }));
 document.querySelectorAll("dialog").forEach((dialog) => {
   dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
   if (!("closedBy" in globalThis.HTMLDialogElement.prototype)) {
-    dialog.addEventListener("click", (event) => {
+    const outside = (event) => {
       const rect = dialog.getBoundingClientRect();
-      if (
-        event.target === dialog &&
-        (event.clientX < rect.left ||
-          event.clientX > rect.right ||
-          event.clientY < rect.top ||
-          event.clientY > rect.bottom)
-      )
-        dialog.close();
+      return (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      );
+    };
+    let pressedOutside = false;
+    dialog.addEventListener("pointerdown", (event) => {
+      pressedOutside = outside(event);
+    });
+    dialog.addEventListener("pointerup", (event) => {
+      if (pressedOutside && outside(event)) dialog.close();
+      pressedOutside = false;
     });
   }
 });

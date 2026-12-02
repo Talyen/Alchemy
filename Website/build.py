@@ -151,7 +151,7 @@ def header(t, lang, press):
     press_url = route(lang, True)
     options = "".join(f'<li><a href="{route(k, press)}" lang="{k}" hreflang="{k}" {"aria-current=page" if k == lang else ""}>{v["name"]}</a></li>' for k, v in languages.items())
     destinations = (
-        [(home, "navHome"), ("#overview", "navOverview"), ("#trailer", "navTrailer"),
+        [(home, "navHome"), ("#trailer", "navTrailer"), ("#overview", "navOverview"),
          ("#content", "navContent"), ("#screenshots", "navGallery"), ("#artwork", "artwork"), ("#contact", "contact")]
         if press else [("#modes", "navModes"), ("#heroes", "heroes"), ("#game", "cardsTitle"), ("#homestead", "homestead"), ("#screens", "navGallery"), (press_url, "pressKit")]
     )
@@ -249,6 +249,7 @@ def card_example(t, card, lang):
     tooltip = f"card-tooltip-{card}"
     return f'''<article class="card-example">
 <button type="button" class="card-example-trigger hover-frame" aria-label="{title}" aria-describedby="{tooltip}">{art}</button>
+<span class="card-example-name" aria-hidden="true">{title}</span>
 <div class="card-tooltip" id="{tooltip}" role="tooltip" hidden><div class="card-tooltip-copy">
 <p class="card-tooltip-title" aria-hidden="true">{keyword_text(t, lang, title)}</p>{description}</div></div></article>'''
 
@@ -291,7 +292,7 @@ def cards_section(t, lang):
 def stat_band(t, lang):
     items = "".join(
         f'<li class="stat-{key}">{img("/media/stats/"+key+".webp", width=192, height=192, loading="lazy")}'
-        f'<b>{number}</b><span>{keyword_text(t, lang, t[key])}</span></li>' for number, key in stats
+        f'<b>{number}</b><span>{t[key]}</span></li>' for number, key in stats
     )
     return f'<section id="content" class="stat-band" aria-label="{t["gameHeading"]}"><div class="shell"><ul class="stats">{items}</ul></div></section>'
 
@@ -300,7 +301,7 @@ def press_stats(t, lang):
     counts = {key: count for count, key in stats}
     panels = []
     for group, keys, artwork in press_stat_groups:
-        values = "".join(f'<li class="stat-{key}"><b>{counts[key]}</b><span>{keyword_text(t, lang, t[key])}</span></li>' for key in keys)
+        values = "".join(f'<li class="stat-{key}"><b>{counts[key]}</b><span>{t[key]}</span></li>' for key in keys)
         art = "".join(img(f"/media/editorial/{name}.webp", loading="lazy") for name in artwork)
         panels.append(f'<div class="press-stat press-stat-{group}"><div class="press-stat-art">{art}</div><ul>{values}</ul></div>')
     return f'''<section id="content" class="ink block" aria-labelledby="content-title"><div class="shell">
@@ -348,7 +349,7 @@ def roster_section(t, lang):
         )
         grid = f'<ul class="roster-grid">{entries}</ul>'
         if group == "companions":
-            grid = f'<div class="companion-strip" role="group" aria-labelledby="companions-title" tabindex="0">{grid}</div>'
+            grid = f'<div class="companion-strip-frame"><div class="companion-strip" role="group" aria-labelledby="companions-title" tabindex="0">{grid}</div></div>'
         groups.append(f'''<section class="roster-group roster-{group}" id="{group}" aria-labelledby="{group}-title">
 <div class="section-title"><h2 id="{group}-title">{t[group]}</h2></div>
 {grid}</section>''')
@@ -464,7 +465,7 @@ def press_page(t, lang):
 {soundtrack_section(t, lang, press=True)}
 <section class="ink block" id="contact"><div class="shell">
 <div class="section-title"><h2>{t['contactLabel']}</h2></div>
-<p class="section-intro">{author}<br><a class="text-link" href="mailto:{email}">{icon('mail')}{email}</a></p>
+<div class="press-contact-card"><p class="press-contact-author">{author}</p><a class="button outline press-email" href="mailto:{email}">{icon('mail')}<span>{email}</span></a></div>
 <div class="press-usage"><h3>{t['editorialUse']}</h3><p>{t['rights']}</p></div>
 </div></section></main>{gallery_dialog(t)}'''
 
