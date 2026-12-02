@@ -1,4 +1,4 @@
-const { document } = globalThis;
+const { document, ResizeObserver } = globalThis;
 
 for (const menu of document.querySelectorAll(".mast details")) {
   document.addEventListener("click", (event) => {
@@ -11,6 +11,42 @@ for (const menu of document.querySelectorAll(".mast details")) {
     }
   });
 }
+
+const mast = document.querySelector(".mast-inner");
+const brandLink = mast.querySelector(".brand");
+const mainNav = mast.querySelector(".main-nav");
+const compactNav = mast.querySelector(".compact-nav");
+const languageMenu = mast.querySelector(".language");
+
+function updateNavigationLayout() {
+  const gap = Number.parseFloat(globalThis.getComputedStyle(mast).columnGap);
+  const width =
+    brandLink.getBoundingClientRect().width +
+    mainNav.getBoundingClientRect().width +
+    languageMenu.getBoundingClientRect().width +
+    2 * gap;
+  const layout = width > mast.getBoundingClientRect().width ? "compact" : "inline";
+  if (mast.dataset.navLayout === layout) return;
+
+  const focused = document.activeElement;
+  mast.dataset.navLayout = layout;
+  if (layout === "compact" && mainNav.contains(focused)) {
+    compactNav.querySelector("summary").focus({ preventScroll: true });
+  }
+  if (layout === "inline") {
+    if (compactNav.contains(focused)) {
+      const links = [...mainNav.querySelectorAll("a")];
+      const equivalent = links.find((link) => link.href === focused.href) ?? links[0];
+      equivalent.focus({ preventScroll: true });
+    }
+    compactNav.open = false;
+  }
+}
+
+mast.dataset.navLayout = "inline";
+updateNavigationLayout();
+const navResizeObserver = new ResizeObserver(updateNavigationLayout);
+for (const element of [mast, brandLink, mainNav, languageMenu]) navResizeObserver.observe(element);
 
 const exampleCards = document.querySelectorAll(".card-example");
 let activeCardTooltip;
@@ -61,7 +97,7 @@ for (const card of exampleCards) {
     if (event.pointerType !== "touch") show();
   });
   card.addEventListener("pointerleave", (event) => {
-    if (event.pointerType !== "touch" && !trigger.matches(":focus-visible")) hide();
+    if (event.pointerType !== "touch") hide();
   });
   trigger.addEventListener("focus", () => {
     if (trigger.matches(":focus-visible")) show();

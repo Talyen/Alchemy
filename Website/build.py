@@ -156,7 +156,7 @@ def header(t, lang, press):
     destinations = (
         [(home, "navHome"), ("#overview", "navOverview"), ("#trailer", "navTrailer"),
          ("#content", "navContent"), ("#screenshots", "navGallery"), ("#artwork", "artwork"), ("#contact", "contact")]
-        if press else [("#modes", "navModes"), ("#game", "cardsTitle"), ("#homestead", "homestead"), ("#heroes", "heroes"), ("#screens", "navGallery"), (press_url, "pressKit")]
+        if press else [("#modes", "navModes"), ("#heroes", "heroes"), ("#game", "cardsTitle"), ("#homestead", "homestead"), ("#screens", "navGallery"), (press_url, "pressKit")]
     )
     links = "".join(f'<a href="{url}">{t[key]}</a>' for url, key in destinations)
     return f'''<a class="skip" href="#main">{t['skip']}</a><header class="mast"><div class="shell mast-inner">
@@ -352,7 +352,7 @@ def home_page(t, lang):
 {stat_band(t)}
 <section class="ink block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2><i></i></div><div class="modes">
 {''.join(f'<article><div class="mode-image">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{t[key+"Desc"]}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
-{cards_section(t, lang)}{homestead_section(t, lang)}{roster_section(t, lang)}
+{roster_section(t, lang)}{cards_section(t, lang)}{homestead_section(t, lang)}
 <section class="charcoal block" id="screens"><div class="shell"><div class="section-title"><h2>{t["screenshots"]}</h2><i></i><a class="text-link" href="{press}#screenshots">{t["seeAll"]}{icon("arrow")}</a></div>
 <div class="home-shots">{''.join(shot(t,n) for n in featured if n not in home_detail_shots)}</div>
 <div class="home-shots portrait-shots">{''.join(shot(t,n) for n in home_detail_shots)}</div></div></section>

@@ -117,11 +117,16 @@ svg {
   width: 142px;
   height: auto;
 }
+.mast .brand img {
+  width: 164px;
+}
 .main-nav {
   display: flex;
+  flex: none;
   align-items: center;
   margin-left: auto;
-  gap: clamp(18px, 3.1vw, 52px);
+  width: max-content;
+  gap: clamp(15px, 2vw, 36px);
 }
 .main-nav a,
 footer a:not(.brand) {
@@ -132,6 +137,7 @@ footer a:not(.brand) {
 .main-nav a {
   padding-block: 16px;
   color: #e9ded2;
+  white-space: nowrap;
 }
 .main-nav a:hover,
 .main-nav a[aria-current],
@@ -141,6 +147,7 @@ footer a:hover {
 .language {
   position: relative;
   display: inline-flex;
+  flex: none;
   gap: 7px;
   align-items: center;
   color: #d7c5ae;
@@ -640,6 +647,9 @@ body:has(dialog[open]) {
   .brand img {
     width: clamp(93px, 25vw, 122px);
   }
+  .mast .brand img {
+    width: clamp(103px, 28vw, 134px);
+  }
   .main-nav {
     gap: 13px;
   }
@@ -811,8 +821,8 @@ body:has(dialog[open]) {
   z-index: 4;
   width: max-content;
   max-width: min(20rem, calc(100vw - 24px));
-  /* Keep the gap hoverable so readers can move from the card into the tooltip. */
   padding-block-end: 1.25rem;
+  pointer-events: none;
 }
 .card-tooltip[data-placement="below"] {
   padding-block: 1.25rem 0;
@@ -1193,16 +1203,19 @@ dd {
   margin-inline: auto;
   padding-inline: 4px;
 }
-.main-nav {
-  gap: clamp(15px, 2vw, 36px);
-}
-.main-nav a {
-  white-space: nowrap;
-}
 .compact-nav {
   display: none;
   position: relative;
   margin-inline-start: auto;
+}
+.mast-inner[data-nav-layout="compact"] .main-nav {
+  /* Keep the links measurable while the menu is visible. */
+  position: absolute;
+  inset-inline-end: 100%;
+  visibility: hidden;
+}
+.mast-inner[data-nav-layout="compact"] .compact-nav {
+  display: block;
 }
 .compact-nav summary {
   display: grid;
@@ -1326,10 +1339,10 @@ dd {
 }
 
 @media (max-width: 1200px) {
-  .main-nav {
+  .mast-inner:not([data-nav-layout]) .main-nav {
     display: none;
   }
-  .compact-nav {
+  .mast-inner:not([data-nav-layout]) .compact-nav {
     display: block;
   }
 }
@@ -1850,7 +1863,7 @@ dd {
 }
 
 #trailers + #content,
-#homestead + .roster-section {
+#modes + .roster-section {
   padding-block-start: 0;
 }
 .press-stats-grid {
