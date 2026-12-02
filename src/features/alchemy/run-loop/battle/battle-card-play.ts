@@ -252,7 +252,7 @@ export function createBattleCardPlay(
     const currentState = getBattle().battleState;
     if (currentState !== expected) return false;
     if (!currentState.wishOptions?.some((option) => option.id === card.id)) return false;
-    const newState = ctx.battle.chooseWish(expected, card.id);
+    const newState = ctx.battle.chooseWish(expected, card.id, card.uid);
     if (!newState) return false;
     playUISound("selection");
     const sessionNum = ctx.playback.id;
@@ -266,8 +266,11 @@ export function createBattleCardPlay(
     control: AutoplayCardControl,
     expected: BattleSnapshot,
   ): Promise<boolean> {
-    return runAutoplayWithPreview(control, getHoverId("wish", card.id), expected, (offered) =>
-      commitWishChoice(card, "autoplay wish choice", offered),
+    return runAutoplayWithPreview(
+      control,
+      getHoverId("wish", card.uid === undefined ? card.id : String(card.uid)),
+      expected,
+      (offered) => commitWishChoice(card, "autoplay wish choice", offered),
     );
   }
 

@@ -77,6 +77,7 @@ export type CompanionId =
   | "will-o-wisp"
   | "golden-retriever"
   | "shield-scarab"
+  | "hedgehog"
   | "library-owl"
   | "fox";
 

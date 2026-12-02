@@ -71,13 +71,17 @@ export function tickEnemyPoison(state: BattleState, combatTexts: CombatTextEvent
   let nextPoison = state.enemyStatuses.poison;
   if (rollBattleChance(state.talentEffects.poisonGainChance, state)) {
     nextPoison += POISON_GAIN_AMOUNT;
-  } else if (!isFrozenPreserved) {
+  } else if (!isFrozenPreserved && !(natural && state.flags.preserveEnemyPoison)) {
     nextPoison = decayPoisonStacks(
       nextPoison,
       hasEncounterBenefit(state, "venomous") ? LABYRINTH_MODIFIER_CONFIG.half : 1,
     );
   }
-  return dealEnemyDotTick(state, "poison", finalDamage, nextPoison, combatTexts, (nextState, hit) => {
+  const ticked =
+    natural && state.flags.preserveEnemyPoison
+      ? { ...state, flags: { ...state.flags, preserveEnemyPoison: false } }
+      : state;
+  return dealEnemyDotTick(ticked, "poison", finalDamage, nextPoison, combatTexts, (nextState, hit) => {
     const recorded = natural ? recordNaturalReactionTick(nextState, "poison", hit.healthDamage) : nextState;
     const afterRiders = applyPoisonTalentRiders(recorded, hit.healthDamage, combatTexts, resolvePoisonBleedFollowUp);
     return tryPoisonStunProc(afterRiders, finalDamage, combatTexts);

@@ -56,6 +56,17 @@ export const FLAG_DEFINITIONS = {
   dodgeNextAttack: { default: false as const, secondaryValue: false as const, lifetime: "until-consumed" },
   dodgeNextAttackChance: { default: 0 as const, secondaryValue: 0 as const, lifetime: "until-consumed" },
 
+  goldSpentOnCards: { default: 0 as const, secondaryValue: null, lifetime: "combat" },
+  gutPunchReduction: { default: 0 as const, secondaryValue: null, lifetime: "until-consumed" },
+  preserveEnemyPoison: { default: false as const, secondaryValue: null, lifetime: "until-consumed" },
+  keepBlock: { default: false as const, secondaryValue: null, lifetime: "until-consumed" },
+  balmHealing: { default: 0 as const, secondaryValue: null, lifetime: "until-consumed" },
+  pendingBalmHealing: { default: 0 as const, secondaryValue: null, lifetime: "combat" },
+  reserveMana: { default: 0 as const, secondaryValue: null, lifetime: "player-turn" },
+  decoyCompanion: { default: false as const, secondaryValue: null, lifetime: "until-consumed" },
+  recoveringDiscard: { default: false as const, secondaryValue: null, lifetime: "until-consumed" },
+  pendingDiscardChoice: { default: false as const, secondaryValue: null, lifetime: "until-consumed" },
+
   enemyAttackDamageReduction: { default: 0 as const, secondaryValue: null, lifetime: "combat" },
   concussionReady: { default: false as const, secondaryValue: null, lifetime: "combat" },
   enemyFirstHitDoubleUsed: { default: false as const, secondaryValue: null, lifetime: "combat" },

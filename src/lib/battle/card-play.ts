@@ -1,3 +1,4 @@
+import { spendAdditionalCardPayment } from "./card-resource-payment";
 import { applyEmergencyWishForEmptyDraw } from "./wish";
 import { readCombatFlag } from "./action-context";
 import { resolvePendingBattleReactions } from "./enemy-attack-damage";
@@ -230,6 +231,7 @@ function resolveCardPlay(
   if (manaSpent > 0 && state.playerStatuses.block === 0 && state.gearEffects.blockOnPaidCardWithoutBlock > 0) {
     stripped = applyBlockReward(stripped, state.gearEffects.blockOnPaidCardWithoutBlock, combatTexts);
   }
+  stripped = spendAdditionalCardPayment(stripped, card, payment.additional, combatTexts);
   const played = resolveCardEffectChain(deliverPendingHandCards(stripped), card, combatTexts, {
     eligibility: state,
     playedCard: true,
@@ -237,6 +239,7 @@ function resolveCardPlay(
     guaranteedCrit: prepared.critical,
     damageEffects: prepared.damageEffects,
     manaAtStart: paymentState.mana,
+    ...(payment.additional?.resource === "thorns" ? { thornsPaid: payment.additional.amount } : {}),
   });
   let nextState = finishUniqueCardDamage(played.state, card, prepared, combatTexts);
   nextState = processEncounterTraitsForCardCopies(

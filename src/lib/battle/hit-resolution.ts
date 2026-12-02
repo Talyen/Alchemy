@@ -8,7 +8,7 @@ import {
 } from "./player-hit-core";
 import type { CardHitRequest, HitFacts, HitRequest } from "./player-hit-core";
 import { BLACKFLETCH_EXECUTE_HEALTH_PERCENT, PERCENT_DENOMINATOR } from "../game-constants";
-import { applyHitEpilogue } from "./player-rewards";
+import { addGoldWithCombatText, applyHitEpilogue } from "./player-rewards";
 import { computeReflectedHolyDamageToEnemy } from "./damage-calc";
 import { applyDamageStatuses, applyPoisonTalentRiders } from "./damage-status-riders";
 import { detonateEnemyStatuses } from "./dot-resolve";
@@ -145,7 +145,10 @@ function resolveCardHit(
   const facts = hit.facts;
   const { previousHealth } = facts;
   onDamageDealt?.(facts.healthDamage);
-  let nextState = hit.state;
+  let nextState =
+    effect.goldOnKill && facts.enemyWasAlive && hit.state.enemyHealth <= 0
+      ? addGoldWithCombatText(hit.state, effect.goldOnKill, combatTexts)
+      : hit.state;
   nextState = applyIronGuardReward(nextState, effect.damageType, facts.healthDamage, combatTexts);
   if (effect.damageType === "bleed") nextState = applyBleedDamageDraw(nextState, facts.healthDamage, combatTexts);
   if (effect.damageType === "burn") nextState = applyBurnDamageDraw(nextState, facts.healthDamage, combatTexts);

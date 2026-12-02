@@ -18,6 +18,10 @@ export const DAMAGE_EFFECT_DEFINITIONS = [
       damageTypeIfTargetFrozen: DamageTypeSchema.optional(),
       amountIfTargetFrozen: AmountSchema.optional(),
       doubleIfEnemyBleeding: z.boolean().optional(),
+      doubleIfEnemyBurning: z.boolean().optional(),
+      reduceNextHitOnContact: PositiveAmountSchema.optional(),
+      goldOnKill: PositiveAmountSchema.optional(),
+      damageFromThornsPaid: z.boolean().optional(),
       tripleIfEnemyNotBurning: z.boolean().optional(),
       detonateAllBurn: z.boolean().optional(),
       detonateAllBleed: z.boolean().optional(),
@@ -75,6 +79,7 @@ export const DAMAGE_EFFECT_DEFINITIONS = [
       kind: z.literal("remove-enemy-armor"),
       // Omitted when removeAll is set; old saves may still carry an ignored amount.
       amount: PositiveAmountSchema.optional(),
+      ifEnemyFrozen: z.boolean().optional(),
       removeAll: z.boolean().optional(),
       halve: z.boolean().optional(),
     })

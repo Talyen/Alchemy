@@ -33,9 +33,10 @@ function WishCardItem({
   descriptionContext: CardDescriptionContext;
 }) {
   const i18n = useGameTranslation();
-  const { isHovered, onHoverStart, onHoverEnd, shimmerActive, shimmerToken } = useInteractiveCard("wish", card.id);
+  const identity = card.uid === undefined ? card.id : String(card.uid);
+  const { isHovered, onHoverStart, onHoverEnd, shimmerActive, shimmerToken } = useInteractiveCard("wish", identity);
   // Autoplay previews reuse the hover lift without the description popup.
-  const isPreview = useUiStore((s) => s.autoplayPreviewCardId === getHoverId("wish", card.id));
+  const isPreview = useUiStore((s) => s.autoplayPreviewCardId === getHoverId("wish", identity));
 
   return (
     <BattleCardButton
@@ -70,6 +71,8 @@ function WishOverlayPanel({
   const i18n = useGameTranslation();
   const onWishChoiceRef = useLatestRef(onWishChoice);
   const descriptionContext = useBattleDescriptionContext(displayState);
+  const recovering = displayState.flags.recoveringDiscard;
+  const title = recovering ? i18n.text("ui.wish-overlay.recover", "Rekindle") : i18n.text("ui.wish-overlay.2", "Wish");
 
   function resolveWish(card: BattleCard) {
     onWishChoiceRef.current(card);
@@ -83,8 +86,8 @@ function WishOverlayPanel({
       zIndex={WISH_OVERLAY_Z_INDEX}
       className="wish-overlay-backdrop flex items-center justify-center p-6"
     >
-      <WishPanel>
-        <ScreenHeader title={i18n.text("ui.wish-overlay.2", "Wish")} />
+      <WishPanel title={title}>
+        <ScreenHeader title={title} />
         <p className={cn("mt-2 text-center", bodyTextClass)}>
           {i18n.displayText(
             displayState.hand.length >= MAX_HAND_SIZE
@@ -93,9 +96,19 @@ function WishOverlayPanel({
           )}
         </p>
 
-        <div className="mt-6 flex min-h-0 items-start justify-center gap-5 overflow-y-auto p-3">
+        <div
+          className={cn(
+            "mt-6 flex min-h-0 items-start justify-center gap-5 overflow-y-auto p-3",
+            recovering && "flex-wrap",
+          )}
+        >
           {displayState.wishOptions?.map((card) => (
-            <WishCardItem key={card.id} card={card} onSelect={resolveWish} descriptionContext={descriptionContext} />
+            <WishCardItem
+              key={card.uid ?? card.id}
+              card={card}
+              onSelect={resolveWish}
+              descriptionContext={descriptionContext}
+            />
           ))}
         </div>
       </WishPanel>
@@ -103,8 +116,7 @@ function WishOverlayPanel({
   );
 }
 
-function WishPanel({ children }: { children: ReactNode }) {
-  const i18n = useGameTranslation();
+function WishPanel({ children, title }: { children: ReactNode; title: string }) {
   const { panelRef, handleKeyDown } = useDialogFocus();
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Mandatory choice modal contains keyboard focus
@@ -112,7 +124,7 @@ function WishPanel({ children }: { children: ReactNode }) {
       ref={panelRef}
       role="dialog"
       aria-modal="true"
-      aria-label={i18n.text("ui.wish-overlay.3", "Wish")}
+      aria-label={title}
       tabIndex={-1}
       onKeyDown={handleKeyDown}
       className="wish-overlay-panel alchemy-shell flex max-h-full w-fit max-w-5xl flex-col rounded-shell-screen border border-border/80 px-6 py-6"

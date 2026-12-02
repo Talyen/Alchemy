@@ -6,7 +6,7 @@ import type { EncounterRewardTraitId } from "@/lib/content-systems/encounter-tra
 import { CONTENT_SYSTEMS, type ContentSystemId } from "@/lib/content-systems/types";
 
 interface VictoryGoldInput {
-  battleState: Pick<BattleSnapshot, "gold">;
+  battleState: Pick<BattleSnapshot, "gold"> & { flags?: Pick<BattleSnapshot["flags"], "goldSpentOnCards"> };
   purseGold: number;
   runBoons: string[];
   gold: number;
@@ -65,9 +65,10 @@ export function computeVictoryGold({
   goldMultiplier,
   goldFindBonus = 0,
 }: VictoryGoldInput): VictoryGoldResult {
-  // Clamp: battle gold below the purse (e.g. spent mid-combat accounting) earns
-  // nothing instead of dragging the total negative — matching the Wildwood path.
-  const inCombatGold = Math.max(0, battleState.gold - purseGold);
+  // Multiply earned Gold only. Subtract the actual payment from the purse after
+  // scaling so a spending card cannot make paid Gold reappear at victory.
+  const goldSpent = battleState.flags?.goldSpentOnCards ?? 0;
+  const inCombatGold = Math.max(0, battleState.gold - purseGold + goldSpent);
   const rewardGold = gold + eliteBonus + bossBonus + generousBonus;
   const earnedBeforeMultiplier =
     inCombatGold + rewardGold + talentGoldPerCombat + getTrinketEffectValue(runBoons, "smugglersMapGoldBonus");
@@ -77,7 +78,7 @@ export function computeVictoryGold({
     earnedBeforeMultiplier,
     persistedGold: Math.min(
       Number.MAX_SAFE_INTEGER,
-      purseGold + Math.round(earnedBeforeMultiplier * goldMultiplier) + findBonus,
+      Math.max(0, purseGold - goldSpent + Math.round(earnedBeforeMultiplier * goldMultiplier) + findBonus),
     ),
   };
 }

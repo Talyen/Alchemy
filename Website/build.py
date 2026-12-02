@@ -21,7 +21,7 @@ languages = json.loads((locales / "languages.json").read_text())
 catalog = json.loads((locales / "runtime.json").read_text())
 hero_ids = ("knight", "rogue", "ranger", "wizard", "alchemist", "warlock", "druid", "wildcard")
 companion_ids = ("wolf", "lizard-scout", "frost-whelp", "bear", "panther", "phoenix", "skeleton",
-                 "pixie", "mana-moth", "will-o-wisp", "golden-retriever", "shield-scarab", "library-owl", "fox")
+                 "pixie", "mana-moth", "will-o-wisp", "golden-retriever", "shield-scarab", "library-owl", "fox", "hedgehog")
 roster = {
     "heroes": [(f"catalog.characters.{hero}.name", hero) for hero in hero_ids],
     "companions": [(f"catalog.cardLibrary.{companion}-companion.title",
@@ -59,7 +59,8 @@ press_gallery = (
 )
 press_order = tuple(number for _, _, group in press_gallery for number in group)
 home_detail_shots = (12, 13)
-stats = ((110, "cards"), (6, "reactions"), (200, "talents"), (len(hero_ids), "heroes"), (24, "trinkets"), (len(companion_ids), "companions"))
+card_count = sum(key.startswith("catalog.cardLibrary.") and key.endswith(".title") for key in set(catalog["messages"]) | set(catalog["aliases"]))
+stats = ((card_count, "cards"), (6, "reactions"), (200, "talents"), (len(hero_ids), "heroes"), (24, "trinkets"), (len(companion_ids), "companions"))
 press_stat_groups = (
     ("combat", ("cards", "reactions"), ("fireball", "frostbolt", "blackjack")),
     ("progression", ("talents", "trinkets"), ("talent-forge", "lucky-clover")),

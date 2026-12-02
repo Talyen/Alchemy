@@ -37,6 +37,22 @@ describe("victory reward settlement", () => {
     );
   });
 
+  it("deducts Coin Offering after scaling the Gold actually earned", () => {
+    expect(
+      computeVictoryGold({
+        battleState: { gold: 9, flags: { goldSpentOnCards: 3 } },
+        purseGold: 10,
+        runBoons: [],
+        gold: 3,
+        eliteBonus: 0,
+        generousBonus: 0,
+        bossBonus: 0,
+        talentGoldPerCombat: 0,
+        goldMultiplier: 2,
+      }),
+    ).toEqual({ earnedBeforeMultiplier: 5, persistedGold: 17 });
+  });
+
   it("never charges the purse for a negative in-combat balance, even with a reward multiplier", () => {
     expect(
       computeVictoryGold({

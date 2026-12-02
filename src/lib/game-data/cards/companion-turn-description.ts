@@ -62,6 +62,18 @@ function companionAction(effect: BattleCardEffect): string | null {
     case "play-next-card-twice":
     case "next-hit-poison":
     case "next-archery-free":
+    case "choose-discard-card":
+    case "draw-keyword-card":
+    case "heal-after-damage":
+    case "heal-from-cleansed-bleed":
+    case "keep-block":
+    case "preserve-enemy-poison":
+    case "purge-enemy":
+    case "remove-enemy-block":
+    case "reserve-mana":
+    case "spend-card-resource":
+    case "transfer-burn":
+    case "trap-enemy-attack":
     case "dodge-next-attack":
       return null;
   }
@@ -74,7 +86,10 @@ export function getCompanionDescriptionLines(
 ): string[] {
   const modifiers = typeof damageBonus === "number" ? { damageBonus, damageMultiplier: 1 } : damageBonus;
   const effects = getModifiedCompanionEffects(companion, bondLevel, modifiers);
-  const firstAction = effects[0] ? companionAction(effects[0]) : null;
+  const first = effects[0];
+  if (first?.kind === "player-status" && first.status === "thorns" && first.ifAbsent)
+    return [`Each turn, gain ${first.amount} Thorns if you have none`];
+  const firstAction = first ? companionAction(first) : null;
   const bonus = effects[1];
   const overflow = effects.some((effect) => effect.kind === "restore-mana" && effect.allowOverflow)
     ? ", allowing overflow"

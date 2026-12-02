@@ -62,6 +62,7 @@ function createEffectLine(effect: BattleCardEffect, address: CardEffectAddress):
   switch (effect.kind) {
     case "damage": {
       const type = capitalizeWord(effect.damageType);
+      if (effect.damageFromThornsPaid) return [`Deal that much ${type} damage`];
       if (effect.equalToBlock) {
         const percent = effect.equalToBlockPercent ?? 100;
         if (effect.spendBlock)
@@ -154,7 +155,8 @@ function createEffectLine(effect: BattleCardEffect, address: CardEffectAddress):
       return ["Draw ", amount("draw")];
     case "remove-enemy-armor": {
       if (effect.halve) return ["Halve enemy Armor"];
-      if (effect.removeAll) return ["Remove all enemy Armor"];
+      if (effect.removeAll)
+        return [effect.ifEnemyFrozen ? "Remove all Armor from a Frozen enemy" : "Remove all enemy Armor"];
       if (effect.amount === undefined)
         throw new Error("effectDescriptionLine: remove-enemy-armor needs amount without removeAll");
       return ["Remove ", amount(), " enemy Armor"];
@@ -185,6 +187,29 @@ function createEffectLine(effect: BattleCardEffect, address: CardEffectAddress):
           ? "Dodge the next attack"
           : `${Math.round(effect.probability * 100)}% chance to Dodge the next attack.`,
       ];
+    case "spend-card-resource":
+      if (effect.resource === "thorns") return ["Spend all your Thorns"];
+      if (effect.resource === "crystal")
+        return ["Spend ", value(effect, address, "amount", { format: "crystals", editable: false })];
+      return ["Spend ", value(effect, address, "amount", { editable: false }), ` ${capitalizeWord(effect.resource)}`];
+    case "purge-enemy":
+      return ["Remove one enemy benefit"];
+    case "remove-enemy-block":
+      return ["Remove ", amount(), " enemy Block"];
+    case "preserve-enemy-poison":
+      return ["The enemy’s next natural Poison tick keeps all stacks"];
+    case "keep-block":
+      return ["Keep all remaining Block at the start of your next turn"];
+    case "transfer-burn":
+      return ["Move all your Burn to the enemy"];
+    case "reserve-mana":
+      return ["Carry up to ", amount(), " unspent Mana into your next turn"];
+    case "draw-keyword-card":
+      return [`Draw a ${capitalizeWord(effect.keyword)} card`];
+    case "trap-enemy-attack":
+    case "heal-from-cleansed-bleed":
+    case "heal-after-damage":
+    case "choose-discard-card":
     case "summon-companion":
     case "chance":
     case "repeat-over-turns":
@@ -213,6 +238,15 @@ function damageLines(
   } else lines.push(createEffectLine(effect, address));
   if (effect.ignoreArmor || effect.ignoreBlock)
     lines.push([`Ignores ${effect.ignoreArmor ? (effect.ignoreBlock ? "Armor and Block" : "Armor") : "Block"}`]);
+  if (effect.doubleIfEnemyBurning) lines.push(["Doubled against Burning enemies"]);
+  if (effect.reduceNextHitOnContact !== undefined)
+    lines.push([
+      "On hit, the enemy’s next hit deals ",
+      value(effect, address, "reduceNextHitOnContact"),
+      " less damage",
+    ]);
+  if (effect.goldOnKill !== undefined)
+    lines.push(["Gain ", value(effect, address, "goldOnKill"), " Gold if this defeats the enemy"]);
   if (effect.doubleIfEnemyBleeding) lines.push(["Doubled if the enemy was already Bleeding"]);
   if (effect.tripleIfEnemyNotBurning) lines.push(["Tripled if enemy was not Burning"]);
   if (effect.detonateAllBurn) lines.push(["Detonate all Burn"]);
@@ -377,6 +411,29 @@ function describeEffects(
         index++;
         continue;
       }
+    }
+    if (effect.kind === "dodge-next-attack" && effect.companionFollows) {
+      lines.push(["Dodge the next attack"], ["If you Dodge it, your Companion acts once"]);
+      continue;
+    }
+    if (effect.kind === "trap-enemy-attack") {
+      lines.push(
+        ["If the enemy attacks next turn"],
+        ["Deal ", value(effect, address, "amount"), " Poison damage first"],
+      );
+      continue;
+    }
+    if (effect.kind === "heal-from-cleansed-bleed") {
+      lines.push(["Cleanse your Bleed"], ["Restore ", value(effect, address, "amount"), " Health per Bleed removed"]);
+      continue;
+    }
+    if (effect.kind === "heal-after-damage") {
+      lines.push(["The next time you take Health damage"], ["Restore ", value(effect, address, "amount"), " Health"]);
+      continue;
+    }
+    if (effect.kind === "choose-discard-card") {
+      lines.push([`Choose a ${capitalizeWord(effect.keyword)} card in your discard pile`], ["Return it to your hand"]);
+      continue;
     }
     if (effect.kind === "chance") {
       lines.push(...chanceLines(effect, address));

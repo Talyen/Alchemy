@@ -4,7 +4,7 @@ import { battleSnapshot } from "./battle-snapshot";
 import { getBattleOutcome } from "./battle-outcome";
 import { canPlayCard, playBattleCardResolved, type CardPlayOptions } from "./card-play";
 import { resolveTurnSequence, type ResolvedBattleTurn } from "./enemy-turn";
-import { chooseWishCard } from "./wish";
+import { chooseWishCard, reconcileDiscardChoice } from "./wish";
 import type { BattleResolutionContext, BattleSnapshot, CombatTextEvent, CompanionActionCue } from "./types";
 
 export interface ResolvedPlayerAction {
@@ -16,7 +16,7 @@ export interface ResolvedPlayerAction {
 
 export type BattleAction =
   | { kind: "card"; cardId: string; index: number; options?: CardPlayOptions }
-  | { kind: "wish"; cardId: string }
+  | { kind: "wish"; cardId: string; cardUid?: number }
   | { kind: "end-turn"; maxTurns?: number };
 
 export type ResolvedBattleAction =
@@ -71,7 +71,7 @@ export function resolveBattleAction(
         action: "card",
         card,
         resolution: {
-          state: battleSnapshot(result.state),
+          state: battleSnapshot(reconcileDiscardChoice(result.state)),
           combatTexts: result.combatTexts,
           companionActions,
           drawnCardUids,
@@ -81,9 +81,14 @@ export function resolveBattleAction(
     case "wish": {
       // Pending choices may finish after an enemy defeat or while controlled.
       // They must settle before the next turn can begin.
-      if (!snapshot.wishOptions?.some((card) => card.id === action.cardId)) return reject("Wish choice is unavailable");
+      if (
+        !snapshot.wishOptions?.some(
+          (card) => card.id === action.cardId && (action.cardUid === undefined || card.uid === action.cardUid),
+        )
+      )
+        return reject("Card choice is unavailable");
       const combatTexts: CombatTextEvent[] = [];
-      const state = chooseWishCard({ ...snapshot, rng: getBattleRng(context) }, action.cardId);
+      const state = chooseWishCard({ ...snapshot, rng: getBattleRng(context) }, action.cardId, action.cardUid);
       return { kind: "accepted", action: "wish", resolution: { state: battleSnapshot(state), combatTexts } };
     }
     case "end-turn": {

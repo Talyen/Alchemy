@@ -70,7 +70,7 @@ export function tryDodgeEnemyAttackPacket(
   // Spend preparations before rewards can legitimately arm a new attempt.
   const attempted =
     guaranteed || state.flags.dodgeNextAttackChance > 0
-      ? { ...state, flags: { ...state.flags, dodgeNextAttack: false, dodgeNextAttackChance: 0 } }
+      ? { ...state, flags: { ...state.flags, dodgeNextAttack: false, dodgeNextAttackChance: 0, decoyCompanion: false } }
       : state;
 
   if (guaranteed) {

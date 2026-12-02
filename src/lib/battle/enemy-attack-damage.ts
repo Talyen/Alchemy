@@ -1,3 +1,4 @@
+import { applyCardHealing } from "./status-player";
 import { resolveReactionAction } from "./action-context";
 import { applyElementalReactionDamage } from "./elemental-reactions";
 import type { EnemyAttackEffect } from "@/lib/game-data";
@@ -194,8 +195,14 @@ function drainPendingBattleReactions(state: BattleState, combatTexts: CombatText
     nextState.flags.pendingCinderSkinReaction ||
     nextState.flags.pendingEmberwakeDamage ||
     nextState.flags.pendingDeathgripBlock ||
-    nextState.flags.pendingDisruptingPurge
+    nextState.flags.pendingDisruptingPurge ||
+    nextState.flags.pendingBalmHealing > 0
   ) {
+    if (nextState.flags.pendingBalmHealing > 0) {
+      const amount = nextState.flags.pendingBalmHealing;
+      nextState = { ...nextState, flags: { ...nextState.flags, pendingBalmHealing: 0 } };
+      if (!isPlayerDefeated(nextState)) nextState = applyCardHealing(nextState, amount, combatTexts);
+    }
     if (nextState.reactions.pendingToxicShock > 0) {
       const damage = nextState.reactions.pendingToxicShock;
       nextState = { ...nextState, reactions: { ...nextState.reactions, pendingToxicShock: 0 } };

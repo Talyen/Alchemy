@@ -3,6 +3,7 @@ import {
   foxCompanion,
   frostWhelpCompanion,
   goldenRetrieverCompanion,
+  hedgehogCompanion,
   libraryOwlCompanion,
   lizardScoutCompanion,
   manaMothCompanion,
@@ -76,6 +77,12 @@ export const companionLibrary: Record<CompanionId, CompanionDefinition> = {
   "library-owl": companion("library-owl", "Library Owl Companion", libraryOwlCompanion, {
     kind: "draw-cards",
     amount: 1,
+  }),
+  hedgehog: companion("hedgehog", "Hedgehog Companion", hedgehogCompanion, {
+    kind: "player-status",
+    status: "thorns",
+    amount: 2,
+    ifAbsent: true,
   }),
   fox: companion("fox", "Fox Companion", foxCompanion, {
     kind: "damage",

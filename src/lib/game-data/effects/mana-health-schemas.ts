@@ -12,4 +12,14 @@ export const MANA_HEALTH_EFFECT_DEFINITIONS = [
   defineAmountEffect("lose-max-mana"),
   defineAmountEffect("heal"),
   defineAmountEffect("lose-health"),
+  defineAmountEffect("heal-from-cleansed-bleed"),
+  defineAmountEffect("heal-after-damage"),
+  defineAmountEffect("reserve-mana"),
+  z
+    .object({
+      kind: z.literal("spend-card-resource"),
+      resource: z.enum(["forge", "crystal", "gold", "thorns"]),
+      amount: PositiveAmountSchema.optional(),
+    })
+    .refine(({ resource, amount }) => (resource === "thorns") === (amount === undefined)),
 ] as const;
