@@ -5,7 +5,7 @@ updated: 2026-12-01
 
 # Alchemy pitch drafts
 
-Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), including the [second](#second-wave-pitches), [third](#third-wave-pitches), [fourth](#fourth-wave-pitches), [fifth](#fifth-wave-pitches), [sixth](#sixth-wave-pitches), [seventh](#seventh-wave-pitches), [eighth](#eighth-wave-pitches), [ninth](#ninth-wave-pitches), [tenth](#tenth-wave-pitches), [eleventh](#eleventh-wave-pitches), [twelfth](#twelfth-wave-pitches), [thirteenth](#thirteenth-wave-pitches), [fourteenth](#fourteenth-wave-pitches), [fifteenth](#fifteenth-wave-pitches), [sixteenth](#sixteenth-wave-pitches), [seventeenth](#seventeenth-wave-pitches) and [eighteenth](#eighteenth-wave-pitches) waves. Assemble any draft marked `[playable access]` with the appropriate block before owner review. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) as the trailer link in these pitches.
+Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), including the [second](#second-wave-pitches), [third](#third-wave-pitches), [fourth](#fourth-wave-pitches), [fifth](#fifth-wave-pitches), [sixth](#sixth-wave-pitches), [seventh](#seventh-wave-pitches), [eighth](#eighth-wave-pitches), [ninth](#ninth-wave-pitches), [tenth](#tenth-wave-pitches), [eleventh](#eleventh-wave-pitches), [twelfth](#twelfth-wave-pitches), [thirteenth](#thirteenth-wave-pitches), [fourteenth](#fourteenth-wave-pitches), [fifteenth](#fifteenth-wave-pitches), [sixteenth](#sixteenth-wave-pitches), [seventeenth](#seventeenth-wave-pitches), [eighteenth](#eighteenth-wave-pitches) and [nineteenth](#nineteenth-wave-pitches) waves. Assemble any draft marked `[playable access]` with the appropriate block before owner review. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) as the trailer link in these pitches.
 
 ## Finish each message before sending
 
@@ -2440,5 +2440,149 @@ Confirm the listed business inbox can forward a private review copy to Samori be
 > [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
+>
+> Alchemy
+
+## Nineteenth-wave pitches
+
+These [seven full-game review offers](./SteamOutreachShortlist.md#nineteenth-wave) need a public Steam page and a separate tested Windows review key for each recipient. Check unlock, recording and publication timing. Verify French and Spain Spanish in the full Windows build before using those pitches. For Gamekult and Sector Gaming TV, use plain-text links and confirm private editorial delivery before adding a key. Multiplayer.it gets the English press kit and an explicit note that the reviewer can play in English.
+
+### 3rd-strike.com
+
+**To** · `info@3rd-strike.com`, for Sebastiaan Raats
+
+**Subject** · Alchemy Windows review copy for Sebastiaan Raats
+
+> Hi 3rd-strike team,
+>
+> Sebastiaan’s Slumber Realm review explained what a first-time player can grasp straight away and where the deeper choices start. I’d like to offer him the full Windows version of Alchemy for review. It’s a fantasy roguelite deckbuilder built around one-on-one card battles. In the Knight’s opening fights, you can learn Poison by applying it and defending while it ticks. Later you can build around Stun and decide which enemy turn you most want to interrupt.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_THIRD_STRIKE]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### Rectify Gaming
+
+**To** · `contact@rectifygaming.com`, for Will Hogeweide
+
+**Subject** · Alchemy PC review copy for Will Hogeweide
+
+> Hi Rectify Gaming team,
+>
+> Will Hogeweide’s Dice A Million review got into why finding one new combination can make you want to start another run. I’d like to offer Will the full Windows version of Alchemy for review. It’s a solo fantasy roguelite deckbuilder. In Wildwood Draft, you build an opening deck and refine it between bosses. That gives you a chance to see which early picks are still worth keeping once the fights get tougher.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_RECTIFY_GAMING]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### Gamekult
+
+**To** · For Jules Seigneur (Cael) via [Gamekult’s contact form](https://www.gamekult.com/contact.html), selecting **Rédaction**
+
+**Subject** · Alchemy sur Steam, une clé PC pour un test par Cael
+
+> Bonjour à l’équipe de Gamekult,
+>
+> Dans son test de Vampire Crawlers, Cael s’intéressait à ce qui reste des choix tactiques une fois les premiers bonus débloqués. J’aimerais lui proposer de tester Alchemy, un deckbuilder roguelite de fantasy sur Windows. La campagne se joue en trois actes, avec de l’équipement et des talents à améliorer entre les parties. Dans le Labyrinthe, le parcours se divise et le jeu de cartes que l’on a constitué peut faire pencher la balance au moment de choisir sa route.
+>
+> Cette clé Steam donne immédiatement accès au jeu complet sur Windows, jouable en français. **[STEAM_KEY_GAMEKULT]** · [Activer la clé sur Steam](https://store.steampowered.com/account/registerkey)
+>
+> Page Steam · **[STEAM_PAGE_URL_FR]**
+>
+> [Bande-annonce de gameplay](https://alchemythegame.com/fr/press/#trailer) · [Dossier de presse en français](https://alchemythegame.com/fr/press/)
+>
+> Merci,
+>
+> Alchemy
+
+### Multiplayer.it
+
+**To** · `redazione@multiplayer.it`, for Lorenzo Kobe Fazio
+
+**Subject** · Alchemy su Steam, una chiave per la recensione PC di Lorenzo Kobe Fazio
+
+> Buongiorno,
+>
+> Nella sua recensione di Vampire Crawlers, Lorenzo Kobe Fazio ha spiegato come il gioco chieda poco alla volta di costruire un mazzo più equilibrato. Vorrei proporgli una copia di Alchemy da recensire. È un deckbuilder roguelite fantasy per Windows con duelli a turni. Nei primi duelli del Cavaliere si può partire dagli attacchi diretti. Più avanti, i boss danno un motivo per fare spazio nel mazzo anche a carte difensive o a effetti che fanno saltare un turno all’avversario.
+>
+> Questa chiave Steam dà accesso immediato al gioco completo su Windows. Per la prova, i testi del gioco sono disponibili in inglese. **[STEAM_KEY_MULTIPLAYER_IT]** · [Attiva la chiave su Steam](https://store.steampowered.com/account/registerkey)
+>
+> Pagina Steam · **[STEAM_PAGE_URL]**
+>
+> [Trailer di gameplay](https://alchemythegame.com/press/#trailer) · [Press kit in inglese](https://alchemythegame.com/press/)
+>
+> Grazie,
+>
+> Alchemy
+
+### Sector Gaming TV
+
+**To** · For Carles “Zettai” via the [Sector Gaming TV form for review codes](https://sectorgaming.tv/contacto/)
+
+**Subject** · Alchemy en Steam, copia de Windows para un análisis
+
+> Hola, Carles.
+>
+> En tu avance de Slumber Realm explicaste cómo las decisiones del jugador siguen importando cuando el azar cambia los planes. Quería ofrecerte una copia de Alchemy para un análisis. Es un roguelite de fantasía para Windows en el que construyes tu mazo y libras duelos por turnos. En el Laberinto, el camino se bifurca. Una ruta que te conviene con un mazo de Veneno puede resultar más arriesgada si tu estrategia depende de hacer daño rápido.
+>
+> Esta clave de Steam da acceso inmediato al juego completo para Windows, con textos en español de España. **[STEAM_KEY_SECTOR_GAMING]** · [Canjear en Steam](https://store.steampowered.com/account/registerkey)
+>
+> Página de Steam · **[STEAM_PAGE_URL_ES]**
+>
+> [Tráiler de jugabilidad](https://alchemythegame.com/es/press/#trailer) · [Material de prensa en español](https://alchemythegame.com/es/press/)
+>
+> Un saludo,
+>
+> Alchemy
+
+### VGamingNews
+
+**To** · `info@vgamingnews.com`, for Drew Sherratt
+
+**Subject** · Alchemy Windows review copy for Drew Sherratt
+
+> Hi VGamingNews team,
+>
+> Drew’s Black Jacket review looked at how changing a deck can help players find a style of their own, and what happens to the challenge once they’ve unlocked upgrades. I’d like to offer Drew the full Windows version of Alchemy for review. It’s a fantasy roguelite deckbuilder. In the three-act Campaign, you can change gear and Talents between runs and try another companion with the same hero. Each of those choices gives you a reason to revisit which cards belong in the deck.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_VGAMINGNEWS]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### Bibi300
+
+**To** · `Bibi300ContactPro@gmail.com`
+
+**Subject** · Alchemy sur Steam, une clé PC pour un test vidéo
+
+> Salut Bibi,
+>
+> Ton test de Vampire Crawlers m’a donné envie de te proposer Alchemy pour un test vidéo. C’est un deckbuilder roguelite de fantasy sur Windows où chaque combat est un duel. Dans les premiers combats du Chevalier, tu peux montrer un choix qui revient souvent. Est-ce que tu joues une carte de défense pour laisser le poison agir, ou est-ce que tu attaques pour tenter de terminer le combat tout de suite ?
+>
+> Cette clé Steam donne immédiatement accès au jeu complet sur Windows, jouable en français. **[STEAM_KEY_BIBI300]** · [Activer la clé sur Steam](https://store.steampowered.com/account/registerkey)
+>
+> Page Steam · **[STEAM_PAGE_URL_FR]**
+>
+> [Bande-annonce de gameplay](https://alchemythegame.com/fr/press/#trailer) · [Dossier de presse en français](https://alchemythegame.com/fr/press/)
+>
+> Merci,
 >
 > Alchemy
