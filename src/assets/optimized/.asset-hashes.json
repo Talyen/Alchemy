@@ -69,6 +69,11 @@
     "outputHash": "6b5ec65c6c882774da51f68b954fa3da",
     "selectionHash": "ba07f213558e38dac16c34fb7b345e9d9eea8a1c00273ce23cd6897b96239ff6"
   },
+  "barbed-fang.webp": {
+    "hash": "0144ab43e9ff05d73958d465ae59c021",
+    "outputHash": "40066753d483524df0975ffbc31bda92",
+    "selectionHash": "45847a86149e52a0746cea6183e3381af56ad5425fa6f6b527bb67d45ca6b70f"
+  },
   "bash.webp": {
     "hash": "cdd08c4439116403d03053205aead188",
     "outputHash": "f8129b11f7401559a7e65733d002dac0",
@@ -124,6 +129,11 @@
     "outputHash": "547f6d4d5741f4d2bc2fbf7518fe12da",
     "selectionHash": "ce24e8dec09f530479f056e47cf8ca9bb86e9d1aa3a6b9858aa6603672e7bbbf"
   },
+  "bloodglass-lancet.webp": {
+    "hash": "8c61dd167dc6f2d79e31da7432f8fa82",
+    "outputHash": "bc8acd5e3a4909690c9e0fa824074eba",
+    "selectionHash": "547f11c4f5a9c5003f4b26d880e2db72409c5a96e509731647f80c78f22874db"
+  },
   "bloodthorn.webp": {
     "hash": "cecff7c19a870539ee0d15af97e80b31",
     "outputHash": "6896e5b3baa4783ae7d2b16670ab90a3",
@@ -168,6 +178,11 @@
     "hash": "48ab5624c215e590014943081ca61a80",
     "outputHash": "56bdfa7b4e96dfd18fe59bd6f2445fde",
     "selectionHash": "7a6ec27a20cd330e71d746b51a2c6b1e3aed4b1991c9aee3d2d0ca505a855b63"
+  },
+  "camp-kettle.webp": {
+    "hash": "cb400177ba6bac271c633e4ca027efc4",
+    "outputHash": "e14632bacc11e1c096cc9da73786bba0",
+    "selectionHash": "2daca7d69cc1dc38ff5298e50e3db1c3ded6c38b171c000f50bcbfd9b43fad1f"
   },
   "campfire.webp": {
     "hash": "8e81f374cce9efe4ea7a882b7c02e0ba",
@@ -289,6 +304,11 @@
     "outputHash": "cc5dd097ddac6a674157db343f33a4f6",
     "selectionHash": "833b13d51625f5f2edb31076cddd0655f2f16bb97b6ecf4e55734f72fddadea1"
   },
+  "crystal-cradle.webp": {
+    "hash": "3a488085978bb424f78f9ac70b8656ae",
+    "outputHash": "d9ff4f402e25e536e757644454b060ba",
+    "selectionHash": "3badf4d1642107a6725c2d53db34611cd393277e6e359c9221b37a286d015f91"
+  },
   "crystal-garden.webp": {
     "hash": "08599ab32c95cddb20ec81f9741a31da",
     "outputHash": "0e8514748657dab8e4ce2995c3edd5d1",
@@ -303,6 +323,11 @@
     "hash": "23ab107de0a835cdd8560ad6d7dc57e6",
     "outputHash": "871814d4e87588644b286ba27b470b99",
     "selectionHash": "6429f8b3bb3c39a58cadb351f16920894efc41abc4d23af7246bf9488f029a98"
+  },
+  "dancers-slipper.webp": {
+    "hash": "b39a1684ae296cd4dbbb184c16f35446",
+    "outputHash": "0013918ed77db853b11b3a657dea4648",
+    "selectionHash": "462f9323671c43314bbd61d421fe6d77a55def11da20076a250b43ffc12cd42f"
   },
   "dark-pact.webp": {
     "hash": "38340b7bd08256781c3dea001aa11896",
@@ -844,10 +869,20 @@
     "outputHash": "1d8c4cbc2512efa5f4887024ba1d4891",
     "selectionHash": "c8bce5314965172c80b63036c05940d47a310d9976bfd58ee86ce3a5654bb881"
   },
+  "guards-pennant.webp": {
+    "hash": "5a4864132028ba6693a58f9c569feb7f",
+    "outputHash": "9f5ca86207a3cc43e007a642ee6b1a4d",
+    "selectionHash": "d134ae6e00d7e3c83a48b54d780165da2ec016c2db042a8369f270a9327459ea"
+  },
   "gut-punch.webp": {
     "hash": "92320349348854bad133b3f723823e1c",
     "outputHash": "a9dc584be8d7a62d246bcac7012f4484",
     "selectionHash": "c0075fc8818c9b0b73672631375e13d9f3f914512ab178a282366010d2f74b89"
+  },
+  "handlers-glove.webp": {
+    "hash": "c2ad7c742c6f683d3338e43b1b2e7ae3",
+    "outputHash": "3bef6a65bd66529207c5a2177dc327d0",
+    "selectionHash": "4ae054f037cf50491d4560f31060cf999eb6fddb983a065c9580bd26eccc6368"
   },
   "haste.webp": {
     "hash": "af1ffcbedd507d7b7bdb75fca5fcc79c",
@@ -1074,6 +1109,11 @@
     "outputHash": "c1167071fd68d04831592fd734f8b618",
     "selectionHash": "d961a4c8f6e6852513411f20c2079c7ff254c35efc0d6c817f5c401873df8146"
   },
+  "menders-bobbin.webp": {
+    "hash": "aa3beefd9f6abe72c6b42b7101d5a082",
+    "outputHash": "3d6b5cfd7aeccaec5dcb2ce8d1bfc235",
+    "selectionHash": "56d5143ac8d035dbb42073499ab097a0bd1422fc47acda127a39bd7662c62871"
+  },
   "merchant-shop.webp": {
     "hash": "90cee6a14097b1a57a50d56230cbc946",
     "outputHash": "d7561e490ad3c17f7da936b47ee306d3",
@@ -1264,6 +1304,11 @@
     "outputHash": "74efa192ee1548443784890ef04c6162",
     "selectionHash": "8b4ebd6fc55c197b3d5e16fe7b77525f1d7594e0a35a3a832f2096869b8e8792"
   },
+  "oracles-mirror.webp": {
+    "hash": "45a1224444ae77fe4550ee5f3ce2c2e9",
+    "outputHash": "f847c45a2cf5ba923f99d407219ed85c",
+    "selectionHash": "3887389699e334afbb81699cdfa1341731f9eddda2712d2a3f0ddf905c57f807"
+  },
   "orchard.webp": {
     "hash": "92173b893814d66b320923827a43d7e9",
     "outputHash": "b0378606d48dfa8604d5efa0e73d2851",
@@ -1273,6 +1318,11 @@
     "hash": "151b0c43a6c76b869db0495cc9cc834a",
     "outputHash": "e8c554460c10acd84869332d5ed15436",
     "selectionHash": "4ff61266943270bc1803ed1ab62b1c78c13aad88ff8e5a006c5336ce6454e3d0"
+  },
+  "packhunters-fletching.webp": {
+    "hash": "f4b1b00a34ccab9a3ac6aa8d20716273",
+    "outputHash": "c8dffc9b58a3a62132a6f1b62025c4a3",
+    "selectionHash": "8f5615118b64d684b1bfef0f372868d25d823b7f09ed2f0ab13e161da37df58c"
   },
   "paladin.webp": {
     "hash": "c7d0ddd0261b85d54b6c5ae19048c628",
@@ -1409,10 +1459,20 @@
     "outputHash": "f92df6062a1cdbda36c34dcf1798bce5",
     "selectionHash": "7d7854baec9181a4addd3dfdd20a71207488495a2c3bd6f7039a1c8846b76535"
   },
+  "purifying-salts.webp": {
+    "hash": "24c17e4d56e51dc7d13931d9f8f77943",
+    "outputHash": "46ccf1bcca64942fce9a78acd7130cab",
+    "selectionHash": "4bb5f773a4867000c6aa31b3cd4baa4dcb20bf79d0ded880f705c54ff66b4d21"
+  },
   "pyromancer.webp": {
     "hash": "ba08734e9974b58d24125788179cdee8",
     "outputHash": "537b0a5f0bb2c2a116063d5dcbde214c",
     "selectionHash": "2dd2a4a6d49d1db074bb93a87e61759d629b93820628b228d6124ffae6e72820"
+  },
+  "quench-tongs.webp": {
+    "hash": "3305b6f128ea5e911aa65dbf4fca2227",
+    "outputHash": "b8b92c008c9fe5c378044d6dcc2d6180",
+    "selectionHash": "27f8b06c96ef9b0a9f8806975ad4a356252c8ebd8bda2178d32857846a9b6ee2"
   },
   "quench.webp": {
     "hash": "924e02bc25cea3f2a7035ddca6708ba1",
@@ -1493,6 +1553,11 @@
     "hash": "4970a95cb9277695a8457cdc1ccb307c",
     "outputHash": "253f39b42ecdd69e793df006d8fe56b2",
     "selectionHash": "7e7d263953de6f30c64b3d0b51996035ee796e8640668f4461f7f513c3c62abf"
+  },
+  "rivet-punch.webp": {
+    "hash": "109207ee870ed70b89b54d74611e8c58",
+    "outputHash": "dfec035e9230eddaecf893793a57db4f",
+    "selectionHash": "34f646315c53b12fb9b6eaaa41548970ffdc402b6220b321b21330fce7dc2d44"
   },
   "rogue.webp": {
     "hash": "284033726cb2773524a860a2a80c859e",

@@ -18,6 +18,8 @@ function getPlayerDodgeChance(
     BattleState,
     | "gearEffects"
     | "talentEffects"
+    | "trinketEffects"
+    | "mana"
     | "playerHealth"
     | "playerMaxHealth"
     | "playerStatuses"
@@ -32,6 +34,7 @@ function getPlayerDodgeChance(
     state.gearEffects.dodgeChance +
     state.talentEffects.dodgeChance +
     state.dodgeChanceFromDamage;
+  if (state.mana > 0) chance += state.trinketEffects.dodgeChanceWithMana;
   if (state.playerStatuses.block === 0) chance += state.talentEffects.dodgeChanceWithoutBlock;
   if (hasEncounterBenefit(state, "elusive")) chance += LABYRINTH_MODIFIER_CONFIG.playerDodgeBonusPercent;
   if (state.gearEffects.archeryDodgeAndDraw > 0 && state.uniqueGear.wrenflightActive)

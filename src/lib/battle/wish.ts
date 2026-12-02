@@ -39,6 +39,7 @@ export function buildWishOptions(
 ): BattleCard[] {
   const baseCount =
     WISH_CHOICE_COUNT +
+    (card ? state.trinketEffects.extraCardWishChoices : 0) +
     (!state.flags.encounterWishUsed && hasEncounterBenefit(state, "wishful") ? 1 : 0) +
     (rollBattleChance(state.talentEffects.wishExtraChoiceChance, state) ? 1 : 0);
 

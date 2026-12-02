@@ -22,6 +22,7 @@ import { BLEED_STATUS_MULTIPLIER, BURN_BLEED_MIRROR_CHANCE_PERCENT, HALF_DIVISOR
 import { applyGearCcPhysicalDamage } from "./scaled-damage";
 import { detonateEnemyStatuses } from "./dot-resolve";
 import { emitEnemyBuildupImmunity, emitDamageText, emitMultiplyText } from "./combat-text-events";
+import { getBattleOutcome } from "./battle-outcome";
 
 function removeEnemyArmorWithFeedback(state: BattleState, amount: number, combatTexts: CombatTextEvent[]): BattleState {
   const nextState = reduceEnemyArmor(state, amount);
@@ -83,8 +84,10 @@ function applyPoisonStatusRider(
   preHitHealth: number,
   onPoisonBleedConversion?: (state: BattleState, damage: number, combatTexts: CombatTextEvent[]) => BattleState,
   attackLeechBlock?: AttackLeechBlockBudget,
+  extraBuildup = 0,
 ): BattleState {
-  let nextState = addEnemyStatus(state, "poison", actualDamage, { combatTexts });
+  const buildup = actualDamage > 0 ? actualDamage + extraBuildup : actualDamage;
+  let nextState = addEnemyStatus(state, "poison", buildup, { combatTexts });
   nextState = applyPoisonDamageArmorRider(nextState, actualDamage, combatTexts);
   nextState = applyPoisonTalentRiders(
     nextState,
@@ -223,8 +226,10 @@ export function tryTriggerEnemyFreeze(
     },
     texts,
   );
-  return next.gearEffects.freezeGrantsBlockAndMana > 0 && eligibility.mana === 0
-    ? gainManaWithCombatText(next, halveRounded(next.playerStatuses.block), texts, { skipFightPacing: true })
+  if (next.gearEffects.freezeGrantsBlockAndMana > 0 && eligibility.mana === 0)
+    next = gainManaWithCombatText(next, halveRounded(next.playerStatuses.block), texts, { skipFightPacing: true });
+  return next.trinketEffects.detonateBurnOnFreeze && getBattleOutcome(next) === null
+    ? detonateEnemyStatuses(next, ["burn"], texts)
     : next;
 }
 
@@ -300,6 +305,7 @@ export function applyDamageStatuses(
     critical?: boolean;
     forgeBeforeHit?: number;
     forgeTriggers?: Set<string> | undefined;
+    extraPoisonBuildup?: number;
   } = {},
 ) {
   switch (effect.damageType) {
@@ -313,6 +319,7 @@ export function applyDamageStatuses(
         preHitHealth,
         options.onPoisonBleedConversion,
         options.attackLeechBlock,
+        options.extraPoisonBuildup,
       );
     case "bleed":
       return applyBleedStatusRider(

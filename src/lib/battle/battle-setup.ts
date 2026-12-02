@@ -24,6 +24,7 @@ import { defaultBattleState } from "./battle-setup-defaults";
 import { initializeEnemyState } from "./battle-enemy-setup";
 import { shuffle, getBattleRng } from "@/lib/rng";
 import { resolveFollowUpHit } from "./follow-up-hit-resolution";
+import { cardHasKeyword } from "./card-classification";
 import type { ContentSystemId } from "@/lib/content-systems/types";
 
 export { defaultBattleState, defaultTalentEffects } from "./battle-setup-defaults";
@@ -49,10 +50,21 @@ export interface CreateBattleStateOptions {
 
 export function drawOpeningHand(state: BattleState, combatTexts: CombatTextEvent[] = []): BattleState {
   if (getBattleOutcome(state) !== null) return state;
+  const isBlock = (card: BattleCard) => cardHasKeyword(card, "block");
+  const blockIndex =
+    state.trinketEffects.openingHandIncludesBlock && !state.hand.some(isBlock) && !state.pendingHandCards.some(isBlock)
+      ? state.deck.findLastIndex(isBlock)
+      : -1;
+  // Draw from the end. Pull the nearest Block card into the normal draw only
+  // when it would otherwise miss, preserving hand size and the rest of the shuffle.
+  const openingDeck =
+    blockIndex >= 0 && blockIndex < state.deck.length - CARDS_PER_TURN
+      ? [...state.deck.slice(0, blockIndex), ...state.deck.slice(blockIndex + 1), state.deck[blockIndex]!]
+      : state.deck;
   const drawn = applyDrawResult(
     state,
     drawCards(
-      state.deck,
+      openingDeck,
       state.discard,
       state.hand,
       CARDS_PER_TURN,

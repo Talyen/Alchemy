@@ -32,7 +32,7 @@ export interface CardEffectResolutionContext {
   descriptionDamage?: { effect: Extract<BattleCardEffect, { kind: "damage" }>; potionMultiplier: number };
 }
 
-export function hasCardHealing(context: CardEffectResolutionContext | undefined): boolean {
+export function isCardEffectOrigin(context: CardEffectResolutionContext | undefined): boolean {
   return context?.origin === "played-card" || context?.origin === "triggered-card";
 }
 

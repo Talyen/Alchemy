@@ -105,7 +105,7 @@ function withKnownUtilityAmount(
   } else if (effect.kind === "heal") {
     stat = "health";
     kind = "heal";
-  } else if (effect.kind === "restore-mana" || effect.kind === "gain-max-mana") stat = "mana";
+  } else if (effect.kind === "restore-mana") stat = "mana";
   else if (effect.kind === "gain-gold") stat = "gold";
   else return;
   // Match this authored effect's own result, never a total of other resources,

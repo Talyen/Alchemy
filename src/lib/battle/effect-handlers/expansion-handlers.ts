@@ -3,7 +3,7 @@ import { drawKeywordCard } from "../draw";
 import { applyPurgeGearRewards, purgeEnemyBenefits } from "../enemy-purge";
 import { addEnemyStatus } from "../status-state";
 import { offerDiscardChoice } from "../wish";
-import type { EffectHandlers } from "./handler-types";
+import { isCardEffectOrigin, type EffectHandlers } from "./handler-types";
 import { UTILITY_HANDLERS } from "./utility-handlers";
 
 export const EXPANSION_HANDLERS = {
@@ -70,9 +70,12 @@ export const EXPANSION_HANDLERS = {
       context,
     );
   },
-  "heal-after-damage": (state, _card, effect, _multiplier, texts) => {
+  "heal-after-damage": (state, _card, effect, _multiplier, texts, context) => {
     emitNoticeText(texts, "player", "health", "", { signal: "prepared" });
-    return { ...state, flags: { ...state.flags, balmHealing: effect.amount } };
+    const bonus = effect.amount > 0 && isCardEffectOrigin(context) ? state.trinketEffects.additionalCardHealing : 0;
+    const amount = effect.amount + bonus;
+    state.observer?.descriptionMagnitude?.("amount", amount);
+    return { ...state, flags: { ...state.flags, balmHealing: amount } };
   },
   "reserve-mana": (state, _card, effect, _multiplier, texts) => {
     emitNoticeText(texts, "player", "mana", "", { signal: "prepared" });

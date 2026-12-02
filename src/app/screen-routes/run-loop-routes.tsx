@@ -193,6 +193,7 @@ function CampfireScreenRoute({ routeCommands }: RunLoopRouteCtx) {
       maxHealth={r.runMaxHealth}
       healFraction={healFraction}
       healingBonus={r.homesteadHealing}
+      brewHealing={r.brewHealing}
       modifiers={r.modifiers}
       runDeck={r.runDeck}
       visit={r.visit}

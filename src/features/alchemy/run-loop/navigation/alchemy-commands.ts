@@ -7,7 +7,11 @@ import {
   rejectCommand,
   snapshotTransactionValue,
 } from "@/features/alchemy/shared/stores/commands/run-session-command";
-import { setAlchemyVisit, setRunDeck } from "@/features/alchemy/shared/stores/commands/run-session-write-port";
+import {
+  setAlchemyVisit,
+  setRunDeck,
+  setRunPlayerHealth,
+} from "@/features/alchemy/shared/stores/commands/run-session-write-port";
 import { sessionFeedback } from "@/features/alchemy/shared/stores/session/session-capabilities";
 import { tryMixPotionDeck } from "@/lib/alchemist";
 import { getCampfireBrewKind, type BrewOperation } from "@/lib/alchemist/brewing";
@@ -15,6 +19,7 @@ import { getTransmutationOffers, canTransmuteCard, isTransmutationSourceCurrent 
 import type { TransmutationSelectionCommand } from "@/lib/active-run-session/alchemy-visits";
 import { MIXED_POTION_CARD_ID } from "@/lib/game-constants";
 import { cloneBattleCard, type BattleCard } from "@/lib/game-data";
+import { getCampfireBrewHealing } from "@/lib/campfire-heal";
 
 export function brewAtCampfire(operation: BrewOperation, gameSession: GameSession): BattleCard | null {
   const brewed = dispatchRunSessionCommand(
@@ -39,6 +44,9 @@ export function brewAtCampfire(operation: BrewOperation, gameSession: GameSessio
         setRunDeck(draft, prepared.deck);
         discoverCardIds(draft, [MIXED_POTION_CARD_ID]);
       } else return rejectCommand("Alchemy action is unavailable", null);
+      const run = draft.run.activeRun;
+      const healing = getCampfireBrewHealing(run.runBoons, draft.gear.equippedTrinkets[run.characterId]);
+      if (healing > 0) setRunPlayerHealth(draft, (health) => Math.min(run.runMaxHealth, health + healing));
       setAlchemyVisit(draft, "campfire", { ...visit, result, completed: true });
       return acceptCommand(result);
     },

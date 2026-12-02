@@ -23,6 +23,7 @@ import { readActiveRun, readRunSession, readRunProfile } from "@/features/alchem
 import { parseActiveRun } from "@/lib/validation";
 import { cardById, type BattleCard } from "@/lib/game-data";
 import { defaultGameSession } from "@/app/application-session";
+import type { BrewOperation } from "@/lib/alchemist/brewing";
 beforeEach(() => {
   resetAllTestStores();
   setRunProgress({
@@ -95,6 +96,27 @@ describe("alchemy visit transactions and resume", () => {
     expect(readActiveRun(defaultGameSession).runPlayerHealth).toBe(hp);
     expect(brewAtCampfire({ kind: "new", offerIndex: 0 }, defaultGameSession)).toBeNull();
   });
+  it.each([
+    [{ kind: "new", offerIndex: 0 }, 10, 14],
+    [{ kind: "combine", indices: [1, 2] }, 28, 30],
+  ] satisfies Array<[BrewOperation, number, number]>)(
+    "heals with Camp Kettle on a completed %j Brew and preserves it after reload",
+    (operation, start, healed) => {
+      setRunProgress({
+        runBoons: ["camp-kettle"],
+        runPlayerHealth: start,
+        ...(operation.kind === "new" ? { runDeck: [cardById.slash!, cardById["health-potion"]!] } : {}),
+      });
+      initializeAlchemyVisit("campfire", defaultGameSession);
+      expect(brewAtCampfire({ kind: "new", offerIndex: 99 }, defaultGameSession)).toBeNull();
+      expect(readActiveRun(defaultGameSession).runPlayerHealth).toBe(start);
+      expect(brewAtCampfire(operation, defaultGameSession)).not.toBeNull();
+      expect(readActiveRun(defaultGameSession).runPlayerHealth).toBe(healed);
+      reload();
+      expect(brewAtCampfire(operation, defaultGameSession)).toBeNull();
+      expect(readActiveRun(defaultGameSession).runPlayerHealth).toBe(healed);
+    },
+  );
   it("Herbal Hearth draws its Potion from the events stream, leaving rewards untouched", () => {
     setRunProgress({
       contentSystemType: "labyrinth",

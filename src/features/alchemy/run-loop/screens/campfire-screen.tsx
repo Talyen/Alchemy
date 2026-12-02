@@ -22,6 +22,7 @@ export function CampfireScreen({
   maxHealth,
   healFraction,
   healingBonus = 0,
+  brewHealing = 0,
   modifiers = [],
   runDeck,
   visit,
@@ -35,6 +36,7 @@ export function CampfireScreen({
   maxHealth: number;
   healFraction: number;
   healingBonus?: number;
+  brewHealing?: number;
   modifiers?: readonly EncounterRewardTraitId[];
   runDeck: BattleCard[];
   visit: AlchemyVisit;
@@ -46,15 +48,22 @@ export function CampfireScreen({
 }) {
   const i18n = useGameTranslation();
   const [brewing, setBrewing] = useState(false);
-  const [rest, setRest] = useState<{ from: number; to: number; saved: boolean } | null>(null);
+  const [restoration, setRestoration] = useState<{ from: number; to: number; saved: boolean } | null>(null);
   const [error, setError] = useState(false);
   const { displayHealth, progressHealth } = useEasedHealth({
-    from: rest?.from ?? playerHealth,
-    to: rest?.to ?? playerHealth,
-    active: rest?.saved ?? false,
+    from: restoration?.from ?? playerHealth,
+    to: restoration?.to ?? playerHealth,
+    active: restoration?.saved ?? false,
   });
   const restore = getCampfireRestHealth(playerHealth, maxHealth, healFraction, healingBonus) - playerHealth;
+  const brewRestore = Math.min(brewHealing, Math.max(0, maxHealth - playerHealth));
   const brewKind = getCampfireBrewKind(runDeck);
+  function showRestoration(amount: number) {
+    const from = playerHealth;
+    const to = from + amount;
+    setRestoration({ from, to, saved: false });
+    afterProgressSaved(() => setRestoration({ from, to, saved: true }));
+  }
   return (
     <TitledScreenShell title={i18n.text("ui.campfire-screen.1", "Campfire")}>
       <div className="mt-6 flex flex-col items-center gap-6 text-center">
@@ -79,6 +88,13 @@ export function CampfireScreen({
                   />
                 </p>
                 <SelectableCard card={visit.result} isSelected chrome="shop" onSelect={() => {}} />
+                {brewHealing > 0 && (
+                  <HealthRestoreMeter
+                    displayHealth={displayHealth}
+                    maxHealth={maxHealth}
+                    progressHealth={progressHealth}
+                  />
+                )}
               </>
             ) : (
               <>
@@ -118,7 +134,11 @@ export function CampfireScreen({
               kind={brewKind}
               deck={runDeck}
               offers={visit.offers}
-              onConfirm={onBrew}
+              onConfirm={(operation) => {
+                const result = onBrew(operation);
+                if (result && brewRestore > 0) showRestoration(brewRestore);
+                return result;
+              }}
               isProgressSavePending={isProgressSavePending}
               onBack={() => setBrewing(false)}
             />
@@ -137,12 +157,9 @@ export function CampfireScreen({
                 )}
                 onClick={() => {
                   if (isProgressSavePending()) return;
-                  const from = playerHealth;
-                  const to = playerHealth + restore;
                   if (onRest()) {
                     setError(false);
-                    setRest({ from, to, saved: false });
-                    afterProgressSaved(() => setRest({ from, to, saved: true }));
+                    showRestoration(restore);
                   } else setError(true);
                 }}
               >
@@ -154,6 +171,13 @@ export function CampfireScreen({
                 {i18n.text("ui.campfire-screen.8", "Brew Potion")}
               </Button>
             </div>
+            {brewRestore > 0 && (
+              <p>
+                {i18n.text("ui.campfire-screen.brew-heal", "Restore {{health}} Health when you Brew", {
+                  health: brewRestore,
+                })}
+              </p>
+            )}
           </>
         )}
         {error && <p role="alert">{i18n.displayText("This Campfire has already been used.")}</p>}

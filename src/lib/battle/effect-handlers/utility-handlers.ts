@@ -1,5 +1,5 @@
 import { cardHealingAmount, createCardUtilityHandlers } from "../card-utility-resolution";
-import { applyCardHealing, applyPlayerStatusEffect, checkHealthThresholds } from "../status-player";
+import { applyArmorReward, applyCardHealing, applyPlayerStatusEffect, checkHealthThresholds } from "../status-player";
 import {
   applyHealingWithCombatText,
   applyManaGainRewards,
@@ -9,8 +9,9 @@ import {
   applyCleanseHeals,
   removeHarmfulPlayerStatuses,
 } from "../player-rewards";
-import { setPlayerStatus } from "../status-state";
+import { addEnemyStatus, setPlayerStatus } from "../status-state";
 import { dealSelfDamage } from "../status-helpers";
+import { getBattleOutcome } from "../battle-outcome";
 import { resolveFollowUpHit } from "../follow-up-hit-resolution";
 import { emitNoticeText } from "../combat-text-events";
 import { getBattleRng, pickRandom } from "@/lib/rng";
@@ -24,9 +25,15 @@ export const UTILITY_HANDLERS = createCardUtilityHandlers({
   mana: (state, amount, texts, allowOverflow, feedback) =>
     gainManaWithCombatText(state, amount, texts, { allowOverflow, feedback }),
   manaGainRewards: applyManaGainRewards,
-  healthCost: (state, amount, texts) => {
-    const damaged = dealSelfDamage(state, amount, "health", texts).state;
-    return checkHealthThresholds(state.playerHealth, damaged.playerHealth, damaged, texts);
+  healthCost: (state, amount, texts, fromCard) => {
+    const cost = dealSelfDamage(state, amount, "health", texts);
+    const next = checkHealthThresholds(state.playerHealth, cost.state.playerHealth, cost.state, texts);
+    return fromCard &&
+      cost.healthLost > 0 &&
+      next.trinketEffects.bleedOnCardHealthCost > 0 &&
+      getBattleOutcome(next) === null
+      ? addEnemyStatus(next, "bleed", next.trinketEffects.bleedOnCardHealthCost, { attackBuildup: false })
+      : next;
   },
   crystalLoss: (state, amount, texts) =>
     resolveFollowUpHit(state, { source: "talent-fixed", damageType: "burn", amount }, texts),
@@ -40,8 +47,11 @@ export const UTILITY_HANDLERS = createCardUtilityHandlers({
   },
   gold: (state, amount, texts, feedback, theft = false) =>
     addGoldWithCombatText(state, amount, texts, { feedback, theft }),
-  summon: (state, texts) =>
-    state.gearEffects.blockOnCompanionSummon > 0
-      ? applyBlockReward(state, state.gearEffects.blockOnCompanionSummon, texts)
-      : state,
+  summon: (state, texts) => {
+    const guarded =
+      state.gearEffects.blockOnCompanionSummon > 0
+        ? applyBlockReward(state, state.gearEffects.blockOnCompanionSummon, texts)
+        : state;
+    return applyArmorReward(guarded, guarded.trinketEffects.armorOnCompanionSummon, texts);
+  },
 });

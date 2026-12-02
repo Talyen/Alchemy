@@ -11,7 +11,7 @@ import { writeCombatFlag } from "./action-context";
 import { reduceEnemyArmor } from "./enemy-mitigation-state";
 import { emitNoticeText, emitDamageText, emitStatusText } from "./combat-text-events";
 import { scaleGoldReward } from "./resource-state";
-import { hasCardHealing, type EffectHandlers, type EffectHandler } from "./effect-handlers/handler-types";
+import { isCardEffectOrigin, type EffectHandlers, type EffectHandler } from "./effect-handlers/handler-types";
 import type { BattleState, CombatTextEvent } from "./types";
 
 type PlayerStatusEffect = Extract<BattleCardEffect, { kind: "player-status" }>;
@@ -39,7 +39,7 @@ export interface CardUtilityPort {
     feedback?: Feedback,
   ) => BattleState;
   manaGainRewards: (state: BattleState, amount: number, texts: CombatTextEvent[]) => BattleState;
-  healthCost: (state: BattleState, amount: number, texts: CombatTextEvent[]) => BattleState;
+  healthCost: (state: BattleState, amount: number, texts: CombatTextEvent[], fromCard: boolean) => BattleState;
   crystalLoss: (state: BattleState, damage: number, texts: CombatTextEvent[]) => BattleState;
   status: (
     state: BattleState,
@@ -152,12 +152,17 @@ export function createCardUtilityHandlers(port: CardUtilityPort) {
     },
     "gain-max-mana": (state, _card, effect, _potionMult, combatTexts, context) => {
       const amount = effect.amount;
-      emitStatusText(combatTexts, "player", "mana", amount, {
+      const refill =
+        amount > 0 && isCardEffectOrigin(context)
+          ? Math.min(state.trinketEffects.manaOnCardCrystalGain, Math.max(0, state.maxMana - state.mana))
+          : 0;
+      const gainedMana = amount + refill;
+      emitStatusText(combatTexts, "player", "mana", gainedMana, {
         ...(context?.feedback ? { feedback: context.feedback } : {}),
       });
       return port.manaGainRewards(
-        { ...state, maxMana: state.maxMana + amount, mana: state.mana + amount },
-        amount,
+        { ...state, maxMana: state.maxMana + amount, mana: state.mana + gainedMana },
+        gainedMana,
         combatTexts,
       );
     },
@@ -176,10 +181,18 @@ export function createCardUtilityHandlers(port: CardUtilityPort) {
     },
     heal: (state, card, effect, potionMult, combatTexts, context) => {
       const healAmount = port.healingAmount(state, card, effect, potionMult);
-      return port.heal(state, healAmount, combatTexts, hasCardHealing(context), context?.feedback);
+      const cardHealing = isCardEffectOrigin(context);
+      const bonus = cardHealing && healAmount > 0 ? state.trinketEffects.additionalCardHealing : 0;
+      const healed = port.heal(state, healAmount + bonus, combatTexts, cardHealing, context?.feedback);
+      return cardHealing &&
+        healed.playerHealth > state.playerHealth &&
+        state.trinketEffects.cleanseOnPotionHealing &&
+        isPotionCard(card)
+        ? port.cleanse(healed, 1, combatTexts)
+        : healed;
     },
-    "lose-health": (state, _card, effect, _potionMult, combatTexts) => {
-      return port.healthCost(state, effect.amount, combatTexts);
+    "lose-health": (state, _card, effect, _potionMult, combatTexts, context) => {
+      return port.healthCost(state, effect.amount, combatTexts, isCardEffectOrigin(context));
     },
     "player-status": (state, _card, effect, potionMult, combatTexts, context) => {
       if (effect.ifAbsent && state.playerStatuses[effect.status] > 0) return state;
@@ -199,6 +212,8 @@ export function createCardUtilityHandlers(port: CardUtilityPort) {
       if (status !== "haste" && status !== "phoenixFeather") {
         adjustedAmount = applyPotionMultiplier(adjustedAmount, potionMult);
       }
+      if (status === "armor" && adjustedAmount > 0 && nextState.playerStatuses.forge > 0 && isCardEffectOrigin(context))
+        adjustedAmount += nextState.trinketEffects.cardArmorWithForge;
       return port.status(
         nextState,
         {

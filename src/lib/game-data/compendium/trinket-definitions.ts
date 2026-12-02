@@ -163,4 +163,84 @@ export const trinketDefinitions = [
     (effects) =>
       `Nature damage has a ${effects.luckyCloverGoldChance}% chance to grant Gold equal to enemy Health lost`,
   ),
+  defineTrinket(
+    "dancers-slipper",
+    "Dancer's Slipper",
+    { dodgeChanceWithMana: 10 },
+    (effects) => `Gain ${effects.dodgeChanceWithMana}% Dodge chance while you have Mana`,
+  ),
+  defineTrinket(
+    "rivet-punch",
+    "Rivet Punch",
+    { cardArmorWithForge: 1 },
+    (effects) => `While you have Forge, gain ${effects.cardArmorWithForge} additional Armor from cards`,
+  ),
+  defineTrinket(
+    "packhunters-fletching",
+    "Packhunter's Fletching",
+    { archeryDamageWithCompanion: 1 },
+    (effects) =>
+      `Your Archery cards deal ${effects.archeryDamageWithCompanion} additional damage while you have a Companion`,
+  ),
+  defineTrinket(
+    "quench-tongs",
+    "Quench Tongs",
+    { detonateBurnOnFreeze: true },
+    () => "When you Freeze an enemy, detonate its Burn",
+  ),
+  defineTrinket(
+    "bloodglass-lancet",
+    "Bloodglass Lancet",
+    { bleedOnCardHealthCost: 1 },
+    (effects) => `When you pay Health for a card, add ${effects.bleedOnCardHealthCost} Bleed to the enemy`,
+  ),
+  defineTrinket(
+    "barbed-fang",
+    "Barbed Fang",
+    { cardPoisonBuildupAgainstBleeding: 1 },
+    (effects) =>
+      `Poison hits from your cards add ${effects.cardPoisonBuildupAgainstBleeding} extra Poison to Bleeding enemies`,
+  ),
+  defineTrinket(
+    "purifying-salts",
+    "Purifying Salts",
+    { cleanseOnPotionHealing: true },
+    () => "Cleanse a harmful status effect when a Potion restores your Health",
+  ),
+  defineTrinket(
+    "oracles-mirror",
+    "Oracle's Mirror",
+    { extraCardWishChoices: 1 },
+    (effects) => `When you Wish with a card, see ${effects.extraCardWishChoices} additional choice`,
+  ),
+  defineTrinket(
+    "camp-kettle",
+    "Camp Kettle",
+    { healOnCampfireBrew: 4 },
+    (effects) => `Restore ${effects.healOnCampfireBrew} Health when you Brew at a Campfire`,
+  ),
+  defineTrinket(
+    "handlers-glove",
+    "Handler's Glove",
+    { armorOnCompanionSummon: 2 },
+    (effects) => `Gain ${effects.armorOnCompanionSummon} Armor when you summon a Companion`,
+  ),
+  defineTrinket(
+    "guards-pennant",
+    "Guard's Pennant",
+    { openingHandIncludesBlock: true },
+    () => "Your opening hand includes a Block card",
+  ),
+  defineTrinket(
+    "crystal-cradle",
+    "Crystal Cradle",
+    { manaOnCardCrystalGain: 1 },
+    (effects) => `When a card grants you a Mana Crystal, restore ${effects.manaOnCardCrystalGain} additional Mana`,
+  ),
+  defineTrinket(
+    "menders-bobbin",
+    "Mender's Bobbin",
+    { additionalCardHealing: 1 },
+    (effects) => `Your healing cards restore ${effects.additionalCardHealing} additional Health`,
+  ),
 ];

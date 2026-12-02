@@ -78,6 +78,10 @@ export function applyCardHitReactions(
     critical: facts.critical,
     forgeBeforeHit: eligibility.playerStatuses.forge,
     forgeTriggers: request.forgeTriggers,
+    extraPoisonBuildup:
+      request.origin !== "companion" && eligibility.enemyStatuses.bleed > 0
+        ? eligibility.trinketEffects.cardPoisonBuildupAgainstBleeding
+        : 0,
     onPoisonBleedConversion: resolvePoisonBleedFollowUp,
   });
   if (isPlayerDefeated(nextState)) return nextState;

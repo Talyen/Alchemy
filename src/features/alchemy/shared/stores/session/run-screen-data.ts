@@ -5,6 +5,7 @@ import { activeLabyrinthBenefits } from "@/lib/content-systems/labyrinth/room-ru
 import { getGoldMultiplier, type BattleCard } from "@/lib/game-data";
 import type { GameplayState } from "./gameplay-state-reads";
 import { selectRunCompanionInspectionState } from "./combat-meta";
+import { getCampfireBrewHealing } from "@/lib/campfire-heal";
 
 // Preserve the card-domain contract rather than exposing the save schema type.
 function selectRunDeck(state: GameplayState): BattleCard[] {
@@ -79,6 +80,10 @@ export const RUN_SCREEN_SELECTORS = {
     runPlayerHealth: state.run.activeRun.runPlayerHealth,
     runMaxHealth: state.run.activeRun.runMaxHealth,
     homesteadHealing: state.runProfile.effects.homesteadHealing,
+    brewHealing: getCampfireBrewHealing(
+      state.run.activeRun.runBoons,
+      state.gear.equippedTrinkets[state.run.activeRun.characterId],
+    ),
   }),
   "labyrinth-map": (state: GameplayState) => ({
     labyrinthMap: state.session.labyrinthMap,

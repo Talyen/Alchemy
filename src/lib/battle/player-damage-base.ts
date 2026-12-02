@@ -79,7 +79,10 @@ function computeBaseRawAmount(
     amount = effect.amount + forgeBonus;
   }
   if (card?.tags?.includes("archery")) {
-    if (amount > 0) amount += state.talentEffects.archeryDamageBonus;
+    if (amount > 0) {
+      amount += state.talentEffects.archeryDamageBonus;
+      if (state.activeCompanion) amount += state.trinketEffects.archeryDamageWithCompanion;
+    }
     amount += state.talentEffects.flatArrowDamage + state.gearEffects.flatArrowDamage;
     if (readCombatFlag(state, "archerySecondCardActive")) {
       amount += state.talentEffects.archerySecondCardDamage;
