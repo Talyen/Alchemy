@@ -81,11 +81,10 @@ export function resolveBattleAction(
     case "wish": {
       // Pending choices may finish after an enemy defeat or while controlled.
       // They must settle before the next turn can begin.
-      if (
-        !snapshot.wishOptions?.some(
-          (card) => card.id === action.cardId && (action.cardUid === undefined || card.uid === action.cardUid),
-        )
-      )
+      const matching = snapshot.wishOptions?.filter(
+        (card) => card.id === action.cardId && (action.cardUid === undefined || card.uid === action.cardUid),
+      );
+      if (!matching?.length || (snapshot.flags.recoveringDiscard && matching.length > 1))
         return reject("Card choice is unavailable");
       const combatTexts: CombatTextEvent[] = [];
       const state = chooseWishCard({ ...snapshot, rng: getBattleRng(context) }, action.cardId, action.cardUid);
@@ -130,8 +129,13 @@ export function resolveBattleWish(
   snapshot: BattleSnapshot,
   cardId: string,
   context: BattleResolutionContext,
+  cardUid?: number,
 ): ResolvedPlayerAction {
-  const result = resolveBattleAction(snapshot, { kind: "wish", cardId }, context);
+  const result = resolveBattleAction(
+    snapshot,
+    { kind: "wish", cardId, ...(cardUid === undefined ? {} : { cardUid }) },
+    context,
+  );
   return result.kind === "accepted" && result.action === "wish"
     ? result.resolution
     : { state: snapshot, combatTexts: [] };

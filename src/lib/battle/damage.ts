@@ -224,14 +224,21 @@ export function dealDamageToEnemy(
           amount: applyPotionMultiplier(authored.amountIfTargetFrozen, description!.potionMultiplier),
         }),
       );
-    } else if (packet.doubleIfEnemyBleeding || packet.tripleIfEnemyNotBurning || packet.doubleIfEnemyBurning) {
+    } else if (packet.doubleIfEnemyBurning) {
+      const ordinary = { ...damageState, enemyStatuses: { ...damageState.enemyStatuses, burn: 0 } };
+      const burning = {
+        ...damageState,
+        enemyStatuses: { ...damageState.enemyStatuses, burn: Math.max(1, damageState.enemyStatuses.burn) },
+      };
+      state.observer.descriptionMagnitude?.("amount", rulePower(ordinary, packet));
+      state.observer.descriptionMagnitude?.("conditionalAmount", rulePower(burning, packet));
+    } else if (packet.doubleIfEnemyBleeding || packet.tripleIfEnemyNotBurning) {
       state.observer.descriptionMagnitude?.(
         "amount",
         rulePower(damageState, {
           ...packet,
           doubleIfEnemyBleeding: false,
           tripleIfEnemyNotBurning: false,
-          doubleIfEnemyBurning: false,
         }),
       );
       state.observer.descriptionMagnitude?.("conditionalAmount", power + armorBonus);

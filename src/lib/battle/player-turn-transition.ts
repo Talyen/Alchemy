@@ -12,7 +12,7 @@ import { addPlayerStatusWithCombatText, applyHealingWithCombatText, gainManaWith
 import { halveRounded } from "./amount-helpers";
 import { resolveFollowUpHit } from "./follow-up-hit-resolution";
 import { applyBlockDepletionRewards, applyCleanseHeals, addForgeToPlayer } from "./status-player";
-import { drawCards, applyDrawResult, drawFromState } from "./draw";
+import { drawCards, applyDrawResult, drawFromState, reservedDiscardUids } from "./draw";
 import { applyEmergencyWish, reconcileDiscardChoice } from "./wish";
 import { applyCardEffects } from "./effect-handlers";
 import { finalizeCcSkipTurnDecrement } from "./status-cc";
@@ -192,6 +192,7 @@ function performDrawAndResetPhase(
     state.nextCardUid + Number(!!recovered),
     getBattleRng(state),
     pendingHandCards,
+    reservedDiscardUids(state),
   );
   // Enemy-phase deliveries and overflow queues have not had a playable turn yet.
   const returningFlightUids: number[] = [];

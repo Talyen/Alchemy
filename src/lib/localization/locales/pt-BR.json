@@ -1850,6 +1850,7 @@
   "description.c91732536138605d": {"text":"O dano <keyword0>sagrado</keyword0> tem {{value0}}% de chance de também causar dano de <keyword1>Queimadura</keyword1>","sourceHash":"e437688254a7528a8777cff93100840e400062342651dfafb1cb1c1db323dd4e","reviewed":true},
   "description.c93374a997a49575": {"text":"Recebe {{value0}}% menos dano de <keyword0>Físico</keyword0>.","sourceHash":"90d516020d90eb1364145f1330b0c42d201fb69c9c3002d169b94f0dc217cfdf","reviewed":true},
   "description.c957335abae66e22": {"text":"Ganhe {{value0}} ervas adicionais de <keyword0>Natural</keyword0>","sourceHash":"afbe11cbcd10e49ef8fe07364f4917cf871a9579537f918d6c0ce1d6f3332bf7","reviewed":true},
+  "description.c9a313db65096ce1": {"text":"Contra inimigos com <keyword0>Queimadura</keyword0>, cause <magnitude0>{{value0}}</magnitude0> de dano de <keyword1>Congelamento</keyword1> em vez disso","sourceHash":"64c1a95ce93ca63c8e08815697e269e9a7044edc2e99640130db9b68ed276e1c","reviewed":true},
   "description.c9a80623a80de5d": {"text":"Baluarte de <keyword0>Mana</keyword0>","sourceHash":"641cf39f39bc4a2e0c7195274c942208953c4a111d44655bbd52b9e7eab863f5","reviewed":true},
   "description.c9e050a8c60dda06": {"text":"Seu próximo acerto de carta ganha <keyword0>Drenagem</keyword0>.","sourceHash":"fd64ddb4bcf60e3bcba81ef1a692273ae3763851cf4c962f2ff89e2a300fe2a5","reviewed":true},
   "description.ca51b2cd84ed7a1": {"text":"Aumenta <keyword0>Vida</keyword0> em {{value0}}","sourceHash":"6317a71c4e9ac28033dc0a01913d8d053226f40c29af4ad30e566330c9e7307a","reviewed":true},

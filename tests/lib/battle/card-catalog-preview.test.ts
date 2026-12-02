@@ -114,15 +114,18 @@ const cards = [
 
 describe("complete catalog deterministic preview coverage", () => {
   it("keeps every no-bonus catalog sentence and keyword intact", () => {
+    const inspectedLines: Record<string, string[]> = {
+      kindling: [
+        "Deal 1 Burn damage",
+        "If the enemy was not Burning, deal 3 Burn damage instead (base damage tripled)",
+      ],
+      "shield-bash": ["Gain 2 Block", "Spend half your Block to deal 1 Stun damage"],
+      "burning-blade": ["Deal 1 Burn damage, increased by half your Forge (1 total)"],
+      "flash-freeze": ["Deal 2 Freeze damage", "Against Burning enemies, deal 4 Freeze damage instead"],
+    };
     for (const card of cardLibrary) {
       expect(getBattleCardDescriptionInspection(card, stateFor(card)).descriptionLines, card.id).toEqual(
-        card.id === "kindling"
-          ? ["Deal 1 Burn damage", "If the enemy was not Burning, deal 3 Burn damage instead (base damage tripled)"]
-          : card.id === "shield-bash"
-            ? ["Gain 2 Block", "Spend half your Block to deal 1 Stun damage"]
-            : card.id === "burning-blade"
-              ? ["Deal 1 Burn damage, increased by half your Forge (1 total)"]
-              : card.descriptionLines,
+        inspectedLines[card.id] ?? card.descriptionLines,
       );
     }
   });
@@ -167,6 +170,7 @@ describe("complete catalog deterministic preview coverage", () => {
             effect.forgeBonusPercent === undefined &&
             !effect.damageTypeIfTargetFrozen &&
             !effect.doubleIfEnemyBleeding &&
+            !effect.doubleIfEnemyBurning &&
             !effect.tripleIfEnemyNotBurning) ||
           effect.kind === "random-damage"
         ) {
@@ -181,6 +185,19 @@ describe("complete catalog deterministic preview coverage", () => {
             }
           }
           checkedAttacks++;
+        }
+        if (effect.kind === "damage" && effect.doubleIfEnemyBurning) {
+          const attack = recorded.attacks.get(effect)?.[0];
+          if (attack) {
+            if (state.enemyStatuses.burn > 0) {
+              expect(view.descriptionLines).toContain(
+                `Against Burning enemies, deal ${attack.amount} Freeze damage instead`,
+              );
+            } else {
+              expect(projected?.kind === "damage" && projected.amount).toBe(attack.amount);
+            }
+            checkedAttacks++;
+          }
         }
         const stat =
           effect.kind === "heal"

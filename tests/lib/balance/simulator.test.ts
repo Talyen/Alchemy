@@ -133,7 +133,8 @@ describe("enemy interaction measurements", () => {
     const batch = simulateBatch({
       characterId: "knight",
       enemyId: "stone-titan",
-      deck: [],
+      // Keep the enemy test independent of Emergency Wish offers and their control effects.
+      deck: [makeTestCard({ cost: 99 })],
       loadoutMode: "bare",
       maxTurns: 1,
       iterations: 3,

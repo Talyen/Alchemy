@@ -19,7 +19,7 @@ import { EMPTY_ENEMY_MITIGATION } from "./enemy-mitigation-state";
 import { getBattleOutcome } from "./battle-outcome";
 import { applyEmergencyWish } from "./wish";
 import { computeTrinketManifest } from "../trinkets";
-import { applyDrawResult, drawCards, drawKeywordCard } from "./draw";
+import { applyDrawResult, drawCards, drawKeywordCard, reservedDiscardUids } from "./draw";
 import { defaultBattleState } from "./battle-setup-defaults";
 import { initializeEnemyState } from "./battle-enemy-setup";
 import { shuffle, getBattleRng } from "@/lib/rng";
@@ -59,6 +59,7 @@ export function drawOpeningHand(state: BattleState, combatTexts: CombatTextEvent
       state.nextCardUid,
       getBattleRng(state),
       state.pendingHandCards,
+      reservedDiscardUids(state),
     ),
   );
   return getBattleOutcome(drawn) === null &&

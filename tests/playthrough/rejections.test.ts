@@ -185,6 +185,45 @@ describe("retained headless rejection and persistence contracts", () => {
     expect(readRunSession(defaultGameSession).activity.kind).toBe("rewards");
   });
 
+  it("executes the chosen Rekindle instance when its offers share a card ID", () => {
+    start();
+    const fireball = cardById.fireball!;
+    const copies = [
+      { ...fireball, uid: 150 },
+      { ...fireball, uid: 151, cost: 0 },
+    ];
+    mutateGameplayForTest((draft) => {
+      const state = readBattle(defaultGameSession).battleState;
+      setBattleState(draft, {
+        ...state,
+        hand: [],
+        discard: copies,
+        wishOptions: copies,
+        flags: { ...state.flags, recoveringDiscard: true },
+      });
+    });
+    const actor = createCareerActor(
+      {
+        seed: 143,
+        hero: "knight",
+        mode: "campaign",
+        difficulty: "difficulty-1",
+        runs: 1,
+        horizon: 4,
+        maxSteps: 100,
+        maxTurns: 100,
+        policy: "archetype",
+        combatPolicy: "greedy-effective-damage",
+      },
+      undefined,
+      defaultGameSession,
+    );
+    const choices = actor.observe();
+    expect(choices.map(({ kind }) => kind)).toEqual(["wish", "wish"]);
+    actor.execute(choices[1]!);
+    expect(readBattle(defaultGameSession).battleState.hand).toEqual([copies[1]]);
+  });
+
   it("rejects stale combat choices without consuming world RNG", () => {
     start();
     const before = stateDigest(defaultGameSession);
