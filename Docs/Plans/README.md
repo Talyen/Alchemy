@@ -21,6 +21,10 @@ reachability. Bare paths and command arguments still need source review.
 - [First outreach shortlist and due diligence](./SteamOutreachShortlist.md)
 - [First outreach pitch drafts](./SteamOutreachPitches.md)
 
+## Game content
+
+- [General-pool abilities and Hedgehog](./AbilityCardPoolExpansion.md)
+
 ## Task handoff
 
 1. Move any enduring rules or rationale into their current owner and repair links
