@@ -5,7 +5,7 @@ updated: 2026-12-01
 
 # Alchemy pitch drafts
 
-Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), including the [second](#second-wave-pitches), [third](#third-wave-pitches), [fourth](#fourth-wave-pitches), [fifth](#fifth-wave-pitches), [sixth](#sixth-wave-pitches), [seventh](#seventh-wave-pitches), [eighth](#eighth-wave-pitches) and [ninth](#ninth-wave-pitches) waves. Assemble any draft marked `[playable access]` with the appropriate block before owner review. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) as the trailer link in these pitches.
+Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), including the [second](#second-wave-pitches), [third](#third-wave-pitches), [fourth](#fourth-wave-pitches), [fifth](#fifth-wave-pitches), [sixth](#sixth-wave-pitches), [seventh](#seventh-wave-pitches), [eighth](#eighth-wave-pitches), [ninth](#ninth-wave-pitches) and [tenth](#tenth-wave-pitches) waves. Assemble any draft marked `[playable access]` with the appropriate block before owner review. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) as the trailer link in these pitches.
 
 ## Finish each message before sending
 
@@ -1230,3 +1230,147 @@ Use after verifying the Japanese interface in the public Windows demo. Put the h
 **To** · [Trend Addict Games (T.A.G.)](https://store.steampowered.com/curator/45121870/) via Curator Connect
 
 > Alchemy is a Windows roguelite deckbuilder. Bring a companion through a three-act Campaign, or draft a deck and see how far it takes you against a gauntlet of bosses.
+
+## Tenth-wave pitches
+
+Use the [tenth-wave shortlist](./SteamOutreachShortlist.md#tenth-wave) to review these drafts. Verify the public demo and its German interface for the localized pitches. Confirm the full-release date for GameStar and test the full-game key package before preparing private review copies.
+
+### Indie Game Reviewer
+
+**To** · For TheOvermatt via the [Indie Game Reviewer contact form](https://indiegamereviewer.com/contact-indie-game-reviewer/)
+
+**Subject** · Alchemy Windows review submission for TheOvermatt
+
+The outlet requests two redemption codes. Confirm the form delivers privately to IGR before inserting them.
+
+> Hi TheOvermatt,
+>
+> Your Annihilated review got me thinking about what changes when you take a different companion into a dungeon. I’m making Alchemy, a fantasy roguelite deckbuilder for Windows. Companions bring abilities of their own into one-on-one card battles. The one you take along can change which cards you want in your deck.
+>
+> Here are two complimentary keys that open the full Windows game immediately. **[STEAM_KEY_IGR_1]** and **[STEAM_KEY_IGR_2]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### GamesRadar+
+
+**To** · `news@gamesradar.com`, for Oscar Taylor-Kent
+
+**Subject** · Alchemy’s card duels for a Steam demo hands-on
+
+> Hi Oscar,
+>
+> I liked how you used the Vampire Crawlers demo to show the combos you could discover in an evening. Alchemy is a fantasy roguelite deckbuilder I’m making for Windows. One combo to try in the free demo is Frostfire. Apply Burn to an armored enemy, then Freeze it to strip its Armor before your next attack.
+>
+> The demo follows the Knight through the first act of the Campaign. Steam page and free demo · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### GameStar
+
+**To** · For Dennis Zirkler via [Kontakt zur Redaktion](https://www.gamestar.de/kontakt/)
+
+**Form subject** · Alchemy erscheint am [DE_RELEASE_DATE] auf Steam
+
+Use only after the Windows release date is public and the German Windows demo is playable. If submitting on or after release, confirm purchase and install access and update the tense.
+
+> Hallo Dennis,
+>
+> in deiner „Neu bei Steam“-Übersicht zu GrimKeep hat mir gefallen, dass du das Spiel gleich über seine Mechanik vorgestellt hast. Für eine kommende Ausgabe hätte ich einen Tipp. Alchemy ist ein Fantasy-Roguelite mit rundenbasierten Kartenduellen und erscheint am **[DE_RELEASE_DATE]** für Windows auf Steam.
+>
+> Eine Kombination aus dem Spiel lässt sich schon in der kostenlosen Demo ausprobieren. Friert ihr einen brennenden Gegner ein, löst ihr Frostfeuer aus und entfernt seine Rüstung. Die Demo enthält den ersten Akt der Kampagne und ist auf Deutsch spielbar.
+>
+> Steam und kostenlose Demo · **[STEAM_PAGE_URL_DE]**
+>
+> [Gameplay-Trailer](https://alchemythegame.com/de/press/#trailer) · [Deutsches Pressematerial](https://alchemythegame.com/de/press/)
+>
+> Viele Grüße
+>
+> Alchemy
+
+### The Geekly Grind
+
+**To** · `contact@thegeeklygrind.com`, for Sam Kahn
+
+**Subject** · Alchemy Windows review copy for Sam Kahn
+
+> Hi Sam,
+>
+> Your Shroom and Gloom review made a good point about starter cards becoming strong enough that a new reward can feel like a downgrade. I’m making Alchemy, a fantasy roguelite deckbuilder for Windows. In the Campaign, gear and Talents earned between runs can make a card worth building around the next time you head out from the Homestead.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_GEEKLY_GRIND]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### Maxims Zweitkanal
+
+**To** · `maxim@instinct3.de`
+
+**Subject** · Kostenlose Steam-Demo von Alchemy für eine erste Runde
+
+> Hallo Maxim,
+>
+> nach deinem Video zu Into the Crypt dachte ich, dass dir die Demo von Alchemy gefallen könnte. Ich entwickle das Spiel für Windows. Es ist ein Fantasy-Roguelite, in dem du mit einem Begleiter zu Kartenduellen antrittst. Jeder Begleiter hat eigene Fähigkeiten.
+>
+> Die kostenlose Demo ist auf Deutsch spielbar. Du startest als Ritter im ersten Kampagnenakt. Mich würde interessieren, welche Karten du für deinen Begleiter mitnimmst und welche du liegen lässt.
+>
+> Steam und kostenlose Demo · **[STEAM_PAGE_URL_DE]**
+>
+> [Gameplay-Trailer](https://alchemythegame.com/de/press/#trailer) · [Deutsches Pressematerial](https://alchemythegame.com/de/press/)
+>
+> Viele Grüße
+>
+> Alchemy
+
+### not Otzdarva
+
+**To** · `business@otzdarva.com`
+
+**Subject** · Alchemy Steam key for a Wildwood Draft run
+
+> Hi Otz,
+>
+> Your Claw run in Slay the Spire 2 made me think of a challenge you might enjoy in Alchemy, a fantasy roguelite deckbuilder for Windows. In Wildwood Draft, you build a deck and take it through a boss gauntlet. I’d be curious to see how far you can take a deck built around stacking Poison.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_OTZDARVA]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### Thumb Cramps
+
+**To** · `ThumbCrampsPod@gmail.com`
+
+**Subject** · A free deckbuilder demo for Thumb Cramps
+
+> Hi Joel and Jackson,
+>
+> I saw Shroom and Gloom on your September episode and thought Alchemy might fit one of your PC demo segments. It’s a fantasy roguelite deckbuilder for Windows, and the free demo gives you both the Knight and the first act of the Campaign. You could each play a few fights and compare which cards you ended up depending on.
+>
+> Steam page and free demo · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy

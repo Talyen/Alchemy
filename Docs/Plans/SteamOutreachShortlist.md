@@ -5,7 +5,7 @@ updated: 2026-12-01
 
 # Alchemy press and creator shortlist
 
-December 2026 demo and early January 2027 full release remain internal targets while Steam verification is pending. The shortlist includes English, Brazilian Portuguese, Spain Spanish, French and Japanese pitches. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) for every trailer link and the [press kit](https://alchemythegame.com/press/) for the fact sheet, images and downloads.
+December 2026 demo and early January 2027 full release remain internal targets while Steam verification is pending. The shortlist includes English, Brazilian Portuguese, Spain Spanish, French, Japanese and German pitches. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) for every trailer link and the [press kit](https://alchemythegame.com/press/) for the fact sheet, images and downloads.
 
 ## Due diligence
 
@@ -213,3 +213,20 @@ Lead with 4Gamer.net for Japanese demo news, ZTGD for a full-game review and Bae
 ### Exclusion from this search
 
 - **Indiecator** explicitly excludes games that use generated creative assets. [Editorial policy](https://indiecator.org/about/)
+
+## Tenth wave
+
+Lead with Maxims Zweitkanal for a German demo playthrough, Indie Game Reviewer for a Windows review, and Thumb Cramps for a podcast segment. Queue GameStar separately for a confirmed full-release week. The [seven unsent drafts](./SteamOutreachPitches.md#tenth-wave-pitches) include two German pitches.
+
+### Press outlets
+
+- **Indie Game Reviewer** · Full-game Windows review for TheOvermatt. His November review of _Annihilated_ discussed how the choice of traveling companion changes a run. Offer Alchemy’s take on choosing a companion for one-on-one card battles. Its developer guidelines request a full game, trailer and brief description plus two redemption codes or a DRM-free download link. Use the editorial contact form once its private delivery route and both Steam keys are verified. [Annihilated review](https://indiegamereviewer.com/annihilated-review-dungeon-deck-delve/) · [Submission instructions](https://indiegamereviewer.com/contact-indie-game-reviewer/)
+- **GamesRadar+** · Public-demo hands-on pitch for games editor Oscar Taylor-Kent. His _Vampire Crawlers_ demo article gave readers a look at the game through the combos he found while playing. Offer Alchemy’s Act 1 demo with a specific combo to try. Send via `news@gamesradar.com` as a news tip for Oscar. [Vampire Crawlers hands-on](https://www.gamesradar.com/games/roguelike/uh-oh-i-cant-stop-playing-vampire-survivors-new-roguelike-deckbuilder-thanks-to-this-free-steam-next-fest-demo/) · [Editorial routes](https://www.gamesradar.com/gamesradar-pitching-guidelines-how-to-pitch/)
+- **GameStar** · German-language release news for Dennis Zirkler’s _Neu bei Steam_ roundup. Its November 30 edition gave _GrimKeep_ a short slot focused on how its deckbuilding works. Pitch Alchemy for the confirmed release week, with the German Windows demo playable and a sentence that explains how to trigger Frostfire. Use the official editorial form. [Steam release roundup](https://www.gamestar.de/artikel/neu-bei-steam%2C3464099.html) · [Editorial contact](https://www.gamestar.de/kontakt/)
+- **The Geekly Grind** · Full-game Windows review for Sam Kahn. His _Shroom and Gloom_ review examined why improving starter cards can change the value of later rewards. Offer a look at what gear and Talents change between Alchemy runs. Use `contact@thegeeklygrind.com`, the site's public contact, and mark the pitch for Sam. [Shroom and Gloom review](https://www.thegeeklygrind.com/all-posts/shroom-and-gloom-early-access-review) · [Published inbox](https://www.thegeeklygrind.com/all-posts/the-geekly-grind-forms-official-podcast-network)
+
+### Content creators
+
+- **Maxims Zweitkanal** · German-language demo playthrough. Maxim posted first impressions of _Into the Crypt_ and _Slay the Spire 2_. Suggest an Act 1 run that follows how his Knight’s deck develops around the companion he brings along. Use `maxim@instinct3.de`, listed by the channel, after testing the German demo interface. [Into the Crypt playthrough](https://www.youtube.com/watch?v=Fk678hOmDtU) · [Creator contact](https://www.youtube.com/channel/UCyar-Kck2RYTd4L6sH4OXvQ)
+- **not Otzdarva** · Full-game creator preview for Otz. His _Slay the Spire 2_ Claw run follows a draft built around one interaction. Offer a Wildwood Draft session where he can see how far a Poison plan survives successive bosses. Use `business@otzdarva.com`, the business contact on his secondary channel, for unpaid consideration. [Slay the Spire 2 run](https://www.youtube.com/watch?v=0V4Z9zXeXXQ) · [Creator contact](https://www.youtube.com/channel/UCDO__Z-tZD4bfG9m4AkK_uA)
+- **Thumb Cramps** · Public-demo play suggestion for Joel Duscher and Jackson Baly. The September _Splatoon Raiders and Other Games_ episode covered _Shroom and Gloom_ on PC, and the show has run episodes on PC demos. Suggest both hosts play Act 1 and compare which cards helped them survive the first few fights. Use `ThumbCrampsPod@gmail.com`, as listed in the show notes. [Comparable episode and contact](https://shows.acast.com/thumbcramps/episodes/splatoon-raiders-and-other-games-ft-ruby-innes-and-chloe-app) · [Recent demo coverage](https://shows.acast.com/thumbcramps/episodes)
