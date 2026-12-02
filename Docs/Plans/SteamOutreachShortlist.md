@@ -5,7 +5,7 @@ updated: 2026-12-01
 
 # Alchemy press and creator shortlist
 
-December 2026 demo and early January 2027 full release remain internal targets while Steam verification is pending. The shortlist includes Brazilian Portuguese and Spain Spanish pitches alongside the English drafts. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) for every trailer link and the [press kit](https://alchemythegame.com/press/) for the fact sheet, images and downloads.
+December 2026 demo and early January 2027 full release remain internal targets while Steam verification is pending. The shortlist includes English, Brazilian Portuguese, Spain Spanish, French and Japanese pitches. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) for every trailer link and the [press kit](https://alchemythegame.com/press/) for the fact sheet, images and downloads.
 
 ## Due diligence
 
@@ -117,3 +117,27 @@ Use Curator Connect when the public store page and playable reviewer package are
 
 - **ROGUELIKE gems** · Its catalog includes a dedicated deckbuilding list, and it covered _Slotbound_ and _RuinsGate Survivors_, both of which have Steam asset disclosures. Offer the full Windows game and point the curator toward the branching Labyrinth as a mode to try. [Curator page](https://store.steampowered.com/curator/38337801-ROGUELIKE-gems/) · [Slotbound recommendation](https://store.steampowered.com/app/4459590/Slotbound/?curator_clanid=38337801&l=portuguese) · [RuinsGate Survivors recommendation](https://store.steampowered.com/app/5132750/RuinsGate_Survivors/?curator_clanid=38337801)
 - **IndieGems** · Its autumn coverage includes _Burn With Me_ and _Balingo_, and its profile says it reviews full games and declines demos. Offer the full Windows build with a short note about how hero, companion and keyword choices can change the next run. [Curator page and eligibility](https://store.steampowered.com/curator/32732116-IndieGems/) · [Burn With Me recommendation](https://store.steampowered.com/app/2954010/Burn_With_Me/?curator_clanid=32732116) · [Balingo recommendation](https://store.steampowered.com/app/4716880/Balingo/?curator_clanid=32732116)
+
+## Sixth wave
+
+Lead with Roguedex for demo discovery, Game\*Spark and RPG Magazine for localized coverage, and Noobsnoplay for a full-game curator copy. Use the [seven unsent drafts](./SteamOutreachPitches.md#sixth-wave-pitches) after owner review and the usual access checks. Interest in covering Alchemy remains unconfirmed.
+
+### Press and demo guides
+
+- **RPG Magazine** · French-language demo news. Its December 1 _Grimoire of Hecate_ story describes spell combinations and points readers to the playable Windows demo. Pitch what readers can try in Act 1, including building up Poison or combining Burn with Freeze. Use its press form once the public demo’s French interface and Steam link are verified. [Grimoire of Hecate article](https://rpgmagazine.fr/grimoire-of-hecate-tower-of-starlight-sortie-6-janvier-2027-demo/) · [Editorial form](https://rpgmagazine.fr/contact/) · [French press kit](https://alchemythegame.com/fr/press/)
+- **Game\*Spark** · Japanese-language demo first look. Its _HARMA 亡国のエデン_ hands-on broke down how cards and artifacts work together, and its _Hex Reverse_ news gives it a precedent for covering a deckbuilder with disclosed AI use. Pitch a fight in which the player combines keywords and uses a companion’s ability. Once the Windows demo’s Japanese interface and Steam link are verified, select **Game\*Spark** and **リリース送付** in its editorial form. [HARMA preview](https://www.gamespark.jp/article/2026/04/02/164686.html) · [Hex Reverse coverage](https://www.gamespark.jp/article/2026/10/08/173353.html) · [Editorial form](https://www.iid.co.jp/contact/media_contact.html?recipient=gamespark) · [Japanese press kit](https://alchemythegame.com/ja/press/)
+- **Roguedex** · Public-demo listing or roundup. Its playable-demo guide links directly to Steam demos and includes a deckbuilding pick. The genre-specific submission form is free and asks how play changes between runs. Submit the public page, a verified demo link and how unlocking heroes changes the next run. [Roguelite demo guide](https://roguedex.gg/guides/roguelite-demos/) · [Developer form](https://roguedex.gg/submit/)
+
+### Content creators and podcasts
+
+- **DaiShimaVT** · Demo first stream. Dai played _Shroom and Gloom_ in September and included the run in the channel’s own schedule. Offer an Act 1 first look that starts with the Knight and gives viewers a companion’s abilities to watch for. Use the creator’s public business address, `daishimavt@gmail.com`. [Shroom and Gloom stream](https://www.youtube.com/watch?v=QL84ES9kDLQ) · [Creator’s schedule](https://www.patreon.com/DaiShimaVT/posts/schedule-14-20-169408269) · [Business contact](https://linktr.ee/DaiShimaVT)
+- **Northernlion** · Reach pitch for a full-game first stream. He played the _Shroom and Gloom_ demo and continues to stream _Slay the Spire 2_. Pitch a first Wildwood Draft run framed around when to change the build in response to the cards that turn up. Use `northernlionbusiness@gmail.com`, listed on his channel. [Shroom and Gloom video](https://www.youtube.com/watch?v=HW5VjZew8-0) · [Slay the Spire 2 stream](https://www.youtube.com/watch?v=ywhUy6mpGHw) · [Channel and business contact](https://www.youtube.com/channel/UC3tNpTOHsTnkmbwztCs30sA)
+- **GROGPOD** · Full-game podcast discussion. The October _Combolands_ episode covered how players put together a build from two guilds. Pitch comparing Wildwood Draft with Campaign progression after the hosts have had separate runs. Use the editorial address published in the episode, `grogpodzone@gmail.com`, and give each interested host a separate key. [Combolands episode and contact](https://grogpod.zone/2026-10-07-combolands/)
+
+### Steam curators
+
+- **Noobsnoplay** · Full-game review through Curator Connect. The Brazilian team’s English review of _WuLin Showdown_ digs into how character-specific decks affect its combat. Pitch Alchemy’s hero and companion combinations. Its developer guide explicitly prefers Curator Connect for Steam games, and the team publishes curator reviews in English. Check the profile in Steamworks before allocating one reviewer copy. [WuLin Showdown review](https://dethyan.com.br/en/jogo/wulin-showdown-4402820) · [Developer guide](https://www.dethyan.com.br/en/developers) · [Curator profile](https://store.steampowered.com/curator/45995593/)
+
+### Exclusion from this search
+
+- **Rambling Reviews** lists deckbuilders among its favorite genres and says it won’t play AI-generated games. [Submission policy](https://ramblingreviews.substack.com/p/contact)
