@@ -184,7 +184,7 @@ def gallery_dialog(t):
 </dialog>'''
 
 
-def shot(t, n):
+def shot(t, lang, n):
     screen = screens[n]
     name = screen["stem"]
     left, top, right, bottom = screen["box"]
@@ -192,7 +192,7 @@ def shot(t, n):
     preview = f'/media/screens/{name}.webp'
     source = f'/media/screens/{screen["thumb"]}.webp' if "thumb" in screen else preview
     width, height = screen.get("thumbSize", (right-left, bottom-top))
-    return f'''<figure class="shot"><a class="open-shot hover-frame" href="/downloads/details/{name}.png" data-preview="{preview}" aria-label="{cap} {t['fullSize']}">{img(source, cap, loading='lazy', width=width, height=height)}</a><figcaption>{cap}</figcaption></figure>'''
+    return f'''<figure class="shot"><a class="open-shot hover-frame" href="/downloads/details/{name}.png" data-preview="{preview}" aria-label="{cap} {t['fullSize']}">{img(source, cap, loading='lazy', width=width, height=height)}</a><figcaption>{keyword_text(t, lang, cap)}</figcaption></figure>'''
 
 def keyword_art(name):
     return img(f"/media/keywords/{name.lower()}.webp", loading="lazy", width=320, height=320)
@@ -208,12 +208,20 @@ def keyword_label(t, name):
 
 def keyword_text(t, lang, text):
     labels = {t["keyword" + name]: name.lower() for name in (*damage_types, *other_keywords)}
+    labels.update({escape(form): keyword for keyword, forms in t["keywordForms"].items() for form in forms})
+    colors = {label.casefold(): keyword for label, keyword in labels.items()}
     alternatives = "|".join(re.escape(label) for label in sorted(labels, key=len, reverse=True))
     pattern = alternatives if lang in {"ja", "zh-Hans"} else r"(?<!\w)(?:" + alternatives + r")(?!\w)"
-    return re.sub(pattern, lambda match: f'<span class="keyword-term kw-{labels[match[0]]}">{match[0]}</span>', text)
+
+    def highlight(match):
+        word = match[0]
+        color = colors.get(word.casefold())
+        return f'<span class="keyword-term kw-{color}">{word}</span>' if color else word
+
+    return re.sub(pattern, highlight, text, flags=re.IGNORECASE)
 
 
-def card_example(card, lang):
+def card_example(t, card, lang):
     key = f"catalog.cardLibrary.{card}"
     title = catalog_name(key + ".title", lang)
     locale = catalog["languages"].index(lang)
@@ -239,11 +247,12 @@ def card_example(card, lang):
     return f'''<article class="card-example">
 <button type="button" class="card-example-trigger hover-frame" aria-label="{title}" aria-describedby="{tooltip}">{art}</button>
 <div class="card-tooltip" id="{tooltip}" role="tooltip" hidden><div class="card-tooltip-copy">
-<p class="card-tooltip-title" aria-hidden="true">{title}</p>{description}</div></div></article>'''
+<p class="card-tooltip-title" aria-hidden="true">{keyword_text(t, lang, title)}</p>{description}</div></div></article>'''
 
 
 def cards_section(t, lang):
-    examples = "".join(card_example(card, lang) for card in example_cards)
+    examples = "".join(card_example(t, card, lang) for card in example_cards)
+    intro = t["cardsIntro"].format(cards=card_count, examples=len(example_cards))
     tiles = "".join(
         f'''<article class="damage hover-frame kw-{name.lower()}">{keyword_art(name)}<div class="damage-copy">
 <h4>{keyword_label(t, name)}</h4><p>{keyword_text(t, lang, t["keyword"+name+"Desc"])}</p></div></article>'''
@@ -266,28 +275,29 @@ def cards_section(t, lang):
 <span class="reaction-arrow" aria-hidden="true">→</span><div class="payoff"><h4>{title}</h4><p>{keyword_text(t, lang, t["reaction"+name+"Desc"])}</p></div></div></div>''')
     return f'''<section class="charcoal block" id="game" aria-labelledby="cards-heading"><div class="shell">
 <div class="section-title"><h2 id="cards-heading">{t["cardsTitle"]}</h2><i></i></div>
+<p class="guide-intro cards-intro">{keyword_text(t, lang, intro)}</p>
 <div class="card-examples">{examples}</div>
 <h3 class="keyword-heading">{t["mechanicsTitle"]}</h3>
-<p class="keyword-intro">{t["mechanicsIntro"]}</p><div class="damage-grid">{tiles}</div>
+<p class="keyword-intro">{keyword_text(t, lang, t["mechanicsIntro"])}</p><div class="damage-grid">{tiles}</div>
 <details class="glossary"><summary>{t["otherKeywords"]}{icon("chevron")}</summary><dl>{glossary}</dl></details>
 <div class="reaction-guide"><h3 id="reaction-heading">{t["reactionTitle"]}</h3><p>{keyword_text(t, lang, t["reactionIntro"])}</p>
 <div class="reaction-board" role="radiogroup" aria-labelledby="reaction-heading">{"".join(choices)}</div></div>
 </div></section>'''
 
 
-def stat_band(t):
+def stat_band(t, lang):
     items = "".join(
         f'<li class="stat-{key}">{img("/media/stats/"+key+".webp", width=192, height=192, loading="lazy")}'
-        f'<b>{number}</b><span>{t[key]}</span></li>' for number, key in stats
+        f'<b>{number}</b><span>{keyword_text(t, lang, t[key])}</span></li>' for number, key in stats
     )
     return f'<section id="content" class="stat-band" aria-label="{t["gameHeading"]}"><div class="shell"><ul class="stats">{items}</ul></div></section>'
 
 
-def press_stats(t):
+def press_stats(t, lang):
     counts = {key: count for count, key in stats}
     panels = []
     for group, keys, artwork in press_stat_groups:
-        values = "".join(f'<li class="stat-{key}"><b>{counts[key]}</b><span>{t[key]}</span></li>' for key in keys)
+        values = "".join(f'<li class="stat-{key}"><b>{counts[key]}</b><span>{keyword_text(t, lang, t[key])}</span></li>' for key in keys)
         art = "".join(img(f"/media/editorial/{name}.webp", loading="lazy") for name in artwork)
         panels.append(f'<div class="press-stat press-stat-{group}"><div class="press-stat-art">{art}</div><ul>{values}</ul></div>')
     return f'''<section id="content" class="ink block" aria-labelledby="content-title"><div class="shell">
@@ -298,14 +308,14 @@ def press_stats(t):
 def homestead_section(t, lang):
     cards = []
     for name, art in homestead_features:
-        title = t["homestead" + name]
+        title = keyword_text(t, lang, t["homestead" + name])
         detail = keyword_text(t, lang, t["homestead" + name + "Desc"])
         cards.append(f'''<article class="homestead-feature hover-frame homestead-{name.lower()}">
 {img("/media/editorial/"+art+".webp", loading="lazy")}
 <div><h3>{title}</h3><p>{detail}</p></div></article>''')
     return f'''<section class="ink block" id="homestead" aria-labelledby="homestead-title"><div class="shell">
 <div class="section-title"><h2 id="homestead-title">{t["homestead"]}</h2><i></i></div>
-<p class="guide-intro">{t["homesteadIntro"]}</p><div class="homestead-grid">{"".join(cards)}</div>
+<p class="guide-intro">{keyword_text(t, lang, t["homesteadIntro"])}</p><div class="homestead-grid">{"".join(cards)}</div>
 </div></section>'''
 
 
@@ -337,7 +347,7 @@ def roster_section(t, lang):
         if group == "companions":
             grid = f'<div class="companion-strip" role="group" aria-labelledby="companions-title" tabindex="0">{grid}</div>'
         groups.append(f'''<section class="roster-group roster-{group}" id="{group}" aria-labelledby="{group}-title">
-<div class="section-title"><h2 id="{group}-title">{t[group]}</h2><i></i></div>
+<div class="section-title"><h2 id="{group}-title">{keyword_text(t, lang, t[group])}</h2><i></i></div>
 {grid}</section>''')
     return f'<div class="ink block roster-section"><div class="shell">{"".join(groups)}</div></div>'
 
@@ -349,13 +359,13 @@ def home_page(t, lang):
 <div class="shell hero-inner"><div class="hero-copy"><h1>{img("/media/alchemy-logo.webp","Alchemy",width=1200,height=896)}</h1><p class="genre">{t['genre']}</p><p class="pitch">{keyword_text(t, lang, t['heroPitch'])}</p>
 {steam_status(t)}</div>
 <figure class="feature-film" id="trailer">{player(t)}</figure></div></section>
-{stat_band(t)}
+{stat_band(t, lang)}
 <section class="ink block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2><i></i></div><div class="modes">
-{''.join(f'<article><div class="mode-image hover-frame">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{t[key+"Desc"]}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
+{''.join(f'<article><div class="mode-image hover-frame">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{keyword_text(t, lang, t[key+"Desc"])}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
 {roster_section(t, lang)}{cards_section(t, lang)}{homestead_section(t, lang)}
 <section class="charcoal block" id="screens"><div class="shell"><div class="section-title"><h2>{t["screenshots"]}</h2><i></i><a class="text-link" href="{press}#screenshots">{t["seeAll"]}{icon("arrow")}</a></div>
-<div class="home-shots">{''.join(shot(t,n) for n in featured if n not in home_detail_shots)}</div>
-<div class="home-shots portrait-shots">{''.join(shot(t,n) for n in home_detail_shots)}</div></div></section>
+<div class="home-shots">{''.join(shot(t, lang, n) for n in featured if n not in home_detail_shots)}</div>
+<div class="home-shots portrait-shots">{''.join(shot(t, lang, n) for n in home_detail_shots)}</div></div></section>
 {soundtrack_section(t, lang)}</main>{gallery_dialog(t)}'''
 
 
@@ -399,11 +409,11 @@ def soundtrack_section(t, lang, *, press=False):
 <ul class="soundtrack">{"".join(tracks)}</ul></div></section>'''
 
 
-def press_screenshots(t):
+def press_screenshots(t, lang):
     links = "".join(f'<a href="#screenshots-{section}">{t[key]}</a>' for section, key, _ in press_gallery)
     groups = "".join(f'''<section class="gallery-group" id="screenshots-{section}" aria-labelledby="gallery-{section}-title">
 <h3 id="gallery-{section}-title">{t[key]}</h3>
-<div class="press-shots">{''.join(shot(t,n) for n in numbers)}</div></section>'''
+<div class="press-shots">{''.join(shot(t, lang, n) for n in numbers)}</div></section>'''
                      for section, key, numbers in press_gallery)
     return f'''<section class="charcoal block" id="screenshots"><div class="shell">
 <div class="section-title"><h2>{t['screenshots']}</h2><i></i></div>
@@ -435,7 +445,7 @@ def press_page(t, lang):
 <span class="art-frame {key}">{img("/media/"+thumb, loading="lazy")}</span>
 <h3>{t[key]}</h3><span class="text-link">{icon("download")}{t["download"]}</span></a></article>''')
     return f'''<main id="main"><section class="press-hero" id="trailer"><div class="shell press-hero-inner">
-<div class="press-heading"><h1>{t['pressHeading']}</h1><p>{t['pressIntro']}</p></div>
+<div class="press-heading"><h1>{t['pressHeading']}</h1><p>{keyword_text(t, lang, t['pressIntro'])}</p></div>
 <figure class="feature-film">{player(t)}</figure>
 <div class="small-links press-trailer-files"><a href="{video_path}" download aria-label="{t['downloadTrailer']} (MP4)">{t['navTrailer']} (MP4)</a><a href="/media/trailer.en.vtt" download>{t['captions']} (EN)</a><a href="/media/trailer.txt">{t['transcript']} (EN)</a></div>
 </div></section>
@@ -443,7 +453,7 @@ def press_page(t, lang):
 <section class="charcoal block" id="overview"><div class="shell press-overview">
 <div><h2>{t['overview']}</h2><p class="intro">{keyword_text(t, lang, t['factsDescription'])}</p></div>
 <dl>{facts_rows}</dl></div></section>
-{press_videos(t)}{press_stats(t)}{press_screenshots(t)}
+{press_videos(t)}{press_stats(t, lang)}{press_screenshots(t, lang)}
 <section class="charcoal block art-section" id="artwork"><div class="shell"><div class="section-title"><h2>{t['artwork']}</h2><i></i><span class="file-spec">{artwork_formats}</span></div><div class="press-art">{"".join(artwork)}</div></div></section>
 {soundtrack_section(t, lang, press=True)}
 <section class="ink block" id="contact"><div class="shell press-overview">

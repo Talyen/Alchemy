@@ -76,6 +76,13 @@
     "contactLabel": "Press contact",
     "wordmark": "Wordmark",
     "cardsTitle": "Cards",
+    "cardsIntro": "Alchemy has {cards} cards, from attacks and defenses to potions and companion summons. These {examples} examples show how different damage types and card effects work in battle.",
+    "keywordForms": {
+      "bleed": ["Bleeding"],
+      "companion": ["Companions"],
+      "freeze": ["Frozen"],
+      "stun": ["Stunned"]
+    },
     "mechanicsTitle": "Keywords",
     "mechanicsIntro": "Combine damage types and build around their effects.",
     "reactionTitle": "Set up a reaction",
@@ -250,6 +257,17 @@
     "contactLabel": "Pressekontakt",
     "wordmark": "Schriftzug",
     "cardsTitle": "Karten",
+    "cardsIntro": "Alchemy bietet {cards} Karten für Angriff und Verteidigung, dazu Tränke und Karten, mit denen du Gefährten beschwörst. Diese {examples} Beispiele zeigen, wie Schadenstypen und Karteneffekte im Kampf wirken.",
+    "keywordForms": {
+      "bleed": ["Blutungsschaden"],
+      "companion": ["Gefährten"],
+      "freeze": ["Friere", "Frostschaden", "gefrorenes"],
+      "health": ["Gesundheit"],
+      "holy": ["Heiliger"],
+      "nature": ["Naturschaden"],
+      "poison": ["Giftschaden"],
+      "stun": ["Betäube", "betäubten", "betäubtes"]
+    },
     "mechanicsTitle": "Schlüsselwörter",
     "mechanicsIntro": "Kombiniere Schadenstypen und nutze ihre Effekte für dein Deck.",
     "reactionTitle": "Reaktionen vorbereiten",
@@ -424,6 +442,10 @@
     "contactLabel": "媒体联系",
     "wordmark": "文字标志",
     "cardsTitle": "卡牌",
+    "cardsIntro": "Alchemy 共有 {cards} 张卡牌，涵盖攻击、防御、药水和伙伴召唤。以下 {examples} 个示例展示不同伤害类型和卡牌效果在战斗中的作用。",
+    "keywordForms": {
+      "health": ["生命值"]
+    },
     "mechanicsTitle": "关键词",
     "mechanicsIntro": "组合伤害类型，围绕它们的效果构筑牌组。",
     "reactionTitle": "准备反应",
@@ -598,6 +620,19 @@
     "contactLabel": "Контакт для прессы",
     "wordmark": "Логотип с названием",
     "cardsTitle": "Карты",
+    "cardsIntro": "В Alchemy есть карты атаки и защиты, зелья и карты призыва спутников. Здесь показано {examples} из {cards}. На них видно, как в бою работают разные типы урона и эффекты карт.",
+    "keywordForms": {
+      "armor": ["Броню"],
+      "bleed": ["Кровотечением"],
+      "burn": ["Горением", "Горения"],
+      "companion": ["Спутники", "спутниками", "спутников"],
+      "freeze": ["Заморозьте", "Заморозку", "заморозкой", "Замороженная", "замороженного"],
+      "health": ["здоровья"],
+      "nature": ["Природы"],
+      "physical": ["физическим"],
+      "poison": ["Ядом", "яда"],
+      "stun": ["Оглушите", "Оглушённая", "оглушённого", "оглушённому"]
+    },
     "mechanicsTitle": "Ключевые слова",
     "mechanicsIntro": "Сочетайте типы урона и стройте колоду вокруг их эффектов.",
     "reactionTitle": "Подготовьте реакцию",
@@ -772,6 +807,12 @@
     "contactLabel": "Contacto de prensa",
     "wordmark": "Logotipo tipográfico",
     "cardsTitle": "Cartas",
+    "cardsIntro": "Alchemy tiene {cards} cartas, entre ataques, defensas, pociones e invocaciones de compañeros. Estos {examples} ejemplos muestran cómo funcionan en combate los distintos tipos de daño y efectos de las cartas.",
+    "keywordForms": {
+      "companion": ["Compañeros"],
+      "freeze": ["Congela", "congelado"],
+      "stun": ["Aturde", "aturdido"]
+    },
     "mechanicsTitle": "Palabras clave",
     "mechanicsIntro": "Combina tipos de daño y construye tu estrategia alrededor de sus efectos.",
     "reactionTitle": "Prepara una reacción",
@@ -946,6 +987,12 @@
     "contactLabel": "Contato para imprensa",
     "wordmark": "Logotipo tipográfico",
     "cardsTitle": "Cartas",
+    "cardsIntro": "Alchemy tem {cards} cartas, entre ataques, defesas, poções e invocações de companheiros. Estes {examples} exemplos mostram como os tipos de dano e os efeitos das cartas funcionam em combate.",
+    "keywordForms": {
+      "companion": ["Companheiros"],
+      "freeze": ["Congele", "congelado"],
+      "stun": ["Atordoe", "atordoado"]
+    },
     "mechanicsTitle": "Palavras-chave",
     "mechanicsIntro": "Combine tipos de dano e monte sua estratégia em torno dos efeitos.",
     "reactionTitle": "Prepare uma reação",
@@ -1120,6 +1167,12 @@
     "contactLabel": "プレス窓口",
     "wordmark": "タイトルロゴ",
     "cardsTitle": "カード",
+    "cardsIntro": "Alchemyには、攻撃や防御、ポーション、仲間の召喚など、全{cards}枚のカードがあります。ここでは{examples}枚を例に、戦闘でのダメージの種類やカード効果を紹介します。",
+    "keywordForms": {
+      "freeze": ["凍結", "凍らせる"],
+      "holy": ["聖なる"],
+      "stun": ["スタン"]
+    },
     "mechanicsTitle": "キーワード",
     "mechanicsIntro": "ダメージの種類を組み合わせ、効果を活かしたデッキを作ろう。",
     "reactionTitle": "反応を仕込もう",
@@ -1294,6 +1347,15 @@
     "contactLabel": "Contact presse",
     "wordmark": "Logo typographique",
     "cardsTitle": "Cartes",
+    "cardsIntro": "Alchemy compte {cards} cartes, avec des attaques, des défenses, des potions et des invocations de compagnons. Ces {examples} exemples montrent comment fonctionnent les types de dégâts et les effets des cartes en combat.",
+    "keywordForms": {
+      "companion": ["Compagnons"],
+      "freeze": ["Gelez", "gelé", "gelée"],
+      "health": ["Santé"],
+      "holy": ["Sacrés"],
+      "physical": ["Physiques"],
+      "stun": ["Étourdissez", "étourdi", "étourdie"]
+    },
     "mechanicsTitle": "Mots-clés",
     "mechanicsIntro": "Combinez les types de dégâts et construisez votre stratégie autour de leurs effets.",
     "reactionTitle": "Préparez une réaction",

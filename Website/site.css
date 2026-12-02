@@ -1200,6 +1200,10 @@ dd {
 .dialog-foot p {
   text-wrap: balance;
 }
+.cards-intro {
+  max-width: 72ch;
+  text-wrap: pretty;
+}
 .shot figcaption {
   max-width: 48ch;
   margin-inline: auto;
@@ -1312,7 +1316,7 @@ dd {
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -0.04em;
 }
-.stats span {
+.stats li > span {
   margin-top: 6px;
   color: #e5d9cb;
   font-size: clamp(13px, 1.05vw, 16px);
@@ -1951,7 +1955,7 @@ dd {
   letter-spacing: -0.055em;
   color: var(--accent);
 }
-.press-stat span {
+.press-stat li > span {
   font-size: clamp(14px, 1.3vw, 19px);
   color: #f3e3d2;
   text-shadow: 0 1px 7px #130d10;
