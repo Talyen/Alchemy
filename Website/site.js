@@ -23,8 +23,8 @@ function hideCardTooltip() {
 
 function positionCardTooltip() {
   if (!activeCardTooltip) return;
-  const { trigger, tooltip } = activeCardTooltip;
-  const anchor = trigger.getBoundingClientRect();
+  const { card, tooltip } = activeCardTooltip;
+  const anchor = card.getBoundingClientRect();
   const { width, height } = tooltip.getBoundingClientRect();
   const { clientWidth, clientHeight } = document.documentElement;
   const inset = 12;
@@ -38,6 +38,7 @@ function positionCardTooltip() {
   const placeAbove = spaceAbove >= height || (spaceBelow < height && spaceAbove > spaceBelow);
   const preferredTop = placeAbove ? anchor.top - height : anchor.bottom;
   const centeredLeft = anchor.left + (anchor.width - width) / 2;
+  tooltip.dataset.placement = placeAbove ? "above" : "below";
   tooltip.style.left = `${Math.max(inset, Math.min(centeredLeft, clientWidth - width - inset))}px`;
   tooltip.style.top = `${Math.max(inset, Math.min(preferredTop, clientHeight - height - inset))}px`;
 }
@@ -48,7 +49,7 @@ for (const card of exampleCards) {
   const show = () => {
     if (activeCardTooltip?.card === card) return;
     hideCardTooltip();
-    activeCardTooltip = { card, trigger, tooltip };
+    activeCardTooltip = { card, tooltip };
     tooltip.hidden = false;
     positionCardTooltip();
   };

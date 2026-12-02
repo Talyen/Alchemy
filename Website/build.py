@@ -242,8 +242,8 @@ def card_example(card, damage_type, lang):
     tooltip = f"card-tooltip-{card}"
     return f'''<article class="card-example kw-{damage_type.lower()}">
 <button type="button" class="card-example-trigger" aria-label="{title}" aria-describedby="{tooltip}">{art}</button>
-<div class="card-tooltip" id="{tooltip}" role="tooltip" hidden>
-<p class="card-tooltip-title" aria-hidden="true">{title}</p>{description}</div></article>'''
+<div class="card-tooltip" id="{tooltip}" role="tooltip" hidden><div class="card-tooltip-copy">
+<p class="card-tooltip-title" aria-hidden="true">{title}</p>{description}</div></div></article>'''
 
 
 def cards_section(t, lang):
