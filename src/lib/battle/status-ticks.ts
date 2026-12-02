@@ -17,7 +17,6 @@ import {
 import { POISON_GAIN_AMOUNT } from "../game-constants";
 import { applyPoisonTalentRiders } from "./damage-status-riders";
 import { emitDamageText } from "./combat-text-events";
-import { resolvePlayerCrowdControlTriggers } from "./status-cc";
 import { applyEnemyLeechHealing, resolvePendingBattleReactions } from "./enemy-attack-damage";
 import { resolvePoisonBleedFollowUp, tryPoisonStunProc } from "./follow-up-hit-resolution";
 import { payPendingBleedLeech } from "./stun-leech-resolution";
@@ -177,14 +176,6 @@ function tickPlayerBleed(state: BattleState, combatTexts: CombatTextEvent[]) {
   });
 }
 
-function resolvePlayerEndOfTickReactions(state: BattleState, combatTexts: CombatTextEvent[]): BattleState {
-  // Battle completion stops crowd control; already-earned reactions still drain.
-  if (getBattleOutcome(state) !== null) {
-    return resolvePendingBattleReactions(state, combatTexts);
-  }
-  return resolvePendingBattleReactions(resolvePlayerCrowdControlTriggers(state, combatTexts), combatTexts);
-}
-
 export function tickPlayerStatuses(state: BattleState, combatTexts: CombatTextEvent[]) {
   if (getBattleOutcome(state) !== null) return state;
   if (state.playerStatuses.burn <= 0 && state.playerStatuses.poison <= 0 && state.playerStatuses.bleed <= 0) {
@@ -192,11 +183,10 @@ export function tickPlayerStatuses(state: BattleState, combatTexts: CombatTextEv
     if (nextState.pendingEnemyBleedLeechHealing !== 0) {
       nextState = { ...nextState, pendingEnemyBleedLeechHealing: 0 };
     }
-    return resolvePlayerEndOfTickReactions(nextState, combatTexts);
+    return resolvePendingBattleReactions(nextState, combatTexts);
   }
   let nextState = state;
-  // Burn and Poison settle their reactions before the next tick. Bleed is
-  // followed by the shared end-of-tick settlement, including crowd control.
+  // Settle each tick's reactions before moving on to the next status.
   for (const status of DECAYING_PLAYER_STATUSES) {
     const stacks = nextState.playerStatuses[status];
     if (stacks > 0) {
@@ -210,8 +200,8 @@ export function tickPlayerStatuses(state: BattleState, combatTexts: CombatTextEv
     }
     nextState = resolvePendingBattleReactions(nextState, combatTexts);
     if (getBattleOutcome(nextState) !== null) {
-      return resolvePlayerEndOfTickReactions(nextState, combatTexts);
+      return nextState;
     }
   }
-  return resolvePlayerEndOfTickReactions(tickPlayerBleed(nextState, combatTexts), combatTexts);
+  return resolvePendingBattleReactions(tickPlayerBleed(nextState, combatTexts), combatTexts);
 }

@@ -126,16 +126,15 @@ describe("endPlayerTurn - standard branch", () => {
     expect(result.state.mana).toBeGreaterThan(0);
   });
 
-  it("applies enemy regeneration after player DoT during enemy resolution", () => {
+  it("applies enemy regeneration after its ability", () => {
     const state = battleState({
       playerHealth: 50,
-      playerStatuses: { burn: 3 },
       enemyHealth: 40,
       enemyMaxHealth: 50,
       enemyRegeneration: 5,
     });
     const result = endPlayerTurn(state);
-    expect(result.afterAbilityState?.playerHealth).toBeLessThan(50);
+    expect(result.afterAbilityState?.enemyHealth).toBe(40);
     expect(result.state.enemyHealth).toBe(45);
   });
 
@@ -204,20 +203,48 @@ describe("endPlayerTurn — tick order", () => {
     const result = endPlayerTurn(state);
 
     expect(result.enemyPerformedAbility).toBe(true);
-    expect(result.state.playerHealth).toBe(21);
+    expect(result.state.playerHealth).toBe(16);
     expect(result.state.enemyHealth).toBe(0);
     expect(result.state.enemyStatuses.onAttackBleed).toBe(0);
   });
 
-  it("applies player DoT only after enemy attack", () => {
+  it("ticks player DoTs before enemy DoTs and the enemy attack", () => {
     const state = battleState({
       playerHealth: 30,
-      playerStatuses: { burn: 5 },
-      deck: Array.from({ length: 4 }, (_, index) => makeTestCard({ id: `d${index + 1}` })),
+      playerStatuses: { burn: 5, poison: 3, bleed: 2 },
+      enemyStatuses: { bleed: 4 },
     });
     const result = endPlayerTurn(state);
-    expect(result.afterAbilityState?.playerHealth).toBe(21);
-    expect(result.state.playerHealth).toBeLessThan(20);
+    if (result.kind === "haste") throw new Error("Expected an enemy-turn resolution");
+    expect(result.enemyTurnStartState.playerHealth).toBe(20);
+    expect(result.enemyTurnStartState.playerStatuses).toMatchObject({ burn: 3, poison: 2, bleed: 0 });
+    expect(result.enemyTurnStartState.enemyHealth).toBe(46);
+    expect(result.afterAbilityState?.playerHealth).toBe(11);
+    expect(result.enemyTurnStartCombatTexts.filter((text) => text.kind === "damage").map((text) => text.stat)).toEqual([
+      "burn",
+      "poison",
+      "bleed",
+      "bleed",
+    ]);
+  });
+
+  it("holds player DoTs through Haste and ticks them when a skipped hero turn passes to the enemy", () => {
+    const state = battleState({
+      playerHealth: 30,
+      playerStatuses: { haste: 1, bleed: 3 },
+      playerCC: { stunSkipTurns: 2 },
+      enemyCC: { freezeSkipTurns: 1 },
+    });
+    const haste = endPlayerTurn(state);
+    expect(haste.kind).toBe("haste");
+    expect(haste.playerTurnSkipped).toBe(true);
+    expect(haste.state.playerHealth).toBe(30);
+    expect(haste.state.playerStatuses.bleed).toBe(3);
+
+    const passed = endPlayerTurn(haste.state);
+    expect(passed.kind).toBe("skipped");
+    expect(passed.state.playerHealth).toBe(27);
+    expect(passed.state.playerStatuses.bleed).toBe(0);
   });
 });
 
@@ -281,8 +308,8 @@ describe("endPlayerTurn — Death's Door", () => {
 
   it("multi-hit enemy cannot kill through the grace window", () => {
     const state = battleState({
-      currentEnemy: { ...baseEnemy("multi-hit"), abilityIds: ["slash", "sunder", "burning-blade"] },
-      playerHealth: 2,
+      currentEnemy: { ...baseEnemy("multi-hit"), abilityIds: ["ray-of-frost"] },
+      playerHealth: 1,
     });
     const result = endPlayerTurn(state);
     expect(result.state.playerHealth).toBe(1);
@@ -291,12 +318,15 @@ describe("endPlayerTurn — Death's Door", () => {
     expect(result.state.turnPhase).toBe("player");
   });
 
-  it("DoT tick after a lethal hit cannot kill through the grace window", () => {
+  it("a lethal DoT opens Death's Door before the enemy ability and protects against it", () => {
     const state = battleState({
       playerHealth: 2,
       playerStatuses: { burn: 4 },
     });
     const result = endPlayerTurn(state);
+    if (result.kind === "haste") throw new Error("Expected an enemy-turn resolution");
+    expect(result.enemyTurnStartState.deathsDoorActive).toBe(true);
+    expect(result.enemyPerformedAbility).toBe(true);
     expect(result.state.playerHealth).toBe(1);
     expect(result.state.deathsDoorActive).toBe(true);
     expect(result.state.deathsDoorUsed).toBe(true);
@@ -408,20 +438,24 @@ it.each([false, true])("terminal battle turns Lifegiving cannot revive lethal da
   expect(result.state.hand).toEqual(state.hand);
 });
 
-it("stops enemy trait pulses when Poison defeats the hero", () => {
+it("keeps the enemy from acting or ticking its statuses when Poison defeats the hero", () => {
   const base = patchBattleState();
   const state = battleState({
     playerHealth: 1,
     deathsDoorUsed: true,
     deathsDoorActive: false,
     currentEnemy: { ...base.currentEnemy, traits: [ENCOUNTER_TRAITS.caustic.enemyTrait] },
+    enemyStatuses: { burn: 5 },
     playerStatuses: { ...base.playerStatuses, poison: 2, armor: 5 },
     rng: () => 0.99,
   });
-  const result = endPlayerTurn(state).state;
+  const ended = endPlayerTurn(state);
+  expect(ended.enemyPerformedAbility).toBe(false);
+  const result = ended.state;
   expect(result.playerHealth).toBe(0);
   expect(result.playerStatuses.poison).toBe(1);
   expect(result.playerStatuses.armor).toBe(4);
   expect(result.battleMetrics?.enemyAbilityActivations.caustic ?? 0).toBe(0);
+  expect(result.enemyStatuses.burn).toBe(5);
   expect(result.turn).toBe(state.turn);
 });

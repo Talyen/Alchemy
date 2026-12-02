@@ -24,6 +24,7 @@ function presentTurnResolution(frame: BattleTurnFrame, presentation: BattlePrese
   const { before, turn } = frame;
   presentation.enqueueCompanionActions(frame.companionActions ?? []);
   const texts = turn.kind === "haste" ? turn.combatTexts : turn.enemyResolutionCombatTexts;
+  const beforeResolution = turn.kind === "haste" ? before : turn.enemyTurnStartState;
   const sound = playResolvedCombatSound(
     turn.kind === "haste"
       ? "haste"
@@ -31,9 +32,17 @@ function presentTurnResolution(frame: BattleTurnFrame, presentation: BattlePrese
         ? (turn.state.lastEnemyAbilityId ?? undefined)
         : undefined,
     texts,
-    !before.deathsDoorActive && turn.state.deathsDoorActive,
+    !beforeResolution.deathsDoorActive && turn.state.deathsDoorActive,
   );
   presentCombatTexts(presentation, texts, sound);
+}
+
+function presentEnemyTurnStart(frame: BattleTurnFrame, presentation: BattlePresentationPort) {
+  const { before, turn } = frame;
+  if (turn.kind === "haste") return;
+  const sound =
+    !before.deathsDoorActive && turn.enemyTurnStartState.deathsDoorActive ? playBattleEvent("deathsDoor") : undefined;
+  presentCombatTexts(presentation, turn.enemyTurnStartCombatTexts, sound);
 }
 
 function presentCompanionResolution(frame: BattleTurnFrame, presentation: BattlePresentationPort, animate = false) {
@@ -67,11 +76,9 @@ export async function playTurnFrames(
       presentation.setDisplayedBattle({
         ...turn.enemyTurnStartState,
         hand: [],
-        playerHealth: before.playerHealth,
-        playerStatuses: before.playerStatuses,
         turnPhase: "enemy",
       });
-      presentCombatTexts(presentation, turn.enemyTurnStartCombatTexts);
+      presentEnemyTurnStart(frame, presentation);
       if (!(await deps.playback.waitForDelay(sessionNum, ENEMY_PHASE_DELAY_MS))) return;
       if (!deps.isSessionActive(sessionNum)) return;
       if (turn.enemyPerformedAbility) {
@@ -156,9 +163,7 @@ export function createBattleEndTurnUi(
     ctx.playback.clearTimers(sessionNum);
     if (getBattleOutcome(result.state) !== null) {
       for (const frame of result.frames) {
-        if (frame.turn.kind !== "haste") {
-          presentCombatTexts(presentation, frame.turn.enemyTurnStartCombatTexts);
-        }
+        presentEnemyTurnStart(frame, presentation);
         presentTurnResolution(frame, presentation);
         presentCompanionResolution(frame, presentation, true);
       }

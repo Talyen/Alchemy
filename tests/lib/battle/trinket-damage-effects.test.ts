@@ -68,7 +68,7 @@ describe("Plague Doctor's Mask", () => {
     expect(second.state.enemyStatuses.poison).toBe(2);
   });
 
-  it("treats Poison after the enemy phase's tick", () => {
+  it("treats remaining Poison at the next turn start after the hero's end-of-turn tick", () => {
     const state = patchBattleState({
       enemyCC: { stunSkipTurns: 1 },
       rng: rolls(),

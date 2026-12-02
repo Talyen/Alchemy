@@ -134,7 +134,8 @@ export const keywordDefinitions: Record<KeywordId, KeywordDefinition> = {
   burn: {
     id: "burn",
     label: "Burn",
-    description: "Burn deals damage each turn, then halves.",
+    description:
+      "Burn deals damage, then halves. Yours ticks as you pass to the enemy. The enemy's ticks at turn start.",
     colorClass: "text-orange-400",
     borderClass: "border-orange-400",
     shineColors: ["#fb923c", "#ea580c", "#fb923c"],
@@ -159,7 +160,8 @@ export const keywordDefinitions: Record<KeywordId, KeywordDefinition> = {
   poison: {
     id: "poison",
     label: "Poison",
-    description: "Poison deals damage each turn, then loses 20% of its stacks (at least 1).",
+    description:
+      "Poison deals damage, then loses 20% of its stacks (at least 1). Yours ticks as you pass to the enemy. The enemy's ticks at turn start.",
     colorClass: "text-green-700",
     borderClass: "border-green-700",
     shineColors: ["#15803d", "#14532d", "#15803d"],
@@ -167,7 +169,8 @@ export const keywordDefinitions: Record<KeywordId, KeywordDefinition> = {
   bleed: {
     id: "bleed",
     label: "Bleed",
-    description: "Bleed repeats its damage next turn, then clears.",
+    description:
+      "Bleed deals extra damage once, then clears. Yours ticks as you pass to the enemy. The enemy's ticks at turn start.",
     colorClass: "text-red-600",
     borderClass: "border-red-600",
     shineColors: ["#dc2626", "#7f1d1d", "#dc2626"],
