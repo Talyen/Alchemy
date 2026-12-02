@@ -5,7 +5,7 @@ updated: 2026-12-01
 
 # Alchemy pitch drafts
 
-Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), including the [second](#second-wave-pitches), [third](#third-wave-pitches), [fourth](#fourth-wave-pitches) and [fifth](#fifth-wave-pitches) waves. Assemble any draft marked `[playable access]` with the appropriate block before owner review. The existing [Knight and Blood Countess trailer](https://alchemythegame.com/press/#trailer) is the only video asset in the packet.
+Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), including the [second](#second-wave-pitches), [third](#third-wave-pitches), [fourth](#fourth-wave-pitches), [fifth](#fifth-wave-pitches) and [sixth](#sixth-wave-pitches) waves. Assemble any draft marked `[playable access]` with the appropriate block before owner review. The existing [Knight and Blood Countess trailer](https://alchemythegame.com/press/#trailer) is the only video asset in the packet.
 
 ## Finish each message before sending
 
@@ -716,3 +716,131 @@ Use after the public Windows demo’s Spain Spanish interface and localized link
 **To** · [IndieGems](https://store.steampowered.com/curator/32732116-IndieGems/) via Curator Connect
 
 > Full Windows game. In Alchemy, build around Burn, Poison or Stun alongside a companion. New Talents and gear at the Homestead can change what you try on the next run.
+
+## Sixth-wave pitches
+
+Use the [sixth-wave shortlist](./SteamOutreachShortlist.md#sixth-wave) to review this batch. Validate the public demo and each localized Steam link before sending the demo pitches. Test each full-game key and follow the curator checks for Noobsnoplay. Keep both full-game pitches private.
+
+### RPG Magazine
+
+**To** · [Formulaire de RPG Magazine](https://rpgmagazine.fr/contact/), objet Presse
+
+**Subject** · Presse — Alchemy propose une démo gratuite en français sur Steam
+
+Use after verifying the French interface in the public Windows demo.
+
+> Bonjour à l’équipe de RPG Magazine,
+>
+> Votre article sur Grimoire of Hecate expliquait comment la combinaison des cartes change le déroulement des combats. Dans Alchemy, un deckbuilder roguelite de fantasy pour Windows, vous pouvez accumuler du Poison pour infliger des dégâts au fil des tours ou geler un ennemi atteint de Brûlure pour déclencher Feu de givre et lui retirer son Armure.
+>
+> La démo gratuite couvre le premier acte de la Campagne. Vous pouvez y combattre aux côtés d’un compagnon et débloquer deux autres héros au fil des parties.
+>
+> Page Steam et démo gratuite · **[STEAM_PAGE_URL_FR]**
+>
+> [Bande-annonce de gameplay](https://alchemythegame.com/fr/press/#trailer) · [Kit de presse en français](https://alchemythegame.com/fr/press/)
+>
+> Merci,
+>
+> Alchemy
+
+### Game\*Spark
+
+**To** · [編集部へのリリース送付フォーム](https://www.iid.co.jp/contact/media_contact.html?recipient=gamespark) · Select **Game\*Spark** and **リリース送付**
+
+**Subject** · 『Alchemy』日本語対応の無料体験版をSteamで配信開始
+
+Use after verifying the Japanese interface in the public Windows demo.
+
+> Game\*Spark編集部の皆さま
+>
+> 『HARMA 亡国のエデン』の試遊レポートで、カードとアーティファクトをどう組み合わせるかに焦点を当てていたのを拝見しました。今回は、Windows向けのファンタジー・ローグライトデッキ構築ゲーム『Alchemy』の無料体験版をご紹介します。
+>
+> 戦闘は一対一のカードバトルで、連れていく仲間も固有の能力で戦いを支えます。たとえば、炎上した敵を凍結させると氷炎が発動し、敵の装甲を取り除けます。日本語対応の体験版では、キャンペーンの第1幕を遊べます。
+>
+> Steamストアページ・無料体験版 · **[STEAM_PAGE_URL_JA]**
+>
+> [ゲームプレイトレーラー](https://alchemythegame.com/ja/press/#trailer) · [日本語プレスキット](https://alchemythegame.com/ja/press/)
+>
+> よろしくお願いいたします。
+>
+> Alchemy
+
+### Roguedex
+
+**To** · [Roguedex’s developer form](https://roguedex.gg/submit/)
+
+**Form fields** · Game name **Alchemy** · Studio or developer **Alchemy** · Store page **[STEAM_PAGE_URL]** · Release status **[CURRENT_PUBLIC_STEAM_STATUS]** · Demo or gameplay link **[PUBLIC_STEAM_DEMO_URL]** · Contact email **[PRESS_CONTACT_EMAIL]**
+
+Use the verified public demo link, leave the optional release date empty until public and have an authorized sender confirm the representative field.
+
+**About the game**
+
+> Alchemy is a fantasy roguelite deckbuilder for Windows. Pick a hero and a companion, then build a deck for one-on-one card battles. Stack Poison to wear an enemy down, or Freeze a burning enemy to trigger Frostfire and strip its Armor. The free Steam demo covers Act 1 of the Campaign. Start as the Knight, unlock the Rogue and Ranger, then replay the act with a different hero and build.
+>
+> Gameplay trailer · https://alchemythegame.com/press/#trailer
+>
+> Press kit · https://alchemythegame.com/press/
+
+### DaiShimaVT
+
+**To** · `daishimavt@gmail.com`
+
+**Subject** · Alchemy’s Steam demo for an Act 1 first look
+
+> Hi Dai,
+>
+> I saw your Shroom and Gloom first run and thought Alchemy could make for a good first-look stream. It’s a fantasy roguelite deckbuilder where the companion you bring into a card battle has abilities of its own. The free demo starts with the Knight in Act 1. As you unlock the Rogue and Ranger, you can replay the same act with a different deck.
+>
+> Steam page and free Windows demo · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### Northernlion
+
+**To** · `northernlionbusiness@gmail.com`
+
+**Subject** · Alchemy Steam key for a Wildwood Draft run
+
+> Hi Ryan,
+>
+> I enjoyed seeing you try the Shroom and Gloom demo. I’m making Alchemy, a fantasy roguelite deckbuilder with an endless boss gauntlet called Wildwood Draft. You can draft around Burn and try to set up Frostfire, or take a card that helps you survive the next fight.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_NORTHERNLION]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### GROGPOD
+
+**To** · `grogpodzone@gmail.com`
+
+**Subject** · Alchemy Steam review copy for GROGPOD
+
+> Hi GROGPOD team,
+>
+> Your Combolands episode got into what happens when two guilds shape the same build. I thought Alchemy might give you a different kind of problem to compare notes on. In the Campaign, your hero and companion shape your choices, and you can unlock Talents and collect gear between runs. Wildwood Draft puts those deckbuilding choices up front and sends you through a gauntlet of bosses.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_GROGPOD]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### Noobsnoplay
+
+**To** · [Noobsnoplay](https://store.steampowered.com/curator/45995593/) via Curator Connect
+
+> Alchemy is a Windows roguelite deckbuilder. Pick a hero and a companion with abilities of their own, then build around Burn, Poison or Stun in one-on-one card battles.
