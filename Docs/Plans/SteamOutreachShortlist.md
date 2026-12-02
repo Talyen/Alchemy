@@ -314,3 +314,27 @@ Lead with Inven Global for demo news, COGconnected for a full-game review and Ko
 ### Steam curators
 
 - **She said she's level 18** · Full Windows game via Curator Connect. The curator recommended _WizKitty and the Tower of Doom, Gloom, and Other Bad Stuff_ in October and _Tower Tactics II_ in November. Its profile requests full games for consideration. Offer one complimentary full-game license after verifying the curator and reviewer package in Steamworks. [Curator profile and submission preference](https://store.steampowered.com/curator/34678286/) · [WizKitty coverage](https://store.steampowered.com/app/4756250/WizKitty_and_the_Tower_of_Doom_Gloom_and_Other_Bad_Stuff/?curator_clanid=34678286) · [Tower Tactics II coverage](https://store.steampowered.com/app/3749130/Tower_Tactics_II/?curator_clanid=34678286) · [Curator Connect](https://partner.steamgames.com/doc/marketing/curators)
+
+## Fifteenth wave
+
+Lead with AUTOMATON for Japanese demo news, Kakuchopurei for a full-game review and Indie Games Plus for a demo hands-on. The [seven unsent drafts](./SteamOutreachPitches.md#fifteenth-wave-pitches) also include two streams, a podcast and a Curator Connect note.
+
+### Press outlets
+
+- **AUTOMATON** · Japanese-language demo announcement. Its November _HARMA 亡国のエデン_ coverage explained the interaction between cards, equipment and effects. Pitch Alchemy’s Act 1 and describe Frostfire using the Japanese interface terms. Send it to `press@automaton.am`, the published press-release address for the Japanese site, after verifying Japanese in the Windows demo. [HARMA coverage](https://automaton-media.com/articles/newsjp/20261117-479575/) · [Press-release instructions](https://automaton-media.com/contact/)
+- **Kakuchopurei** · Full-game Windows review for Jonathan Toyad. His _Vampire Crawlers_ review was based on the PC build and described the appeal of repeating runs. Pitch the equipment and Talents that open up different builds across Alchemy’s Campaign. Send to `hello@kakuchopurei.com`, the outlet’s public tip inbox, marked for Jonathan. [Comparable review](https://www.kakuchopurei.com/2026/04/vampire-crawlers-review/) · [Editorial contact](https://www.kakuchopurei.com/contact/)
+- **Indie Games Plus** · Public-demo hands-on for Jupiter Hadley. Her _Deckonauts_ preview described what the player sets up in advance of a turn resolving. Offer Alchemy’s Act 1 and a concrete example of Stun buying time for Poison. Use the published editorial inbox, `editors@indiegamesplus.com`. [Comparable preview](https://indiegamesplus.com/deckonauts-preview/) · [Editorial contact](https://indiegamesplus.com/contact/)
+
+### Content creators
+
+- **Frost Prime** · Full-game Wildwood Draft stream. He’s involved chat in his _Slay the Spire 2_ streams, including letting them name a tournament. Offer a run in which viewers can vote on an early draft pick and follow its effect through the boss gauntlet. Use `frostprimebusiness@gmail.com`, the business contact listed in his public profile. [Chat-named tournament](https://www.youtube.com/watch?v=oCwkEdqRMZo) · [Public business profile](https://teapawt.net/TheFrostPrime)
+- **Amaz** · Full Windows game for an unpaid first-look stream. His channel posts _Slay the Spire 2_ runs, and he announced a sponsored _GrimKeep_ session on November 30. Offer a Labyrinth first run for unpaid consideration through his published business address, `amaz@expansion.gg`. [Deckbuilder playthrough](https://www.youtube.com/watch?v=YscRYMfH4E8) · [Public contact and GrimKeep post](https://teapawt.net/amaz)
+- **Colette & Matt Have Entered the Chat** · Public-demo suggestion for Colette Bennett and Matt Silverman after their _Vampire Crawlers_ discussion. Offer Act 1 and a topic about how the companion influences which cards feel useful. Use `HaveEnteredTheChat@gmail.com`, the inbox published in the show notes. [Comparable episode](https://haveenteredthechat.com/episodes/246-poncle-vampire-crawlers-PoWScLpz) · [Show notes and contact](https://music.amazon.in/podcasts/6f9a3e23-0a1b-4ac9-bb65-d60c46fd0657/colette-matt-have-entered-the-chat)
+
+### Steam curators
+
+- **Roguelike** · Full Windows game via Curator Connect. This group covers both traditional roguelikes and roguelite deckbuilders and posted new reviews in November. Pitch the one-on-one turn-based fights and branching Labyrinth. Confirm the exact group and reviewer package in Steamworks before offering one complimentary license after approval. [Curator profile and recent activity](https://store.steampowered.com/curator/3243188-Roguelike/) · [Genre history](https://curatormatch.com/curator/3243188) · [Curator Connect](https://partner.steamgames.com/doc/marketing/curators)
+
+### Exclusion from this search
+
+- **Prof.Vaharrak** identifies as anti-AI on the curator profile and has rejected a game there over generated content. [Curator profile](https://store.steampowered.com/curator/38287655/)
