@@ -274,13 +274,13 @@ def cards_section(t, lang):
 <div class="reaction-panel" id="{radio}-panel" role="region" aria-label="{title}"><div class="ingredients">{first_type}<span class="join" aria-hidden="true">+</span>{second_type}</div>
 <span class="reaction-arrow" aria-hidden="true">→</span><div class="payoff"><h4>{title}</h4><p>{keyword_text(t, lang, t["reaction"+name+"Desc"])}</p></div></div></div>''')
     return f'''<section class="charcoal block" id="game" aria-labelledby="cards-heading"><div class="shell">
-<div class="section-title"><h2 id="cards-heading">{t["cardsTitle"]}</h2><i></i></div>
-<p class="guide-intro cards-intro">{keyword_text(t, lang, intro)}</p>
+<div class="section-title"><h2 id="cards-heading">{t["cardsTitle"]}</h2></div>
+<p class="section-intro">{keyword_text(t, lang, intro)}</p>
 <div class="card-examples">{examples}</div>
 <h3 class="keyword-heading">{t["mechanicsTitle"]}</h3>
-<p class="keyword-intro">{keyword_text(t, lang, t["mechanicsIntro"])}</p><div class="damage-grid">{tiles}</div>
+<p class="section-intro">{keyword_text(t, lang, t["mechanicsIntro"])}</p><div class="damage-grid">{tiles}</div>
 <details class="glossary"><summary>{t["otherKeywords"]}{icon("chevron")}</summary><dl>{glossary}</dl></details>
-<div class="reaction-guide"><h3 id="reaction-heading">{t["reactionTitle"]}</h3><p>{keyword_text(t, lang, t["reactionIntro"])}</p>
+<div class="reaction-guide"><h3 id="reaction-heading">{t["reactionTitle"]}</h3><p class="section-intro">{keyword_text(t, lang, t["reactionIntro"])}</p>
 <div class="reaction-board" role="radiogroup" aria-labelledby="reaction-heading">{"".join(choices)}</div></div>
 </div></section>'''
 
@@ -301,7 +301,7 @@ def press_stats(t, lang):
         art = "".join(img(f"/media/editorial/{name}.webp", loading="lazy") for name in artwork)
         panels.append(f'<div class="press-stat press-stat-{group}"><div class="press-stat-art">{art}</div><ul>{values}</ul></div>')
     return f'''<section id="content" class="ink block" aria-labelledby="content-title"><div class="shell">
-<div class="section-title"><h2 id="content-title">{t["pressContent"]}</h2><i></i></div>
+<div class="section-title"><h2 id="content-title">{t["pressContent"]}</h2></div>
 <div class="press-stats-grid">{"".join(panels)}</div></div></section>'''
 
 
@@ -314,8 +314,8 @@ def homestead_section(t, lang):
 {img("/media/editorial/"+art+".webp", loading="lazy")}
 <div><h3>{title}</h3><p>{detail}</p></div></article>''')
     return f'''<section class="ink block" id="homestead" aria-labelledby="homestead-title"><div class="shell">
-<div class="section-title"><h2 id="homestead-title">{t["homestead"]}</h2><i></i></div>
-<p class="guide-intro">{keyword_text(t, lang, t["homesteadIntro"])}</p><div class="homestead-grid">{"".join(cards)}</div>
+<div class="section-title"><h2 id="homestead-title">{t["homestead"]}</h2></div>
+<p class="section-intro">{keyword_text(t, lang, t["homesteadIntro"])}</p><div class="homestead-grid">{"".join(cards)}</div>
 </div></section>'''
 
 
@@ -347,7 +347,7 @@ def roster_section(t, lang):
         if group == "companions":
             grid = f'<div class="companion-strip" role="group" aria-labelledby="companions-title" tabindex="0">{grid}</div>'
         groups.append(f'''<section class="roster-group roster-{group}" id="{group}" aria-labelledby="{group}-title">
-<div class="section-title"><h2 id="{group}-title">{keyword_text(t, lang, t[group])}</h2><i></i></div>
+<div class="section-title"><h2 id="{group}-title">{t[group]}</h2></div>
 {grid}</section>''')
     return f'<div class="ink block roster-section"><div class="shell">{"".join(groups)}</div></div>'
 
@@ -360,10 +360,11 @@ def home_page(t, lang):
 {steam_status(t)}</div>
 <figure class="feature-film" id="trailer">{player(t)}</figure></div></section>
 {stat_band(t, lang)}
-<section class="ink block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2><i></i></div><div class="modes">
+<section class="ink block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2></div><div class="modes">
 {''.join(f'<article><div class="mode-image hover-frame">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{keyword_text(t, lang, t[key+"Desc"])}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
 {roster_section(t, lang)}{cards_section(t, lang)}{homestead_section(t, lang)}
-<section class="charcoal block" id="screens"><div class="shell"><div class="section-title"><h2>{t["screenshots"]}</h2><i></i><a class="text-link" href="{press}#screenshots">{t["seeAll"]}{icon("arrow")}</a></div>
+<section class="charcoal block" id="screens"><div class="shell"><div class="section-title"><h2>{t["screenshots"]}</h2></div>
+<p class="section-meta"><a class="text-link" href="{press}#screenshots">{t["seeAll"]}{icon("arrow")}</a></p>
 <div class="home-shots">{''.join(shot(t, lang, n) for n in featured if n not in home_detail_shots)}</div>
 <div class="home-shots portrait-shots">{''.join(shot(t, lang, n) for n in home_detail_shots)}</div></div></section>
 {soundtrack_section(t, lang)}</main>{gallery_dialog(t)}'''
@@ -382,7 +383,7 @@ def press_videos(t):
         videos.append(f'''<article><figure class="feature-film">{player(t, url, poster, title_key)}</figure>
 <h3>{title}</h3><div class="small-links"><a href="{url}" download aria-label="{t["downloadTrailer"]} (MP4) / {title}">{t["downloadTrailer"]} (MP4)</a><a href="/media/trailers/{slug}.en.vtt" download aria-label="{t["captions"]} (EN) / {title}">{t["captions"]} (EN)</a></div></article>''')
     return f'''<section class="ink block" id="trailers"><div class="shell">
-<div class="section-title"><h2>{t["moreTrailers"]}</h2><i></i></div>
+<div class="section-title"><h2>{t["moreTrailers"]}</h2></div>
 <div class="press-trailers">{"".join(videos)}</div></div></section>'''
 
 
@@ -405,7 +406,7 @@ def soundtrack_section(t, lang, *, press=False):
 {download}</div></li>''')
     tone = "charcoal" if press else "ink"
     return f'''<section class="{tone} block" id="soundtrack" aria-labelledby="soundtrack-title"><div class="shell">
-<div class="section-title"><h2 id="soundtrack-title">{t["soundtrack"]}</h2><i></i></div>
+<div class="section-title"><h2 id="soundtrack-title">{t["soundtrack"]}</h2></div>
 <ul class="soundtrack">{"".join(tracks)}</ul></div></section>'''
 
 
@@ -416,7 +417,7 @@ def press_screenshots(t, lang):
 <div class="press-shots">{''.join(shot(t, lang, n) for n in numbers)}</div></section>'''
                      for section, key, numbers in press_gallery)
     return f'''<section class="charcoal block" id="screenshots"><div class="shell">
-<div class="section-title"><h2>{t['screenshots']}</h2><i></i></div>
+<div class="section-title"><h2>{t['screenshots']}</h2></div>
 <div class="gallery-tools">{archive_link("/downloads/alchemy-screenshots.zip", t["downloadScreenshots"])}
 <nav class="gallery-index" aria-label="{t["galleryCategories"]}">{links}</nav></div>
 {groups}</div></section>'''
@@ -450,14 +451,17 @@ def press_page(t, lang):
 <div class="small-links press-trailer-files"><a href="{video_path}" download aria-label="{t['downloadTrailer']} (MP4)">{t['navTrailer']} (MP4)</a><a href="/media/trailer.en.vtt" download>{t['captions']} (EN)</a><a href="/media/trailer.txt">{t['transcript']} (EN)</a></div>
 </div></section>
 <div class="press-resource-band"><nav class="shell press-resources" aria-label="{t['pressResources']}">{archive_link(kit, t["downloadKit"], "red")}{resource_links}</nav></div>
-<section class="charcoal block" id="overview"><div class="shell press-overview">
-<div><h2>{t['overview']}</h2><p class="intro">{keyword_text(t, lang, t['factsDescription'])}</p></div>
+<section class="charcoal block" id="overview"><div class="shell">
+<div class="section-title"><h2>{t['overview']}</h2></div>
+<p class="section-intro intro">{keyword_text(t, lang, t['factsDescription'])}</p>
 <dl>{facts_rows}</dl></div></section>
 {press_videos(t)}{press_stats(t, lang)}{press_screenshots(t, lang)}
-<section class="charcoal block art-section" id="artwork"><div class="shell"><div class="section-title"><h2>{t['artwork']}</h2><i></i><span class="file-spec">{artwork_formats}</span></div><div class="press-art">{"".join(artwork)}</div></div></section>
+<section class="charcoal block art-section" id="artwork"><div class="shell"><div class="section-title"><h2>{t['artwork']}</h2></div>
+<p class="section-meta file-spec">{artwork_formats}</p><div class="press-art">{"".join(artwork)}</div></div></section>
 {soundtrack_section(t, lang, press=True)}
-<section class="ink block" id="contact"><div class="shell press-overview">
-<div><h2>{t['contactLabel']}</h2><p class="intro">{author}</p><a class="text-link" href="mailto:{email}">{icon('mail')}{email}</a></div>
+<section class="ink block" id="contact"><div class="shell">
+<div class="section-title"><h2>{t['contactLabel']}</h2></div>
+<p class="section-intro">{author}<br><a class="text-link" href="mailto:{email}">{icon('mail')}{email}</a></p>
 <div class="press-usage"><h3>{t['editorialUse']}</h3><p>{t['rights']}</p></div>
 </div></section></main>{gallery_dialog(t)}'''
 
