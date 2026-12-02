@@ -189,3 +189,27 @@ Lead with Hey Poor Player for a full-game review, Indie Freaks for a Japanese-la
 ### Exclusion from this search
 
 - **No Small Games** has relevant deckbuilder coverage, but a host stated that games using generative AI were disqualified from her Steam demo roundup. Leave that roundup route out of this batch. [Roundup eligibility](https://nosmallgames.com/2025/06/i-tried-every-balatro-like-game-i-could-find-in-steam-next-fest-again/)
+
+## Ninth wave
+
+Lead with 4Gamer.net for Japanese demo news, ZTGD for a full-game review and BaerTaffy for a demo stream. Use the [seven unsent drafts](./SteamOutreachPitches.md#ninth-wave-pitches) after owner review and verified Windows access.
+
+### Press outlets
+
+- **4Gamer.net** · Japanese-language demo news. Its November 30 _Arcane Abyss_ story explained how an unusual combat mechanic works and pointed readers to the Steam demo. Offer a similar news item around Alchemy’s Act 1 demo and how Poison or Stun changes a duel. Use the publisher/developer **ニュースリリースの送付について** category in the editorial form after verifying the Japanese Windows interface. [Arcane Abyss news](https://www.4gamer.net/games/062/G106236/20261130007/) · [Editorial submission form](https://www.4gamer.net/secure/mail/form.php)
+- **ZTGD** · Full-game Windows review. Anthony Mann’s October _Shroom and Gloom_ review asked when a new card is worth taking if the starter cards already work. Offer the full game with an angle about how the hero and companion affect which reward cards are worth taking. Use `press@ztgd.com`, marked for Anthony. The outlet has covered games with generated assets and criticized their use. [Shroom and Gloom review](https://ztgd.com/reviews/shroom-and-gloom-pc/) · [Review-copy inbox](https://ztgd.com/contact-us/) · [Let It Die: Inferno coverage](https://ztgd.com/reviews/let-it-die-inferno-pc/)
+- **Killscreen** · Demo news with a game-design angle. Its _Stack Order_ item explained why card sequencing matters in a one-on-one duel. Offer a short public demo item about the role of a companion across those fights. Use `hello@killscreen.com`, the current editorial site’s public email. [Stack Order demo coverage](https://www.killscreen.com/panflip-studio-teases-new-stack-order-demo-watch/) · [Current publication and contact](https://www.killscreen.com/start/)
+
+### Content creators
+
+- **Indie Game Joe** · Short-form demo feature. Joe’s _Stack Order_ video showed how one mechanic works and sent viewers to the public Steam demo. Pitch a single before-and-after moment that makes Frostfire easy to show on screen. Use `info@indiegamejoe.com`, published on his site. [Stack Order video](https://www.youtube.com/watch?v=SDS2QgyWbzM) · [Creator contact](https://indiegamejoe.com/contact/)
+- **BaerTaffy** · Demo for _Roguelike Roulette_. The current series covers roguelikes in longer streams and the channel has featured deckbuilders such as _Balatro_. Suggest an Act 1 first run with the Knight and a choice between leaning into Poison or using Stun to buy a turn. Use the current public business address, `baertaffyyt@gmail.com`. [Roguelike Roulette episode and contact](https://www.youtube.com/watch?v=CEQsebnAd5A) · [Channel](https://www.youtube.com/channel/UCCG6qI8XjyjUNgZ8jlJp_wQ)
+- **quill18** · Full-game strategy stream. His October Ascension 10 Ironclad playthrough gives a fit for a session about planning through uncertainty. Offer a run in the branching Labyrinth and suggest talking through the next route choice based on the deck he already has. Use `quill18@quill18.com`, listed on his site and the stream. [Slay the Spire 2 run](https://www.youtube.com/watch?v=gzMqA2KaqCY) · [Creator contact](https://quill18.com/)
+
+### Steam curators
+
+- **Trend Addict Games (T.A.G.)** · Full Windows game via Curator Connect. The curator listed the deckbuilder _Burn With Me_ in October and covered _The Last Station: Baku_, which discloses generated promotional and in-game visuals. Pitch the contrast between Campaign progression and drafting a deck for Wildwood Draft. Aim for a curator listing, given the profile’s short entries. Verify the profile and use one license through Steamworks after approval. [Curator profile](https://store.steampowered.com/curator/45121870/) · [Burn With Me coverage](https://store.steampowered.com/app/2954010/Burn_With_Me/?curator_clanid=45121870) · [The Last Station: Baku coverage and Steam disclosure](https://store.steampowered.com/app/4974960/The_Last_Station_Baku/?curator_clanid=45121870)
+
+### Exclusion from this search
+
+- **Indiecator** explicitly excludes games that use generated creative assets. [Editorial policy](https://indiecator.org/about/)

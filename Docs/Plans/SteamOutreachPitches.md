@@ -5,7 +5,7 @@ updated: 2026-12-01
 
 # Alchemy pitch drafts
 
-Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), including the [second](#second-wave-pitches), [third](#third-wave-pitches), [fourth](#fourth-wave-pitches), [fifth](#fifth-wave-pitches), [sixth](#sixth-wave-pitches), [seventh](#seventh-wave-pitches) and [eighth](#eighth-wave-pitches) waves. Assemble any draft marked `[playable access]` with the appropriate block before owner review. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) as the trailer link in these pitches.
+Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), including the [second](#second-wave-pitches), [third](#third-wave-pitches), [fourth](#fourth-wave-pitches), [fifth](#fifth-wave-pitches), [sixth](#sixth-wave-pitches), [seventh](#seventh-wave-pitches), [eighth](#eighth-wave-pitches) and [ninth](#ninth-wave-pitches) waves. Assemble any draft marked `[playable access]` with the appropriate block before owner review. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) as the trailer link in these pitches.
 
 ## Finish each message before sending
 
@@ -1104,3 +1104,129 @@ Use after verifying the public Windows demo’s Japanese interface.
 **To** · [GogetaSuperx](https://store.steampowered.com/curator/44917508/) via Curator Connect
 
 > Alchemy is a Windows roguelite deckbuilder. Take a companion into one-on-one card fights, then Freeze a burning enemy to trigger Frostfire and strip its Armor.
+
+## Ninth-wave pitches
+
+Use the [ninth-wave shortlist](./SteamOutreachShortlist.md#ninth-wave) to review these drafts. Verify the public demo and its claimed interface languages. Test each full-game Steam key before delivery and verify the Curator Connect recipient and Windows package.
+
+### 4Gamer.net
+
+**To** · [4Gamer編集部へのお問い合わせ](https://www.4gamer.net/secure/mail/form.php) · Select **ニュースリリースの送付について** under **パブリッシャーおよびデベロッパーの皆様**
+
+**Form headline** · 『Alchemy』の日本語対応無料体験版をSteamで配信開始
+
+Use after verifying the Japanese interface in the public Windows demo. Put the headline above the message in **お問い合わせ内容**.
+
+> 4Gamer編集部の皆さま
+>
+> 『Arcane Abyss』の記事を拝見し、ターン制デッキ構築ローグライト『Alchemy』の無料体験版をご紹介したく、ご連絡しました。Windows向けの体験版をSteamで配信中です。日本語でプレイできます。
+>
+> キャンペーンの第1幕では、仲間を連れて一対一のカードバトルに挑みます。毒を重ねて継続ダメージを与えたり、気絶を蓄積して敵のターンを飛ばしたりできます。
+>
+> Steamストアページ・無料体験版 · **[STEAM_PAGE_URL_JA]**
+>
+> [ゲームプレイトレーラー](https://alchemythegame.com/ja/press/#trailer) · [日本語プレスキット](https://alchemythegame.com/ja/press/)
+>
+> よろしくお願いいたします。
+>
+> Alchemy
+
+### ZTGD
+
+**To** · `press@ztgd.com`, for Anthony Mann
+
+**Subject** · Alchemy PC review key for Anthony Mann
+
+> Hi Anthony,
+>
+> Your Shroom and Gloom review got into a question I care about. When is a new card actually worth making room for? I’m making Alchemy, a fantasy roguelite deckbuilder for Windows. The companion you take into battle has abilities of its own, so a card you would pass up in one run might be worth taking in another.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_ZTGD]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### Killscreen
+
+**To** · `hello@killscreen.com`
+
+**Subject** · Alchemy demo for a closer look at card duels with companions
+
+> Hi Killscreen team,
+>
+> Your Stack Order piece showed how one rule changes the character of a duel. Alchemy is a fantasy roguelite deckbuilder for Windows, and the rule I’d point you to is that you can bring a companion with abilities of its own into your one-on-one card battles. It gives you another thing to consider when deciding what you need your next card to do.
+>
+> The free Windows demo covers Campaign Act 1. Steam page and demo · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### Indie Game Joe
+
+**To** · `info@indiegamejoe.com`
+
+**Subject** · Alchemy Steam demo with a Frostfire combo to show
+
+> Hi Joe,
+>
+> I liked how your Stack Order clip made the card placement mechanic clear in one example. If you’re looking for a Steam demo to feature, Alchemy has a similar moment you can show in one turn. Freeze an armored enemy that already has Burn and Frostfire strips its Armor. The free Windows demo puts you in Act 1 of the Campaign with the Knight.
+>
+> Steam page and free demo · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### BaerTaffy
+
+**To** · `baertaffyyt@gmail.com`
+
+**Subject** · Alchemy Steam demo for Roguelike Roulette
+
+> Hi Baer,
+>
+> I’m making Alchemy, a fantasy deckbuilder that could fit a spin on Roguelike Roulette. The free Windows demo gives the spin a clear finish line. Take the Knight through the first act of the Campaign. One choice you can make early is whether to pick cards that stack Poison over successive turns or build up Stun so the enemy misses a turn.
+>
+> Steam page and free demo · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### quill18
+
+**To** · `quill18@quill18.com`
+
+**Subject** · Alchemy Steam key for a Labyrinth first run
+
+> Hi quill18,
+>
+> I saw your Ascension 10 Ironclad run and thought you might enjoy an Alchemy stream about choosing a route around the deck you’ve actually built. Alchemy is a fantasy roguelite deckbuilder for Windows. The Labyrinth branches as you go, so the companion and cards you have can change which route you’re willing to risk.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_QUILL18]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### Trend Addict Games (T.A.G.)
+
+**To** · [Trend Addict Games (T.A.G.)](https://store.steampowered.com/curator/45121870/) via Curator Connect
+
+> Alchemy is a Windows roguelite deckbuilder. Bring a companion through a three-act Campaign, or draft a deck and see how far it takes you against a gauntlet of bosses.
