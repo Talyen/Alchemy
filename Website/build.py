@@ -72,6 +72,17 @@ homestead_features = (
     ("Bonds", "companion-sanctuary"),
 )
 damage_types = ("Burn", "Freeze", "Stun", "Poison", "Bleed", "Physical", "Holy", "Nature")
+example_cards = (
+    ("fireball", "Burn"),
+    ("frostbolt", "Freeze"),
+    ("blackjack", "Stun"),
+    ("poison-dagger", "Poison"),
+    ("fangs", "Bleed"),
+    ("stab", "Physical"),
+    ("holy-radiance", "Holy"),
+    ("lightning-bolt", "Nature"),
+)
+example_art_size = (420, 336)
 other_keywords = ("Mana", "Health", "Block", "Armor", "Forge", "Dodge", "Thorns",
                   "Archery", "Consume", "Wish", "Leech", "Gold", "Companion")
 # Order the ingredients for the illustrated example; the description explains the trigger.
@@ -145,7 +156,7 @@ def header(t, lang, press):
     destinations = (
         [(home, "navHome"), ("#overview", "navOverview"), ("#trailer", "navTrailer"),
          ("#content", "navContent"), ("#screenshots", "navGallery"), ("#artwork", "artwork"), ("#contact", "contact")]
-        if press else [("#modes", "navModes"), ("#game", "mechanicsTitle"), ("#homestead", "homestead"), ("#heroes", "heroes"), ("#screens", "navGallery"), (press_url, "pressKit")]
+        if press else [("#modes", "navModes"), ("#game", "cardsTitle"), ("#homestead", "homestead"), ("#heroes", "heroes"), ("#screens", "navGallery"), (press_url, "pressKit")]
     )
     links = "".join(f'<a href="{url}">{t[key]}</a>' for url, key in destinations)
     return f'''<a class="skip" href="#main">{t['skip']}</a><header class="mast"><div class="shell mast-inner">
@@ -206,10 +217,29 @@ def keyword_text(t, lang, text):
     return re.sub(pattern, lambda match: f'<span class="keyword-term kw-{labels[match[0]]}">{match[0]}</span>', text)
 
 
-def keyword_guide(t, lang):
+def card_example(card, damage_type, lang):
+    key = f"catalog.cardLibrary.{card}"
+    title = catalog_name(key + ".title", lang)
+    locale = catalog["languages"].index(lang)
+    effects = []
+    for alias, message in catalog["aliases"].items():
+        if alias.startswith(key + ".line"):
+            line = escape(catalog["messages"][message["id"]][locale])
+            line = re.sub(r"\{\{(\w+)\}\}", lambda match: escape(str(message["values"][match[1]])), line)
+            effects.append(re.sub(r"&lt;(/?)keyword\d+&gt;", r"<\1strong>", line))
+    assert effects, f"Missing card effects: {card}"
+    description = "".join(f"<p>{line}</p>" for line in effects)
+    width, height = example_art_size
+    art = img(f"/media/cards/{card}.webp", loading="lazy", width=width, height=height)
+    return f'''<article class="card-example kw-{damage_type.lower()}">{art}
+<div class="card-example-copy"><h3>{title}</h3>{description}</div></article>'''
+
+
+def cards_section(t, lang):
+    examples = "".join(card_example(card, damage_type, lang) for card, damage_type in example_cards)
     tiles = "".join(
         f'''<article class="damage kw-{name.lower()}">{keyword_art(name)}<div class="damage-copy">
-<h3>{keyword_label(t, name)}</h3><p>{keyword_text(t, lang, t["keyword"+name+"Desc"])}</p></div></article>'''
+<h4>{keyword_label(t, name)}</h4><p>{keyword_text(t, lang, t["keyword"+name+"Desc"])}</p></div></article>'''
         for name in damage_types
     )
     glossary = "".join(
@@ -227,9 +257,11 @@ def keyword_guide(t, lang):
 <label for="{radio}">{title}</label>
 <div class="reaction-panel" id="{radio}-panel" role="region" aria-label="{title}"><div class="ingredients">{first_type}<span class="join" aria-hidden="true">+</span>{second_type}</div>
 <span class="reaction-arrow" aria-hidden="true">→</span><div class="payoff"><h4>{title}</h4><p>{keyword_text(t, lang, t["reaction"+name+"Desc"])}</p></div></div></div>''')
-    return f'''<section class="charcoal block" id="game"><div class="shell">
-<div class="section-title"><h2>{t["mechanicsTitle"]}</h2><i></i></div>
-<p class="guide-intro">{t["mechanicsIntro"]}</p><div class="damage-grid">{tiles}</div>
+    return f'''<section class="charcoal block" id="game" aria-labelledby="cards-heading"><div class="shell">
+<div class="section-title"><h2 id="cards-heading">{t["cardsTitle"]}</h2><i></i></div>
+<div class="card-examples">{examples}</div>
+<h3 class="keyword-heading">{t["mechanicsTitle"]}</h3>
+<p class="keyword-intro">{t["mechanicsIntro"]}</p><div class="damage-grid">{tiles}</div>
 <details class="glossary"><summary>{t["otherKeywords"]}{icon("chevron")}</summary><dl>{glossary}</dl></details>
 <div class="reaction-guide"><h3 id="reaction-heading">{t["reactionTitle"]}</h3><p>{keyword_text(t, lang, t["reactionIntro"])}</p>
 <div class="reaction-board" role="radiogroup" aria-labelledby="reaction-heading">{"".join(choices)}</div></div>
@@ -309,7 +341,7 @@ def home_page(t, lang):
 {stat_band(t)}
 <section class="ink block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2><i></i></div><div class="modes">
 {''.join(f'<article><div class="mode-image">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{t[key+"Desc"]}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
-{keyword_guide(t, lang)}{homestead_section(t, lang)}{roster_section(t, lang)}
+{cards_section(t, lang)}{homestead_section(t, lang)}{roster_section(t, lang)}
 <section class="charcoal block" id="screens"><div class="shell"><div class="section-title"><h2>{t["screenshots"]}</h2><i></i><a class="text-link" href="{press}#screenshots">{t["seeAll"]}{icon("arrow")}</a></div>
 <div class="home-shots">{''.join(shot(t,n) for n in featured if n not in home_detail_shots)}</div>
 <div class="home-shots portrait-shots">{''.join(shot(t,n) for n in home_detail_shots)}</div></div></section>
@@ -418,6 +450,12 @@ def render(lang, press):
 
 
 def prepare_site_art():
+    cards = dist / "media/cards"
+    cards.mkdir()
+    for card, _ in example_cards:
+        with Image.open(optimized / f"{card}.webp") as original:
+            image = ImageOps.fit(original, example_art_size, method=Image.Resampling.LANCZOS)
+            image.save(cards / f"{card}.webp", quality=84)
     portraits = dist / "media/roster"
     portraits.mkdir()
     for group in roster.values():
