@@ -122,11 +122,83 @@ if (exampleCards.length) {
 
 const players = document.querySelectorAll("main :is(video, audio)");
 for (const player of players) {
+  const trackCard = player.closest(".track");
   player.addEventListener("play", () => {
     for (const other of players) {
       if (other !== player) other.pause();
     }
+    trackCard?.classList.add("is-playing");
   });
+  if (trackCard) {
+    for (const eventName of ["pause", "ended"]) {
+      player.addEventListener(eventName, () => trackCard.classList.remove("is-playing"));
+    }
+  }
+}
+
+const connection = globalThis.navigator?.connection;
+const constrainedNetwork = Boolean(
+  connection?.saveData || connection?.effectiveType === "slow-2g" || connection?.effectiveType === "2g",
+);
+const preloadRank = { none: 0, metadata: 1, auto: 2 };
+
+function promotePreload(media, target) {
+  const currentLevel = preloadRank[media.preload] ?? 0;
+  const targetLevel = preloadRank[target] ?? 0;
+  if (targetLevel <= currentLevel || !media.paused || media.currentTime > 0) return;
+  media.preload = target;
+  if (media.readyState < (target === "auto" ? 3 : 1)) {
+    media.load();
+  }
+}
+
+const priorityVideos = document.querySelectorAll('video[data-preload="priority"]');
+if (priorityVideos.length && !constrainedNetwork) {
+  const warmPriority = () => {
+    for (const video of priorityVideos) promotePreload(video, "auto");
+  };
+  if (document.readyState === "complete") {
+    globalThis.setTimeout(warmPriority, 150);
+  } else {
+    globalThis.addEventListener("load", () => globalThis.setTimeout(warmPriority, 150), { once: true });
+  }
+  for (const video of priorityVideos) {
+    for (const eventName of ["pointerenter", "focus"]) {
+      video.addEventListener(eventName, () => promotePreload(video, "auto"), { once: true });
+    }
+  }
+}
+
+const lazyVideos = document.querySelectorAll('video[data-preload="lazy"]');
+if (lazyVideos.length) {
+  if ("IntersectionObserver" in globalThis) {
+    const videoObserver = new globalThis.IntersectionObserver(
+      (entries, observer) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          promotePreload(entry.target, "metadata");
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "350px 0px" },
+    );
+    for (const video of lazyVideos) videoObserver.observe(video);
+  }
+  if (!constrainedNetwork) {
+    for (const video of lazyVideos) {
+      for (const eventName of ["pointerenter", "focus"]) {
+        video.addEventListener(eventName, () => promotePreload(video, "auto"), { once: true });
+      }
+    }
+  }
+}
+
+for (const track of document.querySelectorAll(".track")) {
+  const audio = track.querySelector("audio");
+  if (!audio) continue;
+  const warmAudio = () => promotePreload(audio, "metadata");
+  track.addEventListener("pointerenter", warmAudio, { once: true });
+  track.addEventListener("focusin", warmAudio, { once: true });
 }
 
 const viewer = document.querySelector("#viewer");
@@ -167,15 +239,17 @@ viewer.addEventListener("keydown", (event) => {
 viewer.addEventListener("close", () => opener?.focus({ preventScroll: true }));
 document.querySelectorAll("dialog").forEach((dialog) => {
   dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", (event) => {
-    const rect = dialog.getBoundingClientRect();
-    if (
-      event.target === dialog &&
-      (event.clientX < rect.left ||
-        event.clientX > rect.right ||
-        event.clientY < rect.top ||
-        event.clientY > rect.bottom)
-    )
-      dialog.close();
-  });
+  if (!("closedBy" in globalThis.HTMLDialogElement.prototype)) {
+    dialog.addEventListener("click", (event) => {
+      const rect = dialog.getBoundingClientRect();
+      if (
+        event.target === dialog &&
+        (event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom)
+      )
+        dialog.close();
+    });
+  }
 });

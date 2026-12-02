@@ -108,6 +108,7 @@ icons = {
     "film": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 6 4-6 4z"/>',
     "image": '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1"/><path d="m3 17 5-4 4 3 4-6 5 7"/>',
     "music": '<path d="M9 18V5l11-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/>',
+    "zoom": '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>',
 }
 
 def icon(name):
@@ -165,15 +166,17 @@ def archive_link(url, label, variant="outline"):
     return f'<a href="{url}" class="button {variant}" download>{icon("download")}<span>{label}<small class="file-spec">ZIP / {size(url)}</small></span></a>'
 
 
-def player(t, url=video_path, poster="/media/trailer-poster.webp", title_key="trailerKnight"):
+def player(t, url=video_path, poster="/media/trailer-poster.webp", title_key="trailerKnight", *, priority=False):
     captions = "/media/trailer.en.vtt" if url == video_path else url.removesuffix(".mp4") + ".en.vtt"
-    return f'''<video controls playsinline preload="none" poster="{poster}" aria-label="Alchemy: {t[title_key]}">
+    preload = "metadata" if priority else "none"
+    priority_attr = ' data-preload="priority"' if priority else ' data-preload="lazy"'
+    return f'''<video controls playsinline preload="{preload}"{priority_attr} poster="{poster}" aria-label="Alchemy: {t[title_key]}">
 <source src="{url}" type="video/mp4"><track kind="captions" src="{captions}" srclang="en" label="English">
 <a href="{url}">{t['downloadTrailer']}</a></video>'''
 
 
 def gallery_dialog(t):
-    return f'''<dialog id="viewer" aria-label="{t['gallery']}">
+    return f'''<dialog id="viewer" closedby="any" aria-label="{t['gallery']}">
 <div class="dialog-head"><span id="position"></span><div class="controls">
 <button class="icon-button" data-step="-1" aria-label="{t['previous']}">{icon("previous")}</button>
 <button class="icon-button" data-step="1" aria-label="{t['next']}">{icon("next")}</button>
@@ -192,7 +195,7 @@ def shot(t, lang, n):
     preview = f'/media/screens/{name}.webp'
     source = f'/media/screens/{screen["thumb"]}.webp' if "thumb" in screen else preview
     width, height = screen.get("thumbSize", (right-left, bottom-top))
-    return f'''<figure class="shot"><a class="open-shot hover-frame" href="/downloads/details/{name}.png" data-preview="{preview}" aria-label="{cap} {t['fullSize']}">{img(source, cap, loading='lazy', width=width, height=height)}</a><figcaption>{keyword_text(t, lang, cap)}</figcaption></figure>'''
+    return f'''<figure class="shot"><a class="open-shot hover-frame" href="/downloads/details/{name}.png" data-preview="{preview}" aria-label="{cap} {t['fullSize']}">{img(source, cap, loading='lazy', width=width, height=height)}<span class="shot-zoom" aria-hidden="true">{icon("zoom")}</span></a><figcaption>{keyword_text(t, lang, cap)}</figcaption></figure>'''
 
 def keyword_art(name):
     return img(f"/media/keywords/{name.lower()}.webp", loading="lazy", width=320, height=320)
@@ -358,7 +361,7 @@ def home_page(t, lang):
 <img class="hero-art" src="/media/hero.webp" alt="" fetchpriority="high" width="2400" height="775">
 <div class="shell hero-inner"><div class="hero-copy"><h1>{img("/media/alchemy-logo.webp","Alchemy",width=1200,height=896)}</h1><p class="genre">{t['genre']}</p><p class="pitch">{keyword_text(t, lang, t['heroPitch'])}</p>
 {steam_status(t)}</div>
-<figure class="feature-film" id="trailer">{player(t)}</figure></div></section>
+<figure class="feature-film" id="trailer">{player(t, priority=True)}</figure></div></section>
 {stat_band(t, lang)}
 <section class="ink block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2></div><div class="modes">
 {''.join(f'<article><div class="mode-image hover-frame">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{keyword_text(t, lang, t[key+"Desc"])}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
@@ -426,7 +429,7 @@ def press_screenshots(t, lang):
 def press_page(t, lang):
     kit = "/downloads/alchemy-press-kit.zip"
     fact_url = route(lang,True)+"facts.txt"
-    rows = [("platform","Windows (Steam)"),("format",t['singlePlayer']),("status",t['statusValue']),("developer",author)]
+    rows = [("genreLabel", t["genre"]), ("platform", "Windows (Steam)"), ("format", t['singlePlayer']), ("status", t['statusValue']), ("developer", author)]
     facts_rows = "".join(f'<div><dt>{t[key]}</dt><dd>{value}</dd></div>' for key,value in rows)
     resources = (
         (fact_url, "factSheet", "download", "download"),
@@ -447,7 +450,7 @@ def press_page(t, lang):
 <h3>{t[key]}</h3><span class="text-link">{icon("download")}{t["download"]}</span></a></article>''')
     return f'''<main id="main"><section class="press-hero" id="trailer"><div class="shell press-hero-inner">
 <div class="press-heading"><h1>{t['pressHeading']}</h1><p>{keyword_text(t, lang, t['pressIntro'])}</p></div>
-<figure class="feature-film">{player(t)}</figure>
+<figure class="feature-film">{player(t, priority=True)}</figure>
 <div class="small-links press-trailer-files"><a href="{video_path}" download aria-label="{t['downloadTrailer']} (MP4)">{t['navTrailer']} (MP4)</a><a href="/media/trailer.en.vtt" download>{t['captions']} (EN)</a><a href="/media/trailer.txt">{t['transcript']} (EN)</a></div>
 </div></section>
 <div class="press-resource-band"><nav class="shell press-resources" aria-label="{t['pressResources']}">{archive_link(kit, t["downloadKit"], "red")}{resource_links}</nav></div>
@@ -473,10 +476,17 @@ def render(lang, press):
     title = t['pressHeading'] if press else "Alchemy | " + t["genre"]
     desc = t['pressIntro'] if press else t['heroPitch']
     alternates = "".join(f'<link rel="alternate" hreflang="{k}" href="{domain+route(k,press)}">' for k in languages)
-    return f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171416"><title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canonical}">{alternates}<link rel="alternate" hreflang="x-default" href="{domain+route("en",press)}"><meta property="og:title" content="{title}"><meta property="og:type" content="website"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{domain}/media/social.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/media/favicon.png"><link rel="stylesheet" href="/site.css"><script type="module" src="/site.js"></script></head><body>{header(t,lang,press)}{press_page(t,lang) if press else home_page(t,lang)}<footer><div class="shell footer-inner">{brand(route(lang))}<span>© {author}</span><a href="{route(lang,True)}">{t['pressKit']}</a><a href="{route(lang,True)}#contact">{t['contact']}</a><p class="steam-legal">{t["steamLegal"]}</p></div></footer></body></html>'''
+    footer_nav = (
+        f'<a href="{route(lang)}">{t["navHome"]}</a><a href="#contact">{t["contact"]}</a>'
+        if press else f'<a href="{route(lang,True)}">{t["pressKit"]}</a><a href="{route(lang,True)}#contact">{t["contact"]}</a>'
+    )
+    return f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171416"><title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canonical}">{alternates}<link rel="alternate" hreflang="x-default" href="{domain+route("en",press)}"><meta property="og:title" content="{title}"><meta property="og:type" content="website"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{domain}/media/social.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/media/favicon.png"><link rel="preload" href="/media/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/site.css"><script type="module" src="/site.js"></script></head><body>{header(t,lang,press)}{press_page(t,lang) if press else home_page(t,lang)}<footer><div class="shell footer-inner">{brand(route(lang))}<span>© {author}</span>{footer_nav}<p class="steam-legal">{t["steamLegal"]}</p></div></footer></body></html>'''
 
 
 def prepare_site_art():
+    fonts = dist / "media/fonts"
+    fonts.mkdir()
+    shutil.copyfile(repo / "public/fonts/Inter.woff2", fonts / "Inter.woff2")
     cards = dist / "media/cards"
     cards.mkdir()
     for card in example_cards:
