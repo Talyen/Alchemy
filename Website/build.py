@@ -82,9 +82,9 @@ example_cards = (
     ("holy-radiance", "Holy"),
     ("lightning-bolt", "Nature"),
 )
-example_art_size = (420, 336)
 other_keywords = ("Mana", "Health", "Block", "Armor", "Forge", "Dodge", "Thorns",
                   "Archery", "Consume", "Wish", "Leech", "Gold", "Companion")
+keyword_ids = {name: name.lower() for name in (*damage_types, *other_keywords)} | {"Stunned": "stun"}
 # Order the ingredients for the illustrated example; the description explains the trigger.
 reactions = (
     ("Frostfire", "Burn", "Freeze"),
@@ -224,15 +224,26 @@ def card_example(card, damage_type, lang):
     effects = []
     for alias, message in catalog["aliases"].items():
         if alias.startswith(key + ".line"):
-            line = escape(catalog["messages"][message["id"]][locale])
+            translations = catalog["messages"][message["id"]]
+            # The tag numbers identify the same keywords even when the translation reorders or inflects them.
+            colors = {index: keyword_ids[word] for index, word in re.findall(r"<keyword(\d+)>(.*?)</keyword\1>", translations[0])}
+            line = escape(translations[locale])
             line = re.sub(r"\{\{(\w+)\}\}", lambda match: escape(str(message["values"][match[1]])), line)
-            effects.append(re.sub(r"&lt;(/?)keyword\d+&gt;", r"<\1strong>", line))
+            effects.append(re.sub(
+                r"&lt;keyword(\d+)&gt;(.*?)&lt;/keyword\1&gt;",
+                lambda match: f'<strong class="keyword-term kw-{colors[match[1]]}">{match[2]}</strong>',
+                line,
+            ))
     assert effects, f"Missing card effects: {card}"
     description = "".join(f"<p>{line}</p>" for line in effects)
-    width, height = example_art_size
+    with Image.open(optimized / f"{card}.webp") as original:
+        width, height = original.size
     art = img(f"/media/cards/{card}.webp", loading="lazy", width=width, height=height)
-    return f'''<article class="card-example kw-{damage_type.lower()}">{art}
-<div class="card-example-copy"><h3>{title}</h3>{description}</div></article>'''
+    tooltip = f"card-tooltip-{card}"
+    return f'''<article class="card-example kw-{damage_type.lower()}">
+<button type="button" class="card-example-trigger" aria-describedby="{tooltip}">{art}<span>{title}</span></button>
+<div class="card-tooltip" id="{tooltip}" role="tooltip" hidden>
+<p class="card-tooltip-title" aria-hidden="true">{title}</p>{description}</div></article>'''
 
 
 def cards_section(t, lang):
@@ -453,9 +464,7 @@ def prepare_site_art():
     cards = dist / "media/cards"
     cards.mkdir()
     for card, _ in example_cards:
-        with Image.open(optimized / f"{card}.webp") as original:
-            image = ImageOps.fit(original, example_art_size, method=Image.Resampling.LANCZOS)
-            image.save(cards / f"{card}.webp", quality=84)
+        shutil.copyfile(optimized / f"{card}.webp", cards / f"{card}.webp")
     portraits = dist / "media/roster"
     portraits.mkdir()
     for group in roster.values():

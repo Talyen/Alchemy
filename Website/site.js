@@ -12,6 +12,77 @@ for (const menu of document.querySelectorAll(".mast details")) {
   });
 }
 
+const exampleCards = document.querySelectorAll(".card-example");
+let activeCardTooltip;
+
+function hideCardTooltip() {
+  if (!activeCardTooltip) return;
+  activeCardTooltip.tooltip.hidden = true;
+  activeCardTooltip = undefined;
+}
+
+function positionCardTooltip() {
+  if (!activeCardTooltip) return;
+  const { trigger, tooltip } = activeCardTooltip;
+  const anchor = trigger.getBoundingClientRect();
+  const { width, height } = tooltip.getBoundingClientRect();
+  const { clientWidth, clientHeight } = document.documentElement;
+  const inset = 12;
+  if (anchor.bottom <= 0 || anchor.top >= clientHeight) {
+    hideCardTooltip();
+    return;
+  }
+
+  const spaceAbove = anchor.top - inset;
+  const spaceBelow = clientHeight - anchor.bottom - inset;
+  const placeAbove = spaceAbove >= height || (spaceBelow < height && spaceAbove > spaceBelow);
+  const preferredTop = placeAbove ? anchor.top - height : anchor.bottom;
+  const centeredLeft = anchor.left + (anchor.width - width) / 2;
+  tooltip.style.left = `${Math.max(inset, Math.min(centeredLeft, clientWidth - width - inset))}px`;
+  tooltip.style.top = `${Math.max(inset, Math.min(preferredTop, clientHeight - height - inset))}px`;
+}
+
+for (const card of exampleCards) {
+  const trigger = card.querySelector(".card-example-trigger");
+  const tooltip = card.querySelector(".card-tooltip");
+  const show = () => {
+    if (activeCardTooltip?.card === card) return;
+    hideCardTooltip();
+    activeCardTooltip = { card, trigger, tooltip };
+    tooltip.hidden = false;
+    positionCardTooltip();
+  };
+  const hide = () => {
+    if (activeCardTooltip?.card === card) hideCardTooltip();
+  };
+
+  card.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "touch") show();
+  });
+  card.addEventListener("pointerleave", (event) => {
+    if (event.pointerType !== "touch" && !trigger.matches(":focus-visible")) hide();
+  });
+  trigger.addEventListener("focus", () => {
+    if (trigger.matches(":focus-visible")) show();
+  });
+  trigger.addEventListener("blur", hide);
+  trigger.addEventListener("click", (event) => {
+    if (activeCardTooltip?.card === card && event.pointerType !== "mouse") hide();
+    else show();
+  });
+}
+
+if (exampleCards.length) {
+  document.addEventListener("pointerdown", (event) => {
+    if (activeCardTooltip && !activeCardTooltip.card.contains(event.target)) hideCardTooltip();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") hideCardTooltip();
+  });
+  globalThis.addEventListener("scroll", positionCardTooltip, { passive: true });
+  globalThis.addEventListener("resize", positionCardTooltip);
+}
+
 const players = document.querySelectorAll("main :is(video, audio)");
 for (const player of players) {
   player.addEventListener("play", () => {
