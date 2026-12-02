@@ -346,7 +346,7 @@ def home_page(t, lang):
 <figure class="feature-film" id="trailer">{player(t)}</figure></div></section>
 {stat_band(t)}
 <section class="ink block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2><i></i></div><div class="modes">
-{''.join(f'<article><div class="mode-image">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{t[key+"Desc"]}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
+{''.join(f'<article class="hover-frame-group"><div class="mode-image hover-frame">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{t[key+"Desc"]}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
 {roster_section(t, lang)}{cards_section(t, lang)}{homestead_section(t, lang)}
 <section class="charcoal block" id="screens"><div class="shell"><div class="section-title"><h2>{t["screenshots"]}</h2><i></i><a class="text-link" href="{press}#screenshots">{t["seeAll"]}{icon("arrow")}</a></div>
 <div class="home-shots">{''.join(shot(t,n) for n in featured if n not in home_detail_shots)}</div>
