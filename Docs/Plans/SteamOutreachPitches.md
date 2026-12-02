@@ -1,6 +1,6 @@
 ---
 status: active
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # Alchemy pitch drafts
@@ -19,9 +19,9 @@ Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), includi
 
 ## Turn Based Lovers
 
-**To** · `info@turnbasedlovers.com` via its [game submission instructions](https://turnbasedlovers.com/submit-your-game/). Replace the release status if a date has been announced.
+**To:** `info@turnbasedlovers.com` via its [game submission instructions](https://turnbasedlovers.com/submit-your-game/). Replace the release status if a date has been announced.
 
-**Subject** · Alchemy, a turn-based deckbuilder for Windows (Steam preview key)
+**Subject:** Alchemy, a turn-based deckbuilder for Windows (Steam preview key)
 
 > Hi Marcello,
 >
@@ -29,13 +29,12 @@ Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), includi
 >
 > Heroes set out from their Homestead to face enemies such as the Blood Countess over a three-act Campaign. You can build around Poison to wear enemies down over several turns, or pack Stun cards to make them skip a turn. Between runs, you collect gear, invest in Talents and improve the Homestead. The Windows release date is to be announced.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_TURN_BASED_LOVERS]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_TURN_BASED_LOVERS]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -43,9 +42,9 @@ Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), includi
 
 ## LadiesGamers
 
-**To** · `yvocaro@ladiesgamers.com`
+**To:** `yvocaro@ladiesgamers.com`
 
-**Subject** · Alchemy Steam review key for LadiesGamers
+**Subject:** Alchemy Steam review key for LadiesGamers
 
 > Hi Yvonne,
 >
@@ -53,13 +52,12 @@ Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), includi
 >
 > You can stack Poison for damage over time or pick up cards that build Stun to interrupt an enemy’s turn. Between runs, the gear and Talents you earn open up new ways to build your next deck.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_LADIESGAMERS]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_LADIESGAMERS]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -67,9 +65,9 @@ Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), includi
 
 ## Olexa
 
-**To** · `olexakid@gmail.com`
+**To:** `olexakid@gmail.com`
 
-**Subject** · Alchemy Steam key for a Knight run
+**Subject:** Alchemy Steam key for a Knight run
 
 > Hey Tyler,
 >
@@ -77,13 +75,12 @@ Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), includi
 >
 > The Knight is a good place to start. The full game also includes Wildwood Draft, where you draft a deck and see how far it holds up against a gauntlet of bosses.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_OLEXA]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_OLEXA]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -91,9 +88,9 @@ Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), includi
 
 ## Splattercatgaming
 
-**To** · `splattercatgaming@gmail.com`
+**To:** `splattercatgaming@gmail.com`
 
-**Subject** · Alchemy, a fantasy PC deckbuilder for a first look
+**Subject:** Alchemy, a fantasy PC deckbuilder for a first look
 
 > Hey Splattercat,
 >
@@ -101,13 +98,12 @@ Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), includi
 >
 > The Knight is the quickest way to get a feel for the combat. The build below includes the three-act Campaign, the branching Labyrinth and Wildwood Draft.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_SPLATTERCAT]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_SPLATTERCAT]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -115,25 +111,24 @@ Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), includi
 
 ## The Indie Informer
 
-**To** · [The Indie Informer’s editorial form](https://theindieinformer.com/contact/)
+**To:** [The Indie Informer’s editorial form](https://theindieinformer.com/contact/)
 
 Confirm the form delivers privately to the editorial team before adding a key.
 
-**Subject** · Hands-on preview for Alchemy
+**Subject:** Alchemy hands-on preview for The Indie Informer
 
 > Hi Indie Informer team,
 >
-> Joseph Hooper’s Shroom and Gloom impressions captured how the second area changes the way you approach a run. I’m making Alchemy, a Windows fantasy roguelite deckbuilder built around that same sense of shifting strategy.
+> Joseph Hooper’s Shroom and Gloom impressions captured how the second area changes the way you approach a run. I’m making Alchemy, a fantasy roguelite deckbuilder for Windows built around that same sense of shifting strategy.
 >
 > You can build around a keyword or reaction in one run, then return to the Homestead with new gear and Talents to take the same hero in a completely different direction next time.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_INDIE_INFORMER]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_INDIE_INFORMER]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -143,7 +138,7 @@ Confirm the form delivers privately to the editorial team before adding a key.
 
 Hold until a permitted developer-contact route is verified through the [official channel](https://www.youtube.com/channel/UCh_YjONE-IHFC_3U_uuW8QQ). Lead with the demo and include the full-game key once there is a verified private route.
 
-**Subject** · Alchemy for an explained first run
+**Subject:** Alchemy’s Steam demo for an explained first run
 
 > Hi Dr. Incompetent,
 >
@@ -151,15 +146,13 @@ Hold until a permitted developer-contact route is verified through the [official
 >
 > I’d recommend starting with the Knight. The free Steam demo covers Act 1 of the Campaign.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_DR_INCOMPETENT]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_DR_INCOMPETENT]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -167,27 +160,25 @@ Hold until a permitted developer-contact route is verified through the [official
 
 ## Coloured Static Press
 
-**To** · `press@colouredstaticpress.com` via the [free First Signal route](https://colouredstaticpress.com/submit-your-indie-game/)
+**To:** `press@colouredstaticpress.com` via the [free First Signal route](https://colouredstaticpress.com/submit-your-indie-game/)
 
 Use during demo week. Include the public release date if announced, or keep “Release timing is to be announced.”
 
-**Subject** · First Signal submission for Alchemy’s Steam demo
+**Subject:** First Signal submission for Alchemy’s Steam demo
 
 > Hi First Signal team,
 >
 > Your Rogue Wheels interview showed how one shared fuel supply shapes decisions both in combat and on the road. I’m Ryan McIntire, the developer of Alchemy, a fantasy roguelite deckbuilder for Windows where card sequencing drives the turn.
 >
-> For example, once a strong Burn has dealt damage and still has stacks left, freezing the enemy with a Freeze attack triggers Frostfire—detonating the Burn and stripping Armor. The free Windows demo covers Act 1 of the Campaign. Release timing is to be announced.
+> For example, once a strong Burn has dealt damage and still has stacks left, landing a Freeze attack that freezes the enemy triggers Frostfire—detonating the Burn and stripping Armor. The free Windows demo covers Act 1 of the Campaign. Release timing is to be announced.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_COLOURED_STATIC_PRESS]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_COLOURED_STATIC_PRESS]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -199,9 +190,9 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 
 ### Thumb Culture
 
-**To** · `enquiries@thumbculture.co.uk`
+**To:** `enquiries@thumbculture.co.uk`
 
-**Subject** · Alchemy Windows review key
+**Subject:** Alchemy Windows review key
 
 > Hi Thumb Culture team,
 >
@@ -209,13 +200,12 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 >
 > You can take the Knight out with a Burn deck, then head back to the Homestead and use the gear and Talents you’ve earned to try a completely different build.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_THUMB_CULTURE]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_THUMB_CULTURE]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -223,9 +213,9 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 
 ### I Dream of Indie Games
 
-**To** · `angela@idreamofindie.com`
+**To:** `angela@idreamofindie.com`
 
-**Subject** · Alchemy Steam review copy for I Dream of Indie Games
+**Subject:** Alchemy Steam review copy for I Dream of Indie Games
 
 > Hi Angela,
 >
@@ -233,13 +223,12 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 >
 > You can build around Poison to wear an enemy down, or lean into Stun to make it skip a turn. Between runs, companions, gear and Homestead upgrades open up new ways to build the same hero.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_I_DREAM_OF_INDIE]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_I_DREAM_OF_INDIE]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -247,9 +236,9 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 
 ### Into Indie Games
 
-**To** · `info@intoindiegames.com`
+**To:** `info@intoindiegames.com`
 
-**Subject** · Alchemy PC review copy for Muhit Rahman
+**Subject:** Alchemy PC review copy for Muhit Rahman
 
 > Hi Muhit,
 >
@@ -257,13 +246,12 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 >
 > Take a build through the three-act Campaign, push it down a branching Labyrinth route, or draft a fresh deck for a gauntlet of bosses in Wildwood Draft.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_INTO_INDIE_GAMES]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_INTO_INDIE_GAMES]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -271,9 +259,9 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 
 ### Gematsu
 
-**To** · `editor@gematsu.com`
+**To:** `editor@gematsu.com`
 
-**Subject** · Fantasy deckbuilder Alchemy’s free Windows demo is live on Steam
+**Subject:** Fantasy deckbuilder Alchemy’s free Windows demo is live on Steam
 
 > Hi Gematsu team,
 >
@@ -281,15 +269,13 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 >
 > In the free demo, players start Campaign Act 1 as the Knight, build around keywords like Burn or Poison, and unlock the Rogue and Ranger as they play.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_GEMATSU]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_GEMATSU]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit with screenshots and fact sheet](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit with screenshots and fact sheet](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -297,25 +283,23 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 
 ### Indie Game Demos
 
-**To** · `indiegamedemos@gmail.com`
+**To:** `indiegamedemos@gmail.com`
 
-**Subject** · A Frostfire encounter for Indie Game Demos
+**Subject:** Alchemy’s Frostfire encounter for Indie Game Demos
 
 > Hi Indie Game Demos,
 >
 > I found your Shroom and Gloom gameplay short in your card-game section, and Alchemy has a moment that fits that exact format.
 >
-> Build up Burn on an armored enemy and let it deal damage first. While enough Burn remains, freezing the enemy with a Freeze attack triggers Frostfire—detonating the Burn and stripping its Armor. You can show the full setup and payoff in a single fight.
+> Build up Burn on an armored enemy and let it deal damage first. While enough Burn remains, landing a Freeze attack to freeze the enemy triggers Frostfire—detonating the Burn and stripping its Armor. You can show the full setup and payoff in a single fight.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_INDIE_GAME_DEMOS]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_INDIE_GAME_DEMOS]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -323,9 +307,9 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 
 ### Dabble
 
-**To** · `dabblegamingyt@gmail.com`
+**To:** `dabblegamingyt@gmail.com`
 
-**Subject** · Alchemy demo for a deckbuilding first look
+**Subject:** Alchemy demo for a deckbuilding first look
 
 > Hi Dabble,
 >
@@ -333,15 +317,13 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 >
 > In Alchemy’s free Windows demo, the Knight can lean into Poison for a long fight or stack Stun to interrupt enemy turns—with card rewards along the way that give you a real reason to pivot.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_DABBLE]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_DABBLE]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -349,9 +331,9 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 
 ### Nookrium
 
-**To** · `nook@nookrium.com`
+**To:** `nook@nookrium.com`
 
-**Subject** · Alchemy’s playable Steam demo for a strategy roundup
+**Subject:** Alchemy’s playable Steam demo for a strategy roundup
 
 > Hi Nook,
 >
@@ -359,15 +341,13 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 >
 > In the free demo, the Knight starts in Campaign Act 1. You can build around Burn, Poison or Stun and see how your companion shapes the deck as you go.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_NOOKRIUM]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_NOOKRIUM]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -375,9 +355,9 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 
 ### Qcento
 
-**To** · Chris via the business email in the [official YouTube bio](https://www.youtube.com/@Qcento/about)
+**To:** Chris via the business email in the [official YouTube bio](https://www.youtube.com/@Qcento/about)
 
-**Subject** · Alchemy Steam key for a Wildwood Draft walkthrough
+**Subject:** Alchemy Steam key for a Wildwood Draft walkthrough
 
 > Hi Chris,
 >
@@ -385,13 +365,12 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 >
 > In Wildwood Draft, you draft a deck and see how far it gets against a gauntlet of bosses. The opening picks give you a clear question to talk through: how much of the deck do you commit to one keyword when you still need a way to survive a bad hand?
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_QCENTO]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_QCENTO]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -399,9 +378,9 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 
 ### Gohjoe
 
-**To** · `gohjoebusiness@gmail.com`
+**To:** `gohjoebusiness@gmail.com`
 
-**Subject** · Alchemy Steam key for a Poison draft run
+**Subject:** Alchemy Steam key for a Poison draft run
 
 > Hey Gohjoe,
 >
@@ -409,13 +388,12 @@ Use the [second-wave shortlist](./SteamOutreachShortlist.md#second-wave) to choo
 >
 > Draft a deck with Poison as the goal, then see how many bosses it can take down before you’re forced to adapt.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_GOHJOE]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_GOHJOE]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -427,9 +405,9 @@ Use the [third-wave shortlist](./SteamOutreachShortlist.md#third-wave) and the s
 
 ### GameSpew
 
-**To** · `hello@gamespew.com`, for Kim Snaith
+**To:** `hello@gamespew.com`, for Kim Snaith
 
-**Subject** · Alchemy Windows review copy for GameSpew
+**Subject:** Alchemy Windows review copy for GameSpew
 
 > Hi Kim,
 >
@@ -437,13 +415,12 @@ Use the [third-wave shortlist](./SteamOutreachShortlist.md#third-wave) and the s
 >
 > Back at the Homestead, you can use the gear and Talents you’ve earned to take that same hero in a different direction on your next run.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_GAMESPEW]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_GAMESPEW]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -451,9 +428,9 @@ Use the [third-wave shortlist](./SteamOutreachShortlist.md#third-wave) and the s
 
 ### RPGFan
 
-**To** · [RPGFan’s Press Inquiry form](https://www.rpgfan.com/contact/)
+**To:** [RPGFan’s Press Inquiry form](https://www.rpgfan.com/contact/)
 
-**Subject** · Alchemy Steam review copy for RPGFan
+**Subject:** Alchemy Steam review copy for RPGFan
 
 > Hi RPGFan team,
 >
@@ -461,13 +438,12 @@ Use the [third-wave shortlist](./SteamOutreachShortlist.md#third-wave) and the s
 >
 > You bring a companion with its own abilities into turn-based fights, then return to the Homestead to equip gear, invest in Talents and rethink how you want to build your hero next time out.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_RPGFAN]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_RPGFAN]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -475,9 +451,9 @@ Use the [third-wave shortlist](./SteamOutreachShortlist.md#third-wave) and the s
 
 ### MonsterVine
 
-**To** · `will@monstervine.com`
+**To:** `will@monstervine.com`
 
-**Subject** · Alchemy’s free Windows demo is live on Steam
+**Subject:** Alchemy’s free Windows demo is live on Steam
 
 > Hi Will,
 >
@@ -485,15 +461,13 @@ Use the [third-wave shortlist](./SteamOutreachShortlist.md#third-wave) and the s
 >
 > Battles are one-on-one, and the companion you bring changes which cards are worth picking after each fight. The free demo covers Campaign Act 1, starting as the Knight and unlocking the Rogue and Ranger as you play.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_MONSTERVINE]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_MONSTERVINE]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit with screenshots and fact sheet](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit with screenshots and fact sheet](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -501,9 +475,9 @@ Use the [third-wave shortlist](./SteamOutreachShortlist.md#third-wave) and the s
 
 ### GamingTrend
 
-**To** · `news@gamingtrend.com`
+**To:** `news@gamingtrend.com`
 
-**Subject** · Steam demo release for fantasy deckbuilder Alchemy
+**Subject:** Steam demo release for fantasy deckbuilder Alchemy
 
 > Hi GamingTrend news team,
 >
@@ -511,15 +485,13 @@ Use the [third-wave shortlist](./SteamOutreachShortlist.md#third-wave) and the s
 >
 > Players start as the Knight and build around Burn, Poison or Stun in one-on-one battles alongside companions. The demo unlocks the Rogue and Ranger as you play, letting you replay the act with a completely different deck.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_GAMINGTREND]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_GAMINGTREND]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit with screenshots and fact sheet](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit with screenshots and fact sheet](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -527,9 +499,9 @@ Use the [third-wave shortlist](./SteamOutreachShortlist.md#third-wave) and the s
 
 ### Dex
 
-**To** · Dex via the business email in the [official YouTube bio](https://www.youtube.com/@DexTag/about)
+**To:** Dex via the business email in the [official YouTube bio](https://www.youtube.com/@DexTag/about)
 
-**Subject** · Alchemy Steam key for a Stun draft challenge
+**Subject:** Alchemy Steam key for a Stun draft challenge
 
 > Hi Dex,
 >
@@ -537,13 +509,12 @@ Use the [third-wave shortlist](./SteamOutreachShortlist.md#third-wave) and the s
 >
 > Head into Wildwood Draft aiming for Stun and see how far a deck built around interrupting enemy turns can get—and what you keep in the deck for a boss that resists Stun.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_DEX]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_DEX]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -551,9 +522,9 @@ Use the [third-wave shortlist](./SteamOutreachShortlist.md#third-wave) and the s
 
 ### Fresh Juice
 
-**To** · `freshjuicepod@gmail.com`
+**To:** `freshjuicepod@gmail.com`
 
-**Subject** · Alchemy demo for a Fresh Juice segment
+**Subject:** Alchemy demo for a Fresh Juice segment
 
 > Hi Fresh Juice team,
 >
@@ -561,15 +532,13 @@ Use the [third-wave shortlist](./SteamOutreachShortlist.md#third-wave) and the s
 >
 > Alchemy starts you as the Knight in Campaign Act 1. If one of you builds around Poison and the other tries Stun, you’ll have an easy question to compare notes on afterward: when did you commit to that keyword, and what made you change your mind?
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_FRESH_JUICE]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_FRESH_JUICE]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -579,7 +548,7 @@ Use the [third-wave shortlist](./SteamOutreachShortlist.md#third-wave) and the s
 
 Hold until a private contact route is confirmed from the [creator’s links](https://www.shrikegames.com/about.html).
 
-**Subject** · Alchemy’s Steam demo for a first-run walkthrough
+**Subject:** Alchemy’s Steam demo for a first-run walkthrough
 
 > Hi Shrike,
 >
@@ -587,15 +556,13 @@ Hold until a private contact route is confirmed from the [creator’s links](htt
 >
 > You can shape the Knight’s deck around Burn and try to set up Frostfire with Freeze, or take a Stun card and build toward interrupting the enemy’s next action—with card rewards along the way that give you chances to pivot.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_SHRIKE]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_SHRIKE]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -607,9 +574,9 @@ Use the [fourth-wave shortlist](./SteamOutreachShortlist.md#fourth-wave) and app
 
 ### The Outerhaven
 
-**To** · For Leonardo Faierman via [The Outerhaven’s review contact](https://www.theouterhaven.net/got-a-tip-for-us/)
+**To:** For Leonardo Faierman via [The Outerhaven’s review contact](https://www.theouterhaven.net/got-a-tip-for-us/)
 
-**Subject** · Alchemy’s Windows demo for a tactical first look
+**Subject:** Alchemy’s Windows demo for a tactical first look
 
 Offer the full game here. Add the key and access details only if the form allows private review-code delivery. Otherwise send them through the recipient’s verified private editorial or business inbox.
 
@@ -619,11 +586,9 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > You can build up Stun to interrupt an enemy’s action or stack Poison and defend while it ticks. I’d be happy to send a complimentary Steam key for the full Windows game to your editorial or business inbox if it fits what you cover.
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -631,9 +596,9 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### Saving Content
 
-**To** · `staff@savingcontent.com`
+**To:** `staff@savingcontent.com`
 
-**Subject** · Fantasy deckbuilder Alchemy is out on Steam for Windows
+**Subject:** Fantasy deckbuilder Alchemy is out on Steam for Windows
 
 > Hi Saving Content team,
 >
@@ -641,15 +606,13 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > Build around Burn, Poison or Stun alongside a companion across a three-act Campaign, a branching Labyrinth and Wildwood Draft, where you draft a deck for a gauntlet of bosses.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_SAVING_CONTENT]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_SAVING_CONTENT]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Buy Alchemy on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit with screenshots and fact sheet](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Buy Alchemy on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit with screenshots and fact sheet](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -657,9 +620,9 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### GameBlast
 
-**To** · `contato@gameblast.com.br`
+**To:** `contato@gameblast.com.br`
 
-**Subject** · Alchemy ganha demo gratuita em português do Brasil no Steam
+**Subject:** Alchemy ganha demo gratuita em português do Brasil no Steam
 
 Use after the live Windows demo’s Brazilian Portuguese interface and the localized store and press links are verified.
 
@@ -669,15 +632,13 @@ Use after the live Windows demo’s Brazilian Portuguese interface and the local
 >
 > Na demo gratuita, com interface em português do Brasil, você começa como Cavaleiro no primeiro ato da Campanha. Dá para montar um baralho em torno de Queimadura, Veneno ou Atordoamento e desbloquear o Ladino e o Patrulheiro ao jogar.
 >
-> Chave Steam de cortesia para o jogo completo no Windows · **[STEAM_KEY_GAMEBLAST]** · [Ativar no Steam](https://store.steampowered.com/account/registerkey)
+> **Chave Steam de cortesia (jogo completo no Windows):** **[STEAM_KEY_GAMEBLAST]** ([Ativar no Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING_PT_BR]**
 >
-> Demo gratuita no Steam · **[STEAM_DEMO_URL_PT_BR]**
->
-> Página do jogo completo · **[STEAM_PAGE_URL_PT_BR]**
->
-> [Trailer de gameplay de Knight and Blood Countess](https://alchemythegame.com/pt-BR/press/#trailer) · [Kit de imprensa em português](https://alchemythegame.com/pt-BR/press/)
+> - **Demo gratuita no Steam:** **[STEAM_DEMO_URL_PT_BR]**
+> - **Página do jogo completo:** **[STEAM_PAGE_URL_PT_BR]**
+> - **Mídia:** [Trailer de gameplay de Knight and Blood Countess](https://alchemythegame.com/pt-BR/press/#trailer) · [Kit de imprensa em português](https://alchemythegame.com/pt-BR/press/)
 >
 > Obrigado pela atenção,
 >
@@ -685,9 +646,9 @@ Use after the live Windows demo’s Brazilian Portuguese interface and the local
 
 ### Destructoid
 
-**To** · For Scott Duwe via [Destructoid’s news desk](https://www.destructoid.com/contact-us/)
+**To:** For Scott Duwe via [Destructoid’s news desk](https://www.destructoid.com/contact-us/)
 
-**Subject** · Alchemy’s free Windows deckbuilder demo is live
+**Subject:** Alchemy’s free Windows deckbuilder demo is live
 
 Offer the full game here. Add the key and access details only if the form allows private review-code delivery. Otherwise send them through the recipient’s verified private editorial or business inbox.
 
@@ -695,13 +656,11 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > Your Shroom and Gloom hands-on got into what makes the post-fight reward choice genuinely interesting. In Alchemy, a fantasy roguelite deckbuilder for Windows, that choice often comes down to immediate value versus setting up a bigger payoff.
 >
-> For example, freezing an enemy with a Freeze attack interrupts its next action—and if a strong Burn has already dealt damage and still has enough stacks left, that same freeze triggers Frostfire and strips Armor. I can send a complimentary Steam key for the full Windows game to your editorial or business inbox.
+> For example, landing a Freeze attack that freezes an enemy interrupts its next action—and if a strong Burn has already dealt damage and still has enough stacks left, that same freeze triggers Frostfire and strips Armor. I can send a complimentary Steam key for the full Windows game to your editorial or business inbox.
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -709,9 +668,9 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### Best Indie Games (Clemmy)
 
-**To** · [Best Indie Games submission form](https://www.thebestindiegames.com/contact)
+**To:** [Best Indie Games submission form](https://www.thebestindiegames.com/contact)
 
-**Submission title** · Alchemy’s free Windows demo for an indie roundup
+**Submission title:** Alchemy’s free Windows demo for an indie roundup
 
 Select unpaid consideration. If the form requires a generative AI yes or no answer, select **Yes**. Use the [release disclosure](../RELEASE_SETUP.md#steam-ai-disclosure) if the form requests details.
 
@@ -723,11 +682,9 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > The free demo covers Campaign Act 1 as the Knight and lets you unlock the Rogue and Ranger for another run with a different deck. I can send a complimentary Steam key for the full Windows game to your editorial or business inbox.
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -735,23 +692,22 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### DansGaming
 
-**To** · `dansgaming@loaded.gg`
+**To:** `dansgaming@loaded.gg`
 
-**Subject** · Alchemy Steam preview for a Wildwood Draft stream
+**Subject:** Alchemy Steam preview for a Wildwood Draft stream
 
 > Hi Dan,
 >
 > I saw your Vampire Crawlers streams and thought Alchemy might be a fun fit for a card-game night. It’s a Windows fantasy roguelite deckbuilder with an endless boss mode called Wildwood Draft.
 >
-> Chat could pick a keyword for the run—like Burn or Poison—and you can see how far the deck carries you through a gauntlet of bosses.
+> Chat could pick a keyword for the run (like Burn or Poison), and you can see how far the deck carries you through a gauntlet of bosses.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_DANSGAMING]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_DANSGAMING]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -759,13 +715,13 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### Card Game KING
 
-**To** · [Card Game KING](https://store.steampowered.com/curator/36948155/) via Curator Connect
+**To:** [Card Game KING](https://store.steampowered.com/curator/36948155/) via Curator Connect
 
-> Windows fantasy deckbuilder with a three-act Campaign and one-on-one card battles where the order of your cards matters.
+> Alchemy is a Windows fantasy deckbuilder with a three-act Campaign and one-on-one card battles where card order matters.
 
 ### TimeToGrindGaming
 
-**To** · [TimeToGrindGaming](https://store.steampowered.com/curator/37595085-TimeToGrindGaming/) via Curator Connect
+**To:** [TimeToGrindGaming](https://store.steampowered.com/curator/37595085-TimeToGrindGaming/) via Curator Connect
 
 > Draft around Burn for a boss gauntlet in Alchemy, a Windows roguelite deckbuilder.
 
@@ -775,9 +731,9 @@ Use the [fifth-wave shortlist](./SteamOutreachShortlist.md#fifth-wave) to review
 
 ### Noisy Pixel
 
-**To** · For Azario Lopez via [Noisy Pixel’s newsroom contact](https://noisypixel.net/staff/)
+**To:** For Azario Lopez via [Noisy Pixel’s newsroom contact](https://noisypixel.net/staff/)
 
-**Subject** · Alchemy’s free Windows deckbuilder demo is live on Steam
+**Subject:** Alchemy’s free Windows deckbuilder demo is live on Steam
 
 Offer the full game here. Add the key and access details only if the form allows private review-code delivery. Otherwise send them through the recipient’s verified private editorial or business inbox.
 
@@ -789,11 +745,9 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > I can send a complimentary Steam key for the full Windows game to your editorial or business inbox.
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit with screenshots and fact sheet](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit with screenshots and fact sheet](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -801,9 +755,9 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### TheSixthAxis
 
-**To** · For Jason Coles via [TheSixthAxis’s developer contact](https://www.thesixthaxis.com/staff/)
+**To:** For Jason Coles via [TheSixthAxis’s developer contact](https://www.thesixthaxis.com/staff/)
 
-**Subject** · Alchemy PC review copy for TheSixthAxis
+**Subject:** Alchemy PC review copy for TheSixthAxis
 
 > Hi Jason,
 >
@@ -811,13 +765,12 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > You bring a companion into one-on-one card battles, then return to the Homestead with new gear and Talents to work with. I’d be curious to hear what you make of the progression and how it changes the kinds of decks you build across the Campaign.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_THESIXTHAXIS]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_THESIXTHAXIS]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit and fact sheet](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -825,9 +778,9 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### 3DJuegos
 
-**To** · `3djuegos-redaccion@webedia-group.com`, for Rubén Márquez
+**To:** `3djuegos-redaccion@webedia-group.com`, for Rubén Márquez
 
-**Subject** · Alchemy estrena demo gratuita en español en Steam
+**Subject:** Alchemy estrena demo gratuita en español en Steam
 
 Use after the public Windows demo’s Spain Spanish interface and localized links are verified.
 
@@ -837,15 +790,13 @@ Use after the public Windows demo’s Spain Spanish interface and localized link
 >
 > La demo gratuita, con interfaz en español de España, incluye el primer acto de la Campaña. Empiezas como Caballero y puedes desbloquear al Pícaro y al Explorador.
 >
-> Clave de Steam de cortesía para el juego completo en Windows · **[STEAM_KEY_3DJUEGOS]** · [Canjear en Steam](https://store.steampowered.com/account/registerkey)
+> **Clave de Steam de cortesía (juego completo en Windows):** **[STEAM_KEY_3DJUEGOS]** ([Canjear en Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING_ES]**
 >
-> Demo gratuita en Steam · **[STEAM_DEMO_URL_ES]**
->
-> Página del juego completo · **[STEAM_PAGE_URL_ES]**
->
-> [Tráiler de Knight and Blood Countess](https://alchemythegame.com/es/press/#trailer) · [Kit de prensa en español](https://alchemythegame.com/es/press/)
+> - **Demo gratuita en Steam:** **[STEAM_DEMO_URL_ES]**
+> - **Página del juego completo:** **[STEAM_PAGE_URL_ES]**
+> - **Material de prensa:** [Tráiler de Knight and Blood Countess](https://alchemythegame.com/es/press/#trailer) · [Kit de prensa en español](https://alchemythegame.com/es/press/)
 >
 > Gracias,
 >
@@ -853,9 +804,9 @@ Use after the public Windows demo’s Spain Spanish interface and localized link
 
 ### Caleb Gannon Gaming
 
-**To** · `calebgannonllc@gmail.com`
+**To:** `calebgannonllc@gmail.com`
 
-**Subject** · Alchemy Steam key for a Wildwood Draft first look
+**Subject:** Alchemy Steam key for a Wildwood Draft first look
 
 > Hi Caleb,
 >
@@ -863,13 +814,12 @@ Use after the public Windows demo’s Spain Spanish interface and localized link
 >
 > Wildwood Draft opens with a question I’d enjoy hearing you think through: how long do you stick with the plan from your opening picks when later card rewards pull you in another direction?
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_CALEB_GANNON]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_CALEB_GANNON]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -877,23 +827,22 @@ Use after the public Windows demo’s Spain Spanish interface and localized link
 
 ### The Gaming CPA
 
-**To** · `devs@thegamingcpa.com`
+**To:** `devs@thegamingcpa.com`
 
-**Subject** · Alchemy Steam key for a Poison draft challenge
+**Subject:** Alchemy Steam key for a Poison draft challenge
 
 > Hi there,
 >
-> I saw your zero-energy Slay the Spire 2 challenge and thought Wildwood Draft in Alchemy—a fantasy roguelite deckbuilder for Windows—might be a fun fit.
+> I saw your zero-energy Slay the Spire 2 challenge and thought Wildwood Draft in Alchemy, a fantasy roguelite deckbuilder for Windows, might be a fun fit.
 >
 > You can draft a deck with Poison as the goal and see how far damage over time carries you through a boss gauntlet, balancing long-term scaling against cards that solve the next fight.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_THE_GAMING_CPA]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_THE_GAMING_CPA]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -901,13 +850,13 @@ Use after the public Windows demo’s Spain Spanish interface and localized link
 
 ### ROGUELIKE gems
 
-**To** · [ROGUELIKE gems](https://store.steampowered.com/curator/38337801-ROGUELIKE-gems/) via Curator Connect
+**To:** [ROGUELIKE gems](https://store.steampowered.com/curator/38337801-ROGUELIKE-gems/) via Curator Connect
 
 > Alchemy is a Windows roguelite deckbuilder. Take a companion into one-on-one card battles, then see where your build takes you in the branching Labyrinth.
 
 ### IndieGems
 
-**To** · [IndieGems](https://store.steampowered.com/curator/32732116-IndieGems/) via Curator Connect
+**To:** [IndieGems](https://store.steampowered.com/curator/32732116-IndieGems/) via Curator Connect
 
 > Full Windows game. In Alchemy, build around Burn, Poison or Stun alongside a companion. New Talents and gear at the Homestead can change what you try on the next run.
 
@@ -917,9 +866,9 @@ Use the [sixth-wave shortlist](./SteamOutreachShortlist.md#sixth-wave) to review
 
 ### RPG Magazine
 
-**To** · [Formulaire de RPG Magazine](https://rpgmagazine.fr/contact/), objet Presse
+**To:** [Formulaire de RPG Magazine](https://rpgmagazine.fr/contact/), objet Presse
 
-**Subject** · Presse — Alchemy propose une démo gratuite en français sur Steam
+**Subject:** Presse — Alchemy propose une démo gratuite en français sur Steam
 
 Use after verifying the French interface in the public Windows demo.
 
@@ -933,11 +882,9 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > Je peux envoyer une clé Steam pour le jeu complet sur Windows à la rédaction.
 >
-> Démo gratuite sur Steam · **[STEAM_DEMO_URL_FR]**
->
-> Page du jeu complet · **[STEAM_PAGE_URL_FR]**
->
-> [Bande-annonce de gameplay](https://alchemythegame.com/fr/press/#trailer) · [Dossier de presse en français](https://alchemythegame.com/fr/press/)
+> - **Démo gratuite sur Steam :** **[STEAM_DEMO_URL_FR]**
+> - **Page du jeu complet :** **[STEAM_PAGE_URL_FR]**
+> - **Médias :** [Bande-annonce de gameplay](https://alchemythegame.com/fr/press/#trailer) · [Dossier de presse en français](https://alchemythegame.com/fr/press/)
 >
 > Merci,
 >
@@ -945,9 +892,9 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### Game\*Spark
 
-**To** · [編集部へのリリース送付フォーム](https://www.iid.co.jp/contact/media_contact.html?recipient=gamespark) · Select **Game\*Spark** and **リリース送付**
+**To:** [編集部へのリリース送付フォーム](https://www.iid.co.jp/contact/media_contact.html?recipient=gamespark) · Select **Game\*Spark** and **リリース送付**
 
-**Subject** · 『Alchemy』日本語対応の無料体験版をSteamで配信開始
+**Subject:** 『Alchemy』日本語対応の無料体験版をSteamで配信開始
 
 Use after verifying the Japanese interface in the public Windows demo.
 
@@ -961,11 +908,9 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > ご希望でしたら、編集部宛てにWindows向け製品版のSteamキーをお送りします。
 >
-> Steam無料体験版 · **[STEAM_DEMO_URL_JA]**
->
-> 製品版のSteamストアページ · **[STEAM_PAGE_URL_JA]**
->
-> [ゲームプレイトレーラー](https://alchemythegame.com/ja/press/#trailer) · [日本語プレスキット](https://alchemythegame.com/ja/press/)
+> - **Steam無料体験版：** **[STEAM_DEMO_URL_JA]**
+> - **製品版のSteamストアページ：** **[STEAM_PAGE_URL_JA]**
+> - **関連素材：** [ゲームプレイトレーラー](https://alchemythegame.com/ja/press/#trailer) · [日本語プレスキット](https://alchemythegame.com/ja/press/)
 >
 > よろしくお願いいたします。
 >
@@ -973,9 +918,16 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### Roguedex
 
-**To** · [Roguedex’s developer form](https://roguedex.gg/submit/)
+**To:** [Roguedex’s developer form](https://roguedex.gg/submit/)
 
-**Form fields** · Game name **Alchemy** · Studio or developer **Alchemy** · Store page **[STEAM_PAGE_URL]** · Release status **[CURRENT_PUBLIC_STEAM_STATUS]** · Demo or gameplay link **[STEAM_DEMO_URL]** · Contact email **[PRESS_CONTACT_EMAIL]**
+**Form fields**
+
+- **Game name:** Alchemy
+- **Studio or developer:** Alchemy
+- **Store page:** **[STEAM_PAGE_URL]**
+- **Release status:** **[CURRENT_PUBLIC_STEAM_STATUS]**
+- **Demo or gameplay link:** **[STEAM_DEMO_URL]**
+- **Contact email:** **[PRESS_CONTACT_EMAIL]**
 
 The form explicitly asks developers to send public links and omit keys. Offer a full-game key only if Roguedex follows up and requests it privately. Leave the optional release date empty until it is public. Confirm the studio or developer entry and the authorized representative before submitting.
 
@@ -985,15 +937,14 @@ The form explicitly asks developers to send public links and omit keys. Offer a 
 >
 > The free Steam demo covers Act 1 of the Campaign. Start as the Knight, unlock the Rogue and Ranger, then replay the act with a different hero and build.
 >
-> Gameplay trailer · https://alchemythegame.com/press/#trailer
->
-> Press kit · https://alchemythegame.com/press/
+> - Gameplay trailer: https://alchemythegame.com/press/#trailer
+> - Press kit: https://alchemythegame.com/press/
 
 ### DaiShimaVT
 
-**To** · `daishimavt@gmail.com`
+**To:** `daishimavt@gmail.com`
 
-**Subject** · Alchemy’s Steam demo for an Act 1 first look
+**Subject:** Alchemy’s Steam demo for an Act 1 first look
 
 > Hi Dai,
 >
@@ -1001,15 +952,13 @@ The form explicitly asks developers to send public links and omit keys. Offer a 
 >
 > The free demo starts with the Knight in Act 1, and unlocking the Rogue and Ranger lets you replay the act with a completely different deck.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_DAISHIMAVT]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_DAISHIMAVT]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1017,23 +966,22 @@ The form explicitly asks developers to send public links and omit keys. Offer a 
 
 ### Northernlion
 
-**To** · `northernlionbusiness@gmail.com`
+**To:** `northernlionbusiness@gmail.com`
 
-**Subject** · Alchemy Steam key for a Wildwood Draft run
+**Subject:** Alchemy Steam key for a Wildwood Draft run
 
 > Hi Ryan,
 >
 > I enjoyed seeing you try the Shroom and Gloom demo. I’m making Alchemy, a fantasy roguelite deckbuilder for Windows with an endless boss gauntlet called Wildwood Draft.
 >
-> Each pick asks whether to push a combo—like building Burn to trigger Frostfire—or take a card that simply gets you through the next fight.
+> Each pick asks whether to push a combo (like building Burn into Frostfire) or take a card that simply gets you through the next fight.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_NORTHERNLION]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_NORTHERNLION]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1041,11 +989,11 @@ The form explicitly asks developers to send public links and omit keys. Offer a 
 
 ### GROGPOD
 
-**To** · `grogpodzone@gmail.com`
+**To:** `grogpodzone@gmail.com`
 
 Use the first key for one host. If another host wants to play for the segment, provide a separate key directly.
 
-**Subject** · Alchemy Steam review copy for GROGPOD
+**Subject:** Alchemy Steam review copy for GROGPOD
 
 > Hi GROGPOD team,
 >
@@ -1053,13 +1001,12 @@ Use the first key for one host. If another host wants to play for the segment, p
 >
 > In the Campaign, your hero and companion shape your picks, with Talents and gear to unlock between runs. Wildwood Draft puts those deckbuilding choices up front and sends you straight into a gauntlet of bosses.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_GROGPOD]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_GROGPOD]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1067,7 +1014,7 @@ Use the first key for one host. If another host wants to play for the segment, p
 
 ### Noobsnoplay
 
-**To** · [Noobsnoplay](https://store.steampowered.com/curator/45995593/) via Curator Connect
+**To:** [Noobsnoplay](https://store.steampowered.com/curator/45995593/) via Curator Connect
 
 > Alchemy is a Windows roguelite deckbuilder. Pick a hero and a companion with abilities of their own, then build around Burn, Poison or Stun in one-on-one card battles.
 
@@ -1077,9 +1024,9 @@ Use the [seventh-wave shortlist](./SteamOutreachShortlist.md#seventh-wave) to re
 
 ### No Time For Reviews
 
-**To** · `info@notimereviews.com`, for Feor
+**To:** `info@notimereviews.com`, for Feor
 
-**Subject** · Alchemy’s free Steam demo for a deckbuilding first look
+**Subject:** Alchemy’s free Steam demo for a deckbuilding first look
 
 > Hi Feor,
 >
@@ -1087,15 +1034,13 @@ Use the [seventh-wave shortlist](./SteamOutreachShortlist.md#seventh-wave) to re
 >
 > You can draft cards that stack Poison to wear enemies down, then decide at each reward screen whether to double down or pivot. The free Windows demo covers Act 1, and you can replay it as the Rogue or Ranger once unlocked.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_NO_TIME_FOR_REVIEWS]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_NO_TIME_FOR_REVIEWS]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1103,9 +1048,9 @@ Use the [seventh-wave shortlist](./SteamOutreachShortlist.md#seventh-wave) to re
 
 ### JVMag
 
-**To** · `info@jvmag.ch`, pour LaPartduLion
+**To:** `info@jvmag.ch`, pour LaPartduLion
 
-**Subject** · Alchemy, un deckbuilder de fantasy avec une démo en français sur Steam
+**Subject:** Alchemy, un deckbuilder de fantasy avec une démo en français sur Steam
 
 Use after verifying the French interface in the public Windows demo.
 
@@ -1115,15 +1060,13 @@ Use after verifying the French interface in the public Windows demo.
 >
 > La démo permet de jouer le premier acte de la Campagne avec un compagnon à vos côtés. Accumulez de la Brûlure et laissez-la infliger des dégâts : si la Brûlure reste assez forte lorsqu’une attaque gèle l’ennemi, vous pouvez déclencher Feu de givre et lui retirer son Armure. Deux autres héros se débloquent au fil des parties.
 >
-> Clé Steam offerte pour le jeu complet sur Windows · **[STEAM_KEY_JVMAG]** · [Activer la clé sur Steam](https://store.steampowered.com/account/registerkey)
+> **Clé Steam offerte (jeu complet sur Windows) :** **[STEAM_KEY_JVMAG]** ([Activer la clé sur Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING_FR]**
 >
-> Démo gratuite sur Steam · **[STEAM_DEMO_URL_FR]**
->
-> Page du jeu complet · **[STEAM_PAGE_URL_FR]**
->
-> [Bande-annonce de gameplay](https://alchemythegame.com/fr/press/#trailer) · [Dossier de presse en français](https://alchemythegame.com/fr/press/)
+> - **Démo gratuite sur Steam :** **[STEAM_DEMO_URL_FR]**
+> - **Page du jeu complet :** **[STEAM_PAGE_URL_FR]**
+> - **Médias :** [Bande-annonce de gameplay](https://alchemythegame.com/fr/press/#trailer) · [Dossier de presse en français](https://alchemythegame.com/fr/press/)
 >
 > Merci,
 >
@@ -1131,9 +1074,9 @@ Use after verifying the French interface in the public Windows demo.
 
 ### PC Gamer
 
-**To** · `editors@pcgamer.com`, for Elie Gould
+**To:** `editors@pcgamer.com`, for Elie Gould
 
-**Subject** · Alchemy PC preview key for Elie Gould
+**Subject:** Alchemy PC preview key for Elie Gould
 
 > Hi Elie,
 >
@@ -1141,13 +1084,12 @@ Use after verifying the French interface in the public Windows demo.
 >
 > In Wildwood Draft, you build a deck for a boss gauntlet. The choice I keep coming back to is when to spend a pick on the Burn strategy I’m building versus taking a card that simply gets me through the next fight.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_PC_GAMER]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_PC_GAMER]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1155,9 +1097,9 @@ Use after verifying the French interface in the public Windows demo.
 
 ### Ukernan Gaming
 
-**To** · `ukernangaming@gmail.com`
+**To:** `ukernangaming@gmail.com`
 
-**Subject** · Alchemy, un roguelite de cartas con demo en español en Steam
+**Subject:** Alchemy, un roguelite de cartas con demo en español en Steam
 
 Use after verifying the Spain Spanish interface in the public Windows demo.
 
@@ -1167,15 +1109,13 @@ Use after verifying the Spain Spanish interface in the public Windows demo.
 >
 > La demo gratuita tiene interfaz en español de España e incluye el primer acto de la Campaña. Empiezas como Caballero y puedes desbloquear al Pícaro y al Explorador.
 >
-> Clave de Steam de cortesía para el juego completo en Windows · **[STEAM_KEY_UKERNAN_GAMING]** · [Canjear en Steam](https://store.steampowered.com/account/registerkey)
+> **Clave de Steam de cortesía (juego completo en Windows):** **[STEAM_KEY_UKERNAN_GAMING]** ([Canjear en Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING_ES]**
 >
-> Demo gratuita en Steam · **[STEAM_DEMO_URL_ES]**
->
-> Página del juego completo · **[STEAM_PAGE_URL_ES]**
->
-> [Tráiler de jugabilidad](https://alchemythegame.com/es/press/#trailer) · [Kit de prensa en español](https://alchemythegame.com/es/press/)
+> - **Demo gratuita en Steam:** **[STEAM_DEMO_URL_ES]**
+> - **Página del juego completo:** **[STEAM_PAGE_URL_ES]**
+> - **Material de prensa:** [Tráiler de jugabilidad](https://alchemythegame.com/es/press/#trailer) · [Kit de prensa en español](https://alchemythegame.com/es/press/)
 >
 > Gracias,
 >
@@ -1183,25 +1123,23 @@ Use after verifying the Spain Spanish interface in the public Windows demo.
 
 ### Totally Tabled
 
-**To** · `totallytabledgaming@gmail.com`
+**To:** `totallytabledgaming@gmail.com`
 
-**Subject** · Alchemy’s solo deckbuilding demo for Totally Digital
+**Subject:** Alchemy’s solo deckbuilding demo for Totally Digital
 
 > Hi Totally Tabled,
 >
 > Your Totally Digital video on Moonsigil Atlas made it easy to follow every decision in a turn. I thought Alchemy, a solo fantasy deckbuilder for Windows, might fit the series well.
 >
-> Card sequencing drives the fight: once a strong Burn has dealt damage and still has stacks left, freezing the enemy with a Freeze attack triggers Frostfire and strips Armor ahead of your next hit. The free demo starts with the Knight in Campaign Act 1.
+> Card sequencing drives the fight: once a strong Burn has dealt damage and still has stacks left, landing a Freeze attack to freeze the enemy triggers Frostfire and strips Armor ahead of your next hit. The free demo starts with the Knight in Campaign Act 1.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_TOTALLY_TABLED]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_TOTALLY_TABLED]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1209,9 +1147,9 @@ Use after verifying the Spain Spanish interface in the public Windows demo.
 
 ### Pobre Gamer
 
-**To** · `contatopobregamer@gmail.com`
+**To:** `contatopobregamer@gmail.com`
 
-**Subject** · Chave de Alchemy na Steam para gameplay no PC
+**Subject:** Chave de Alchemy na Steam para gameplay no PC
 
 Use after verifying the Brazilian Portuguese interface in the full Windows game.
 
@@ -1221,13 +1159,12 @@ Use after verifying the Brazilian Portuguese interface in the full Windows game.
 >
 > No começo da Campanha, dá para mostrar o Cavaleiro em ação com um companheiro e como o baralho vai mudando com as cartas que você escolhe depois de cada batalha.
 >
-> Chave Steam gratuita para o jogo completo no Windows, com interface em português do Brasil · **[STEAM_KEY_POBRE_GAMER]** · [Resgatar na Steam](https://store.steampowered.com/account/registerkey)
+> **Chave Steam gratuita (jogo completo no Windows, em português do Brasil):** **[STEAM_KEY_POBRE_GAMER]** ([Resgatar na Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING_PT_BR]**
 >
-> Página na Steam · **[STEAM_PAGE_URL_PT_BR]**
->
-> [Trailer de gameplay](https://alchemythegame.com/pt-BR/press/#trailer) · [Kit de imprensa em português](https://alchemythegame.com/pt-BR/press/)
+> - **Página na Steam:** **[STEAM_PAGE_URL_PT_BR]**
+> - **Mídia:** [Trailer de gameplay](https://alchemythegame.com/pt-BR/press/#trailer) · [Kit de imprensa em português](https://alchemythegame.com/pt-BR/press/)
 >
 > Valeu!
 >
@@ -1235,9 +1172,9 @@ Use after verifying the Brazilian Portuguese interface in the full Windows game.
 
 ### All Things Big and Small
 
-**To** · [All Things Big and Small](https://store.steampowered.com/curator/42812288-All-Things-Big-and-Small/) via Curator Connect
+**To:** [All Things Big and Small](https://store.steampowered.com/curator/42812288-All-Things-Big-and-Small/) via Curator Connect
 
-> Full Windows game. In Alchemy, a companion brings abilities into card battles. Between runs, new Talents and gear can change the deck you build for the next one.
+> Full Windows game. In Alchemy, your companion brings its own abilities into card battles. Between runs, new Talents and gear can change the deck you build for the next one.
 
 ## Eighth-wave pitches
 
@@ -1245,9 +1182,9 @@ Use the [eighth-wave shortlist](./SteamOutreachShortlist.md#eighth-wave) for the
 
 ### Hey Poor Player
 
-**To** · `deadpixels@heypoorplayer.com`, for Josh Speer
+**To:** `deadpixels@heypoorplayer.com`, for Josh Speer
 
-**Subject** · Alchemy Windows review key for Josh Speer
+**Subject:** Alchemy Windows review key for Josh Speer
 
 > Hi Francis,
 >
@@ -1255,13 +1192,12 @@ Use the [eighth-wave shortlist](./SteamOutreachShortlist.md#eighth-wave) for the
 >
 > Alchemy is a fantasy roguelite deckbuilder for Windows where you bring a companion into one-on-one card battles. In the Campaign you can build up Stun to skip an enemy’s turn, then return to the Homestead for new Talents and gear—and the branching Labyrinth gives those builds another setting to put to the test.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_HEY_POOR_PLAYER]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_HEY_POOR_PLAYER]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1269,9 +1205,9 @@ Use the [eighth-wave shortlist](./SteamOutreachShortlist.md#eighth-wave) for the
 
 ### Cutscene
 
-**To** · `presse@cutscene.fr`, à l’attention de Nicolas Deleplace
+**To:** `presse@cutscene.fr`, à l’attention de Nicolas Deleplace
 
-**Subject** · Alchemy, une clé de test Steam pour Cutscene
+**Subject:** Alchemy, une clé de test Steam pour Cutscene
 
 Verify the French interface in the full Windows game. The press desk asks for the release date. Fill the line with the approved public date in French or use « Date à annoncer ».
 
@@ -1281,13 +1217,12 @@ Verify the French interface in the full Windows game. The press desk asks for th
 >
 > Dans la Campagne, on compose son deck au fil des combats et on fait évoluer son Domaine entre les parties. Dans le Labyrinthe, les embranchements donnent d’autres occasions de mettre ses choix de cartes à l’épreuve.
 >
-> Clé Steam offerte pour le jeu complet sur Windows, jouable en français · **[STEAM_KEY_CUTSCENE]** · [Activer la clé sur Steam](https://store.steampowered.com/account/registerkey)
+> **Clé Steam offerte (jeu complet sur Windows, en français) :** **[STEAM_KEY_CUTSCENE]** ([Activer la clé sur Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING_FR]**
 >
-> Sortie sur Steam · **[FR_RELEASE_DATE]** · **[STEAM_PAGE_URL_FR]**
->
-> [Bande-annonce de gameplay](https://alchemythegame.com/fr/press/#trailer) · [Dossier de presse en français](https://alchemythegame.com/fr/press/)
+> - **Sortie sur Steam :** **[FR_RELEASE_DATE]** · **[STEAM_PAGE_URL_FR]**
+> - **Médias :** [Bande-annonce de gameplay](https://alchemythegame.com/fr/press/#trailer) · [Dossier de presse en français](https://alchemythegame.com/fr/press/)
 >
 > Merci,
 >
@@ -1295,9 +1230,9 @@ Verify the French interface in the full Windows game. The press desk asks for th
 
 ### Indie Freaks
 
-**To** · `contact@indie-freaks.com`
+**To:** `contact@indie-freaks.com`
 
-**Subject** · 『Alchemy』の日本語対応体験版がSteamで配信開始
+**Subject:** 『Alchemy』の日本語対応体験版がSteamで配信開始
 
 Use after verifying the public Windows demo’s Japanese interface.
 
@@ -1307,15 +1242,13 @@ Use after verifying the public Windows demo’s Japanese interface.
 >
 > 一対一のカードバトルでは、連れていく仲間の能力も使いながら、カードを出す順番を考えます。たとえば、気絶を蓄積すると、敵のターンを飛ばせます。日本語対応の体験版では、キャンペーンの第1幕をプレイできます。
 >
-> Windows向け製品版の提供用Steamキー · **[STEAM_KEY_INDIE_FREAKS]** · [Steamでキーを有効化](https://store.steampowered.com/account/registerkey)
+> **Windows向け製品版の提供用Steamキー：** **[STEAM_KEY_INDIE_FREAKS]**（[Steamでキーを有効化](https://store.steampowered.com/account/registerkey)）
 >
 > **[REVIEW_ACCESS_AND_TIMING_JA]**
 >
-> Steam無料体験版 · **[STEAM_DEMO_URL_JA]**
->
-> 製品版のSteamストアページ · **[STEAM_PAGE_URL_JA]**
->
-> [ゲームプレイトレーラー](https://alchemythegame.com/ja/press/#trailer) · [日本語プレスキット](https://alchemythegame.com/ja/press/)
+> - **Steam無料体験版：** **[STEAM_DEMO_URL_JA]**
+> - **製品版のSteamストアページ：** **[STEAM_PAGE_URL_JA]**
+> - **関連素材：** [ゲームプレイトレーラー](https://alchemythegame.com/ja/press/#trailer) · [日本語プレスキット](https://alchemythegame.com/ja/press/)
 >
 > よろしくお願いいたします。
 >
@@ -1323,9 +1256,9 @@ Use after verifying the public Windows demo’s Japanese interface.
 
 ### Merkaba18
 
-**To** · `merkabagaming@gmail.com`
+**To:** `merkabagaming@gmail.com`
 
-**Subject** · Alchemy Steam key for a Before You Buy review
+**Subject:** Alchemy Steam key for a Before You Buy review
 
 > Hi Merkaba18,
 >
@@ -1333,13 +1266,12 @@ Use after verifying the public Windows demo’s Japanese interface.
 >
 > The Campaign lets you learn what your hero and companion can do together, and the branching Labyrinth puts those choices under pressure as you decide where to push the deck you’ve built.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_MERKABA18]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_MERKABA18]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1347,9 +1279,9 @@ Use after verifying the public Windows demo’s Japanese interface.
 
 ### Skoottie
 
-**To** · `skoottie@clovertalent.gg`, for Skoottie
+**To:** `skoottie@clovertalent.gg`, for Skoottie
 
-**Subject** · Alchemy Steam key for a three-act Campaign clear
+**Subject:** Alchemy Steam key for a three-act Campaign clear
 
 > Hi Skoottie,
 >
@@ -1357,13 +1289,12 @@ Use after verifying the public Windows demo’s Japanese interface.
 >
 > Start with the Knight and see how your strategy evolves as you unlock new heroes and companions on the road to a full clear.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_SKOOTTIE]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_SKOOTTIE]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1371,7 +1302,7 @@ Use after verifying the public Windows demo’s Japanese interface.
 
 ### RoguePod LiteCast
 
-**To** · Game suggestions in the [official RoguePod LiteCast Discord](https://discord.gg/EEwq9VGGKb)
+**To:** Game suggestions in the [official RoguePod LiteCast Discord](https://discord.gg/EEwq9VGGKb)
 
 Send after the full Windows game is live and confirm the channel permits developer suggestions. Offer each interested host a separate full-game key through an approved private route.
 
@@ -1383,7 +1314,7 @@ Send after the full Windows game is live and confirm the channel permits develop
 
 ### GogetaSuperx
 
-**To** · [GogetaSuperx](https://store.steampowered.com/curator/44917508/) via Curator Connect
+**To:** [GogetaSuperx](https://store.steampowered.com/curator/44917508/) via Curator Connect
 
 > Alchemy is a Windows roguelite deckbuilder. In one-on-one card duels, build up Burn and let it deal damage, then try to land a Freeze attack that strips Armor with Frostfire.
 
@@ -1393,9 +1324,9 @@ Use the [ninth-wave shortlist](./SteamOutreachShortlist.md#ninth-wave) to review
 
 ### 4Gamer.net
 
-**To** · [4Gamer編集部へのお問い合わせ](https://www.4gamer.net/secure/mail/form.php) · Select **ニュースリリースの送付について** under **パブリッシャーおよびデベロッパーの皆様**
+**To:** [4Gamer編集部へのお問い合わせ](https://www.4gamer.net/secure/mail/form.php) · Select **ニュースリリースの送付について** under **パブリッシャーおよびデベロッパーの皆様**
 
-**Form headline** · 『Alchemy』の日本語対応無料体験版をSteamで配信開始
+**Form headline:** 『Alchemy』の日本語対応無料体験版をSteamで配信開始
 
 Use after verifying the Japanese interface in the public Windows demo. Put the headline above the message in **お問い合わせ内容**.
 
@@ -1409,11 +1340,9 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > ご希望でしたら、編集部宛てにWindows向け製品版のSteamキーをお送りします。
 >
-> Steam無料体験版 · **[STEAM_DEMO_URL_JA]**
->
-> 製品版のSteamストアページ · **[STEAM_PAGE_URL_JA]**
->
-> [ゲームプレイトレーラー](https://alchemythegame.com/ja/press/#trailer) · [日本語プレスキット](https://alchemythegame.com/ja/press/)
+> - **Steam無料体験版：** **[STEAM_DEMO_URL_JA]**
+> - **製品版のSteamストアページ：** **[STEAM_PAGE_URL_JA]**
+> - **関連素材：** [ゲームプレイトレーラー](https://alchemythegame.com/ja/press/#trailer) · [日本語プレスキット](https://alchemythegame.com/ja/press/)
 >
 > よろしくお願いいたします。
 >
@@ -1421,9 +1350,9 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### ZTGD
 
-**To** · `press@ztgd.com`, for Anthony Mann
+**To:** `press@ztgd.com`, for Anthony Mann
 
-**Subject** · Alchemy PC review key for Anthony Mann
+**Subject:** Alchemy PC review key for Anthony Mann
 
 > Hi Anthony,
 >
@@ -1431,13 +1360,12 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > I’m making Alchemy, a fantasy roguelite deckbuilder for Windows. Each companion you bring into battle has abilities of its own, so a card you’d pass up in one run can become the centerpiece of the next.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_ZTGD]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_ZTGD]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1445,9 +1373,9 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### Killscreen
 
-**To** · `hello@killscreen.com`
+**To:** `hello@killscreen.com`
 
-**Subject** · Alchemy demo for a closer look at card duels with companions
+**Subject:** Alchemy demo for a closer look at card duels with companions
 
 > Hi Killscreen team,
 >
@@ -1455,15 +1383,13 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > Swapping companions can push you toward a completely different strategy even with the same hero, reshaping which reward cards you value after every fight. The free Windows demo covers Campaign Act 1.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_KILLSCREEN]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_KILLSCREEN]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1471,25 +1397,23 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### Indie Game Joe
 
-**To** · `info@indiegamejoe.com`
+**To:** `info@indiegamejoe.com`
 
-**Subject** · Alchemy Steam demo with a Frostfire combo to show
+**Subject:** Alchemy Steam demo with a Frostfire combo to show
 
 > Hi Joe,
 >
 > I liked how your Stack Order clip made the card-placement mechanic click in a single example. For a Steam demo short, Alchemy has a setup and payoff you can show in one fight.
 >
-> Build up Burn and let it deal damage—then, while enough Burn remains, freeze the enemy with a Freeze attack to trigger Frostfire and strip its Armor. The free Windows demo starts you in Campaign Act 1 as the Knight.
+> Build up Burn and let it deal damage—then, while enough Burn remains, follow up with a Freeze attack to freeze the enemy, trigger Frostfire and strip its Armor. The free Windows demo starts you in Campaign Act 1 as the Knight.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_INDIE_GAME_JOE]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_INDIE_GAME_JOE]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1497,9 +1421,9 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### BaerTaffy
 
-**To** · `baertaffyyt@gmail.com`
+**To:** `baertaffyyt@gmail.com`
 
-**Subject** · Alchemy Steam demo for Roguelike Roulette
+**Subject:** Alchemy Steam demo for Roguelike Roulette
 
 > Hi Baer,
 >
@@ -1507,15 +1431,13 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > Early on, you’re choosing whether to stack Poison over several turns or build up Stun to make enemies skip their turn.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_BAERTAFFY]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_BAERTAFFY]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1523,9 +1445,9 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### quill18
 
-**To** · `quill18@quill18.com`
+**To:** `quill18@quill18.com`
 
-**Subject** · Alchemy Steam key for a Labyrinth first run
+**Subject:** Alchemy Steam key for a Labyrinth first run
 
 > Hi quill18,
 >
@@ -1533,13 +1455,12 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > Alchemy is a fantasy roguelite deckbuilder for Windows. In the branching Labyrinth, your companion and current cards determine which paths are worth the risk.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_QUILL18]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_QUILL18]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1547,7 +1468,7 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### Trend Addict Games (T.A.G.)
 
-**To** · [Trend Addict Games (T.A.G.)](https://store.steampowered.com/curator/45121870/) via Curator Connect
+**To:** [Trend Addict Games (T.A.G.)](https://store.steampowered.com/curator/45121870/) via Curator Connect
 
 > Alchemy is a Windows roguelite deckbuilder. Bring a companion through a three-act Campaign, or draft a deck and see how far it takes you against a gauntlet of bosses.
 
@@ -1557,9 +1478,9 @@ Use the [tenth-wave shortlist](./SteamOutreachShortlist.md#tenth-wave) to review
 
 ### Indie Game Reviewer
 
-**To** · For TheOvermatt via the [Indie Game Reviewer contact form](https://indiegamereviewer.com/contact-indie-game-reviewer/)
+**To:** For TheOvermatt via the [Indie Game Reviewer contact form](https://indiegamereviewer.com/contact-indie-game-reviewer/)
 
-**Subject** · Alchemy Windows review submission for TheOvermatt
+**Subject:** Alchemy Windows review copy for TheOvermatt
 
 The outlet requests two redemption codes. Confirm the form delivers privately to IGR before inserting them.
 
@@ -1569,13 +1490,12 @@ The outlet requests two redemption codes. Confirm the form delivers privately to
 >
 > Each companion brings its own abilities into one-on-one card battles, so the partner you pick reshapes which cards you want in your deck.
 >
-> Two complimentary Steam keys for the full Windows game · **[STEAM_KEY_IGR_1]** and **[STEAM_KEY_IGR_2]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Two complimentary Steam keys (full Windows game):** **[STEAM_KEY_IGR_1]** and **[STEAM_KEY_IGR_2]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1583,25 +1503,23 @@ The outlet requests two redemption codes. Confirm the form delivers privately to
 
 ### GamesRadar+
 
-**To** · `news@gamesradar.com`, for Oscar Taylor-Kent
+**To:** `news@gamesradar.com`, for Oscar Taylor-Kent
 
-**Subject** · Alchemy’s card duels for a Steam demo hands-on
+**Subject:** Alchemy’s card duels for a Steam demo hands-on
 
 > Hi Oscar,
 >
 > Your Vampire Crawlers demo piece highlighted how quickly a player can start putting combos together. I’m making Alchemy, a fantasy roguelite deckbuilder for Windows where card order creates those payoffs.
 >
-> One reaction to watch for is Frostfire: build up Burn and let it tick, then freeze the enemy with a Freeze attack while enough Burn remains to detonate it and strip Armor. The free demo follows the Knight through Act 1 of the Campaign.
+> One reaction to watch for is Frostfire: build up Burn and let it tick, then land a Freeze attack that freezes the enemy while enough Burn remains to detonate it and strip Armor. The free demo follows the Knight through Act 1 of the Campaign.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_GAMESRADAR]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_GAMESRADAR]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1609,9 +1527,9 @@ The outlet requests two redemption codes. Confirm the form delivers privately to
 
 ### GameStar
 
-**To** · For Dennis Zirkler via [Kontakt zur Redaktion](https://www.gamestar.de/kontakt/)
+**To:** For Dennis Zirkler via [Kontakt zur Redaktion](https://www.gamestar.de/kontakt/)
 
-**Form subject** · Alchemy erscheint am [DE_RELEASE_DATE] auf Steam
+**Form subject:** Alchemy erscheint am [DE_RELEASE_DATE] auf Steam
 
 Use only after the Windows release date is public and the German Windows demo is playable. If submitting on or after release, confirm purchase and install access and update the tense.
 
@@ -1625,11 +1543,9 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > Für einen eigenen Eindruck schicke ich der Redaktion gern einen Steam-Key für die Windows-Vollversion.
 >
-> Kostenlose Demo auf Steam · **[STEAM_DEMO_URL_DE]**
->
-> Steam-Seite des Hauptspiels · **[STEAM_PAGE_URL_DE]**
->
-> [Gameplay-Trailer](https://alchemythegame.com/de/press/#trailer) · [Deutsches Pressematerial](https://alchemythegame.com/de/press/)
+> - **Kostenlose Demo auf Steam:** **[STEAM_DEMO_URL_DE]**
+> - **Steam-Seite des Hauptspiels:** **[STEAM_PAGE_URL_DE]**
+> - **Pressematerial:** [Gameplay-Trailer](https://alchemythegame.com/de/press/#trailer) · [Deutsches Pressematerial](https://alchemythegame.com/de/press/)
 >
 > Viele Grüße
 >
@@ -1637,9 +1553,9 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### The Geekly Grind
 
-**To** · `contact@thegeeklygrind.com`, for Sam Kahn
+**To:** `contact@thegeeklygrind.com`, for Sam Kahn
 
-**Subject** · Alchemy Windows review copy for Sam Kahn
+**Subject:** Alchemy Windows review copy for Sam Kahn
 
 > Hi Sam,
 >
@@ -1647,13 +1563,12 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > Across the Campaign, gear and Talents earned between runs can turn a card you previously passed on into one worth building around the next time you leave the Homestead.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_GEEKLY_GRIND]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_GEEKLY_GRIND]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1661,9 +1576,9 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### Maxims Zweitkanal
 
-**To** · `maxim@instinct3.de`
+**To:** `maxim@instinct3.de`
 
-**Subject** · Kostenlose Steam-Demo von Alchemy für eine erste Runde
+**Subject:** Kostenlose Steam-Demo von Alchemy für eine erste Runde
 
 > Hallo Maxim,
 >
@@ -1671,15 +1586,13 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > Die kostenlose Demo ist auf Deutsch spielbar. Du startest als Ritter im ersten Kampagnenakt. Mich würde interessieren, welche Karten du für deinen Begleiter mitnimmst und welche du liegen lässt.
 >
-> Kostenloser Steam-Key für die Windows-Vollversion · **[STEAM_KEY_MAXIMS_ZWEITKANAL]** · [Auf Steam einlösen](https://store.steampowered.com/account/registerkey)
+> **Kostenloser Steam-Key (Windows-Vollversion):** **[STEAM_KEY_MAXIMS_ZWEITKANAL]** ([Auf Steam einlösen](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING_DE]**
 >
-> Kostenlose Demo auf Steam · **[STEAM_DEMO_URL_DE]**
->
-> Steam-Seite des Hauptspiels · **[STEAM_PAGE_URL_DE]**
->
-> [Gameplay-Trailer](https://alchemythegame.com/de/press/#trailer) · [Deutsches Pressematerial](https://alchemythegame.com/de/press/)
+> - **Kostenlose Demo auf Steam:** **[STEAM_DEMO_URL_DE]**
+> - **Steam-Seite des Hauptspiels:** **[STEAM_PAGE_URL_DE]**
+> - **Pressematerial:** [Gameplay-Trailer](https://alchemythegame.com/de/press/#trailer) · [Deutsches Pressematerial](https://alchemythegame.com/de/press/)
 >
 > Viele Grüße
 >
@@ -1687,9 +1600,9 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### not Otzdarva
 
-**To** · `business@otzdarva.com`
+**To:** `business@otzdarva.com`
 
-**Subject** · Alchemy Steam key for a Wildwood Draft run
+**Subject:** Alchemy Steam key for a Wildwood Draft run
 
 > Hi Otz,
 >
@@ -1697,13 +1610,12 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > In Wildwood Draft, you draft a deck and push it through an endless boss gauntlet—I’d be curious to see how far you can take a build centered on stacking Poison.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_OTZDARVA]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_OTZDARVA]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1711,9 +1623,9 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### Thumb Cramps
 
-**To** · `ThumbCrampsPod@gmail.com`
+**To:** `ThumbCrampsPod@gmail.com`
 
-**Subject** · Alchemy’s free Steam demo for Thumb Cramps
+**Subject:** Alchemy’s free Steam demo for Thumb Cramps
 
 > Hi Joel and Jackson,
 >
@@ -1721,15 +1633,13 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > The free demo starts you with the Knight in Act 1 of the Campaign, so you could each play a few fights and compare which cards you ended up leaning on.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_THUMB_CRAMPS]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_THUMB_CRAMPS]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1741,9 +1651,9 @@ Use the [eleventh-wave shortlist](./SteamOutreachShortlist.md#eleventh-wave) to 
 
 ### Gaming Debugged
 
-**To** · `ian@gamingdebugged.com`
+**To:** `ian@gamingdebugged.com`
 
-**Subject** · Alchemy Windows review copy for Gaming Debugged
+**Subject:** Alchemy Windows review copy for Gaming Debugged
 
 > Hi Ian,
 >
@@ -1751,13 +1661,12 @@ Use the [eleventh-wave shortlist](./SteamOutreachShortlist.md#eleventh-wave) to 
 >
 > Building up enough Stun forces an enemy to skip a turn—against a boss, that can buy the exact breathing room you need to set up your next hand.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_GAMING_DEBUGGED]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_GAMING_DEBUGGED]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1765,9 +1674,9 @@ Use the [eleventh-wave shortlist](./SteamOutreachShortlist.md#eleventh-wave) to 
 
 ### GRYOnline.pl
 
-**To** · `redakcja-pl@webedia-group.com`, for Adrian Werner
+**To:** `redakcja-pl@webedia-group.com`, for Adrian Werner
 
-**Subject** · Alchemy zadebiutuje na Steamie [PL_RELEASE_DATE]
+**Subject:** Alchemy zadebiutuje na Steamie [PL_RELEASE_DATE]
 
 Use after the Windows release date is public and the demo is playable. Keep the English press kit and put the date in Polish format. If sending on or after release, verify that readers can purchase and install the game, then update the tense.
 
@@ -1777,15 +1686,13 @@ Use after the Windows release date is public and the demo is playable. Keep the 
 >
 > Gracz toczy turowe pojedynki u boku towarzysza, rozbudowuje talię po walkach, a między wyprawami rozwija swoją siedzibę. Bezpłatne demo obejmuje pierwszy akt kampanii. Zarówno demo, jak i pełna wersja gry są dostępne w języku angielskim.
 >
-> Bezpłatny klucz Steam do pełnej wersji na Windows · **[STEAM_KEY_GRYONLINE_PL]** · [Aktywuj klucz na Steamie](https://store.steampowered.com/account/registerkey)
+> **Bezpłatny klucz Steam (pełna wersja na Windows):** **[STEAM_KEY_GRYONLINE_PL]** ([Aktywuj klucz na Steamie](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING_PL]**
 >
-> Bezpłatne demo na Steamie · **[STEAM_DEMO_URL]**
->
-> Strona pełnej wersji · **[STEAM_PAGE_URL]**
->
-> [Zwiastun z rozgrywką](https://alchemythegame.com/press/#trailer) · [Materiały prasowe po angielsku](https://alchemythegame.com/press/)
+> - **Bezpłatne demo na Steamie:** **[STEAM_DEMO_URL]**
+> - **Strona pełnej wersji:** **[STEAM_PAGE_URL]**
+> - **Materiały:** [Zwiastun z rozgrywką](https://alchemythegame.com/press/#trailer) · [Materiały prasowe po angielsku](https://alchemythegame.com/press/)
 >
 > Pozdrawiam
 >
@@ -1793,9 +1700,9 @@ Use after the Windows release date is public and the demo is playable. Keep the 
 
 ### KeenGamer
 
-**To** · `press@keengamer.com`, for Matthew Adams
+**To:** `press@keengamer.com`, for Matthew Adams
 
-**Subject** · Alchemy’s free Windows deckbuilder demo on Steam
+**Subject:** Alchemy’s free Windows deckbuilder demo on Steam
 
 > Hi Matthew,
 >
@@ -1803,15 +1710,13 @@ Use after the Windows release date is public and the demo is playable. Keep the 
 >
 > In its one-on-one battles, you can stack Poison for damage over time or build up Stun to make an enemy miss a turn. The free demo covers Act 1 of the Campaign, starting as the Knight.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_KEENGAMER]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_KEENGAMER]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1819,9 +1724,9 @@ Use after the Windows release date is public and the demo is playable. Keep the 
 
 ### Danagast
 
-**To** · `Danagast.biz@gmail.com`
+**To:** `Danagast.biz@gmail.com`
 
-**Subject** · Alchemy Steam demo for a Knight first look
+**Subject:** Alchemy Steam demo for a Knight first look
 
 > Hi Danagast,
 >
@@ -1829,15 +1734,13 @@ Use after the Windows release date is public and the demo is playable. Keep the 
 >
 > For a first look, you could start the free demo as the Knight and talk through which reward cards best fit the abilities of the companion you brought along.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_DANAGAST]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_DANAGAST]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1845,9 +1748,9 @@ Use after the Windows release date is public and the demo is playable. Keep the 
 
 ### Roy Martini
 
-**To** · `RoyMartiniBusiness@gmail.com`
+**To:** `RoyMartiniBusiness@gmail.com`
 
-**Subject** · Alchemy Steam key for a first Labyrinth run
+**Subject:** Alchemy Steam key for a first Labyrinth run
 
 > Hi Roy,
 >
@@ -1855,13 +1758,12 @@ Use after the Windows release date is public and the demo is playable. Keep the 
 >
 > Because the route branches as you go, it’s a fun mode to talk through on stream—especially how the cards you’ve drafted shape which path you’re willing to risk next.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_ROY_MARTINI]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_ROY_MARTINI]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1869,9 +1771,9 @@ Use after the Windows release date is public and the demo is playable. Keep the 
 
 ### Sodapoppin
 
-**To** · `sodapoppinbiz@gmail.com`
+**To:** `sodapoppinbiz@gmail.com`
 
-**Subject** · Free Alchemy demo for a Knight run on stream
+**Subject:** Alchemy’s free Steam demo for a Knight run on stream
 
 > Hi Soda,
 >
@@ -1879,15 +1781,13 @@ Use after the Windows release date is public and the demo is playable. Keep the 
 >
 > Chat could vote between a reward that builds Stun and a card that pays off right away, and see how far that choice takes the run.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_SODAPOPPIN]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_SODAPOPPIN]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1895,7 +1795,7 @@ Use after the Windows release date is public and the demo is playable. Keep the 
 
 ### Hive Haven
 
-**To** · [Hive Haven](https://store.steampowered.com/curator/45217479-Hive-Haven/) via Curator Connect
+**To:** [Hive Haven](https://store.steampowered.com/curator/45217479-Hive-Haven/) via Curator Connect
 
 > Alchemy is a Windows roguelite deckbuilder. Bring a companion into card duels and build around effects like Poison and Stun. The free Steam demo covers Act 1 of the Campaign.
 
@@ -1905,9 +1805,9 @@ Use the [twelfth-wave shortlist](./SteamOutreachShortlist.md#twelfth-wave) to re
 
 ### Shacknews
 
-**To** · `tj.denzer@shacknews.com`
+**To:** `tj.denzer@shacknews.com`
 
-**Subject** · Alchemy’s free Steam demo for Indie-licious
+**Subject:** Alchemy’s free Steam demo for Indie-licious
 
 > Hi TJ,
 >
@@ -1915,15 +1815,13 @@ Use the [twelfth-wave shortlist](./SteamOutreachShortlist.md#twelfth-wave) to re
 >
 > The free demo gives you Act 1 to play through as the Knight—balancing turns spent defending against turns spent stacking Poison to wear enemies down.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_SHACKNEWS]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_SHACKNEWS]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1931,9 +1829,9 @@ Use the [twelfth-wave shortlist](./SteamOutreachShortlist.md#twelfth-wave) to re
 
 ### Game Informer
 
-**To** · `wesley@gameinformer.com`, for Wesley LeBlanc
+**To:** `wesley@gameinformer.com`, for Wesley LeBlanc
 
-**Subject** · Alchemy Windows review copy for Game Informer
+**Subject:** Alchemy Windows review copy for Game Informer
 
 > Hi Wesley,
 >
@@ -1941,13 +1839,12 @@ Use the [twelfth-wave shortlist](./SteamOutreachShortlist.md#twelfth-wave) to re
 >
 > Across the Campaign, the gear and Talents you bring back from the Homestead give each new deck a distinct starting point.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_GAME_INFORMER]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_GAME_INFORMER]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -1955,9 +1852,9 @@ Use the [twelfth-wave shortlist](./SteamOutreachShortlist.md#twelfth-wave) to re
 
 ### ActuGaming
 
-**To** · For Jordan via the [ActuGaming contact form](https://www.actugaming.net/contact/)
+**To:** For Jordan via the [ActuGaming contact form](https://www.actugaming.net/contact/)
 
-**Form subject** · La démo gratuite d’Alchemy est disponible en français sur Steam
+**Form subject:** La démo gratuite d’Alchemy est disponible en français sur Steam
 
 Verify the Windows demo and its French interface. Use the approved sender details in the form’s required name and email fields.
 
@@ -1971,11 +1868,9 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > Je peux envoyer une clé Steam pour le jeu complet sur Windows à la rédaction.
 >
-> Démo gratuite sur Steam · **[STEAM_DEMO_URL_FR]**
->
-> Page du jeu complet · **[STEAM_PAGE_URL_FR]**
->
-> [Bande-annonce de gameplay](https://alchemythegame.com/fr/press/#trailer) · [Dossier de presse en français](https://alchemythegame.com/fr/press/)
+> - **Démo gratuite sur Steam :** **[STEAM_DEMO_URL_FR]**
+> - **Page du jeu complet :** **[STEAM_PAGE_URL_FR]**
+> - **Médias :** [Bande-annonce de gameplay](https://alchemythegame.com/fr/press/#trailer) · [Dossier de presse en français](https://alchemythegame.com/fr/press/)
 >
 > Bonne journée,
 >
@@ -1983,9 +1878,9 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### 16 Bit Bear
 
-**To** · `the16bitbear@outlook.com`
+**To:** `the16bitbear@outlook.com`
 
-**Subject** · Alchemy Steam key for a 2 Hour Scorecard
+**Subject:** Alchemy Steam key for a 2 Hour Scorecard
 
 > Hi 16 Bit Bear,
 >
@@ -1993,13 +1888,12 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > Right from the opening fights, you can see how quickly the Knight’s deck takes shape—whether you draft Stun cards to buy breathing room or stack Poison to pay off several turns later.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_16_BIT_BEAR]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_16_BIT_BEAR]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2007,9 +1901,9 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### woahhjess
 
-**To** · `woahhjess.streams@gmail.com`
+**To:** `woahhjess.streams@gmail.com`
 
-**Subject** · Alchemy’s free Steam demo for a deckbuilder stream
+**Subject:** Alchemy’s free Steam demo for a deckbuilder stream
 
 > Hi Jess,
 >
@@ -2017,15 +1911,13 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > The free demo starts with the Knight and lets you unlock the Rogue and Ranger, so you can replay Act 1 with a different hero and see which cards you end up reaching for.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_WOAHHJESS]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_WOAHHJESS]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2033,9 +1925,9 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### Soapstone
 
-**To** · `SoapstonePodcast@gmail.com`
+**To:** `SoapstonePodcast@gmail.com`
 
-**Subject** · Alchemy Steam demo for a Soapstone discussion
+**Subject:** Alchemy Steam demo for a Soapstone discussion
 
 > Hi Dave and Jake,
 >
@@ -2043,15 +1935,13 @@ Offer the full game here. Add the key and access details only if the form allows
 >
 > One decision that’s fun to compare notes on is when to invest in Stun—interrupting an enemy’s next action can give your stacked Poison another turn to tick.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_SOAPSTONE]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_SOAPSTONE]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2059,7 +1949,7 @@ Offer the full game here. Add the key and access details only if the form allows
 
 ### Impressive Rogue Games
 
-**To** · [Impressive Rogue Games](https://store.steampowered.com/curator/43562394-Impressive-Rogue-Games/) via Curator Connect
+**To:** [Impressive Rogue Games](https://store.steampowered.com/curator/43562394-Impressive-Rogue-Games/) via Curator Connect
 
 > Alchemy is a Windows roguelite deckbuilder. Bring a companion into card duels, then pick your path through the branching Labyrinth or play the three-act Campaign.
 
@@ -2069,9 +1959,9 @@ Use the [thirteenth-wave shortlist](./SteamOutreachShortlist.md#thirteenth-wave)
 
 ### Vandal
 
-**To** · `noticias@vandal.net`, for Carlos Leiva
+**To:** `noticias@vandal.net`, for Carlos Leiva
 
-**Subject** · La demo de Alchemy ya se puede jugar en español en Steam
+**Subject:** La demo de Alchemy ya se puede jugar en español en Steam
 
 > Hola, Carlos:
 >
@@ -2079,15 +1969,13 @@ Use the [thirteenth-wave shortlist](./SteamOutreachShortlist.md#thirteenth-wave)
 >
 > El primer acto empieza con el Caballero. En los duelos puedes acumular Veneno para hacer daño durante varios turnos o preparar Aturdimiento para que el rival pierda un turno.
 >
-> Clave de Steam de cortesía para el juego completo en Windows · **[STEAM_KEY_VANDAL]** · [Canjear en Steam](https://store.steampowered.com/account/registerkey)
+> **Clave de Steam de cortesía (juego completo en Windows):** **[STEAM_KEY_VANDAL]** ([Canjear en Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING_ES]**
 >
-> Demo gratuita en Steam · **[STEAM_DEMO_URL_ES]**
->
-> Página del juego completo · **[STEAM_PAGE_URL_ES]**
->
-> [Tráiler de jugabilidad](https://alchemythegame.com/es/press/#trailer) · [Kit de prensa en español](https://alchemythegame.com/es/press/)
+> - **Demo gratuita en Steam:** **[STEAM_DEMO_URL_ES]**
+> - **Página del juego completo:** **[STEAM_PAGE_URL_ES]**
+> - **Material de prensa:** [Tráiler de jugabilidad](https://alchemythegame.com/es/press/#trailer) · [Kit de prensa en español](https://alchemythegame.com/es/press/)
 >
 > Un saludo,
 >
@@ -2095,9 +1983,9 @@ Use the [thirteenth-wave shortlist](./SteamOutreachShortlist.md#thirteenth-wave)
 
 ### GameSpot
 
-**To** · `news@gamespot.com`, for Jessica Cogswell
+**To:** `news@gamespot.com`, for Jessica Cogswell
 
-**Subject** · Alchemy’s free Windows deckbuilder demo on Steam
+**Subject:** Alchemy’s free Windows deckbuilder demo on Steam
 
 > Hi Jessica,
 >
@@ -2105,15 +1993,13 @@ Use the [thirteenth-wave shortlist](./SteamOutreachShortlist.md#thirteenth-wave)
 >
 > Its free Steam demo covers Act 1 of the Campaign. Between runs, you can develop your Homestead and head back into Act 1 with a new deck or an unlocked hero.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_GAMESPOT]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_GAMESPOT]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2121,9 +2007,9 @@ Use the [thirteenth-wave shortlist](./SteamOutreachShortlist.md#thirteenth-wave)
 
 ### GameWatcher
 
-**To** · `pr@gamewatcher.com`
+**To:** `pr@gamewatcher.com`
 
-**Subject** · Alchemy comes to Steam for Windows on [RELEASE_DATE]
+**Subject:** Alchemy comes to Steam for Windows on [RELEASE_DATE]
 
 Use the publicly confirmed release date and verify the demo is live. On or after release, check that players can purchase and install the game, then update the subject and body to reflect availability.
 
@@ -2133,15 +2019,13 @@ Use the publicly confirmed release date and verify the demo is live. On or after
 >
 > The full game includes a three-act Campaign, a branching Labyrinth and Wildwood Draft, where you draft a deck and see how far it takes you through a gauntlet of bosses.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_GAMEWATCHER]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_GAMEWATCHER]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2149,23 +2033,22 @@ Use the publicly confirmed release date and verify the demo is live. On or after
 
 ### Game Wisdom
 
-**To** · `josh@game-wisdom.com`
+**To:** `josh@game-wisdom.com`
 
-**Subject** · Alchemy Steam preview and a card-design question
+**Subject:** Alchemy Steam preview and a card-design question
 
 > Hi Josh,
 >
 > Your Mechborn first look used a playable build to dig straight into the design. I’m making Alchemy, a fantasy roguelite deckbuilder for Windows where elemental reactions reshape how you evaluate cards.
 >
-> For example, once a strong Burn has dealt damage and still has stacks left, freezing the enemy with a Freeze attack triggers Frostfire and strips Armor—which can make a Freeze card worth drafting even when its raw damage is lower.
+> For example, once a strong Burn has dealt damage and still has stacks left, landing a Freeze attack that freezes the enemy triggers Frostfire and strips Armor—which can make a Freeze card worth drafting even when its raw damage is lower.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_GAME_WISDOM]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_GAME_WISDOM]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2173,9 +2056,9 @@ Use the publicly confirmed release date and verify the demo is live. On or after
 
 ### Jammy Giraffe Gaming
 
-**To** · `jammygiraffecontent@gmail.com`
+**To:** `jammygiraffecontent@gmail.com`
 
-**Subject** · Alchemy Steam demo for a roguelite roundup
+**Subject:** Alchemy Steam demo for a roguelite roundup
 
 > Hi Jammy,
 >
@@ -2183,15 +2066,13 @@ Use the publicly confirmed release date and verify the demo is live. On or after
 >
 > The free demo starts the Knight in Campaign Act 1 alongside a companion with its own abilities, which changes which cards you want to pick after every fight.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_JAMMY_GIRAFFE_GAMING]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_JAMMY_GIRAFFE_GAMING]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2199,9 +2080,9 @@ Use the publicly confirmed release date and verify the demo is live. On or after
 
 ### DelinquentGhost
 
-**To** · `DelinquentGhost@Gmail.com`
+**To:** `DelinquentGhost@Gmail.com`
 
-**Subject** · Alchemy Steam key for a boss-gauntlet stream
+**Subject:** Alchemy Steam key for a boss-gauntlet stream
 
 > Hi DelinquentGhost,
 >
@@ -2209,13 +2090,12 @@ Use the publicly confirmed release date and verify the demo is live. On or after
 >
 > You draft an opening deck, take it into a boss gauntlet and see whether your early picks still hold up a few bosses later.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_DELINQUENT_GHOST]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_DELINQUENT_GHOST]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2223,7 +2103,7 @@ Use the publicly confirmed release date and verify the demo is live. On or after
 
 ### The Strategy Informer
 
-**To** · [The Strategy Informer](https://store.steampowered.com/curator/38010575-The-Strategy-Informer/) via Curator Connect
+**To:** [The Strategy Informer](https://store.steampowered.com/curator/38010575-The-Strategy-Informer/) via Curator Connect
 
 > Alchemy is a Windows roguelite deckbuilder. Build around a companion in one-on-one card duels, then return to the Homestead to improve your options for the next Campaign run.
 
@@ -2233,9 +2113,9 @@ Use the [fourteenth-wave shortlist](./SteamOutreachShortlist.md#fourteenth-wave)
 
 ### Inven Global
 
-**To** · `desk@invenglobal.com`
+**To:** `desk@invenglobal.com`
 
-**Subject** · Alchemy’s free Windows deckbuilder demo is live on Steam
+**Subject:** Alchemy’s free Windows deckbuilder demo is live on Steam
 
 > Hi Inven Global team,
 >
@@ -2243,15 +2123,13 @@ Use the [fourteenth-wave shortlist](./SteamOutreachShortlist.md#fourteenth-wave)
 >
 > Players start Campaign Act 1 as the Knight, stacking Poison for damage over time or building up Stun to make enemies miss a turn, and can unlock the Rogue and Ranger to replay the act.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_INVEN_GLOBAL]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_INVEN_GLOBAL]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2259,9 +2137,9 @@ Use the [fourteenth-wave shortlist](./SteamOutreachShortlist.md#fourteenth-wave)
 
 ### COGconnected
 
-**To** · `trevor@cogconnected.com`, for Mark Steighner
+**To:** `trevor@cogconnected.com`, for Mark Steighner
 
-**Subject** · Alchemy Windows review copy for Mark Steighner
+**Subject:** Alchemy Windows review copy for Mark Steighner
 
 > Hi Mark,
 >
@@ -2269,13 +2147,12 @@ Use the [fourteenth-wave shortlist](./SteamOutreachShortlist.md#fourteenth-wave)
 >
 > Each companion brings its own abilities into one-on-one card battles, so switching companions can turn a card you skipped on an earlier run into one worth building around.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_COGCONNECTED]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_COGCONNECTED]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2283,9 +2160,9 @@ Use the [fourteenth-wave shortlist](./SteamOutreachShortlist.md#fourteenth-wave)
 
 ### Big Boss Battle
 
-**To** · `editors@bigbossbattle.com`, for Liam Freeman
+**To:** `editors@bigbossbattle.com`, for Liam Freeman
 
-**Subject** · Alchemy’s free Steam demo for a deckbuilder hands-on
+**Subject:** Alchemy’s free Steam demo for a deckbuilder hands-on
 
 > Hi Liam,
 >
@@ -2293,15 +2170,13 @@ Use the [fourteenth-wave shortlist](./SteamOutreachShortlist.md#fourteenth-wave)
 >
 > In the free Act 1 demo, you’re often choosing between defending while Poison ticks or spending the same turn building Stun to interrupt a later enemy action.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_BIG_BOSS_BATTLE]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_BIG_BOSS_BATTLE]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2309,9 +2184,9 @@ Use the [fourteenth-wave shortlist](./SteamOutreachShortlist.md#fourteenth-wave)
 
 ### Koinsky
 
-**To** · `koinskychaine@hotmail.com`
+**To:** `koinskychaine@hotmail.com`
 
-**Subject** · Alchemy : une démo de deckbuilder en français sur Steam
+**Subject:** Alchemy : une démo de deckbuilder en français sur Steam
 
 > Salut Koinsky,
 >
@@ -2319,15 +2194,13 @@ Use the [fourteenth-wave shortlist](./SteamOutreachShortlist.md#fourteenth-wave)
 >
 > Tu commences le premier acte de la Campagne avec le Chevalier. Tu peux ensuite débloquer le Voleur et le Rôdeur et rejouer l’acte pour voir comment leurs cartes changent ta façon d’aborder les duels.
 >
-> Clé Steam offerte pour le jeu complet sur Windows · **[STEAM_KEY_KOINSKY]** · [Activer la clé sur Steam](https://store.steampowered.com/account/registerkey)
+> **Clé Steam offerte (jeu complet sur Windows) :** **[STEAM_KEY_KOINSKY]** ([Activer la clé sur Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING_FR]**
 >
-> Démo gratuite sur Steam · **[STEAM_DEMO_URL_FR]**
->
-> Page du jeu complet · **[STEAM_PAGE_URL_FR]**
->
-> [Bande-annonce de gameplay](https://alchemythegame.com/fr/press/#trailer) · [Dossier de presse en français](https://alchemythegame.com/fr/press/)
+> - **Démo gratuite sur Steam :** **[STEAM_DEMO_URL_FR]**
+> - **Page du jeu complet :** **[STEAM_PAGE_URL_FR]**
+> - **Médias :** [Bande-annonce de gameplay](https://alchemythegame.com/fr/press/#trailer) · [Dossier de presse en français](https://alchemythegame.com/fr/press/)
 >
 > Bonne journée,
 >
@@ -2335,9 +2208,9 @@ Use the [fourteenth-wave shortlist](./SteamOutreachShortlist.md#fourteenth-wave)
 
 ### Baalorlord
 
-**To** · `Baalorlord@expansion.gg`
+**To:** `Baalorlord@expansion.gg`
 
-**Subject** · Alchemy Steam key for a Wildwood Draft run
+**Subject:** Alchemy Steam key for a Wildwood Draft run
 
 > Hi Baalor,
 >
@@ -2345,13 +2218,12 @@ Use the [fourteenth-wave shortlist](./SteamOutreachShortlist.md#fourteenth-wave)
 >
 > You draft an opening deck and see how many bosses it can beat—a fun setup for talking through which early picks solve the next fight and which ones give you something to build toward.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_BAALORLORD]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_BAALORLORD]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2359,9 +2231,9 @@ Use the [fourteenth-wave shortlist](./SteamOutreachShortlist.md#fourteenth-wave)
 
 ### MinnMax
 
-**To** · `hanson@minnmax.com`
+**To:** `hanson@minnmax.com`
 
-**Subject** · Alchemy’s free Steam demo for The MinnMax Show
+**Subject:** Alchemy’s free Steam demo for The MinnMax Show
 
 > Hi Ben,
 >
@@ -2369,15 +2241,13 @@ Use the [fourteenth-wave shortlist](./SteamOutreachShortlist.md#fourteenth-wave)
 >
 > The free demo gives you Act 1 as the Knight, and between attempts you can upgrade the Homestead to see how those improvements reshape the next run.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_MINNMAX]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_MINNMAX]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2385,9 +2255,9 @@ Use the [fourteenth-wave shortlist](./SteamOutreachShortlist.md#fourteenth-wave)
 
 ### She said she's level 18
 
-**To** · [She said she's level 18](https://store.steampowered.com/curator/34678286/) via Curator Connect
+**To:** [She said she's level 18](https://store.steampowered.com/curator/34678286/) via Curator Connect
 
-> Alchemy is a Windows roguelite deckbuilder. This full-game copy includes a three-act Campaign and Wildwood Draft, where you take the deck you draft into a boss gauntlet.
+> Alchemy is a Windows roguelite deckbuilder. This full-game copy includes a three-act Campaign and Wildwood Draft, where you draft a deck for an endless boss gauntlet.
 
 ## Fifteenth-wave pitches
 
@@ -2395,9 +2265,9 @@ Use the [fifteenth-wave shortlist](./SteamOutreachShortlist.md#fifteenth-wave) t
 
 ### AUTOMATON
 
-**To** · `press@automaton.am`
+**To:** `press@automaton.am`
 
-**Subject** · デッキ構築ローグライト『Alchemy』の日本語対応無料体験版をSteamで配信開始
+**Subject:** デッキ構築ローグライト『Alchemy』の日本語対応無料体験版をSteamで配信開始
 
 > AUTOMATON編集部の皆さま
 >
@@ -2405,15 +2275,13 @@ Use the [fifteenth-wave shortlist](./SteamOutreachShortlist.md#fifteenth-wave) t
 >
 > 体験版では、騎士として仲間とともにキャンペーンの第1幕へ挑みます。仲間ごとに固有の能力があるため、一対一のカードバトル後にどのカードを加えるかという判断も変わります。
 >
-> Windows向け製品版の提供用Steamキー · **[STEAM_KEY_AUTOMATON]** · [Steamでキーを有効化](https://store.steampowered.com/account/registerkey)
+> **Windows向け製品版の提供用Steamキー：** **[STEAM_KEY_AUTOMATON]**（[Steamでキーを有効化](https://store.steampowered.com/account/registerkey)）
 >
 > **[REVIEW_ACCESS_AND_TIMING_JA]**
 >
-> Steam無料体験版 · **[STEAM_DEMO_URL_JA]**
->
-> 製品版のSteamストアページ · **[STEAM_PAGE_URL_JA]**
->
-> [ゲームプレイトレーラー](https://alchemythegame.com/ja/press/#trailer) · [日本語プレスキット](https://alchemythegame.com/ja/press/)
+> - **Steam無料体験版：** **[STEAM_DEMO_URL_JA]**
+> - **製品版のSteamストアページ：** **[STEAM_PAGE_URL_JA]**
+> - **関連素材：** [ゲームプレイトレーラー](https://alchemythegame.com/ja/press/#trailer) · [日本語プレスキット](https://alchemythegame.com/ja/press/)
 >
 > よろしくお願いいたします。
 >
@@ -2421,9 +2289,9 @@ Use the [fifteenth-wave shortlist](./SteamOutreachShortlist.md#fifteenth-wave) t
 
 ### Kakuchopurei
 
-**To** · `hello@kakuchopurei.com`, for Jonathan Toyad
+**To:** `hello@kakuchopurei.com`, for Jonathan Toyad
 
-**Subject** · Alchemy Windows review copy for Jonathan Toyad
+**Subject:** Alchemy Windows review copy for Jonathan Toyad
 
 > Hi Jonathan,
 >
@@ -2431,13 +2299,12 @@ Use the [fifteenth-wave shortlist](./SteamOutreachShortlist.md#fifteenth-wave) t
 >
 > Across its three-act Campaign, the gear and Talents you earn give you new ways to shape your deck every time you head out from the Homestead.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_KAKUCHOPUREI]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_KAKUCHOPUREI]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2445,25 +2312,23 @@ Use the [fifteenth-wave shortlist](./SteamOutreachShortlist.md#fifteenth-wave) t
 
 ### Indie Games Plus
 
-**To** · `editors@indiegamesplus.com`, for Jupiter Hadley
+**To:** `editors@indiegamesplus.com`, for Jupiter Hadley
 
-**Subject** · Alchemy’s free Windows demo for Indie Games Plus
+**Subject:** Alchemy’s free Windows demo for Indie Games Plus
 
 > Hi Jupiter,
 >
 > I liked how your Deckonauts preview broke down what you plan before a turn resolves. I’m making Alchemy, a fantasy roguelite deckbuilder for Windows.
 >
-> In the free Act 1 demo—starting as the Knight—you can build up Stun to make an enemy miss its turn, buying time for the Poison you’ve stacked to do its work.
+> In the free Act 1 demo, you start as the Knight and can build up Stun to make an enemy miss its turn, buying time for stacked Poison to do its work.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_INDIE_GAMES_PLUS]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_INDIE_GAMES_PLUS]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2471,9 +2336,9 @@ Use the [fifteenth-wave shortlist](./SteamOutreachShortlist.md#fifteenth-wave) t
 
 ### Frost Prime
 
-**To** · `frostprimebusiness@gmail.com`
+**To:** `frostprimebusiness@gmail.com`
 
-**Subject** · Alchemy Steam key for a chat-picked Wildwood Draft
+**Subject:** Alchemy Steam key for a chat-picked Wildwood Draft
 
 > Hi Frost,
 >
@@ -2481,13 +2346,12 @@ Use the [fifteenth-wave shortlist](./SteamOutreachShortlist.md#fifteenth-wave) t
 >
 > Let chat vote on an early card pick and see how many bosses you can take down with the deck you build around it.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_FROST_PRIME]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_FROST_PRIME]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2495,9 +2359,9 @@ Use the [fifteenth-wave shortlist](./SteamOutreachShortlist.md#fifteenth-wave) t
 
 ### Amaz
 
-**To** · `amaz@expansion.gg`, for Amaz
+**To:** `amaz@expansion.gg`, for Amaz
 
-**Subject** · Alchemy Steam key for a first Labyrinth run
+**Subject:** Alchemy Steam key for a first Labyrinth run
 
 > Hi Amaz,
 >
@@ -2505,13 +2369,12 @@ Use the [fifteenth-wave shortlist](./SteamOutreachShortlist.md#fifteenth-wave) t
 >
 > The path branches as you go, giving you plenty to talk through on stream as the deck you’re building shapes which route is worth risking.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_AMAZ]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_AMAZ]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2519,9 +2382,9 @@ Use the [fifteenth-wave shortlist](./SteamOutreachShortlist.md#fifteenth-wave) t
 
 ### Colette & Matt Have Entered the Chat
 
-**To** · `HaveEnteredTheChat@gmail.com`
+**To:** `HaveEnteredTheChat@gmail.com`
 
-**Subject** · Alchemy’s free Steam demo for Have Entered the Chat
+**Subject:** Alchemy’s free Steam demo for Have Entered the Chat
 
 > Hi Colette and Matt,
 >
@@ -2529,15 +2392,13 @@ Use the [fifteenth-wave shortlist](./SteamOutreachShortlist.md#fifteenth-wave) t
 >
 > In the free demo, you can play Campaign Act 1 as the Knight and see how the companion you bring along changes which cards you reach for.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_COLETTE_MATT_HAVE_ENTERED_THE_CHAT]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_COLETTE_MATT_HAVE_ENTERED_THE_CHAT]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Free Windows demo · **[STEAM_DEMO_URL]**
->
-> Full game on Steam · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Free Windows demo:** **[STEAM_DEMO_URL]**
+> - **Full game on Steam:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2545,7 +2406,7 @@ Use the [fifteenth-wave shortlist](./SteamOutreachShortlist.md#fifteenth-wave) t
 
 ### Roguelike
 
-**To** · [Roguelike](https://store.steampowered.com/curator/3243188-Roguelike/) via Curator Connect
+**To:** [Roguelike](https://store.steampowered.com/curator/3243188-Roguelike/) via Curator Connect
 
 > Alchemy is a turn-based Windows roguelite deckbuilder. Take a companion into one-on-one card battles and choose a route through the branching Labyrinth.
 
@@ -2555,23 +2416,22 @@ These are [full-game review offers](./SteamOutreachShortlist.md#sixteenth-wave).
 
 ### Winchester Gaming and Tech
 
-**To** · `editor@winchestergamingandtech.com`, for the reviewer who signs as RD
+**To:** `editor@winchestergamingandtech.com`, for the reviewer who signs as RD
 
-**Subject** · Alchemy full-game Windows review copy
+**Subject:** Alchemy full-game Windows review copy
 
 > Hi Winchester Gaming and Tech team,
 >
-> RD’s Into the Crypt review asked whether the game gives newcomers to deckbuilders enough to get started. I’d like to offer the full Windows version of Alchemy, a fantasy roguelite deckbuilder, for review.
+> RD’s Into the Crypt review asked whether the game gives newcomers to deckbuilders enough to get started. I’d like to offer a full Windows review copy of Alchemy, a fantasy roguelite deckbuilder.
 >
 > The Knight’s opening act gives players room to learn effects like Poison and Stun before unlocking other heroes or tackling later acts of the Campaign.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_WINCHESTER]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_WINCHESTER]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2579,9 +2439,9 @@ These are [full-game review offers](./SteamOutreachShortlist.md#sixteenth-wave).
 
 ### Loot Level Chill
 
-**To** · `adam@lootlevelchill.com`, for Lyle Pendle
+**To:** `adam@lootlevelchill.com`, for Lyle Pendle
 
-**Subject** · Alchemy Steam review copy for Lyle Pendle
+**Subject:** Alchemy Steam review copy for Lyle Pendle
 
 > Hi Adam,
 >
@@ -2589,13 +2449,12 @@ These are [full-game review offers](./SteamOutreachShortlist.md#sixteenth-wave).
 >
 > The Campaign lets you improve the Homestead between runs, while Wildwood Draft lets you build a deck and test it against an endless gauntlet of bosses.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_LOOT_LEVEL_CHILL]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_LOOT_LEVEL_CHILL]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2603,9 +2462,9 @@ These are [full-game review offers](./SteamOutreachShortlist.md#sixteenth-wave).
 
 ### Game Industry News
 
-**To** · `editor@gameindustry.com`, for Jaden Diaz
+**To:** `editor@gameindustry.com`, for Jaden Diaz
 
-**Subject** · Alchemy full-game Windows review copy for GiN
+**Subject:** Alchemy full-game Windows review copy for GiN
 
 > Hi John,
 >
@@ -2613,13 +2472,12 @@ These are [full-game review offers](./SteamOutreachShortlist.md#sixteenth-wave).
 >
 > Because each companion brings its own abilities into battle, a card you pass up with one companion can become the foundation of your next run.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_GAME_INDUSTRY_NEWS]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_GAME_INDUSTRY_NEWS]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2627,9 +2485,9 @@ These are [full-game review offers](./SteamOutreachShortlist.md#sixteenth-wave).
 
 ### VGC
 
-**To** · `andy.robinson@videogameschronicle.com`, for Dave Aubrey
+**To:** `andy.robinson@videogameschronicle.com`, for Dave Aubrey
 
-**Subject** · Alchemy Windows review copy for Dave Aubrey
+**Subject:** Alchemy Windows review copy for Dave Aubrey
 
 > Hi Andy,
 >
@@ -2637,13 +2495,12 @@ These are [full-game review offers](./SteamOutreachShortlist.md#sixteenth-wave).
 >
 > In Alchemy’s branching Labyrinth, the deck you’ve built directly shapes which paths are worth the risk.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_VGC]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_VGC]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2651,9 +2508,17 @@ These are [full-game review offers](./SteamOutreachShortlist.md#sixteenth-wave).
 
 ### TheBigBois
 
-**To** · For Zachary Holmes via the [Submit Your Game review form](https://thebigbois.com/contact-us/)
+**To:** For Zachary Holmes via the [Submit Your Game review form](https://thebigbois.com/contact-us/)
 
-**Form fields** · Alchemy for **Game title**, PC (Windows) for **Platforms**, Steam for **Keys are for**, **[STEAM_PAGE_URL]** for **Steam store page** and **[STEAM_KEY_THEBIGBOIS]** for **Key 1**. Use the approved studio and developer contact details. Supply the [English press kit](https://alchemythegame.com/press/) in **Press kit URL**.
+**Form fields**
+
+- **Game title:** Alchemy
+- **Platforms:** PC (Windows)
+- **Keys are for:** Steam
+- **Steam store page:** **[STEAM_PAGE_URL]**
+- **Key 1:** **[STEAM_KEY_THEBIGBOIS]**
+- **Press kit URL:** [English press kit](https://alchemythegame.com/press/)
+- **Studio / contact:** Use the approved studio and developer contact details.
 
 **Pitch / notes**
 
@@ -2661,13 +2526,13 @@ These are [full-game review offers](./SteamOutreachShortlist.md#sixteenth-wave).
 >
 > Your Monster Train 2 review explained how The Punished’s keywords change what you’re willing to spend or risk on a turn. I’d like to offer a review copy of Alchemy, a fantasy roguelite deckbuilder for Windows where elemental reactions reward careful card sequencing.
 >
-> For example, once a strong Burn has dealt damage and still has stacks left, freezing the enemy with a Freeze attack triggers Frostfire and strips Armor before your next hit.
+> For example, once a strong Burn has dealt damage and still has stacks left, landing a Freeze attack that freezes the enemy triggers Frostfire and strips Armor before your next hit.
 >
-> The complimentary key in this submission is for the full Windows game. [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> The complimentary key in this submission is for the full Windows game ([Redeem on Steam](https://store.steampowered.com/account/registerkey)).
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer)
+> - **Trailer:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer)
 >
 > Thanks,
 >
@@ -2675,9 +2540,9 @@ These are [full-game review offers](./SteamOutreachShortlist.md#sixteenth-wave).
 
 ### NoobFeed
 
-**To** · For Maisie Scott via the [NoobFeed contact page](https://www.noobfeed.com/contact-us) and its **Press Release** review-request option
+**To:** For Maisie Scott via the [NoobFeed contact page](https://www.noobfeed.com/contact-us) and its **Press Release** review-request option
 
-**Subject** · Alchemy full-game Windows review copy for Maisie Scott
+**Subject:** Alchemy full-game Windows review copy for Maisie Scott
 
 Confirm the selected route delivers privately to the review team before inserting the key.
 
@@ -2687,13 +2552,12 @@ Confirm the selected route delivers privately to the review team before insertin
 >
 > Its Wildwood Draft mode puts that pressure front and center—letting you see how long an opening plan holds up across a gauntlet of bosses.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_NOOBFEED]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_NOOBFEED]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2701,23 +2565,22 @@ Confirm the selected route delivers privately to the review team before insertin
 
 ### CGDannyB
 
-**To** · `cgdannyb.ttv@gmail.com`
+**To:** `cgdannyb.ttv@gmail.com`
 
-**Subject** · Alchemy Windows review copy for CGDannyB
+**Subject:** Alchemy Windows review copy for CGDannyB
 
 > Hi Danny,
 >
-> I caught Playlog’s indie roguelike roundup and thought Alchemy, a fantasy roguelite deckbuilder for Windows, might fit one of your indie game reviews.
+> I caught Playlog’s indie roguelike roundup and thought Alchemy, a fantasy roguelite deckbuilder for Windows, might fit one of your game reviews.
 >
 > I’d like to offer the full game so you can see how the three-act Campaign builds on the Knight’s opening fights, and how drafting for an endless boss gauntlet in Wildwood Draft changes the way you evaluate cards.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_CGDANNYB]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_CGDANNYB]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2729,9 +2592,9 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#seventeenth-wa
 
 ### The Gamerheads Podcast
 
-**To** · `roger@gamerheadspodcast.com`, for Roger Reichardt
+**To:** `roger@gamerheadspodcast.com`, for Roger Reichardt
 
-**Subject** · Alchemy Steam review copy for Gamerheads
+**Subject:** Alchemy Steam review copy for Gamerheads
 
 > Hi Roger,
 >
@@ -2739,13 +2602,12 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#seventeenth-wa
 >
 > Stun builds up across multiple plays—once it hits the threshold, the enemy skips its next action, forcing you to decide whether to interrupt a threat or push for damage right now.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_GAMERHEADS]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_GAMERHEADS]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2753,23 +2615,22 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#seventeenth-wa
 
 ### Hooked Gamers
 
-**To** · For Quinn Levandoski via the [PC game review contact form](https://hookedgamers.com/contact/)
+**To:** For Quinn Levandoski via the [PC game review contact form](https://hookedgamers.com/contact/)
 
 **Comments**
 
 > Hi Hooked Gamers team,
 >
-> I’d like to offer a PC review copy of Alchemy—a single-player fantasy roguelite deckbuilder with one-on-one card battles—for Quinn Levandoski if he’s available.
+> I’d like to offer a PC review copy of Alchemy, a single-player fantasy roguelite deckbuilder with one-on-one card battles, for Quinn Levandoski if he’s available.
 >
 > His Shards of Order review dug into how equipment opens up different builds within a character’s role. In Alchemy, you can swap gear and invest in Talents between Campaign runs, then send the same hero back out with a fresh plan for the next boss.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_HOOKED_GAMERS]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_HOOKED_GAMERS]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2777,9 +2638,9 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#seventeenth-wa
 
 ### Reloader
 
-**To** · `gday@reloader.com.au`, for Nathan Hennessy
+**To:** `gday@reloader.com.au`, for Nathan Hennessy
 
-**Subject** · Alchemy Windows review copy for Nathan Hennessy
+**Subject:** Alchemy Windows review copy for Nathan Hennessy
 
 > Hi Reloader team,
 >
@@ -2787,13 +2648,12 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#seventeenth-wa
 >
 > Alongside its three-act Campaign, Alchemy features an endless boss mode called Wildwood Draft—where you draft a deck at the start and see how far that plan holds up against one boss after another.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_RELOADER]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_RELOADER]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2801,23 +2661,22 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#seventeenth-wa
 
 ### Gert Lush Gaming
 
-**To** · `contact@gertlushgaming.co.uk`, for Jim Smale
+**To:** `contact@gertlushgaming.co.uk`, for Jim Smale
 
-**Subject** · Alchemy full-game PC review copy
+**Subject:** Alchemy full-game PC review copy
 
 > Hi Jim,
 >
-> Your Monster Train 2 review highlighted how differently standard runs and alternate modes test players. I’m making Alchemy, a fantasy roguelite deckbuilder for Windows, and I’d like to offer the full game for review.
+> Your Monster Train 2 review highlighted how differently standard runs and alternate modes test players. I’m making Alchemy, a fantasy roguelite deckbuilder for Windows, and I’d like to offer you a review copy.
 >
 > The Campaign spans three acts with gear and Homestead upgrades between runs, while the branching Labyrinth asks you to weigh which paths your current deck can actually survive.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_GERT_LUSH]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_GERT_LUSH]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2825,7 +2684,7 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#seventeenth-wa
 
 ### CGMagazine
 
-**To** · For Jordan Biordi via the [CGMagazine contact form](https://www.cgmagonline.com/contact-us/) using **Review Request**
+**To:** For Jordan Biordi via the [CGMagazine contact form](https://www.cgmagonline.com/contact-us/) using **Review Request**
 
 **Message**
 
@@ -2835,13 +2694,12 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#seventeenth-wa
 >
 > You bring a companion with its own abilities into one-on-one card duels, so a card you passed up with one companion can become worth building around with another.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_CGMAGAZINE]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_CGMAGAZINE]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2849,23 +2707,22 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#seventeenth-wa
 
 ### DualShockers
 
-**To** · `editorial@dualshockers.com`, for Maddie Fisher
+**To:** `editorial@dualshockers.com`, for Maddie Fisher
 
-**Subject** · Alchemy Windows review copy for Maddie Fisher
+**Subject:** Alchemy Windows review copy for Maddie Fisher
 
 > Hi DualShockers team,
 >
 > Maddie Fisher’s Death Howl review paid close attention to how reading the enemy changes which cards are worth playing. I’d like to offer Maddie a review copy of Alchemy, a fantasy roguelite deckbuilder for Windows built around one-on-one fights.
 >
-> One example from the Knight’s Campaign is Frostfire: let a strong Burn tick first, then freeze the enemy with a Freeze attack while enough Burn remains to detonate it and strip Armor.
+> One example from the Knight’s Campaign is Frostfire: let a strong Burn tick first, then land a Freeze attack that freezes the enemy while enough Burn remains to detonate it and strip Armor.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_DUALSHOCKERS]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_DUALSHOCKERS]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2873,23 +2730,22 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#seventeenth-wa
 
 ### Lamo Gaming
 
-**To** · `lamogaming5966@gmail.com`
+**To:** `lamogaming5966@gmail.com`
 
-**Subject** · Alchemy full-game Steam key for a video review
+**Subject:** Alchemy full-game Steam key for a video review
 
 > Hi Lamo,
 >
-> I liked how your Vampire Crawlers review showed both how a new player gets into combat and what opens up to customize once it clicks. I’d like to offer the full Windows version of Alchemy, a fantasy roguelite deckbuilder, for a video review.
+> I liked how your Vampire Crawlers review showed both how a new player gets into combat and what customization opens up once it clicks. I’d like to offer a full Windows review copy of Alchemy, a fantasy roguelite deckbuilder, for a video review.
 >
 > In the Knight’s early fights, you can stack Poison and hold the line while it ticks down. Later runs give you more ways to shape that plan through gear, Talents and your choice of companion.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_LAMO_GAMING]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_LAMO_GAMING]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2901,9 +2757,9 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#eighteenth-wav
 
 ### The Wand Report
 
-**To** · `paul@wand.com`, for Grace Benfell
+**To:** `paul@wand.com`, for Grace Benfell
 
-**Subject** · Alchemy Windows review copy for Grace Benfell
+**Subject:** Alchemy Windows review copy for Grace Benfell
 
 > Hi Paul,
 >
@@ -2911,13 +2767,12 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#eighteenth-wav
 >
 > Here’s one interaction to try: freeze an enemy with Block, then land a Physical attack while it’s still Frozen to trigger Shatter and clear its Block before damage lands. Sequencing that setup can give the exact same hand a very different outcome.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_WAND_REPORT]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_WAND_REPORT]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2925,9 +2780,9 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#eighteenth-wav
 
 ### How To Video Game
 
-**To** · `htvgstaff@gmail.com`
+**To:** `htvgstaff@gmail.com`
 
-**Subject** · Alchemy full-game Windows review copy
+**Subject:** Alchemy full-game Windows review copy
 
 > Hi How To Video Game team,
 >
@@ -2935,13 +2790,12 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#eighteenth-wav
 >
 > The Knight’s opening fights give you space to learn effects like Poison and Stun, while later bosses give you a reason to return to the Homestead, swap gear and Talents, and send the same hero back out with a new plan.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_HOW_TO_VIDEO_GAME]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_HOW_TO_VIDEO_GAME]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2949,9 +2803,9 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#eighteenth-wav
 
 ### Gamereactor
 
-**To** · `info@gamereactor.com`, for the UK editorial desk and Marcus Persson
+**To:** `info@gamereactor.com`, for the UK editorial desk and Marcus Persson
 
-**Subject** · Alchemy Windows Steam review copy for Gamereactor
+**Subject:** Alchemy Steam review copy for Gamereactor
 
 > Hi Gamereactor team,
 >
@@ -2959,13 +2813,12 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#eighteenth-wav
 >
 > Between Campaign runs, you upgrade your Homestead and swap gear and Talents—so what you bring into the next duel is already a tactical choice before the first hand is drawn.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_GAMEREACTOR]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_GAMEREACTOR]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2973,7 +2826,7 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#eighteenth-wav
 
 ### Video Game Town
 
-**To** · For Jared Russo via the [Video Game Town contact form](https://videogame.town/contact/)
+**To:** For Jared Russo via the [Video Game Town contact form](https://videogame.town/contact/)
 
 **Message**
 
@@ -2983,13 +2836,12 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#eighteenth-wav
 >
 > In the branching Labyrinth, a Poison deck built to outlast a long fight and a deck built for quick burst damage lead to very different choices at the exact same fork.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_VIDEO_GAME_TOWN]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_VIDEO_GAME_TOWN]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -2997,9 +2849,9 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#eighteenth-wav
 
 ### PCGamesN
 
-**To** · `lauren.bergin@pcgamesn.com`, for Christian Vaz
+**To:** `lauren.bergin@pcgamesn.com`, for Christian Vaz
 
-**Subject** · Alchemy PC review copy for Christian Vaz
+**Subject:** Alchemy PC review copy for Christian Vaz
 
 > Hi Lauren,
 >
@@ -3007,13 +2859,12 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#eighteenth-wav
 >
 > In Wildwood Draft, you build an opening deck and adapt it between fights to see how far you can push against an endless succession of bosses.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_PCGAMESN]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_PCGAMESN]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -3021,23 +2872,22 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#eighteenth-wav
 
 ### The A.V. Club
 
-**To** · `avcgames@avclub.com`, for the Games desk
+**To:** `avcgames@avclub.com`, for the Games desk
 
-**Subject** · Alchemy Windows review copy for The A.V. Club
+**Subject:** Alchemy Windows review copy for The A.V. Club
 
 > Hi A.V. Club Games team,
 >
 > Your Death Howl review looked at which fights keep a deckbuilder moving and where the pace starts to drag. I’d like to offer a review copy of Alchemy, a fantasy roguelite deckbuilder for Windows with a three-act Campaign and one-on-one card battles.
 >
-> Early fights with the Knight frame clean choices—like defending while Poison ticks versus pushing for damage—and later acts tighten that pressure as new enemies and bosses arrive.
+> Early fights with the Knight frame clean choices (like defending while Poison ticks versus pushing for damage), and later acts tighten that pressure as new enemies and bosses arrive.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_AV_CLUB]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_AV_CLUB]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -3045,25 +2895,24 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#eighteenth-wav
 
 ### Slandered Gaming
 
-**To** · `slandered@a2zinfluencers.com`, for Samori
+**To:** `slandered@a2zinfluencers.com`, for Samori
 
-**Subject** · Alchemy full-game Steam copy for Samori’s review consideration
+**Subject:** Alchemy Steam review copy for Samori
 
 Confirm the listed business inbox can forward a private review copy to Samori before adding the key.
 
 > Hi Samori,
 >
-> Your Shards of Order video made me think Alchemy, a fantasy roguelite deckbuilder for Windows, might fit one of your game reviews. I’d like to offer you the full game for a video review.
+> Your Shards of Order video made me think Alchemy, a fantasy roguelite deckbuilder for Windows, might be a great fit for a video review. I’d like to offer you a full-game key.
 >
 > You bring a companion with its own abilities into every duel, so swapping companions changes which cards you want in your deck even when you stick with the same hero.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_SLANDERED_GAMING]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_SLANDERED_GAMING]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -3075,9 +2924,9 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#nineteenth-wav
 
 ### 3rd-strike.com
 
-**To** · `info@3rd-strike.com`, for Sebastiaan Raats
+**To:** `info@3rd-strike.com`, for Sebastiaan Raats
 
-**Subject** · Alchemy Windows review copy for Sebastiaan Raats
+**Subject:** Alchemy Windows review copy for Sebastiaan Raats
 
 > Hi 3rd-strike team,
 >
@@ -3085,13 +2934,12 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#nineteenth-wav
 >
 > In the Knight’s opening fights, you can learn Poison by applying it and defending while it ticks; later on, you can build around Stun and decide which enemy turn you most want to interrupt.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_THIRD_STRIKE]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_THIRD_STRIKE]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -3099,9 +2947,9 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#nineteenth-wav
 
 ### Rectify Gaming
 
-**To** · `contact@rectifygaming.com`, for Will Hogeweide
+**To:** `contact@rectifygaming.com`, for Will Hogeweide
 
-**Subject** · Alchemy PC review copy for Will Hogeweide
+**Subject:** Alchemy PC review copy for Will Hogeweide
 
 > Hi Rectify Gaming team,
 >
@@ -3109,13 +2957,12 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#nineteenth-wav
 >
 > In Wildwood Draft, you build an opening deck and refine it between bosses—testing which early picks still earn their slot once the fights get tougher.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_RECTIFY_GAMING]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_RECTIFY_GAMING]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -3123,9 +2970,9 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#nineteenth-wav
 
 ### Gamekult
 
-**To** · For Jules Seigneur (Cael) via [Gamekult’s contact form](https://www.gamekult.com/contact.html), selecting **Rédaction**
+**To:** For Jules Seigneur (Cael) via [Gamekult’s contact form](https://www.gamekult.com/contact.html), selecting **Rédaction**
 
-**Subject** · Alchemy sur Steam, une clé PC pour un test par Cael
+**Subject:** Alchemy sur Steam, une clé PC pour un test par Cael
 
 > Bonjour à l’équipe de Gamekult,
 >
@@ -3133,13 +2980,12 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#nineteenth-wav
 >
 > La Campagne se joue en trois actes, avec de l’équipement et des Talents à améliorer entre les parties. Dans le Labyrinthe, le parcours se divise et le deck que l’on a constitué peut faire pencher la balance au moment de choisir sa route.
 >
-> Clé Steam offerte pour le jeu complet sur Windows, jouable en français · **[STEAM_KEY_GAMEKULT]** · [Activer la clé sur Steam](https://store.steampowered.com/account/registerkey)
+> **Clé Steam offerte (jeu complet sur Windows, en français) :** **[STEAM_KEY_GAMEKULT]** ([Activer la clé sur Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING_FR]**
 >
-> Page Steam · **[STEAM_PAGE_URL_FR]**
->
-> [Bande-annonce de gameplay](https://alchemythegame.com/fr/press/#trailer) · [Dossier de presse en français](https://alchemythegame.com/fr/press/)
+> - **Page Steam :** **[STEAM_PAGE_URL_FR]**
+> - **Médias :** [Bande-annonce de gameplay](https://alchemythegame.com/fr/press/#trailer) · [Dossier de presse en français](https://alchemythegame.com/fr/press/)
 >
 > Merci,
 >
@@ -3147,23 +2993,22 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#nineteenth-wav
 
 ### Multiplayer.it
 
-**To** · `redazione@multiplayer.it`, for Lorenzo Kobe Fazio
+**To:** `redazione@multiplayer.it`, for Lorenzo Kobe Fazio
 
-**Subject** · Alchemy su Steam, una chiave per la recensione PC di Lorenzo Kobe Fazio
+**Subject:** Alchemy su Steam, una chiave per la recensione PC di Lorenzo Kobe Fazio
 
 > Buongiorno,
 >
-> Nella sua recensione di Vampire Crawlers, Lorenzo Kobe Fazio ha spiegato come il gioco chieda poco alla volta di costruire un mazzo più equilibrato. Vorrei proporgli una copia di Alchemy, un deckbuilder roguelite fantasy per Windows con duelli a turni, per una recensione.
+> Nella sua recensione di Vampire Crawlers, Lorenzo Kobe Fazio ha spiegato come il gioco chieda poco alla volta di costruire un mazzo più equilibrato. Vorrei proporgli una copia per recensione di Alchemy, un deckbuilder roguelite fantasy per Windows con duelli a turni.
 >
 > Nei primi duelli del Cavaliere si può partire dagli attacchi diretti, ma più avanti i boss danno un motivo concreto per fare spazio nel mazzo anche a carte difensive o a effetti che fanno saltare un turno all’avversario.
 >
-> Chiave Steam per il gioco completo su Windows, giocabile in inglese · **[STEAM_KEY_MULTIPLAYER_IT]** · [Attiva la chiave su Steam](https://store.steampowered.com/account/registerkey)
+> **Chiave Steam (gioco completo su Windows, in inglese):** **[STEAM_KEY_MULTIPLAYER_IT]** ([Attiva la chiave su Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING_IT]**
 >
-> Pagina Steam · **[STEAM_PAGE_URL]**
->
-> [Trailer di gameplay](https://alchemythegame.com/press/#trailer) · [Press kit in inglese](https://alchemythegame.com/press/)
+> - **Pagina Steam:** **[STEAM_PAGE_URL]**
+> - **Materiali stampa:** [Trailer di gameplay](https://alchemythegame.com/press/#trailer) · [Press kit in inglese](https://alchemythegame.com/press/)
 >
 > Grazie,
 >
@@ -3171,23 +3016,22 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#nineteenth-wav
 
 ### Sector Gaming TV
 
-**To** · For Carles “Zettai” via the [Sector Gaming TV form for review codes](https://sectorgaming.tv/contacto/)
+**To:** For Carles “Zettai” via the [Sector Gaming TV form for review codes](https://sectorgaming.tv/contacto/)
 
-**Subject** · Alchemy en Steam, copia de Windows para un análisis
+**Subject:** Alchemy en Steam, copia de Windows para un análisis
 
 > Hola, Carles:
 >
-> En tu avance de Slumber Realm explicaste cómo las decisiones del jugador siguen importando cuando el azar cambia los planes. Quería ofrecerte una copia de Alchemy, un roguelite de fantasía para Windows con duelos de cartas por turnos, para un análisis.
+> En tu avance de Slumber Realm explicaste cómo las decisiones del jugador siguen importando cuando el azar cambia los planes. Quería ofrecerte una copia para análisis de Alchemy, un roguelite de fantasía para Windows con duelos de cartas por turnos.
 >
 > En el Laberinto el camino se bifurca: una ruta que te conviene con un mazo de Veneno puede resultar mucho más arriesgada si tu estrategia depende de hacer daño rápido.
 >
-> Clave de Steam para el juego completo en Windows, con textos en español de España · **[STEAM_KEY_SECTOR_GAMING]** · [Canjear en Steam](https://store.steampowered.com/account/registerkey)
+> **Clave de Steam (juego completo en Windows, en español de España):** **[STEAM_KEY_SECTOR_GAMING]** ([Canjear en Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING_ES]**
 >
-> Página de Steam · **[STEAM_PAGE_URL_ES]**
->
-> [Tráiler de jugabilidad](https://alchemythegame.com/es/press/#trailer) · [Kit de prensa en español](https://alchemythegame.com/es/press/)
+> - **Página de Steam:** **[STEAM_PAGE_URL_ES]**
+> - **Material de prensa:** [Tráiler de jugabilidad](https://alchemythegame.com/es/press/#trailer) · [Kit de prensa en español](https://alchemythegame.com/es/press/)
 >
 > Un saludo,
 >
@@ -3195,9 +3039,9 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#nineteenth-wav
 
 ### VGamingNews
 
-**To** · `info@vgamingnews.com`, for Drew Sherratt
+**To:** `info@vgamingnews.com`, for Drew Sherratt
 
-**Subject** · Alchemy Windows review copy for Drew Sherratt
+**Subject:** Alchemy Windows review copy for Drew Sherratt
 
 > Hi VGamingNews team,
 >
@@ -3205,13 +3049,12 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#nineteenth-wav
 >
 > Across the three-act Campaign, you can swap gear and Talents between runs and pair the same hero with a different companion—each choice giving you a reason to revisit which cards belong in your deck.
 >
-> Complimentary Steam key for the full Windows game · **[STEAM_KEY_VGAMINGNEWS]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+> **Complimentary Steam key (full Windows game):** **[STEAM_KEY_VGAMINGNEWS]** ([Redeem on Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING]**
 >
-> Steam page · **[STEAM_PAGE_URL]**
->
-> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+> - **Steam page:** **[STEAM_PAGE_URL]**
+> - **Media:** [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
 >
 > Thanks,
 >
@@ -3219,23 +3062,22 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#nineteenth-wav
 
 ### Bibi300
 
-**To** · `Bibi300ContactPro@gmail.com`
+**To:** `Bibi300ContactPro@gmail.com`
 
-**Subject** · Alchemy sur Steam, une clé PC pour un test vidéo
+**Subject:** Alchemy sur Steam, une clé PC pour un test vidéo
 
 > Salut Bibi,
 >
-> Ton test de Vampire Crawlers m’a donné envie de te proposer Alchemy, un deckbuilder roguelite de fantasy sur Windows où chaque combat est un duel, pour un test vidéo.
+> Ton test de Vampire Crawlers m’a donné envie de te proposer une clé d’Alchemy pour un test vidéo : c’est un deckbuilder roguelite de fantasy sur Windows où chaque combat est un duel.
 >
 > Dans les premiers combats du Chevalier, tu peux montrer un dilemme qui revient souvent : jouer une carte de défense pour laisser le Poison agir, ou attaquer pour tenter de conclure le combat tout de suite ?
 >
-> Clé Steam offerte pour le jeu complet sur Windows, jouable en français · **[STEAM_KEY_BIBI300]** · [Activer la clé sur Steam](https://store.steampowered.com/account/registerkey)
+> **Clé Steam offerte (jeu complet sur Windows, en français) :** **[STEAM_KEY_BIBI300]** ([Activer la clé sur Steam](https://store.steampowered.com/account/registerkey))
 >
 > **[REVIEW_ACCESS_AND_TIMING_FR]**
 >
-> Page Steam · **[STEAM_PAGE_URL_FR]**
->
-> [Bande-annonce de gameplay](https://alchemythegame.com/fr/press/#trailer) · [Dossier de presse en français](https://alchemythegame.com/fr/press/)
+> - **Page Steam :** **[STEAM_PAGE_URL_FR]**
+> - **Médias :** [Bande-annonce de gameplay](https://alchemythegame.com/fr/press/#trailer) · [Dossier de presse en français](https://alchemythegame.com/fr/press/)
 >
 > Merci,
 >
