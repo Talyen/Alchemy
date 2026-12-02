@@ -331,10 +331,7 @@ footer a:hover {
   border-bottom: 1px solid #54433c;
 }
 .mode-image {
-  overflow: hidden;
-  border: 1px solid #6b5547;
   background: #262326;
-  border-radius: 7px;
 }
 .mode-image img {
   width: 100%;
@@ -781,31 +778,27 @@ body:has(dialog[open]) {
 .hover-frame {
   --hover-frame-radius: clamp(1rem, 2vw, 1.875rem);
   --hover-frame-gold: #cd9b51;
+  --frame-stroke-width: 2px;
+  --frame-stroke-color: hsl(30 8% 16% / 80%);
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--active-frame-color, hsl(30 8% 16% / 80%));
+  border: 1px solid transparent;
   border-radius: var(--hover-frame-radius);
+  outline: var(--frame-stroke-width) solid var(--frame-stroke-color);
+  outline-offset: calc(var(--frame-stroke-width) / -2);
   transition:
     scale 200ms ease-out,
-    border-color 200ms ease-out;
-}
-.hover-frame::after {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  border: 2px solid var(--active-frame-color, transparent);
-  border-radius: calc(var(--hover-frame-radius) - 1px);
-  pointer-events: none;
-  content: "";
-  transition: border-color 200ms ease-out;
+    outline-color 200ms ease-out;
 }
 .hover-frame:is(:focus-visible, :has(:focus-visible)),
 .card-example:has(.card-tooltip:not([hidden])) > .hover-frame {
-  --active-frame-color: var(--hover-frame-gold);
+  --frame-stroke-width: 4px;
+  --frame-stroke-color: var(--hover-frame-gold);
 }
 @media (hover: hover) {
   :is(.hover-frame:hover, .hover-frame-group:hover > .hover-frame) {
-    --active-frame-color: var(--hover-frame-gold);
+    --frame-stroke-width: 4px;
+    --frame-stroke-color: var(--hover-frame-gold);
   }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -1307,7 +1300,7 @@ dd {
   border-inline-start: 1px solid #493a39;
 }
 .stats img {
-  width: clamp(48px, 4.4vw, 64px);
+  width: clamp(56px, 5.3vw, 76px);
   height: auto;
   margin-bottom: 9px;
 }
