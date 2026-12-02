@@ -5,7 +5,7 @@ updated: 2026-12-01
 
 # Alchemy pitch drafts
 
-Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), including the [second](#second-wave-pitches), [third](#third-wave-pitches), [fourth](#fourth-wave-pitches), [fifth](#fifth-wave-pitches), [sixth](#sixth-wave-pitches), [seventh](#seventh-wave-pitches), [eighth](#eighth-wave-pitches), [ninth](#ninth-wave-pitches), [tenth](#tenth-wave-pitches) and [eleventh](#eleventh-wave-pitches) waves. Assemble any draft marked `[playable access]` with the appropriate block before owner review. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) as the trailer link in these pitches.
+Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), including the [second](#second-wave-pitches), [third](#third-wave-pitches), [fourth](#fourth-wave-pitches), [fifth](#fifth-wave-pitches), [sixth](#sixth-wave-pitches), [seventh](#seventh-wave-pitches), [eighth](#eighth-wave-pitches), [ninth](#ninth-wave-pitches), [tenth](#tenth-wave-pitches), [eleventh](#eleventh-wave-pitches) and [twelfth](#twelfth-wave-pitches) waves. Assemble any draft marked `[playable access]` with the appropriate block before owner review. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) as the trailer link in these pitches.
 
 ## Finish each message before sending
 
@@ -1500,3 +1500,129 @@ Use after the Windows release date is public and the demo is playable. Keep the 
 **To** · [Hive Haven](https://store.steampowered.com/curator/45217479-Hive-Haven/) via Curator Connect
 
 > Alchemy is a Windows roguelite deckbuilder. Bring a companion into card duels and build around effects like Poison and Stun. The free Steam demo covers Act 1 of the Campaign.
+
+## Twelfth-wave pitches
+
+Use the [twelfth-wave shortlist](./SteamOutreachShortlist.md#twelfth-wave) to review these drafts. Test the public Windows demo, including the French interface for ActuGaming. Validate the full-game key package and verify the Curator Connect recipient and package before preparing those copies.
+
+### Shacknews
+
+**To** · `tj.denzer@shacknews.com`
+
+**Subject** · Alchemy’s free Steam demo for Indie-licious
+
+> Hi TJ,
+>
+> You played Vampire Crawlers during your Steam Next Fest Indie-licious episode, and I thought Alchemy might fit a future stream. It’s a fantasy roguelite deckbuilder for Windows. The free demo gives you one act to play through as the Knight. In a fight, you can spend the turn protecting yourself or start stacking Poison and let it do damage over the following turns.
+>
+> Steam page and free demo · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### Game Informer
+
+**To** · `wesley@gameinformer.com`, for Wesley LeBlanc
+
+**Subject** · Alchemy Windows review copy for Game Informer
+
+> Hi Wesley,
+>
+> Your Vampire Crawlers review got into how the power-ups that carry between runs can change what you want to build next. I’m making Alchemy, a fantasy roguelite deckbuilder for Windows. In the Campaign, the gear and Talents you bring from the Homestead can give your next deck a different starting point.
+>
+> Here’s a complimentary Steam key for the full Windows game. It’s playable as soon as you redeem it. **[STEAM_KEY_GAME_INFORMER]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### ActuGaming
+
+**To** · For Jordan via the [ActuGaming contact form](https://www.actugaming.net/contact/)
+
+**Form subject** · La démo gratuite d’Alchemy est disponible en français sur Steam
+
+Verify the Windows demo and its French interface. Use the approved sender details in the form’s required name and email fields.
+
+> Bonjour Jordan,
+>
+> À la suite de votre article sur l’arrivée de Slay the Spire 2 en accès anticipé, je me permets de vous signaler la démo d’Alchemy, le jeu de cartes roguelite de fantasy que je développe. Elle est disponible gratuitement sur Steam pour Windows et jouable en français.
+>
+> On commence le premier acte de la Campagne avec le Chevalier et on choisit de nouvelles cartes après les combats. La démo permet aussi de débloquer le Voleur et le Rôdeur pour refaire l’acte avec un autre héros.
+>
+> Page Steam et démo gratuite · **[STEAM_PAGE_URL_FR]**
+>
+> [Bande-annonce de gameplay](https://alchemythegame.com/fr/press/#trailer) · [Dossier de presse en français](https://alchemythegame.com/fr/press/)
+>
+> Bonne journée,
+>
+> Alchemy
+
+### 16 Bit Bear
+
+**To** · `the16bitbear@outlook.com`
+
+**Subject** · Alchemy Steam key for a 2 Hour Scorecard
+
+> Hi 16 Bit Bear,
+>
+> I saw you try Vampire Crawlers for 2 Hour Scorecard. If you’re taking suggestions for the format, Alchemy is a fantasy roguelite deckbuilder for Windows. One thing you can see in the opening fights is how quickly the Knight’s deck takes shape. A reward card that builds Stun can buy you time, while a Poison card can pay off several turns later.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_16_BIT_BEAR]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### woahhjess
+
+**To** · `woahhjess.streams@gmail.com`
+
+**Subject** · A free Alchemy demo for a deckbuilder stream
+
+> Hi Jess,
+>
+> I saw your Slay the Spire 2 stream about trying the new classes and thought you might enjoy Alchemy, a fantasy roguelite deckbuilder I’m making for Windows. The free demo starts with the Knight and lets you unlock the Rogue and Ranger. If you feel like replaying Act 1, you can try a different hero and see which cards you end up reaching for.
+>
+> Steam page and free demo · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### Soapstone
+
+**To** · `SoapstonePodcast@gmail.com`
+
+**Subject** · Alchemy Steam demo for a Soapstone discussion
+
+> Hi Dave and Jake,
+>
+> I saw you covered Vampire Crawlers on the show and thought you might like to try Alchemy. It’s a fantasy roguelite deckbuilder for Windows, and its free demo covers the first act of the Campaign. One interaction to compare notes on is Frostfire. Freeze an enemy that’s already burning and it loses its Armor, so the order you play your cards in can open up the next attack.
+>
+> Steam page and free demo · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### Impressive Rogue Games
+
+**To** · [Impressive Rogue Games](https://store.steampowered.com/curator/43562394-Impressive-Rogue-Games/) via Curator Connect
+
+> Alchemy is a Windows roguelite deckbuilder. Bring a companion into card duels, then pick your path through the branching Labyrinth or play the three-act Campaign.

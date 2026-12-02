@@ -254,3 +254,23 @@ Lead with Gaming Debugged for a full-game review and Danagast for a recorded dem
 ### Exclusion from this search
 
 - **GameGrin** explicitly excludes games with a Steam AI disclosure from reviews and previews. [Editorial policy](https://gamegrin.com/news/ai-use-and-gamegrin/)
+
+## Twelfth wave
+
+Lead with Shacknews for an indie livestream, ActuGaming for French-language demo news and Impressive Rogue Games for Steam curator coverage. The [seven unsent drafts](./SteamOutreachPitches.md#twelfth-wave-pitches) also include two full-game review offers and a podcast suggestion.
+
+### Press outlets
+
+- **Shacknews** · Public-demo stream pitch for TJ Denzer’s _Indie-licious_. The show played _Vampire Crawlers_ during Steam Next Fest and was still running in November. Offer an Act 1 Knight run and a concrete choice between defending this turn or stacking Poison for later turns. Send to TJ’s published editorial address, `tj.denzer@shacknews.com`. The editor’s letter states the outlet’s own generative AI policy and encourages industry disclosure. [Comparable stream](https://www.shacknews.com/article/147997/indielicious-episode-190-vampire-crawlers-steam-next-fest) · [November episode and contact](https://www.shacknews.com/article/151413/shackstream-indie-licious-episode-221-tanuki-pons-summer) · [Editor’s letter](https://canary.shacknews.com/article/147797/letter-from-the-editor-generative-ai)
+- **Game Informer** · Full-game Windows review for Wesley LeBlanc. His _Vampire Crawlers_ review examined what persistent upgrades add to successive runs. Offer Alchemy’s Campaign with an angle about how the gear and Talents from the Homestead affect the next deck. Use `wesley@gameinformer.com`, the public email linked from his byline. [Review and editorial contact](https://gameinformer.com/review/vampire-crawlers/dazzling-dungeons)
+- **ActuGaming** · French-language demo news for Jordan. His _Slay the Spire 2_ story covered the Steam date and what players could try. Offer Alchemy’s live French Windows demo and explain that players can start with the Knight, then unlock the Rogue and Ranger. Use the official contact form once the French interface is verified. [Comparable coverage](https://www.actugaming.net/slay-the-spire-2-demarrera-son-acces-anticipe-le-5-mars-prochain-781044/) · [Editorial contact form](https://www.actugaming.net/contact/)
+
+### Content creators
+
+- **16 Bit Bear** · Full-game Windows preview for _2 Hour Scorecard_. His _Vampire Crawlers_ episode gives the pitch a format and a comparable deckbuilder. Suggest comparing the early value of Stun and Poison in the first fights. Send to `the16bitbear@outlook.com`, published on his channel. [Comparable video](https://www.youtube.com/watch?v=UAh3_6nmQ0Q) · [Creator contact](https://www.youtube.com/channel/UC4Jf6_butQQhpmuVWI6mBSw)
+- **woahhjess** · Public-demo stream. Jess’s _Slay the Spire 2_ videos include a session trying new classes. Offer the free Act 1 run as the Knight and replay after unlocking the Rogue or Ranger. Use `woahhjess.streams@gmail.com`, the business address in her video descriptions. [Class playthrough](https://www.youtube.com/watch?v=Dx-1X_uRwA8) · [First look and business email](https://www.youtube.com/watch?v=U3pNN-_k5Co) · [Twitch channel](https://www.twitch.tv/woahhjess)
+- **Soapstone** · Public-demo discussion for Dave and Jake. The hosts covered _Vampire Crawlers_ and recently discussed indie demos on Steam. Offer a gameplay topic they can try in Act 1, using Frostfire to discuss how card order changes a turn. Use the listener inbox from their show notes, `SoapstonePodcast@gmail.com`. [Comparable episode and contact](https://zencastr.com/z/Ld3KxVmN) · [November episode](https://music.amazon.com.br/podcasts/e5aa3e09-65bc-4841-9cf1-cb8fd70114a1/episodes/6bf7506e-1e85-410f-be28-8c814b66c497/soapstone-spooptober)
+
+### Steam curators
+
+- **Impressive Rogue Games** · Full Windows game via Curator Connect. The curator lists deckbuilders among its main genres, reviewed _Slay the Spire 2_ and was active in November. Pitch the branching Labyrinth and three-act Campaign. Confirm it appears in Curator Connect and verify the Windows package before offering one complimentary license after approval. [Curator profile](https://store.steampowered.com/curator/43562394-Impressive-Rogue-Games/) · [Slay the Spire 2 curation](https://store.steampowered.com/app/2868840/Slay_the_Spire_2/?curator_clanid=43562394) · [Curator Connect](https://partner.steamgames.com/doc/marketing/curators)
