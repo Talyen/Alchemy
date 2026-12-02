@@ -43,22 +43,23 @@ it("detects stale numeric descriptions across the catalog and grants every manif
 
 it("keeps thresholds distinct from rewards while accepting matching balance edits and whitespace", () => {
   const effects = { resonantChimeCardsRequired: 4, resonantChimeMana: 2 };
-  expect(describeTrinket(chimes.id, effects)).toBe("When you play 4 or more cards in a single turn, gain 2 Mana");
+  expect(describeTrinket(chimes.id, effects)).toBe("Once per turn, restore 2 Mana after playing 4 or more cards");
   expect(messages({ ...chimes, effects })).toEqual([expect.stringContaining("required trigger and outcome")]);
   expect(
     messages({
       ...chimes,
       effects,
-      descriptionLines: [" WHEN you play 4 or more cards", "in a single turn,   gain 2 Mana "],
+      descriptionLines: [" ONCE per turn, restore 2 Mana", "after playing   4 or more cards "],
     }),
   ).toEqual([]);
 });
 
 it.each([
-  "When you play 13 or more cards in a single turn, gain 1 Mana",
-  "When you play 3 or more cards in a single turn, lose 1 Mana",
+  "Once per turn, restore 1 Mana after playing 13 or more cards",
+  "Once per turn, lose 1 Mana after playing 3 or more cards",
   "Gain 1 Mana",
-  "When you play 3 or more cards in a single turn, gain 1 Mana and lose Health",
+  "Restore 1 Mana after playing 3 or more cards",
+  "Once per turn, restore 1 Mana after playing 3 or more cards and lose Health",
 ])("rejects incorrect trigger or outcome wording: %s", (description) => {
   expect(messages({ ...chimes, descriptionLines: [description] })).toEqual([
     expect.stringContaining("required trigger and outcome"),
