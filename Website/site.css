@@ -307,19 +307,32 @@ footer a:hover {
 .section-title {
   display: flex;
   align-items: center;
-  gap: 28px;
+  justify-content: center;
+  gap: clamp(12px, 2vw, 24px);
   margin-bottom: clamp(21px, 2.4vw, 32px);
+  text-align: center;
 }
-.section-title i {
+.section-title::before,
+.section-title::after {
+  content: "";
+  flex: 0 1 clamp(16px, 5vw, 72px);
   margin-top: 6px;
-  flex: 1;
-  min-width: 15px;
   height: 1px;
-  background: #b2a18d;
-  opacity: 0.7;
+  background: var(--line);
+  opacity: 0.5;
 }
-.ink .section-title i {
-  background: #705b4d;
+.section-title:has(+ :is(.section-intro, .section-meta)) {
+  margin-bottom: 0;
+}
+.section-intro,
+.section-meta {
+  max-width: 66ch;
+  margin: 10px auto 25px;
+  color: #d7c9bd;
+  text-align: center;
+}
+.section-intro {
+  font-size: 17px;
 }
 .modes {
   display: grid;
@@ -446,30 +459,23 @@ footer {
 }
 .press-hero p {
   color: #e9decf;
-  margin-top: 16px;
+  margin: 16px auto 0;
   max-width: 38ch;
-}
-.press-overview {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: clamp(25px, 7vw, 110px);
-  align-items: center;
-}
-.press-overview h2 + * {
-  margin-top: 16px;
-}
-.press-overview .text-link {
-  margin-top: 18px;
-}
-.press-overview h3 + p {
-  margin-top: 12px;
 }
 #overview dl,
 .press-usage {
+  width: min(100%, 44rem);
+  margin-inline: auto;
   padding: clamp(12px, 2.2vw, 27px);
   border: 1px solid #554643;
   border-radius: 7px;
   background: #211a1e;
+}
+.press-usage {
+  text-align: center;
+}
+.press-usage p {
+  margin-top: 12px;
 }
 dl > div {
   display: grid;
@@ -692,14 +698,6 @@ body:has(dialog[open]) {
   .button {
     padding: 11px 15px;
   }
-  .section-title {
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 23px;
-  }
-  .section-title .text-link {
-    width: 100%;
-  }
   .modes {
     grid-template-columns: 1fr;
     gap: 30px;
@@ -712,8 +710,7 @@ body:has(dialog[open]) {
     row-gap: 23px;
   }
   .home-shots,
-  .press-art,
-  .press-overview {
+  .press-art {
     grid-template-columns: 1fr;
     gap: 23px;
   }
@@ -769,11 +766,6 @@ body:has(dialog[open]) {
   gap: 0;
   justify-items: center;
   text-align: center;
-}
-.guide-intro {
-  margin: -15px 0 25px;
-  color: #d7c9bd;
-  font-size: 17px;
 }
 .hover-frame {
   --hover-frame-radius: clamp(1rem, 2vw, 1.875rem);
@@ -860,10 +852,9 @@ body:has(dialog[open]) {
 .keyword-heading {
   margin-top: clamp(34px, 4vw, 54px);
 }
-.keyword-intro {
-  margin: 10px 0 22px;
-  color: #d7c9bd;
-  font-size: 17px;
+.keyword-heading,
+.reaction-guide > h3 {
+  text-align: center;
 }
 .damage-grid {
   display: grid;
@@ -883,6 +874,7 @@ body:has(dialog[open]) {
   align-self: center;
   min-width: 0;
   padding: clamp(13px, 1.7vw, 23px);
+  text-align: center;
 }
 .damage > img {
   grid-area: 1 / 2;
@@ -1022,11 +1014,6 @@ body:has(dialog[open]) {
 .reaction-guide {
   margin-top: clamp(34px, 4vw, 54px);
 }
-.reaction-guide > p {
-  color: #dacbbd;
-  max-width: 78ch;
-  margin-block: 10px 22px;
-}
 .reaction-board {
   position: relative;
   display: grid;
@@ -1132,6 +1119,9 @@ body:has(dialog[open]) {
   color: var(--gold);
   font-size: 26px;
 }
+.payoff {
+  text-align: center;
+}
 .payoff h4 {
   margin: 0 0 6px;
   font: 500 clamp(25px, 2.6vw, 40px)/1.1 var(--serif);
@@ -1141,6 +1131,7 @@ body:has(dialog[open]) {
 .payoff p {
   color: #e0d0c2;
   max-width: 52ch;
+  margin-inline: auto;
 }
 @media (max-width: 660px) {
   .glossary dl {
@@ -1168,9 +1159,6 @@ body:has(dialog[open]) {
     line-height: 1;
     transform: rotate(90deg);
   }
-  .payoff p {
-    margin-inline: auto;
-  }
 }
 
 .section-title h2,
@@ -1188,21 +1176,15 @@ dd {
 }
 .genre,
 .pitch,
-.guide-intro,
 .damage p,
 .glossary dd,
 .payoff p,
-.reaction-guide > p,
 .modes p,
 .press-hero p,
 .intro,
 .shot figcaption,
 .dialog-foot p {
   text-wrap: balance;
-}
-.cards-intro {
-  max-width: 72ch;
-  text-wrap: pretty;
 }
 .shot figcaption {
   max-width: 48ch;
@@ -1400,6 +1382,7 @@ dd {
 .press-heading {
   grid-area: heading;
   align-self: end;
+  text-align: center;
 }
 .press-hero .feature-film {
   grid-area: film;
@@ -1409,6 +1392,7 @@ dd {
   align-self: start;
   margin-top: 0;
   column-gap: 14px;
+  justify-content: center;
 }
 .press-resource-band {
   border-block: 1px solid #54433c;
@@ -1463,12 +1447,14 @@ dd {
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: 8px;
+  text-align: center;
 }
 .press-trailers h3 {
   margin-top: 5px;
 }
 .press-trailers .small-links {
   margin-top: 0;
+  justify-content: center;
 }
 .soundtrack {
   --columns: 4;
@@ -1525,10 +1511,10 @@ dd {
 .gallery-index {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
 }
 .gallery-tools {
-  justify-content: space-between;
   gap: 15px 28px;
   margin-block: 0 25px;
 }
@@ -1549,6 +1535,7 @@ dd {
 }
 .gallery-group h3 {
   margin-bottom: 16px;
+  text-align: center;
 }
 #screenshots-homestead .press-shots {
   --columns: 4;
@@ -1718,7 +1705,7 @@ dd {
   .track-body > div {
     grid-area: title;
     align-self: center;
-    text-align: start;
+    text-align: center;
   }
   .track audio {
     grid-area: player;
@@ -1981,6 +1968,7 @@ dd {
   min-height: 134px;
   padding: clamp(16px, 3vw, 30px);
   background-color: #261c1a;
+  text-align: center;
 }
 .homestead-buildings {
   grid-row: span 3;
@@ -1999,7 +1987,7 @@ dd {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, #1b1418f7, #1b1418de 36%, #1b141830 90%);
+  background: linear-gradient(0deg, #1b1418f7, #1b1418dc 44%, #1b14184d 100%);
 }
 .homestead-buildings::after {
   background: linear-gradient(0deg, #1b1418 0%, #1b1418b8 24%, #1b141800 70%);
@@ -2009,7 +1997,7 @@ dd {
 }
 .homestead-feature p {
   max-width: 38ch;
-  margin-top: 5px;
+  margin: 5px auto 0;
   color: #f2e5d9;
   text-wrap: balance;
   text-shadow: 0 1px 8px #151013;
