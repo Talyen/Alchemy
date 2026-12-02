@@ -3087,7 +3087,30 @@
       "porcupine-quill": "wood",
       "bellows-blast": "fire",
       "quench": "ice",
-      "feint": "transition"
+      "feint": "transition",
+      "slow-fuse": "fire",
+      "flash-freeze": "ice",
+      "ice-pick": "blade",
+      "gut-punch": "heavy",
+      "poison-trap": "poison",
+      "fester": "poison",
+      "purifying-light": "battle-focus-card-exorcism",
+      "stand-firm": "parry",
+      "forge-armor": "forge",
+      "thorn-volley": "nature",
+      "blood-brambles": "nature",
+      "stitch-up": "heal",
+      "soothing-balm": "heal",
+      "crack-crystal": "mana",
+      "reserve": "mana",
+      "rekindle": "fire",
+      "smiths-kit": "forge",
+      "coin-offering": "coins",
+      "claim-bounty": "blade",
+      "pass-the-flame": "fire",
+      "hook-arrow": "bow",
+      "decoy": "transition",
+      "hedgehog-companion": "parry"
     },
     "companions": {
       "wolf": "canine",
@@ -3103,7 +3126,8 @@
       "golden-retriever": "coins",
       "shield-scarab": "parry",
       "library-owl": "battle-focus-companion-library-owl",
-      "fox": "beast"
+      "fox": "beast",
+      "hedgehog": "parry"
     }
   },
   "destinationCoverage": [

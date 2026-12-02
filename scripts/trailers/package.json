@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "overrides": {
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "@remotion/renderer": {
+      "ws": "8.23.0"
+    }
   },
   "dependencies": {
     "@remotion/bundler": "4.0.538",

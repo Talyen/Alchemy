@@ -2,8 +2,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { spawnSync } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { finished } from "node:stream/promises";
+import { createServer } from "node:http";
+import { promisify } from "node:util";
 import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -78,7 +81,7 @@ describe("patched dependency consumers", () => {
     fs.mkdirSync(minimatchDirectory);
     fs.writeFileSync(
       path.join(minimatchDirectory, "package.json"),
-      JSON.stringify({ name: "minimatch", version: "11.0.3" }),
+      JSON.stringify({ name: "minimatch", version: "11.0.8" }),
     );
     fs.writeFileSync(
       path.join(cwd, "package-lock.json"),
@@ -144,4 +147,72 @@ describe("patched dependency consumers", () => {
     expect(ignore.ignore("dir/root.txt")).toBe(false);
     expect(ignore.ignore("comment")).toBe(false);
   });
+
+  it("installs streamed Node headers and rejects a mismatched download checksum", async () => {
+    const cwd = fixture();
+    const version = "24.0.0";
+    const prefix = `node-v${version}`;
+    const archiveName = `${prefix}-headers.tar.gz`;
+    const headerPath = path.join(prefix, "include/node/node.h");
+    fs.mkdirSync(path.join(cwd, path.dirname(headerPath)), { recursive: true });
+    fs.writeFileSync(path.join(cwd, headerPath), "/* Fixture header */\n");
+    const tar = createRequire(path.join(root, "node_modules/node-gyp/package.json"))("tar");
+    const file = path.join(cwd, archiveName);
+    await tar.create({ cwd, file, gzip: true }, [prefix]);
+    const archive = fs.readFileSync(file);
+    const library = "Fixture Windows import library";
+    const sha256 = (input: Buffer | string) => createHash("sha256").update(input).digest("hex");
+    let expected = sha256(archive);
+    const server = createServer((request, response) => {
+      switch (request.url) {
+        case `/v${version}/${archiveName}`:
+          response.end(archive);
+          return;
+        case `/v${version}/win-x64/node.lib`:
+          response.end(library);
+          return;
+        case `/v${version}/SHASUMS256.txt`:
+          response.end(`${expected}  ${archiveName}\n${sha256(library)}  win-x64/node.lib\n`);
+          return;
+        default:
+          response.writeHead(404).end();
+      }
+    });
+    await new Promise<void>((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(0, "127.0.0.1", resolve);
+    });
+    try {
+      const address = server.address();
+      if (!address || typeof address === "string") throw new Error("Header fixture needs a TCP port");
+      const install = (devdir: string) =>
+        promisify(execFile)(
+          process.execPath,
+          [
+            path.join(root, "node_modules/node-gyp/bin/node-gyp.js"),
+            "install",
+            `--target=${version}`,
+            "--arch=x64",
+            `--dist-url=http://127.0.0.1:${address.port}`,
+            "--noproxy=127.0.0.1",
+            `--devdir=${devdir}`,
+          ],
+          { cwd, timeout: 5000 },
+        );
+      const installed = path.join(cwd, "installed");
+      await install(installed);
+      expect(fs.readFileSync(path.join(installed, version, "include/node/node.h"), "utf8")).toBe(
+        "/* Fixture header */\n",
+      );
+      expected = "0".repeat(64);
+      const rejected = path.join(cwd, "bad-checksum");
+      await expect(install(rejected)).rejects.toThrow("not match remote");
+      expect(fs.existsSync(path.join(rejected, version, "include/node/node.h"))).toBe(false);
+    } finally {
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => {
+        server.close(() => resolve());
+      });
+    }
+  }, 15000);
 });

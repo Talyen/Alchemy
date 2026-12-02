@@ -406,16 +406,16 @@ Keep TypeScript declarations beside the JavaScript module (the .d.mts extension 
 ## Temporary dependency compatibility patches
 
 `npm ci` runs `patch-dependency-compat.mjs` after installation. The lockfile pins
-minimatch 11.0.3 and glob 14.0.3 to address GHSA-g3hv-75wg-m249 and
-GHSA-3g3m-2fjr-6pw4. Some Electron packaging and release dependencies still
-consume older minimatch APIs. The script adapts their installed copies to the
-patched API, checks both the exact package version and expected source text,
-and fails installation if either changes. It is safe to run again on an already
-patched install. Do not use `--ignore-scripts` for normal development or CI.
+minimatch 11.0.8, glob 14.0.6, and tar 8.0.2 for current advisory fixes. The script
+adapts packaging and release tools that still consume older minimatch APIs.
+It also adapts node-gyp's streaming download to pass checksummed archive data
+to tar 8. The script checks package versions and expected source text before
+patching and is safe to run again on an already patched install. Do not use
+`--ignore-scripts` for normal development or CI.
 
 `tests/scripts/dependency-compat.test.ts` exercises the old and new ASAR paths,
-legacy glob callback and synchronous traversal, file filtering, cleanup and
-release ignore rules. When updating these dependencies, remove each adaptation
-only after its parent uses a compatible maintained API; update the guards and
+legacy glob callback and synchronous traversal, file filtering, cleanup,
+release ignore rules, and node-gyp's checksummed header download. Remove each
+adaptation once its parent uses a compatible maintained API. Update the guards and
 rerun these tests, the dependency audit, release dry run, build and desktop
 packaging checks. Windows packaging and the complete CI workflow remain required.
