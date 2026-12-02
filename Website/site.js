@@ -1,4 +1,4 @@
-const { document } = globalThis;
+const { document, ResizeObserver } = globalThis;
 
 for (const menu of document.querySelectorAll(".mast details")) {
   document.addEventListener("click", (event) => {
@@ -12,6 +12,42 @@ for (const menu of document.querySelectorAll(".mast details")) {
   });
 }
 
+const mast = document.querySelector(".mast-inner");
+const brandLink = mast.querySelector(".brand");
+const mainNav = mast.querySelector(".main-nav");
+const compactNav = mast.querySelector(".compact-nav");
+const languageMenu = mast.querySelector(".language");
+
+function updateNavigationLayout() {
+  const gap = Number.parseFloat(globalThis.getComputedStyle(mast).columnGap);
+  const width =
+    brandLink.getBoundingClientRect().width +
+    mainNav.getBoundingClientRect().width +
+    languageMenu.getBoundingClientRect().width +
+    2 * gap;
+  const layout = width > mast.getBoundingClientRect().width ? "compact" : "inline";
+  if (mast.dataset.navLayout === layout) return;
+
+  const focused = document.activeElement;
+  mast.dataset.navLayout = layout;
+  if (layout === "compact" && mainNav.contains(focused)) {
+    compactNav.querySelector("summary").focus({ preventScroll: true });
+  }
+  if (layout === "inline") {
+    if (compactNav.contains(focused)) {
+      const links = [...mainNav.querySelectorAll("a")];
+      const equivalent = links.find((link) => link.href === focused.href) ?? links[0];
+      equivalent.focus({ preventScroll: true });
+    }
+    compactNav.open = false;
+  }
+}
+
+mast.dataset.navLayout = "inline";
+updateNavigationLayout();
+const navResizeObserver = new ResizeObserver(updateNavigationLayout);
+for (const element of [mast, brandLink, mainNav, languageMenu]) navResizeObserver.observe(element);
+
 const exampleCards = document.querySelectorAll(".card-example");
 let activeCardTooltip;
 
@@ -23,8 +59,8 @@ function hideCardTooltip() {
 
 function positionCardTooltip() {
   if (!activeCardTooltip) return;
-  const { trigger, tooltip } = activeCardTooltip;
-  const anchor = trigger.getBoundingClientRect();
+  const { card, tooltip } = activeCardTooltip;
+  const anchor = card.getBoundingClientRect();
   const { width, height } = tooltip.getBoundingClientRect();
   const { clientWidth, clientHeight } = document.documentElement;
   const inset = 12;
@@ -38,6 +74,7 @@ function positionCardTooltip() {
   const placeAbove = spaceAbove >= height || (spaceBelow < height && spaceAbove > spaceBelow);
   const preferredTop = placeAbove ? anchor.top - height : anchor.bottom;
   const centeredLeft = anchor.left + (anchor.width - width) / 2;
+  tooltip.dataset.placement = placeAbove ? "above" : "below";
   tooltip.style.left = `${Math.max(inset, Math.min(centeredLeft, clientWidth - width - inset))}px`;
   tooltip.style.top = `${Math.max(inset, Math.min(preferredTop, clientHeight - height - inset))}px`;
 }
@@ -48,7 +85,7 @@ for (const card of exampleCards) {
   const show = () => {
     if (activeCardTooltip?.card === card) return;
     hideCardTooltip();
-    activeCardTooltip = { card, trigger, tooltip };
+    activeCardTooltip = { card, tooltip };
     tooltip.hidden = false;
     positionCardTooltip();
   };
@@ -60,7 +97,7 @@ for (const card of exampleCards) {
     if (event.pointerType !== "touch") show();
   });
   card.addEventListener("pointerleave", (event) => {
-    if (event.pointerType !== "touch" && !trigger.matches(":focus-visible")) hide();
+    if (event.pointerType !== "touch") hide();
   });
   trigger.addEventListener("focus", () => {
     if (trigger.matches(":focus-visible")) show();

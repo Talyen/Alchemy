@@ -74,14 +74,8 @@ homestead_features = (
 )
 damage_types = ("Burn", "Freeze", "Stun", "Poison", "Bleed", "Physical", "Holy", "Nature")
 example_cards = (
-    ("fireball", "Burn"),
-    ("frostbolt", "Freeze"),
-    ("blackjack", "Stun"),
-    ("poison-dagger", "Poison"),
-    ("fangs", "Bleed"),
-    ("stab", "Physical"),
-    ("blessed-aegis", "Holy"),
-    ("lightning-bolt", "Nature"),
+    "fireball", "frostbolt", "blackjack", "poison-dagger",
+    "fangs", "stab", "blessed-aegis", "lightning-bolt",
 )
 other_keywords = ("Mana", "Health", "Block", "Armor", "Forge", "Dodge", "Thorns",
                   "Archery", "Consume", "Wish", "Leech", "Gold", "Companion")
@@ -157,7 +151,7 @@ def header(t, lang, press):
     destinations = (
         [(home, "navHome"), ("#overview", "navOverview"), ("#trailer", "navTrailer"),
          ("#content", "navContent"), ("#screenshots", "navGallery"), ("#artwork", "artwork"), ("#contact", "contact")]
-        if press else [("#modes", "navModes"), ("#game", "cardsTitle"), ("#homestead", "homestead"), ("#heroes", "heroes"), ("#screens", "navGallery"), (press_url, "pressKit")]
+        if press else [("#modes", "navModes"), ("#heroes", "heroes"), ("#game", "cardsTitle"), ("#homestead", "homestead"), ("#screens", "navGallery"), (press_url, "pressKit")]
     )
     links = "".join(f'<a href="{url}">{t[key]}</a>' for url, key in destinations)
     return f'''<a class="skip" href="#main">{t['skip']}</a><header class="mast"><div class="shell mast-inner">
@@ -197,7 +191,7 @@ def shot(t, n):
     preview = f'/media/screens/{name}.webp'
     source = f'/media/screens/{screen["thumb"]}.webp' if "thumb" in screen else preview
     width, height = screen.get("thumbSize", (right-left, bottom-top))
-    return f'''<figure class="shot"><a class="open-shot" href="/downloads/details/{name}.png" data-preview="{preview}" aria-label="{cap} {t['fullSize']}">{img(source, cap, loading='lazy', width=width, height=height)}</a><figcaption>{cap}</figcaption></figure>'''
+    return f'''<figure class="shot hover-frame-group"><a class="open-shot hover-frame" href="/downloads/details/{name}.png" data-preview="{preview}" aria-label="{cap} {t['fullSize']}">{img(source, cap, loading='lazy', width=width, height=height)}</a><figcaption>{cap}</figcaption></figure>'''
 
 def keyword_art(name):
     return img(f"/media/keywords/{name.lower()}.webp", loading="lazy", width=320, height=320)
@@ -218,7 +212,7 @@ def keyword_text(t, lang, text):
     return re.sub(pattern, lambda match: f'<span class="keyword-term kw-{labels[match[0]]}">{match[0]}</span>', text)
 
 
-def card_example(card, damage_type, lang):
+def card_example(card, lang):
     key = f"catalog.cardLibrary.{card}"
     title = catalog_name(key + ".title", lang)
     locale = catalog["languages"].index(lang)
@@ -241,16 +235,16 @@ def card_example(card, damage_type, lang):
         width, height = original.size
     art = img(f"/media/cards/{card}.webp", loading="lazy", width=width, height=height)
     tooltip = f"card-tooltip-{card}"
-    return f'''<article class="card-example kw-{damage_type.lower()}">
-<button type="button" class="card-example-trigger" aria-label="{title}" aria-describedby="{tooltip}">{art}</button>
-<div class="card-tooltip" id="{tooltip}" role="tooltip" hidden>
-<p class="card-tooltip-title" aria-hidden="true">{title}</p>{description}</div></article>'''
+    return f'''<article class="card-example hover-frame-group">
+<button type="button" class="card-example-trigger hover-frame" aria-label="{title}" aria-describedby="{tooltip}">{art}</button>
+<div class="card-tooltip" id="{tooltip}" role="tooltip" hidden><div class="card-tooltip-copy">
+<p class="card-tooltip-title" aria-hidden="true">{title}</p>{description}</div></div></article>'''
 
 
 def cards_section(t, lang):
-    examples = "".join(card_example(card, damage_type, lang) for card, damage_type in example_cards)
+    examples = "".join(card_example(card, lang) for card in example_cards)
     tiles = "".join(
-        f'''<article class="damage kw-{name.lower()}">{keyword_art(name)}<div class="damage-copy">
+        f'''<article class="damage hover-frame kw-{name.lower()}">{keyword_art(name)}<div class="damage-copy">
 <h4>{keyword_label(t, name)}</h4><p>{keyword_text(t, lang, t["keyword"+name+"Desc"])}</p></div></article>'''
         for name in damage_types
     )
@@ -334,8 +328,9 @@ def roster_section(t, lang):
     groups = []
     for group, people in roster.items():
         entries = "".join(
-            f'<li>{img("/media/roster/"+art+".webp", width=288, height=360, loading="lazy")}'
-            f'<span>{catalog_name(name, lang)}</span></li>' for name, art in people
+            f'<li class="hover-frame-group"><div class="hover-frame">'
+            f'{img("/media/roster/"+art+".webp", width=288, height=360, loading="lazy")}'
+            f'</div><span>{catalog_name(name, lang)}</span></li>' for name, art in people
         )
         groups.append(f'''<section class="roster-group roster-{group}" id="{group}" aria-labelledby="{group}-title">
 <div class="section-title"><h2 id="{group}-title">{t[group]}</h2><i></i></div>
@@ -353,7 +348,7 @@ def home_page(t, lang):
 {stat_band(t)}
 <section class="ink block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2><i></i></div><div class="modes">
 {''.join(f'<article><div class="mode-image">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{t[key+"Desc"]}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
-{cards_section(t, lang)}{homestead_section(t, lang)}{roster_section(t, lang)}
+{roster_section(t, lang)}{cards_section(t, lang)}{homestead_section(t, lang)}
 <section class="charcoal block" id="screens"><div class="shell"><div class="section-title"><h2>{t["screenshots"]}</h2><i></i><a class="text-link" href="{press}#screenshots">{t["seeAll"]}{icon("arrow")}</a></div>
 <div class="home-shots">{''.join(shot(t,n) for n in featured if n not in home_detail_shots)}</div>
 <div class="home-shots portrait-shots">{''.join(shot(t,n) for n in home_detail_shots)}</div></div></section>
@@ -387,7 +382,7 @@ def soundtrack_section(t, lang, *, press=False):
             f'<a class="text-link" href="{url}" download aria-label="{t["download"]} MP3 / {name}">'
             f'{icon("download")}{t["download"]} MP3</a>' if press else ""
         )
-        tracks.append(f'''<li class="track">
+        tracks.append(f'''<li class="track hover-frame">
 {img(f"/media/bosses/{key}.webp", loading="lazy", width=640, height=384)}
 <div class="track-body"><div><h3 id="track-{key}">{name}</h3>{subtitle}</div>
 <audio aria-labelledby="track-{key}" controls controlslist="nodownload" preload="none" src="{url}"></audio>
@@ -464,7 +459,7 @@ def render(lang, press):
 def prepare_site_art():
     cards = dist / "media/cards"
     cards.mkdir()
-    for card, _ in example_cards:
+    for card in example_cards:
         shutil.copyfile(optimized / f"{card}.webp", cards / f"{card}.webp")
     portraits = dist / "media/roster"
     portraits.mkdir()

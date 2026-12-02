@@ -141,3 +141,75 @@ Lead with Roguedex for demo discovery, Game\*Spark and RPG Magazine for localize
 ### Exclusion from this search
 
 - **Rambling Reviews** lists deckbuilders among its favorite genres and says it won’t play AI-generated games. [Submission policy](https://ramblingreviews.substack.com/p/contact)
+
+## Seventh wave
+
+Lead with No Time For Reviews and Ukernan Gaming once the public demo is playable. JVMag is a strong French-language prospect once the localized demo is verified. Use the [seven unsent drafts](./SteamOutreachPitches.md#seventh-wave-pitches) after owner review and the usual access checks.
+
+### Press outlets
+
+- **No Time For Reviews** · Public-demo review. Feor’s October _Deck Beasts_ review asked whether the player could steer a deck toward a plan. Offer an Act 1 run built around stacking Poison and a second run that takes a different approach. The editorial team invites indie games at `info@notimereviews.com` and publishes a no-payment review policy. [Deck Beasts review](https://www.notimereviews.com/reviews/deck-beasts) · [Editorial policy and email](https://www.notimereviews.com/about)
+- **JVMag** · French-language demo first look. LaPartduLion’s November _Shroom and Gloom_ review specifically called out the lack of French. Pitch Alchemy’s French-language Windows demo, with a concrete example of how keywords interact. Use the Swiss outlet’s editorial address, `info@jvmag.ch`, once the French interface is verified. Its October Next Fest roundup covered _Rideshare_ and criticized its generated French dubbing. [Shroom and Gloom review](https://jvmag.ch/2026/11/22/test-shroom-and-gloom-un-festin-gothique-et-fongique-dommage-quon-ne-le-mange-pas-en-francais/) · [Editorial contact](https://jvmag.ch/lequipe-de-jvmag/?amp=1) · [Next Fest roundup](https://jvmag.ch/2026/10/27/rideshare-dont-stop-the-pop-et-slam-tank-on-y-a-joue-des-jeux-a-surveiller-de-tres-pres/)
+- **PC Gamer** · Reach pitch for a full-game hands-on. Elie Gould’s September _Shroom and Gloom_ feature broke out the exploration and combat decks and described how it felt to build them. Offer a full Windows key with an angle about when to commit to a keyword and when to pivot in Wildwood Draft. Use `editors@pcgamer.com`, marked for Elie. The outlet has covered games with asset disclosures and is openly critical of some uses. [Shroom and Gloom hands-on](https://www.pcgamer.com/games/roguelike/shroom-and-gloom-is-my-new-deckbuilder-obsession-thanks-to-its-fantastic-fights-beautiful-artwork-and-tasty-mushrooms/) · [Editorial inbox](https://www.pcgamer.com/about-pc-gamer/) · [Steam column](https://www.pcgamer.com/gaming-industry/steam-week-in-review-more-than-300-games-released-on-steam-last-week-and-120-of-them-had-ai-disclosures/)
+
+### Content creators
+
+- **Ukernan Gaming** · Spanish-language demo playthrough. The _Litany_ video dug into how to put a build together in a Steam demo. Offer a run that shows how a companion and the order of card plays can change a fight. Use `ukernangaming@gmail.com` from the creator’s video description after verifying the Spanish interface. Specify Spanish from Spain when describing the build. [Litany video and contact](https://www.youtube.com/watch?v=WQfA-sbhB_c) · [Channel](https://www.youtube.com/@UkernanGaming)
+- **Totally Tabled** · Solo gameplay for the _Totally Digital_ series. The creator played the _Moonsigil Atlas_ demo and also made a digital _Flamecraft_ tutorial. Offer a public demo with a turn viewers can reason through, such as whether to attack an armored enemy immediately or set up Frostfire. Use the business address in the demo video, `totallytabledgaming@gmail.com`, for editorial consideration. [Moonsigil Atlas video and contact](https://www.youtube.com/watch?v=NsahNefdvOc) · [Channel](https://www.youtube.com/@TotallyTabled)
+- **Pobre Gamer** · Full-game PC gameplay capture. The channel recorded _Apokerlypse_ and _Journey to the Void_. Offer the Campaign opening, where the viewer can see the Knight and companion in action and how the deck changes after fights. Use `contatopobregamer@gmail.com` from the gameplay description. Verify the full Windows build’s Brazilian Portuguese interface before using the localized pitch. [Apokerlypse gameplay and contact](https://www.youtube.com/watch?v=tWPafRvIFGk) · [Journey to the Void gameplay](https://www.youtube.com/watch?v=9HXP9ab-u7g)
+
+### Steam curators
+
+- **All Things Big and Small** · Full Windows game via Curator Connect. The curator praised the combat in the _Moonsigil Atlas_ demo and has published impressions from a full review copy of _Scentkeeper_. Offer the full game with a short note about how companions and post-run Talents change the build. Verify the recipient in Curator Connect and allocate one Windows reviewer copy after approval. [Curator profile and recent reviews](https://store.steampowered.com/curator/42812288-All-Things-Big-and-Small/)
+
+### Exclusion from this search
+
+- **Gaming Plus TV** links developer inquiries about game features to a published sponsorship rate. Keep it outside the unpaid batch. [Gameplay and sponsorship terms](https://www.youtube.com/watch?v=Q_Ck7xVt3hQ)
+
+## Eighth wave
+
+Lead with Hey Poor Player for a full-game review, Indie Freaks for a Japanese-language demo first look and Merkaba18 for a creator review. Use the [seven unsent drafts](./SteamOutreachPitches.md#eighth-wave-pitches) after owner review and verified access.
+
+### Press outlets
+
+- **Hey Poor Player** · Full-game Windows review. In his _Pluto_ review, Josh Speer dug into how a deckbuilder communicates enemy actions, rewards progression and handles balance. Offer the Campaign and Labyrinth for a review of how defensive choices and progression change across runs. Send to editor-in-chief Francis DiPersio at `deadpixels@heypoorplayer.com`, marked for Josh. Josh has also covered _Re:Lord_ and criticized its disclosed card artwork. [Pluto review](https://www.heypoorplayer.com/2026/03/22/pluto-review-pc/) · [Review-copy inbox](https://www.heypoorplayer.com/contact/) · [Re:Lord review](https://www.heypoorplayer.com/2024/05/28/relord-tales-of-adventure-review-pc/)
+- **Cutscene** · French-language full-game review. Nicolas Deleplace’s _Shroom and Gloom_ piece examined how the separate decks affect exploration and combat. Pitch the trade-offs in Alchemy’s Campaign and how a branching Labyrinth run changes them. Its press service accepts Steam review codes at `presse@cutscene.fr` and asks for the release date, platform, trailer and any embargo. Use approved timing and verify the French interface before offering the build. Its published coverage is critical of generated store artwork. [Shroom and Gloom review](https://cutscene.fr/jeu-video/tests/shroom-and-gloom-test/) · [Press service](https://cutscene.fr/service-de-presse/) · [Editorial coverage of AI assets](https://cutscene.fr/jeu-video/actus/steam-noye-sous-les-vignettes-generees-par-ia/)
+- **Indie Freaks** · Japanese-language demo first look. Its _Jigsaw Rogue_ hands-on explained how a different way to combine pieces changes combat, and its 2026 Tokyo Direct roundup included playable Steam deckbuilders. Offer Alchemy’s Act 1 demo with an example of building around Stun. The company’s public press-release address is `contact@indie-freaks.com`. Use it for editorial consideration after the Japanese Windows interface is verified. [Jigsaw Rogue hands-on](https://www.indie-freaks.com/blog/tgd10-jigsaw-rogue) · [2026 Tokyo Direct coverage](https://www.indie-freaks.com/blog/tgs2026-PC-Gaming-Show-Tokyo-Direct-2026) · [Press-release contact](https://corporate.indie-freaks.com/)
+
+### Content creators and podcasts
+
+- **Merkaba18** · Full-game review for the _Before You Buy_ format. The _Golden Swirl_ video considered what it takes to learn a deckbuilder with an unusual combat system. Offer a Windows key and suggest comparing how Act 1 teaches card interactions with how they hold up in later fights or the Labyrinth. Use `merkabagaming@gmail.com` from the channel for editorial consideration. [Golden Swirl review](https://www.youtube.com/watch?v=XYn2oz5sc1g) · [Creator’s business contact](https://www.youtube.com/channel/UCXLEd5Ke_DiCU9y-djLYEwA)
+- **Skoottie** · Reach pitch for a Campaign clear. The channel ran a _100% of Slay the Spire 2_ stream. Offer the three-act Campaign as a clear goal for the format, with new hero and companion choices along the way. Send one Windows key through the channel’s public business address, `skoottie@clovertalent.gg`, for editorial consideration. [Slay the Spire 2 stream](https://www.youtube.com/watch?v=ACqqLmfJDNQ) · [Business contact](https://www.youtube.com/channel/UCI_NMOUQwdBGLw-PlcdcWsw) · [Management roster](https://www.clovertalent.gg/influencers)
+- **RoguePod LiteCast** · Post-launch podcast suggestion. Danny and David play a roguelite separately and then discuss how it stacks up. They covered _Inscryption_ and _Vampire Crawlers_. Suggest comparing an Act 1 replay to a first Labyrinth run and how each host used their companion. Use the game-suggestion route in the show’s official Discord after the full Windows game is live. Any requested reviewer keys belong in an agreed private channel. [Show and Discord](https://roguepod.show/) · [Game-suggestion instructions and episodes](https://podcasts.apple.com/us/podcast/roguepod-litecast/id1774367401) · [Vampire Crawlers episode](https://podscan.fm/podcasts/roguepod-litecast-2/episodes/vampire-crawlers-the-turbo-wildcard-from-vampire-survivors)
+
+### Steam curators
+
+- **GogetaSuperx** · Full Windows game via Curator Connect. The curator tracks new and upcoming releases, including November entries for the deckbuilders _SuperBird_ and _Arcane Abyss_. Offer one reviewer copy through Steamworks for a short look at companions and keyword reactions. Recent deckbuilder coverage includes informational listings, so treat a listing as a more plausible outcome than a full review. [Curator profile](https://store.steampowered.com/curator/44917508/) · [SuperBird coverage](https://store.steampowered.com/app/4189690/SuperBird/?curator_clanid=44917508) · [Curator’s game catalog](https://gogetasuperx.github.io/Steam-Games-GogetaSuperx/index.html)
+
+### Exclusion from this search
+
+- **No Small Games** has relevant deckbuilder coverage, but a host stated that games using generative AI were disqualified from her Steam demo roundup. Leave that roundup route out of this batch. [Roundup eligibility](https://nosmallgames.com/2025/06/i-tried-every-balatro-like-game-i-could-find-in-steam-next-fest-again/)
+
+## Ninth wave
+
+Lead with 4Gamer.net for Japanese demo news, ZTGD for a full-game review and BaerTaffy for a demo stream. Use the [seven unsent drafts](./SteamOutreachPitches.md#ninth-wave-pitches) after owner review and verified Windows access.
+
+### Press outlets
+
+- **4Gamer.net** · Japanese-language demo news. Its November 30 _Arcane Abyss_ story explained how an unusual combat mechanic works and pointed readers to the Steam demo. Offer a similar news item around Alchemy’s Act 1 demo and how Poison or Stun changes a duel. Use the publisher/developer **ニュースリリースの送付について** category in the editorial form after verifying the Japanese Windows interface. [Arcane Abyss news](https://www.4gamer.net/games/062/G106236/20261130007/) · [Editorial submission form](https://www.4gamer.net/secure/mail/form.php)
+- **ZTGD** · Full-game Windows review. Anthony Mann’s October _Shroom and Gloom_ review asked when a new card is worth taking if the starter cards already work. Offer the full game with an angle about how the hero and companion affect which reward cards are worth taking. Use `press@ztgd.com`, marked for Anthony. The outlet has covered games with generated assets and criticized their use. [Shroom and Gloom review](https://ztgd.com/reviews/shroom-and-gloom-pc/) · [Review-copy inbox](https://ztgd.com/contact-us/) · [Let It Die: Inferno coverage](https://ztgd.com/reviews/let-it-die-inferno-pc/)
+- **Killscreen** · Demo news with a game-design angle. Its _Stack Order_ item explained why card sequencing matters in a one-on-one duel. Offer a short public demo item about the role of a companion across those fights. Use `hello@killscreen.com`, the current editorial site’s public email. [Stack Order demo coverage](https://www.killscreen.com/panflip-studio-teases-new-stack-order-demo-watch/) · [Current publication and contact](https://www.killscreen.com/start/)
+
+### Content creators
+
+- **Indie Game Joe** · Short-form demo feature. Joe’s _Stack Order_ video showed how one mechanic works and sent viewers to the public Steam demo. Pitch a single before-and-after moment that makes Frostfire easy to show on screen. Use `info@indiegamejoe.com`, published on his site. [Stack Order video](https://www.youtube.com/watch?v=SDS2QgyWbzM) · [Creator contact](https://indiegamejoe.com/contact/)
+- **BaerTaffy** · Demo for _Roguelike Roulette_. The current series covers roguelikes in longer streams and the channel has featured deckbuilders such as _Balatro_. Suggest an Act 1 first run with the Knight and a choice between leaning into Poison or using Stun to buy a turn. Use the current public business address, `baertaffyyt@gmail.com`. [Roguelike Roulette episode and contact](https://www.youtube.com/watch?v=CEQsebnAd5A) · [Channel](https://www.youtube.com/channel/UCCG6qI8XjyjUNgZ8jlJp_wQ)
+- **quill18** · Full-game strategy stream. His October Ascension 10 Ironclad playthrough gives a fit for a session about planning through uncertainty. Offer a run in the branching Labyrinth and suggest talking through the next route choice based on the deck he already has. Use `quill18@quill18.com`, listed on his site and the stream. [Slay the Spire 2 run](https://www.youtube.com/watch?v=gzMqA2KaqCY) · [Creator contact](https://quill18.com/)
+
+### Steam curators
+
+- **Trend Addict Games (T.A.G.)** · Full Windows game via Curator Connect. The curator listed the deckbuilder _Burn With Me_ in October and covered _The Last Station: Baku_, which discloses generated promotional and in-game visuals. Pitch the contrast between Campaign progression and drafting a deck for Wildwood Draft. Aim for a curator listing, given the profile’s short entries. Verify the profile and use one license through Steamworks after approval. [Curator profile](https://store.steampowered.com/curator/45121870/) · [Burn With Me coverage](https://store.steampowered.com/app/2954010/Burn_With_Me/?curator_clanid=45121870) · [The Last Station: Baku coverage and Steam disclosure](https://store.steampowered.com/app/4974960/The_Last_Station_Baku/?curator_clanid=45121870)
+
+### Exclusion from this search
+
+- **Indiecator** explicitly excludes games that use generated creative assets. [Editorial policy](https://indiecator.org/about/)
