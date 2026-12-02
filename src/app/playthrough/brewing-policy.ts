@@ -57,6 +57,18 @@ export function potionUtility(card: BattleCard): number {
       case "play-next-card-twice":
       case "remove-player-status":
       case "self-damage":
+      case "choose-discard-card":
+      case "draw-keyword-card":
+      case "heal-after-damage":
+      case "heal-from-cleansed-bleed":
+      case "keep-block":
+      case "preserve-enemy-poison":
+      case "purge-enemy":
+      case "remove-enemy-block":
+      case "reserve-mana":
+      case "spend-card-resource":
+      case "transfer-burn":
+      case "trap-enemy-attack":
       case "summon-companion":
         return 0;
     }

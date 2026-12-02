@@ -55,7 +55,7 @@ const ALLOWED_RANDOM_DAMAGE_FIELDS = new Set(["kind", "minAmount", "maxAmount", 
 const EXCLUDED_KINDS = new Set(["self-damage", "lose-health", "lose-mana", "lose-max-mana", "gain-max-mana"]);
 
 const SOURCE_CONDITIONS: Partial<Record<KeywordId, readonly string[]>> = {
-  burn: ["tripleIfEnemyNotBurning", "detonateAllBurn"],
+  burn: ["doubleIfEnemyBurning", "tripleIfEnemyNotBurning", "detonateAllBurn"],
   bleed: ["doubleIfEnemyBleeding", "detonateAllBleed"],
   freeze: ["damageTypeIfTargetFrozen"],
   stun: ["ifEnemyStunned"],

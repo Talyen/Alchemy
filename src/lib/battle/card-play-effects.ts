@@ -35,6 +35,7 @@ interface CardEffectChainOptions {
   guaranteedCrit?: boolean;
   damageEffects?: NonNullable<CardEffectResolutionContext["damageEffects"]>;
   manaAtStart?: number;
+  thornsPaid?: number;
   playTwice?: boolean;
 }
 
@@ -78,6 +79,7 @@ function resolveCardEffectChainCore(
       origin: options.playedCard ? "played-card" : "triggered-card",
       damageEffects: copy === 0 ? damageEffects : repeatedDamageEffects,
       attackAttempted: attemptCell,
+      ...(options.thornsPaid === undefined ? {} : { thornsPaid: options.thornsPaid }),
       ...(concussion ? { damageMultiplier: 0.75 } : {}),
       manaAtStart: copy === 0 ? (options.manaAtStart ?? reacted.mana) : nextState.mana,
       ...(options.guaranteedCrit === undefined ? {} : { guaranteedCrit: options.guaranteedCrit }),

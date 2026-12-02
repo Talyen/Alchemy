@@ -13,7 +13,7 @@ import { halveRounded } from "./amount-helpers";
 import { resolveFollowUpHit } from "./follow-up-hit-resolution";
 import { applyBlockDepletionRewards, applyCleanseHeals, addForgeToPlayer } from "./status-player";
 import { drawCards, applyDrawResult, drawFromState } from "./draw";
-import { applyEmergencyWish } from "./wish";
+import { applyEmergencyWish, reconcileDiscardChoice } from "./wish";
 import { applyCardEffects } from "./effect-handlers";
 import { finalizeCcSkipTurnDecrement } from "./status-cc";
 import { isCcControlled } from "./crowd-control-policy";
@@ -74,7 +74,8 @@ function processPendingTurnStartEffects(state: BattleState, combatTexts: CombatT
   if (state.pendingTurnStartEffects.length === 0) return state;
   const kept: BattleState["pendingTurnStartEffects"] = [];
   for (const pulse of state.pendingTurnStartEffects) {
-    if (pulse.remainingTurns > 1) kept.push({ ...pulse, remainingTurns: pulse.remainingTurns - 1 });
+    if (pulse.trigger === "enemy-attack") kept.push(pulse);
+    else if (pulse.remainingTurns > 1) kept.push({ ...pulse, remainingTurns: pulse.remainingTurns - 1 });
   }
   const pulseCard: BattleCard = {
     id: "pending-turn-start",
@@ -89,6 +90,7 @@ function processPendingTurnStartEffects(state: BattleState, combatTexts: CombatT
   return resolveSecondaryAction({ ...state, pendingTurnStartEffects: kept }, "delayed-card", (current) => {
     for (const pulse of state.pendingTurnStartEffects) {
       if (getBattleOutcome(current) !== null) break;
+      if (pulse.trigger === "enemy-attack") continue;
       current = applyCardEffects(current, { ...pulseCard, ...pulse.sourceCard, effects: pulse.effects }, combatTexts, {
         manaAtStart: current.mana,
         origin: "triggered-card",
@@ -122,6 +124,7 @@ function resetPlayerTurnState(
         : state.playerStatuses.thorns,
       block:
         options?.preserveBlock ||
+        state.flags.keepBlock ||
         hasEncounterBenefit(state, "unbroken") ||
         state.gearEffects.dodgeSpendsPreservedBlock > 0
           ? block
@@ -132,7 +135,7 @@ function resetPlayerTurnState(
       ...state.uniqueGear,
       ...PER_TURN_UNIQUE_GEAR_RESET,
     },
-    flags: resetTurnFlags(state.flags),
+    flags: resetTurnFlags({ ...state.flags, keepBlock: options?.preserveBlock === true && state.flags.keepBlock }),
   };
 }
 
@@ -212,6 +215,7 @@ function performDrawAndResetPhase(
     mana:
       nextState.maxMana +
       wellspringBonus +
+      Math.min(state.flags.reserveMana, options?.manaAtTurnEnd ?? state.mana) +
       (hasEncounterBenefit(state, "wellspring") ? LABYRINTH_MODIFIER_CONFIG.manaBonus : 0),
     playerCC: {
       ...nextState.playerCC,
@@ -282,7 +286,7 @@ export function advanceToPlayerTurn(
     getBattleOutcome(drawnState) === null && drawnState.gearEffects.healthPerTurn > 0
       ? applyHealingWithCombatText(drawnState, drawnState.gearEffects.healthPerTurn, combatTexts)
       : drawnState;
-  return resolvePendingBattleReactions(healedState, combatTexts);
+  return reconcileDiscardChoice(resolvePendingBattleReactions(healedState, combatTexts));
 }
 
 export function reduceSkipTurns(state: BattleState, combatTexts: CombatTextEvent[] = []): BattleState {

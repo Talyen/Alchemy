@@ -6,6 +6,7 @@ export interface CardEffectResolutionContext {
   forgeTriggers?: Set<string>;
   attackLeechBlock?: AttackLeechBlockBudget | undefined;
   manaAtStart: number;
+  thornsPaid?: number;
   origin?: "played-card" | "triggered-card" | "companion";
   feedback?: CombatTextEvent["feedback"];
   // Coordinated Strike applies to one Companion attack, including a dodged attempt.

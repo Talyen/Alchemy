@@ -135,7 +135,11 @@ function resolveEnemyTurn(state: BattleState): Exclude<EndPlayerTurnResolution, 
   const result = resolveEnemyPostTickResolution(enemyTurnStartState, enemyResolutionCombatTexts, skipped);
   // Playback consumes the phase batches, so next-turn rewards must also join
   // the final phase rather than existing only in the combined engine result.
-  const finalized = finalizePlayerTurn(result.state, enemyResolutionCombatTexts, { manaAtTurnEnd: state.mana });
+  const expired = {
+    ...result.state,
+    pendingTurnStartEffects: result.state.pendingTurnStartEffects.filter((pulse) => pulse.trigger !== "enemy-attack"),
+  };
+  const finalized = finalizePlayerTurn(expired, enemyResolutionCombatTexts, { manaAtTurnEnd: state.mana });
   return {
     kind: result.skipped ? "skipped" : "standard",
     ...finalized,

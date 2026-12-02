@@ -30,5 +30,12 @@ export const SIMPLE_EFFECT_DEFINITIONS = [
   defineFlagEffect("play-next-card-twice"),
   defineFlagEffect("next-hit-poison"),
   defineFlagEffect("next-archery-free"),
-  z.object({ kind: z.literal("dodge-next-attack"), probability: z.number().min(0).max(1).optional() }),
+  z.object({
+    kind: z.literal("dodge-next-attack"),
+    probability: z.number().min(0).max(1).optional(),
+    companionFollows: z.boolean().optional(),
+  }),
+  defineAmountEffect("trap-enemy-attack"),
+  z.object({ kind: z.literal("draw-keyword-card"), keyword: z.literal("forge") }),
+  z.object({ kind: z.literal("choose-discard-card"), keyword: z.literal("burn") }),
 ] as const;

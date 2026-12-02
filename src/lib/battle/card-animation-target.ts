@@ -12,7 +12,8 @@ function isCost(effect: BattleCardEffect): boolean {
     effect.kind === "lose-health" ||
     effect.kind === "self-damage" ||
     effect.kind === "lose-mana" ||
-    effect.kind === "lose-max-mana"
+    effect.kind === "lose-max-mana" ||
+    effect.kind === "spend-card-resource"
   );
 }
 
@@ -74,6 +75,19 @@ function numericKind(effect: BattleCardEffect): "attack" | "utility" | null {
     case "play-next-card-twice":
     case "remove-harmful-status":
     case "remove-player-status":
+    case "remove-enemy-block":
+    case "heal-from-cleansed-bleed":
+      return "utility";
+    case "choose-discard-card":
+    case "draw-keyword-card":
+    case "heal-after-damage":
+    case "keep-block":
+    case "preserve-enemy-poison":
+    case "purge-enemy":
+    case "reserve-mana":
+    case "spend-card-resource":
+    case "transfer-burn":
+    case "trap-enemy-attack":
     case "wish":
       return null;
   }

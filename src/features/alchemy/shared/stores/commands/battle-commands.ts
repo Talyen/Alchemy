@@ -59,8 +59,12 @@ export function commitCardPlay(expected: BattleSnapshot, index: number, cardId: 
   return commitBattleInput(expected, { kind: "card", cardId, index, options: PLAYABLE_HAND_OPTIONS }, gameSession);
 }
 
-export function commitBattleWish(expected: BattleSnapshot, cardId: string, gameSession: GameSession) {
-  return commitBattleInput(expected, { kind: "wish", cardId }, gameSession);
+export function commitBattleWish(expected: BattleSnapshot, cardId: string, gameSession: GameSession, cardUid?: number) {
+  return commitBattleInput(
+    expected,
+    { kind: "wish", cardId, ...(cardUid === undefined ? {} : { cardUid }) },
+    gameSession,
+  );
 }
 
 export function commitEndTurn(expected: BattleSnapshot, gameSession: GameSession): ResolvedBattleTurn | null {
@@ -86,7 +90,8 @@ export function createBattleCapabilities(gameSession: GameSession) {
     read: () => readBattle(gameSession),
     playCard: (expected: BattleSnapshot, index: number, cardId: string) =>
       commitCardPlay(expected, index, cardId, gameSession),
-    chooseWish: (expected: BattleSnapshot, cardId: string) => commitBattleWish(expected, cardId, gameSession),
+    chooseWish: (expected: BattleSnapshot, cardId: string, cardUid?: number) =>
+      commitBattleWish(expected, cardId, gameSession, cardUid),
     endTurn: (expected: BattleSnapshot) => commitEndTurn(expected, gameSession),
     devVictory: () => commitDevBattleVictory(gameSession),
     clearPresentation: () => clearBattlePresentationUi(gameSession),

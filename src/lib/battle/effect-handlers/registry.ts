@@ -15,6 +15,7 @@ import type { CardEffectResolutionContext, EffectHandler, EffectHandlers } from 
 import { DAMAGE_HANDLERS } from "./damage-handlers";
 import { STATUS_HANDLERS } from "./status-handlers";
 import { UTILITY_HANDLERS } from "./utility-handlers";
+import { EXPANSION_HANDLERS } from "./expansion-handlers";
 import { SIMPLE_HANDLERS } from "./simple-handlers";
 
 type RegisteredEffectKind = keyof EffectHandlers;
@@ -26,6 +27,7 @@ export const EFFECT_APPLY_BY_KIND: EffectHandlers = {
   ...STATUS_HANDLERS,
   ...UTILITY_HANDLERS,
   ...SIMPLE_HANDLERS,
+  ...EXPANSION_HANDLERS,
   "companion-action": (state, _card, effect, potionMult, combatTexts, context) => {
     let nextState = state;
     const actions = applyPotionMultiplier(effect.amount, potionMult);
@@ -44,7 +46,9 @@ export const EFFECT_APPLY_BY_KIND: EffectHandlers = {
 };
 
 const registeredKinds = [
-  ...[DAMAGE_HANDLERS, STATUS_HANDLERS, UTILITY_HANDLERS, SIMPLE_HANDLERS].flatMap((group) => Object.keys(group)),
+  ...[DAMAGE_HANDLERS, STATUS_HANDLERS, UTILITY_HANDLERS, SIMPLE_HANDLERS, EXPANSION_HANDLERS].flatMap((group) =>
+    Object.keys(group),
+  ),
   "companion-action",
 ];
 if (new Set(registeredKinds).size !== registeredKinds.length) {
@@ -198,6 +202,18 @@ function ineffectiveEffectFeedback(effect: BattleCardEffect): CombatTextEvent | 
     case "next-archery-free":
     case "dodge-next-attack":
     case "chance":
+    case "choose-discard-card":
+    case "draw-keyword-card":
+    case "heal-after-damage":
+    case "heal-from-cleansed-bleed":
+    case "keep-block":
+    case "preserve-enemy-poison":
+    case "purge-enemy":
+    case "remove-enemy-block":
+    case "reserve-mana":
+    case "spend-card-resource":
+    case "transfer-burn":
+    case "trap-enemy-attack":
     case "repeat-over-turns":
       return feedback;
   }

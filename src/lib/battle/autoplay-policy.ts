@@ -44,6 +44,7 @@ function scoreDamageBase(effect: Extract<BattleCardEffect, { kind: "damage" }>, 
       scalePercent(state.playerStatuses.block, effect.equalToBlockPercent ?? 100) +
       getForgeBonusForDamage(state, effect.damageType)
     );
+  if (effect.damageFromThornsPaid) return state.playerStatuses.thorns;
   if (effect.equalToArmor) return state.playerStatuses.armor + getForgeBonusForDamage(state, effect.damageType);
   if (effect.damageTypePool?.length) return effect.amount + averageForgeBonus(state, effect.damageTypePool);
   // Ordinary attacks include the usual Forge bonus like the live base pipeline;
@@ -58,6 +59,7 @@ function scoreDamageEffect(effect: Extract<BattleCardEffect, { kind: "damage" }>
   const bleeding = state.enemyStatuses.bleed > 0;
   const bonus =
     Number(effect.doubleIfEnemyBleeding === true && bleeding) +
+    Number(effect.doubleIfEnemyBurning === true && burning) +
     (effect.tripleIfEnemyNotBurning === true && !burning ? 2 : 0);
   const base = scoreDamageBase(effect, state) * (1 + bonus);
   const detonation =
@@ -70,6 +72,7 @@ function playerStatusAmount(
   effect: Extract<BattleCardEffect, { kind: "player-status" }>,
   state: BattleSnapshot,
 ): number {
+  if (effect.ifAbsent && state.playerStatuses[effect.status] > 0) return 0;
   if (effect.convertCurrentMana !== undefined) return state.mana * effect.convertCurrentMana;
   if (effect.perManaCrystal !== undefined) return state.maxMana * effect.perManaCrystal;
   return effect.amount;
@@ -138,6 +141,7 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaRoom: 
       return current > 0 ? Math.round((effect.factor - 1) * current) : 0;
     }
     case "remove-enemy-armor":
+      if (effect.ifEnemyFrozen && state.enemyCC.freezeSkipTurns <= 0) return 0;
       return effect.halve
         ? state.enemyMitigation.armor - halveRounded(state.enemyMitigation.armor)
         : effect.removeAll
@@ -157,6 +161,30 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaRoom: 
       const stacks = state.playerStatuses[effect.status] ?? 0;
       return stacks > 0 ? stacks + getForgeBonusForDamage(state, effect.damageType) : 0;
     }
+    case "remove-enemy-block":
+      return Math.min(effect.amount, state.enemyMitigation.block);
+    case "keep-block":
+      return state.flags.keepBlock ? 0 : state.playerStatuses.block - halveRounded(state.playerStatuses.block);
+    case "trap-enemy-attack":
+      return effect.amount * 0.6;
+    case "preserve-enemy-poison":
+      return state.flags.preserveEnemyPoison ? 0 : Math.round(state.enemyStatuses.poison / 5);
+    case "transfer-burn":
+      return state.playerStatuses.burn * 2;
+    case "heal-from-cleansed-bleed":
+      return state.playerStatuses.bleed * (effect.amount + 1);
+    case "heal-after-damage":
+      return state.flags.balmHealing ? 0 : effect.amount * 0.55;
+    case "reserve-mana":
+      return Math.min(effect.amount, Math.max(0, state.mana - 1)) * AUTOPLAY_EFFECT_SCORE.mana * 0.5;
+    case "choose-discard-card":
+      return state.discard.some((card) => cardHasKeyword(card, effect.keyword)) ? AUTOPLAY_EFFECT_SCORE.draw : 0;
+    case "draw-keyword-card":
+      return state.deck.some((card) => cardHasKeyword(card, effect.keyword)) ? AUTOPLAY_EFFECT_SCORE.draw : 0;
+    case "purge-enemy":
+      return Number(Object.values(state.enemyMitigation).some((amount) => amount > 0));
+    case "spend-card-resource":
+      return effect.resource === "crystal" ? -(effect.amount ?? 0) * AUTOPLAY_EFFECT_SCORE.mana : 0;
     case "lose-mana":
     case "lose-max-mana":
     case "gain-gold":

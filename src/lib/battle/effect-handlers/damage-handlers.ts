@@ -17,6 +17,10 @@ export const DAMAGE_HANDLERS = {
   damage: (state, card, effect, potionMult, combatTexts, context) => {
     const descriptionDamage = state.observer ? { effect, potionMultiplier: potionMult } : undefined;
     effect = resolveConditionalCardDamage(effect, state.enemyCC.freezeSkipTurns > 0);
+    if (effect.damageFromThornsPaid) {
+      const { damageFromThornsPaid: _paid, ...hit } = effect;
+      effect = { ...hit, amount: context?.thornsPaid ?? 0 };
+    }
     if (effect.spendBlock && effect.equalToBlock) {
       const block = state.playerStatuses.block;
       const spent = Math.min(block, Math.max(0, scalePercent(block, effect.equalToBlockPercent ?? 100)));

@@ -1,3 +1,5 @@
+import { applyCardEffects } from "./effect-handlers";
+import { resolveSecondaryAction } from "./action-context";
 import { resolveBattleSequence } from "./battle-sequence";
 import { resolvePendingBattleReactions } from "./enemy-attack-damage";
 import {
@@ -59,8 +61,36 @@ function resolveEnemyEffect(
         "either-defeated",
       );
     }
-    case "damage":
-      return applyAbilityDamage(state, effect, context, combatTexts);
+    case "damage": {
+      const traps = state.pendingTurnStartEffects.filter((pulse) => pulse.trigger === "enemy-attack");
+      if (traps.length > 0) {
+        state = {
+          ...state,
+          pendingTurnStartEffects: state.pendingTurnStartEffects.filter((pulse) => pulse.trigger !== "enemy-attack"),
+        };
+        state = resolveSecondaryAction(state, "delayed-card", (current) => {
+          for (const trap of traps) {
+            if (getBattleOutcome(current) !== null) break;
+            current = applyCardEffects(
+              current,
+              {
+                id: "poison-trap",
+                title: "Poison Trap",
+                art: "",
+                descriptionLines: [],
+                cost: 0,
+                ...trap.sourceCard,
+                effects: trap.effects,
+              },
+              combatTexts,
+              { manaAtStart: current.mana, origin: "triggered-card" },
+            );
+          }
+          return current;
+        });
+      }
+      return getBattleOutcome(state) === null ? applyAbilityDamage(state, effect, context, combatTexts) : state;
+    }
     case "heal":
       return applyEnemyHealingWithCombatText(state, scaleByRoomMultiplier(state, effect.amount), combatTexts);
     case "player-status": {

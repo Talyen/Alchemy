@@ -114,6 +114,11 @@ export function effectTarget(effect: BattleCardEffect): "player" | "enemy" | nul
     case "random-damage":
     case "remove-enemy-armor":
     case "multiply-enemy-status":
+    case "purge-enemy":
+    case "remove-enemy-block":
+    case "preserve-enemy-poison":
+    case "trap-enemy-attack":
+    case "transfer-burn":
     case "cleanse-player-status-to-damage":
       return "enemy";
     case "player-status":
@@ -138,7 +143,15 @@ export function effectTarget(effect: BattleCardEffect): "player" | "enemy" | nul
     case "next-hit-poison":
     case "next-archery-free":
     case "dodge-next-attack":
+    case "keep-block":
+    case "heal-from-cleansed-bleed":
+    case "heal-after-damage":
+    case "reserve-mana":
+    case "draw-keyword-card":
+    case "choose-discard-card":
       return "player";
+    case "spend-card-resource":
+      return null;
     case "chance":
     case "repeat-over-turns":
       return null;

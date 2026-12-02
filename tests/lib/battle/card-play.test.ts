@@ -363,6 +363,8 @@ describe("reusable evasion", () => {
   it("Lastlight checks Mana before Runic Quill grants an Emergency Wish", () => {
     const card = makeTestCard({ consume: true });
     const state = patchBattleState({
+      // Wish sampling changes with the offer pool. Keep the follow-up noncritical.
+      rng: () => 0.99,
       mana: 0,
       gearEffects: { holyOnConsumeWithoutMana: 2 },
       trinketEffects: { runicQuillDrawOnConsume: 1 },

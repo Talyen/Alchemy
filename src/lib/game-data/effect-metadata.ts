@@ -30,6 +30,8 @@ const PRESENTATION: { [K in LeafEffectKind]: EffectPresentation<K> } = {
     if (effect.damageTypeIfTargetFrozen) keywords.push(effect.damageTypeIfTargetFrozen);
     if (effect.equalToBlock) keywords.push("block");
     if (effect.equalToArmor) keywords.push("armor");
+    if (effect.damageFromThornsPaid) keywords.push("thorns");
+    if (effect.goldOnKill) keywords.push("gold");
     if (effect.forgeBonusPercent !== undefined) keywords.push("forge");
     return keywords;
   },
@@ -74,7 +76,19 @@ const PRESENTATION: { [K in LeafEffectKind]: EffectPresentation<K> } = {
   "play-next-card-twice": () => EMPTY_KEYWORDS,
   "next-hit-poison": () => POISON_KEYWORDS,
   "next-archery-free": () => ARCHERY_KEYWORDS,
-  "dodge-next-attack": () => DODGE_KEYWORDS,
+  "dodge-next-attack": (effect) => (effect.companionFollows ? ["dodge", "companion"] : DODGE_KEYWORDS),
+  "spend-card-resource": ({ resource }) => [resource === "crystal" ? "mana" : resource],
+  "purge-enemy": () => EMPTY_KEYWORDS,
+  "remove-enemy-block": () => ["block"],
+  "preserve-enemy-poison": () => POISON_KEYWORDS,
+  "keep-block": () => ["block"],
+  "transfer-burn": () => ["burn"],
+  "heal-from-cleansed-bleed": () => ["health", "bleed"],
+  "heal-after-damage": () => HEALTH_KEYWORDS,
+  "reserve-mana": () => MANA_KEYWORDS,
+  "trap-enemy-attack": () => POISON_KEYWORDS,
+  "draw-keyword-card": ({ keyword }) => [keyword],
+  "choose-discard-card": ({ keyword }) => [keyword],
 };
 
 export { createEffectDescription } from "./effect-description";
