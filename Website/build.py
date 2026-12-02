@@ -34,11 +34,11 @@ other_trailers = (
 )
 soundtrack = (
     ("blood-countess", "The Blood Countess - Boss Track.mp3", "One More Heartbeat"),
-    ("blight-treant", "The Blight Treant.mp3", ""),
+    ("blight-treant", "The Blight Treant.mp3", "A Second Scar"),
     ("seraph", "The Seraph - Be Not Afraid - Boss Song.mp3", "Be Not Afraid"),
-    ("forge-golem", "The Forge Golem.mp3", ""),
-    ("frostwarden", "The Frostwarden.mp3", ""),
-    ("iron-bear", "The Iron Bear.mp3", ""),
+    ("forge-golem", "The Forge Golem.mp3", "Rust Is My Crown"),
+    ("frostwarden", "The Frostwarden.mp3", "What Freezes You"),
+    ("iron-bear", "The Iron Bear.mp3", "A Stronger Shape"),
     ("stone-titan", "The Stone Titan - Stone Reclaims - Boss Song.mp3", "Stone Reclaims"),
 )
 boss_art = {key: optimized / ((key if key == "iron-bear" else "the-" + key) + ".webp") for key, _, _ in soundtrack}
