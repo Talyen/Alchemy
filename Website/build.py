@@ -79,7 +79,7 @@ example_cards = (
     ("poison-dagger", "Poison"),
     ("fangs", "Bleed"),
     ("stab", "Physical"),
-    ("holy-radiance", "Holy"),
+    ("blessed-aegis", "Holy"),
     ("lightning-bolt", "Nature"),
 )
 other_keywords = ("Mana", "Health", "Block", "Armor", "Forge", "Dodge", "Thorns",
@@ -241,7 +241,7 @@ def card_example(card, damage_type, lang):
     art = img(f"/media/cards/{card}.webp", loading="lazy", width=width, height=height)
     tooltip = f"card-tooltip-{card}"
     return f'''<article class="card-example kw-{damage_type.lower()}">
-<button type="button" class="card-example-trigger" aria-describedby="{tooltip}">{art}<span>{title}</span></button>
+<button type="button" class="card-example-trigger" aria-label="{title}" aria-describedby="{tooltip}">{art}</button>
 <div class="card-tooltip" id="{tooltip}" role="tooltip" hidden>
 <p class="card-tooltip-title" aria-hidden="true">{title}</p>{description}</div></article>'''
 
