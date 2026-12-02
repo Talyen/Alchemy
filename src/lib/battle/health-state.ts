@@ -94,6 +94,11 @@ export function mitigatePlayerCombatDamage(
   return reducedDamage;
 }
 
+function queueBalmHealing(state: BattleState, damageType?: string): BattleState {
+  if (damageType === "health" || state.flags.balmHealing <= 0) return state;
+  return { ...state, flags: { ...state.flags, pendingBalmHealing: state.flags.balmHealing, balmHealing: 0 } };
+}
+
 export function applyPlayerCombatDamage(
   state: BattleState,
   damage: number,
@@ -111,13 +116,16 @@ export function applyPlayerCombatDamage(
       dodgeChanceFromDamage: state.dodgeChanceFromDamage + state.talentEffects.dodgeChanceOnHostileDamage,
     };
   }
-  if (nextHealth > 0) return { ...state, playerHealth: nextHealth };
+  if (nextHealth > 0) {
+    const damaged = { ...state, playerHealth: nextHealth };
+    return nextHealth < state.playerHealth ? queueBalmHealing(damaged, damageType) : damaged;
+  }
   if (state.playerStatuses.phoenixFeather > 0) {
     const healAmount = phoenixFeatherRevivalHealth(state.playerMaxHealth);
     combatTexts?.push({ target: "player", kind: "notice", stat: "phoenixFeather", text: "Revived" });
     combatTexts?.push({ target: "player", kind: "heal", stat: "health", amount: healAmount });
     return {
-      ...state,
+      ...queueBalmHealing(state, damageType),
       playerHealth: healAmount,
       playerStatuses: { ...state.playerStatuses, phoenixFeather: 0 },
       deathsDoorActive: false,
@@ -126,6 +134,7 @@ export function applyPlayerCombatDamage(
     };
   }
   if (!state.deathsDoorUsed) {
+    if (state.playerHealth > 1) state = queueBalmHealing(state, damageType);
     return {
       ...state,
       playerHealth: 1,

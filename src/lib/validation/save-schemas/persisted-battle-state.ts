@@ -54,6 +54,7 @@ const difficultyModifierSchema = z
 
 const pendingTurnStartEffectSchema = z
   .object({
+    trigger: z.literal("enemy-attack").optional(),
     remainingTurns: z.number().int().min(1).max(10),
     effects: z.array(z.unknown()).transform((effects) =>
       parseValidEntries(effects, BattleCardEffectSchema, {
@@ -70,7 +71,8 @@ const pendingTurnStartEffectSchema = z
       .optional()
       .catch(undefined),
   })
-  .transform(({ sourceCard, ...pulse }) => ({
+  .transform(({ sourceCard, trigger, ...pulse }) => ({
+    ...(trigger ? { trigger } : {}),
     ...pulse,
     ...(sourceCard
       ? {

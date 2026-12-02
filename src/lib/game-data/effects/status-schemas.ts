@@ -1,5 +1,12 @@
 import { z } from "zod";
-import { AmountSchema, DamageTypeSchema, EnemyStatusDamageIdSchema, PositiveAmountSchema } from "./shared-schemas";
+import {
+  AmountSchema,
+  DamageTypeSchema,
+  EnemyStatusDamageIdSchema,
+  PositiveAmountSchema,
+  defineAmountEffect,
+  defineFlagEffect,
+} from "./shared-schemas";
 
 export const STATUS_EFFECT_DEFINITIONS = [
   z
@@ -7,6 +14,7 @@ export const STATUS_EFFECT_DEFINITIONS = [
       kind: z.literal("player-status"),
       status: z.enum(["block", "armor", "thorns", "forge", "haste", "phoenixFeather"]),
       amount: AmountSchema,
+      ifAbsent: z.boolean().optional(),
       forgeAmount: AmountSchema.optional(),
       statusPool: z
         .array(z.enum(["block", "armor", "thorns", "forge"]))
@@ -55,4 +63,9 @@ export const STATUS_EFFECT_DEFINITIONS = [
     damageType: DamageTypeSchema,
     lifesteal: z.boolean().optional(),
   }),
+  defineAmountEffect("purge-enemy"),
+  defineAmountEffect("remove-enemy-block"),
+  defineFlagEffect("preserve-enemy-poison"),
+  defineFlagEffect("keep-block"),
+  defineFlagEffect("transfer-burn"),
 ] as const;

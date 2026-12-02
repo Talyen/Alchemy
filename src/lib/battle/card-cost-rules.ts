@@ -1,3 +1,4 @@
+import { MIN_MAX_MANA_FLOOR } from "@/lib/game-constants";
 import { readCombatFlag } from "./action-context";
 import { cardHasDamageType, cardHasKeyword, isNatureCard } from "./card-classification";
 import { hasEncounterBenefit } from "./encounter-trait-state";
@@ -116,14 +117,31 @@ export function computeEffectiveCost(state: CardCostState, card: BattleCard) {
   return { ...result, uniqueDiscounts };
 }
 
+export function computeAdditionalCardPayment(state: BattleSnapshot, card: BattleCard) {
+  const cost = card.effects.find((effect) => effect.kind === "spend-card-resource");
+  if (!cost) return null;
+  const { resource } = cost;
+  const amount = cost.amount ?? state.playerStatuses.thorns;
+  const available =
+    resource === "gold"
+      ? state.gold
+      : resource === "crystal"
+        ? state.maxMana - MIN_MAX_MANA_FLOOR
+        : state.playerStatuses[resource];
+  return { resource, amount, affordable: amount > 0 && available >= amount };
+}
+
 export function computeCardPayment(state: BattleSnapshot, card: BattleCard) {
   const cost = computeEffectiveCost(state, card);
   const missingMana = Math.max(0, cost.effectiveCost - state.mana);
   const usesBlock = missingMana > 0 && state.gearEffects.blockPaysFreezeMana > 0 && cardHasKeyword(card, "freeze");
   const blockCost = usesBlock ? missingMana * UNIQUE_GEAR_COMBAT.winterBlockPerMana : 0;
+  const additional = computeAdditionalCardPayment(state, card);
   return {
     ...cost,
     blockCost,
-    affordable: missingMana === 0 || (usesBlock && state.playerStatuses.block >= blockCost),
+    additional,
+    affordable:
+      (additional?.affordable ?? true) && (missingMana === 0 || (usesBlock && state.playerStatuses.block >= blockCost)),
   };
 }

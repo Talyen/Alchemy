@@ -1,3 +1,5 @@
+import { computeAdditionalCardPayment } from "./card-cost-rules";
+import { spendAdditionalCardPayment } from "./card-resource-payment";
 import { rollBattleChance } from "./chance-roll";
 import { readCombatFlag } from "./action-context";
 import { resolveSecondaryAction } from "./action-context";
@@ -30,6 +32,8 @@ function applyDodgeDrawAndPlay(state: BattleState, combatTexts: CombatTextEvent[
   if (!rollBattleChance(REACTIVE_REWARD_CHANCES.bladedance, state)) return state;
   const drawn = takeRandomCardFromDeck(state);
   if (!drawn) return state;
+  const additional = computeAdditionalCardPayment(state, drawn.card);
+  if (additional && !additional.affordable) return state;
 
   let nextState: BattleState = {
     ...state,
@@ -40,7 +44,11 @@ function applyDodgeDrawAndPlay(state: BattleState, combatTexts: CombatTextEvent[
   };
 
   const playTwice = shouldElementalTalentRepeat(nextState, drawn.card);
-  const chained = resolveCardEffectChain(nextState, drawn.card, combatTexts, { playTwice });
+  nextState = spendAdditionalCardPayment(nextState, drawn.card, additional, combatTexts);
+  const chained = resolveCardEffectChain(nextState, drawn.card, combatTexts, {
+    playTwice,
+    ...(additional?.resource === "thorns" ? { thornsPaid: additional.amount } : {}),
+  });
   nextState = chained.state;
   nextState = processEncounterTraitsForCardCopies(
     nextState,
@@ -211,7 +219,17 @@ function tryDodgeEnemyDamagePacket(
   canDodge: boolean,
 ): { state: BattleState; dodged: boolean } {
   const result = tryDodgeEnemyAttackPacket(state, combatTexts, canDodge);
-  return result.dodged ? { state: applyOnPlayerDodge(result.state, combatTexts), dodged: true } : result;
+  if (!result.dodged) return result;
+  let next = applyOnPlayerDodge(result.state, combatTexts);
+  if (
+    state.flags.decoyCompanion &&
+    state.flags.dodgeNextAttack &&
+    next.activeCompanion &&
+    getBattleOutcome(next) === null
+  ) {
+    next = processCompanionTurnStart(next, combatTexts);
+  }
+  return { state: next, dodged: true };
 }
 
 export function resolveEnemyAttackHit(
@@ -223,7 +241,7 @@ export function resolveEnemyAttackHit(
   if (getBattleOutcome(state) !== null) return resolveEnemyDamageEffect(state, effect, combatTexts, options);
   const { canDodge = false, ...damageOptions } = options;
   if (canDodge && hasEnemyTrait(state, "ravenous")) effect = { ...effect, lifesteal: true };
-  const preparedDamage = prepareEnemyDamage(state, effect, damageOptions);
+  let preparedDamage = prepareEnemyDamage(state, effect, damageOptions);
   const dodged = tryDodgeEnemyDamagePacket(state, combatTexts, canDodge && preparedDamage.attemptedDamage > 0);
   state = dodged.state;
   if (dodged.dodged) {
@@ -239,6 +257,13 @@ export function resolveEnemyAttackHit(
       dodged: true,
       killed: false,
     };
+  }
+  if (canDodge && preparedDamage.attemptedDamage > 0 && state.flags.gutPunchReduction > 0) {
+    preparedDamage = prepareEnemyDamage(state, effect, {
+      ...damageOptions,
+      flatBonus: (damageOptions.flatBonus ?? 0) - state.flags.gutPunchReduction,
+    });
+    state = { ...state, flags: { ...state.flags, gutPunchReduction: 0 } };
   }
   const resolved = resolveEnemyDamageEffect(state, effect, combatTexts, {
     ...damageOptions,

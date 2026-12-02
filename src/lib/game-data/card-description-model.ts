@@ -10,6 +10,8 @@ export const CARD_MAGNITUDE_FIELDS = [
   "amount",
   "forgeAmount",
   "amountIfTargetFrozen",
+  "reduceNextHitOnContact",
+  "goldOnKill",
   "minAmount",
   "maxAmount",
   "perManaCrystal",

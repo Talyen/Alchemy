@@ -11,7 +11,8 @@ import {
   type BattleCard,
 } from "@/lib/game-data";
 import { getEditableCorruptionTargets, updateCardNumericValue } from "@/lib/corruption";
-import { addCardToHandOrQueue } from "./draw";
+import { cardHasKeyword } from "./card-classification";
+import { addCardToHandOrQueue, deliverPendingHandCards } from "./draw";
 import type { BattleState, CombatTextEvent } from "./types";
 import { getBattleRng, pickRandom } from "@/lib/rng";
 import { WISH_CHOICE_COUNT } from "../game-constants";
@@ -127,13 +128,64 @@ export function applyEmergencyWishForEmptyDraw(state: BattleState, amount: numbe
     : state;
 }
 
-export function chooseWishCard(state: BattleState, cardId: string) {
-  const chosenCard = state.wishOptions?.find((card) => card.id === cardId);
+export function offerDiscardChoice(state: BattleState, keyword: "burn"): BattleState {
+  if (state.flags.recoveringDiscard) return state;
+  let nextCardUid = state.nextCardUid;
+  const cards: BattleCard[] = [];
+  const discard = state.discard.map((card) => {
+    if (!cardHasKeyword(card, keyword)) return card;
+    const choice = card.uid === undefined ? { ...card, uid: nextCardUid++ } : card;
+    cards.push(choice);
+    return choice;
+  });
+  if (cards.length === 0) return state;
+  return state.wishOptions
+    ? { ...state, flags: { ...state.flags, pendingDiscardChoice: true } }
+    : {
+        ...state,
+        discard,
+        nextCardUid,
+        wishOptions: cards,
+        flags: { ...state.flags, recoveringDiscard: true, pendingDiscardChoice: false },
+      };
+}
+
+export function reconcileDiscardChoice(state: BattleState): BattleState {
+  if (!state.flags.recoveringDiscard) return state;
+  const cards = state.discard.filter((card) => cardHasKeyword(card, "burn"));
+  if (cards.length > 0)
+    return cards.every((card, index) => card === state.wishOptions?.[index]) &&
+      cards.length === state.wishOptions?.length
+      ? state
+      : { ...state, wishOptions: cards };
+  const [wishOptions = null, ...wishQueue] = state.wishQueue;
+  return { ...state, wishOptions, wishQueue, flags: { ...state.flags, recoveringDiscard: false } };
+}
+
+export function chooseWishCard(state: BattleState, cardId: string, cardUid?: number) {
+  const chosenCard = state.wishOptions?.find(
+    (card) => card.id === cardId && (cardUid === undefined || card.uid === cardUid),
+  );
   if (!chosenCard) {
     return state;
   }
 
   const [nextWishOptions = null, ...wishQueue] = state.wishQueue;
+  if (state.flags.recoveringDiscard) {
+    const index = state.discard.findIndex((card) => card.id === chosenCard.id && card.uid === chosenCard.uid);
+    const recovered = state.discard[index];
+    if (!recovered) return reconcileDiscardChoice(state);
+    const next = {
+      ...state,
+      wishOptions: nextWishOptions,
+      wishQueue,
+      discard: state.discard.filter((_, itemIndex) => itemIndex !== index),
+      flags: { ...state.flags, recoveringDiscard: false },
+    };
+    return recovered.uid === undefined
+      ? addCardToHandOrQueue(next, recovered)
+      : deliverPendingHandCards({ ...next, pendingHandCards: [...next.pendingHandCards, recovered] });
+  }
   let nextState = addCardToHandOrQueue({ ...state, wishOptions: nextWishOptions, wishQueue }, chosenCard);
   const acquiredIds = [chosenCard.id];
   const chance = nextState.talentEffects.declinedWishCardChance;
@@ -147,5 +199,9 @@ export function chooseWishCard(state: BattleState, cardId: string) {
       }
     }
   }
-  return { ...nextState, discoveredCardIds: appendUniqueMany(nextState.discoveredCardIds, acquiredIds) };
+  nextState = { ...nextState, discoveredCardIds: appendUniqueMany(nextState.discoveredCardIds, acquiredIds) };
+  if (nextState.flags.pendingDiscardChoice && !nextState.wishOptions) {
+    return offerDiscardChoice({ ...nextState, flags: { ...nextState.flags, pendingDiscardChoice: false } }, "burn");
+  }
+  return nextState;
 }

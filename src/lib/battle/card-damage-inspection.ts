@@ -193,7 +193,7 @@ export function getBattleCardDescriptionInspection(
         const conditional = outcome.magnitudes.get("conditionalAmount");
         if (conditional !== undefined && !(effect.doubleIfEnemyBleeding && effect.tripleIfEnemyNotBurning)) {
           if (actual.damageType !== effect.damageType) rebuild = true;
-          if (conditional !== amount)
+          if (conditional !== amount && !effect.doubleIfEnemyBurning)
             conditionalDamage.push({
               path,
               amount: conditional,
@@ -253,6 +253,8 @@ export function getBattleCardDescriptionInspection(
           effect.forgeBonusPercent !== undefined ||
           effect.damageTypeIfTargetFrozen ||
           effect.doubleIfEnemyBleeding ||
+          effect.doubleIfEnemyBurning ||
+          effect.damageFromThornsPaid ||
           effect.tripleIfEnemyNotBurning))
     )
       return view;

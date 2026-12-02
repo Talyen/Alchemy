@@ -215,6 +215,8 @@ or another reward replaces the Armor.
 - **Card base costs** — every playable catalog card costs 1 Mana. Effects may make a card free; valid saved cost overrides remain supported. Richer cards trade output, timing, conditions, or Consume rather than a higher base cost.
 - **Card payment** — `card-cost-rules.ts` calculates cost, affordability, Block payment, and all cost-only allowance changes (including Unique Gear) once against the original state. `card-play.ts` applies that payment result; Unique damage preparation must not independently consume cost-only allowances. Combined damage/free-card opportunities such as Wildheart remain damage-owned. A successful play consumes those flags, prepares unique effects, then pays resources before resolving effects. Preview checks are pure and never cache payment for a later play. Saved zero-cost cards do not spend first-card-free perks, the Labyrinth Quickdraw discount, The Knight’s Answer, or an armed cost reduction; an armed reduction survives when a first-card-free perk pays the cost.
 
+- **Additional card payments** — Forge Armor, Thorn Volley, Crack Crystal, and Coin Offering require their stated resource in addition to the ordinary Mana payment. Failed admission spends nothing. Repeating an admitted play reuses that payment and Thorn Volley’s original paid amount. Crack Crystal respects the minimum of one Mana Crystal. Coin Offering deducts its actual Gold payment at victory after earned-Gold multipliers.
+
 ### Strategic card conditions
 
 Wildcard's six-pick starter draft in Campaign and Labyrinth offers a reusable
@@ -361,6 +363,14 @@ ordering is separate from the detailed
 hit-stage ordering above and must not reorder RNG or feedback.
 
 ---
+
+### General-pool ability timing
+
+- **Preparation** — Slow Fuse hits at the next player turn start. Poison Trap springs before the first damaging branch of the next actual enemy turn and expires if the enemy takes no attack. Gut Punch weakens one landed enemy attack packet. Fester preserves the next natural Poison tick’s remaining stacks while ordinary tick rewards still resolve.
+- **Retention and recovery** — Stand Firm skips one ordinary Block-halving step and holds through Haste. Reserve carries unspent Mana from the previous player turn and adds it to the next refill. Soothing Balm heals after a surviving hit removes actual Health. A voluntary Health cost leaves the healing armed.
+- **Card selection** — Rekindle offers eligible Burn instances from the current discard pile, including separate copies and their upgrades. The selected instance moves to the hand or its overflow queue. The saved choice shares the battle selection UI and grants no Wish rewards. Smith’s Kit uses the seeded keyword draw rules.
+- **Hit and status rewards** — Claim Bounty pays only on its direct lethal hit. Purifying Light uses ordinary Purge order and rewards before attacking. Pass the Flame cleanses the hero’s Burn and adds the removed stacks to the enemy through status application.
+- **Companions** — Decoy spends the next guaranteed Dodge to queue one active Companion action after the dodge resolves. Hedgehog grants Thorns only when the hero has none at the start of its action, including actions granted by other cards. Its Homestead Bond adds one Thorns per tier.
 
 ## Shops
 

@@ -107,7 +107,7 @@ const FLAG_HANDLERS = {
       ...(context?.feedback ? { feedback: context.feedback } : {}),
     });
     return flag === "dodgeNextAttack"
-      ? writeCombatFlag(state, flag, true)
+      ? writeCombatFlag(effect.companionFollows ? writeCombatFlag(state, "decoyCompanion", true) : state, flag, true)
       : writeCombatFlag(
           state,
           flag,
@@ -182,6 +182,7 @@ export function createCardUtilityHandlers(port: CardUtilityPort) {
       return port.healthCost(state, effect.amount, combatTexts);
     },
     "player-status": (state, _card, effect, potionMult, combatTexts, context) => {
+      if (effect.ifAbsent && state.playerStatuses[effect.status] > 0) return state;
       let adjustedAmount = effect.amount;
       let nextState = state;
       if (effect.convertCurrentMana !== undefined) {
@@ -220,6 +221,7 @@ export function createCardUtilityHandlers(port: CardUtilityPort) {
     "remove-player-status": (state, _card, effect, _multiplier, texts, context) =>
       port.cleanseStatus(state, effect.status, texts, context?.feedback),
     "remove-enemy-armor": (state, _card, effect, potionMult, texts, context) => {
+      if (effect.ifEnemyFrozen && state.enemyCC.freezeSkipTurns <= 0) return state;
       const amount = effect.halve
         ? state.enemyMitigation.armor - halveRounded(state.enemyMitigation.armor)
         : effect.removeAll

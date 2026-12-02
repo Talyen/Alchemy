@@ -224,10 +224,15 @@ export function dealDamageToEnemy(
           amount: applyPotionMultiplier(authored.amountIfTargetFrozen, description!.potionMultiplier),
         }),
       );
-    } else if (packet.doubleIfEnemyBleeding || packet.tripleIfEnemyNotBurning) {
+    } else if (packet.doubleIfEnemyBleeding || packet.tripleIfEnemyNotBurning || packet.doubleIfEnemyBurning) {
       state.observer.descriptionMagnitude?.(
         "amount",
-        rulePower(damageState, { ...packet, doubleIfEnemyBleeding: false, tripleIfEnemyNotBurning: false }),
+        rulePower(damageState, {
+          ...packet,
+          doubleIfEnemyBleeding: false,
+          tripleIfEnemyNotBurning: false,
+          doubleIfEnemyBurning: false,
+        }),
       );
       state.observer.descriptionMagnitude?.("conditionalAmount", power + armorBonus);
     }
@@ -289,6 +294,8 @@ export function dealDamageToEnemy(
     resolvePendingBattleReactions,
   );
   if (isPlayerDefeated(result)) return result;
+  if (packet.reduceNextHitOnContact && result.enemyHealth > 0)
+    result = { ...result, flags: { ...result.flags, gutPunchReduction: packet.reduceNextHitOnContact } };
   const payoffs = reactionEligible ? getPostHitReactionPayoffs(state, result, packet.damageType, healthDamage) : [];
   if (shatter) payoffs.unshift({ id: "shatter", damage: shatterDamage });
   result = applyAttackPacketFollowUps(

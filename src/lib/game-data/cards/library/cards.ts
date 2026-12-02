@@ -3,6 +3,7 @@ import { archeryCards } from "./archery";
 import { companionCards } from "./companions";
 import { consumableCards } from "./consumables";
 import { coreCards } from "./core";
+import { expansionCards } from "./expansion";
 import { defenseCards } from "./defense";
 
 export const cardLibrary: BattleCard[] = [
@@ -11,6 +12,7 @@ export const cardLibrary: BattleCard[] = [
   ...consumableCards,
   ...companionCards,
   ...defenseCards,
+  ...expansionCards,
 ];
 
 export const cardById: Record<string, BattleCard> = Object.assign(
