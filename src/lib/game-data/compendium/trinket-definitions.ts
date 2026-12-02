@@ -124,7 +124,7 @@ export const trinketDefinitions = [
     "Resonant Chimes",
     { resonantChimeCardsRequired: 3, resonantChimeMana: 1 },
     (effects) =>
-      `Gain ${effects.resonantChimeMana} Mana after playing ${effects.resonantChimeCardsRequired} cards in a turn`,
+      `Once per turn, restore ${effects.resonantChimeMana} Mana after playing ${effects.resonantChimeCardsRequired} or more cards`,
   ),
   defineTrinket(
     "smugglers-map",

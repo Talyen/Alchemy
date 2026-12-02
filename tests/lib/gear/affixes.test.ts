@@ -49,7 +49,9 @@ describe("gear affixes", () => {
 
   it("shows both Saintfall magnitudes in its tooltip", () => {
     const [entry] = getGearAffixTooltipEntries([{ id: "saintfall", value: 4 }], "unique");
-    expect(entry?.text).toBe("When Block is depleted, deal 4 Holy to the attacker and restore 4 Health");
+    expect(entry?.text).toBe(
+      "When an enemy attack depletes your Block, deal 4 Holy damage to the attacker and restore 4 Health",
+    );
   });
 
   it("keeps tooltip keys contiguous after invalid rolls and normalizes displayed values", () => {

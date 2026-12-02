@@ -455,13 +455,13 @@ export const gearAffixRows = [
     ["saintfall", "Saintfall", "block", "holy"],
     [
       "saintfallRetribution",
-      "When an enemy attack depletes your Block, deal {value} Holy damage and restore {value} Health",
+      "When an enemy attack depletes your Block, deal {value} Holy damage to the attacker and restore {value} Health",
       4,
     ],
   ),
   offensiveUnique(
     ["golden-verdict", "Verdict", "holy", "stun"],
-    ["holyStunBuildupGold", "Holy damage causes Stun build-up and steals {value} Gold when it Stuns an enemy"],
+    ["holyStunBuildupGold", "Holy damage causes Stun buildup and steals {value} Gold when it Stuns an enemy"],
   ),
   defensiveAffix(
     ["thorns-on-nature-without-thorns", "Bramblecall", "thorns", "nature"],
