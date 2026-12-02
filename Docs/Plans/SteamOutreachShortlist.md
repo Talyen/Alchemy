@@ -141,3 +141,27 @@ Lead with Roguedex for demo discovery, Game\*Spark and RPG Magazine for localize
 ### Exclusion from this search
 
 - **Rambling Reviews** lists deckbuilders among its favorite genres and says it won’t play AI-generated games. [Submission policy](https://ramblingreviews.substack.com/p/contact)
+
+## Seventh wave
+
+Lead with No Time For Reviews and Ukernan Gaming once the public demo is playable. JVMag is a strong French-language prospect once the localized demo is verified. Use the [seven unsent drafts](./SteamOutreachPitches.md#seventh-wave-pitches) after owner review and the usual access checks.
+
+### Press outlets
+
+- **No Time For Reviews** · Public-demo review. Feor’s October _Deck Beasts_ review asked whether the player could steer a deck toward a plan. Offer an Act 1 run built around stacking Poison and a second run that takes a different approach. The editorial team invites indie games at `info@notimereviews.com` and publishes a no-payment review policy. [Deck Beasts review](https://www.notimereviews.com/reviews/deck-beasts) · [Editorial policy and email](https://www.notimereviews.com/about)
+- **JVMag** · French-language demo first look. LaPartduLion’s November _Shroom and Gloom_ review specifically called out the lack of French. Pitch Alchemy’s French-language Windows demo, with a concrete example of how keywords interact. Use the Swiss outlet’s editorial address, `info@jvmag.ch`, once the French interface is verified. Its October Next Fest roundup covered _Rideshare_ and criticized its generated French dubbing. [Shroom and Gloom review](https://jvmag.ch/2026/11/22/test-shroom-and-gloom-un-festin-gothique-et-fongique-dommage-quon-ne-le-mange-pas-en-francais/) · [Editorial contact](https://jvmag.ch/lequipe-de-jvmag/?amp=1) · [Next Fest roundup](https://jvmag.ch/2026/10/27/rideshare-dont-stop-the-pop-et-slam-tank-on-y-a-joue-des-jeux-a-surveiller-de-tres-pres/)
+- **PC Gamer** · Reach pitch for a full-game hands-on. Elie Gould’s September _Shroom and Gloom_ feature broke out the exploration and combat decks and described how it felt to build them. Offer a full Windows key with an angle about when to commit to a keyword and when to pivot in Wildwood Draft. Use `editors@pcgamer.com`, marked for Elie. The outlet has covered games with asset disclosures and is openly critical of some uses. [Shroom and Gloom hands-on](https://www.pcgamer.com/games/roguelike/shroom-and-gloom-is-my-new-deckbuilder-obsession-thanks-to-its-fantastic-fights-beautiful-artwork-and-tasty-mushrooms/) · [Editorial inbox](https://www.pcgamer.com/about-pc-gamer/) · [Steam column](https://www.pcgamer.com/gaming-industry/steam-week-in-review-more-than-300-games-released-on-steam-last-week-and-120-of-them-had-ai-disclosures/)
+
+### Content creators
+
+- **Ukernan Gaming** · Spanish-language demo playthrough. The _Litany_ video dug into how to put a build together in a Steam demo. Offer a run that shows how a companion and the order of card plays can change a fight. Use `ukernangaming@gmail.com` from the creator’s video description after verifying the Spanish interface. Specify Spanish from Spain when describing the build. [Litany video and contact](https://www.youtube.com/watch?v=WQfA-sbhB_c) · [Channel](https://www.youtube.com/@UkernanGaming)
+- **Totally Tabled** · Solo gameplay for the _Totally Digital_ series. The creator played the _Moonsigil Atlas_ demo and also made a digital _Flamecraft_ tutorial. Offer a public demo with a turn viewers can reason through, such as whether to attack an armored enemy immediately or set up Frostfire. Use the business address in the demo video, `totallytabledgaming@gmail.com`, for editorial consideration. [Moonsigil Atlas video and contact](https://www.youtube.com/watch?v=NsahNefdvOc) · [Channel](https://www.youtube.com/@TotallyTabled)
+- **Pobre Gamer** · Full-game PC gameplay capture. The channel recorded _Apokerlypse_ and _Journey to the Void_. Offer the Campaign opening, where the viewer can see the Knight and companion in action and how the deck changes after fights. Use `contatopobregamer@gmail.com` from the gameplay description. Verify the full Windows build’s Brazilian Portuguese interface before using the localized pitch. [Apokerlypse gameplay and contact](https://www.youtube.com/watch?v=tWPafRvIFGk) · [Journey to the Void gameplay](https://www.youtube.com/watch?v=9HXP9ab-u7g)
+
+### Steam curators
+
+- **All Things Big and Small** · Full Windows game via Curator Connect. The curator praised the combat in the _Moonsigil Atlas_ demo and has published impressions from a full review copy of _Scentkeeper_. Offer the full game with a short note about how companions and post-run Talents change the build. Verify the recipient in Curator Connect and allocate one Windows reviewer copy after approval. [Curator profile and recent reviews](https://store.steampowered.com/curator/42812288-All-Things-Big-and-Small/)
+
+### Exclusion from this search
+
+- **Gaming Plus TV** links developer inquiries about game features to a published sponsorship rate. Keep it outside the unpaid batch. [Gameplay and sponsorship terms](https://www.youtube.com/watch?v=Q_Ck7xVt3hQ)

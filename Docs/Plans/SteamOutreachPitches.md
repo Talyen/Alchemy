@@ -5,7 +5,7 @@ updated: 2026-12-01
 
 # Alchemy pitch drafts
 
-Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), including the [second](#second-wave-pitches), [third](#third-wave-pitches), [fourth](#fourth-wave-pitches), [fifth](#fifth-wave-pitches) and [sixth](#sixth-wave-pitches) waves. Assemble any draft marked `[playable access]` with the appropriate block before owner review. The existing [Knight and Blood Countess trailer](https://alchemythegame.com/press/#trailer) is the only video asset in the packet.
+Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), including the [second](#second-wave-pitches), [third](#third-wave-pitches), [fourth](#fourth-wave-pitches), [fifth](#fifth-wave-pitches), [sixth](#sixth-wave-pitches) and [seventh](#seventh-wave-pitches) waves. Assemble any draft marked `[playable access]` with the appropriate block before owner review. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) as the trailer link in these pitches.
 
 ## Finish each message before sending
 
@@ -844,3 +844,135 @@ Use the verified public demo link, leave the optional release date empty until p
 **To** · [Noobsnoplay](https://store.steampowered.com/curator/45995593/) via Curator Connect
 
 > Alchemy is a Windows roguelite deckbuilder. Pick a hero and a companion with abilities of their own, then build around Burn, Poison or Stun in one-on-one card battles.
+
+## Seventh-wave pitches
+
+Use the [seventh-wave shortlist](./SteamOutreachShortlist.md#seventh-wave) to review this batch. Send demo pitches after checking the public Windows install and the claimed interface languages. Confirm each full-game key and the Windows curator package before delivery.
+
+### No Time For Reviews
+
+**To** · `info@notimereviews.com`, for Feor
+
+**Subject** · Alchemy’s free Steam demo for a deckbuilding first look
+
+> Hi Feor,
+>
+> In your Deck Beasts review, you asked how much control a player has over the build they set out to make. In Alchemy, you can choose cards that stack Poison to wear enemies down, then decide after each fight whether to keep building toward it. The free Windows demo covers Act 1, and you can replay it with the Rogue or Ranger as you unlock them.
+>
+> Steam page and free demo · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### JVMag
+
+**To** · `info@jvmag.ch`, pour LaPartduLion
+
+**Subject** · Alchemy, un deckbuilder de fantasy avec une démo en français sur Steam
+
+Use after verifying the French interface in the public Windows demo.
+
+> Bonjour,
+>
+> Dans votre test de Shroom and Gloom, vous regrettiez l’absence de français. Je voulais vous présenter Alchemy, un deckbuilder roguelite de fantasy sur Windows dont la démo est disponible en français.
+>
+> La démo permet de jouer le premier acte de la Campagne avec un compagnon à vos côtés. Si vous gelez un ennemi atteint de Brûlure, vous déclenchez Feu de givre et lui retirez son Armure. Deux autres héros se débloquent au fil des parties.
+>
+> Page Steam et démo gratuite · **[STEAM_PAGE_URL_FR]**
+>
+> [Bande-annonce de gameplay](https://alchemythegame.com/fr/press/#trailer) · [Kit de presse en français](https://alchemythegame.com/fr/press/)
+>
+> Merci,
+>
+> Alchemy
+
+### PC Gamer
+
+**To** · `editors@pcgamer.com`, for Elie Gould
+
+**Subject** · Alchemy PC preview key for Elie Gould
+
+> Hi Elie,
+>
+> I liked how your Shroom and Gloom piece got into the choices behind both decks. I’m making Alchemy, a fantasy roguelite deckbuilder for Windows. In Wildwood Draft, you draft a deck for a boss gauntlet. One decision I keep coming back to is when to spend a pick on the Burn strategy I’m building and when to take a card that gets me through the next fight.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_PC_GAMER]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### Ukernan Gaming
+
+**To** · `ukernangaming@gmail.com`
+
+**Subject** · Alchemy, un roguelite de cartas con demo en español en Steam
+
+Use after verifying the Spain Spanish interface in the public Windows demo.
+
+> Hola, Ukernan:
+>
+> Vi tu vídeo sobre la demo de Litany y cómo ibas combinando las cartas para dar forma a tu estrategia. Quería enseñarte Alchemy, un roguelite de fantasía para Windows en el que combates junto a un compañero con habilidades propias. Si congelas a un enemigo con Quemadura, puedes activar una reacción que le quita la armadura.
+>
+> La demo gratuita tiene interfaz en español de España e incluye el primer acto de la Campaña. Empiezas como Caballero y puedes desbloquear al Pícaro y al Explorador.
+>
+> Página de Steam y demo gratuita · **[STEAM_PAGE_URL_ES]**
+>
+> [Tráiler de jugabilidad](https://alchemythegame.com/es/press/#trailer) · [Kit de prensa en español](https://alchemythegame.com/es/press/)
+>
+> Gracias,
+>
+> Alchemy
+
+### Totally Tabled
+
+**To** · `totallytabledgaming@gmail.com`
+
+**Subject** · Alchemy’s solo deckbuilding demo for Totally Digital
+
+> Hi,
+>
+> Your Totally Digital video on Moonsigil Atlas made it easy to follow your thinking during a turn. I thought Alchemy might fit the series. It’s a solo deckbuilder for Windows with turns where sequencing matters. If an armored enemy already has Burn, you can Freeze it first to strip its Armor before playing your attack.
+>
+> The free demo starts with the Knight in Campaign Act 1. Steam page and demo · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### Pobre Gamer
+
+**To** · `contatopobregamer@gmail.com`
+
+**Subject** · Chave de Alchemy na Steam para gameplay no PC
+
+Use after verifying the Brazilian Portuguese interface in the full Windows game.
+
+> Olá, pessoal do Pobre Gamer!
+>
+> Vi o gameplay de Apokerlypse no canal e queria compartilhar Alchemy, um roguelite de fantasia com construção de baralho. No começo da Campanha, dá para mostrar o Cavaleiro em ação com um companheiro e como o baralho muda com as cartas que você escolhe depois das batalhas.
+>
+> Segue uma chave gratuita que libera na hora o jogo completo para Windows, com interface em português do Brasil. **[STEAM_KEY_POBRE_GAMER]** · [Resgatar na Steam](https://store.steampowered.com/account/registerkey)
+>
+> Página na Steam · **[STEAM_PAGE_URL_PT_BR]**
+>
+> [Trailer de gameplay](https://alchemythegame.com/pt-BR/press/#trailer) · [Kit de imprensa em português](https://alchemythegame.com/pt-BR/press/)
+>
+> Valeu!
+>
+> Alchemy
+
+### All Things Big and Small
+
+**To** · [All Things Big and Small](https://store.steampowered.com/curator/42812288-All-Things-Big-and-Small/) via Curator Connect
+
+> Full Windows game. In Alchemy, a companion brings abilities into card battles. Between runs, new Talents and gear can change the deck you build for the next one.
