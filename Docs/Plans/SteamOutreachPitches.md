@@ -5,7 +5,7 @@ updated: 2026-12-01
 
 # Alchemy pitch drafts
 
-Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), including the [second](#second-wave-pitches), [third](#third-wave-pitches), [fourth](#fourth-wave-pitches), [fifth](#fifth-wave-pitches), [sixth](#sixth-wave-pitches), [seventh](#seventh-wave-pitches), [eighth](#eighth-wave-pitches), [ninth](#ninth-wave-pitches), [tenth](#tenth-wave-pitches), [eleventh](#eleventh-wave-pitches), [twelfth](#twelfth-wave-pitches), [thirteenth](#thirteenth-wave-pitches), [fourteenth](#fourteenth-wave-pitches), [fifteenth](#fifteenth-wave-pitches), [sixteenth](#sixteenth-wave-pitches) and [seventeenth](#seventeenth-wave-pitches) waves. Assemble any draft marked `[playable access]` with the appropriate block before owner review. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) as the trailer link in these pitches.
+Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), including the [second](#second-wave-pitches), [third](#third-wave-pitches), [fourth](#fourth-wave-pitches), [fifth](#fifth-wave-pitches), [sixth](#sixth-wave-pitches), [seventh](#seventh-wave-pitches), [eighth](#eighth-wave-pitches), [ninth](#ninth-wave-pitches), [tenth](#tenth-wave-pitches), [eleventh](#eleventh-wave-pitches), [twelfth](#twelfth-wave-pitches), [thirteenth](#thirteenth-wave-pitches), [fourteenth](#fourteenth-wave-pitches), [fifteenth](#fifteenth-wave-pitches), [sixteenth](#sixteenth-wave-pitches), [seventeenth](#seventeenth-wave-pitches) and [eighteenth](#eighteenth-wave-pitches) waves. Assemble any draft marked `[playable access]` with the appropriate block before owner review. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) as the trailer link in these pitches.
 
 ## Finish each message before sending
 
@@ -2288,6 +2288,152 @@ These [seven full-game review offers](./SteamOutreachShortlist.md#seventeenth-wa
 > I liked that your Vampire Crawlers review showed how a new player gets into combat and what there is to customize once it clicks. I’d like to offer the full Windows version of Alchemy for a video review. It’s a fantasy roguelite deckbuilder. In the Knight’s early fights, you can Poison an enemy and hold out while it takes damage over the next few turns. Later runs give you more ways to shape that plan through gear, Talents and your choice of companion.
 >
 > Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_LAMO_GAMING]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+## Eighteenth-wave pitches
+
+These [seven full-game review offers](./SteamOutreachShortlist.md#eighteenth-wave) need the public Steam page and a separate tested Windows review key for each recipient. Confirm when the build unlocks and when reviewers can record and publish. For Video Game Town, use plain-text links in the contact form and confirm it delivers privately before adding the key.
+
+### The Wand Report
+
+**To** · `paul@wand.com`, for Grace Benfell
+
+**Subject** · Alchemy Windows review copy for Grace Benfell
+
+> Hi Paul,
+>
+> Grace Benfell’s Fogpiercer review paid particular attention to the decisions that stay interesting even in ordinary fights. I’d like to offer Grace a copy of Alchemy, a fantasy roguelite deckbuilder built around one-on-one card battles. Here’s one interaction to try. Freeze an enemy with Block, then land a Physical attack to trigger Shatter and clear its Block before damage is applied. Setting up that sequence can give the same hand a very different result.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_WAND_REPORT]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### How To Video Game
+
+**To** · `htvgstaff@gmail.com`
+
+**Subject** · Alchemy full-game Windows review copy
+
+> Hi How To Video Game team,
+>
+> Your Slay the Spire 2 review described settling on a favorite character and still having to rethink the deck when the Queen showed up. I’d like to offer Alchemy for review. It’s a single-player fantasy roguelite deckbuilder. The Knight’s opening fights give you room to learn effects like Poison and Stun. Later bosses give you a reason to go back to the Homestead, try different gear and Talents, and take the same hero out again.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_HOW_TO_VIDEO_GAME]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### Gamereactor
+
+**To** · `info@gamereactor.com`, for the UK editorial desk and Marcus Persson
+
+**Subject** · Alchemy Windows Steam review copy for Gamereactor
+
+> Hi Gamereactor team,
+>
+> Marcus Persson’s Vampire Crawlers review looked at how tinkering in town gives you a reason to start another run. I’d like to offer him the full Windows version of Alchemy for review. It’s a fantasy roguelite deckbuilder with a Homestead you improve between Campaign runs. You can also change the hero’s gear and Talents before heading out, so what you bring to the next duel is already a decision before the cards are drawn.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_GAMEREACTOR]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### Video Game Town
+
+**To** · For Jared Russo via the [Video Game Town contact form](https://videogame.town/contact/)
+
+**Message**
+
+> Hi Jared,
+>
+> I liked how your Star of Providence piece explained what kept another trip through familiar rooms worth taking. I’d like to offer a copy of Alchemy for review. It’s a fantasy roguelite deckbuilder for Windows. In the Labyrinth, the route branches. A Poison deck that can survive a long fight and a deck that relies on quick damage can lead you to make very different choices at the same fork.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_VIDEO_GAME_TOWN]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### PCGamesN
+
+**To** · `lauren.bergin@pcgamesn.com`, for Christian Vaz
+
+**Subject** · Alchemy PC review copy for Christian Vaz
+
+> Hi Lauren,
+>
+> Christian Vaz’s Slay the Spire 2 review considered what keeps a deckbuilder surprising after dozens of runs. I’d like to offer Christian the full Windows version of Alchemy for review. It’s a single-player fantasy roguelite deckbuilder. In Wildwood Draft, you pick an opening deck, then adapt it between fights to see how far you can get against an endless succession of bosses.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_PCGAMESN]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### The A.V. Club
+
+**To** · `avcgames@avclub.com`, for the Games desk
+
+**Subject** · Alchemy Windows review copy for The A.V. Club
+
+> Hi A.V. Club Games team,
+>
+> Your Death Howl review looked at which fights keep a deckbuilder moving and where the pace starts to drag. I’d like to offer Alchemy for review. It’s a fantasy roguelite deckbuilder with a three-act Campaign and one-on-one card battles. Early fights with the Knight teach choices like whether to defend while Poison ticks or spend the turn attacking. Later acts put those decisions under more pressure as new enemies and bosses arrive.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_AV_CLUB]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
+>
+> Steam page · **[STEAM_PAGE_URL]**
+>
+> [Knight and Blood Countess gameplay trailer](https://alchemythegame.com/press/#trailer) · [Press kit](https://alchemythegame.com/press/)
+>
+> Thanks,
+>
+> Alchemy
+
+### Slandered Gaming
+
+**To** · `slandered@a2zinfluencers.com`, for Samori
+
+**Subject** · Alchemy full-game Steam copy for Samori’s review consideration
+
+Confirm the listed business inbox can forward a private review copy to Samori before adding the key.
+
+> Hi Samori,
+>
+> Your Shards of Order video made me think Alchemy might fit one of your game reviews. It’s a fantasy roguelite deckbuilder for Windows, and I’d like to offer you the full game for a video review. Your hero can bring a companion into a duel. A companion has abilities of their own, so swapping companions can change which cards you want in the deck even when you stick with the same hero.
+>
+> Here’s a complimentary Steam key that opens the full Windows game immediately. **[STEAM_KEY_SLANDERED_GAMING]** · [Redeem on Steam](https://store.steampowered.com/account/registerkey)
 >
 > Steam page · **[STEAM_PAGE_URL]**
 >
