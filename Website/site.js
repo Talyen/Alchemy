@@ -93,10 +93,10 @@ for (const card of exampleCards) {
     if (activeCardTooltip?.card === card) hideCardTooltip();
   };
 
-  card.addEventListener("pointerenter", (event) => {
+  trigger.addEventListener("pointerenter", (event) => {
     if (event.pointerType !== "touch") show();
   });
-  card.addEventListener("pointerleave", (event) => {
+  trigger.addEventListener("pointerleave", (event) => {
     if (event.pointerType !== "touch") hide();
   });
   trigger.addEventListener("focus", () => {
