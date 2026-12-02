@@ -41,6 +41,7 @@ soundtrack = (
     ("iron-bear", "The Iron Bear.mp3", ""),
     ("stone-titan", "The Stone Titan - Stone Reclaims - Boss Song.mp3", "Stone Reclaims"),
 )
+boss_art = {key: optimized / ((key if key == "iron-bear" else "the-" + key) + ".webp") for key, _, _ in soundtrack}
 press_art = (
     ("logo", "alchemy-logo.webp", "logo", "png"),
     ("wordmark", "wordmark.webp", "wordmark", "png"),
@@ -74,8 +75,8 @@ homestead_features = (
 )
 damage_types = ("Burn", "Freeze", "Stun", "Poison", "Bleed", "Physical", "Holy", "Nature")
 example_cards = (
-    "fireball", "frostbolt", "blackjack", "poison-dagger",
-    "fangs", "stab", "blessed-aegis", "lightning-bolt",
+    "fireball", "frostbolt", "blackjack", "poison-dagger", "mana-potion",
+    "fangs", "stab", "blessed-aegis", "lightning-bolt", "hedgehog-companion",
 )
 other_keywords = ("Mana", "Health", "Block", "Armor", "Forge", "Dodge", "Thorns",
                   "Archery", "Consume", "Wish", "Leech", "Gold", "Companion")
@@ -191,7 +192,7 @@ def shot(t, n):
     preview = f'/media/screens/{name}.webp'
     source = f'/media/screens/{screen["thumb"]}.webp' if "thumb" in screen else preview
     width, height = screen.get("thumbSize", (right-left, bottom-top))
-    return f'''<figure class="shot hover-frame-group"><a class="open-shot hover-frame" href="/downloads/details/{name}.png" data-preview="{preview}" aria-label="{cap} {t['fullSize']}">{img(source, cap, loading='lazy', width=width, height=height)}</a><figcaption>{cap}</figcaption></figure>'''
+    return f'''<figure class="shot"><a class="open-shot hover-frame" href="/downloads/details/{name}.png" data-preview="{preview}" aria-label="{cap} {t['fullSize']}">{img(source, cap, loading='lazy', width=width, height=height)}</a><figcaption>{cap}</figcaption></figure>'''
 
 def keyword_art(name):
     return img(f"/media/keywords/{name.lower()}.webp", loading="lazy", width=320, height=320)
@@ -235,7 +236,7 @@ def card_example(card, lang):
         width, height = original.size
     art = img(f"/media/cards/{card}.webp", loading="lazy", width=width, height=height)
     tooltip = f"card-tooltip-{card}"
-    return f'''<article class="card-example hover-frame-group">
+    return f'''<article class="card-example">
 <button type="button" class="card-example-trigger hover-frame" aria-label="{title}" aria-describedby="{tooltip}">{art}</button>
 <div class="card-tooltip" id="{tooltip}" role="tooltip" hidden><div class="card-tooltip-copy">
 <p class="card-tooltip-title" aria-hidden="true">{title}</p>{description}</div></div></article>'''
@@ -299,7 +300,7 @@ def homestead_section(t, lang):
     for name, art in homestead_features:
         title = t["homestead" + name]
         detail = keyword_text(t, lang, t["homestead" + name + "Desc"])
-        cards.append(f'''<article class="homestead-feature homestead-{name.lower()}">
+        cards.append(f'''<article class="homestead-feature hover-frame homestead-{name.lower()}">
 {img("/media/editorial/"+art+".webp", loading="lazy")}
 <div><h3>{title}</h3><p>{detail}</p></div></article>''')
     return f'''<section class="ink block" id="homestead" aria-labelledby="homestead-title"><div class="shell">
@@ -328,13 +329,16 @@ def roster_section(t, lang):
     groups = []
     for group, people in roster.items():
         entries = "".join(
-            f'<li class="hover-frame-group"><div class="hover-frame">'
+            f'<li><div class="hover-frame">'
             f'{img("/media/roster/"+art+".webp", width=288, height=360, loading="lazy")}'
             f'</div><span>{catalog_name(name, lang)}</span></li>' for name, art in people
         )
+        grid = f'<ul class="roster-grid">{entries}</ul>'
+        if group == "companions":
+            grid = f'<div class="companion-strip" role="group" aria-labelledby="companions-title" tabindex="0">{grid}</div>'
         groups.append(f'''<section class="roster-group roster-{group}" id="{group}" aria-labelledby="{group}-title">
 <div class="section-title"><h2 id="{group}-title">{t[group]}</h2><i></i></div>
-<ul class="roster-grid">{entries}</ul></section>''')
+{grid}</section>''')
     return f'<div class="ink block roster-section"><div class="shell">{"".join(groups)}</div></div>'
 
 
@@ -347,7 +351,7 @@ def home_page(t, lang):
 <figure class="feature-film" id="trailer">{player(t)}</figure></div></section>
 {stat_band(t)}
 <section class="ink block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2><i></i></div><div class="modes">
-{''.join(f'<article class="hover-frame-group"><div class="mode-image hover-frame">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{t[key+"Desc"]}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
+{''.join(f'<article><div class="mode-image hover-frame">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{t[key+"Desc"]}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
 {roster_section(t, lang)}{cards_section(t, lang)}{homestead_section(t, lang)}
 <section class="charcoal block" id="screens"><div class="shell"><div class="section-title"><h2>{t["screenshots"]}</h2><i></i><a class="text-link" href="{press}#screenshots">{t["seeAll"]}{icon("arrow")}</a></div>
 <div class="home-shots">{''.join(shot(t,n) for n in featured if n not in home_detail_shots)}</div>
@@ -378,12 +382,14 @@ def soundtrack_section(t, lang, *, press=False):
         name = catalog_name(f"catalog.enemyBestiary.{key}.title", lang)
         subtitle = f'<p lang="en">{song}</p>' if song else ""
         url = f"/media/soundtrack/{key}.mp3"
+        with Image.open(boss_art[key]) as original:
+            width, height = original.size
         download = (
             f'<a class="text-link" href="{url}" download aria-label="{t["download"]} MP3 / {name}">'
             f'{icon("download")}{t["download"]} MP3</a>' if press else ""
         )
         tracks.append(f'''<li class="track hover-frame">
-{img(f"/media/bosses/{key}.webp", loading="lazy", width=640, height=384)}
+{img(f"/media/bosses/{key}.webp", loading="lazy", width=width, height=height)}
 <div class="track-body"><div><h3 id="track-{key}">{name}</h3>{subtitle}</div>
 <audio aria-labelledby="track-{key}" controls controlslist="nodownload" preload="none" src="{url}"></audio>
 {download}</div></li>''')
@@ -482,10 +488,7 @@ def prepare_site_art():
     bosses.mkdir()
     for slug, name, _ in soundtrack:
         shutil.copy2(repo / "public/Music" / name, music / f"{slug}.mp3")
-        art = slug if slug == "iron-bear" else f"the-{slug}"
-        with Image.open(optimized / f"{art}.webp") as original:
-            preview = ImageOps.fit(original, (640, 384), Image.Resampling.LANCZOS, centering=(0.5, 0.38))
-            preview.save(bosses / f"{slug}.webp", quality=84)
+        shutil.copyfile(boss_art[slug], bosses / f"{slug}.webp")
 
 
 def build():
