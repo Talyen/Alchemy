@@ -190,6 +190,11 @@ export function getBattleCardDescriptionInspection(
             damageTypeIfTargetFrozen: actual.damageType,
           };
         }
+        const bleedBonus = outcome.magnitudes.get("bonusIfTargetBleeding");
+        if (effect.bonusIfTargetBleeding !== undefined && bleedBonus !== undefined) {
+          if (actual.damageType !== effect.damageType) rebuild = true;
+          return { ...effect, amount, damageType: actual.damageType, bonusIfTargetBleeding: bleedBonus };
+        }
         const conditional = outcome.magnitudes.get("conditionalAmount");
         if (conditional !== undefined && !(effect.doubleIfEnemyBleeding && effect.tripleIfEnemyNotBurning)) {
           if (actual.damageType !== effect.damageType) rebuild = true;
@@ -257,6 +262,7 @@ export function getBattleCardDescriptionInspection(
           effect.forgeBonusPercent !== undefined ||
           effect.damageTypeIfTargetFrozen ||
           effect.doubleIfEnemyBleeding ||
+          effect.bonusIfTargetBleeding !== undefined ||
           effect.doubleIfEnemyBurning ||
           effect.damageFromThornsPaid ||
           effect.tripleIfEnemyNotBurning))

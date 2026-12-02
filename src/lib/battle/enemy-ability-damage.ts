@@ -174,7 +174,7 @@ export function applyAbilityDamage(
   const condemn = state.playerHealth < state.playerMaxHealth / HALF_DIVISOR && hasEnemyTrait(state, "inquisitor");
   // Purge is an additional trait reward; it cannot revoke the ability's own Leech.
   if (context.soulHarvest === "leech") effect = { ...effect, lifesteal: true };
-  effect = resolveConditionalCardDamage(effect, state.playerCC.freezeSkipTurns > 0);
+  effect = resolveConditionalCardDamage(effect, state.playerCC.freezeSkipTurns > 0, state.playerStatuses.bleed > 0);
   if (effect.damageTypePool) {
     effect = { ...effect, damageType: pickRandom(effect.damageTypePool, getBattleRng(state)) ?? effect.damageType };
   }

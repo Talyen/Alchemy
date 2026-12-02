@@ -49,8 +49,13 @@ function scoreDamageBase(effect: Extract<BattleCardEffect, { kind: "damage" }>, 
   if (effect.damageTypePool?.length) return effect.amount + averageForgeBonus(state, effect.damageTypePool);
   // Ordinary attacks include the usual Forge bonus like the live base pipeline;
   // explicit Forge scaling and equal-resource attacks already add it above.
-  if (!effect.damageTypeIfTargetFrozen) return effect.amount + getForgeBonusForDamage(state, effect.damageType);
-  const resolved = resolveConditionalCardDamage(effect, state.enemyCC.freezeSkipTurns > 0);
+  if (!effect.damageTypeIfTargetFrozen && effect.bonusIfTargetBleeding === undefined)
+    return effect.amount + getForgeBonusForDamage(state, effect.damageType);
+  const resolved = resolveConditionalCardDamage(
+    effect,
+    state.enemyCC.freezeSkipTurns > 0,
+    state.enemyStatuses.bleed > 0,
+  );
   return resolved.amount + getForgeBonusForDamage(state, resolved.damageType);
 }
 

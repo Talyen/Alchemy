@@ -277,7 +277,7 @@ describe("enemy card effects", () => {
     expect(sunder.playerStatuses.armor).toBe(3);
     expect(sunder.playerHealth).toBe(100);
     expect(sunder.enemyMitigation.armor).toBe(0);
-    expect(useAbility(state, "rend").playerHealth).toBe(98);
+    expect(useAbility(state, "rend").playerHealth).toBe(96);
     const frozen = useAbility({ ...base, playerStatuses: { ...base.playerStatuses, freeze: 25 } }, "cold-snap");
     expect(frozen.playerCC.freezeSkipTurns).toBe(1);
     expect(frozen.playerStatuses.freeze).toBe(0);
@@ -489,7 +489,7 @@ describe("ability trait boundaries", () => {
     expect(useAbility(state, "serrated-edge").enemyHealth).toBe(9);
     expect(useAbility(state, "rend").playerHealth).toBe(99);
     const bleeding = { ...state, playerStatuses: { ...state.playerStatuses, bleed: 1 } };
-    expect(useAbility(bleeding, "rend").playerHealth).toBe(97);
+    expect(useAbility(bleeding, "rend").playerHealth).toBe(95);
     expect(useAbility(bleeding, "rend").enemyHealth).toBe(9);
     expect(useAbility(state, "fangs").enemyHealth).toBe(
       useAbility(enemyState("skeleton", { enemyHealth: 10 }), "fangs").enemyHealth - 1,

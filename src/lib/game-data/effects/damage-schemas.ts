@@ -18,6 +18,7 @@ export const DAMAGE_EFFECT_DEFINITIONS = [
       damageTypeIfTargetFrozen: DamageTypeSchema.optional(),
       amountIfTargetFrozen: AmountSchema.optional(),
       doubleIfEnemyBleeding: z.boolean().optional(),
+      bonusIfTargetBleeding: PositiveAmountSchema.optional(),
       doubleIfEnemyBurning: z.boolean().optional(),
       reduceNextHitOnContact: PositiveAmountSchema.optional(),
       goldOnKill: PositiveAmountSchema.optional(),
@@ -47,6 +48,21 @@ export const DAMAGE_EFFECT_DEFINITIONS = [
     .refine((data) => !data.spendBlock || data.equalToBlock === true, {
       message: "spendBlock requires equalToBlock",
     })
+    .refine(
+      (data) =>
+        data.bonusIfTargetBleeding === undefined ||
+        (data.damageType === "bleed" &&
+          !data.damageTypePool &&
+          !data.damageTypeIfTargetFrozen &&
+          !data.equalToBlock &&
+          !data.equalToArmor &&
+          data.forgeBonusPercent === undefined &&
+          !data.damageFromThornsPaid &&
+          !data.doubleIfEnemyBleeding &&
+          !data.doubleIfEnemyBurning &&
+          !data.tripleIfEnemyNotBurning),
+      { message: "Bleed bonus requires fixed Bleed damage without another amount selector" },
+    )
     .refine(
       (data) =>
         Number(Boolean(data.equalToBlock)) +

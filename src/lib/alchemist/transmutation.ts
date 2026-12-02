@@ -56,7 +56,7 @@ const EXCLUDED_KINDS = new Set(["self-damage", "lose-health", "lose-mana", "lose
 
 const SOURCE_CONDITIONS: Partial<Record<KeywordId, readonly string[]>> = {
   burn: ["doubleIfEnemyBurning", "tripleIfEnemyNotBurning", "detonateAllBurn"],
-  bleed: ["doubleIfEnemyBleeding", "detonateAllBleed"],
+  bleed: ["doubleIfEnemyBleeding", "bonusIfTargetBleeding", "detonateAllBleed"],
   freeze: ["damageTypeIfTargetFrozen"],
   stun: ["ifEnemyStunned"],
   block: ["equalToBlock", "equalToBlockPercent"],

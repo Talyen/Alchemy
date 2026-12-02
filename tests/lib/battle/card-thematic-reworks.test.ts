@@ -110,14 +110,14 @@ describe("thematic card effects", () => {
     expect(validateCardDescriptionParity(changed)).toEqual([]);
   });
 
-  it("Rend doubles its one Bleed hit only when Bleed was already present", () => {
+  it("Rend adds three to its single Bleed hit only when Bleed was already present", () => {
     const fresh = play("rend");
     expect(fresh.enemyHealth).toBe(99);
     expect(fresh.enemyStatuses.bleed).toBe(1);
 
     const bleeding = play("rend", { enemyStatuses: { bleed: 1 } });
-    expect(bleeding.enemyHealth).toBe(98);
-    expect(bleeding.enemyStatuses.bleed).toBe(3);
+    expect(bleeding.enemyHealth).toBe(96);
+    expect(bleeding.enemyStatuses.bleed).toBe(5);
   });
 
   it("Stab bypasses and preserves Armor and Block on both sides", () => {

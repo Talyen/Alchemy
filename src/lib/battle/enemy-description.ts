@@ -34,8 +34,12 @@ function scaleEffect(effect: EnemyAbilityEffect, context: EnemyDescriptionContex
       if (effect.equalToBlock) return { ...scaleEnemyAbilityDamage(context, effect, true), amount: effect.amount };
       const damage = (amount: number, damageType = effect.damageType) =>
         scaleEnemyAbilityDamage(context, { ...effect, amount, damageType }).amount;
+      const scaled = scaleEnemyAbilityDamage(context, effect);
       return {
-        ...scaleEnemyAbilityDamage(context, effect),
+        ...scaled,
+        ...(effect.bonusIfTargetBleeding !== undefined
+          ? { bonusIfTargetBleeding: damage(effect.amount + effect.bonusIfTargetBleeding) - scaled.amount }
+          : {}),
         ...(effect.amountIfTargetFrozen !== undefined
           ? { amountIfTargetFrozen: damage(effect.amountIfTargetFrozen, effect.damageTypeIfTargetFrozen) }
           : {}),

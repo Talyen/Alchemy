@@ -16,7 +16,7 @@ import { resolvePlayerCrowdControlTriggers } from "../status-cc";
 export const DAMAGE_HANDLERS = {
   damage: (state, card, effect, potionMult, combatTexts, context) => {
     const descriptionDamage = state.observer ? { effect, potionMultiplier: potionMult } : undefined;
-    effect = resolveConditionalCardDamage(effect, state.enemyCC.freezeSkipTurns > 0);
+    effect = resolveConditionalCardDamage(effect, state.enemyCC.freezeSkipTurns > 0, state.enemyStatuses.bleed > 0);
     if (effect.damageFromThornsPaid) {
       const { damageFromThornsPaid: _paid, ...hit } = effect;
       effect = { ...hit, amount: context?.thornsPaid ?? 0 };

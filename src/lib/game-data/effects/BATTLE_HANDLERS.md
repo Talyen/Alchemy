@@ -288,6 +288,10 @@ Damage supports paired `damageTypeIfTargetFrozen`/`amountIfTargetFrozen`
 for the current Frozen alternative. Resolve it before hit processing changes
 control state. Other resource selectors remain mutually exclusive.
 
+Rend checks whether its target was already Bleeding before its hit and adds
+`bonusIfTargetBleeding` to the hit's base amount. Heroes and enemies use the same
+card definition, with each side's ordinary damage modifiers applied afterward.
+
 Conditional descriptions use the shared [numeric-editing contract](../../../../Docs/CONTENT_AUTHORING.md#numeric-editing).
 Base damage, Block damage bonuses and Frozen alternatives are editable; valid
 saved conditional/chance modifications follow [save recovery](../../../features/alchemy/shared/storage/MIGRATIONS.md#implementation-rules).

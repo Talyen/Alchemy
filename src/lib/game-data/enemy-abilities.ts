@@ -11,6 +11,7 @@ const ENEMY_DAMAGE_FIELDS = [
   "amount",
   "lifesteal",
   "doubleIfEnemyBleeding",
+  "bonusIfTargetBleeding",
   "equalToBlock",
   "equalToBlockPercent",
   "spendBlock",

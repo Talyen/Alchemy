@@ -224,6 +224,24 @@ export function dealDamageToEnemy(
           amount: applyPotionMultiplier(authored.amountIfTargetFrozen, description!.potionMultiplier),
         }),
       );
+    } else if (authored?.bonusIfTargetBleeding !== undefined) {
+      const ordinary = { ...damageState, enemyStatuses: { ...damageState.enemyStatuses, bleed: 0 } };
+      const bleeding = {
+        ...damageState,
+        enemyStatuses: { ...damageState.enemyStatuses, bleed: Math.max(1, damageState.enemyStatuses.bleed) },
+      };
+      const ordinaryPower = rulePower(ordinary, {
+        ...packet,
+        amount: applyPotionMultiplier(authored.amount, description!.potionMultiplier),
+      });
+      const bleedingPower = rulePower(bleeding, {
+        ...packet,
+        amount: applyPotionMultiplier(authored.amount + authored.bonusIfTargetBleeding, description!.potionMultiplier),
+      });
+      if (bleedingPower >= ordinaryPower) {
+        state.observer.descriptionMagnitude?.("amount", ordinaryPower);
+        state.observer.descriptionMagnitude?.("bonusIfTargetBleeding", bleedingPower - ordinaryPower);
+      }
     } else if (packet.doubleIfEnemyBurning) {
       const ordinary = { ...damageState, enemyStatuses: { ...damageState.enemyStatuses, burn: 0 } };
       const burning = {

@@ -95,6 +95,20 @@ describe("encounter enemy descriptions", () => {
     });
   });
 
+  it("shows Rend's bonus as the difference between its two scaled hits", () => {
+    const ctx: EnemyDescriptionContext = {
+      ...context,
+      roomScalingMultiplier: 1.6,
+      difficultyModifiers: [{ kind: "increase-enemy-damage", amount: 2 }],
+    };
+    const scaled = (amount: number) =>
+      scaleEnemyAbilityDamage(ctx, { kind: "damage", damageType: "bleed", amount }).amount;
+    expect(getEncounterEnemyAbility(getEnemyAbilityCard("rend"), ctx).descriptionLines).toEqual([
+      `Deal ${scaled(1)} Bleed damage`,
+      `Deal ${scaled(4) - scaled(1)} more if the enemy was already Bleeding`,
+    ]);
+  });
+
   it("shows distinct random damage alternatives when difficulty bonuses differ", () => {
     const result = display(
       [{ kind: "damage", damageType: "bleed", damageTypePool: ["bleed", "physical"], amount: 2, lifesteal: true }],

@@ -3,7 +3,7 @@ import { CONSUME_DESCRIPTION_LINE } from "@/lib/game-constants";
 import * as assetRefs from "../../assets";
 import * as cardBuilders from "../card-builders";
 import { cardMagnitude } from "../../card-description-model";
-import { SHIELD_BASH_SPEND_VERSION } from "../card-definition-versions";
+import { REND_FIXED_BLEED_VERSION, SHIELD_BASH_SPEND_VERSION } from "../card-definition-versions";
 
 export const coreCards: BattleCard[] = [
   cardBuilders.damageCard({ id: "slash", damageType: "physical", amount: 4 }),
@@ -208,7 +208,9 @@ export const coreCards: BattleCard[] = [
     { kind: "remove-enemy-armor", amount: 2 },
     { kind: "damage", damageType: "poison", amount: 2 },
   ]),
-  cardBuilders.effectsCard("rend", [{ kind: "damage", damageType: "bleed", amount: 1, doubleIfEnemyBleeding: true }]),
+  cardBuilders.effectsCard("rend", [{ kind: "damage", damageType: "bleed", amount: 1, bonusIfTargetBleeding: 3 }], {
+    definitionVersion: REND_FIXED_BLEED_VERSION,
+  }),
   cardBuilders.effectsCard("pounce", [
     { kind: "damage", damageType: "physical", damageTypePool: ["physical", "stun"], amount: 2 },
   ]),

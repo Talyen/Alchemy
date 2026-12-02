@@ -1,8 +1,10 @@
 import type { BattleCard, BattleCardEffect } from "../types";
 import { createEffectDescription } from "../effect-description";
 import { mapEffectChildren, visitBattleCardEffects } from "../effect-tree";
-import { withCardDescription } from "../card-description-model";
-import { SHIELD_BASH_SPEND_VERSION } from "./card-definition-versions";
+import { renderCardDescription, withCardDescription } from "../card-description-model";
+import { getCardDescription } from "../effect-metadata";
+import { BattleCardEffectSchema } from "../effects/registry";
+import { REND_FIXED_BLEED_VERSION, SHIELD_BASH_SPEND_VERSION } from "./card-definition-versions";
 import { ELUSIVE_DODGE_PROBABILITY } from "@/lib/game-constants";
 
 interface NormalizationResult {
@@ -65,10 +67,47 @@ function normalizeElusive(card: BattleCard): NormalizationResult {
 /** Normalize identifiable retired rules without replacing saved modifications from the catalog. */
 export function normalizeSavedCardDefinition(card: BattleCard): NormalizationResult {
   const elusive = normalizeElusive(card);
-  const shieldBash = normalizeShieldBash(elusive.card);
-  if (shieldBash.outcome === "ambiguous") return shieldBash;
-  if (elusive.outcome === "ambiguous") return { ...elusive, card: shieldBash.card };
-  return { card: shieldBash.card, outcome: elusive.outcome === "normalized" ? "normalized" : shieldBash.outcome };
+  const revised = card.id === "rend" ? normalizeRend(elusive.card) : normalizeShieldBash(elusive.card);
+  if (revised.outcome === "ambiguous") return revised;
+  if (elusive.outcome === "ambiguous") return { ...elusive, card: revised.card };
+  return { card: revised.card, outcome: elusive.outcome === "normalized" ? "normalized" : revised.outcome };
+}
+
+function normalizeRend(card: BattleCard): NormalizationResult {
+  const [damage, ...remaining] = card.effects;
+  if (
+    (card.definitionVersion ?? 0) >= REND_FIXED_BLEED_VERSION ||
+    damage?.kind !== "damage" ||
+    !damage.doubleIfEnemyBleeding
+  )
+    return { card, outcome: "unchanged" };
+
+  const { doubleIfEnemyBleeding: _retired, ...base } = damage;
+  const updatedDamage: Damage = { ...base, bonusIfTargetBleeding: 3 };
+  const retiredLine = "Doubled if the enemy was already Bleeding";
+  const description = getCardDescription(card);
+  const lineIndex = description.findIndex(({ parts }) => parts.length === 1 && parts[0] === retiredLine);
+  if (
+    !BattleCardEffectSchema.safeParse(updatedDamage).success ||
+    lineIndex === -1 ||
+    card.descriptionLines[lineIndex] !== retiredLine ||
+    occurrences(card.descriptionLines, retiredLine) !== 1 ||
+    (!card.description &&
+      renderCardDescription(card.effects, description).descriptionLines.join("\n") !== card.descriptionLines.join("\n"))
+  )
+    return { card, outcome: "ambiguous", reason: "Saved Rend does not identify one matching Bleed bonus" };
+
+  const updatedDescription = createEffectDescription([updatedDamage]);
+  const bonusLine = updatedDescription.find(({ parts }) =>
+    parts.some((part) => typeof part !== "string" && part.references[0]?.field === "bonusIfTargetBleeding"),
+  )!;
+  return {
+    card: withCardDescription(
+      { ...card, definitionVersion: REND_FIXED_BLEED_VERSION, effects: [updatedDamage, ...remaining] },
+      description.map((line, index) => (index === lineIndex ? bonusLine : line)),
+    ),
+    outcome: "normalized",
+  };
 }
 
 function normalizeShieldBash(card: BattleCard): NormalizationResult {

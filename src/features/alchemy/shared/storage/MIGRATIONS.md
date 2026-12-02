@@ -48,7 +48,7 @@ not raise the schema floor. Ordinary numerical tuning does not advance it.
 
 [`normalizeSavedCardDefinition`](../../../../../src/lib/game-data/cards/normalize-saved-definition.ts)
 runs during hydration for saved cards, including restored battle piles. It updates
-identifiable Shield Bash and Elusive rules and their matching wording without
+identifiable Shield Bash, Elusive, and Rend rules and their matching wording without
 replacing other valid modifications or reinterpreting queued committed effects.
 Leave an ambiguous rule unchanged; do not guess or claim it migrated.
 An already-armed guaranteed Dodge remains valid independently of the Elusive card

@@ -170,6 +170,7 @@ describe("complete catalog deterministic preview coverage", () => {
             effect.forgeBonusPercent === undefined &&
             !effect.damageTypeIfTargetFrozen &&
             !effect.doubleIfEnemyBleeding &&
+            effect.bonusIfTargetBleeding === undefined &&
             !effect.doubleIfEnemyBurning &&
             !effect.tripleIfEnemyNotBurning) ||
           effect.kind === "random-damage"
@@ -295,12 +296,9 @@ describe("complete catalog deterministic preview coverage", () => {
       gearEffects: { flatBleedDamage: 3 },
     });
     const view = getBattleCardDescriptionInspection(rend, state);
-    expect(view.descriptionLines).toEqual([
-      "Deal 8 Bleed damage",
-      "If the enemy was already Bleeding, deal 12 Bleed damage instead (base damage doubled)",
-    ]);
+    expect(view.descriptionLines).toEqual(["Deal 8 Bleed damage", "Deal 6 more if the enemy was already Bleeding"]);
     const played = playBattleCardResolved({ ...state, rng: () => 0.99 }, rend.id, 0);
-    expect(state.enemyHealth - played.state.enemyHealth).toBe(12);
+    expect(state.enemyHealth - played.state.enemyHealth).toBe(14);
     const stab = cardById.stab!;
     const ready = stateFor(stab, {
       playerStatuses: { forge: 5 },

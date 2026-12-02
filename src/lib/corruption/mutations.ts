@@ -46,6 +46,7 @@ function isPlainMagnitude(effect: BattleCardEffect): boolean {
     !effect.equalToArmor &&
     effect.forgeBonusPercent === undefined &&
     !effect.doubleIfEnemyBleeding &&
+    effect.bonusIfTargetBleeding === undefined &&
     !effect.tripleIfEnemyNotBurning &&
     !effect.doubleIfEnemyBurning &&
     !effect.damageFromThornsPaid &&

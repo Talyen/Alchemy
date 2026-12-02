@@ -248,6 +248,12 @@ function damageLines(
   if (effect.goldOnKill !== undefined)
     lines.push(["Gain ", value(effect, address, "goldOnKill"), " Gold if this defeats the enemy"]);
   if (effect.doubleIfEnemyBleeding) lines.push(["Doubled if the enemy was already Bleeding"]);
+  if (effect.bonusIfTargetBleeding !== undefined)
+    lines.push([
+      "Deal ",
+      value(effect, address, "bonusIfTargetBleeding", { editable: false }),
+      " more if the enemy was already Bleeding",
+    ]);
   if (effect.tripleIfEnemyNotBurning) lines.push(["Tripled if enemy was not Burning"]);
   if (effect.detonateAllBurn) lines.push(["Detonate all Burn"]);
   if (effect.detonateAllBleed) lines.push(["Detonate all Bleed"]);
