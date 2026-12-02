@@ -71,8 +71,15 @@ describe("patched dependency consumers", () => {
       path.join(root, "scripts/patch-dependency-compat.mjs"),
       path.join(cwd, "scripts/patch-dependency-compat.mjs"),
     );
-    fs.cpSync(copies("glob", "7.2.3")[0]!, path.join(cwd, "node_modules/glob"), { recursive: true });
-    fs.cpSync(path.join(root, "node_modules/minimatch"), path.join(cwd, "node_modules/minimatch"), { recursive: true });
+    const globDirectory = path.join(cwd, "node_modules/glob");
+    fs.mkdirSync(globDirectory);
+    fs.copyFileSync(path.join(copies("glob", "7.2.3")[0]!, "package.json"), path.join(globDirectory, "package.json"));
+    const minimatchDirectory = path.join(cwd, "node_modules/minimatch");
+    fs.mkdirSync(minimatchDirectory);
+    fs.writeFileSync(
+      path.join(minimatchDirectory, "package.json"),
+      JSON.stringify({ name: "minimatch", version: "11.0.3" }),
+    );
     fs.writeFileSync(
       path.join(cwd, "package-lock.json"),
       JSON.stringify({ packages: { "node_modules/glob": { version: "7.2.3" } } }),

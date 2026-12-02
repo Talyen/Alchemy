@@ -77,7 +77,7 @@ describe("playTurnFrames", () => {
     expect(presentation.showCombatTexts).toHaveBeenNthCalledWith(1, [
       expect.objectContaining({ target: "player", stat: "bleed", amount: 3, periodic: true }),
     ]);
-    expect(presentation.showCombatTexts).toHaveBeenCalledBefore(presentation.telegraphAttack);
+    expect(presentation.showCombatTexts).toHaveBeenCalledBefore(vi.mocked(presentation.telegraphAttack));
   });
 
   it("reveals haste frames without enemy presentation", async () => {

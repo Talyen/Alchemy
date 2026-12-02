@@ -81,8 +81,7 @@ export const companionLibrary: Record<CompanionId, CompanionDefinition> = {
   hedgehog: companion("hedgehog", "Hedgehog Companion", hedgehogCompanion, {
     kind: "player-status",
     status: "thorns",
-    amount: 2,
-    ifAbsent: true,
+    amount: 1,
   }),
   fox: companion("fox", "Fox Companion", foxCompanion, {
     kind: "damage",

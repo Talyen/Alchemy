@@ -121,7 +121,8 @@ export function computeAdditionalCardPayment(state: BattleSnapshot, card: Battle
   const cost = card.effects.find((effect) => effect.kind === "spend-card-resource");
   if (!cost) return null;
   const { resource } = cost;
-  const amount = cost.amount ?? state.playerStatuses.thorns;
+  const amount =
+    resource === "thorns" ? Math.min(state.playerStatuses.thorns, cost.amount ?? Infinity) : (cost.amount ?? 0);
   const available =
     resource === "gold"
       ? state.gold

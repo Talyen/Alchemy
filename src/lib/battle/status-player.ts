@@ -4,6 +4,7 @@ import type { BattleState, CombatTextEvent } from "./types";
 import { addPlayerStatus } from "./status-state";
 import { addPlayerStatusWithCombatText, applyBlockReward, rollForgeAffixAwards } from "./player-rewards";
 import { BLEED_STATUS_MULTIPLIER } from "../game-constants";
+import { preventPlayerStunOrFreeze } from "./status-cc";
 
 export { rollForgeAffixAwards };
 
@@ -56,6 +57,8 @@ export function applyPlayerStatusFromAttack(
   const amount = effect.amount;
   const harmful = harmfulPlayerStatusIds.includes(status);
   if (harmful && shouldBlockPreventStatusBuildup(state, status)) return state;
+  const prevented = amount > 0 && preventPlayerStunOrFreeze(state, status, combatTexts);
+  if (prevented) return prevented;
   if (status === "block") return applyBlockReward(state, amount, combatTexts, { skipFightPacing: true });
   return addPlayerStatusWithCombatText(
     state,

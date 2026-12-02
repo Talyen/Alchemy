@@ -51,7 +51,6 @@ describe("effect dispatch registry", () => {
   it("rejects retired effect mechanics instead of silently changing saved damage", () => {
     for (const retired of [
       { equalToGoldPercent: 50 },
-      { doubleIfEnemyBurning: true },
       { doubleIfEnemyNotBurning: true },
       { detonateIfEnemyBurning: true },
       { equalToForge: true },

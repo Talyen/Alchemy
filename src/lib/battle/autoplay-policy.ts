@@ -5,6 +5,7 @@ import { resolveConditionalCardDamage } from "./conditional-card-damage";
 import type { BattleSnapshot } from "./types/state-types";
 import {
   DAMAGE_TYPES,
+  cardById,
   cardHasKeyword,
   visitBattleCardEffects,
   harmfulPlayerStatusIds,
@@ -14,7 +15,7 @@ import {
 } from "@/lib/game-data";
 import { halveRounded, scalePercent } from "./amount-helpers";
 import { getForgeBonusForDamage } from "./player-damage-base";
-import { computeCardPayment } from "./card-cost-rules";
+import { computeAdditionalCardPayment, computeCardPayment } from "./card-cost-rules";
 import { createCompanionActionCard } from "./companion-scaling";
 
 import { AUTOPLAY_EFFECT_SCORE } from "./autoplay-weights";
@@ -44,7 +45,7 @@ function scoreDamageBase(effect: Extract<BattleCardEffect, { kind: "damage" }>, 
       scalePercent(state.playerStatuses.block, effect.equalToBlockPercent ?? 100) +
       getForgeBonusForDamage(state, effect.damageType)
     );
-  if (effect.damageFromThornsPaid) return state.playerStatuses.thorns;
+  if (effect.damageFromThornsPaid) return state.playerStatuses.thorns * (effect.damageFromThornsPaid === 2 ? 2 : 1);
   if (effect.equalToArmor) return state.playerStatuses.armor + getForgeBonusForDamage(state, effect.damageType);
   if (effect.damageTypePool?.length) return effect.amount + averageForgeBonus(state, effect.damageTypePool);
   // Ordinary attacks include the usual Forge bonus like the live base pipeline;
@@ -79,7 +80,8 @@ function playerStatusAmount(
 ): number {
   if (effect.ifAbsent && state.playerStatuses[effect.status] > 0) return 0;
   if (effect.convertCurrentMana !== undefined) return state.mana * effect.convertCurrentMana;
-  if (effect.perManaCrystal !== undefined) return state.maxMana * effect.perManaCrystal;
+  if (effect.perManaCrystal !== undefined)
+    return (effect.addManaCrystalScaling ? effect.amount : 0) + state.maxMana * effect.perManaCrystal;
   return effect.amount;
 }
 
@@ -170,6 +172,14 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaRoom: 
       return Math.min(effect.amount, state.enemyMitigation.block);
     case "keep-block":
       return state.flags.keepBlock ? 0 : state.playerStatuses.block - halveRounded(state.playerStatuses.block);
+    case "prevent-stun-or-freeze":
+      return !state.flags.preventStunOrFreeze &&
+        state.currentEnemy.abilityIds.some((id) => {
+          const ability = cardById[id];
+          return ability && (cardHasKeyword(ability, "stun") || cardHasKeyword(ability, "freeze"));
+        })
+        ? AUTOPLAY_EFFECT_SCORE.cleanse
+        : 0;
     case "trap-enemy-attack":
       return effect.amount * 0.6;
     case "preserve-enemy-poison":
@@ -236,7 +246,12 @@ function accumulateDamage(total: number, effect: BattleCardEffect, state: Battle
 
 function accumulateDefense(total: number, effect: BattleCardEffect, state: BattleSnapshot): number {
   if (effect.kind === "player-status") return total + playerStatusDefense(effect, state);
-  if (effect.kind === "heal" || effect.kind === "remove-harmful-status" || effect.kind === "remove-player-status")
+  if (
+    effect.kind === "heal" ||
+    effect.kind === "remove-harmful-status" ||
+    effect.kind === "remove-player-status" ||
+    effect.kind === "prevent-stun-or-freeze"
+  )
     return total + scoreEffect(effect, state, 0);
   if (effect.kind === "cleanse-player-status-to-damage")
     return total + (state.playerStatuses[effect.status] > 0 ? AUTOPLAY_EFFECT_SCORE.cleanse : 0);
@@ -248,8 +263,23 @@ function accumulateDefense(total: number, effect: BattleCardEffect, state: Battl
     : total;
 }
 
+function withPaidThorns(
+  state: BattleSnapshot,
+  additional: ReturnType<typeof computeAdditionalCardPayment>,
+): BattleSnapshot {
+  return additional?.resource === "thorns" && state.playerStatuses.thorns !== additional.amount
+    ? { ...state, playerStatuses: { ...state.playerStatuses, thorns: additional.amount } }
+    : state;
+}
+
 export function getImmediateDamage(card: BattleCard, state?: BattleSnapshot): number {
-  return state ? sumImmediateEffects(card.effects, state, accumulateDamage) : nominalCardValue(card.effects).damage;
+  return state
+    ? sumImmediateEffects(
+        card.effects,
+        withPaidThorns(state, computeAdditionalCardPayment(state, card)),
+        accumulateDamage,
+      )
+    : nominalCardValue(card.effects).damage;
 }
 
 export function getImmediateDefense(card: BattleCard, state?: BattleSnapshot): number {
@@ -257,7 +287,7 @@ export function getImmediateDefense(card: BattleCard, state?: BattleSnapshot): n
 }
 
 export function getEffectiveDamageScore(card: BattleCard, state: BattleSnapshot): number {
-  const { effectiveCost, blockCost } = computeCardPayment(state, card);
+  const { effectiveCost, blockCost, additional } = computeCardPayment(state, card);
   const paid =
     blockCost > 0
       ? {
@@ -267,7 +297,7 @@ export function getEffectiveDamageScore(card: BattleCard, state: BattleSnapshot)
       : state;
   const manaAfterPayment = Math.max(0, state.mana - effectiveCost);
   return (
-    scoreEffects(card.effects, paid, Math.max(0, state.maxMana - manaAfterPayment)) +
+    scoreEffects(card.effects, withPaidThorns(paid, additional), Math.max(0, state.maxMana - manaAfterPayment)) +
     scoreAvailableReactions(card, { ...paid, mana: manaAfterPayment }, state.mana)
   );
 }

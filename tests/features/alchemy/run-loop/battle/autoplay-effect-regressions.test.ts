@@ -37,16 +37,16 @@ describe("autoplay effect regressions", () => {
     expect(findBestPlayableHandCard(readyBattle({ hand, enemyStatuses: { burn: 1 } }))?.card.id).toBe("fireball");
   });
 
-  it("recognizes Smelling Salts as defense against existing control buildup", () => {
+  it("recognizes Smelling Salts as defense before the enemy applies Stun or Freeze", () => {
     const state = readyBattle({
       playerHealth: 10,
-      playerStatuses: { stun: 2, freeze: 2 },
+      currentEnemy: { abilityIds: ["frostbolt"] },
       hand: [cardById.slash!, cardById["smelling-salts"]!],
     });
     const pick = findBestPlayableHandCard(state)!;
     expect(pick.card.id).toBe("smelling-salts");
     const result = playBattleCardResolved(state, pick.card.id, pick.index).state;
-    expect(result.playerStatuses).toMatchObject({ stun: 0, freeze: 0 });
+    expect(result.flags.preventStunOrFreeze).toBe(true);
   });
 
   it("recognizes Shadowstep's guaranteed Dodge as defense at low Health", () => {

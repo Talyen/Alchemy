@@ -257,7 +257,9 @@ export function resolveEnemyAttackHit(
       killed: false,
     };
   }
-  if (canDodge && preparedDamage.attemptedDamage > 0 && state.flags.gutPunchReduction > 0) {
+  const hasMatchingProtection =
+    state.flags.preventStunOrFreeze && (effect.damageType === "stun" || effect.damageType === "freeze");
+  if (canDodge && preparedDamage.attemptedDamage > 0 && !hasMatchingProtection && state.flags.gutPunchReduction > 0) {
     preparedDamage = prepareEnemyDamage(state, effect, {
       ...damageOptions,
       flatReduction: (damageOptions.flatReduction ?? 0) + state.flags.gutPunchReduction,

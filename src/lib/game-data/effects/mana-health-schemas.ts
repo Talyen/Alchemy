@@ -21,5 +21,5 @@ export const MANA_HEALTH_EFFECT_DEFINITIONS = [
       resource: z.enum(["forge", "crystal", "gold", "thorns"]),
       amount: PositiveAmountSchema.optional(),
     })
-    .refine(({ resource, amount }) => (resource === "thorns") === (amount === undefined)),
+    .refine(({ resource, amount }) => resource === "thorns" || amount !== undefined),
 ] as const;

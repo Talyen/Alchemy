@@ -8,7 +8,7 @@ import { emitDamageText } from "./combat-text-events";
 import { computeLeechHeal } from "./stun-leech-resolution";
 import { scaleByRoomMultiplier } from "./amount-helpers";
 import { resolveFollowUpHit } from "./follow-up-hit-resolution";
-import { resolvePlayerCrowdControlTriggers } from "./status-cc";
+import { preventPlayerStunOrFreeze, resolvePlayerCrowdControlTriggers } from "./status-cc";
 import type { BattleState, CombatTextEvent } from "./types";
 import { applyPlayerCombatDamage, playerHealthLostToDamage } from "./health-state";
 import { isPlayerDefeated } from "./battle-outcome";
@@ -64,6 +64,19 @@ function resolveEnemyDamageEffectCore(
       killed: false,
     };
   const { attemptedDamage, incomingDamage } = options.preparedDamage ?? prepareEnemyDamage(state, effect, options);
+  const prevented = attemptedDamage > 0 && preventPlayerStunOrFreeze(state, effect.damageType, combatTexts);
+  if (prevented)
+    return {
+      state: prevented,
+      attemptedDamage,
+      resolvedDamage: 0,
+      healthDamage: 0,
+      blockLost: 0,
+      healthAfterHit: state.playerHealth,
+      landed: false,
+      dodged: false,
+      killed: false,
+    };
   const preDamageBlockStrip =
     attemptedDamage > 0 ? Math.min(state.playerStatuses.block, options.preDamageBlockStrip ?? 0) : 0;
   const hitState =

@@ -34,7 +34,9 @@ function companionAction(effect: BattleCardEffect): string | null {
     case "gain-gold":
       return `Gain ${effect.amount} Gold`;
     case "player-status":
-      return effect.status === "block" ? `Gains ${effect.amount} Block` : null;
+      return effect.status === "block" || effect.status === "thorns"
+        ? `Gains ${effect.amount} ${capitalizeWord(effect.status)}`
+        : null;
     case "draw-cards": {
       return effect.amount === 1 ? "Draw a Card" : `Draw ${effect.amount} Cards`;
     }
@@ -75,6 +77,7 @@ function companionAction(effect: BattleCardEffect): string | null {
     case "transfer-burn":
     case "trap-enemy-attack":
     case "dodge-next-attack":
+    case "prevent-stun-or-freeze":
       return null;
   }
 }

@@ -61,9 +61,9 @@ describe("status multiplication and resource feedback", () => {
     const state = patchBattleState({ mana: 4, maxMana: 5, hand: [card, attack], rng: () => 0.99 });
     const result = playBattleCardResolved(state, card.id, 0);
     expect(result.state.mana).toBe(3);
-    expect(result.state.playerStatuses.block).toBe(10);
+    expect(result.state.playerStatuses.block).toBe(6);
     expect(result.combatTexts).toContainEqual(
-      expect.objectContaining({ target: "player", kind: "status", stat: "block", amount: 10 }),
+      expect.objectContaining({ target: "player", kind: "status", stat: "block", amount: 6 }),
     );
     const next = playBattleCardResolved(result.state, attack.id, 0).state;
     expect(next.mana).toBe(2);

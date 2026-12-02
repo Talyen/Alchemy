@@ -82,6 +82,7 @@ const PRESENTATION: { [K in LeafEffectKind]: EffectPresentation<K> } = {
   "remove-enemy-block": () => ["block"],
   "preserve-enemy-poison": () => POISON_KEYWORDS,
   "keep-block": () => ["block"],
+  "prevent-stun-or-freeze": () => ["stun", "freeze"],
   "transfer-burn": () => ["burn"],
   "heal-from-cleansed-bleed": () => ["health", "bleed"],
   "heal-after-damage": () => HEALTH_KEYWORDS,

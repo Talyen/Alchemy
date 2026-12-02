@@ -70,7 +70,7 @@ describe("reaction lifetimes", () => {
       hand: [salts],
       mana: 1,
       playerStatuses: { freeze: 1 },
-      gearEffects: { lastManaElementalRepeat: 1, manaOnCleanse: 1 },
+      gearEffects: { lastManaElementalRepeat: 1, manaOnPaidConsume: 1 },
       rng: () => 0.99,
     });
     const result = playBattleCardResolved(state, salts.id, 0).state;

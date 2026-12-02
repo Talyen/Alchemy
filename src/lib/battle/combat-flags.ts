@@ -60,6 +60,7 @@ export const FLAG_DEFINITIONS = {
   gutPunchReduction: { default: 0 as const, secondaryValue: null, lifetime: "until-consumed" },
   preserveEnemyPoison: { default: false as const, secondaryValue: null, lifetime: "until-consumed" },
   keepBlock: { default: false as const, secondaryValue: null, lifetime: "until-consumed" },
+  preventStunOrFreeze: { default: false as const, secondaryValue: null, lifetime: "until-consumed" },
   balmHealing: { default: 0 as const, secondaryValue: null, lifetime: "until-consumed" },
   pendingBalmHealing: { default: 0 as const, secondaryValue: null, lifetime: "combat" },
   reserveMana: { default: 0 as const, secondaryValue: null, lifetime: "player-turn" },

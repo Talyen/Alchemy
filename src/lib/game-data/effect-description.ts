@@ -62,7 +62,8 @@ function createEffectLine(effect: BattleCardEffect, address: CardEffectAddress):
   switch (effect.kind) {
     case "damage": {
       const type = capitalizeWord(effect.damageType);
-      if (effect.damageFromThornsPaid) return [`Deal that much ${type} damage`];
+      if (effect.damageFromThornsPaid)
+        return [`Deal ${effect.damageFromThornsPaid === 2 ? "twice " : ""}that much ${type} damage`];
       if (effect.equalToBlock) {
         const percent = effect.equalToBlockPercent ?? 100;
         if (effect.spendBlock)
@@ -98,8 +99,12 @@ function createEffectLine(effect: BattleCardEffect, address: CardEffectAddress):
       ];
     case "player-status": {
       const status = capitalizeWord(effect.status);
-      if (effect.perManaCrystal !== undefined)
-        return ["Gain ", value(effect, address, "perManaCrystal"), ` ${status} per Mana Crystal`];
+      if (effect.perManaCrystal !== undefined) {
+        const per = value(effect, address, "perManaCrystal");
+        return effect.addManaCrystalScaling
+          ? ["Gain ", amount(), ` ${status}, plus `, per, " per Mana Crystal"]
+          : ["Gain ", per, ` ${status} per Mana Crystal`];
+      }
       if (effect.convertCurrentMana !== undefined)
         return ["Convert each of your Mana into ", value(effect, address, "convertCurrentMana"), ` ${status}`];
       if (effect.status === "haste") return ["Take ", amount("turns"), " after this one"];
@@ -128,7 +133,7 @@ function createEffectLine(effect: BattleCardEffect, address: CardEffectAddress):
     case "heal":
       return ["Restore ", amount(), " Health"];
     case "restore-mana":
-      return ["Gain ", amount(), ` Mana${effect.allowOverflow ? ", allowing overflow" : ""}`];
+      return ["Gain ", amount(), " Mana"];
     case "lose-mana":
       return ["Lose ", amount(), " Mana"];
     case "lose-max-mana":
@@ -138,7 +143,7 @@ function createEffectLine(effect: BattleCardEffect, address: CardEffectAddress):
     case "gain-gold":
       return ["Gain ", amount(), ` Gold${effect.ifEnemyStunned ? " if the enemy is Stunned" : ""}`];
     case "wish":
-      return effect.companionIfAbsent ? ["If you don't have a Companion, Wish for one"] : ["Wish ", amount()];
+      return effect.companionIfAbsent ? ["If you have no Companion, Wish for one"] : ["Wish ", amount()];
     case "companion-action":
       return ["Your Companion acts ", amount("companion")];
     case "random-draw":
@@ -188,7 +193,10 @@ function createEffectLine(effect: BattleCardEffect, address: CardEffectAddress):
           : `${Math.round(effect.probability * 100)}% chance to Dodge the next attack.`,
       ];
     case "spend-card-resource":
-      if (effect.resource === "thorns") return ["Spend all your Thorns"];
+      if (effect.resource === "thorns")
+        return effect.amount === undefined
+          ? ["Spend all your Thorns"]
+          : ["Spend up to ", value(effect, address, "amount", { editable: false }), " Thorns"];
       if (effect.resource === "crystal")
         return ["Spend ", value(effect, address, "amount", { format: "crystals", editable: false })];
       return ["Spend ", value(effect, address, "amount", { editable: false }), ` ${capitalizeWord(effect.resource)}`];
@@ -199,7 +207,9 @@ function createEffectLine(effect: BattleCardEffect, address: CardEffectAddress):
     case "preserve-enemy-poison":
       return ["The enemy’s next natural Poison tick keeps all stacks"];
     case "keep-block":
-      return ["Keep all remaining Block at the start of your next turn"];
+      return ["Keep all remaining Block next turn"];
+    case "prevent-stun-or-freeze":
+      return ["Prevent the next Stun or Freeze"];
     case "transfer-burn":
       return ["Move all your Burn to the enemy"];
     case "reserve-mana":

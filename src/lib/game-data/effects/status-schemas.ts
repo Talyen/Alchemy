@@ -21,6 +21,7 @@ export const STATUS_EFFECT_DEFINITIONS = [
         .min(2)
         .optional(),
       perManaCrystal: AmountSchema.optional(),
+      addManaCrystalScaling: z.literal(true).optional(),
       convertCurrentMana: z.number().int().min(0).max(100).optional(),
     })
     .refine(
@@ -37,6 +38,9 @@ export const STATUS_EFFECT_DEFINITIONS = [
     )
     .refine((data) => !(data.perManaCrystal !== undefined && data.convertCurrentMana !== undefined), {
       message: "player-status cannot have both perManaCrystal and convertCurrentMana",
+    })
+    .refine((data) => !data.addManaCrystalScaling || data.perManaCrystal !== undefined, {
+      message: "addManaCrystalScaling requires perManaCrystal",
     }),
   z
     .object({
@@ -68,4 +72,5 @@ export const STATUS_EFFECT_DEFINITIONS = [
   defineFlagEffect("preserve-enemy-poison"),
   defineFlagEffect("keep-block"),
   defineFlagEffect("transfer-burn"),
+  defineFlagEffect("prevent-stun-or-freeze"),
 ] as const;

@@ -22,7 +22,7 @@ export const DAMAGE_EFFECT_DEFINITIONS = [
       doubleIfEnemyBurning: z.boolean().optional(),
       reduceNextHitOnContact: PositiveAmountSchema.optional(),
       goldOnKill: PositiveAmountSchema.optional(),
-      damageFromThornsPaid: z.boolean().optional(),
+      damageFromThornsPaid: z.union([z.boolean(), z.literal(2)]).optional(),
       tripleIfEnemyNotBurning: z.boolean().optional(),
       detonateAllBurn: z.boolean().optional(),
       detonateAllBleed: z.boolean().optional(),

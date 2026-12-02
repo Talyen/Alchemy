@@ -31,7 +31,9 @@ export const defenseCards: BattleCard[] = [
   }),
   cardBuilders.effectsCard("feint", [{ kind: "dodge-next-attack" }, { kind: "draw-cards", amount: 1 }]),
 
-  cardBuilders.effectsCard("mana-shield", [{ kind: "player-status", status: "block", amount: 0, perManaCrystal: 2 }]),
+  cardBuilders.effectsCard("mana-shield", [
+    { kind: "player-status", status: "block", amount: 1, perManaCrystal: 1, addManaCrystalScaling: true },
+  ]),
   cardBuilders.effectsCard(
     "prayer",
     [
@@ -40,10 +42,7 @@ export const defenseCards: BattleCard[] = [
     ],
     { consume: true },
   ),
-  cardBuilders.effectsCard("smelling-salts", [
-    { kind: "remove-player-status", status: "stun" },
-    { kind: "remove-player-status", status: "freeze" },
-  ]),
+  cardBuilders.effectsCard("smelling-salts", [{ kind: "prevent-stun-or-freeze" }], { consume: true }),
   cardBuilders.effectsCard("cold-snap", [
     { kind: "damage", damageType: "freeze", amount: 1 },
     { kind: "multiply-enemy-status", status: "freeze", factor: 2 },

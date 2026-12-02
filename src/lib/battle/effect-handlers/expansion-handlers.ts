@@ -1,4 +1,4 @@
-import { emitDamageText, emitNoticeText, emitStatusText } from "../combat-text-events";
+import { emitDamageText, emitNoticeText, emitStatusText, mergeCombatText } from "../combat-text-events";
 import { drawKeywordCard } from "../draw";
 import { applyPurgeGearRewards, purgeEnemyBenefits } from "../enemy-purge";
 import { addEnemyStatus } from "../status-state";
@@ -25,6 +25,16 @@ export const EXPANSION_HANDLERS = {
   "keep-block": (state, _card, _effect, _multiplier, texts) => {
     emitNoticeText(texts, "player", "block", "", { signal: "prepared" });
     return { ...state, flags: { ...state.flags, keepBlock: true } };
+  },
+  "prevent-stun-or-freeze": (state, _card, _effect, _multiplier, texts) => {
+    mergeCombatText(texts, {
+      kind: "notice",
+      target: "player",
+      stat: "stun",
+      text: "Smelling Salts Ready",
+      signal: "prepared",
+    });
+    return { ...state, flags: { ...state.flags, preventStunOrFreeze: true } };
   },
   "transfer-burn": (state, card, _effect, multiplier, texts, context) => {
     const amount = state.playerStatuses.burn;

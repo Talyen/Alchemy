@@ -249,12 +249,11 @@ describe("complete catalog deterministic preview coverage", () => {
     const state = stateFor(pack, bonuses);
     expect(getBattleCardDescriptionInspection(pack, state).descriptionLines).toEqual([
       "Your Companion acts twice",
-      "If you don't have a Companion, Wish for one",
-      "Gain 6 Block",
+      "If you have no Companion, Wish for one",
     ]);
     const played = playBattleCardResolved({ ...state, rng: () => 0.99 }, pack.id, 0);
     expect(played.state.enemyHealth).toBeLessThan(state.enemyHealth);
-    expect(played.state.playerStatuses.block - state.playerStatuses.block).toBe(6);
+    expect(played.state.playerStatuses.block).toBe(state.playerStatuses.block);
     expect(
       getEffectiveCardDescriptionLines(cardById["wolf-companion"]!, {
         companionBondLevels: { wolf: 2 },

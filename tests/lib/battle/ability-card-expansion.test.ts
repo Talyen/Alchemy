@@ -62,11 +62,15 @@ describe("general-pool ability cards", () => {
     expect(offered.wishOptions).not.toBeNull();
     expect(offered.wishQueue).toHaveLength(1);
     const volley = play("thorn-volley", { playerStatuses: { thorns: 5 }, flags: { playNextCardTwice: true } });
-    expect(volley.playerStatuses.thorns).toBe(0);
-    expect(volley.enemyHealth).toBe(40);
+    expect(volley.playerStatuses.thorns).toBe(2);
+    expect(volley.enemyHealth).toBe(38);
+    const smallVolley = play("thorn-volley", { playerStatuses: { thorns: 1 } });
+    expect(smallVolley.playerStatuses.thorns).toBe(0);
+    expect(smallVolley.enemyHealth).toBe(48);
     const crystal = play("crack-crystal", { maxMana: 2, mana: 2 });
     expect(crystal.maxMana).toBe(1);
     expect(crystal.mana).toBe(4);
+    expect(crystal.exhausted.some((card) => card.id === "crack-crystal")).toBe(true);
   });
 
   it("keeps delayed hits separate from the next actual enemy attack", () => {
@@ -216,12 +220,14 @@ describe("general-pool ability cards", () => {
     expect(stitched.playerHealth).toBe(30);
   });
 
-  it("carries Mana once and saves Stand Firm through a Haste turn", () => {
+  it("carries Mana once and preserves Stand Firm’s Block through a Haste turn", () => {
     const retained = play("stand-firm", { playerStatuses: { block: 8 } });
     const haste = advanceToPlayerTurn(retained, [], { preserveBlock: true });
     expect(haste.flags.keepBlock).toBe(true);
+    expect(haste.playerStatuses.armor).toBe(2);
     const next = advanceToPlayerTurn(haste);
     expect(next.playerStatuses.block).toBe(8);
+    expect(next.playerStatuses.armor).toBe(2);
     expect(next.flags.keepBlock).toBe(false);
     expect(advanceToPlayerTurn(next).playerStatuses.block).toBe(4);
 
@@ -232,11 +238,25 @@ describe("general-pool ability cards", () => {
     expect(advanceToPlayerTurn(refilled).mana).toBe(3);
   });
 
+  it("draws with zero reserved Mana and grants Armor with zero Block", () => {
+    const deck = Array.from({ length: 6 }, (_, index) => makeTestCard({ id: `draw-${index}` }));
+    const emptyReserve = play("reserve", { mana: 1, deck });
+    expect(emptyReserve.mana).toBe(0);
+    const drawn = advanceToPlayerTurn(emptyReserve);
+    expect(drawn.mana).toBe(drawn.maxMana);
+    expect(drawn.hand).toHaveLength(5);
+    expect(drawn.pendingTurnStartEffects).toEqual([]);
+
+    const standFirm = advanceToPlayerTurn(play("stand-firm", { playerStatuses: { block: 0 }, deck }));
+    expect(standFirm.playerStatuses.armor).toBe(2);
+    expect(standFirm.pendingTurnStartEffects).toEqual([]);
+  });
+
   it("lets Decoy grant one Companion action on its Dodge and only heals after Health damage", () => {
     const ready = play("decoy", { activeCompanion: companionLibrary.hedgehog });
     const dodged = resolveEnemyAttackHit(ready, enemyHit, [], { canDodge: true });
     expect(dodged.dodged).toBe(true);
-    expect(dodged.state.playerStatuses.thorns).toBe(2);
+    expect(dodged.state.playerStatuses.thorns).toBe(1);
     expect(dodged.state.flags.decoyCompanion).toBe(false);
 
     const balm = play("soothing-balm", { playerStatuses: { block: 6 } });
@@ -361,7 +381,7 @@ describe("general-pool ability cards", () => {
       talentEffects: { companionBondLevels: { ...defaultCompanionBondLevels, hedgehog: 2 } },
     });
     const gained = processCompanionTurnStart(active, []);
-    expect(gained.playerStatuses.thorns).toBe(4);
-    expect(processCompanionTurnStart(gained, []).playerStatuses.thorns).toBe(4);
+    expect(gained.playerStatuses.thorns).toBe(3);
+    expect(processCompanionTurnStart(gained, []).playerStatuses.thorns).toBe(6);
   });
 });

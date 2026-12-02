@@ -192,7 +192,7 @@ export function createCardUtilityHandlers(port: CardUtilityPort) {
         }
         nextState = { ...state, mana: 0 };
       } else if (effect.perManaCrystal !== undefined) {
-        adjustedAmount = effect.perManaCrystal * state.maxMana;
+        adjustedAmount = (effect.addManaCrystalScaling ? effect.amount : 0) + effect.perManaCrystal * state.maxMana;
       }
       const status = effect.statusPool?.length ? port.chooseStatus(effect.statusPool, nextState) : effect.status;
       if (!status) return state;

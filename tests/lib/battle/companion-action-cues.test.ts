@@ -127,7 +127,12 @@ describe("resolved Companion action facts", () => {
     ]);
   });
   it("retains unequal actual hits, Health and riders without halving an aggregate", () => {
-    const card = cardById["pack-tactics"]!;
+    const card = makeTestCard({
+      effects: [
+        { kind: "companion-action", amount: 2 },
+        { kind: "player-status", status: "block", amount: 3 },
+      ],
+    });
     const state = patchBattleState({
       hand: [card],
       activeCompanion: companionLibrary.wolf,

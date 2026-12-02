@@ -17,14 +17,17 @@ export const expansionCards: BattleCard[] = [
     { kind: "purge-enemy", amount: 1 },
     { kind: "damage", damageType: "holy", amount: 1 },
   ]),
-  effectsCard("stand-firm", [{ kind: "keep-block" }]),
+  effectsCard("stand-firm", [
+    { kind: "keep-block" },
+    { kind: "repeat-over-turns", remainingTurns: 1, effects: [{ kind: "player-status", status: "armor", amount: 2 }] },
+  ]),
   effectsCard("forge-armor", [
     { kind: "spend-card-resource", resource: "forge", amount: 1 },
     { kind: "player-status", status: "armor", amount: 3 },
   ]),
   effectsCard("thorn-volley", [
-    { kind: "spend-card-resource", resource: "thorns" },
-    { kind: "damage", damageType: "nature", amount: 0, damageFromThornsPaid: true },
+    { kind: "spend-card-resource", resource: "thorns", amount: 3 },
+    { kind: "damage", damageType: "nature", amount: 0, damageFromThornsPaid: 2 },
   ]),
   effectsCard("blood-brambles", [
     { kind: "lose-health", amount: 1 },
@@ -32,11 +35,18 @@ export const expansionCards: BattleCard[] = [
   ]),
   effectsCard("stitch-up", [{ kind: "heal-from-cleansed-bleed", amount: 1 }]),
   effectsCard("soothing-balm", [{ kind: "heal-after-damage", amount: 3 }]),
-  effectsCard("crack-crystal", [
-    { kind: "spend-card-resource", resource: "crystal", amount: 1 },
-    { kind: "restore-mana", amount: 3, allowOverflow: true },
+  effectsCard(
+    "crack-crystal",
+    [
+      { kind: "spend-card-resource", resource: "crystal", amount: 1 },
+      { kind: "restore-mana", amount: 3, allowOverflow: true },
+    ],
+    { consume: true },
+  ),
+  effectsCard("reserve", [
+    { kind: "reserve-mana", amount: 2 },
+    { kind: "repeat-over-turns", remainingTurns: 1, effects: [{ kind: "draw-cards", amount: 1 }] },
   ]),
-  effectsCard("reserve", [{ kind: "reserve-mana", amount: 2 }]),
   effectsCard("rekindle", [{ kind: "choose-discard-card", keyword: "burn" }]),
   effectsCard(
     "smiths-kit",

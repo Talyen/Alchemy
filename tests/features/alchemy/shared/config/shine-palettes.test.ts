@@ -26,7 +26,7 @@ describe("card display keywords", () => {
     const packTactics = cardLibrary.find((card) => card.id === "pack-tactics")!;
     const wolfCompanion = cardLibrary.find((card) => card.id === "wolf-companion")!;
 
-    expect(getCardDisplayKeywords(packTactics)).toEqual(["companion", "wish", "block"]);
+    expect(getCardDisplayKeywords(packTactics)).toEqual(["companion", "wish"]);
     expect(getCardDisplayKeywords(wolfCompanion)).toEqual(["bleed", "physical", "companion"]);
     expect(getCardDisplayKeywords(wolfCompanion)).not.toContain("consume");
   });

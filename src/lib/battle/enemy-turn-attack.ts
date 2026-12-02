@@ -20,7 +20,7 @@ import { applyAbilityFollowups } from "./enemy-ability-followups";
 import { addEnemyMitigationWithCombatText } from "./encounter-trait-health-threshold";
 import { scaleByRoomMultiplier } from "./amount-helpers";
 import { removePlayerArmor } from "./status-helpers";
-import { resolvePlayerCrowdControlTriggers } from "./status-cc";
+import { preventPlayerStunOrFreeze, resolvePlayerCrowdControlTriggers } from "./status-cc";
 import { applyArmorLossAttackRetaliation } from "./player-defensive-reactions";
 import type { BattleState, CombatTextEvent } from "./types";
 import { isStunFreezeBuildupBlocked } from "./crowd-control-policy";
@@ -126,6 +126,8 @@ function resolveEnemyEffect(
         return state;
       }
       const amount = Math.round(state.playerStatuses.freeze * effect.factor);
+      const prevented = amount > state.playerStatuses.freeze && preventPlayerStunOrFreeze(state, "freeze", combatTexts);
+      if (prevented) return prevented;
       const nextState = setPlayerStatus(state, "freeze", amount);
       const added = amount - state.playerStatuses.freeze;
       if (added > 0) emitMultiplyText(combatTexts, "player", "freeze", added);

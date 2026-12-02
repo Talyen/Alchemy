@@ -4,6 +4,7 @@ import { canPlayCard, playBattleCardResolved } from "@/lib/battle/card-play";
 import { handlePostPlayCardDestination } from "@/lib/battle/card-consume";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
+import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
 import { cardById, companionLibrary, computeTalentEffects, describeCardEffects } from "@/lib/game-data";
 import {
   makeState as makeSharedState,
@@ -430,12 +431,25 @@ describe("reusable evasion", () => {
     expect(result.mana).toBe(0);
   });
 
-  it("Smelling Salts cannot waste Mana when neither targeted buildup is present", () => {
+  it.each(["stun", "freeze"] as const)("Smelling Salts prevents the next %s hit after save and resume", (type) => {
     const card = cardById["smelling-salts"]!;
-    const state = patchBattleState({ hand: [card], playerStatuses: { burn: 2 } });
-    expect(canPlayCard(state, card, 0)).toBe(false);
-    expect(playBattleCardResolved(state, card.id, 0).state).toBe(state);
-    expect(canPlayCard({ ...state, playerStatuses: { ...state.playerStatuses, stun: 1 } }, card, 0)).toBe(true);
+    const state = patchBattleState({ hand: [card], rng: () => 0.99, playerStatuses: { armor: 1, block: 5 } });
+    expect(canPlayCard(state, card, 0)).toBe(true);
+    const prepared = playBattleCardResolved(state, card.id, 0).state;
+    expect(prepared.exhausted).toContainEqual(card);
+    const loaded = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(prepared)));
+    const resumed = { ...prepared, flags: loaded.flags };
+    const untouched = applyEnemyAbility(resumed, makeDamageCard("burn", 1), []);
+    expect(untouched.flags.preventStunOrFreeze).toBe(true);
+    const heavyControl = makeDamageCard(type, 25);
+    const texts: Parameters<typeof applyEnemyAbility>[2] = [];
+    const immune = applyEnemyAbility(untouched, heavyControl, texts);
+    expect(immune.flags.preventStunOrFreeze).toBe(false);
+    expect(immune.playerHealth).toBe(untouched.playerHealth);
+    expect(immune.playerStatuses).toEqual(untouched.playerStatuses);
+    expect(immune.playerCC).toEqual(untouched.playerCC);
+    expect(texts).toContainEqual(expect.objectContaining({ target: "player", stat: type, signal: "immune" }));
+    expect(applyEnemyAbility(immune, heavyControl, []).playerHealth).toBeLessThan(immune.playerHealth);
   });
 });
 

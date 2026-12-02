@@ -1,7 +1,8 @@
 import { prepareCcReactions } from "./elemental-reaction-state";
 import { recordEnemyAbilityActivation } from "./battle-metrics";
 import { emitNoticeText, emitStatusText } from "./combat-text-events";
-import { applyArmorReward } from "./status-player";
+import { applyArmorReward } from "./player-rewards";
+import type { DamageType, PlayerStatusId } from "@/lib/game-data";
 import {
   BATTLE_CONFIG,
   COLD_EMBRACE_HEALING,
@@ -18,6 +19,16 @@ import { applyEnemyHealingWithCombatText } from "./enemy-healing";
 import { isCcControlled, type ActiveCcKeyword } from "./crowd-control-policy";
 
 const CC_TRIGGER_ORDER = ["stun", "freeze"] as const;
+
+export function preventPlayerStunOrFreeze(
+  state: BattleState,
+  stat: DamageType | PlayerStatusId,
+  combatTexts: CombatTextEvent[],
+): BattleState | undefined {
+  if (!state.flags.preventStunOrFreeze || (stat !== "stun" && stat !== "freeze")) return;
+  emitNoticeText(combatTexts, "player", stat, "", { signal: "immune" });
+  return { ...state, flags: { ...state.flags, preventStunOrFreeze: false } };
+}
 
 export function finalizeCcSkipTurnDecrement(prev: CcState, next: CcState): CcState {
   if (isCcControlled(prev) && !isCcControlled(next)) {
@@ -43,6 +54,8 @@ export function resolvePlayerCrowdControlTrigger(input: PlayerCcTriggerInput): B
   if (state.playerCC.cooldown > 0) {
     return setPlayerStatus(state, stat, 0);
   }
+  const prevented = preventPlayerStunOrFreeze(state, stat, combatTexts);
+  if (prevented) return setPlayerStatus(prevented, stat, 0);
   emitNoticeText(
     combatTexts,
     "player",

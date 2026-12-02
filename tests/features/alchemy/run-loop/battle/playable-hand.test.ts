@@ -84,7 +84,7 @@ describe("autoplay selection", () => {
   it("retains Crystal-based defense with no Mana and recognizes nested Luck Potion defense", () => {
     const shield = cardById["mana-shield"]!;
     const state = battle([shield, strong], { playerHealth: 10, mana: 0, flags: { nextCardCostReduction: 99 } });
-    expect(playBattleCardResolved(state, shield.id, 0).state.playerStatuses.block).toBe(6);
+    expect(playBattleCardResolved(state, shield.id, 0).state.playerStatuses.block).toBe(4);
     expect(findBestPlayableHandCard(state)?.card).toBe(shield);
     expect(findBestPlayableHandCard(battle([strong, cardById["luck-potion"]!], { playerHealth: 10 }))?.card.id).toBe(
       "luck-potion",

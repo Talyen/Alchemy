@@ -6,7 +6,7 @@ import { upgradeWishCard } from "@/lib/battle/wish";
 import { createEffectDescription, withCardDescription } from "@/lib/game-data";
 import { makeTestCard, regressionBattle } from "../../fixtures/battle";
 
-it("a skipped enemy turn stops Burn ticks after Counterplate defeats a Crimson Pulse enemy", () => {
+it("ticks player Burn before a skipped enemy's Crimson Pulse can trigger Counterplate", () => {
   const state = regressionBattle({
     turn: 3,
     playerHealth: 20,
@@ -18,10 +18,14 @@ it("a skipped enemy turn stops Burn ticks after Counterplate defeats a Crimson P
     currentEnemy: { traits: [{ id: "crimson-pulse", title: "Crimson Pulse", description: "" }] },
     gearEffects: { stunOnArmorLostToAttack: 2 },
   });
-  const result = endPlayerTurn(state).state;
-  expect(result.enemyHealth).toBe(0);
-  expect(result.playerHealth).toBe(19);
-  expect(result.playerStatuses.burn).toBe(5);
+  const result = endPlayerTurn(state);
+  expect(result).toMatchObject({
+    kind: "skipped",
+    enemyTurnStartState: { playerHealth: 15, playerStatuses: { armor: 0, burn: 3 } },
+    enemyPerformedAbility: false,
+  });
+  expect(result.state.enemyHealth).toBe(1);
+  expect(result.state.playerHealth).toBe(14);
 });
 
 it("turn-start retaliation can defeat the enemy before any ability is performed", () => {

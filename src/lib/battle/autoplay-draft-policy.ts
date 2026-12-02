@@ -33,7 +33,9 @@ export function nominalCardValue(effects: readonly BattleCardEffect[]): { damage
       defense += AUTOPLAY_EFFECT_SCORE.cleanse;
     } else if (effect.kind === "heal") defense += effect.amount;
     else if (effect.kind === "player-status") {
-      const amount = effect.convertCurrentMana ?? effect.perManaCrystal ?? effect.amount;
+      const amount = effect.addManaCrystalScaling
+        ? effect.amount + (effect.perManaCrystal ?? 0)
+        : (effect.convertCurrentMana ?? effect.perManaCrystal ?? effect.amount);
       if (effect.statusPool) {
         let defensiveStatuses = 0;
         for (const status of effect.statusPool) {
@@ -43,6 +45,7 @@ export function nominalCardValue(effects: readonly BattleCardEffect[]): { damage
       } else defense += amount * Number(effect.status === "block" || effect.status === "armor");
     } else if (effect.kind === "remove-harmful-status") defense += (effect.amount ?? 1) * AUTOPLAY_EFFECT_SCORE.cleanse;
     else if (effect.kind === "remove-player-status") defense += AUTOPLAY_EFFECT_SCORE.cleanse;
+    else if (effect.kind === "prevent-stun-or-freeze") defense += AUTOPLAY_EFFECT_SCORE.cleanse;
     else if (effect.kind === "dodge-next-attack") defense += effect.probability ?? 1;
   }
   const result = { damage, defense };

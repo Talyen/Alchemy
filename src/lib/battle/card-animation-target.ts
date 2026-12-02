@@ -82,6 +82,7 @@ function numericKind(effect: BattleCardEffect): "attack" | "utility" | null {
     case "draw-keyword-card":
     case "heal-after-damage":
     case "keep-block":
+    case "prevent-stun-or-freeze":
     case "preserve-enemy-poison":
     case "purge-enemy":
     case "reserve-mana":

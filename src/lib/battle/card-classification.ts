@@ -144,6 +144,7 @@ export function effectTarget(effect: BattleCardEffect): "player" | "enemy" | nul
     case "next-archery-free":
     case "dodge-next-attack":
     case "keep-block":
+    case "prevent-stun-or-freeze":
     case "heal-from-cleansed-bleed":
     case "heal-after-damage":
     case "reserve-mana":
