@@ -2476,5 +2476,6 @@
   "ui.trinket-shop-screen.2": {"text":"Todos os amuletos foram coletados.","sourceHash":"4cf425de57cb4f05d0a2fff4b3cd2d12aa8fcb0b1613513111d76da22332a5a9","reviewed":true},
   "ui.wildwood-removal-screen.1": {"text":"Refine seu baralho","sourceHash":"5188eb63fe050148277e90b18d778db962c07cc919e85c116b328f2e07965afe","reviewed":true},
   "ui.wish-overlay.d1": {"text":"Sua mão está cheia. Escolha uma carta para esperar até abrir espaço.","sourceHash":"53c2d23e6722b83d890cb51fd363d4fff7c1cc7219b0d4319e1ff5124ea23039","reviewed":true},
-  "ui.wish-overlay.d2": {"text":"Escolha uma carta para adicionar à sua mão.","sourceHash":"9e02ebaad73bd5a687f553e8c4bbfdc37587a44ac6b16f0c1d832ad4710cc9d1","reviewed":true}
+  "ui.wish-overlay.d2": {"text":"Escolha uma carta para adicionar à sua mão.","sourceHash":"9e02ebaad73bd5a687f553e8c4bbfdc37587a44ac6b16f0c1d832ad4710cc9d1","reviewed":true},
+  "ui.wish-overlay.mana-cost": {"text":"{{value0}} de Mana","sourceHash":"3c741c5838894cbacb4a45cf1a879a3dc66e61b771f7b8cd11c007228390eca7","reviewed":true}
 }

@@ -91,6 +91,7 @@ export interface BattleSnapshot {
   enemyCC: CcState;
   wishOptions: BattleCard[] | null;
   wishQueue: BattleCard[][];
+  queuedDiscardChoices: number[][];
   activeCompanion: CompanionDefinition | null;
   currentEnemy: BestiaryEntry;
   talentEffects: TalentEffectManifest;

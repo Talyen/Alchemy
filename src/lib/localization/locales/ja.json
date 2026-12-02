@@ -2476,5 +2476,6 @@
   "ui.trinket-shop-screen.2": {"text":"すべての装身具を収集済みです。","sourceHash":"2d282ff98bd8c9221812c2b9fca55a0a3046f8711f0b34ac0dd55a1949917258","reviewed":true},
   "ui.wildwood-removal-screen.1": {"text":"デッキを調整","sourceHash":"7cd5f04ae3b39c6164874d39243d9f425830b115ce21573a2903fa0bccde2974","reviewed":true},
   "ui.wish-overlay.d1": {"text":"手札が満杯です。空きができるまで待機するカードを一枚選んでください。","sourceHash":"9e09c38228bc8b8daacc8d97b99f20f17af2c20efc9d8590c52644d341725a4e","reviewed":true},
-  "ui.wish-overlay.d2": {"text":"手札に加えるカードを一枚選んでください。","sourceHash":"1576b6ccfd2ea089f62589241585cd5d352cafe0095ac20f9b12a14165961c26","reviewed":true}
+  "ui.wish-overlay.d2": {"text":"手札に加えるカードを一枚選んでください。","sourceHash":"1576b6ccfd2ea089f62589241585cd5d352cafe0095ac20f9b12a14165961c26","reviewed":true},
+  "ui.wish-overlay.mana-cost": {"text":"マナ{{value0}}","sourceHash":"f1f77792089181b844898cd34d43e24c6e7ba92233bcd3efcfd058b08546c546","reviewed":true}
 }

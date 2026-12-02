@@ -2476,5 +2476,6 @@
   "ui.trinket-shop-screen.2": {"text":"所有饰品均已收集。","sourceHash":"b3f20a1b3ced4a252a09bd504acbd1656e74d1be8746c18cad577e107d8cbe34","reviewed":true},
   "ui.wildwood-removal-screen.1": {"text":"精简牌组","sourceHash":"895898eb3770da6af1fc0ffb283fc9f6c010c0d39d520b3e01472706092f1b7e","reviewed":true},
   "ui.wish-overlay.d1": {"text":"你的手牌已满。选择一张卡牌，等待空位。","sourceHash":"a5624138367fea7dca7b92b3725dab66e13d0363204558eae96c67226d743ed0","reviewed":true},
-  "ui.wish-overlay.d2": {"text":"选择一张卡牌加入手牌。","sourceHash":"114f7795c23c4e7aec55825afc45243f8aa7272a96dc68368e55b2f21632356c","reviewed":true}
+  "ui.wish-overlay.d2": {"text":"选择一张卡牌加入手牌。","sourceHash":"114f7795c23c4e7aec55825afc45243f8aa7272a96dc68368e55b2f21632356c","reviewed":true},
+  "ui.wish-overlay.mana-cost": {"text":"{{value0}}魔力","sourceHash":"c51395c818b66ddc919059275d19733bf48d11f9d2ea2e38d2f37df80e594de7","reviewed":true}
 }

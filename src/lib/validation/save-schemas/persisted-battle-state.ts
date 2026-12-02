@@ -104,6 +104,7 @@ const PersistedBattleStateWireSchema = z.looseObject({
       return parsed;
     })
     .catch([]),
+  queuedDiscardChoices: z.array(z.array(z.number().int().nonnegative())).catch([]),
   pendingTurnStartEffects: z
     .array(z.unknown())
     .transform((entries) =>

@@ -30,10 +30,9 @@ function applyDodgeDrawAndPlay(state: BattleState, combatTexts: CombatTextEvent[
   if (state.enemyHealth <= 0 || state.playerHealth <= 0) return state;
 
   if (!rollBattleChance(REACTIVE_REWARD_CHANCES.bladedance, state)) return state;
-  const drawn = takeRandomCardFromDeck(state);
+  const drawn = takeRandomCardFromDeck(state, (card) => computeAdditionalCardPayment(state, card)?.affordable ?? true);
   if (!drawn) return state;
   const additional = computeAdditionalCardPayment(state, drawn.card);
-  if (additional && !additional.affordable) return state;
 
   let nextState: BattleState = {
     ...state,
@@ -261,7 +260,7 @@ export function resolveEnemyAttackHit(
   if (canDodge && preparedDamage.attemptedDamage > 0 && state.flags.gutPunchReduction > 0) {
     preparedDamage = prepareEnemyDamage(state, effect, {
       ...damageOptions,
-      flatBonus: (damageOptions.flatBonus ?? 0) - state.flags.gutPunchReduction,
+      flatReduction: (damageOptions.flatReduction ?? 0) + state.flags.gutPunchReduction,
     });
     state = { ...state, flags: { ...state.flags, gutPunchReduction: 0 } };
   }

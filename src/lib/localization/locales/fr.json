@@ -2476,5 +2476,6 @@
   "ui.trinket-shop-screen.2": {"text":"Tous les bibelots ont été collectés.","sourceHash":"326a8d793779ffc2823f49e961cfdbdf8684a93a927a5019d32727109e4a8d70","reviewed":true},
   "ui.wildwood-removal-screen.1": {"text":"Affinez votre deck","sourceHash":"66ad879fc258a2479698839bacf82900c7cc8db7d78f46a2cbe1caf2e99d49be","reviewed":true},
   "ui.wish-overlay.d1": {"text":"Votre main est pleine. Choisissez une carte à mettre en attente jusqu'à ce qu'une place se libère.","sourceHash":"cf8187412aa5892dd9f34a4969ee99a54351f8c35c08d33deafd463188cdd495","reviewed":true},
-  "ui.wish-overlay.d2": {"text":"Choisissez une carte à ajouter à votre main.","sourceHash":"c0a184e09155f75bf2887da1568830b9cbfb39671e8001a64f60b3f73dbf8e27","reviewed":true}
+  "ui.wish-overlay.d2": {"text":"Choisissez une carte à ajouter à votre main.","sourceHash":"c0a184e09155f75bf2887da1568830b9cbfb39671e8001a64f60b3f73dbf8e27","reviewed":true},
+  "ui.wish-overlay.mana-cost": {"text":"{{value0}} Mana","sourceHash":"34c022bf8739686b0fa94b007ace739f47aad93a25dc5bfef44e7c468c177215","reviewed":true}
 }

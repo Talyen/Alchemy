@@ -8,6 +8,7 @@ import { BattleCardButton } from "../../../shared/ui/cards/card-button";
 import { getCardDisplayTitle } from "../../../shared/ui/cards/card-description-ui";
 import { ModalOverlayShell } from "../../../shared/ui/dialogs/modal-overlay-shell";
 import { ScreenHeader } from "../../../shared/ui/layout-components";
+import { TooltipChip } from "../../../shared/ui/tooltips/tooltip-panel";
 import {
   collectionTileWidthClass,
   getCardInspectionShineColors,
@@ -27,16 +28,24 @@ function WishCardItem({
   card,
   onSelect,
   descriptionContext,
+  showManaCost,
 }: {
   card: BattleCard;
   onSelect: (card: BattleCard) => void;
   descriptionContext: CardDescriptionContext;
+  showManaCost: boolean;
 }) {
   const i18n = useGameTranslation();
   const identity = card.uid === undefined ? card.id : String(card.uid);
   const { isHovered, onHoverStart, onHoverEnd, shimmerActive, shimmerToken } = useInteractiveCard("wish", identity);
   // Autoplay previews reuse the hover lift without the description popup.
   const isPreview = useUiStore((s) => s.autoplayPreviewCardId === getHoverId("wish", identity));
+  const chooseLabel = i18n.text("ui.wish-overlay.1", "Choose {{value0}}", {
+    value0: i18n.read(() => getCardDisplayTitle(card)),
+  });
+  const manaCost = showManaCost
+    ? i18n.text("ui.wish-overlay.mana-cost", "{{value0}} Mana", { value0: card.cost })
+    : null;
 
   return (
     <BattleCardButton
@@ -46,16 +55,20 @@ function WishCardItem({
       onHoverStart={onHoverStart}
       onHoverEnd={onHoverEnd}
       onClick={() => onSelect(card)}
-      ariaLabel={i18n.text("ui.wish-overlay.1", "Choose {{value0}}", {
-        value0: i18n.read(() => getCardDisplayTitle(card)),
-      })}
+      ariaLabel={manaCost ? `${chooseLabel}, ${manaCost}` : chooseLabel}
       descriptionContext={descriptionContext}
       shimmerActive={shimmerActive}
       shimmerToken={shimmerToken}
       className="w-full"
       wrapperClassName={cn("flex min-w-0 shrink justify-center", collectionTileWidthClass)}
       shineColor={getCardInspectionShineColors(card)}
-    />
+    >
+      {manaCost ? (
+        <TooltipChip className="pointer-events-none absolute start-2 top-2 bg-background/90 px-2 py-0.5 text-sm text-foreground">
+          {i18n.displayText(manaCost)}
+        </TooltipChip>
+      ) : null}
+    </BattleCardButton>
   );
 }
 
@@ -72,6 +85,8 @@ function WishOverlayPanel({
   const onWishChoiceRef = useLatestRef(onWishChoice);
   const descriptionContext = useBattleDescriptionContext(displayState);
   const recovering = displayState.flags.recoveringDiscard;
+  const options = displayState.wishOptions;
+  const showManaCost = recovering && (options?.some((card) => card.cost !== options[0]?.cost) ?? false);
   const title = recovering ? i18n.text("ui.wish-overlay.recover", "Rekindle") : i18n.text("ui.wish-overlay.2", "Wish");
 
   function resolveWish(card: BattleCard) {
@@ -102,12 +117,13 @@ function WishOverlayPanel({
             recovering && "flex-wrap",
           )}
         >
-          {displayState.wishOptions?.map((card) => (
+          {options?.map((card) => (
             <WishCardItem
               key={card.uid ?? card.id}
               card={card}
               onSelect={resolveWish}
               descriptionContext={descriptionContext}
+              showManaCost={showManaCost}
             />
           ))}
         </div>

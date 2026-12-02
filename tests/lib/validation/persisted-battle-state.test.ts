@@ -65,6 +65,18 @@ describe("PersistedBattleStateSchema", () => {
     expect(restored.wishQueue.map((queue) => queue.map((card) => card.id))).toEqual([["block"], ["slash"]]);
   });
 
+  it("restores a recovery waiting behind a Wish from an earlier current-format save", () => {
+    const restored = PersistedBattleStateSchema.parse({
+      ...validState(),
+      flags: { pendingDiscardChoice: true },
+      wishOptions: [{ id: "slash" }],
+      discard: [{ ...cardById.fireball!, uid: 30 }],
+    });
+    expect(restored.flags.recoveringDiscard).toBe(false);
+    expect(restored.wishOptions?.map((card) => card.id)).toEqual(["slash"]);
+    expect(restored.queuedDiscardChoices).toEqual([[30]]);
+  });
+
   it("repairs negative Mana so the resumed battle remains playable across turns", () => {
     const restored = PersistedBattleStateSchema.parse({
       ...validState(),

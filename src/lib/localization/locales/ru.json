@@ -2476,5 +2476,6 @@
   "ui.trinket-shop-screen.2": {"text":"Все талисманы собраны.","sourceHash":"17d9cf96a1652b7e2f842df883709cd8f93700a497f37a6df410c62b97fab886","reviewed":true},
   "ui.wildwood-removal-screen.1": {"text":"Улучшите колоду","sourceHash":"63ef2c8866cadd20184a7319b8d6bcac89ee7a32267c09289210ddd48acbb41e","reviewed":true},
   "ui.wish-overlay.d1": {"text":"Ваша рука полна. Выберите карту, которая подождёт свободного места.","sourceHash":"7255e33fb8d5d831a1c48ff858b2240318edc2e98064ec72f7897ebb33afc43e","reviewed":true},
-  "ui.wish-overlay.d2": {"text":"Выберите карту для добавления в руку.","sourceHash":"e94c67171aeae105038dc2637932edb68512db57e88216b93378352b7f65de1e","reviewed":true}
+  "ui.wish-overlay.d2": {"text":"Выберите карту для добавления в руку.","sourceHash":"e94c67171aeae105038dc2637932edb68512db57e88216b93378352b7f65de1e","reviewed":true},
+  "ui.wish-overlay.mana-cost": {"text":"{{value0}} ед. маны","sourceHash":"e4d3af6fad70406cf31481ea9cbdfb3482f7293a4a0d9106fd1ef4f59df9d3ec","reviewed":true}
 }
