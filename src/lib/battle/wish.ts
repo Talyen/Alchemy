@@ -12,7 +12,7 @@ import {
 } from "@/lib/game-data";
 import { getEditableCorruptionTargets, updateCardNumericValue } from "@/lib/corruption";
 import { cardHasKeyword } from "./card-classification";
-import { addCardToHandOrQueue, deliverPendingHandCards } from "./draw";
+import { addCardToHandOrQueue, deliverPendingHandCards, refillEmptyDrawPile } from "./draw";
 import type { BattleSnapshot, BattleState, CombatTextEvent } from "./types";
 import { getBattleRng, pickRandom } from "@/lib/rng";
 import { WISH_CHOICE_COUNT } from "../game-constants";
@@ -217,11 +217,12 @@ export function chooseWishCard(state: BattleState, cardId: string, cardUid?: num
       discard: state.discard.filter((_, itemIndex) => itemIndex !== index),
       flags: { ...state.flags, recoveringDiscard: false },
     };
-    return openQueuedDiscardChoice(
+    const completed = openQueuedDiscardChoice(
       recovered.uid === undefined
         ? addCardToHandOrQueue(next, recovered)
         : deliverPendingHandCards({ ...next, pendingHandCards: [...next.pendingHandCards, recovered] }),
     );
+    return getBattleOutcome(completed) === null ? refillEmptyDrawPile(completed) : completed;
   }
   let nextState = addCardToHandOrQueue({ ...state, wishOptions: nextWishOptions, wishQueue }, chosenCard);
   const acquiredIds = [chosenCard.id];

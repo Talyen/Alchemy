@@ -1850,6 +1850,7 @@
   "description.c91732536138605d": {"text":"Schaden vom Typ <keyword0>Heilig</keyword0> hat eine Chance von {{value0}}%, zusätzlich Schaden vom Typ <keyword1>Brand</keyword1> zu verursachen","sourceHash":"71cbf381e91d6a0c58821fc99526c20b70301156dfa9171f0323fc3c449fe109","reviewed":true},
   "description.c93374a997a49575": {"text":"Erleidet {{value0}}% weniger <keyword0>Physisch</keyword0>-Schaden.","sourceHash":"69c5151d42a3996fc4f914d1a3a307bb2d7699e59faea9ff0e235cde3d23b04a","reviewed":true},
   "description.c957335abae66e22": {"text":"Erhalte {{value0}} zusätzliche <keyword0>Natur</keyword0>kräuter","sourceHash":"da88f8cda562157ac403241973b3a30dea18944322d3337d9ca8d5f08b5db79f","reviewed":true},
+  "description.c9a313db65096ce1": {"text":"Füge <keyword0>brennenden</keyword0> Gegnern stattdessen <magnitude0>{{value0}}</magnitude0> <keyword1>Frost</keyword1>-Schaden zu","sourceHash":"319629a946c650f3d3c6a91fc940d5291ff4b64ae94931adb2b1085b2e6c0c7a","reviewed":true},
   "description.c9a80623a80de5d": {"text":"<keyword0>Mana</keyword0>bollwerk","sourceHash":"9c8c018dcbe2324cacef106afeb29dcc83c62bf82119298ad1cc944eafd5f321","reviewed":true},
   "description.c9e050a8c60dda06": {"text":"Dein nächster Kartentreffer erhält <keyword0>Lebensraub</keyword0>.","sourceHash":"024bc276e30c00e038a45433c18955122733b22594839b2aed2292d9a4dd2a52","reviewed":true},
   "description.ca51b2cd84ed7a1": {"text":"Erhöht <keyword0>Leben</keyword0> um {{value0}}","sourceHash":"bb1519b16ed9e86818e066900435d77cc2d3acabc0f1478e67a0e32b8e000ab3","reviewed":true},

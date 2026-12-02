@@ -17,11 +17,12 @@ import { createBattleStartCommands } from "@/features/alchemy/shared/stores/comm
 import { defaultHomesteadEffects } from "@/lib/homestead/defaults";
 import { readActiveRun, readBattle } from "@/features/alchemy/shared/stores/session/run-reads";
 import { makeTestCard } from "../../fixtures/battle";
+import { cardById } from "@/lib/game-data";
 import { defaultGameSession } from "@/app/application-session";
 
 type Action = (
   | { kind: "play"; cardId: string; index: number }
-  | { kind: "wish"; cardId: string }
+  | { kind: "wish"; cardId: string; cardUid: number | undefined }
   | { kind: "end"; frames: battle.BattleTurnFrame[] }
 ) & { state: battle.BattleSnapshot; counter: number };
 
@@ -55,7 +56,8 @@ function recordSimulation(config: BattleSimulationConfig, patch: Partial<battle.
     const committed = { state: result.resolution.state, counter: world.counters.world };
     if (action.kind === "card")
       actions.push({ kind: "play", cardId: action.cardId, index: action.index, ...committed });
-    else if (action.kind === "wish") actions.push({ kind: "wish", cardId: action.cardId, ...committed });
+    else if (action.kind === "wish")
+      actions.push({ kind: "wish", cardId: action.cardId, cardUid: action.cardUid, ...committed });
     else if (result.action === "end-turn")
       actions.push({ kind: "end", frames: result.resolution.frames, ...committed });
     return result;
@@ -107,7 +109,7 @@ function replaySimulation(config: BattleSimulationConfig, patch: Partial<battle.
       ).not.toBeNull();
     else if (action.kind === "wish")
       expect(
-        commitBattleWish(readBattle(defaultGameSession).battleState, action.cardId, defaultGameSession),
+        commitBattleWish(readBattle(defaultGameSession).battleState, action.cardId, defaultGameSession, action.cardUid),
       ).not.toBeNull();
     else commitEndTurn(readBattle(defaultGameSession).battleState, defaultGameSession);
     expect(readBattle(defaultGameSession).battleState, `snapshot after action ${index}: ${action.kind}`).toEqual(
@@ -187,6 +189,38 @@ describe("simulator and live command parity", () => {
     expect(ended.frames.filter((frame) => frame.companion)).toHaveLength(1);
     expect(result.combatGoldEarned).toBe(2); // Opening action plus the first playable turn.
     expect(result.turns).toBe(3);
+  });
+
+  it("replays the exact Rekindle instance selected during simulation", () => {
+    const copies = [
+      { ...cardById.fireball!, uid: 150, cost: 2 },
+      { ...cardById.fireball!, uid: 151, cost: 0 },
+    ];
+    const { actions } = replaySimulation(
+      { ...base, deck: heldDeck, maxTurns: 1 },
+      {
+        discard: copies,
+        wishOptions: copies,
+        flags: { ...battle.defaultBattleState().flags, recoveringDiscard: true },
+        nextCardUid: 152,
+      },
+    );
+    const wish = actions.find((action) => action.kind === "wish");
+    expect(wish).toMatchObject({ cardId: "fireball", cardUid: 151 });
+    if (wish?.kind === "wish") expect(wish.state.hand).toContainEqual(copies[1]);
+  });
+
+  it("reports the same earned Gold as a live battle that spends Gold on Coin Offering", () => {
+    const { result } = replaySimulation({
+      ...base,
+      gold: 20,
+      deck: Array.from({ length: 8 }, () => cardById["coin-offering"]!),
+      maxTurns: 1,
+    });
+    expect(result.cardsPlayed["coin-offering"]).toBeGreaterThan(0);
+    const earned = readActiveRun(defaultGameSession).runGoldEarned;
+    expect(earned).toBeGreaterThan(0);
+    expect(result.combatGoldEarned).toBe(earned);
   });
 
   it("runs the opening Library Owl before the shared hand draw", () => {

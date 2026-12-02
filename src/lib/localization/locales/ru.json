@@ -1850,6 +1850,7 @@
   "description.c91732536138605d": {"text":"<keyword0>Святой</keyword0> урон с шансом {{value0}}% также наносит урон от <keyword1>горения</keyword1>","sourceHash":"24ac2eb5ebca86c2226fd577e95a4a97acb785fb60a59f247b48c4d698dd4899","reviewed":true},
   "description.c93374a997a49575": {"text":"Получает на {{value0}}% меньше <keyword0>физического</keyword0> урона.","sourceHash":"cf378b019a1d7442242dc36b4eb73b048811b9301ffd2df2a6b6e2b4a7726fdb","reviewed":true},
   "description.c957335abae66e22": {"text":"Получите {{value0}} дополнительных трав типа «<keyword0>Природный</keyword0>»","sourceHash":"87051e160227c3734320a5bb081729d334daa8f7b992ef7b4af7baf317e651b2","reviewed":true},
+  "description.c9a313db65096ce1": {"text":"По <keyword0>горящим</keyword0> врагам вместо этого нанесите <magnitude0>{{value0}}</magnitude0> ед. урона <keyword1>заморозкой</keyword1>","sourceHash":"ee0ef2f1ee1a191d3ac8d3f4492fd123d921fd13cf0f5b3e50c23fc569bfe60a","reviewed":true},
   "description.c9a80623a80de5d": {"text":"Бастион: <keyword0>Мана</keyword0>","sourceHash":"44d6f129dab487f800a637de3b1eedda510187271775db65e182ec1ca816bf2e","reviewed":true},
   "description.c9e050a8c60dda06": {"text":"Ваше следующее попадание картой получает <keyword0>Вампиризм</keyword0>.","sourceHash":"f022a561ba29c832baf9c76df8310a9b6988e8d248b75808aa8e6ddc4f31fd4b","reviewed":true},
   "description.ca51b2cd84ed7a1": {"text":"Увеличивает запас <keyword0>здоровья</keyword0> на {{value0}}","sourceHash":"04623736cac63d4ce12dcfa2ae42f8570d4e7c6daed0d647dd51f3e7ecd96a42","reviewed":true},

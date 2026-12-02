@@ -1850,6 +1850,7 @@
   "description.c91732536138605d": {"text":"<keyword0>聖</keyword0>ダメージは{{value0}}%の確率で<keyword1>炎上</keyword1>ダメージも与える","sourceHash":"6b153769d49f0e114fbb89c5ae243e9a938029a61cfc4498a6c085ecf289fc33","reviewed":true},
   "description.c93374a997a49575": {"text":"受ける<keyword0>物理</keyword0>ダメージが{{value0}}%減少する。","sourceHash":"5daa784ed1b95866d030c22db7b320542c2cbafef7d7c3dc73221da6afecd0a8","reviewed":true},
   "description.c957335abae66e22": {"text":"追加で<keyword0>自然</keyword0>の薬草を{{value0}}得る","sourceHash":"c387ac4cb8aedff87d3be0cd0ee06a994bb125117741876c67feb18156f33aee","reviewed":true},
+  "description.c9a313db65096ce1": {"text":"<keyword0>炎上</keyword0>中の敵には、代わりに<magnitude0>{{value0}}</magnitude0>の<keyword1>冷気</keyword1>ダメージを与える","sourceHash":"076a3083f9eb619eb7e53d1b7518e44d35506aa43b078311eb681aec76d0f1ee","reviewed":true},
   "description.c9a80623a80de5d": {"text":"<keyword0>マナ</keyword0>の防壁","sourceHash":"4c4c0f3e30772422e8b3a8670666108749a1d170da2ae9ca7b99317d1513c1ea","reviewed":true},
   "description.c9e050a8c60dda06": {"text":"次のカードの一撃が<keyword0>吸収</keyword0>を得る。","sourceHash":"18476b7f63179eeac6a695c5768fb8ad01c108d71f2acee04e4a701a4484c4bb","reviewed":true},
   "description.ca51b2cd84ed7a1": {"text":"<keyword0>体力</keyword0>が{{value0}}増加する","sourceHash":"21404a9752534a33eae1df012c7a4169ac3b5d750acc1957e15107e8787c2a70","reviewed":true},

@@ -165,7 +165,7 @@ export function getBattleCardDescriptionInspection(
     path: number[];
     amount: number;
     damageType: Extract<BattleCardEffect, { kind: "damage" }>["damageType"];
-    condition: "bleeding" | "not-burning";
+    condition: "bleeding" | "not-burning" | "burning";
   }> = [];
 
   function inlineKnownAmount(effect: BattleCardEffect, path: number[]): BattleCardEffect {
@@ -193,12 +193,16 @@ export function getBattleCardDescriptionInspection(
         const conditional = outcome.magnitudes.get("conditionalAmount");
         if (conditional !== undefined && !(effect.doubleIfEnemyBleeding && effect.tripleIfEnemyNotBurning)) {
           if (actual.damageType !== effect.damageType) rebuild = true;
-          if (conditional !== amount && !effect.doubleIfEnemyBurning)
+          if (conditional !== amount)
             conditionalDamage.push({
               path,
               amount: conditional,
               damageType: actual.damageType,
-              condition: effect.doubleIfEnemyBleeding ? "bleeding" : "not-burning",
+              condition: effect.doubleIfEnemyBurning
+                ? "burning"
+                : effect.doubleIfEnemyBleeding
+                  ? "bleeding"
+                  : "not-burning",
             });
           return { ...effect, amount, damageType: actual.damageType };
         }

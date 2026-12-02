@@ -1850,6 +1850,7 @@
   "description.c91732536138605d": {"text":"<keyword0>神圣</keyword0>伤害有{{value0}}%几率同时造成<keyword1>灼烧</keyword1>伤害","sourceHash":"ae2ac35bfe5f2fff825cbda6200d244fe1fadf272b76533a7009d95c5f4d7472","reviewed":true},
   "description.c93374a997a49575": {"text":"受到的<keyword0>物理</keyword0>伤害降低{{value0}}%。","sourceHash":"0d0c4316f1ad87e6fe5acb117adaed6e92974d1b65612a0c579945e82dea145b","reviewed":true},
   "description.c957335abae66e22": {"text":"额外获得{{value0}}份<keyword0>自然</keyword0>草药","sourceHash":"a967558eb39eb14337bbeb5b8157dde6923095e275ee1fd721b8ba22477ce111","reviewed":true},
+  "description.c9a313db65096ce1": {"text":"对<keyword0>灼烧</keyword0>中的敌人改为造成<magnitude0>{{value0}}</magnitude0>点<keyword1>冻结</keyword1>伤害","sourceHash":"963bea8e6f39cb8e12af0b32a09e8fb22cac41b3efc0bdcfc79038c9e3757b0f","reviewed":true},
   "description.c9a80623a80de5d": {"text":"<keyword0>魔力</keyword0>壁垒","sourceHash":"10134d158f2b81f69e38eaf8e23759971a9418fd7f61fbd2ef7b4be9388cad34","reviewed":true},
   "description.c9e050a8c60dda06": {"text":"你的下次卡牌命中获得<keyword0>汲取</keyword0>。","sourceHash":"a825cffad27ff322ca6162487fe6ce6e67f64756dd2554e909714c4ce02c8e11","reviewed":true},
   "description.ca51b2cd84ed7a1": {"text":"<keyword0>生命</keyword0>增加{{value0}}点","sourceHash":"0208abe7de293d87f48abbf5e50030d41850e2b62a31cb1a76ddba82f9cb02b6","reviewed":true},
