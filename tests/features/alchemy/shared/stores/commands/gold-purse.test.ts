@@ -38,8 +38,8 @@ it("settles a committed Coin Offering without turning its cost into multiplied v
   expect(commitCardPlay(before, 0, offering.id, defaultGameSession)).not.toBeNull();
   const purseGold = readRunProfile(defaultGameSession).gold;
   const battleState = readBattle(defaultGameSession).battleState;
-  expect(purseGold).toBe(7);
-  expect(battleState.gold).toBe(7);
+  expect(purseGold).toBe(8);
+  expect(battleState.gold).toBe(8);
   expect(
     computeVictoryGold({
       battleState,
@@ -52,7 +52,7 @@ it("settles a committed Coin Offering without turning its cost into multiplied v
       talentGoldPerCombat: 0,
       goldMultiplier: 2,
     }),
-  ).toEqual({ earnedBeforeMultiplier: 15, persistedGold: 37 });
+  ).toEqual({ earnedBeforeMultiplier: 15, persistedGold: 38 });
 });
 
 it.each([

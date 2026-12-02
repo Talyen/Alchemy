@@ -54,11 +54,11 @@ describe("general-pool ability cards", () => {
   });
 
   it("rejects extra payments atomically and reuses the paid Thorns on a repeated cast", () => {
-    const withoutGold = baseline({ gold: 2, mana: 2, hand: [cardById["coin-offering"]!] });
+    const withoutGold = baseline({ gold: 1, mana: 2, hand: [cardById["coin-offering"]!] });
     expect(playBattleCardResolved(withoutGold, "coin-offering", 0).state).toBe(withoutGold);
-    const offered = play("coin-offering", { gold: 4 });
-    expect(offered.gold).toBe(1);
-    expect(offered.flags.goldSpentOnCards).toBe(3);
+    const offered = play("coin-offering", { gold: 2 });
+    expect(offered.gold).toBe(0);
+    expect(offered.flags.goldSpentOnCards).toBe(2);
     expect(offered.wishOptions).not.toBeNull();
     expect(offered.wishQueue).toHaveLength(1);
     const volley = play("thorn-volley", { playerStatuses: { thorns: 5 }, flags: { playNextCardTwice: true } });
@@ -135,7 +135,7 @@ describe("general-pool ability cards", () => {
     const receipts: number[] = [];
     const state = {
       ...baseline({
-        gold: 2,
+        gold: 1,
         deck: [offering],
         nextCardUid: 20,
         flags: { dodgeNextAttack: true },
@@ -146,7 +146,7 @@ describe("general-pool ability cards", () => {
     };
     const result = resolveEnemyAttackHit(state, enemyHit, [], { canDodge: true }).state;
     expect(result.deck).toEqual([offering]);
-    expect(result.gold).toBe(2);
+    expect(result.gold).toBe(1);
     expect(result.nextCardUid).toBe(20);
     expect(receipts).toEqual([]);
   });
@@ -190,7 +190,7 @@ describe("general-pool ability cards", () => {
   it("uses actual Health and status stacks for Brambles, Stitch Up and Pass the Flame", () => {
     const brambles = play("blood-brambles", { playerStatuses: { block: 8 } });
     expect(brambles.playerHealth).toBe(29);
-    expect(brambles.playerStatuses).toMatchObject({ thorns: 6, block: 8 });
+    expect(brambles.playerStatuses).toMatchObject({ thorns: 8, block: 8 });
     const stitched = play("stitch-up", { playerStatuses: { bleed: 4, poison: 3 } });
     expect(stitched.playerStatuses).toMatchObject({ bleed: 0, poison: 3 });
     expect(stitched.playerHealth).toBe(34);

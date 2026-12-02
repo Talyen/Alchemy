@@ -28,7 +28,7 @@ export const expansionCards: BattleCard[] = [
   ]),
   effectsCard("blood-brambles", [
     { kind: "lose-health", amount: 1 },
-    { kind: "player-status", status: "thorns", amount: 6 },
+    { kind: "player-status", status: "thorns", amount: 8 },
   ]),
   effectsCard("stitch-up", [{ kind: "heal-from-cleansed-bleed", amount: 1 }]),
   effectsCard("soothing-balm", [{ kind: "heal-after-damage", amount: 3 }]),
@@ -47,7 +47,7 @@ export const expansionCards: BattleCard[] = [
     { title: "Smith’s Kit" },
   ),
   effectsCard("coin-offering", [
-    { kind: "spend-card-resource", resource: "gold", amount: 3 },
+    { kind: "spend-card-resource", resource: "gold", amount: 2 },
     { kind: "wish", amount: 2 },
   ]),
   effectsCard("claim-bounty", [{ kind: "damage", damageType: "physical", amount: 3, goldOnKill: 3 }]),
