@@ -226,8 +226,9 @@ describe("card description bindings", () => {
     expect(changed.effects[2]).toEqual(mixed.effects[1]);
     expect(changed.descriptionLines).toEqual([
       "Lose 2 Health",
-      "50% chance: Gain 6 Mana",
-      "Otherwise: Gain 4 Gold or Block",
+      "50% chance to gain 6 Mana",
+      "25% chance to gain 4 Gold",
+      "25% chance to gain 4 Block",
       "Gain 2 Mana",
       "Consume",
     ]);

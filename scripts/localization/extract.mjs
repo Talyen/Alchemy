@@ -357,9 +357,12 @@ export async function extractMessages() {
       for (const [key, value] of Object.entries(catalog)) enumerate(value, key);
     }
     for (const definition of Object.values(gear.gearAffixCatalog)) {
-      const value = gear.formatAffixDescription(definition.descriptionTemplate, 1);
-      const message = descriptionMessages.buildDescriptionMessage([{ text: value }]);
-      addDescription(message, "Gear affix description");
+      const template = definition.descriptionTemplate;
+      for (const amount of template.includes("{value} cards") ? [1, 2] : [1]) {
+        const value = gear.formatAffixDescription(template, amount);
+        const message = descriptionMessages.buildDescriptionMessage([{ text: value }]);
+        addDescription(message, "Gear affix description");
+      }
     }
     // Explicitly enumerate presentation templates rather than discovering text
     // from playthroughs; changed catalog entries are checked without playing.

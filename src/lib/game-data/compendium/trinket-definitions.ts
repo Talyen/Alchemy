@@ -61,7 +61,7 @@ export const trinketDefinitions = [
     "runic-quill",
     "Runic Quill",
     { runicQuillDrawOnConsume: 1 },
-    (effects) => `Draw ${effects.runicQuillDrawOnConsume} when you Consume`,
+    ({ runicQuillDrawOnConsume: cards }) => `Draw ${cards === 1 ? "a card" : `${cards} cards`} when you Consume`,
   ),
   defineTrinket(
     "sin-eaters-lantern",
@@ -124,7 +124,7 @@ export const trinketDefinitions = [
     "Resonant Chimes",
     { resonantChimeCardsRequired: 3, resonantChimeMana: 1 },
     (effects) =>
-      `When you play ${effects.resonantChimeCardsRequired} or more cards in a single turn, gain ${effects.resonantChimeMana} Mana`,
+      `Gain ${effects.resonantChimeMana} Mana after playing ${effects.resonantChimeCardsRequired} cards in a turn`,
   ),
   defineTrinket(
     "smugglers-map",

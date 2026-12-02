@@ -31,12 +31,11 @@ describe("getEffectiveCardDescriptionLines", () => {
     ]);
   });
 
-  it("shows per-level odds for nested chances instead of implying equal outcomes", () => {
-    // Luck Potion resolves 50% Mana, then 50% Gold within the remainder: the
-    // flat "Gain X A, B, or C" form would advertise three equal outcomes.
+  it("shows the overall odds of each Luck Potion outcome", () => {
     expect(cardById["luck-potion"]!.descriptionLines).toEqual([
-      "50% chance: Gain 4 Mana",
-      "Otherwise: Gain 4 Gold or Block",
+      "50% chance to gain 4 Mana",
+      "25% chance to gain 4 Gold",
+      "25% chance to gain 4 Block",
       "Consume",
     ]);
   });

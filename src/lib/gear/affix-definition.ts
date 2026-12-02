@@ -35,7 +35,9 @@ export interface AffixRowInput {
 // Single description formatter for every consumer (tooltips and the unique
 // catalog). Templates may contain more than one {value} placeholder.
 export function formatAffixDescription(template: string, value: number): string {
-  return template.replaceAll("{value}", String(value));
+  return template
+    .replaceAll("{value} cards", value === 1 ? "a card" : `${value} cards`)
+    .replaceAll("{value}", String(value));
 }
 
 // Named tuples keep identity/affinity separate from mechanics without building

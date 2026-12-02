@@ -201,7 +201,7 @@ function createEffectLine(effect: BattleCardEffect, address: CardEffectAddress):
         return ["Spend ", value(effect, address, "amount", { format: "crystals", editable: false })];
       return ["Spend ", value(effect, address, "amount", { editable: false }), ` ${capitalizeWord(effect.resource)}`];
     case "purge-enemy":
-      return ["Remove one enemy benefit"];
+      return [`Purge ${effect.amount === 1 ? "one enemy benefit" : `${effect.amount} enemy benefits`}`];
     case "remove-enemy-block":
       return ["Remove ", amount(), " enemy Block"];
     case "preserve-enemy-poison":
@@ -298,10 +298,58 @@ function joinLines(lines: EffectDescription): CardDescriptionPart[] {
   return parts;
 }
 
+function nestedResourceChanceLines(
+  effect: Extract<BattleCardEffect, { kind: "chance" }>,
+  address: CardEffectAddress,
+): EffectDescription | undefined {
+  const [success] = effect.successEffects;
+  const [fallback] = effect.failureEffects;
+  if (
+    !success ||
+    effect.successEffects.length !== 1 ||
+    effect.failureEffects.length !== 1 ||
+    fallback?.kind !== "chance"
+  )
+    return;
+  const [fallbackSuccess] = fallback.successEffects;
+  const [fallbackFailure] = fallback.failureEffects;
+  if (
+    !fallbackSuccess ||
+    !fallbackFailure ||
+    fallback.successEffects.length !== 1 ||
+    fallback.failureEffects.length !== 1
+  )
+    return;
+  const fallbackAddress = childAddress(address, 1);
+  const first = resourceChoice(success, childAddress(address, 0));
+  const second = resourceChoice(fallbackSuccess, childAddress(fallbackAddress, 0));
+  const third = resourceChoice(fallbackFailure, childAddress(fallbackAddress, 1));
+  if (!first || !second || !third) return;
+  const balance = 1 - effect.probability;
+  // Equal fallback amounts remain linked for corruption and Potion upgrades.
+  const linked = second.amount === third.amount;
+  const fallbackMagnitude = cardMagnitude(second.reference, linked ? { shared: [third.reference] } : undefined);
+  return [
+    { option: first, probability: effect.probability, magnitude: cardMagnitude(first.reference) },
+    { option: second, probability: balance * fallback.probability, magnitude: fallbackMagnitude },
+    {
+      option: third,
+      probability: balance * (1 - fallback.probability),
+      magnitude: linked ? fallbackMagnitude : cardMagnitude(third.reference),
+    },
+  ].map(({ option, probability, magnitude }) => [
+    `${Math.round(probability * 100)}% chance to gain `,
+    magnitude,
+    ` ${option.label}`,
+  ]);
+}
+
 function chanceLines(
   effect: Extract<BattleCardEffect, { kind: "chance" }>,
   address: CardEffectAddress,
 ): EffectDescription {
+  const nestedResources = nestedResourceChanceLines(effect, address);
+  if (nestedResources) return nestedResources;
   const success = effect.successEffects[0];
   const failure = effect.failureEffects[0];
   if (

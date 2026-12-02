@@ -189,7 +189,7 @@ export const gearAffixRows = [
   ),
   offensiveAffix(
     ["draw-on-wish", "Fateful", "wish", "mana"],
-    ["drawOnWish", rollRange(1, 1, 2, 2), "Draw {value} Cards on Wish"],
+    ["drawOnWish", rollRange(1, 1, 2, 2), "Draw {value} cards when you Wish"],
   ),
   defensiveAffix(
     ["consume-heal-bonus", "Nourishing", "consume", "health"],
@@ -332,7 +332,7 @@ export const gearAffixRows = [
   ),
   offensiveAffix(
     ["draw-on-last-hand-consume", "Afterglow", "consume", "mana"],
-    ["drawOnLastHandConsume", rollRange(1, 1, 1, 2), "When you Consume the last card in hand, draw {value} Cards"],
+    ["drawOnLastHandConsume", rollRange(1, 1, 1, 2), "Draw {value} cards when you Consume the last card in your hand"],
   ),
   defensiveAffix(
     ["block-on-companion-summon", "Packguard", "companion", "block"],
@@ -442,7 +442,10 @@ export const gearAffixRows = [
   ),
   offensiveUnique(
     ["blackfletch", "Blackfletch", "archery", "poison"],
-    ["archeryDetonateBleedPoison", "Against enemies below 30% Health, Archery attacks detonate Bleed and Poison"],
+    [
+      "archeryDetonateBleedPoison",
+      "When an Archery hit leaves an enemy below 30% Health, detonate all remaining Bleed and Poison damage",
+    ],
   ),
   offensiveUnique(
     ["twin-casting", "Twincasting", "burn", "freeze"],
@@ -450,7 +453,11 @@ export const gearAffixRows = [
   ),
   defensiveUnique(
     ["saintfall", "Saintfall", "block", "holy"],
-    ["saintfallRetribution", "When Block is depleted, deal {value} Holy to the attacker and restore {value} Health", 4],
+    [
+      "saintfallRetribution",
+      "When an enemy attack depletes your Block, deal {value} Holy damage and restore {value} Health",
+      4,
+    ],
   ),
   offensiveUnique(
     ["golden-verdict", "Verdict", "holy", "stun"],
