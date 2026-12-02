@@ -132,15 +132,16 @@ for (const player of players) {
 const viewer = document.querySelector("#viewer");
 const shots = Array.from(document.querySelectorAll(".open-shot"));
 const fullImage = document.querySelector("#view-image");
+const viewCaption = document.querySelector("#view-caption");
 let current = 0;
 let opener;
 function showShot(index) {
   current = (index + shots.length) % shots.length;
   const shot = shots[current];
-  const caption = shot.querySelector("img").alt;
+  const caption = shot.closest("figure").querySelector("figcaption");
   fullImage.src = shot.dataset.preview;
-  fullImage.alt = caption;
-  document.querySelector("#view-caption").textContent = caption;
+  fullImage.alt = caption.textContent;
+  viewCaption.replaceChildren(...Array.from(caption.childNodes, (node) => node.cloneNode(true)));
   document.querySelector("#position").textContent = current + 1 + " / " + shots.length;
   document.querySelector("#original").href = shot.href;
 }
