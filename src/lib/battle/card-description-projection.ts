@@ -243,15 +243,28 @@ export function describeKnownConditionalDamage(
   path: number[],
   amount: number,
   damageType: Extract<BattleCardEffect, { kind: "damage" }>["damageType"],
-  condition: "bleeding" | "not-burning",
+  condition: "bleeding" | "not-burning" | "burning",
 ): BattleCard {
   const previous = getCardDescription(card);
   const source = sourceMagnitude(previous, path, "amount");
   const effectIndex = card.effects.length;
-  const clause =
-    condition === "bleeding" ? "Doubled if the enemy was already Bleeding" : "Tripled if enemy was not Burning";
+  const [clause, opening, suffix] = (
+    {
+      bleeding: [
+        "Doubled if the enemy was already Bleeding",
+        "If the enemy was already Bleeding, deal ",
+        " (base damage doubled)",
+      ],
+      "not-burning": [
+        "Tripled if enemy was not Burning",
+        "If the enemy was not Burning, deal ",
+        " (base damage tripled)",
+      ],
+      burning: ["Doubled against Burning enemies", "Against Burning enemies, deal ", ""],
+    } as const
+  )[condition];
   const replacement: CardDescription[number]["parts"] = [
-    condition === "bleeding" ? "If the enemy was already Bleeding, deal " : "If the enemy was not Burning, deal ",
+    opening,
     cardMagnitude(
       { effectIndex, kind: "damage", field: "amount" },
       {
@@ -260,7 +273,7 @@ export function describeKnownConditionalDamage(
         ...(source?.distilled !== undefined && { distilled: source.distilled }),
       },
     ),
-    ` ${capitalizeWord(damageType)} damage instead (base damage ${condition === "bleeding" ? "doubled" : "tripled"})`,
+    ` ${capitalizeWord(damageType)} damage instead${suffix}`,
   ];
   let replaced = false;
   let matchingSource = false;

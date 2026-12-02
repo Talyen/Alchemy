@@ -1850,6 +1850,7 @@
   "description.c91732536138605d": {"text":"El daño <keyword0>sagrado</keyword0> tiene un {{value0}}% de probabilidad de infligir también daño de <keyword1>Quemadura</keyword1>","sourceHash":"16f7af4c3cf025708393da486cd02637d3fc83cef7e4691c8d52fc68fcac0521","reviewed":true},
   "description.c93374a997a49575": {"text":"Recibe un {{value0}}% menos de daño de <keyword0>Físico</keyword0>.","sourceHash":"ba54230c5510501ee0f382f8994af550fc05fdec27b9b3bdcc30044e3dafcbc5","reviewed":true},
   "description.c957335abae66e22": {"text":"Obtén {{value0}} hierbas adicionales de <keyword0>Natural</keyword0>","sourceHash":"4eaf883799f7d879304706fff262b7819d2a25bf5d2b62d0383b2daa8e11a4aa","reviewed":true},
+  "description.c9a313db65096ce1": {"text":"Contra enemigos con <keyword0>Quemadura</keyword0>, inflige en su lugar <magnitude0>{{value0}}</magnitude0> de daño de <keyword1>Congelación</keyword1>","sourceHash":"1526627c26f52c9e23b4e7134ed602c203f13a3de66245f1ec8b6ab910b54d9a","reviewed":true},
   "description.c9a80623a80de5d": {"text":"Baluarte de <keyword0>Maná</keyword0>","sourceHash":"71b24c9c8335bbd59ea3fb3710fc9830b9d8f47d943a83eccaf9562ea01d5c94","reviewed":true},
   "description.c9e050a8c60dda06": {"text":"Tu próximo impacto de carta obtiene <keyword0>Drenaje</keyword0>.","sourceHash":"23b7caa3609fe4897a3b0abf75a32b0925dd45aad02b81b4c7f18d35a22997d1","reviewed":true},
   "description.ca51b2cd84ed7a1": {"text":"Aumenta <keyword0>Salud</keyword0> en {{value0}}","sourceHash":"35028ce3819416ab93e1a1e2684b722682c3f7d0b8371401a3c1a5988be2bb37","reviewed":true},

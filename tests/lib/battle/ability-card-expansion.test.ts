@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { battleSnapshot, resolveBattleAction } from "@/lib/battle";
+import { battleSnapshot, getBattleCardDescriptionInspection, resolveBattleAction } from "@/lib/battle";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { resolveEnemyAttackHit } from "@/lib/battle/enemy-attack-hit";
@@ -160,6 +160,19 @@ describe("general-pool ability cards", () => {
     expect(frozen.enemyHealth).toBeLessThan(50);
   });
 
+  it("shows Flash Freeze's actual damage with and without Burning, including Frostburn gear", () => {
+    const card = cardById["flash-freeze"]!;
+    const patch = { gearEffects: { freezeAttackBonusVsBurning: 2 }, hand: [card] };
+    for (const burn of [0, 1]) {
+      const state = baseline({ ...patch, enemyStatuses: { burn } });
+      expect(getBattleCardDescriptionInspection(card, state).descriptionLines).toEqual([
+        "Deal 2 Freeze damage",
+        "Against Burning enemies, deal 8 Freeze damage instead",
+      ]);
+      expect(playBattleCardResolved(state, card.id, 0).state.enemyHealth).toBe(burn > 0 ? 42 : 48);
+    }
+  });
+
   it("applies Forge costs, Purge, Block removal and keyword draws in effect order", () => {
     const forge = play("forge-armor", { playerStatuses: { forge: 2 } });
     expect(forge.playerStatuses).toMatchObject({ forge: 1, armor: 3 });
@@ -254,6 +267,7 @@ describe("general-pool ability cards", () => {
     if (cast.kind !== "accepted") return;
     const saved = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(cast.resolution.state)));
     expect(saved.wishOptions?.map((card) => card.uid)).toEqual([4, 9]);
+    expect(resolveBattleAction(saved, { kind: "wish", cardId: "fireball" }, { rng: never }).kind).toBe("rejected");
     const first = resolveBattleAction(saved, { kind: "wish", cardId: "fireball", cardUid: 9 }, { rng: never });
     expect(first.kind).toBe("accepted");
     if (first.kind !== "accepted") return;
@@ -268,6 +282,55 @@ describe("general-pool ability cards", () => {
     expect(second.resolution.state.hand.map((card) => card.uid)).toEqual([9, 4]);
     expect(second.resolution.state.mana).toBe(2);
     expect(second.resolution.state.wishOptions).toBeNull();
+  });
+
+  it("holds Rekindle's candidates through the reshuffle triggered by Twin Casting", () => {
+    const card = { ...cardById.rekindle!, uid: 3 };
+    const fireball = { ...cardById.fireball!, cost: 0, uid: 4 };
+    const freeze = { ...cardById.frostbolt!, uid: 5 };
+    const state = baseline({
+      hand: [card],
+      discard: [fireball, cardById.slash!],
+      deck: [freeze],
+      nextCardUid: 10,
+      gearEffects: { elementalTwinCasting: 1 },
+    });
+    const cast = resolveBattleAction(state, { kind: "card", cardId: card.id, index: 0 }, { rng: never });
+    expect(cast.kind).toBe("accepted");
+    if (cast.kind !== "accepted") return;
+    expect(cast.resolution.state.hand.map((drawn) => drawn.id)).toEqual(["frostbolt"]);
+    expect(cast.resolution.state.deck.map((drawn) => drawn.id)).toEqual(["slash"]);
+    expect(cast.resolution.state.wishOptions?.map(({ uid }) => uid)).toEqual([4]);
+    const choice = resolveBattleAction(
+      cast.resolution.state,
+      { kind: "wish", cardId: "fireball", cardUid: 4 },
+      { rng: never },
+    );
+    expect(choice.kind).toBe("accepted");
+    if (choice.kind === "accepted") expect(choice.resolution.state.hand).toContainEqual(fireball);
+  });
+
+  it("holds Bladedance's queued Rekindle through turn-start draws and a saved Wish", () => {
+    const fireball = { ...cardById.fireball!, uid: 4 };
+    const state = baseline({
+      deck: [cardById.rekindle!, cardById.slash!],
+      discard: [fireball],
+      wishOptions: [cardById.block!],
+      nextCardUid: 10,
+      turnPhase: "enemy",
+      flags: { dodgeNextAttack: true },
+      gearEffects: { dodgeDrawAndPlay: 1 },
+      rng: () => 0,
+    });
+    const dodged = resolveEnemyAttackHit(state, enemyHit, [], { canDodge: true }).state;
+    expect(dodged.queuedDiscardChoices).toEqual([[4]]);
+    const drawn = advanceToPlayerTurn(dodged);
+    const saved = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(battleSnapshot(drawn))));
+    expect(saved.discard).toContainEqual(fireball);
+    expect(saved.hand.map((card) => card.id)).not.toContain("fireball");
+    const choice = resolveBattleAction(saved, { kind: "wish", cardId: "block" }, { rng: never });
+    expect(choice.kind).toBe("accepted");
+    if (choice.kind === "accepted") expect(choice.resolution.state.wishOptions).toEqual([fireball]);
   });
 
   it("awards Claim Bounty only on its kill and gives Hedgehog the usual Bond tiers", () => {

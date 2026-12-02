@@ -83,7 +83,11 @@ function choosePendingWishCards(state: BattleSnapshot, combatRng: Rng, policyRng
   while (nextState.wishOptions && nextState.wishOptions.length > 0) {
     const choice = nextState.wishOptions[rngInt(policyRng, nextState.wishOptions.length)];
     if (!choice) break;
-    const action = resolveBattleAction(nextState, { kind: "wish", cardId: choice.id }, { rng: combatRng });
+    const action = resolveBattleAction(
+      nextState,
+      { kind: "wish", cardId: choice.id, ...(choice.uid === undefined ? {} : { cardUid: choice.uid }) },
+      { rng: combatRng },
+    );
     if (action.kind === "rejected") break;
     nextState = action.resolution.state;
   }
@@ -280,7 +284,7 @@ export function simulateBattle(config: BattleSimulationConfig): BattleSimulation
     wonBeforeEnemyAttack: simulationOutcome === "win" && battleMetrics.enemyAttackActions === 0,
     cardsPlayed: cardsPlayed ?? EMPTY_CARDS_RECORD,
     totalCardsPlayed: cardsPlayed ? Object.values(cardsPlayed).reduce((total, count) => total + count, 0) : 0,
-    combatGoldEarned: trackMetrics ? state.gold - startingGold : 0,
+    combatGoldEarned: trackMetrics ? state.gold - startingGold + state.flags.goldSpentOnCards : 0,
     trinketIds,
     policy,
     seed,

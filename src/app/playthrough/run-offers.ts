@@ -74,7 +74,7 @@ export function offerRunChoices(
             "wish",
             card.id,
             affinity(card) + getEffectiveDamageScore(card, state),
-            () => battle.chooseWish(state, card.id),
+            () => battle.chooseWish(state, card.id, card.uid),
             index,
           ),
         );

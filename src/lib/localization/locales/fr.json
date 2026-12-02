@@ -1850,6 +1850,7 @@
   "description.c91732536138605d": {"text":"Les dégâts <keyword0>Sacrés</keyword0> ont {{value0}}% de chances d'infliger aussi des dégâts de <keyword1>Brûlure</keyword1>","sourceHash":"31a07420cdaf0bbb5eb2da106d235ff7d85e5bacf7af8cc952d045de5ff701df","reviewed":true},
   "description.c93374a997a49575": {"text":"Subit {{value0}}% de dégâts de type <keyword0>Physique</keyword0> en moins.","sourceHash":"b5839ee985dd0424acd35a3b1961bd3d435b0f95b620631cf762b23fb31d730e","reviewed":true},
   "description.c957335abae66e22": {"text":"Gagnez {{value0}} herbes de <keyword0>Nature</keyword0> bonus","sourceHash":"21843a1919f94681ad2610064c6abe405cfbc75a7ec735fc6cafda543423261d","reviewed":true},
+  "description.c9a313db65096ce1": {"text":"Contre les ennemis sous <keyword0>Brûlure</keyword0>, infligez à la place <magnitude0>{{value0}}</magnitude0> dégâts de <keyword1>Gel</keyword1>","sourceHash":"0708f565d1c6d5ce121a0512919f469309f8aeb10bfa0657772fcd200a1e0706","reviewed":true},
   "description.c9a80623a80de5d": {"text":"Rempart de <keyword0>Mana</keyword0>","sourceHash":"31b79b95097bfb51bb56cb5710575e0c11c39af7d055a5d7008f18e44556662b","reviewed":true},
   "description.c9e050a8c60dda06": {"text":"Votre prochaine frappe de carte gagne <keyword0>Drain de vie</keyword0>.","sourceHash":"488e5d20acc00b180e5db0dbc5b0e0f8bce2a6ac5881814c29540fbb3d0bfc9b","reviewed":true},
   "description.ca51b2cd84ed7a1": {"text":"Augmente la <keyword0>Vie</keyword0> de {{value0}}","sourceHash":"d868234416131d5d0f259846b4c150bc5817ee299d13c500962b18cc0fb07965","reviewed":true},
