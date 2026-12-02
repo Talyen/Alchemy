@@ -187,17 +187,33 @@ describe("general-pool ability cards", () => {
     expect(smith.hand.map((card) => card.id)).toEqual(["anvil"]);
   });
 
-  it("uses actual Health and status stacks for Brambles, Stitch Up and Pass the Flame", () => {
+  it("uses actual Health and status stacks for Brambles and Pass the Flame", () => {
     const brambles = play("blood-brambles", { playerStatuses: { block: 8 } });
     expect(brambles.playerHealth).toBe(29);
     expect(brambles.playerStatuses).toMatchObject({ thorns: 8, block: 8 });
-    const stitched = play("stitch-up", { playerStatuses: { bleed: 4, poison: 3 } });
-    expect(stitched.playerStatuses).toMatchObject({ bleed: 0, poison: 3 });
-    expect(stitched.playerHealth).toBe(34);
     const passed = play("pass-the-flame", { playerStatuses: { burn: 4 }, enemyStatuses: { burn: 3 } });
     expect(passed.playerStatuses.burn).toBe(0);
     expect(passed.enemyStatuses.burn).toBe(7);
     expect(passed.enemyHealth).toBe(50);
+  });
+
+  it("lets Stitch Up cleanse Bleed from an enemy attack before its first tick", () => {
+    const stitchUp = cardById["stitch-up"]!;
+    const state = baseline({
+      deck: [stitchUp],
+      currentEnemy: { abilityIds: ["fangs"] },
+    });
+    const hit = endPlayerTurn(state);
+    expect(hit.state.turnPhase).toBe("player");
+    expect(hit.state.playerStatuses.bleed).toBe(2);
+    expect(hit.state.pendingEnemyBleedLeechHealing).toBe(2);
+    expect(hit.state.playerHealth).toBe(28);
+    expect(hit.combatTexts).not.toContainEqual(expect.objectContaining({ stat: "bleed", periodic: true }));
+
+    const stitched = playBattleCardResolved(hit.state, stitchUp.id, 0).state;
+    expect(stitched.playerStatuses.bleed).toBe(0);
+    expect(stitched.pendingEnemyBleedLeechHealing).toBe(0);
+    expect(stitched.playerHealth).toBe(30);
   });
 
   it("carries Mana once and saves Stand Firm through a Haste turn", () => {

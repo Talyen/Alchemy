@@ -8,6 +8,7 @@ import { deliverPendingHandCards, refillEmptyDrawPile } from "./draw";
 import { applyHealingWithCombatText } from "./player-rewards";
 import { LABYRINTH_MODIFIER_CONFIG } from "../game-constants";
 import { tickEnemyStatuses, tickPlayerStatuses } from "./status-ticks";
+import { resolvePlayerCrowdControlTriggers } from "./status-cc";
 import type { BattleState, BattleSnapshot, CombatTextEvent, CompanionActionCue } from "./types";
 import { getBattleOutcome, isPlayerDefeated } from "./battle-outcome";
 import { processEnemyAbility } from "./enemy-turn-attack";
@@ -91,7 +92,7 @@ function resolveEnemyPostTickResolution(
   } else {
     nextState = reduceSkipTurns(nextState, texts);
   }
-  nextState = tickPlayerStatuses(nextState, texts);
+  nextState = resolvePendingBattleReactions(resolvePlayerCrowdControlTriggers(nextState, texts), texts);
   if (getBattleOutcome(nextState) !== null || isPlayerDefeated(nextState)) {
     return afterAbilityState ? { state: nextState, skipped, afterAbilityState } : { state: nextState, skipped };
   }
@@ -159,19 +160,21 @@ export function endPlayerTurn(state: BattleState): EndPlayerTurnResolution {
       ? applyHealingWithCombatText(state, LABYRINTH_MODIFIER_CONFIG.healingPerTurn, endingTexts)
       : state;
   const settled = resolvePendingBattleReactions(healedState, endingTexts);
-  if (getBattleOutcome(settled) !== null) {
+  // Give the hero a chance to respond to incoming damage over time before passing control.
+  const afterPlayerTurn = settled.playerStatuses.haste > 0 ? settled : tickPlayerStatuses(settled, endingTexts);
+  if (getBattleOutcome(afterPlayerTurn) !== null) {
     return {
       kind: "standard" as const,
-      state: settled,
+      state: afterPlayerTurn,
       combatTexts: endingTexts,
       playerTurnSkipped: false,
-      enemyTurnStartState: settled,
+      enemyTurnStartState: afterPlayerTurn,
       enemyTurnStartCombatTexts: endingTexts,
       enemyResolutionCombatTexts: [],
       enemyPerformedAbility: false,
     };
   }
-  const turnEndedState = reducePlayerSkipTurns(settled);
+  const turnEndedState = reducePlayerSkipTurns(afterPlayerTurn);
   const nextState = beginEnemyPhase(turnEndedState);
 
   if (turnEndedState.playerStatuses.haste > 0) {

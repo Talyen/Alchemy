@@ -57,6 +57,29 @@ describe("playTurnFrames", () => {
     );
   });
 
+  it("shows the hero's Bleed tick and updated Health before telegraphing the enemy's attack", async () => {
+    const before = patchBattleState({
+      playerHealth: 30,
+      playerStatuses: { bleed: 3 },
+      currentEnemy: { abilityIds: ["slash"] },
+      rng: () => 0.99,
+    });
+    const turn = endPlayerTurn(before);
+    const presentation = makePresentation();
+    const deps = makeDrawSequenceDeps({ isSessionActive: () => true });
+
+    await playTurnFrames([{ before: battleSnapshot(before), turn, companion: null }], 3, deps, presentation);
+
+    expect(presentation.setDisplayedBattle).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ playerHealth: 27, playerStatuses: expect.objectContaining({ bleed: 0 }) }),
+    );
+    expect(presentation.showCombatTexts).toHaveBeenNthCalledWith(1, [
+      expect.objectContaining({ target: "player", stat: "bleed", amount: 3, periodic: true }),
+    ]);
+    expect(presentation.showCombatTexts).toHaveBeenCalledBefore(presentation.telegraphAttack);
+  });
+
   it("reveals haste frames without enemy presentation", async () => {
     const frame = makeHasteFrame();
     const presentation = makePresentation();

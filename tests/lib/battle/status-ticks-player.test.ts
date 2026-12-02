@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyCardEffects } from "@/lib/battle/effect-handlers";
 import { applyDodgeTalentStatuses } from "@/lib/battle/dodge-talent-rewards";
 import { tickPlayerStatuses } from "@/lib/battle/status-ticks";
+import { resolvePlayerCrowdControlTriggers } from "@/lib/battle/status-cc";
 import { addPlayerStatus } from "@/lib/battle/status-state";
 import { defaultPlayerStatusValues, defaultCcState } from "../../fixtures/default-battle-state";
 import { makeCombatTexts as makeTexts, makeTestCard, patchBattleState } from "../../fixtures/battle";
@@ -75,14 +76,16 @@ describe("tickPlayerStatuses", () => {
     expect(next.playerHealth).toBe(30 - damage);
     expect(texts).toContainEqual({ target: "player", kind: "damage", stat: status, amount: damage, periodic: true });
   });
+});
 
+describe("resolvePlayerCrowdControlTriggers", () => {
   it.each([
     ["stun", 20, "stunSkipTurns", "Stunned"],
     ["freeze", 30, "freezeSkipTurns", "Frozen"],
   ] as const)("clears %s buildup and skips a turn above its threshold", (stat, amount, skip, text) => {
     const state = patchBattleState({ playerStatuses: { [stat]: amount } });
     const texts = makeTexts();
-    const next = tickPlayerStatuses(state, texts);
+    const next = resolvePlayerCrowdControlTriggers(state, texts);
     expect(next.playerHealth).toBe(30);
     expect(next.playerStatuses[stat]).toBe(0);
     expect(next.playerCC[skip]).toBe(1);
@@ -94,7 +97,7 @@ describe("tickPlayerStatuses", () => {
       playerStatuses: { stun: 14 },
       talentEffects: { stunThresholdReduction: 0.25, stunDurationExtension: 2 },
     });
-    const next = tickPlayerStatuses(state, makeTexts());
+    const next = resolvePlayerCrowdControlTriggers(state, makeTexts());
     expect(next.playerCC.stunSkipTurns).toBe(0);
     expect(next.playerStatuses.stun).toBe(14);
   });
@@ -104,7 +107,7 @@ describe("tickPlayerStatuses", () => {
       playerStatuses: { freeze: 30 },
       trinketEffects: { freezeDurationExtension: 2 },
     });
-    const next = tickPlayerStatuses(state, makeTexts());
+    const next = resolvePlayerCrowdControlTriggers(state, makeTexts());
     expect(next.playerCC.freezeSkipTurns).toBe(1);
   });
 
@@ -113,7 +116,7 @@ describe("tickPlayerStatuses", () => {
       playerStatuses: { stun: 20 },
     });
     const texts = makeTexts();
-    const afterFirst = tickPlayerStatuses(state, texts);
+    const afterFirst = resolvePlayerCrowdControlTriggers(state, texts);
     expect(afterFirst.playerCC.stunSkipTurns).toBe(1);
     expect(afterFirst.playerCC.cooldown).toBe(0);
     expect(texts).toContainEqual({ target: "player", kind: "notice", stat: "stun", text: "Stunned" });
@@ -124,17 +127,19 @@ describe("tickPlayerStatuses", () => {
       playerStatuses: defaultPlayerStatusValues({ stun: 20 }),
     };
     const texts2 = makeTexts();
-    const afterSecond = tickPlayerStatuses(immuneState, texts2);
+    const afterSecond = resolvePlayerCrowdControlTriggers(immuneState, texts2);
     expect(afterSecond.playerCC.stunSkipTurns).toBe(0);
     expect(afterSecond.playerStatuses.stun).toBe(0);
     expect(texts2).not.toContainEqual({ target: "player", kind: "notice", stat: "stun", text: "Stunned" });
   });
+});
 
-  it("settles all player DoTs in order before crowd-control feedback", () => {
+describe("tickPlayerStatuses ordering", () => {
+  it("settles Burn, Poison, then Bleed", () => {
     const state = patchBattleState({
       playerHealth: 50,
       playerMaxHealth: 50,
-      playerStatuses: { burn: 8, poison: 4, bleed: 5, stun: 30, freeze: 2 },
+      playerStatuses: { burn: 8, poison: 4, bleed: 5 },
     });
     const texts = makeTexts();
     const next = tickPlayerStatuses(state, texts);
@@ -143,13 +148,9 @@ describe("tickPlayerStatuses", () => {
     expect(next.playerStatuses.burn).toBe(4);
     expect(next.playerStatuses.poison).toBe(3);
     expect(next.playerStatuses.bleed).toBe(0);
-    expect(next.playerStatuses.stun).toBe(0);
-    expect(next.playerCC.stunSkipTurns).toBe(1);
-    expect(texts.at(-1)).toMatchObject({ kind: "notice", stat: "stun", text: "Stunned" });
     expect(texts.filter((text) => text.kind === "damage" && text.target === "player").map((text) => text.stat)).toEqual(
       ["burn", "poison", "bleed"],
     );
-    expect(next.playerStatuses.freeze).toBe(2);
   });
 
   it.each(["burn", "poison"] as const)("stops remaining player DoTs after lethal %s", (lethal) => {
