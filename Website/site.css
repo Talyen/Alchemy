@@ -774,15 +774,13 @@ body:has(dialog[open]) {
   gap: clamp(12px, 1.5vw, 22px);
 }
 .card-example-trigger {
-  display: flex;
-  flex-direction: column;
+  display: block;
   width: 100%;
-  height: 100%;
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--keyword-color) 30%, #453638);
+  border-radius: clamp(1rem, 2vw, 1.875rem);
+  overflow: hidden;
   background: #1e191d;
-  color: inherit;
-  text-align: start;
 }
 .card-example-trigger:hover,
 .card-example-trigger:focus-visible,
@@ -792,14 +790,6 @@ body:has(dialog[open]) {
 .card-example-trigger img {
   width: 100%;
   height: auto;
-  border-bottom: 2px solid var(--keyword-color);
-}
-.card-example-trigger span {
-  margin-block: auto;
-  padding: 10px clamp(8px, 1.25vw, 18px);
-  font: 500 clamp(19px, 2vw, 25px)/1.16 var(--serif);
-  overflow-wrap: anywhere;
-  hyphens: auto;
 }
 .card-tooltip {
   position: fixed;
