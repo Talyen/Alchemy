@@ -5,7 +5,7 @@ updated: 2026-12-01
 
 # Alchemy press and creator shortlist
 
-December 2026 demo and early January 2027 full release remain internal targets while Steam verification is pending. The shortlist includes English, Brazilian Portuguese, Spain Spanish, French, Japanese and German pitches. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) for every trailer link and the [press kit](https://alchemythegame.com/press/) for the fact sheet, images and downloads.
+December 2026 demo and early January 2027 full release remain internal targets while Steam verification is pending. The shortlist includes English, Brazilian Portuguese, Spain Spanish, French, Japanese, German and Polish pitches. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) for every trailer link and the [press kit](https://alchemythegame.com/press/) for the fact sheet, images and downloads.
 
 ## Due diligence
 
@@ -230,3 +230,27 @@ Lead with Maxims Zweitkanal for a German demo playthrough, Indie Game Reviewer f
 - **Maxims Zweitkanal** · German-language demo playthrough. Maxim posted first impressions of _Into the Crypt_ and _Slay the Spire 2_. Suggest an Act 1 run that follows how his Knight’s deck develops around the companion he brings along. Use `maxim@instinct3.de`, listed by the channel, after testing the German demo interface. [Into the Crypt playthrough](https://www.youtube.com/watch?v=Fk678hOmDtU) · [Creator contact](https://www.youtube.com/channel/UCyar-Kck2RYTd4L6sH4OXvQ)
 - **not Otzdarva** · Full-game creator preview for Otz. His _Slay the Spire 2_ Claw run follows a draft built around one interaction. Offer a Wildwood Draft session where he can see how far a Poison plan survives successive bosses. Use `business@otzdarva.com`, the business contact on his secondary channel, for unpaid consideration. [Slay the Spire 2 run](https://www.youtube.com/watch?v=0V4Z9zXeXXQ) · [Creator contact](https://www.youtube.com/channel/UCDO__Z-tZD4bfG9m4AkK_uA)
 - **Thumb Cramps** · Public-demo play suggestion for Joel Duscher and Jackson Baly. The September _Splatoon Raiders and Other Games_ episode covered _Shroom and Gloom_ on PC, and the show has run episodes on PC demos. Suggest both hosts play Act 1 and compare which cards helped them survive the first few fights. Use `ThumbCrampsPod@gmail.com`, as listed in the show notes. [Comparable episode and contact](https://shows.acast.com/thumbcramps/episodes/splatoon-raiders-and-other-games-ft-ruby-innes-and-chloe-app) · [Recent demo coverage](https://shows.acast.com/thumbcramps/episodes)
+
+## Eleventh wave
+
+Lead with Gaming Debugged for a full-game review and Danagast for a recorded demo run. Queue the Polish GRYOnline.pl pitch for the confirmed release week and Hive Haven for Curator Connect. The [seven unsent drafts](./SteamOutreachPitches.md#eleventh-wave-pitches) include three press outlets, three creators and one curator.
+
+### Press outlets
+
+- **Gaming Debugged** · Full-game Windows review for Ian Garstang. His _Broodhouse_ demo article explained how its card-breeding rule shapes a full run. Offer Alchemy’s three-act Campaign and an angle on how cards that build Stun change decisions against a boss. Use `ian@gamingdebugged.com`, the address Ian publishes. The outlet accepts complimentary review codes and honors agreed embargoes. [Broodhouse demo coverage](https://www.gamingdebugged.com/2026/11/02/broodhouse-demo-offers-a-complete-run-with-a-unique-card-breeding-system/) · [Ian’s published contact](https://www.gamingdebugged.com/write-for-us/) · [Review policy](https://www.gamingdebugged.com/review-policy/)
+- **GRYOnline.pl** · Polish-language release news for Adrian Werner’s _Nowości na Steam_ roundup. Its November 30 edition included _GrimKeep_ and described what players do in a fight. Offer Alchemy’s confirmed release date, one-on-one fights and Homestead progression, with English playable in the demo. The game has no Polish interface, so use the English press kit and avoid implying it has a localized build. Use `redakcja-pl@webedia-group.com` from the official **Redakcja Publikacja** section. [Steam roundup](https://www.gry-online.pl/newsroom/nowosci-na-steam-jedna-z-najbardziej-cenionych-serii-strategiczny/z4324e6) · [Editorial contact](https://www.gry-online.pl/pomoc/)
+- **KeenGamer** · Public-demo news pitch for Matthew Adams. His November _Slay the Spire 2_ piece shows the outlet’s ongoing interest in PC deckbuilders. Offer a short Steam demo item with the choice between Poison damage over several turns and Stun to skip an enemy turn. Use the published developer inbox, `press@keengamer.com`. [Deckbuilder coverage](https://www.keengamer.com/articles/news/the-slay-the-spire-2-game-has-sold-almost-eight-million-copies/) · [Developer contact](https://www.keengamer.com/about-us/) · [Published inbox](https://www.keengamer.com/wp-content/uploads/KeenGamer_Media_Kit.pdf#page=11)
+
+### Content creators
+
+- **Danagast** · Recorded first look at the Windows demo. His _Grail_ video introduced the central combat rule and played a run. Suggest showing the first few reward picks with the Knight and how a companion changes the deck he wants. Use `Danagast.biz@gmail.com`, published by his channel. [Grail first look](https://www.youtube.com/watch?v=WSG3GPJZfu0) · [Creator contact](https://www.youtube.com/channel/UCV0ql_BzMM6r-gfaR7TJRIw)
+- **Roy Martini** · Full-game run for an indie strategy audience. His _Into the Crypt_ first look played a dungeon deckbuilder on Windows. Offer the branching Labyrinth and a hook about talking through the first route choice on stream. Use `RoyMartiniBusiness@gmail.com`, as listed in his video description. [Into the Crypt playthrough and contact](https://www.youtube.com/watch?v=x-BsQ7vvG3c)
+- **Sodapoppin** · Reach pitch for an unpaid demo stream. His channel posted _Slay the Spire 2_ runs and played the roguelite _Azeroth Survivors_. Suggest a self-contained Knight run with a chat-friendly Frostfire setup. Use the direct business address, `sodapoppinbiz@gmail.com`, listed in the videos. [Slay the Spire 2 session and contact](https://www.youtube.com/watch?v=lhn_3bcAkHM) · [Azeroth Survivors session](https://www.youtube.com/watch?v=BKrbMA02fbQ)
+
+### Steam curators
+
+- **Hive Haven** · Full Windows game via Curator Connect. The curator played the _Into the Crypt_ demo and was still posting demo recommendations on November 30. Include the public Act 1 demo in the note as an easy starting point. Verify the curator and reviewer package in Steamworks, then use one complimentary license after approval. [Curator profile and activity](https://store.steampowered.com/curator/45217479-Hive-Haven/) · [Into the Crypt curation](https://store.steampowered.com/app/1879270/Into_the_Crypt/?curator_clanid=45217479) · [Curator Connect](https://partner.steamgames.com/doc/marketing/curators)
+
+### Exclusion from this search
+
+- **GameGrin** explicitly excludes games with a Steam AI disclosure from reviews and previews. [Editorial policy](https://gamegrin.com/news/ai-use-and-gamegrin/)
