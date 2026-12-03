@@ -7,7 +7,8 @@ import {
   type KeywordId,
   getTalentsForKeyword,
   countImplementedTalents,
-  getTalentKeywordProgress,
+  computeTalentPoints,
+  countUnspentTalentPoints,
   getAllocatableTalentChoices,
   getTalentTreeKeywordIds,
   keywordDefinitions,
@@ -52,14 +53,14 @@ export function TalentsScreen({
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const keywordIds = getTalentTreeKeywordIds();
   const hasAllocatedTalents = Object.values(unlockedTalents).some((talents) => (talents?.length ?? 0) > 0);
-  const unspentByKeyword = new Map(
+  const unspentPointsByKeyword = new Map(
     keywordIds.map((keywordId) => [
       keywordId,
-      getTalentKeywordProgress(
-        talentXP[keywordId] ?? 0,
-        (unlockedTalents[keywordId] ?? []).length,
+      countUnspentTalentPoints(
+        computeTalentPoints(talentXP[keywordId] ?? 0),
+        unlockedTalents[keywordId]?.length ?? 0,
         countImplementedTalents(keywordId),
-      ).hasUnspent,
+      ),
     ]),
   );
   const selectedKeywordDef = selectedKeyword ? keywordDefinitions[selectedKeyword] : undefined;
@@ -68,13 +69,7 @@ export function TalentsScreen({
   const unlockedIds = unlockedTalents[treeKeyword] ?? [];
   const allTalentsForKeyword = getTalentsForKeyword(treeKeyword);
   const allocatableIds = new Set(getAllocatableTalentChoices(treeKeyword, unlockedIds).map((talent) => talent.id));
-  const progress = selectedKeyword
-    ? getTalentKeywordProgress(
-        talentXP[selectedKeyword] ?? 0,
-        unlockedIds.length,
-        countImplementedTalents(selectedKeyword),
-      )
-    : null;
+  const unspentPoints = selectedKeyword ? (unspentPointsByKeyword.get(selectedKeyword) ?? 0) : 0;
   const plasmaKeywordIds =
     selectedKeyword === null
       ? hoveredOverviewKeyword
@@ -101,7 +96,6 @@ export function TalentsScreen({
   }
 
   const title = selectedKeywordDef ? selectedKeywordDef.label : "Talents";
-  const unspentPoints = progress?.unspentPoints ?? 0;
 
   const handleBack = () => {
     if (selectedKeyword !== null) {
@@ -137,7 +131,7 @@ export function TalentsScreen({
         >
           <TalentOverviewGrid
             keywordIds={keywordIds}
-            unspentByKeyword={unspentByKeyword}
+            unspentPointsByKeyword={unspentPointsByKeyword}
             onSelectKeyword={(kw) => {
               setHoveredOverviewKeyword(null);
               setSelectedKeyword(kw);

@@ -6,7 +6,9 @@ the ordered Talent catalog owns exact chances and magnitudes.
 
 ## Talent manifests and progression
 
-Each keyword earns talent points independently. The first point costs 10 XP and the second costs another 30 XP. Later point costs remain 60, 80, 100 XP, and so on; point `n` unlocks at `10 × n × (n + 1) − 10 × min(n, 2)` total keyword XP (10, 40, 100, 180, 280, …).
+Each keyword with a Talent tree earns points from its own XP. The first five points unlock at 10, 40, 100, 180, and 280 total XP. Every earned point adds 1 starting maximum Health, including points earned after completing a tree. The [progression code](../src/lib/game-data/talents/progression.ts) owns the threshold formula.
+
+Each Talent costs one point from its keyword. Catalog order fills rows of one, two, three, and four Talents, with any overflow in a final row. Players can buy any missing Talent in the first incomplete row. Saved purchases keep their IDs when the catalog is reordered. Reset Talents clears purchases and keeps keyword XP, so players can spend those points again. A completed tree shows no unspent points.
 
 Talent tuning follows repeatability, not merely whether a condition exists. Frequent rewards stay small; once-per-combat opening grants and bounded opening/finishing windows can remain larger. Brittle Ice adds 1 damage to positive player/Companion packets against Frozen enemies; Corrosive does the same when the enemy already has at least 5 Poison. Exploit Weakness retains double damage. Active Stun/Freeze blocks further crowd control, and recovery starts their shared three-turn immunity. Do not balance around simultaneous Stun and Freeze as an ordinarily reachable state. Health threshold rewards can retrigger after returning across their threshold unless explicitly limited to once per combat.
 
@@ -86,7 +88,6 @@ renewed Stun, and resets at the next player turn.
 - **Consume cutoff** — Settle retaliation from each Consume reward before later rewards; a defeated hero gains no further rewards.
 - **Free Follow-up** — Stun from any source, including Companions and delayed effects, readies the next card discount. It survives turn changes and is spent only when it reduces a card payment.
 - **Consume reactions** — resolving a card twice still Consumes one card and grants Insatiable one bonus. Consuming Gear adds its rolled amount to existing Burn damage packets on cards with Consume. Rotgut adds 2 to Poison damage packets on Potions. Neither adds a separate hit or grants damage to a utility card. Both use normal card damage scaling and defenses. Feast doubles the healing effects of Apple and Bread only; their cleansing and other effects remain unchanged.
-- **Talent progression** — Row eligibility requires every talent in prior rows. Purchased talents retain their IDs and progress when rows are reordered; see [save baseline](../src/features/alchemy/shared/storage/MIGRATIONS.md#supported-baseline).
 
 ### Attack bonuses
 

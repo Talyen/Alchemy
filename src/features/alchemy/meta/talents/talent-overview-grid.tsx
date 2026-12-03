@@ -111,14 +111,14 @@ const TalentPortraitCard = memo(function TalentPortraitCard({
 
 export interface TalentOverviewGridProps {
   keywordIds: KeywordId[];
-  unspentByKeyword: ReadonlyMap<KeywordId, boolean>;
+  unspentPointsByKeyword: ReadonlyMap<KeywordId, number>;
   onSelectKeyword: (keywordId: KeywordId) => void;
   onHoverKeyword?: ((keywordId: KeywordId | null) => void) | undefined;
 }
 
 export function TalentOverviewGrid({
   keywordIds,
-  unspentByKeyword,
+  unspentPointsByKeyword,
   onSelectKeyword,
   onHoverKeyword,
 }: TalentOverviewGridProps) {
@@ -133,7 +133,7 @@ export function TalentOverviewGrid({
             <TalentPortraitCard
               key={kw}
               keywordId={kw}
-              hasUnspent={unspentByKeyword.get(kw) ?? false}
+              hasUnspent={(unspentPointsByKeyword.get(kw) ?? 0) > 0}
               onSelectKeyword={onSelectKeyword}
               onHoverKeyword={onHoverKeyword}
             />

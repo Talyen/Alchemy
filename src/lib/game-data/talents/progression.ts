@@ -2,8 +2,6 @@ import {
   MAX_HEALTH_PER_TALENT_POINT,
   MAX_PLAYER_HEALTH,
   XP_EARLY_POINT_DISCOUNT,
-  XP_MIN_THRESHOLD,
-  XP_ROOT_DIVISOR,
   XP_TRIANGULAR_MULTIPLIER,
 } from "@/lib/game-constants";
 import type { KeywordId } from "../types";
@@ -15,10 +13,13 @@ export function xpThresholdForPoints(points: number): number {
   return points * (points + 1) * XP_TRIANGULAR_MULTIPLIER - Math.min(points, 2) * XP_EARLY_POINT_DISCOUNT;
 }
 
+const FIRST_POINT_XP = xpThresholdForPoints(1);
+const INVERSE_CURVE_FACTOR = 4 / XP_TRIANGULAR_MULTIPLIER;
+
 export function computeTalentPoints(xp: number): number {
-  if (!Number.isFinite(xp) || xp > Number.MAX_SAFE_INTEGER || xp < XP_MIN_THRESHOLD) return 0;
+  if (!Number.isFinite(xp) || xp > Number.MAX_SAFE_INTEGER || xp < FIRST_POINT_XP) return 0;
   // Restore the two early discounts when inverting the later triangular thresholds.
-  const points = Math.floor((-1 + Math.sqrt(1 + XP_ROOT_DIVISOR * (xp + 2 * XP_EARLY_POINT_DISCOUNT))) / 2);
+  const points = Math.floor((-1 + Math.sqrt(1 + INVERSE_CURVE_FACTOR * (xp + 2 * XP_EARLY_POINT_DISCOUNT))) / 2);
   // The square root can round up one point before large, still-valid thresholds.
   return xp < xpThresholdForPoints(points) ? points - 1 : points;
 }
@@ -36,9 +37,7 @@ export function computeStartingMaxHealth(talentXP: TalentXP): number {
 }
 
 export function xpToNextPoint(xp: number): number {
-  const currentPoints = computeTalentPoints(xp);
-  const nextThreshold = xpThresholdForPoints(currentPoints + 1);
-  return Math.max(0, nextThreshold - xp);
+  return getTalentKeywordProgress(xp, 0).xpRemaining;
 }
 
 export function addTalentXP(xp: TalentXP, keywordIds: KeywordId[], amount = 1): TalentXP {
@@ -70,6 +69,14 @@ export function mergeTalentXPAwards(talentXP: TalentXP, awards: TalentXP): Talen
   return nextTalentXP;
 }
 
+export function countUnspentTalentPoints(
+  earnedPoints: number,
+  unlockedCount: number,
+  totalTalents = earnedPoints,
+): number {
+  return Math.max(0, Math.min(earnedPoints, totalTalents) - unlockedCount);
+}
+
 export interface TalentKeywordProgress {
   totalXP: number;
   points: number;
@@ -92,7 +99,7 @@ export function getTalentKeywordProgress(
   const xpForNext = nextThreshold - xpThresholdForPoints(points);
   const xpRemaining = Math.max(0, nextThreshold - totalXP);
   const progressPercent = Math.min(100, Math.round(((xpForNext - xpRemaining) / xpForNext) * 100));
-  const unspentPoints = Math.max(0, Math.min(points, totalTalents ?? points) - unlockedCount);
+  const unspentPoints = countUnspentTalentPoints(points, unlockedCount, totalTalents);
   return {
     totalXP,
     points,

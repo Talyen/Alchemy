@@ -220,7 +220,7 @@ Run `npm run content:audit` to check the Companion definition, summon card, and 
 
 ## Add a new talent
 
-Behavioral contracts: [Talent manifests and progression](./TALENT_RULES.md#talent-manifests-and-progression). Read the applicable combat rule when adding a new mechanic.
+For XP, row prerequisites, and resets, see [Talent manifests and progression](./TALENT_RULES.md#talent-manifests-and-progression).
 
 Define talents in the ordered `src/lib/game-data/talents/talent-rows.ts` catalog. Each keyword builder fixes the keyword; the first call declares saved ID and name, and the second supplies icon, description, and typed bonus fields. Preserve row order because offers and progression use it.
 
@@ -229,15 +229,11 @@ Numeric and boolean fields set their authored values; arrays concatenate. Wrap a
 1. Ordinary bonus field types and neutral manifest defaults derive from the catalog. Register only Homestead-only fields and nonzero defaults (such as `healMultiplier: 1`) in `talents/manifest-defaults.ts`. Numeric fields start at zero, flags at false, arrays and dictionaries empty, and threshold rewards at null. `talent-effect-manifest.ts` re-exports the derived type.
 2. Add the talent row and register its Lucide icon in `src/features/alchemy/shared/config/talent-icons.ts`. `talent-pool-definitions.ts` owns the derived ID and keyword indexes; the talent barrel exposes the catalog.
 3. Keyword portrait art (new keyword or replacement art) — [Asset workflow § Add or replace game art](./WORKFLOWS-ASSETS.md#add-or-replace-game-art) (`scripts/assets/talent-assets.mjs` + `talentArt` in `src/lib/game-data/assets.ts`)
-4. XP is keyword-based — `src/lib/game-data/talents/progression.ts` — no per-talent XP hook unless the keyword is new
-
-Talent trees accept any count ≥ 1 in rows of 1/2/3/4, with overflow in its own row.
+4. Adding the first Talent for a keyword automatically makes that keyword eligible for card XP. A separate award is needed only for a distinct event, such as a successful Dodge. See [Add a new keyword](#add-a-new-keyword).
 
 `tests/lib/game-data/talent-effect-invariants.test.ts` must stay green: every manifest field is written by a talent or homestead key (or an explicit unused allowlist), and exclusive non-boolean fields have a single writer unless they are arrays. New talent mechanics need focused gameplay tests that demonstrate their conditions and player-facing outcomes. There is no automatic scan proving that every authored field has a consumer; catalog wiring checks do not establish reachability or correct combat behavior. Talent descriptions are free text with no numeric parity lint (typography lint still applies — run `npm run content:audit`) — keep them in lockstep with effects by hand.
 
 Add a `talentArt` entry when art is ready; missing-art and keyboard behavior follow [UI component conventions](./UI.md#component-conventions).
-
-New keywords still follow [Add a new keyword](./CONTENT_AUTHORING.md#add-a-new-keyword) first.
 
 ## Add a homestead upgrade
 

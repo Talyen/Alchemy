@@ -1,7 +1,7 @@
 import { normalizeUnlockedTalents } from "./compute";
 import type { KeywordId } from "../types";
 import { countImplementedTalents, getAllocatableTalentChoices, getTalentTreeKeywordView } from "./choices";
-import { computeTalentPoints, type TalentXP } from "./progression";
+import { computeTalentPoints, countUnspentTalentPoints, type TalentXP } from "./progression";
 import { getTalentById } from "./talent-pool-definitions";
 import type { UnlockedTalents } from "./types";
 
@@ -18,10 +18,10 @@ export type UnlockTalentResult = { ok: true } | { ok: false; reason: UnlockTalen
 export function hasUnspentTalentPoint(talentXP: TalentXP, unlockedTalents: UnlockedTalents): boolean {
   let normalized: UnlockedTalents | undefined;
   return getTalentTreeKeywordView().some((keywordId) => {
-    const points = Math.min(computeTalentPoints(talentXP[keywordId] ?? 0), countImplementedTalents(keywordId));
+    const points = computeTalentPoints(talentXP[keywordId] ?? 0);
     if (points === 0) return false;
     normalized ??= normalizeUnlockedTalents(unlockedTalents);
-    return points > (normalized[keywordId]?.length ?? 0);
+    return countUnspentTalentPoints(points, normalized[keywordId]?.length ?? 0, countImplementedTalents(keywordId)) > 0;
   });
 }
 
@@ -39,8 +39,10 @@ function canUnlockNormalizedTalent(
   const unlockedIds = (normalized ? unlockedTalents : normalizeUnlockedTalents(unlockedTalents))[keywordId] ?? [];
   if (unlockedIds.includes(talentId)) return { ok: false, reason: "already-unlocked" };
 
-  const points = Math.min(computeTalentPoints(talentXP[keywordId] ?? 0), countImplementedTalents(keywordId));
-  if (!(points > unlockedIds.length)) return { ok: false, reason: "no-unspent-points" };
+  const points = computeTalentPoints(talentXP[keywordId] ?? 0);
+  if (countUnspentTalentPoints(points, unlockedIds.length, countImplementedTalents(keywordId)) === 0) {
+    return { ok: false, reason: "no-unspent-points" };
+  }
 
   if (!getAllocatableTalentChoices(keywordId, unlockedIds).some((entry) => entry.id === talentId)) {
     return { ok: false, reason: "not-eligible-choice" };
