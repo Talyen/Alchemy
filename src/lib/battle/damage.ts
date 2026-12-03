@@ -137,14 +137,6 @@ export function dealDamageToEnemy(
 ) {
   if (state.enemyHealth <= 0 || state.playerHealth <= 0) return state;
   const { damageTypePool: _pool, ...resolvedEffect } = effect;
-  // Echoes are secondary actions, so capture the turn's earned sequence bonus
-  // before their scope suppresses it. Other damage modifiers remain live.
-  const sequenceBonus =
-    context?.damageEffects && card.tags?.includes("archery") && readCombatFlag(state, "archerySecondCardActive")
-      ? state.talentEffects.archerySecondCardDamage
-      : 0;
-  const captureDamageEffect = (packet: DamageEffect) =>
-    context?.damageEffects?.push({ ...packet, amount: packet.amount + sequenceBonus });
   // Attempt-scoped bonuses precede Dodge; next-hit bonuses are spent only on contact.
   const companionBonus = context?.companionAttackBonus?.amount ?? 0;
   if (context?.companionAttackBonus) context.companionAttackBonus.amount = 0;
@@ -164,12 +156,9 @@ export function dealDamageToEnemy(
     observeAttackPower(state, packet, 0);
     return state;
   }
+  if (context?.attackAttempted) context.attackAttempted.value = true;
   const dodged = tryDodgePlayerAttackPacket(state, combatTexts, context?.feedback);
   if (dodged) {
-    // A dodge deals no damage, so dodged packets stay out of the resolved
-    // damage that Unique repeats and Archery echoes replay. The attempt still
-    // counts for encounter reactions through the shared attempt cell.
-    if (context?.attackAttempted) context.attackAttempted.value = true;
     const bleed = state.gearEffects.bleedOnEnemyDodge;
     if (bleed <= 0 || packet.damageType !== "bleed" || context?.origin === "companion") return dodged;
     const cut = addEnemyStatus(dodged, "bleed", bleed, { attackBuildup: false });
@@ -179,7 +168,14 @@ export function dealDamageToEnemy(
     return cut;
   }
 
-  captureDamageEffect(packet);
+  if (context?.damageEffects) {
+    // Echoes run in a secondary action. Capture the earned sequence bonus while it is still active.
+    const sequenceBonus =
+      card.tags?.includes("archery") && readCombatFlag(state, "archerySecondCardActive")
+        ? state.talentEffects.archerySecondCardDamage
+        : 0;
+    context.damageEffects.push({ ...packet, amount: packet.amount + sequenceBonus });
+  }
   const reactionEligible = canInitiateElementalReaction(state, context);
   const shatter =
     reactionEligible &&

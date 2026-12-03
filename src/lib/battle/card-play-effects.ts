@@ -68,8 +68,6 @@ function resolveCardEffectChainCore(
     ...(options.eligibility ? { eligibility: options.eligibility } : {}),
   });
   const reacted = resolvePendingBattleReactions(talentPlay, combatTexts);
-  const damageEffects = options.damageEffects ?? [];
-  const repeatedDamageEffects: NonNullable<CardEffectResolutionContext["damageEffects"]> = [];
   let nextState = reacted;
   let attackAttempted = false;
   let repeatAttackAttempted: boolean | undefined;
@@ -78,13 +76,10 @@ function resolveCardEffectChainCore(
     if (copy > 0 && getBattleOutcome(nextState) !== null) break;
     // Each copy starts an attack; an earlier copy may have spent the penalty.
     const concussion = nextState.flags.concussionReady;
-    // Dodged packets mark the attempt cell without joining the resolved damage
-    // that Unique repeats and Archery echoes replay.
     const attemptCell = { value: false };
-    const copyDamageEffects = copy === 0 ? damageEffects : repeatedDamageEffects;
     nextState = applyCardEffects(nextState, card, combatTexts, {
       origin: options.playedCard ? "played-card" : "triggered-card",
-      damageEffects: copyDamageEffects,
+      ...(copy === 0 && options.damageEffects ? { damageEffects: options.damageEffects } : {}),
       attackAttempted: attemptCell,
       ...(options.thornsPaid === undefined ? {} : { thornsPaid: options.thornsPaid }),
       ...(concussion ? { damageMultiplier: 0.75 } : {}),
@@ -92,10 +87,10 @@ function resolveCardEffectChainCore(
       ...(options.guaranteedCrit === undefined ? {} : { guaranteedCrit: options.guaranteedCrit }),
       ...(options.lastArcheryDamagePercent ? { lastArcheryDamagePercent: options.lastArcheryDamagePercent } : {}),
     });
-    const attempted = copyDamageEffects.length > 0 || attemptCell.value;
-    if (copy === 0) attackAttempted = attempted;
-    else repeatAttackAttempted = attempted;
-    if (concussion && attempted) nextState = { ...nextState, flags: { ...nextState.flags, concussionReady: false } };
+    if (copy === 0) attackAttempted = attemptCell.value;
+    else repeatAttackAttempted = attemptCell.value;
+    if (concussion && attemptCell.value)
+      nextState = { ...nextState, flags: { ...nextState.flags, concussionReady: false } };
     nextState = applyPotionUseTrinkets(nextState, card, combatTexts);
   }
   // A full-card repeat repeats effects and Potion use, but rewards the play once.

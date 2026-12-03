@@ -4,6 +4,7 @@ import { applyCardEffects } from "@/lib/battle/effect-handlers";
 import { applyBlockReward, removeHarmfulPlayerStatuses } from "@/lib/battle/player-rewards";
 import { applyPlayerStatusEffect } from "@/lib/battle/status-player";
 import { resolveEnemyAttackHit } from "@/lib/battle/enemy-attack-hit";
+import { processEnemyTraits } from "@/lib/battle/enemy-turn-traits";
 import { paceCombatMagnitude } from "@/lib/battle/fight-pacing";
 import { patchBattleState } from "../../fixtures/battle";
 
@@ -100,6 +101,23 @@ describe("status reward interactions", () => {
     expect(next.enemyHealth).toBeLessThan(100);
     expect(next.playerHealth).toBe(reward === "healing" ? 20 : 18);
   });
+  it("Radiant Judgment can deplete Block without triggering Watchdog", () => {
+    const state = patchBattleState({
+      turn: 2,
+      currentEnemy: { traits: [{ id: "radiant-judgment", title: "Radiant Judgment", description: "" }] },
+      playerHealth: 10,
+      playerMaxHealth: 40,
+      playerStatuses: { block: 1 },
+      activeCompanion: companionLibrary.wolf,
+      talentEffects: { companionAttackOnBlockDepletedBelowHalf: true, blockDepletedHeal: 2 },
+      rng: () => 0.99,
+    });
+    const next = processEnemyTraits(state, []);
+    expect(next.playerStatuses.block).toBe(0);
+    expect(next.playerHealth).toBe(12);
+    expect(next.enemyHealth).toBe(state.enemyHealth);
+  });
+
   it("does not trigger depletion rewards for partial Block loss", () => {
     const state = patchBattleState({
       playerHealth: 10,

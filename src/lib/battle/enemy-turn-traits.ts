@@ -9,7 +9,7 @@ import {
 import { logError } from "../error-logger";
 import type { BattleState, CombatTextEvent } from "./types";
 import { addEnemyMitigation } from "./enemy-mitigation-state";
-import { resolveEnemyAttackHit } from "./enemy-attack-hit";
+import { processEnemyDamageEffect } from "./enemy-attack-damage";
 import { getBattleOutcome } from "./battle-outcome";
 import { hasEnemyTrait } from "./encounter-trait-state";
 import { CRIMSON_PULSE_TURN_INTERVAL } from "@/lib/game-constants";
@@ -29,12 +29,11 @@ export function processEnemyTraits(state: BattleState, combatTexts: CombatTextEv
     const damageType = Object.hasOwn(ENEMY_TURN_START_DAMAGE, trait.id) ? ENEMY_TURN_START_DAMAGE[trait.id] : undefined;
     const damageInterval = trait.id === "crimson-pulse" ? CRIMSON_PULSE_TURN_INTERVAL : 2;
     if (damageType && state.turn % damageInterval === 0) {
-      nextState = resolveEnemyAttackHit(
+      nextState = processEnemyDamageEffect(
         recordEnemyAbilityActivation(nextState, trait.id),
         { kind: "damage", damageType, amount: 1 },
         combatTexts,
-        { canDodge: false },
-      ).state;
+      );
       continue;
     }
     const gain = ENEMY_TURN_START_GAINS.get(trait.id);

@@ -29,11 +29,9 @@ const NATIVE_STATUS_TRAITS = [
 export function applyNativeHitFollowups(
   state: BattleState,
   context: EnemyAbilityContext,
-  landed: boolean,
   combatTexts: CombatTextEvent[],
 ): BattleState {
   let nextState = state;
-  if (!landed) return nextState;
   if (context.vampireBonus) {
     nextState = recordEnemyAbilityActivation(nextState, "vampire");
     const result = resolveEnemyAttackHit(
@@ -98,7 +96,6 @@ export function applyNativeHitFollowups(
     emitStatusText(combatTexts, "enemy", "block", 1);
     nextState = addEnemyMitigation(nextState, "block", 1);
   }
-  if (getBattleOutcome(nextState) !== null) return nextState;
   return nextState;
 }
 

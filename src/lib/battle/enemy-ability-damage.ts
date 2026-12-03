@@ -63,10 +63,6 @@ export function createEnemyAbilityContext(state: BattleState, damaging: boolean)
   };
 }
 
-function recordEnemyAbilityHit(context: EnemyAbilityContext, hit: { landed: boolean }): void {
-  context.landed ||= hit.landed;
-}
-
 function applyHitRewards(state: BattleState, damageType: DamageType, combatTexts: CombatTextEvent[]): BattleState {
   let nextState = state;
   const reward = (traitId: string, kind: "heal" | "block" | "armor" | "forge") => {
@@ -223,23 +219,24 @@ export function applyAbilityDamage(
   nextState = result.state;
   if (context.soulHarvest === "leech" && result.resolvedDamage > 0)
     nextState = recordEnemyAbilityActivation(nextState, "soul-harvest");
-  recordEnemyAbilityHit(context, result);
-  if (banditBonus && result.landed) {
+  if (!result.landed) return nextState;
+  context.landed = true;
+  if (banditBonus) {
     nextState = recordEnemyAbilityActivation(setFlag(nextState, "enemyFirstHitDoubleUsed", true), "bandit");
   }
-  if (result.landed && getBattleOutcome(nextState) === null) {
-    nextState = applyHitRewards(nextState, effect.damageType, combatTexts);
-    if (condemn && getBattleOutcome(nextState) === null) {
-      nextState = resolveEnemyAttackHit(
-        recordEnemyAbilityActivation(nextState, "inquisitor"),
-        { kind: "damage", damageType: "holy", amount: 1 },
-        combatTexts,
-        { canDodge: false },
-      ).state;
-    }
-    nextState = applyNativeHitFollowups(nextState, context, true, combatTexts);
+  if (getBattleOutcome(nextState) !== null) return nextState;
+  nextState = applyHitRewards(nextState, effect.damageType, combatTexts);
+  if (condemn && getBattleOutcome(nextState) === null) {
+    nextState = resolveEnemyAttackHit(
+      recordEnemyAbilityActivation(nextState, "inquisitor"),
+      { kind: "damage", damageType: "holy", amount: 1 },
+      combatTexts,
+      { canDodge: false },
+    ).state;
   }
-  if (result.landed && getBattleOutcome(nextState) === null && hasEnemyTrait(nextState, "self-sacrifice")) {
+  if (getBattleOutcome(nextState) !== null) return nextState;
+  nextState = applyNativeHitFollowups(nextState, context, combatTexts);
+  if (getBattleOutcome(nextState) === null && hasEnemyTrait(nextState, "self-sacrifice")) {
     const before = nextState.enemyHealth;
     nextState = damageEnemyHealth(recordEnemyAbilityActivation(nextState, "self-sacrifice"), 1).state;
     emitDamageText(combatTexts, "enemy", "health", 1);

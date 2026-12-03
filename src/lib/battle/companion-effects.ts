@@ -52,7 +52,6 @@ export function resolveCompanionTurnStart(
   const resolved = resolveSecondaryAction(state, "companion", (s) => {
     const burningEnemy = s.enemyStatuses.burn > 0;
     const companionAttackBonus = { amount: s.flags.companionNextAttackBonus };
-    const damageEffects: NonNullable<CardEffectResolutionContext["damageEffects"]> = [];
     const attackAttempted = { value: false };
     let damageDealt = 0;
     let damagePackets = 0;
@@ -61,7 +60,6 @@ export function resolveCompanionTurnStart(
         manaAtStart: s.mana,
         companionAttackBonus,
         origin: "companion",
-        damageEffects,
         attackAttempted,
         onDamageDealt: (amount) => {
           damageDealt += amount;
@@ -80,7 +78,7 @@ export function resolveCompanionTurnStart(
         },
       }),
       texts,
-      damageEffects.length > 0 || attackAttempted.value,
+      attackAttempted.value,
     );
 
     afterEffects = {
