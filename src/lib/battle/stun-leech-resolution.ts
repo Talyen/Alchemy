@@ -203,23 +203,22 @@ export function payPendingBleedLeech(
   combatTexts: CombatTextEvent[],
   afflicted = state.enemyStatuses.poison > 0 || state.enemyStatuses.bleed > 0,
   bleedHealthDamage = Math.max(0, preHitHealth - state.enemyHealth),
+  naturalTickLeechPercent = 0,
 ): BattleState {
   const leechAmount = state.pendingBleedLeechHealing;
-  if (leechAmount <= 0) return state;
+  if (leechAmount <= 0 && naturalTickLeechPercent <= 0) return state;
 
-  let nextState: BattleState = {
+  const cleared: BattleState = {
     ...state,
     pendingBleedLeechHealing: 0,
     pendingCardBleedLeechHealing: 0,
   };
-  const leechPaid = Math.min(leechAmount, bleedHealthDamage);
-  if (leechPaid > 0) {
-    nextState = applyScaledLeechHealing(nextState, computeLeechHeal(leechPaid), combatTexts, {
-      afflicted,
-      cardHealing: state.pendingCardBleedLeechHealing > 0,
-    });
-  }
-  return nextState;
+  const queuedHealing = computeLeechHeal(Math.min(leechAmount, bleedHealthDamage));
+  const tickHealing = scalePercent(bleedHealthDamage, naturalTickLeechPercent);
+  return applyScaledLeechHealing(cleared, Math.max(queuedHealing, tickHealing), combatTexts, {
+    afflicted,
+    cardHealing: queuedHealing >= tickHealing && state.pendingCardBleedLeechHealing > 0,
+  });
 }
 
 function applyStunTrinketEffects(state: BattleState, combatTexts?: CombatTextEvent[]): BattleState {

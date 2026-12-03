@@ -10,6 +10,8 @@ import { applyPotionMultiplier, scalePercent } from "./amount-helpers";
 import type { BattleCard, BattleCardEffect } from "@/lib/game-data";
 import { CRACKED_HALO_DAMAGE_BONUS, UNIQUE_GEAR_COMBAT } from "../game-constants";
 import { addGoldWithCombatText } from "./player-rewards";
+import { addEnemyStatus } from "./status-state";
+import { emitStatusText } from "./combat-text-events";
 import { computeCardAttackPower, computeCardDamageToEnemy } from "./damage-calc";
 import { computeBaseDamage } from "./player-damage-base";
 import { resolvePlayerHit } from "./hit-resolution";
@@ -168,7 +170,11 @@ export function dealDamageToEnemy(
     // damage that Unique repeats and Archery echoes replay. The attempt still
     // counts for encounter reactions through the shared attempt cell.
     if (context?.attackAttempted) context.attackAttempted.value = true;
-    return dodged;
+    const bleed = state.gearEffects.bleedOnEnemyDodge;
+    if (bleed <= 0 || packet.damageType !== "bleed" || context?.origin === "companion") return dodged;
+    const cut = addEnemyStatus(dodged, "bleed", bleed, { attackBuildup: false });
+    emitStatusText(combatTexts, "enemy", "bleed", cut.enemyStatuses.bleed - dodged.enemyStatuses.bleed);
+    return cut;
   }
 
   captureDamageEffect(packet);
@@ -283,13 +289,18 @@ export function dealDamageToEnemy(
     hasHalo && haloHits < 2
       ? { ...damageState, flags: { ...damageState.flags, crackedHaloAttackHitsThisTurn: haloHits + 1 } }
       : damageState;
-  const { nextState, modifiedDamage, critical, bonusFreezeBuildup } = computeCardDamageToEnemy(hitState, packet, card, {
-    manaAtStart: hitState.mana,
-    ...context,
-    guaranteedCrit: context?.guaranteedCrit === true,
-    baseDamageBonus,
-    enemyHitFlatBonus: haloBonus,
-  });
+  const { nextState, modifiedDamage, critical, bonusFreezeBuildup, blockAbsorbed } = computeCardDamageToEnemy(
+    hitState,
+    packet,
+    card,
+    {
+      manaAtStart: hitState.mana,
+      ...context,
+      guaranteedCrit: context?.guaranteedCrit === true,
+      baseDamageBonus,
+      enemyHitFlatBonus: haloBonus,
+    },
+  );
   const viper =
     context?.origin === "played-card" &&
     packet.damageType === "physical" &&
@@ -307,6 +318,7 @@ export function dealDamageToEnemy(
       effect: packet,
       resolvedDamage: modifiedDamage,
       bonusFreezeBuildup,
+      blockAbsorbed,
       critical,
       origin: context?.origin,
       attackLeechBlock: context?.attackLeechBlock,

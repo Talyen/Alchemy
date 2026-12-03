@@ -1,3 +1,5 @@
+import { getEditableCorruptionTargets, updateCardNumericValue } from "@/lib/corruption";
+import { getCardEffect, type BattleCard } from "@/lib/game-data";
 import { rollBattleChance } from "./chance-roll";
 import { resolveFollowUpHit } from "./follow-up-hit-resolution";
 import {
@@ -27,6 +29,20 @@ import {
   WISH_TRINKET_FORK_PERCENT,
 } from "../game-constants";
 
+export function upgradeWishCard(card: BattleCard): BattleCard {
+  // Widen upper bounds before raising lower bounds: intermediate cards must
+  // remain valid even when an authored random range starts with equal bounds.
+  const targets = getEditableCorruptionTargets(card).sort(
+    (a, b) => Number(b.field === "maxAmount") - Number(a.field === "maxAmount"),
+  );
+  return targets.reduce((next, target) => {
+    const effect = getCardEffect(next.effects, target);
+    // An upgrade must not raise a cost, including a shared Deal/Receive amount.
+    if (!effect || target.affectsCost) return next;
+    return updateCardNumericValue(next, target, target.value + 1);
+  }, card);
+}
+
 export function resolveWishRewards(
   state: BattleState,
   count: number,
@@ -39,6 +55,10 @@ export function resolveWishRewards(
     texts,
     (current) => {
       const eligibility = current;
+      if (current.gearEffects.wishUpgradesTopCard > 0) {
+        const topCard = current.deck.at(-1);
+        if (topCard) current = { ...current, deck: [...current.deck.slice(0, -1), upgradeWishCard(topCard)] };
+      }
       const settle = (next: BattleState) => (reactions.kind === "each-step" ? reactions.settle(next, texts) : next);
       if (hasEnemyTrait(current, "jealous"))
         current = {

@@ -2,8 +2,6 @@ import { recordNaturalReactionTick } from "./elemental-reaction-state";
 import { rollBattleChance } from "./chance-roll";
 import { resolveBattleSequence } from "./battle-sequence";
 import { checkHealthThresholds } from "./status-player";
-import { hasEncounterBenefit } from "./encounter-trait-state";
-import { LABYRINTH_MODIFIER_CONFIG } from "../game-constants";
 import type { BattleState, CombatTextEvent } from "./types";
 import { applyPlayerCombatDamage, playerHealthLostToDamage } from "./health-state";
 import { getBattleOutcome } from "./battle-outcome";
@@ -12,6 +10,7 @@ import {
   decayArmorAfterDamage,
   decayHalvedStatus,
   decayPoisonStacks,
+  getEnemyPoisonDecay,
   mitigatePlayerStatusDamage,
 } from "./status-helpers";
 import { POISON_GAIN_AMOUNT } from "../game-constants";
@@ -48,10 +47,8 @@ export function tickEnemyPoison(state: BattleState, combatTexts: CombatTextEvent
   if (rollBattleChance(state.talentEffects.poisonGainChance, state)) {
     nextPoison += POISON_GAIN_AMOUNT;
   } else if (!isFrozenPreserved && !(natural && state.flags.preserveEnemyPoison)) {
-    nextPoison = decayPoisonStacks(
-      nextPoison,
-      hasEncounterBenefit(state, "venomous") ? LABYRINTH_MODIFIER_CONFIG.half : 1,
-    );
+    const { multiplier, reduction } = getEnemyPoisonDecay(state);
+    nextPoison = decayPoisonStacks(nextPoison, multiplier, reduction);
   }
   const ticked =
     natural && state.flags.preserveEnemyPoison
@@ -78,7 +75,14 @@ function tickBleed(state: BattleState, combatTexts: CombatTextEvent[]) {
   const nextBleed = state.gearEffects.bleedDecaysByHalf > 0 ? decayHalvedStatus(damage) : 0;
   return dealEnemyDotTick(state, "bleed", finalDamage, nextBleed, combatTexts, (nextState, hit) => {
     const recorded = recordNaturalReactionTick(nextState, "bleed", hit.healthDamage);
-    const afterLeech = payPendingBleedLeech(healthBeforeBleed, recorded, combatTexts, true, hit.healthDamage);
+    const afterLeech = payPendingBleedLeech(
+      healthBeforeBleed,
+      recorded,
+      combatTexts,
+      true,
+      hit.healthDamage,
+      state.gearEffects.bleedTickLeechPercent,
+    );
     const retainedLeech = {
       ...afterLeech,
       pendingBleedLeechHealing: Math.min(nextBleed, decayHalvedStatus(state.pendingBleedLeechHealing)),

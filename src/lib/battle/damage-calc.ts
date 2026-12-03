@@ -300,6 +300,7 @@ export function computeCardDamageToEnemy(
       : 0;
   return {
     ...hit,
+    blockAbsorbed,
     nextState:
       hawkEyeCritReady && !gildedSealReady && hit.modifiedDamage > 0
         ? setFlag(hit.nextState, "hawkEyeReady", false)

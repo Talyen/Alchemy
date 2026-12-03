@@ -1,12 +1,12 @@
 import { isPlayerDefeated } from "./battle-outcome";
 import { hasEncounterBenefit } from "./encounter-trait-state";
-import { LABYRINTH_MODIFIER_CONFIG } from "../game-constants";
 import type { BattleState, CombatTextEvent } from "./types";
 import { damageEnemyHealth, type EnemyHitHealth } from "./health-state";
 import { setEnemyStatus } from "./status-state";
 import {
   decayHalvedStatus,
   decayPoisonStacks,
+  getEnemyPoisonDecay,
   decayArmorAfterDamage,
   applyPoisonDamageArmorRider,
   getEnemyDamageMultiplier,
@@ -156,6 +156,7 @@ export function projectEnemyDotDamage(
     | "talentEffects"
     | "gearEffects"
     | "encounterBenefits"
+    | "exhausted"
     | "playerHealth"
     | "playerMaxHealth"
   >,
@@ -188,14 +189,13 @@ export function projectEnemyDotDamage(
   // Natural ticks and detonations share the live multiplication order.
   // Remaining-tick projections freeze these inputs and round every tick.
   const poisonMultiplier = status === "poison" ? getPoisonDamageMultiplierAgainstBleeding(state) : 1;
-  const poisonDecayMultiplier =
-    status === "poison" && hasEncounterBenefit(state, "venomous") ? LABYRINTH_MODIFIER_CONFIG.half : 1;
+  const poisonDecay = status === "poison" && mode === "remaining-ticks" ? getEnemyPoisonDecay(state) : undefined;
   while (stacks > 0) {
     finalDamage += Math.round((stacks + bonus) * multiplier * poisonMultiplier);
     if (mode === "next-tick") break;
     stacks =
       status === "poison"
-        ? decayPoisonStacks(stacks, poisonDecayMultiplier)
+        ? decayPoisonStacks(stacks, poisonDecay?.multiplier, poisonDecay?.reduction)
         : status === "burn" || (status === "bleed" && state.gearEffects.bleedDecaysByHalf > 0)
           ? decayHalvedStatus(stacks)
           : 0;

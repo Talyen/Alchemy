@@ -163,6 +163,14 @@ export function createPlayerResourceResolver(port: PlayerResourceResolutionPort)
     if (nextState.gearEffects.healOnCombatGoldGain > 0) {
       nextState = applyHealingWithCombatText(nextState, nextState.gearEffects.healOnCombatGoldGain, combatTexts ?? []);
     }
+    if (
+      options?.theft &&
+      state.enemyHealth > 0 &&
+      state.gearEffects.manaOnGoldTheft > 0 &&
+      !isPlayerDefeated(nextState)
+    ) {
+      nextState = gainManaWithCombatText(nextState, state.gearEffects.manaOnGoldTheft, combatTexts);
+    }
     return state.gearEffects.goldGrantsForgeAndHoly > 0 ? addForgeToPlayer(nextState, 1, combatTexts) : nextState;
   }
 

@@ -1,5 +1,5 @@
 import type { EnemyAttackEffect } from "@/lib/game-data";
-import { applyHealingWithCombatText } from "./player-rewards";
+import { applyBlockReward, applyHealingWithCombatText } from "./player-rewards";
 import { emitDamageText, emitNoticeText } from "./combat-text-events";
 import { resolvePlayerHit } from "./hit-resolution";
 import { resolveFollowUpHit } from "./follow-up-hit-resolution";
@@ -67,6 +67,9 @@ function resolvePostDamageThresholds(
   nextState = applyVanguardCrestAfterBlock(nextState, blockAbsorb, remainingDamage, combatTexts);
   nextState = checkHealthThresholds(prevHealth, healthAfterHit, nextState, combatTexts);
   nextState = applyArmorLossAttackRetaliation(nextState, armorLost, combatTexts);
+  if (armorLost > 0 && state.gearEffects.blockFromForgeOnArmorDecay > 0 && getBattleOutcome(nextState) === null) {
+    nextState = applyBlockReward(nextState, state.playerStatuses.forge, combatTexts);
+  }
   return nextState;
 }
 

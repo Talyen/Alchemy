@@ -6,6 +6,8 @@ import type { BattleResolutionContext } from "./types";
 import { processCompanionTurnStart } from "./companion";
 import { deliverPendingHandCards, refillEmptyDrawPile } from "./draw";
 import { applyHealingWithCombatText } from "./player-rewards";
+import { halveRounded } from "./amount-helpers";
+import { resolveFollowUpHit } from "./follow-up-hit-resolution";
 import { LABYRINTH_MODIFIER_CONFIG } from "../game-constants";
 import { tickEnemyStatuses, tickPlayerStatuses } from "./status-ticks";
 import { resolvePlayerCrowdControlTriggers } from "./status-cc";
@@ -156,11 +158,18 @@ function resolveEnemyTurn(state: BattleState): Exclude<EndPlayerTurnResolution, 
 
 export function endPlayerTurn(state: BattleState): EndPlayerTurnResolution {
   const endingTexts: CombatTextEvent[] = [];
-  const healedState =
-    hasEncounterBenefit(state, "restorative") && getBattleOutcome(state) === null
-      ? applyHealingWithCombatText(state, LABYRINTH_MODIFIER_CONFIG.healingPerTurn, endingTexts)
-      : state;
-  const settled = resolvePendingBattleReactions(healedState, endingTexts);
+  let next = state;
+  if (hasEncounterBenefit(state, "restorative") && getBattleOutcome(state) === null) {
+    next = applyHealingWithCombatText(next, LABYRINTH_MODIFIER_CONFIG.healingPerTurn, endingTexts);
+  }
+  if (state.gearEffects.turnEndFreezeFromMana > 0 && state.mana > 0 && getBattleOutcome(next) === null) {
+    next = resolveFollowUpHit(
+      next,
+      { source: "player-follow-up", damageType: "freeze", amount: halveRounded(state.mana) },
+      endingTexts,
+    );
+  }
+  const settled = resolvePendingBattleReactions(next, endingTexts);
   // Give the hero a chance to respond to incoming damage over time before passing control.
   const afterPlayerTurn = settled.playerStatuses.haste > 0 ? settled : tickPlayerStatuses(settled, endingTexts);
   if (getBattleOutcome(afterPlayerTurn) !== null) {

@@ -32,10 +32,18 @@ export function decayHalvedStatus(value: number) {
   return halveRounded(value);
 }
 
-export function decayPoisonStacks(stacks: number, decayMultiplier = 1): number {
+export function decayPoisonStacks(stacks: number, decayMultiplier = 1, decayReduction = 0): number {
   if (stacks <= 0) return 0;
-  const decay = Math.max(1, Math.round((stacks * POISON_DECAY_PERCENT * decayMultiplier) / PERCENT_DENOMINATOR));
-  return Math.max(0, stacks - decay);
+  const decay = Math.round((stacks * POISON_DECAY_PERCENT * decayMultiplier) / PERCENT_DENOMINATOR);
+  return Math.max(0, stacks - Math.max(1, decay - decayReduction));
+}
+
+export function getEnemyPoisonDecay(state: Pick<BattleState, "encounterBenefits" | "exhausted" | "gearEffects">) {
+  const reductionPerCard = state.gearEffects.poisonDecayReductionPerConsumed;
+  return {
+    multiplier: hasEncounterBenefit(state, "venomous") ? LABYRINTH_MODIFIER_CONFIG.half : 1,
+    reduction: reductionPerCard > 0 ? state.exhausted.filter((card) => card.consume).length * reductionPerCard : 0,
+  };
 }
 
 export function getBurnBonusToBleedingMultiplier(state: Pick<BattleState, "enemyStatuses" | "gearEffects">): number {

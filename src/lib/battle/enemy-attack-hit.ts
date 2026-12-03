@@ -113,6 +113,22 @@ function applyDodgeCounterAttacks(
   }
   nextState = resolvePendingBattleReactions(nextState, combatTexts);
   if (isPlayerDefeated(nextState)) return nextState;
+  if (
+    eligibility.gearEffects.dodgeNatureFromThornsWithArmor > 0 &&
+    eligibility.playerStatuses.armor > 0 &&
+    eligibility.playerStatuses.thorns > 0 &&
+    nextState.enemyHealth > 0
+  ) {
+    nextState = resolveSecondaryAction(nextState, "retaliation", (current) =>
+      resolveFollowUpHit(
+        current,
+        { source: "player-follow-up", damageType: "nature", amount: eligibility.playerStatuses.thorns },
+        combatTexts,
+      ),
+    );
+    nextState = resolvePendingBattleReactions(nextState, combatTexts);
+    if (isPlayerDefeated(nextState)) return nextState;
+  }
   if (nextState.talentEffects.goldOnDodge > 0 && rollBattleChance(REACTIVE_REWARD_CHANCES.luckyFoot, nextState)) {
     nextState = addGoldWithCombatText(nextState, nextState.talentEffects.goldOnDodge, combatTexts);
   }

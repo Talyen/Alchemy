@@ -8,7 +8,13 @@ import {
 } from "./player-hit-core";
 import type { CardHitRequest, HitFacts, HitRequest } from "./player-hit-core";
 import { BLACKFLETCH_EXECUTE_HEALTH_PERCENT, PERCENT_DENOMINATOR } from "../game-constants";
-import { addGoldWithCombatText, applyHitEpilogue } from "./player-rewards";
+import {
+  addGoldWithCombatText,
+  addPlayerStatusWithCombatText,
+  applyHitEpilogue,
+  removeHarmfulPlayerStatuses,
+} from "./player-rewards";
+import { halveRounded } from "./amount-helpers";
 import { computeReflectedHolyDamageToEnemy } from "./damage-calc";
 import { applyDamageStatuses, applyPoisonTalentRiders } from "./damage-status-riders";
 import { detonateEnemyStatuses } from "./dot-resolve";
@@ -134,7 +140,7 @@ function resolveCardHit(
   settleReactions?: SettleHitReactions,
 ): BattleState {
   request = { ...request, forgeTriggers: request.forgeTriggers ?? new Set<string>() };
-  const { card, effect, resolvedDamage: modifiedDamage, onDamageDealt } = request;
+  const { card, effect, resolvedDamage: modifiedDamage, blockAbsorbed = 0, onDamageDealt } = request;
   const companionAttack = request.origin === "companion";
   const eligibility = state;
   // Eligibility precedes purge, but Health facts describe the target after purge.
@@ -152,6 +158,16 @@ function resolveCardHit(
   nextState = applyIronGuardReward(nextState, effect.damageType, facts.healthDamage, combatTexts);
   if (effect.damageType === "bleed") nextState = applyBleedDamageDraw(nextState, facts.healthDamage, combatTexts);
   if (effect.damageType === "burn") nextState = applyBurnDamageDraw(nextState, facts.healthDamage, combatTexts);
+
+  if (
+    !companionAttack &&
+    eligibility.gearEffects.thornsFromBlockedArchery > 0 &&
+    card.tags?.includes("archery") &&
+    blockAbsorbed > 0 &&
+    !isPlayerDefeated(nextState)
+  ) {
+    nextState = addPlayerStatusWithCombatText(nextState, "thorns", halveRounded(blockAbsorbed), combatTexts);
+  }
 
   if (isPlayerDefeated(nextState)) {
     // Bloodrush can invoke an Emergency Wish whose retaliation is fatal.
@@ -182,6 +198,15 @@ function resolveCardHit(
     nextState = drawKeywordCard(nextState, "companion", { combatTexts });
   }
   if (effect.damageType === "holy") {
+    if (
+      !companionAttack &&
+      eligibility.gearEffects.holyHitCleanseAtFullHealth > 0 &&
+      eligibility.playerHealth === eligibility.playerMaxHealth &&
+      facts.healthDamage > 0 &&
+      !isPlayerDefeated(nextState)
+    ) {
+      nextState = removeHarmfulPlayerStatuses(nextState, 1, combatTexts);
+    }
     nextState = applyHolyDamageRiders(
       nextState,
       card,

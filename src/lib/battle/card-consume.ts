@@ -1,7 +1,13 @@
 import { rollBattleChance } from "./chance-roll";
 import { resolvePendingBattleReactions } from "./enemy-attack-damage";
 import { drawFromState, applyDrawResult, refillEmptyDrawPile } from "./draw";
-import { addGoldWithCombatText, applyHealingWithCombatText, gainManaWithCombatText } from "./player-rewards";
+import {
+  addGoldWithCombatText,
+  applyBlockReward,
+  applyHealingWithCombatText,
+  gainManaWithCombatText,
+} from "./player-rewards";
+import { halveRounded } from "./amount-helpers";
 import { isCompanionSummonCard, type BattleCard } from "@/lib/game-data";
 import type { BattleState, CombatTextEvent } from "./types";
 import { isPlayerDefeated } from "./battle-outcome";
@@ -60,6 +66,9 @@ function applyConsumeGearRiders(
   manaAtConsume: number,
 ): BattleState {
   let nextState = state;
+  if (state.gearEffects.blockFromEnemyBurnOnConsume > 0 && state.enemyStatuses.burn > 0) {
+    nextState = applyBlockReward(nextState, halveRounded(state.enemyStatuses.burn), combatTexts);
+  }
   if (state.gearEffects.armorOnConsume > 0) {
     nextState = resolvePendingBattleReactions(
       applyArmorReward(nextState, state.gearEffects.armorOnConsume, combatTexts),

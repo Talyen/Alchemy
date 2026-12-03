@@ -10,6 +10,7 @@ import { resolveFollowUpHit } from "./follow-up-hit-resolution";
 import { addForgeToPlayer } from "./player-rewards";
 import { resolveSecondaryAction } from "./action-context";
 import { HALF_DIVISOR } from "../game-constants";
+import { halveRounded } from "./amount-helpers";
 import { damageOnlyEffects, isAttackCard } from "./card-classification";
 import type { BattleCard } from "@/lib/game-data";
 import { getBattleOutcome, isPlayerDefeated } from "./battle-outcome";
@@ -130,6 +131,14 @@ export function resolveCompanionTurnStart(
       if (rollBattleChance(afterEffects.talentEffects.companionManaChance, afterEffects)) {
         afterEffects = gainManaWithCombatText(afterEffects, 1, texts);
       }
+    }
+
+    if (damageDealt > 0 && afterEffects.enemyHealth > 0 && s.gearEffects.companionNatureFollowUp > 0) {
+      afterEffects = resolveFollowUpHit(
+        afterEffects,
+        { source: "talent-derived", damageType: "nature", amount: halveRounded(damageDealt) },
+        texts,
+      );
     }
 
     return resolvePendingBattleReactions(afterEffects, texts);

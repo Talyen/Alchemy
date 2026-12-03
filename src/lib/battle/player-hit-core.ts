@@ -67,6 +67,7 @@ export type CardHitRequest = Readonly<{
   /** Already scaled and mitigated by attack orchestration. */
   resolvedDamage: number;
   bonusFreezeBuildup?: number;
+  blockAbsorbed?: number;
   critical?: boolean;
   origin?: CardEffectResolutionContext["origin"];
   feedback?: CombatTextEvent["feedback"];

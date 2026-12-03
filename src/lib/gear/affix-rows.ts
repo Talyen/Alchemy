@@ -905,6 +905,58 @@ export const gearAffixRows = [
     ["the-gilded-seal", "The Gilded Seal", "holy", "gold"],
     ["goldPreparesHolyCrit", "After you gain Gold in combat, your next Holy attack is guaranteed to Critically Hit"],
   ),
+  offensiveUnique(
+    ["the-second-salute", "The Second Salute", "bleed", "dodge"],
+    ["bleedOnEnemyDodge", "When an enemy Dodges your Bleed attack, apply {value} Bleed", 3],
+  ),
+  offensiveUnique(
+    ["the-reapers-due", "The Reaper’s Due", "bleed", "leech"],
+    ["bleedTickLeechPercent", "Your Bleed ticks Leech for {value}% of the damage they deal", 25],
+  ),
+  offensiveUnique(
+    ["bramblewake", "Bramblewake", "archery", "thorns"],
+    ["thornsFromBlockedArchery", "Gain Thorns equal to half the Archery damage absorbed by enemy Block"],
+  ),
+  offensiveUnique(
+    ["the-fixed-star", "The Fixed Star", "wish"],
+    ["wishUpgradesTopCard", "When you Wish, upgrade the top card of your draw pile for this battle"],
+  ),
+  offensiveUnique(
+    ["the-second-dose", "The Second Dose", "consume", "poison"],
+    [
+      "poisonDecayReductionPerConsumed",
+      "Enemy Poison loses {value} fewer stack per tick for each card you’ve Consumed this combat",
+      1,
+    ],
+  ),
+  defensiveUnique(
+    ["ironwood-gate", "Ironwood Gate", "thorns", "armor"],
+    ["dodgeNatureFromThornsWithArmor", "While you have Armor, Dodging deals Nature damage equal to your Thorns"],
+  ),
+  defensiveUnique(
+    ["blacksteel-mail", "Blacksteel Mail", "armor", "forge"],
+    ["blockFromForgeOnArmorDecay", "When an enemy hit wears down your Armor, gain Block equal to your Forge"],
+  ),
+  defensiveUnique(
+    ["frostscript", "Frostscript", "freeze", "mana"],
+    ["turnEndFreezeFromMana", "When you end your turn, deal Freeze damage equal to half your unspent Mana"],
+  ),
+  defensiveUnique(
+    ["the-pilgrims-vow", "The Pilgrim’s Vow", "holy", "health"],
+    ["holyHitCleanseAtFullHealth", "At full Health, Cleanse a harmful status when your Holy attack damages the enemy"],
+  ),
+  defensiveUnique(
+    ["emberkeeper", "Emberkeeper", "consume", "burn"],
+    ["blockFromEnemyBurnOnConsume", "When you Consume a card, gain Block equal to half the enemy’s Burn"],
+  ),
+  offensiveUnique(
+    ["paid-in-full", "Paid in Full", "gold", "mana"],
+    ["manaOnGoldTheft", "Stealing Gold restores {value} Mana", 1],
+  ),
+  offensiveUnique(
+    ["wingbeat", "Wingbeat", "companion", "nature"],
+    ["companionNatureFollowUp", "When your Companion deals damage, deal half that amount as additional Nature damage"],
+  ),
 ] as const satisfies readonly AffixRowInput[];
 
 export type GearAffixId = (typeof gearAffixRows)[number]["id"];

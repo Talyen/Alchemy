@@ -109,6 +109,26 @@ export const uniqueItemList: UniqueItemDefinition[] = [
   uniqueItem("the-gilded-seal", "topaz-ring", ["flat-holy", "gold-gain", "heal-on-combat-gold"], {
     dedicatedArt: true,
   }),
+  uniqueItem("the-second-salute", "dueling-rapier", ["flat-bleed", "dodge-bleed", "dodge-riposte"]),
+  uniqueItem("the-reapers-due", "harvest-scythe", ["flat-bleed", "leech-potency", "mana-on-leech-chance"]),
+  uniqueItem("bramblewake", "thornbow", ["archery-damage", "flat-nature", "thorns-damage"]),
+  uniqueItem("the-fixed-star", "star-astrolabe", ["draw-on-wish", "freeze-on-wish", "gold-on-wish"]),
+  uniqueItem("the-second-dose", "venom-flask", ["flat-poison", "mana-on-paid-consume", "poison-reduces-armor"]),
+  uniqueItem("ironwood-gate", "thornwood-shield", ["start-armor", "start-thorns", "armor-on-thorns-damage"]),
+  uniqueItem("blacksteel-mail", "chainmail", ["start-forge", "start-armor", "block-on-last-forge-spent"]),
+  uniqueItem("frostscript", "runeweave-robe", [
+    "start-freeze",
+    "absorb-per-mana",
+    "block-on-mana-restore-without-block",
+  ]),
+  uniqueItem("the-pilgrims-vow", "pilgrims-mantle", [
+    "max-health",
+    "healing-below-half-health",
+    "block-on-holy-hit-without-block",
+  ]),
+  uniqueItem("emberkeeper", "ashen-coat", ["armor-on-consume", "resist-burn", "heal-on-burn-death"]),
+  uniqueItem("paid-in-full", "coin-brooch", ["gold-gain", "gold-on-wish", "tolltaker"]),
+  uniqueItem("wingbeat", "falconers-whistle", ["companion-damage", "flat-nature", "block-on-companion-summon"]),
 ];
 
 // Combat caches own their catalog snapshot independently of exported authoring reads.

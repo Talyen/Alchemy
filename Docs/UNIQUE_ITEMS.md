@@ -81,6 +81,25 @@ Wardbreaker resolves its Purge and any Purge retaliation before calculating the
 triggering hit's mitigation. Removed Armor and Block cannot absorb that hit;
 Dodge preserves the Purge opportunity.
 
+### The twelve new Gear bases
+
+These Uniques use their bases’ Astral portraits.
+
+| Unique            | Mechanical rule                                                                                                                                                                                                                                           |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Second Salute | A Dodge of the hero’s Bleed attack applies its fixed stack bonus. The Dodged hit deals no immediate damage and spends no prepared hit effects.                                                                                                            |
+| The Reaper’s Due  | Natural Bleed ticks compare the signature’s base Leech and any queued base Leech, then pay the larger amount once through ordinary Leech scaling. Actual Health loss caps the damage used for both calculations. Detonation pays its normal queued Leech. |
+| Bramblewake       | Use the damage actually absorbed by enemy Block, including fully absorbed hits. Count damage absorbed rather than Block spent so Breachcall and Block bypass combine correctly.                                                                           |
+| The Fixed Star    | Upgrade the next card in the draw pile before Wish rewards draw cards. Use the same cost-preserving upgrade as Powerful Wish. The upgraded copy remains in the battle deck.                                                                               |
+| The Second Dose   | Reduce enemy Poison decay for genuine Consume cards in the exhausted pile, with a minimum loss of one stack. Rotbloom and remaining-tick detonation projections share the decay rule. Fester and Cryo-preservation retain their prevention.               |
+| Ironwood Gate     | Use the Armor and Thorns present at the time of the Dodge. The secondary Nature hit spends no Thorns and is separate from Thorns retaliation riders.                                                                                                      |
+| Blacksteel Mail   | Ordinary Armor decay from a surviving enemy damage event grants Block from the Forge held before defensive reactions resolve. Explicit Armor removal and periodic damage use their usual rules.                                                           |
+| Frostscript       | Sample remaining Mana when the player ends their turn and resolve a Freeze hit before handing control to the enemy. Block, resistance and crowd-control permissions apply.                                                                                |
+| The Pilgrim’s Vow | Check full Health as the Holy attack lands. A damaging hero hit uses the regular Cleanse path once per qualifying packet.                                                                                                                                 |
+| Emberkeeper       | Genuine Consume grants Block from current enemy Burn after the card’s effects. The Burn stack is preserved.                                                                                                                                               |
+| Paid in Full      | A positive Gold theft while the enemy lives grants Mana using the ordinary restoration and cap.                                                                                                                                                           |
+| Wingbeat          | Each damaging Companion action earns a separate Nature hit from its direct Health damage total. Resolve this as a derived hit so bonuses and Companion rewards from the original attack do not replay.                                                    |
+
 ## Verification ownership
 
 [Catalog tests](../tests/lib/gear/unique-catalog.test.ts) protect canonical rolls,
