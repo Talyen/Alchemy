@@ -159,7 +159,7 @@ def header(t, lang, press):
     press_url = route(lang, True)
     options = "".join(f'<li><a href="{route(k, press)}" lang="{k}" hreflang="{k}" {"aria-current=page" if k == lang else ""}>{v["name"]}</a></li>' for k, v in languages.items())
     destinations = (
-        [(home, "navHome"), ("#trailer", "navTrailer"), ("#overview", "navOverview"),
+        [(home, "navHome"), ("#trailer", "navTrailer"),
          ("#content", "navContent"), ("#screenshots", "navGallery"), ("#artwork", "artwork"), ("#contact", "contact")]
         if press else [("#modes", "navModes"), ("#heroes", "heroes"), ("#game", "cardsTitle"), ("#homestead", "homestead"), ("#screens", "navGallery"), (press_url, "pressKit")]
     )
@@ -412,19 +412,6 @@ def size(url):
     return f'{(root / url.lstrip("/")).stat().st_size / 1_000_000:.1f} MB'
 
 
-def press_videos(t):
-    videos = []
-    for slug, title_key in other_trailers:
-        url = f"/media/trailers/{slug}.mp4"
-        poster = f"/media/trailers/{slug}.webp"
-        title = t[title_key]
-        videos.append(f'''<article><figure class="feature-film">{player(t, url, poster, title_key)}</figure>
-<h3>{title}</h3><div class="small-links"><a href="{url}" download aria-label="{t["downloadTrailer"]} (MP4) / {title}">{t["downloadTrailer"]} (MP4)</a><a href="/media/trailers/{slug}.en.vtt" download aria-label="{t["captions"]} (EN) / {title}">{t["captions"]} (EN)</a></div></article>''')
-    return f'''<section class="ink block" id="trailers"><div class="shell">
-<div class="section-title"><h2>{t["moreTrailers"]}</h2></div>
-<div class="press-trailers">{"".join(videos)}</div></div></section>'''
-
-
 def soundtrack_section(t, lang, *, press=False):
     tracks = []
     for key, _, song in soundtrack:
@@ -457,7 +444,7 @@ def press_screenshots(t, lang):
                      for section, key, numbers in press_gallery)
     return f'''<section class="charcoal block" id="screenshots"><div class="shell">
 <div class="section-title"><h2>{t['screenshots']}</h2></div>
-<div class="gallery-tools">{archive_link("/downloads/alchemy-screenshots.zip", t["downloadScreenshots"])}
+<div class="gallery-tools">
 <nav class="gallery-index" aria-label="{t["galleryCategories"]}">{links}</nav></div>
 {groups}</div></section>'''
 
@@ -472,21 +459,8 @@ def art_spec(url, extension):
 def press_page(t, lang):
     kit = "/downloads/alchemy-press-kit.zip"
     fact_url = route(lang,True)+"facts.txt"
-    rows = [
-        ("genreLabel", t["genre"]),
-        ("platform", "Windows (Steam)"),
-        ("format", t["singlePlayer"]),
-        ("status", t["statusValue"]),
-        ("releaseLabel", t["releaseValue"]),
-        ("languagesLabel", t["languagesValue"]),
-        ("developer", author),
-        ("websiteLabel", f'<a href="{domain}{route(lang)}">alchemythegame.com</a>'),
-    ]
-    facts_rows = "".join(f'<div><dt>{t[key]}</dt><dd>{value}</dd></div>' for key,value in rows)
-    feature_items = "".join(f'<li>{keyword_text(t, lang, escape(item))}</li>' for item in t["keyFeatures"])
     resources = (
         (fact_url, "factSheet", "download", "download"),
-        ("#trailers", "moreTrailers", "film", ""),
         ("#screenshots", "screenshots", "image", ""),
         ("#artwork", "artwork", "image", ""),
         ("#soundtrack", "soundtrack", "music", ""),
@@ -503,17 +477,12 @@ def press_page(t, lang):
 <span class="art-frame {key}">{img("/media/"+thumb, loading="lazy")}</span>
 <h3>{t[key]}</h3><span class="art-spec file-spec">{spec}</span><span class="text-link">{icon("download")}{t["download"]}</span></a></article>''')
     return f'''<main id="main"><section class="press-hero" id="trailer"><div class="shell press-hero-inner">
-<div class="press-heading"><h1>{t['pressHeading']}</h1><p>{keyword_text(t, lang, t['heroPitch'])}</p></div>
+<div class="press-heading"><h1>{t['pressHeading']}</h1><p>{keyword_text(t, lang, t['heroPitch'])}</p>
+{archive_link(kit, t["downloadKit"], "red")}</div>
 <div class="hero-media"><figure class="feature-film">{player(t, priority=True)}</figure>{trailer_switcher(t)}</div>
-<div class="small-links press-trailer-files"><a data-trailer-download href="{video_path}" download aria-label="{t['downloadTrailer']} (MP4)">{t['navTrailer']} (MP4)</a><a data-trailer-captions href="/media/trailer.en.vtt" download>{t['captions']} (EN)</a><a data-trailer-transcript href="/media/trailer.txt">{t['transcript']} (EN)</a></div>
 </div></section>
-<div class="press-resource-band"><nav class="shell press-resources" aria-label="{t['pressResources']}">{archive_link(kit, t["downloadKit"], "red")}{resource_links}</nav></div>
-<section class="charcoal block" id="overview"><div class="shell">
-<div class="section-title"><h2>{t['overview']}</h2></div>
-<p class="section-intro intro">{keyword_text(t, lang, t['factsDescription'])}</p>
-<div class="press-features"><h3>{t['keyFeaturesTitle']}</h3><ul>{feature_items}</ul></div>
-<dl>{facts_rows}</dl></div></section>
-{press_videos(t)}{press_stats(t, lang)}{press_screenshots(t, lang)}
+<div class="press-resource-band"><nav class="shell press-resources" aria-label="{t['pressResources']}">{resource_links}</nav></div>
+{press_stats(t, lang)}{press_screenshots(t, lang)}
 <section class="charcoal block art-section" id="artwork"><div class="shell"><div class="section-title"><h2>{t['artwork']}</h2></div>
 <p class="section-meta file-spec">{artwork_formats}</p><div class="press-art">{"".join(artwork)}</div></div></section>
 {soundtrack_section(t, lang, press=True)}
