@@ -3,7 +3,7 @@
 Production artwork and audio masters are versioned under `assets/sources/`; importing and
 optimization belong to [asset workflows](../WORKFLOWS-ASSETS.md).
 
-The Sound desk consumes [curated mappings](./audio-review/mappings.json) and
+The Sound desk consumes [curated mappings](../../scripts/audio-review/curated-manifest.mts) and
 [approved cue mappings](./audio-review/approved-choices.json). Usage belongs to
 [the audio workflow](../AUDIO.md#sound-desk). Keep these working inputs while their
 tools and registration tests consume them.

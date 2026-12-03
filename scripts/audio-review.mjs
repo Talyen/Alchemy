@@ -9,6 +9,7 @@ import {
   loadGameInventory,
   readLibraryCatalog,
 } from "./audio-review/core.mjs";
+import { curatedManifest as manifest } from "./audio-review/curated-manifest.mts";
 import { currentSoundIdentity, prepareReviewMedia } from "./audio-review/media.mjs";
 import { serveReview } from "./audio-review/server.mjs";
 import { importChoices, restoreChoices } from "./audio-review/choices.mjs";
@@ -71,7 +72,6 @@ function reportMarkdown(report) {
 
 export async function generateAudioReview({ libraryRoot, checkOnly = false, choicesPath, battleFocus = false } = {}) {
   const output = reviewOutput(battleFocus);
-  const manifest = JSON.parse(await readFile(path.join(root, "Docs/design/audio-review/mappings.json"), "utf8"));
   if (!libraryRoot)
     throw new Error(
       "Sound desk candidate browsing requires --library <Sounds directory>. Production assets use assets/sources and need no external library.",
