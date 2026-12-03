@@ -7,7 +7,7 @@ import {
   type TalentEffectManifest,
 } from "@/lib/game-data";
 import { LOW_HEALTH_THRESHOLD_PERCENT, PERCENT_DENOMINATOR } from "../game-constants";
-import { scalePercent } from "./amount-helpers";
+import { halveRounded, scalePercent } from "./amount-helpers";
 import { flatDamageBonus } from "./damage-modifiers";
 import {
   getEnemyDamageVulnerabilityBonus,
@@ -151,6 +151,29 @@ function conditionalAttackBonus(
   return bonus;
 }
 
+export function shatterbellBuildupSpent(state: BattleState, damageType: DamageType): number {
+  return damageType === "stun" && state.gearEffects.stunSpendsFreezeBuildup > 0
+    ? halveRounded(state.enemyStatuses.freeze)
+    : 0;
+}
+
+function uniqueAttackBonus(state: BattleState, damageType: DamageType): number {
+  switch (damageType) {
+    case "physical":
+      return scalePercent(state.enemyStatuses.bleed, state.gearEffects.physicalDamageFromEnemyBleedPercent);
+    case "poison":
+      return scalePercent(state.playerStatuses.thorns, state.gearEffects.poisonDamageFromThornsPercent);
+    case "stun":
+      return shatterbellBuildupSpent(state, damageType);
+    case "bleed":
+    case "burn":
+    case "freeze":
+    case "holy":
+    case "nature":
+      return 0;
+  }
+}
+
 export function computeBaseDamage(
   state: BattleState,
   effect: Extract<BattleCardEffect, { kind: "damage" }>,
@@ -170,8 +193,10 @@ export function computeBaseDamage(
   const consumeBurnBonus =
     card?.consume && !companionAttack && effect.damageType === "burn" ? state.gearEffects.burnOnConsume : 0;
   const potionBonus = potion ? (state.talentEffects.homesteadPotionBonus ?? 0) : 0;
+  const signatureBonus = card && !companionAttack ? uniqueAttackBonus(state, effect.damageType) : 0;
   const rawAmount =
     computeBaseRawAmount(state, effect, card) +
+    signatureBonus +
     bonus +
     poisonPotionBonus +
     consumeBurnBonus +

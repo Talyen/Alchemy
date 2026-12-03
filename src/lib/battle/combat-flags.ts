@@ -40,6 +40,7 @@ export const FLAG_DEFINITIONS = {
   desperateGuardUsed: { default: false as const, secondaryValue: null, lifetime: "combat" },
   gearSecondWindUsed: { default: false as const, secondaryValue: null, lifetime: "combat" },
 
+  gildedSealReady: { default: false as const, secondaryValue: null, lifetime: "until-consumed" },
   nextHitCrit: { default: false as const, secondaryValue: false as const, lifetime: "until-consumed" },
   nextPhysicalCrit: { default: false as const, secondaryValue: false as const, lifetime: "until-consumed" },
   nextHitLeech: { default: false as const, secondaryValue: false as const, lifetime: "until-consumed" },

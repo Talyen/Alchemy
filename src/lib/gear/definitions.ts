@@ -19,7 +19,10 @@ function resolveGearArt(id: string, baseItemId: GearBaseItemId, rarity: GearRari
   const primaryId = rarity === "unique" ? gearDefinitionId(baseItemId, "astral") : id;
   const fallbackId = gearDefinitionId(baseItemId, rarity === "basic" ? "astral" : "basic");
   return (
-    gearArtByDefinitionId[primaryId] ?? gearArtByDefinitionId[fallbackId] ?? Object.values(gearArtByDefinitionId)[0]
+    gearArtByDefinitionId[id] ??
+    gearArtByDefinitionId[primaryId] ??
+    gearArtByDefinitionId[fallbackId] ??
+    Object.values(gearArtByDefinitionId)[0]
   );
 }
 

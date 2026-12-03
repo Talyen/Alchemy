@@ -245,11 +245,17 @@ function applyFreezeStatusRider(
   preHitHealth: number,
   eligibility: BattleState,
   deferQuench: boolean | undefined,
+  bonusBuildup: number,
 ): BattleState {
-  if (actualDamage <= 0) return state;
-  emitEnemyBuildupImmunity(state, "freeze", actualDamage, combatTexts);
-  let nextState = addEnemyStatus(state, "freeze", actualDamage);
-  if (nextState.gearEffects.freezeGrantsBlockAndMana > 0 && eligibility.playerStatuses.block === 0) {
+  const buildup = actualDamage + bonusBuildup;
+  if (buildup <= 0) return state;
+  emitEnemyBuildupImmunity(state, "freeze", buildup, combatTexts);
+  let nextState = addEnemyStatus(state, "freeze", buildup);
+  if (
+    actualDamage > 0 &&
+    nextState.gearEffects.freezeGrantsBlockAndMana > 0 &&
+    eligibility.playerStatuses.block === 0
+  ) {
     nextState = addPlayerStatusWithCombatText(nextState, "block", actualDamage, combatTexts, {
       skipFightPacing: true,
     });
@@ -320,6 +326,7 @@ export function applyDamageStatuses(
     forgeTriggers?: Set<string> | undefined;
     extraPoisonBuildup?: number;
     deferQuench?: boolean;
+    bonusFreezeBuildup?: number;
   } = {},
 ) {
   switch (effect.damageType) {
@@ -355,6 +362,7 @@ export function applyDamageStatuses(
         preHitHealth,
         options.eligibility ?? state,
         options.deferQuench,
+        options.bonusFreezeBuildup ?? 0,
       );
     case "physical":
       return applyPhysicalStatusRider(

@@ -13,6 +13,24 @@ function gearVariants(names) {
 
 // Explicit item selection; both variants use the canonical Gear filename owner.
 export const gearAssets = [
+  ...artGroup({ folder: "Items/Equipment/Unique", preset: ART_PRESETS.gear }, [
+    ["Blood Channel.png", "gear-blood-channel.webp"],
+    ["Flashwick.png", "gear-flashwick.webp"],
+    ["Cold Kiln.png", "gear-cold-kiln.webp"],
+    ["Breachcall.png", "gear-breachcall.webp"],
+    ["Shatterbell.png", "gear-shatterbell.webp"],
+    ["Book of Offerings.png", "gear-book-of-offerings.webp"],
+    ["Stillwater Bastion.png", "gear-stillwater-bastion.webp"],
+    ["Last Word.png", "gear-last-word.webp"],
+    ["Briarjack.png", "gear-briarjack.webp"],
+    ["Hushweave.png", "gear-hushweave.webp"],
+    ["Kilnplate.png", "gear-kilnplate.webp"],
+    ["Heartglass Plate.png", "gear-heartglass-plate.webp"],
+    ["Blood Hunger.png", "gear-blood-hunger.webp"],
+    ["Borrowed Time.png", "gear-borrowed-time.webp"],
+    ["Venombriar.png", "gear-venombriar.webp"],
+    ["The Gilded Seal.png", "gear-the-gilded-seal.webp"],
+  ]),
   ...gearVariants(["Crossbow", "Dagger", "Double Axe", "Emerald Amulet", "Emerald Ring", "Flail"]),
   ...artGroup({ folder: "Interface/Gear Slots", preset: ART_PRESETS.gear }, [
     ["Accessory Slot.jpeg", "gear-slot-accessory.webp"],

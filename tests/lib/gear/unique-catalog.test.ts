@@ -32,6 +32,23 @@ describe("unique item catalog", () => {
     );
   });
 
+  it("offers a different named Unique on a base already owned, with its own portrait", () => {
+    const briarjack = gearDefinitions.briarjack!;
+    const hushweave = gearDefinitions.hushweave!;
+    expect(briarjack.baseItemId).toBe(hushweave.baseItemId);
+    expect(briarjack.art).not.toBe(hushweave.art);
+    const owned = new Set(uniqueItemList.map(({ id }) => id).filter((id) => id !== hushweave.id));
+    const choices = generateLootGearChoices(
+      3,
+      () => 0.99,
+      resolveLootWeights({ source: "equipment", progress: { depth: 24, highestCompletedDifficulty: null } }),
+      owned,
+    );
+    expect(
+      choices.filter(({ definitionId }) => gearDefinitions[definitionId]?.baseItemId === hushweave.baseItemId),
+    ).toMatchObject([{ definitionId: hushweave.id }]);
+  });
+
   it("prevents crafting currencies from modifying unique items", () => {
     const unique = uniqueItemList[0];
     const instance = generateUniqueGearInstance(unique);

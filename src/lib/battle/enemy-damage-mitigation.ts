@@ -7,6 +7,7 @@ import {
 } from "../game-constants";
 import { emitDamageText } from "./combat-text-events";
 import { paceCombatDamage } from "./fight-pacing";
+import { applyPercentBonus } from "./amount-helpers";
 import { elementalArmorAmount, reduceDamageByMana } from "./status-helpers";
 import type { BattleState, CombatTextEvent } from "./types";
 import { hasEnemyTrait } from "./encounter-trait-state";
@@ -48,7 +49,11 @@ function computeMitigatedDamage(
     effect.damageType === "physical" || effect.damageType === "stun"
       ? state.playerStatuses.armor
       : elementalArmorAmount(state, effect.damageType);
-  const rawDamage = options.ignoreArmor ? remainingDamage : Math.max(0, remainingDamage - armor);
+  const effectiveArmor =
+    effect.damageType === "physical" && state.playerStatuses.forge > 0
+      ? applyPercentBonus(armor, state.gearEffects.physicalArmorWithForgePercent)
+      : armor;
+  const rawDamage = options.ignoreArmor ? remainingDamage : Math.max(0, remainingDamage - effectiveArmor);
   const scaledDamage = options.ignorePlayerMitigation
     ? rawDamage
     : scaleReceivedPlayerDamage(rawDamage, state.talentEffects, effect.damageType);

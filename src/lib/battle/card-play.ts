@@ -237,6 +237,7 @@ function resolveCardPlay(
     playedCard: true,
     playTwice,
     guaranteedCrit: prepared.critical,
+    lastArcheryDamagePercent: prepared.lastArcheryDamagePercent,
     damageEffects: prepared.damageEffects,
     manaAtStart: paymentState.mana,
     ...(payment.additional?.resource === "thorns" ? { thornsPaid: payment.additional.amount } : {}),

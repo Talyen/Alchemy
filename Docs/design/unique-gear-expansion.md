@@ -68,3 +68,33 @@ Watch for extra ordinary Frostfire and Dodge feedback under typical play.
   shipped languages. Exercise translated inspection and existing saves before
   integration. The [current Unique reference](../UNIQUE_ITEMS.md) owns live
   behavior once these items land.
+
+## Initial QA and Balance Results
+
+The first matched screen used two bosses, two play policies, and early and late
+class decks. It ran 96 fights per signature and 96 with the same supporting
+affixes and the signature disabled. All fights finished within the 30-turn budget.
+Wins were common in both groups, so the priority follow-up used three bosses,
+a reduced loadout and higher incoming damage. Each row below had 576 fights
+per condition, split evenly between early and late.
+
+| Unique             | Wins with signature disabled | Wins with signature enabled | Follow-up evidence                                                                                                                        |
+| ------------------ | ---------------------------: | --------------------------: | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Last Word          |                          406 |                         441 | Late wins went from 118 to 153 of 288. Early wins held at 288 and mean turns fell from 6.32 to 5.57. Retest with dedicated Archery decks. |
+| Hushweave          |                          286 |                         318 | Late wins went from 2 to 31 of 288. The same late scenario with 1% per Consume won 9. Retest repeated Dodge rewards in human play.        |
+| Stillwater Bastion |                          461 |                         462 | The stock play policies rarely leave Mana available to preserve Block. The directed tests exercise its full retention range.              |
+| Cold Kiln          |                          388 |                         388 | A directed fully Blocked hit triggers one prepared Frostfire. Priority fights included Block-heavy bosses.                                |
+
+These screens isolate signatures with fixed supporting affixes and authored
+game content. Targeted builds and human play remain the evidence needed to
+tune magnitudes. The approved signature values remain in use.
+
+The loot report sampled 1,000 runs per cell across 24 route and progression
+combinations. With no account difficulty clear, the mean Campaign route showed
+1.90 Unique options for a fresh collection and 1.88 for a nearly complete
+collection. Labyrinth showed 1.96 and 1.82. The measurements count offers
+before player selection. A seeded Armory review equipped and salvaged
+Hushweave, preserved Briarjack and both discoveries, and awarded the ordinary
+Unique salvage materials. All 16 portraits rendered in Collection at native
+3:4, beside earlier Astral-derived Unique art. English and Japanese Armory
+inspections showed the localized signature and supporting affixes.

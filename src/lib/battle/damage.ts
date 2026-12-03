@@ -283,7 +283,7 @@ export function dealDamageToEnemy(
     hasHalo && haloHits < 2
       ? { ...damageState, flags: { ...damageState.flags, crackedHaloAttackHitsThisTurn: haloHits + 1 } }
       : damageState;
-  const { nextState, modifiedDamage, critical } = computeCardDamageToEnemy(hitState, packet, card, {
+  const { nextState, modifiedDamage, critical, bonusFreezeBuildup } = computeCardDamageToEnemy(hitState, packet, card, {
     manaAtStart: hitState.mana,
     ...context,
     guaranteedCrit: context?.guaranteedCrit === true,
@@ -306,6 +306,7 @@ export function dealDamageToEnemy(
       card,
       effect: packet,
       resolvedDamage: modifiedDamage,
+      bonusFreezeBuildup,
       critical,
       origin: context?.origin,
       attackLeechBlock: context?.attackLeechBlock,

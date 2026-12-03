@@ -79,6 +79,7 @@ export function applyCardHitReactions(
     forgeBeforeHit: eligibility.playerStatuses.forge,
     forgeTriggers: request.forgeTriggers,
     deferQuench: true,
+    bonusFreezeBuildup: request.bonusFreezeBuildup ?? 0,
     extraPoisonBuildup:
       request.origin !== "companion" && eligibility.enemyStatuses.bleed > 0
         ? eligibility.trinketEffects.cardPoisonBuildupAgainstBleeding

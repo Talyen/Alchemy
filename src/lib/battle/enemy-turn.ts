@@ -1,5 +1,5 @@
 import { resolvePendingBattleReactions } from "./enemy-attack-damage";
-import { isCcControlled } from "./crowd-control-policy";
+import { getActiveCcKeyword, isCcControlled } from "./crowd-control-policy";
 import { battleSnapshot } from "./battle-snapshot";
 import { hasEncounterBenefit } from "./encounter-trait-state";
 import type { BattleResolutionContext } from "./types";
@@ -16,6 +16,7 @@ import { processEnemyRegeneration, processEnemyTraits } from "./enemy-turn-trait
 import { processEncounterTraitActionDamage, processEncounterTraitActionStart } from "./encounter-trait-events";
 import {
   advanceToPlayerTurn,
+  type PlayerTurnTransitionOptions,
   reducePlayerSkipTurns,
   reduceSkipTurns,
   resetEnemyTurnState,
@@ -36,11 +37,7 @@ export type EndPlayerTurnResolution<State extends BattleSnapshot = BattleState> 
   | (EndPlayerTurnResolutionBase<State> & { kind: "haste" })
   | (EndPlayerTurnResolutionBase<State> & { kind: "skipped" | "standard"; enemyTurnStartState: State });
 
-function finalizePlayerTurn(
-  state: BattleState,
-  combatTexts: CombatTextEvent[],
-  options?: { preserveBlock?: boolean; manaAtTurnEnd?: number },
-) {
+function finalizePlayerTurn(state: BattleState, combatTexts: CombatTextEvent[], options?: PlayerTurnTransitionOptions) {
   if (getBattleOutcome(state) !== null) {
     return { state, combatTexts, playerTurnSkipped: false };
   }
@@ -79,11 +76,12 @@ function resolveEnemyPostTickResolution(
   state: BattleState,
   texts: CombatTextEvent[],
   skipped: boolean,
-): { state: BattleState; skipped: boolean; afterAbilityState?: BattleState } {
+): { state: BattleState; skipped: boolean; afterAbilityState?: BattleState; frozenSkip?: boolean } {
   let nextState = processEnemyTraits(processEncounterTraitActionStart(state, texts), texts);
   if (getBattleOutcome(nextState) !== null) return { state: nextState, skipped };
   // Turn-start retaliation can control the enemy before it selects an ability.
   skipped ||= isCcControlled(nextState.enemyCC);
+  const frozenSkip = skipped && getActiveCcKeyword(nextState.enemyCC) === "freeze";
   let afterAbilityState: BattleState | undefined;
   if (!skipped) {
     nextState = processEnemyAbility(nextState, texts);
@@ -108,7 +106,7 @@ function resolveEnemyPostTickResolution(
       ...nextState,
       reactions: { ...nextState.reactions, healingReductionTurns: nextState.reactions.healingReductionTurns - 1 },
     };
-  return afterAbilityState ? { state: nextState, skipped, afterAbilityState } : { state: nextState, skipped };
+  return { state: nextState, skipped, ...(afterAbilityState ? { afterAbilityState } : {}), frozenSkip };
 }
 
 function resolveEnemyTurn(state: BattleState): Exclude<EndPlayerTurnResolution, { kind: "haste" }> {
@@ -140,7 +138,10 @@ function resolveEnemyTurn(state: BattleState): Exclude<EndPlayerTurnResolution, 
     ...result.state,
     pendingTurnStartEffects: result.state.pendingTurnStartEffects.filter((pulse) => pulse.trigger !== "enemy-attack"),
   };
-  const finalized = finalizePlayerTurn(expired, enemyResolutionCombatTexts, { manaAtTurnEnd: state.mana });
+  const finalized = finalizePlayerTurn(expired, enemyResolutionCombatTexts, {
+    manaAtTurnEnd: state.mana,
+    frozenEnemySkipMana: result.frozenSkip ? state.gearEffects.manaAfterFrozenEnemySkip : 0,
+  });
   return {
     kind: result.skipped ? "skipped" : "standard",
     ...finalized,

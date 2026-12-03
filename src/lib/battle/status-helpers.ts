@@ -118,10 +118,19 @@ export function reduceDamageByMana(
 }
 
 /** Status ticks and typed self-damage share mitigation; Health costs bypass it. */
-export function mitigatePlayerStatusDamage(state: BattleState, damage: number, status: EnemyStatusDamageId): number {
+export function mitigatePlayerStatusDamage(
+  state: BattleState,
+  damage: number,
+  status: EnemyStatusDamageId,
+  options?: { ongoing?: boolean },
+): number {
   const scaled = scaleReceivedPlayerDamage(reduceDamageByMana(state, damage), state.talentEffects, status);
   const resisted = mitigatePlayerCombatDamage(state, scaled, status);
-  return Math.max(0, resisted - elementalArmorAmount(state, status));
+  const heartglassArmor =
+    options?.ongoing && state.gearEffects.statusArmorAtFullHealth > 0 && state.playerHealth === state.playerMaxHealth
+      ? halveRounded(state.playerStatuses.armor)
+      : 0;
+  return Math.max(0, resisted - Math.max(heartglassArmor, elementalArmorAmount(state, status)));
 }
 
 export function dealSelfDamage(

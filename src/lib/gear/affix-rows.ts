@@ -819,6 +819,92 @@ export const gearAffixRows = [
       "If you end your turn with full Mana, retain {value}% of remaining Block",
     ],
   ),
+  offensiveUnique(
+    ["blood-channel", "Blood Channel", "physical", "bleed"],
+    [
+      "physicalDamageFromEnemyBleedPercent",
+      "Physical attacks deal additional damage equal to {value}% of the enemy's Bleed",
+      25,
+    ],
+  ),
+  offensiveUnique(
+    ["flashwick", "Flashwick", "burn", "consume"],
+    ["consumeBurnIgnoresBlock", "Burn attacks from Consume cards ignore Block"],
+  ),
+  offensiveUnique(
+    ["cold-kiln", "Cold Kiln", "freeze", "burn"],
+    [
+      "blockedFreezeBuildupAgainstBurning",
+      "Against Burning enemies, half the Freeze damage absorbed by Block still adds Freeze buildup",
+    ],
+  ),
+  offensiveUnique(
+    ["breachcall", "Breachcall", "archery", "companion"],
+    [
+      "companionArcheryBlockDamageMultiplier",
+      "While you have a Companion, Archery deals double damage to enemy Block",
+      2,
+    ],
+  ),
+  offensiveUnique(
+    ["shatterbell", "Shatterbell", "stun", "freeze"],
+    ["stunSpendsFreezeBuildup", "Stun attacks convert half the enemy's Freeze buildup into additional Stun damage"],
+  ),
+  defensiveUnique(
+    ["book-of-offerings", "Book of Offerings", "wish", "consume"],
+    ["wishGuaranteesConsume", "Wish always includes a Consume card when one is available"],
+  ),
+  defensiveUnique(
+    ["stillwater-bastion", "Stillwater Bastion", "block", "mana"],
+    ["blockProtectedPerUnspentMana", "Each unspent Mana preserves {value} Block between turns", 2],
+  ),
+  offensiveUnique(
+    ["last-word", "Last Word", "archery"],
+    [
+      "lastArcheryDamagePercent",
+      "Archery cards deal {value}% more damage if you have no other Archery cards in hand",
+      50,
+    ],
+  ),
+  defensiveUnique(
+    ["briarjack", "Briarjack", "thorns", "armor"],
+    ["thornsDamageFromArmor", "Thorns deal additional damage equal to half your Armor"],
+  ),
+  defensiveUnique(
+    ["hushweave", "Hushweave", "dodge", "consume"],
+    ["dodgePerConsumedCard", "Increases Dodge chance by {value}% for each card you've Consumed this combat", 2],
+  ),
+  defensiveUnique(
+    ["kilnplate", "Kilnplate", "armor", "forge"],
+    ["physicalArmorWithForgePercent", "While you have Forge, Armor reduces {value}% more Physical damage", 50],
+  ),
+  defensiveUnique(
+    ["heartglass-plate", "Heartglass Plate", "armor", "health"],
+    ["statusArmorAtFullHealth", "At full Health, half your Armor mitigates Burn, Bleed, and Poison damage over time"],
+  ),
+  offensiveUnique(
+    ["blood-hunger", "Blood Hunger", "leech", "health"],
+    [
+      "leechDamageBelowHalfHealthPercent",
+      "While below half Health, your attacks with Leech deal {value}% more damage",
+      25,
+    ],
+  ),
+  defensiveUnique(
+    ["borrowed-time", "Borrowed Time", "freeze", "mana"],
+    [
+      "manaAfterFrozenEnemySkip",
+      "If the enemy skips a turn while Frozen, start your next turn with {value} extra Mana",
+    ],
+  ),
+  offensiveUnique(
+    ["venombriar", "Venombriar", "poison", "thorns"],
+    ["poisonDamageFromThornsPercent", "Poison attacks deal additional damage equal to {value}% of your Thorns", 25],
+  ),
+  offensiveUnique(
+    ["the-gilded-seal", "The Gilded Seal", "holy", "gold"],
+    ["goldPreparesHolyCrit", "After you gain Gold in combat, your next Holy attack is guaranteed to Critically Hit"],
+  ),
 ] as const satisfies readonly AffixRowInput[];
 
 export type GearAffixId = (typeof gearAffixRows)[number]["id"];
