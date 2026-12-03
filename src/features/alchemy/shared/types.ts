@@ -111,6 +111,7 @@ export interface StatusChip {
     | PlayerStatusId
     | EnemyStatusId
     | ArmedFlagChipId
+    | "poisonTrap"
     | "echo"
     | "ccImmunity"
     | "stunned"

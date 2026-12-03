@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { createBattleState } from "@/lib/battle";
+import { applyCardEffects, createBattleState } from "@/lib/battle";
 import {
   getPlayerStatusChips,
   getEnemyStatusChips,
   getCombatImpactVisual,
   getCombatTextAccessibleLabel,
 } from "@/features/alchemy/shared/utils/battle";
-import { enemyBestiary, keywordDefinitions } from "@/lib/game-data";
+import { cardById, enemyBestiary, keywordDefinitions } from "@/lib/game-data";
 import { endPlayerTurn } from "@/lib/battle/enemy-turn";
 import { makeTestCard } from "../../../../fixtures/battle";
 
@@ -124,6 +124,18 @@ describe("getEnemyStatusChips", () => {
       { id: "bleed", value: 2 },
       { id: "thorns", value: 1 },
       { id: "onAttackBleed", value: 3 },
+    ]);
+  });
+
+  it("separates Poison Trap from Poison damage due at the start of the hero's turn", () => {
+    const state = makeProductionBattleState();
+    state.pendingTurnStartEffects = [
+      { remainingTurns: 1, effects: [{ kind: "damage", damageType: "poison", amount: 2 }] },
+    ];
+    const armed = applyCardEffects(state, cardById["poison-trap"]!, []);
+    expect(getEnemyStatusChips(armed)).toEqual([
+      { id: "pending-poison", value: 2 },
+      { id: "poisonTrap", value: 3 },
     ]);
   });
 

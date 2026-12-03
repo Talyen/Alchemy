@@ -1,4 +1,5 @@
 import {
+  isGoldTheftCard,
   isPotionCard,
   companionLibrary,
   type BattleCard,
@@ -72,9 +73,6 @@ export interface CardUtilityPort {
   ) => BattleState;
   summon: (state: BattleState, texts: CombatTextEvent[]) => BattleState;
 }
-
-// These authored cards describe their Gold awards as theft. Card identity survives save and crafting.
-const GOLD_THEFT_CARDS = new Set(["steal", "blackjack", "bounty-shot"]);
 
 const FLAG_EFFECTS = {
   "next-hit-crit": "nextHitCrit",
@@ -266,7 +264,7 @@ export function createCardUtilityHandlers(port: CardUtilityPort) {
       if (effect.ifEnemyStunned && state.enemyCC.stunSkipTurns <= 0) {
         return state;
       }
-      return port.gold(state, adjustedGold, combatTexts, context?.feedback, GOLD_THEFT_CARDS.has(card.id));
+      return port.gold(state, adjustedGold, combatTexts, context?.feedback, isGoldTheftCard(card.id));
     },
     ...FLAG_HANDLERS,
   } satisfies Partial<EffectHandlers>;

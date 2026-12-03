@@ -95,7 +95,7 @@ export function prepareEnemyDamage(
 export function calculateBlockAndArmorMitigation(
   state: BattleState,
   effect: EnemyAttackEffect & { kind: "damage" },
-  incomingDamage: number,
+  { attemptedDamage, incomingDamage }: ReturnType<typeof prepareEnemyDamage>,
   combatTexts: CombatTextEvent[],
   options: EnemyDamageOptions,
   protectionState = state,
@@ -130,7 +130,7 @@ export function calculateBlockAndArmorMitigation(
       ? Math.min(remainingBlock, Math.round(blockSpent * ((options.physicalBlockBreakMultiplier ?? 1) - 1)))
       : 0;
   const extraStrip =
-    !options.ignoreBlock && effect.damageType === "poison" && !options.ignorePlayerMitigation
+    attemptedDamage > 0 && !options.ignoreBlock && effect.damageType === "poison" && !options.ignorePlayerMitigation
       ? Math.min(remainingBlock, options.extraPoisonBlockStrip ?? 0)
       : 0;
   const totalExtraBlock = extraBreak + extraStrip;

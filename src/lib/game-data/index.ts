@@ -24,6 +24,7 @@ export {
   describeCardEffects,
   getCardDescription,
 } from "./effect-metadata";
+export { isGoldTheftCard } from "./effect-description";
 export * from "./card-description-model";
 
 export { buildDescriptionMessage, type DescriptionMessageValue } from "./description-message";

@@ -191,11 +191,16 @@ function buildArmedPlayerChips(state: BattleSnapshot): StatusChip[] {
 }
 
 function buildPendingEnemyChips(state: BattleSnapshot): StatusChip[] {
+  let trapDamage = 0;
   const incomingByType = new Map<DamageType, number>();
   for (const pulse of state.pendingTurnStartEffects) {
     if (pulse.effects.length === 0) continue;
     if (!pulse.effects.every((effect) => effect.kind === "damage")) continue;
     for (const effect of pulse.effects) {
+      if (pulse.trigger === "enemy-attack") {
+        trapDamage += effect.amount;
+        continue;
+      }
       incomingByType.set(effect.damageType, (incomingByType.get(effect.damageType) ?? 0) + effect.amount);
     }
   }
@@ -204,6 +209,7 @@ function buildPendingEnemyChips(state: BattleSnapshot): StatusChip[] {
     const amount = incomingByType.get(damageType);
     if (amount) chips.push({ id: `pending-${damageType}`, value: amount });
   }
+  if (trapDamage > 0) chips.push({ id: "poisonTrap", value: trapDamage });
   return chips;
 }
 

@@ -21,6 +21,21 @@ import { CurrencyAmount, GoldDisplay } from "@/features/alchemy/shared/ui/displa
 import { ResourcePill } from "@/features/alchemy/shared/ui/material-icons";
 import { HomesteadWallet } from "@/features/alchemy/meta/screens/homestead/resource-wallet";
 
+it.each([
+  ["Caustic", "Corrosive", ["de", "es", "pt-BR", "zh-Hans"]],
+  ["Reinforced", "Intensify", ["ru"]],
+  ["Reinforced", "Reinforce", ["ja"]],
+  ["Catch Breath", "Second Wind", ["fr"]],
+  ["Blood Channel", "Blood Groove", ["de", "ru"]],
+  ["Cauterizing", "Cauterize", ["ja", "ru"]],
+  ["Emberwake", "Ashen Wake", ["ru"]],
+] as const)("distinguishes %s from %s in player-facing names", async (first, second, locales) => {
+  for (const locale of locales) {
+    await localization.changeLanguage(locale);
+    expect(displayText(first), locale).not.toBe(displayText(second));
+  }
+});
+
 beforeAll(() => installCatalogs(catalogs));
 afterEach(async () => {
   cleanup();
