@@ -136,8 +136,6 @@ Bond 0 preserves the baseline. Damage, healing, Gold, and Scarab Block gain +1 p
 
 #### Mitigation and crowd control
 
-Crowd-control triggers require both combatants to survive the hit. A lethal Stun or Freeze hit does not control the defeated enemy or award crowd-control bonuses.
-
 - **Player damage mitigation** — Aetherward reduces hostile hits, Burn/Poison/Bleed ticks, and typed self-damage by 75% of filled Mana Crystals, rounded to the nearest integer, before the remaining defenses. Temporary overflow Mana does not count, and multiple Aetherward copies do not stack; Health costs bypass it. Burn, Poison, and Bleed ticks retain their damage type through flat reductions and Gear resistance. Enemy attack buildup, ordinary enemy Leech (including Flesheater), and Armor decay use damage after all applicable mitigation, before death prevention; fully resisted damage grants none. Later hero healing cannot cancel earned Leech. Ravenous still limits Leech to actual Health lost.
 - **Reinforce** — Reinforce divides absorbed Physical damage by its absorption multiplier to determine Block spent, rounded to nearest integer; exhausting the full absorption capacity spends all remaining Block. Extra enemy Block destruction applies to Block spent.
 - **Elemental Armor** — Elemental Ward lets 20% of Armor mitigate Burn, Freeze, and Nature damage, including Burn ticks and typed self-damage; Thick Hide lets full Armor mitigate Bleed. Enemy hits spend Block before applying Armor. Health costs still bypass Armor.
@@ -147,9 +145,9 @@ Crowd-control triggers require both combatants to survive the hit. A lethal Stun
 - **Damage vulnerabilities** — Brittle Ice adds 1 damage to positive player/Companion packets against Frozen enemies, and Corrosive adds 1 when the enemy already has at least 5 Poison. These include Icy Heart, Thunderstone, and crowd-control Gear damage; Exploit Weakness doubles damage against Stunned enemies. A matching enemy trait never disables these Talents. Trait matching retains its established first-match order.
 - **Sundering Charm** — Physical and Stun packets remove its stated Armor before Armor mitigation, including fixed/derived Talent hits and crowd-control Gear/Trinket damage. A fully blocked hit still removes Armor. Talent hits that round to zero before Block and Gear effects with zero base damage skip removal.
 - **Enemy status** — stack changes go through `addEnemyStatus()` / `setEnemyStatus()` in `src/lib/battle/status-state.ts`; `braced` enemy trait halves incoming stun.
-- **Crowd-control thresholds** — baseline Stun and Freeze trigger when buildup reaches at least half Health. Enemies use Health before the hit; heroes use maximum Health. Enemy current Health lets control become easier as a boss weakens, while checking before the hit prevents one damage packet from both adding buildup and lowering its own threshold. Threshold modifiers apply before the comparison.
-- **Skipped player turns** — the committed turn resolver advances through Stun and Freeze skips until the hero can act or combat ends; skipped turns do not trigger Companion actions.
-- **Crowd-control immunity** — neither side gains Stun or Freeze buildup while already Stunned, Frozen, or on the shared immunity cooldown. Typed damage still deals Health damage during immunity.
+- **Crowd-control thresholds** — Stun and Freeze buildup must reach at least half the hero’s maximum Health or half the enemy’s Health immediately before the hit. Talents can lower the enemy threshold by percentage points, down to 10% of pre-hit Health. A hit triggers enemy crowd control and its rewards only if both combatants survive.
+- **Skipped turns** — a successful Stun or Freeze normally costs one turn. If the hero meets both thresholds together, Stun triggers first and the existing Freeze buildup stays in place. Skipped hero turns advance until the hero can act or combat ends and grant no Companion action.
+- **Crowd-control immunity** — a target skips its last Stunned or Frozen turn before its shared three-turn immunity begins. During the skip and cooldown, Stun and Freeze hits can deal damage but add no new buildup.
 
 #### Health thresholds and defeat
 

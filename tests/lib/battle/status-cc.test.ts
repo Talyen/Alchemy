@@ -1,12 +1,8 @@
 import { describe, expect, it } from "vitest";
-import {
-  tryTriggerEnemyCc,
-  finalizeCcSkipTurnDecrement,
-  resolvePlayerCrowdControlTriggers,
-} from "@/lib/battle/status-cc";
+import { tryTriggerEnemyCc, decrementCcSkipTurns, resolvePlayerCrowdControlTriggers } from "@/lib/battle/status-cc";
 import { addEnemyStatus, addPlayerStatus } from "@/lib/battle";
 import type { CombatTextEvent } from "@/lib/battle/types";
-import { BATTLE_CONFIG, FREEZE_THRESHOLD_FRACTION } from "@/lib/game-constants";
+import { BATTLE_CONFIG } from "@/lib/game-constants";
 import { makeTestBattleState } from "../../fixtures/battle";
 import { defaultCcState } from "../../fixtures/default-battle-state";
 
@@ -39,24 +35,26 @@ describe("crowd-control thresholds", () => {
   });
 
   it("uses pre-hit enemy Health and immunity without bypassing trigger guards", () => {
-    const state = makeTestBattleState({ enemyHealth: 10, enemyStatuses: { freeze: 15 } });
+    const state = makeTestBattleState({
+      enemyHealth: 10,
+      enemyStatuses: { freeze: 15 },
+      trinketEffects: { freezeDurationExtension: 1 },
+    });
     const texts: CombatTextEvent[] = [];
     const input = {
-      nextState: state,
+      state,
       stat: "freeze" as const,
       preHitHealth: 30,
-      stackValue: 15,
-      thresholdFraction: FREEZE_THRESHOLD_FRACTION,
-      ccCooldown: 0,
-      skipDuration: 2,
       combatTexts: texts,
     };
-    expect(tryTriggerEnemyCc({ ...input, stackValue: 14 })).toBeNull();
-    expect(tryTriggerEnemyCc({ ...input, nextState: { ...state, enemyHealth: 0 } })).toBeNull();
     expect(
-      tryTriggerEnemyCc({ ...input, nextState: { ...state, enemyCC: defaultCcState({ stunSkipTurns: 1 }) } }),
+      tryTriggerEnemyCc({ ...input, state: { ...state, enemyStatuses: { ...state.enemyStatuses, freeze: 14 } } }),
     ).toBeNull();
-    const immune = tryTriggerEnemyCc({ ...input, ccCooldown: 2 });
+    expect(tryTriggerEnemyCc({ ...input, state: { ...state, enemyHealth: 0 } })).toBeNull();
+    expect(
+      tryTriggerEnemyCc({ ...input, state: { ...state, enemyCC: defaultCcState({ stunSkipTurns: 1 }) } }),
+    ).toBeNull();
+    const immune = tryTriggerEnemyCc({ ...input, state: { ...state, enemyCC: defaultCcState({ cooldown: 2 }) } });
     expect(immune?.kind).toBe("immune");
     expect(immune?.state.enemyStatuses.freeze).toBe(0);
     expect(immune?.state.enemyCC.freezeSkipTurns).toBe(0);
@@ -70,17 +68,17 @@ describe("crowd-control thresholds", () => {
   });
 });
 
-describe("finalizeCcSkipTurnDecrement", () => {
+describe("decrementCcSkipTurns", () => {
   it("starts immunity when the last skip turn is consumed", () => {
     const prev = defaultCcState({ stunSkipTurns: 1, freezeSkipTurns: 0, cooldown: 0 });
     const next = defaultCcState({ stunSkipTurns: 0, freezeSkipTurns: 0, cooldown: 0 });
-    expect(finalizeCcSkipTurnDecrement(prev, next).cooldown).toBe(BATTLE_CONFIG.CC_IMMUNITY_DURATION);
+    expect(decrementCcSkipTurns(prev)).toEqual({ ...next, cooldown: BATTLE_CONFIG.CC_IMMUNITY_DURATION });
   });
 
   it("does not start immunity while skip turns remain", () => {
     const prev = defaultCcState({ stunSkipTurns: 2, freezeSkipTurns: 0, cooldown: 0 });
     const next = defaultCcState({ stunSkipTurns: 1, freezeSkipTurns: 0, cooldown: 0 });
-    expect(finalizeCcSkipTurnDecrement(prev, next).cooldown).toBe(0);
+    expect(decrementCcSkipTurns(prev)).toEqual(next);
   });
 });
 
@@ -105,7 +103,7 @@ describe("stun/freeze buildup gate", () => {
 });
 
 describe("resolvePlayerCrowdControlTriggers", () => {
-  it("banks buildup while already controlled instead of extending or double-firing", () => {
+  it("preserves existing stacks while the hero is already controlled", () => {
     const state = makeTestBattleState({
       playerStatuses: { stun: 20, freeze: 20 },
       playerMaxHealth: 30,

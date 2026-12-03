@@ -1,4 +1,3 @@
-import { BATTLE_CONFIG, MIN_CC_THRESHOLD_FRACTION, FREEZE_THRESHOLD_FRACTION } from "../game-constants";
 import { readCombatFlag, writeCombatFlag } from "./action-context";
 import { isStunFreezeBuildupBlocked } from "./crowd-control-policy";
 import { tryTriggerEnemyCc } from "./status-cc";
@@ -196,24 +195,16 @@ export function tryTriggerEnemyFreeze(
   deferQuench = false,
 ): BattleState {
   const triggered = tryTriggerEnemyCc({
-    preHitHealth,
-    nextState: state,
+    state,
+    eligibility,
     stat: "freeze",
+    preHitHealth,
     setupHealthDamage,
-    stackValue: state.enemyStatuses.freeze,
-    thresholdFraction: Math.max(
-      MIN_CC_THRESHOLD_FRACTION,
-      FREEZE_THRESHOLD_FRACTION - eligibility.talentEffects.freezeThresholdReduction,
-    ),
-    ccCooldown: state.enemyCC.cooldown,
-    skipDuration: BATTLE_CONFIG.BASE_CC_DURATION + state.trinketEffects.freezeDurationExtension,
     combatTexts: texts,
   });
   if (!triggered) return state;
   if (triggered.kind === "immune") return triggered.state;
-  let next = eligibility.talentEffects.archeryCritOnCrowdControl
-    ? writeCombatFlag(triggered.state, "hawkEyeReady", true)
-    : triggered.state;
+  let next = triggered.state;
   next = applyGearCcPhysicalDamage(next, next.trinketEffects.frozenHeartDamage, texts);
   next = applyGearCcPhysicalDamage(next, eligibility.gearEffects.damageOnFreezePhysical, texts);
   next = applyCrowdControlTriggerBonuses(

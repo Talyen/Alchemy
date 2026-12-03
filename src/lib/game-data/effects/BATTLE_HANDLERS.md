@@ -214,10 +214,12 @@ failure-only damage retained by filtering and save conversion.
 
 ## Crowd-control ownership
 
-`battle/stun-leech-resolution.ts` owns enemy Stun eligibility, retained buildup, trait
-reactions and reward ordering alongside Leech. These recipes can trigger one
-another, so they share an owner without a circular module dependency.
-`damage-status-riders.ts` owns Freeze eligibility and rewards; both use `bonus-effects.ts` for ordered crowd-control grants.
+`battle/status-cc.ts` checks Stun and Freeze thresholds, starts skipped turns, and
+starts shared immunity when the last skip ends. Enemy triggers use pre-hit Health
+and current buildup. A successful enemy trigger prepares elemental reactions and readies Hawk Eye if learned.
+`stun-leech-resolution.ts` handles Stun rewards alongside Leech because each can trigger
+the other. `damage-status-riders.ts` handles Freeze rewards. Both use `bonus-effects.ts`
+for ordered crowd-control grants.
 Inspection runs these production recipes. `scaled-damage.ts` shares pacing,
 vulnerability, Block spending and Armor mitigation. Unknown draws stop dependent
 projection.
