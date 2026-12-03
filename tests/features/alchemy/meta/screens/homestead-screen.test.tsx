@@ -277,6 +277,7 @@ describe("HomesteadScreen", () => {
         );
         expect(node.level).toBe(level);
         expect(node.cost).toEqual(COMPANION_BOND_TIERS[level] ?? null);
+        if (node.cost) expect(node.cost).not.toBe(COMPANION_BOND_TIERS[level]);
         expect(node.affordable).toBe(level < COMPANION_MAX_TIER);
         expect(getCompanionNode(card, true, bonds, emptyInventory()).affordable).toBe(false);
         const hidden = getCompanionNode(card, false, bonds, defaultProps.materialInventory);

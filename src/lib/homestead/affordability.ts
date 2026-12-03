@@ -29,7 +29,7 @@ export function hasAffordableHomesteadUpgrade(input: {
     if (items.some((item) => canUpgradeTierItem(item, levels[item.id] ?? 0, materialInventory))) return true;
   }
 
-  return companionTierItems.some(({ id }) =>
-    canBondCompanion(id, discoveredCardIds, bondedCompanions, materialInventory),
+  return companionTierItems.some((item) =>
+    canBondCompanion(item, discoveredCardIds, bondedCompanions, materialInventory),
   );
 }
