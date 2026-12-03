@@ -49,7 +49,10 @@ export function emitEnemyBuildupImmunity(
 
 export function shouldShowCombatText(event: CombatTextEvent) {
   return (
-    event.kind !== "status" || !harmfulPlayerStatusIds.includes(event.stat as (typeof harmfulPlayerStatusIds)[number])
+    event.kind !== "status" ||
+    // Standalone enemy status procs can explicitly request feedback even without a damage packet.
+    (event.target === "enemy" && event.feedback === "secondary") ||
+    !harmfulPlayerStatusIds.includes(event.stat as (typeof harmfulPlayerStatusIds)[number])
   );
 }
 

@@ -62,7 +62,17 @@ describe("Uniques for the twelve new bases", () => {
 
   it("The Second Salute applies Bleed on enemy Dodge without landing the original hit", () => {
     const state = battle({ rng: () => 0.01, gearEffects: { bleedOnEnemyDodge: 3 } });
-    expect(play(state, attack("bleed", 10))).toMatchObject({ enemyHealth: 100, enemyStatuses: { bleed: 3 } });
+    const card = attack("bleed", 10);
+    const result = playBattleCardResolved({ ...state, hand: [card] }, card.id, 0);
+    expect(result.state).toMatchObject({ enemyHealth: 100, enemyStatuses: { bleed: 3 } });
+    expect(result.combatTexts).toContainEqual({
+      target: "enemy",
+      kind: "status",
+      stat: "bleed",
+      amount: 3,
+      feedback: "secondary",
+    });
+    expect(result.combatTexts).not.toContainEqual(expect.objectContaining({ kind: "damage", stat: "bleed" }));
     expect(play(state, attack("physical", 10)).enemyStatuses.bleed).toBe(0);
   });
 

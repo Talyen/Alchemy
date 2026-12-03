@@ -173,7 +173,9 @@ export function dealDamageToEnemy(
     const bleed = state.gearEffects.bleedOnEnemyDodge;
     if (bleed <= 0 || packet.damageType !== "bleed" || context?.origin === "companion") return dodged;
     const cut = addEnemyStatus(dodged, "bleed", bleed, { attackBuildup: false });
-    emitStatusText(combatTexts, "enemy", "bleed", cut.enemyStatuses.bleed - dodged.enemyStatuses.bleed);
+    emitStatusText(combatTexts, "enemy", "bleed", cut.enemyStatuses.bleed - dodged.enemyStatuses.bleed, {
+      feedback: "secondary",
+    });
     return cut;
   }
 
