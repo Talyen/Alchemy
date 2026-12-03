@@ -108,15 +108,17 @@ function dealPlayerDotTick(
   status: "burn" | "poison" | "bleed",
   nextStacks: number,
   combatTexts: CombatTextEvent[],
-  applyRiders?: (state: BattleState) => BattleState,
 ): BattleState {
   let nextState = setPlayerStatus(
     applyPlayerCombatDamage(state, damage, "hostile", status, { ignoreMitigation: true }, combatTexts),
     status,
     nextStacks,
   );
-  if (applyRiders) nextState = applyRiders(nextState);
   const healthLost = playerHealthLostToDamage(state, nextState);
+  if (status === "bleed") {
+    const leech = Math.min(state.pendingEnemyBleedLeechHealing, healthLost);
+    if (leech > 0) nextState = applyEnemyLeechHealing(nextState, leech, combatTexts);
+  }
   nextState = processContagion(nextState, status, state.playerStatuses[status], combatTexts);
   if (healthLost > 0) {
     emitDotCombatText(combatTexts, "player", status, healthLost);
@@ -134,17 +136,7 @@ function tickPlayerBleed(state: BattleState, combatTexts: CombatTextEvent[]) {
     return { ...state, pendingEnemyBleedLeechHealing: 0 };
   }
   const finalDamage = mitigatePlayerStatusDamage(state, damage, "bleed", { ongoing: true });
-  const pendingLeech = state.pendingEnemyBleedLeechHealing;
-  return dealPlayerDotTick(state, finalDamage, "bleed", 0, combatTexts, (nextState) => {
-    const healthLost = playerHealthLostToDamage(state, nextState);
-    const enemyLeechDamage = Math.min(pendingLeech, healthLost);
-    let next = nextState;
-    if (enemyLeechDamage > 0) {
-      next = applyEnemyLeechHealing(next, enemyLeechDamage, combatTexts);
-    }
-    next = { ...next, pendingEnemyBleedLeechHealing: 0 };
-    return next;
-  });
+  return dealPlayerDotTick(state, finalDamage, "bleed", 0, combatTexts);
 }
 
 export function tickPlayerStatuses(state: BattleState, combatTexts: CombatTextEvent[]) {

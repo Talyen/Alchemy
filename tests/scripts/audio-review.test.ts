@@ -4,13 +4,14 @@ import { tmpdir } from "node:os";
 import { describe, expect, it, vi, afterEach } from "vitest";
 import {
   buildMappings,
-  loadGameInventory,
   parseCatalog,
   readLibraryCatalog,
   validateMappings,
   type ReviewInventory,
   type ReviewManifest,
 } from "../../scripts/audio-review/core.mjs";
+import { getReviewInventory } from "../../scripts/audio-review/game-inventory";
+import { curatedManifest } from "../../scripts/audio-review/curated-manifest.mts";
 import { serveReview } from "../../scripts/audio-review/server.mjs";
 import { createReviewPlayer, type ReviewAudio } from "../../scripts/audio-review/playback.mjs";
 import { importChoices, restoreChoices, buildChoicesExport } from "../../scripts/audio-review/choices.mjs";
@@ -357,10 +358,8 @@ it("a shared card/companion selection overrides independent choices and survives
   expect(() => validateMappings(manifest, inventory, catalog)).toThrow(/Invalid shared sound choice/);
 });
 
-it("keeps the current Sound desk manifest aligned with live catalogs and registrations", async () => {
-  const manifest = JSON.parse(
-    await readFile(new URL("../../Docs/design/audio-review/mappings.json", import.meta.url), "utf8"),
-  ) as ReviewManifest;
+it("keeps the current Sound desk manifest aligned with live catalogs and registrations", () => {
+  const manifest = curatedManifest;
   const catalog = [
     ...new Map(
       manifest.families
@@ -368,7 +367,7 @@ it("keeps the current Sound desk manifest aligned with live catalogs and registr
         .map((candidate) => [candidate.assetId, { asset_id: candidate.assetId, path: candidate.path }]),
     ).values(),
   ];
-  const inventory = await loadGameInventory();
+  const inventory = getReviewInventory();
   expect(() => validateMappings(manifest, inventory, catalog)).not.toThrow();
   const focusedIds = new Set(manifest.battleFocus);
   for (const id of focusedIds) {

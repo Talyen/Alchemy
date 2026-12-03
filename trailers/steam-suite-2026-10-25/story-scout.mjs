@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { log } from "node:console";
-import { createServer } from "vite";
+import { closeCaptureSession, startCaptureServer } from "../../scripts/trailers/capture-server.mjs";
 import { chromium } from "@playwright/test";
 import { prepareAction, performAction } from "../../scripts/trailers/direction.mjs";
 
@@ -11,27 +11,12 @@ const root = path.resolve(import.meta.dirname, "../..");
 const out = path.resolve(process.argv[2]);
 if (fs.existsSync(out) && fs.readdirSync(out).length) throw new Error("Choose a fresh scout directory");
 fs.mkdirSync(out, { recursive: true });
-const dependencies = Object.keys(JSON.parse(fs.readFileSync(path.join(root, "package.json"))).dependencies).filter(
-  (name) => !["@sentry/electron", "steamworks.js"].includes(name),
-);
-const server = await createServer({
-  root,
-  define: { "import.meta.env.DEV": "false" },
-  cacheDir: path.join(root, "scratch/trailer-vite-cache"),
-  server: { host: "127.0.0.1", port: 0, open: false, hmr: false, watch: null },
-  optimizeDeps: {
-    noDiscovery: true,
-    include: [...dependencies, "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime", "motion/react"],
-  },
-  logLevel: "warn",
-});
+let server;
 let browser;
 const events = [];
 const write = (file, value) => fs.writeFileSync(path.join(out, file), JSON.stringify(value, null, 2) + "\n");
 try {
-  await server.listen();
-  await Promise.all([server.warmupRequest("/src/startup.ts"), server.warmupRequest("/src/main.tsx")]);
-  await server.environments.client.waitForRequestsIdle();
+  server = await startCaptureServer(root);
   const scenarios = await server.ssrLoadModule("/tests/trailers/scenarios.ts");
   browser = await chromium.launch({ channel: "chromium", headless: true });
   const context = await browser.newContext({
@@ -123,7 +108,9 @@ try {
   write("final-save.json", await save());
   write("final-buttons.json", await buttons());
 } finally {
-  write("events.json", events);
-  if (browser) await browser.close();
-  await server.close();
+  try {
+    write("events.json", events);
+  } finally {
+    await closeCaptureSession(browser, server);
+  }
 }
