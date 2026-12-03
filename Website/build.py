@@ -294,12 +294,15 @@ def cards_section(t, lang):
     for index, (name, first, second) in enumerate(reactions):
         radio = "reaction-" + name.lower()
         title = t["reaction"+name]
-        first_type = f'<div class="ingredient"><span class="ingredient-icon kw-{first.lower()}">{keyword_icon(first)}</span><strong class="keyword-term kw-{first.lower()}">{t["keyword"+first]}</strong></div>'
-        second_type = f'<div class="ingredient"><span class="ingredient-icon kw-{second.lower()}">{keyword_icon(second)}</span><strong class="keyword-term kw-{second.lower()}">{t["keyword"+second]}</strong></div>'
-        choices.append(f'''<div class="reaction-choice" style="--slot:{index+1};--mobile-row:{index//3+1};--mobile-slot:{index%3+1}">
+        ingredients = '<span class="join" aria-hidden="true">+</span>'.join(
+            f'<div class="ingredient kw-{key.lower()}">{keyword_art(key)}<strong>{t["keyword"+key]}</strong></div>'
+            for key in (first, second)
+        )
+        symbols = "".join(f'<span class="kw-{key.lower()}">{keyword_icon(key)}</span>' for key in (first, second))
+        choices.append(f'''<div class="reaction-choice">
 <input type="radio" id="{radio}" name="reaction" aria-controls="{radio}-panel" {"checked" if index == 0 else ""}>
-<label for="{radio}">{title}</label>
-<div class="reaction-panel" id="{radio}-panel" role="region" aria-label="{title}"><div class="ingredients">{first_type}<span class="join" aria-hidden="true">+</span>{second_type}</div>
+<label for="{radio}">{title}<span class="reaction-symbols" aria-hidden="true">{symbols}</span></label>
+<div class="reaction-panel" id="{radio}-panel" role="region" aria-label="{title}"><div class="ingredients">{ingredients}</div>
 <span class="reaction-arrow" aria-hidden="true">{icon("arrow")}</span><div class="payoff"><h4>{title}</h4><p>{keyword_text(t, lang, t["reaction"+name+"Desc"])}</p></div></div></div>''')
     return f'''<section class="charcoal block" id="game" aria-labelledby="cards-heading"><div class="shell">
 <div class="section-title"><h2 id="cards-heading">{t["cardsTitle"]}</h2></div>
