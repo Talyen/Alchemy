@@ -71,15 +71,30 @@ for old in downloads.rglob("*"):
         old.unlink()
 
 
-def bundle_files(archive, items):
+def bundle_files(archive, members):
     temporary_archive = downloads / f".{archive.name}.tmp"
     with zipfile.ZipFile(temporary_archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as bundle:
-        for target in items:
-            bundle.write(target, Path(archive.stem) / target.relative_to(downloads))
+        for name, source in members.items():
+            compression = zipfile.ZIP_STORED if source.suffix == ".mp4" else zipfile.ZIP_DEFLATED
+            bundle.write(source, Path(archive.stem) / name, compress_type=compression)
     temporary_archive.replace(archive)
-    print(f"Prepared {archive.name} with {len(items)} files ({archive.stat().st_size / 1024 / 1024:.1f} MiB).")
+    print(f"Prepared {archive.name} with {len(members)} files ({archive.stat().st_size / 1024 / 1024:.1f} MiB).")
 
 
-bundle_files(press_zip, targets)
-bundle_files(screenshots_zip, [target for target in targets if target.parent in (screenshots, detail_dir)
-                              or target.name == "screenshot-captions.txt"])
+press_members = {target.relative_to(downloads): target for target in targets}
+screenshot_members = {name: source for name, source in press_members.items()
+                      if source.parent in (screenshots, detail_dir) or source.name == "screenshot-captions.txt"}
+
+media = website / "media"
+trailers = Path("trailers")
+knight = "knight-and-blood-countess"
+press_members[trailers / f"{knight}.mp4"] = media / f"{knight}.mp4"
+press_members[trailers / f"{knight}.en.vtt"] = media / "trailer.en.vtt"
+press_members[trailers / f"{knight}.en.txt"] = media / "trailer.txt"
+for slug in ("ranger-and-blight-treant", "warlock-and-seraph"):
+    for suffix in (".mp4", ".en.vtt"):
+        name = trailers / (slug + suffix)
+        press_members[name] = media / name
+
+bundle_files(press_zip, press_members)
+bundle_files(screenshots_zip, screenshot_members)

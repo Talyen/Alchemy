@@ -190,11 +190,6 @@ for (const switcher of document.querySelectorAll(".trailer-switcher")) {
   const tabs = [...switcher.querySelectorAll(".trailer-tab")];
   if (!video || !tabs.length) continue;
 
-  const files = switcher.closest(".press-hero")?.querySelector(".press-trailer-files");
-  const download = files?.querySelector("[data-trailer-download]");
-  const captions = files?.querySelector("[data-trailer-captions]");
-  const transcript = files?.querySelector("[data-trailer-transcript]");
-
   for (const tab of tabs) {
     tab.addEventListener("click", () => {
       if (tab.getAttribute("aria-pressed") === "true") return;
@@ -208,9 +203,6 @@ for (const switcher of document.querySelectorAll(".trailer-switcher")) {
       if (source) source.src = tab.dataset.src;
       if (track) track.src = tab.dataset.captions;
       if (fallbackLink) fallbackLink.href = tab.dataset.src;
-      if (download) download.href = tab.dataset.src;
-      if (captions) captions.href = tab.dataset.captions;
-      if (transcript) transcript.hidden = tab !== tabs[0];
       video.load();
     });
   }
