@@ -12,7 +12,7 @@ import { CRACKED_HALO_DAMAGE_BONUS, UNIQUE_GEAR_COMBAT } from "../game-constants
 import { addGoldWithCombatText } from "./player-rewards";
 import { addEnemyStatus } from "./status-state";
 import { emitStatusText } from "./combat-text-events";
-import { computeCardAttackPower, computeCardDamageToEnemy } from "./damage-calc";
+import { computeCardAttackPower, computeCardDamageToEnemy, kingbreakerArmorDamage } from "./damage-calc";
 import { computeBaseDamage } from "./player-damage-base";
 import { resolvePlayerHit } from "./hit-resolution";
 import { applyQuenchTongs } from "./damage-status-riders";
@@ -143,8 +143,7 @@ export function dealDamageToEnemy(
   const consumed = prepareAttackPacket(state, resolvedEffect, companionBonus);
   const { packet, applyPartingCut } = consumed;
   const { baseDamageBonus } = consumed;
-  const armorSuppliesDamage =
-    packet.damageType === "stun" && state.gearEffects.armorIncreasesStun > 0 && state.enemyMitigation.armor > 0;
+  const armorSuppliesDamage = kingbreakerArmorDamage(state, packet.damageType) > 0;
   if (
     !armorSuppliesDamage &&
     computeBaseDamage(consumed.state, packet, {
@@ -192,10 +191,7 @@ export function dealDamageToEnemy(
 
   if (state.observer) {
     const power = computeCardAttackPower(damageState, packet, card, { ...context, baseDamageBonus }, false).damage;
-    const armorBonus =
-      packet.damageType === "stun" && state.gearEffects.armorIncreasesStun > 0
-        ? damageState.enemyMitigation.armor * (context?.damageMultiplier ?? 1)
-        : 0;
+    const armorBonus = kingbreakerArmorDamage(damageState, packet.damageType, context?.damageMultiplier);
     observeAttackPower(state, packet, power + armorBonus);
     const description = context?.descriptionDamage;
     const authored = description?.effect;
@@ -292,7 +288,6 @@ export function dealDamageToEnemy(
     {
       manaAtStart: hitState.mana,
       ...context,
-      guaranteedCrit: context?.guaranteedCrit === true,
       baseDamageBonus,
       enemyHitFlatBonus: haloBonus,
     },

@@ -11,7 +11,7 @@ import { createPlayerResourceResolver } from "./player-resource-resolution";
 import { createCardUtilityHandlers } from "./card-utility-resolution";
 import type { EffectHandler } from "./effect-handlers/handler-types";
 import { prepareAttackPacket } from "./damage";
-import { computeCardAttackPower, computeCardDamageToEnemy } from "./damage-calc";
+import { computeCardAttackPower, computeCardDamageToEnemy, kingbreakerArmorDamage } from "./damage-calc";
 import { resolveConditionalCardDamage } from "./conditional-card-damage";
 import { resolveSecondaryAction } from "./action-context";
 import { createCompanionActionCard } from "./companion-scaling";
@@ -57,14 +57,7 @@ function projectHit(path: Projection, card: BattleCard, effect: DamageEffect): P
     origin: companion ? "companion" : "played-card",
     baseDamageBonus,
   });
-  if (
-    power.damage <= 0 &&
-    !(
-      consumed.packet.damageType === "stun" &&
-      before.gearEffects.armorIncreasesStun > 0 &&
-      before.enemyMitigation.armor > 0
-    )
-  )
+  if (power.damage <= 0 && kingbreakerArmorDamage(before, consumed.packet.damageType) <= 0)
     return { ...path, state: attempted };
   const shatter = before.reactionSpent !== true && canShatter(before, consumed.packet.damageType);
   const candidate = shatter ? applyShatter(consumed.state, []) : consumed.state;
