@@ -100,18 +100,18 @@ describe("one-Mana card tradeoffs", () => {
     expect(second.pendingTurnStartEffects).toHaveLength(0);
   });
 
-  it("Ray of Frost deals both Freeze hits immediately while Concussive Shot resolves one random-type hit", () => {
+  it("Ray of Frost deals both Freeze hits immediately while Venom Arrow resolves one random-type hit", () => {
     const ray = play(battle(), "ray-of-frost");
     expect(ray.enemyHealth).toBe(198);
     expect(ray.enemyStatuses.freeze).toBe(2);
     expect(ray.pendingTurnStartEffects).toHaveLength(0);
     expect(advanceToPlayerTurn(ray).enemyHealth).toBe(198);
-    const shot = play(battle(), "concussive-shot");
+    const shot = play(battle(), "venom-arrow");
     expect(shot.enemyHealth).toBe(198);
-    expect(shot.enemyStatuses.stun).toBe(0);
+    expect(shot.enemyStatuses.poison).toBe(0);
     const delayed = advanceToPlayerTurn(shot);
     expect(delayed.enemyHealth).toBe(198);
-    expect(delayed.enemyStatuses.stun).toBe(0);
+    expect(delayed.enemyStatuses.poison).toBe(0);
   });
 
   it("Powerful Wish upgrades repeated immediate effects and implicit single-card draws", () => {

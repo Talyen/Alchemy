@@ -1,5 +1,6 @@
 import type { BattleState } from "./types";
 import type { EncounterRewardTraitId } from "@/lib/content-systems/encounter-traits";
+import { LABYRINTH_MODIFIER_CONFIG } from "../game-constants";
 import { isDeeplyFrozenData } from "@/lib/immutable-data";
 // Published battle inputs are frozen, but owned setup copies may be edited.
 // Keep identity-stable lookups while invalidating changes to mutable trait IDs.
@@ -43,6 +44,15 @@ export function getEnemyTraitSet(state: Pick<BattleState, "currentEnemy">): Read
   const frozen = isDeeplyFrozenData(traits);
   enemyTraitSets.set(traits, { ids: frozen ? [] : traits.map((trait) => trait.id), frozen, lookup });
   return lookup;
+}
+
+const LABYRINTH_THORNS_TRAITS = [
+  { id: "briar-crown", minimum: LABYRINTH_MODIFIER_CONFIG.bossThornsMinimum },
+  { id: "thornhide", minimum: LABYRINTH_MODIFIER_CONFIG.enemyThornsMinimum },
+] as const;
+
+export function getLabyrinthThornsTrait(traits: ReadonlySet<string>) {
+  return LABYRINTH_THORNS_TRAITS.find(({ id }) => traits.has(id));
 }
 
 export function hasEncounterBenefit(

@@ -143,7 +143,7 @@ function resolveElementalReactionDamage(
       hit.enemyWasAlive,
       texts,
       state.enemyStatuses,
-      state.playerStatuses.forge >= 5,
+      state.playerStatuses.forge,
     );
   }
   switch (payoff.id) {

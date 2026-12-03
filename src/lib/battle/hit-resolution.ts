@@ -81,7 +81,7 @@ function resolveReflectedHolyHit(state: BattleState, blockLost: number, combatTe
     facts.enemyWasAlive,
     combatTexts,
     preDamageStatuses,
-    state.playerStatuses.forge >= 5,
+    state.playerStatuses.forge,
   );
 }
 
@@ -256,7 +256,7 @@ function resolveCardHit(
     facts.enemyWasAlive,
     combatTexts,
     undefined,
-    prePurgeState.playerStatuses.forge >= 5,
+    prePurgeState.playerStatuses.forge,
   );
   return nextState;
 }

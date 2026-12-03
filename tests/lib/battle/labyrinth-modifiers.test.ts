@@ -1,6 +1,7 @@
 import { makeDamageCard, makeTestCard as makeEnemyTestCard } from "../../fixtures/cards";
 import { describe, expect, it } from "vitest";
 import { createBattleState, processCompanionTurnStart, tickEnemyStatuses, tickPlayerStatuses } from "@/lib/battle";
+import { createBattleStartState } from "@/lib/battle/battle-setup";
 import { endPlayerTurn } from "@/lib/battle/enemy-turn";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { applyGearCcPhysicalDamage } from "@/lib/battle/scaled-damage";
@@ -275,14 +276,30 @@ describe("Labyrinth enemy modifiers", () => {
     expect(next.playerStatuses[type]).toBe(1);
   });
 
-  it("Thornhide retaliates once, regrows, and respects a Dodged attack", () => {
-    const current = state({ currentEnemy: enemy("thornhide"), enemyStatuses: { thorns: 2 } });
+  it.each([
+    ["thornhide", 2],
+    ["briar-crown", 4],
+  ] as const)("%s spends its starting Thorns on contact and regrows them on the enemy turn", (id, minimum) => {
+    const current = createBattleStartState({
+      runDeck: [],
+      currentEnemy: { ...enemyById.skeleton, traits: enemy(id).traits },
+      contentSystemType: "labyrinth",
+      rng: () => 0.99,
+      appliesFightPacing: false,
+      trackMetrics: true,
+    });
+    expect(current.enemyStatuses.thorns).toBe(minimum);
     const first = play(current, attack());
-    expect(first.playerHealth).toBe(28);
+    expect(first.playerHealth).toBe(current.playerHealth - minimum);
     expect(first.enemyStatuses.thorns).toBe(0);
-    expect(play(first, attack()).playerHealth).toBe(28);
-    expect(endPlayerTurn(first).state.enemyStatuses.thorns).toBe(2);
-    expect(play({ ...current, rng: () => 0 }, attack()).playerHealth).toBe(30);
+    expect(first.battleMetrics?.enemyAbilityActivations[id]).toBe(1);
+    const second = play(first, attack());
+    expect(second.enemyHealth).toBeLessThan(first.enemyHealth);
+    expect(second.playerHealth).toBe(first.playerHealth);
+    expect(endPlayerTurn(first).state.enemyStatuses.thorns).toBe(minimum);
+    const dodged = play({ ...current, rng: () => 0 }, attack());
+    expect(dodged.playerHealth).toBe(current.playerHealth);
+    expect(dodged.enemyStatuses.thorns).toBe(minimum);
   });
 
   it("Ravenous leeches from actual damage and its following Bleed tick", () => {

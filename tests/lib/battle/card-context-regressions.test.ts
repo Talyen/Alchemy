@@ -21,7 +21,7 @@ describe("card context regressions", () => {
     expect(played.flags.firstBurnCardFreeUsed).toBe(true);
   });
 
-  it.each(["concussive-shot"])("%s retains its pooled Archery hit after saving", (id) => {
+  it.each(["venom-arrow"])("%s retains its pooled Archery hit after saving", (id) => {
     const card = cardById[id]!;
     const state = patchBattleState({
       rng: () => 0.99,

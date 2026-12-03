@@ -1,5 +1,4 @@
 import { halveRounded } from "./amount-helpers";
-import { resolveSecondaryAction } from "./action-context";
 import { BRAWLER_PENALTY_MULTIPLIER, ENEMY_ABILITY_TRAIT_REWARD, VAMPIRE_BLOOD_SCENT_DAMAGE } from "../game-constants";
 import { recordEnemyAbilityActivation } from "./battle-metrics";
 import { type EnemyAbilityContext } from "./enemy-ability-damage";
@@ -119,28 +118,24 @@ function applyThornsRetaliation(
   context: EnemyAbilityContext,
   combatTexts: CombatTextEvent[],
 ): BattleState {
-  // Purged Thorns stay purged: the retaliation check below sees zero stacks, so no Nature damage fires.
   if (!context.landed || state.playerStatuses.thorns <= 0) return state;
-  let nextState = state;
   const amount =
-    nextState.playerStatuses.thorns +
-    nextState.gearEffects.flatThornsDamage +
-    (nextState.playerStatuses.block > 0 ? nextState.gearEffects.thornsDamageWhileBlocked : 0) +
-    (nextState.gearEffects.thornsDamageFromArmor > 0 ? halveRounded(nextState.playerStatuses.armor) : 0);
+    state.playerStatuses.thorns +
+    state.gearEffects.flatThornsDamage +
+    (state.playerStatuses.block > 0 ? state.gearEffects.thornsDamageWhileBlocked : 0) +
+    (state.gearEffects.thornsDamageFromArmor > 0 ? halveRounded(state.playerStatuses.armor) : 0);
   let thornsHealthDamage = 0;
-  nextState = resolveSecondaryAction(setPlayerStatus(nextState, "thorns", 0), "retaliation", (current) =>
-    resolveFollowUpHit(
-      current,
-      {
-        source: "player-follow-up",
-        damageType: "nature",
-        amount,
-        onDamageDealt: (damage) => {
-          thornsHealthDamage = damage;
-        },
+  let nextState = resolveFollowUpHit(
+    setPlayerStatus(state, "thorns", 0),
+    {
+      source: "player-follow-up",
+      damageType: "nature",
+      amount,
+      onDamageDealt: (damage) => {
+        thornsHealthDamage = damage;
       },
-      combatTexts,
-    ),
+    },
+    combatTexts,
   );
   nextState = resolvePendingBattleReactions(nextState, combatTexts);
   if (getBattleOutcome(nextState) === "defeat" || thornsHealthDamage <= 0) return nextState;

@@ -18,11 +18,9 @@ The [ordered Talent catalog](../src/lib/game-data/talents/talent-rows.ts) owns
 proc chances, payout magnitudes and descriptions. This guide owns eligibility,
 ordering and interactions; read exact tuning at that catalog. Nature riders use the resolved packet amount and
 roll independently. Tempered Guard applies once per positive Block grant,
-including triggered rewards and Overflow. Overlapping Homestead, Talent and Gear
-conversions use the strongest applicable percentage without adding Forge twice;
-Burn/Bleed sharing follows that rule. Below-half conditions are strict. Round
-fractional magnitudes normally, including zero results. Forge awards follow
-[their gain recipe](./GAME_RULES.md#armor-forge-and-gold).
+including triggered rewards and Overflow. Below-half conditions are strict. Round
+fractional magnitudes normally, including zero results. See [Forge attack scaling](./GAME_RULES.md#persistent-forge)
+and [Forge gains](./GAME_RULES.md#armor-forge-and-gold).
 
 Homestead Buildings, Farms and Research have four tiers; Companion Bonds have
 three. The [Homestead catalog](../src/lib/homestead/data.ts) owns tier magnitudes.
@@ -34,9 +32,7 @@ Block through Winter’s Credit. Unaffordable attempts cannot roll.
 Culinary adds flat healing to existing positive healing, including campfire rest;
 Mycology adds flat Leech healing without granting Leech. Alchemy Lab adds flat
 Potion damage/healing, without increasing draw counts or Mana restoration.
-Blacksmith’s Burn contribution uses the strongest Forge percentage across
-Homestead and talents, never their sum. Shop removal
-and Potion mixing apply Homestead discounts in both the price and transaction.
+Shop removal and Potion mixing apply Homestead discounts in both the price and transaction.
 Detect Magic can convert eligible Basic equipment outcomes to Astral
 after ordinary progression weighting; it preserves total equipment probability,
 Unique outcomes, and Astral eligibility. Existing generated items are unchanged.

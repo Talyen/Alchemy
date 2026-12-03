@@ -292,7 +292,7 @@ function applyPhysicalStatusRider(
     !forgeTriggers?.has("sunder")
   ) {
     forgeTriggers?.add("sunder");
-    nextState = removeEnemyArmorWithFeedback(nextState, Math.round(forgeBeforeHit * 0.5), combatTexts);
+    nextState = removeEnemyArmorWithFeedback(nextState, halveRounded(forgeBeforeHit), combatTexts);
   }
 
   return nextState;

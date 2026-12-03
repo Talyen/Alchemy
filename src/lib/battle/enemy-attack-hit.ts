@@ -2,7 +2,6 @@ import { computeAdditionalCardPayment } from "./card-cost-rules";
 import { spendAdditionalCardPayment } from "./card-resource-payment";
 import { rollBattleChance } from "./chance-roll";
 import { readCombatFlag } from "./action-context";
-import { resolveSecondaryAction } from "./action-context";
 import { HALF_DIVISOR, LABYRINTH_MODIFIER_CONFIG, REACTIVE_REWARD_CHANCES } from "../game-constants";
 import type { EnemyAttackEffect } from "@/lib/game-data";
 import { processEncounterTraitCardAction } from "./encounter-trait-events";
@@ -87,23 +86,19 @@ function applyDodgeCounterAttacks(
     nextState.enemyHealth > 0 &&
     rollBattleChance(REACTIVE_REWARD_CHANCES.riposting, nextState)
   ) {
-    nextState = resolveSecondaryAction(nextState, "retaliation", (current) =>
-      resolveFollowUpHit(
-        current,
-        { source: "player-follow-up", damageType: "physical", amount: current.gearEffects.physicalOnDodge },
-        combatTexts,
-      ),
+    nextState = resolveFollowUpHit(
+      nextState,
+      { source: "player-follow-up", damageType: "physical", amount: nextState.gearEffects.physicalOnDodge },
+      combatTexts,
     );
   }
   nextState = resolvePendingBattleReactions(nextState, combatTexts);
   if (isPlayerDefeated(nextState)) return nextState;
   if (nextState.gearEffects.bleedOnDodge > 0 && nextState.enemyHealth > 0 && eligibility.enemyStatuses.bleed > 0) {
-    nextState = resolveSecondaryAction(nextState, "retaliation", (current) =>
-      resolveFollowUpHit(
-        current,
-        { source: "player-follow-up", damageType: "bleed", amount: current.gearEffects.bleedOnDodge },
-        combatTexts,
-      ),
+    nextState = resolveFollowUpHit(
+      nextState,
+      { source: "player-follow-up", damageType: "bleed", amount: nextState.gearEffects.bleedOnDodge },
+      combatTexts,
     );
   }
   nextState = resolvePendingBattleReactions(nextState, combatTexts);
@@ -114,12 +109,10 @@ function applyDodgeCounterAttacks(
     eligibility.playerStatuses.thorns > 0 &&
     nextState.enemyHealth > 0
   ) {
-    nextState = resolveSecondaryAction(nextState, "retaliation", (current) =>
-      resolveFollowUpHit(
-        current,
-        { source: "player-follow-up", damageType: "nature", amount: eligibility.playerStatuses.thorns },
-        combatTexts,
-      ),
+    nextState = resolveFollowUpHit(
+      nextState,
+      { source: "player-follow-up", damageType: "nature", amount: eligibility.playerStatuses.thorns },
+      combatTexts,
     );
     nextState = resolvePendingBattleReactions(nextState, combatTexts);
     if (isPlayerDefeated(nextState)) return nextState;
@@ -200,8 +193,10 @@ function applyOnPlayerDodge(state: BattleState, combatTexts: CombatTextEvent[]):
     nextState = setPlayerStatus(nextState, "block", state.playerStatuses.block - spent);
     nextState = resolvePendingBattleReactions(applyBlockDepletionRewards(state, nextState, combatTexts), combatTexts);
     if (isPlayerDefeated(nextState)) return nextState;
-    nextState = resolveSecondaryAction(nextState, "retaliation", (current) =>
-      resolveFollowUpHit(current, { source: "player-follow-up", damageType: "physical", amount: spent }, combatTexts),
+    nextState = resolveFollowUpHit(
+      nextState,
+      { source: "player-follow-up", damageType: "physical", amount: spent },
+      combatTexts,
     );
   }
   nextState = resolvePendingBattleReactions(nextState, combatTexts);

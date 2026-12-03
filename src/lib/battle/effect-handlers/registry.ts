@@ -220,6 +220,7 @@ function ineffectiveEffectFeedback(effect: BattleCardEffect): CombatTextEvent | 
     case "draw-keyword-card":
     case "heal-after-damage":
     case "heal-from-cleansed-bleed":
+    case "weaken-next-hit":
     case "keep-block":
     case "prevent-stun-or-freeze":
     case "preserve-enemy-poison":
