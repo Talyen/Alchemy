@@ -54,6 +54,23 @@ describe("balance tuning", () => {
     expect(applyLeechHitHealing(initial, 0, [], true).playerHealth).toBe(10);
   });
 
+  it("rounds each Leech bonus in order before Mending increases the final heal", () => {
+    const initial = patchBattleState({
+      playerHealth: 10,
+      playerMaxHealth: 50,
+      enemyStatuses: { bleed: 1 },
+      encounterBenefits: ["blood-feast"],
+      gearEffects: { leechHealBonusPercent: 50 },
+      talentEffects: computeTalentEffects({
+        leech: ["leech-desperate", "leech-first-double", "leech-nature-chance"],
+        health: ["health-heal-boost"],
+      }),
+    });
+    // Five damage gives 3 base Leech, then 6 from Desperate Siphon, 9 with Gear, and 10 with Deep Siphon.
+    // Blood Feast doubles that to 20, Affliction Siphon raises it to 22, and Mending restores 24.
+    expect(applyLeechHitHealing(initial, 5, []).playerHealth).toBe(34);
+  });
+
   it("Meteor spends temporary Mana and cannot activate Mana Flare", () => {
     const card = cardById.meteor!;
     const initial = patchBattleState({

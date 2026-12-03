@@ -19,7 +19,6 @@ import {
   LEECH_HEAL_FRACTION,
   LABYRINTH_MODIFIER_CONFIG,
   MIN_CC_THRESHOLD_FRACTION,
-  PERCENT_DENOMINATOR,
   STUN_THRESHOLD_FRACTION,
   UNIQUE_GEAR_COMBAT,
 } from "../game-constants";
@@ -36,7 +35,7 @@ import {
   applyNatureManaRefund,
   applyCrowdControlTriggerBonuses,
 } from "./bonus-effects";
-import { applyGearCcPhysicalDamage, dealEnemyScaledDamage, scaledGearLeechHeal } from "./scaled-damage";
+import { applyGearCcPhysicalDamage, dealEnemyScaledDamage } from "./scaled-damage";
 import { decayArmorAfterDamage, getEnemyDamageMultiplier } from "./status-helpers";
 
 export interface AttackLeechBlockBudget {
@@ -54,26 +53,13 @@ export function computeLeechHeal(damageDealt: number): number {
   return Math.round(damageDealt * LEECH_HEAL_FRACTION);
 }
 
-function applyDesperateLeechBonus(state: BattleState, amount: number): number {
-  return state.playerHealth < state.playerMaxHealth / HALF_DIVISOR
-    ? applyPercentBonus(amount, state.talentEffects.leechDesperateMultiplier, PERCENT_DENOMINATOR)
-    : amount;
-}
-
-function scalePlayerLeechHeal(state: BattleState, amount: number): number {
-  return amount * (hasEncounterBenefit(state, "blood-feast") ? LABYRINTH_MODIFIER_CONFIG.double : 1);
-}
-
 function leechHealingAmount(
   state: BattleState,
   amount: number,
   afflicted = state.enemyStatuses.poison > 0 || state.enemyStatuses.bleed > 0,
 ): number {
   const bonus = afflicted ? state.talentEffects.afflictionLeechBonusPercent : 0;
-  return (
-    applyPercentBonus(amount, bonus, PERCENT_DENOMINATOR) +
-    (amount > 0 ? (state.talentEffects.homesteadLeechHealing ?? 0) : 0)
-  );
+  return applyPercentBonus(amount, bonus) + (amount > 0 ? (state.talentEffects.homesteadLeechHealing ?? 0) : 0);
 }
 
 export function applyLeechHealing(
@@ -87,10 +73,16 @@ export function applyLeechHealing(
   return resolveLeechResourceRewards(state, healing, combatTexts, options);
 }
 
-/** Shared base scaler: desperate → gear → Deep Siphon → blood-feast. */
 function scaleLeechBase(state: BattleState, amount: number): number {
-  const base = scaledGearLeechHeal(applyDesperateLeechBonus(state, amount), state.gearEffects);
-  return scalePlayerLeechHeal(state, base + state.talentEffects.leechHealingBonus);
+  const afterDesperate =
+    state.playerHealth < state.playerMaxHealth / HALF_DIVISOR
+      ? applyPercentBonus(amount, state.talentEffects.leechDesperateMultiplier)
+      : amount;
+  const afterGear = applyPercentBonus(afterDesperate, state.gearEffects.leechHealBonusPercent);
+  const afterDeepSiphon = afterGear + state.talentEffects.leechHealingBonus;
+  return hasEncounterBenefit(state, "blood-feast")
+    ? afterDeepSiphon * LABYRINTH_MODIFIER_CONFIG.double
+    : afterDeepSiphon;
 }
 
 export function applyScaledLeechHealing(
@@ -197,26 +189,24 @@ export function applyHolyTithe(state: BattleState, healthDamage: number, combatT
     : state;
 }
 
+export function clearPendingBleedLeech(state: BattleState): BattleState {
+  if (state.pendingBleedLeechHealing === 0 && state.pendingCardBleedLeechHealing === 0) return state;
+  return { ...state, pendingBleedLeechHealing: 0, pendingCardBleedLeechHealing: 0 };
+}
+
 export function payPendingBleedLeech(
-  preHitHealth: number,
   state: BattleState,
+  bleedHealthDamage: number,
   combatTexts: CombatTextEvent[],
-  afflicted = state.enemyStatuses.poison > 0 || state.enemyStatuses.bleed > 0,
-  bleedHealthDamage = Math.max(0, preHitHealth - state.enemyHealth),
   naturalTickLeechPercent = 0,
 ): BattleState {
   const leechAmount = state.pendingBleedLeechHealing;
   if (leechAmount <= 0 && naturalTickLeechPercent <= 0) return state;
-
-  const cleared: BattleState = {
-    ...state,
-    pendingBleedLeechHealing: 0,
-    pendingCardBleedLeechHealing: 0,
-  };
   const queuedHealing = computeLeechHeal(Math.min(leechAmount, bleedHealthDamage));
   const tickHealing = scalePercent(bleedHealthDamage, naturalTickLeechPercent);
-  return applyScaledLeechHealing(cleared, Math.max(queuedHealing, tickHealing), combatTexts, {
-    afflicted,
+  return applyScaledLeechHealing(clearPendingBleedLeech(state), Math.max(queuedHealing, tickHealing), combatTexts, {
+    // The enemy was Bleeding before this tick or detonation changed its stacks.
+    afflicted: true,
     cardHealing: queuedHealing >= tickHealing && state.pendingCardBleedLeechHealing > 0,
   });
 }

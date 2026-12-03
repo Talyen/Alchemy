@@ -18,7 +18,7 @@ import { applyPoisonTalentRiders } from "./damage-status-riders";
 import { emitDamageText } from "./combat-text-events";
 import { applyEnemyLeechHealing, resolvePendingBattleReactions } from "./enemy-attack-damage";
 import { resolvePoisonBleedFollowUp, tryPoisonStunProc } from "./follow-up-hit-resolution";
-import { payPendingBleedLeech } from "./stun-leech-resolution";
+import { clearPendingBleedLeech, payPendingBleedLeech } from "./stun-leech-resolution";
 import { dealEnemyDotTick, projectEnemyDotDamage, tickEnemyBurn } from "./dot-resolve";
 import { processContagion } from "./enemy-healing";
 
@@ -63,40 +63,32 @@ export function tickEnemyPoison(state: BattleState, combatTexts: CombatTextEvent
 
 function tickBleed(state: BattleState, combatTexts: CombatTextEvent[]) {
   const damage = state.enemyStatuses.bleed;
-  if (damage <= 0) {
-    if (state.pendingBleedLeechHealing === 0 && state.pendingCardBleedLeechHealing === 0) return state;
-    return { ...state, pendingBleedLeechHealing: 0, pendingCardBleedLeechHealing: 0 };
-  }
+  if (damage <= 0) return clearPendingBleedLeech(state);
 
   const finalDamage = projectEnemyDotDamage(state, "bleed");
 
   emitDotCombatText(combatTexts, "enemy", "bleed", finalDamage, Math.min(finalDamage, state.enemyHealth));
-  const healthBeforeBleed = state.enemyHealth;
   const nextBleed = state.gearEffects.bleedDecaysByHalf > 0 ? decayHalvedStatus(damage) : 0;
   return dealEnemyDotTick(state, "bleed", finalDamage, nextBleed, combatTexts, (nextState, hit) => {
     const recorded = recordNaturalReactionTick(nextState, "bleed", hit.healthDamage);
     const afterLeech = payPendingBleedLeech(
-      healthBeforeBleed,
       recorded,
-      combatTexts,
-      true,
       hit.healthDamage,
+      combatTexts,
       state.gearEffects.bleedTickLeechPercent,
     );
-    const retainedLeech = {
+    return {
       ...afterLeech,
       pendingBleedLeechHealing: Math.min(nextBleed, decayHalvedStatus(state.pendingBleedLeechHealing)),
       pendingCardBleedLeechHealing: Math.min(nextBleed, decayHalvedStatus(state.pendingCardBleedLeechHealing)),
     };
-    return retainedLeech;
   });
 }
 
 export function tickEnemyStatuses(state: BattleState, combatTexts: CombatTextEvent[]) {
   if (getBattleOutcome(state) !== null) return state;
   if (state.enemyStatuses.burn <= 0 && state.enemyStatuses.poison <= 0 && state.enemyStatuses.bleed <= 0) {
-    if (state.pendingBleedLeechHealing === 0 && state.pendingCardBleedLeechHealing === 0) return state;
-    return { ...state, pendingBleedLeechHealing: 0, pendingCardBleedLeechHealing: 0 };
+    return clearPendingBleedLeech(state);
   }
   return resolveBattleSequence(
     state,

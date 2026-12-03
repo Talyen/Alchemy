@@ -1,6 +1,4 @@
-import type { GearEffectManifest } from "@/lib/gear";
 import { PERCENT_DENOMINATOR } from "../game-constants";
-import { applyPercentBonus } from "./amount-helpers";
 import { applyHitEpilogue, applyIronGuardReward } from "./player-rewards";
 import { emitDamageText } from "./combat-text-events";
 import type { BattleState, CombatTextEvent } from "./types";
@@ -13,10 +11,6 @@ import { applyElementalDamageManaRestore } from "./player-hit-core";
 export function gearFrozenDamageMultiplier(state: Pick<BattleState, "enemyCC" | "gearEffects">): number {
   if (state.enemyCC.freezeSkipTurns <= 0 || state.gearEffects.frozenEnemyDamageBonusPercent <= 0) return 1;
   return 1 + state.gearEffects.frozenEnemyDamageBonusPercent / PERCENT_DENOMINATOR;
-}
-
-export function scaledGearLeechHeal(baseHeal: number, gear: GearEffectManifest): number {
-  return applyPercentBonus(baseHeal, gear.leechHealBonusPercent, PERCENT_DENOMINATOR);
 }
 
 export interface DealEnemyScaledDamageOptions {

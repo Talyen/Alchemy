@@ -260,13 +260,7 @@ export function detonateEnemyStatuses(
         nextState = applyPoisonRiders(nextState, pulses[poisonIndex]!.finalDamage, combatTexts, healthDamage);
       }
       if (bleedIndex < 0) return nextState;
-      return payPendingBleedLeech(
-        previousHealth,
-        nextState,
-        combatTexts,
-        state.enemyStatuses.poison > 0 || state.enemyStatuses.bleed > 0,
-        pulseHealthDamage(pulses, bleedIndex, previousHealth),
-      );
+      return payPendingBleedLeech(nextState, pulseHealthDamage(pulses, bleedIndex, previousHealth), combatTexts);
     },
     onDamageDealt,
   );

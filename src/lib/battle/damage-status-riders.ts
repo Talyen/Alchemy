@@ -18,7 +18,7 @@ import {
 } from "./stun-leech-resolution";
 import { applyPoisonDamageArmorRider } from "./status-helpers";
 import { getBattleRng, rollPercent } from "@/lib/rng";
-import { BLEED_STATUS_MULTIPLIER, BURN_BLEED_MIRROR_CHANCE_PERCENT, HALF_DIVISOR } from "../game-constants";
+import { BLEED_STATUS_MULTIPLIER, BURN_BLEED_MIRROR_CHANCE_PERCENT } from "../game-constants";
 import { applyGearCcPhysicalDamage } from "./scaled-damage";
 import { detonateEnemyStatuses, tickEnemyBurn } from "./dot-resolve";
 import { emitEnemyBuildupImmunity, emitDamageText, emitMultiplyText } from "./combat-text-events";
@@ -50,11 +50,9 @@ function applyGearBurnBleedMirrorLeech(
       emitMultiplyText(combatTexts, "enemy", mirrorTarget, added);
     }
   }
-  const healAmount =
-    state.gearEffects.burnBleedMirrorAndLeech > 0 && actualDamage > 0 && alreadyBurningAndBleeding
-      ? Math.max(1, Math.round(actualDamage / HALF_DIVISOR))
-      : 0;
-  return healAmount > 0 ? applyScaledLeechHealing(nextState, healAmount, combatTexts, { attackLeechBlock }) : nextState;
+  if (!alreadyBurningAndBleeding) return nextState;
+  const healAmount = Math.max(1, computeLeechHeal(actualDamage));
+  return applyScaledLeechHealing(nextState, healAmount, combatTexts, { attackLeechBlock });
 }
 
 function applyBurnStatusRider(
