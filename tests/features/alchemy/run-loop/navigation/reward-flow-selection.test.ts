@@ -34,7 +34,11 @@ describe("progressive reward selection", () => {
   it.each([
     [
       "arms-hoard",
-      (id: string) => gearBaseItemList.some((base) => base.id === id && base.compatibleSlots.includes("main-hand")),
+      (id: string) =>
+        gearBaseItemList.some(
+          (base) =>
+            base.id === id && (base.compatibleSlots.includes("main-hand") || base.compatibleSlots.includes("off-hand")),
+        ),
     ],
     [
       "armor-hoard",
@@ -52,6 +56,22 @@ describe("progressive reward selection", () => {
       expect(matches(definition.baseItemId)).toBe(true);
       expect(["basic", "astral"]).toContain(definition.rarity);
     }
+  });
+
+  it("lets Arms Hoards offer gear that fits only the off hand", () => {
+    const rewards = Array.from({ length: 32 }, (_, index) =>
+      createCombatRewardState({ ...input, rng: createSeededRng(index + 1), rewardModifiers: ["arms-hoard"] }),
+    );
+    expect(
+      rewards.some(
+        (reward) =>
+          reward.rewardType === "gear" &&
+          reward.choices.some((choice) => {
+            const slots = gearDefinitions[choice.definitionId].compatibleSlots;
+            return slots.length === 1 && slots[0] === "off-hand";
+          }),
+      ),
+    ).toBe(true);
   });
 
   it.each([
