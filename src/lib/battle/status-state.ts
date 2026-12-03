@@ -1,12 +1,22 @@
 import { emitDamageText } from "./combat-text-events";
 import type { BattleState, CombatTextEvent } from "./types";
 import { isStunFreezeBuildupBlocked } from "./crowd-control-policy";
-import type { EnemyStatusId, PlayerStatusId } from "@/lib/game-data";
+import { harmfulPlayerStatusIds, type EnemyStatusId, type PlayerStatusId } from "@/lib/game-data";
 import { HALF_DIVISOR, LABYRINTH_MODIFIER_CONFIG } from "../game-constants";
 import { getBattleRng, rollPercent } from "@/lib/rng";
 import { scalePercent, halveRounded } from "./amount-helpers";
 import { hasEncounterBenefit, hasEnemyTrait } from "./encounter-trait-state";
 import { reduceEnemyArmor } from "./enemy-mitigation-state";
+
+export function getPlayerCleanseTargets(statuses: BattleState["playerStatuses"], amount: number): PlayerStatusId[] {
+  const limit = Number.isFinite(amount) ? amount : harmfulPlayerStatusIds.length;
+  const targets: PlayerStatusId[] = [];
+  for (const status of harmfulPlayerStatusIds) {
+    if (targets.length >= limit) break;
+    if (statuses[status] > 0) targets.push(status);
+  }
+  return targets;
+}
 
 export function blockAmountWithForge(state: BattleState, amount: number): number {
   if (amount <= 0) return amount;

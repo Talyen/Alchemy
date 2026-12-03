@@ -11,6 +11,18 @@ import { makeTestBattleState, type BattleStatePatch } from "../../fixtures/battl
 import { makeTestCard } from "../../fixtures/cards";
 
 describe("autoplay policy", () => {
+  it.each([
+    ["thorns", 1],
+    ["burnBonus", 1],
+    ["freezeBonus", 1],
+    ["burn", 0],
+    ["onAttackBleed", 0],
+  ] as const)("scores Purge against an enemy with only %s", (status, score) => {
+    const card = makeTestCard({ cost: 0, effects: [{ kind: "purge-enemy", amount: 1 }] });
+    const state = makeTestBattleState({ enemyStatuses: { [status]: 3 } });
+    expect(getEffectiveDamageScore(card, state)).toBe(score);
+  });
+
   it("scores equal-to-resource damage with applicable Forge", () => {
     const blockCard = makeTestCard({
       cost: 0,

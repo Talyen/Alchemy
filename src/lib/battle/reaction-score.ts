@@ -24,7 +24,7 @@ import {
   REACTION_DETONATIONS,
 } from "./elemental-reactions";
 import { projectEnemyDotDamage } from "./dot-resolve";
-import { addPlayerStatus, setEnemyStatus } from "./status-state";
+import { addPlayerStatus, getPlayerCleanseTargets, setEnemyStatus, setPlayerStatus } from "./status-state";
 import { dealSelfDamage } from "./status-helpers";
 import { FLAG_DEFINITIONS } from "./combat-flags";
 import type { BattleSnapshot, BattleState } from "./types";
@@ -177,18 +177,12 @@ const utilityHandlers = createCardUtilityHandlers({
     throw new Error("Scoring must branch before utility resolution");
   },
   cleanse: (state, amount) => {
-    const statuses = { ...state.playerStatuses };
-    let removed = 0;
-    for (const status of harmfulPlayerStatusIds) {
-      if (removed >= amount) break;
-      if (statuses[status] > 0) {
-        statuses[status] = 0;
-        removed++;
-      }
+    for (const status of getPlayerCleanseTargets(state.playerStatuses, amount)) {
+      state = setPlayerStatus(state, status, 0);
     }
-    return { ...state, playerStatuses: statuses };
+    return state;
   },
-  cleanseStatus: (state, status) => ({ ...state, playerStatuses: { ...state.playerStatuses, [status]: 0 } }),
+  cleanseStatus: (state, status) => setPlayerStatus(state, status, 0),
   // Gold and summons are valued nominally by autoplay-policy, not reaction scoring.
   gold: (state) => state,
   summon: (state) => state,

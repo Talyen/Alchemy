@@ -13,7 +13,7 @@ import type { BattleState, CombatTextEvent } from "./types";
 import { applyPlayerCombatDamage, playerHealthLostToDamage } from "./health-state";
 import { isPlayerDefeated } from "./battle-outcome";
 import { applyBlockReward } from "./player-rewards";
-import { applyPurgeGearRewards, purgeEnemyBenefits } from "./enemy-purge";
+import { applyEnemyPurge } from "./enemy-purge";
 import { getEnemyTraitSet, hasEnemyTrait } from "./encounter-trait-state";
 
 import { applyBlockedAttackRetaliation, applyPlayerDefensiveReactions } from "./player-defensive-reactions";
@@ -241,10 +241,7 @@ function drainPendingBattleReactions(state: BattleState, combatTexts: CombatText
         ...nextState,
         flags: { ...nextState.flags, pendingDisruptingPurge: false },
       };
-      if (!isPlayerDefeated(nextState)) {
-        const purged = purgeEnemyBenefits(nextState, 1, combatTexts);
-        nextState = applyPurgeGearRewards(purged.state, purged.removed, combatTexts);
-      }
+      if (!isPlayerDefeated(nextState)) nextState = applyEnemyPurge(nextState, 1, combatTexts);
     }
   }
   return nextState;

@@ -12,7 +12,7 @@ import { applyBlockReward, applyHitEpilogue } from "./player-rewards";
 import { decayArmorAfterDamage } from "./status-helpers";
 import { detonateEnemyStatuses, projectEnemyDotDamage, type EnemyDotStatus } from "./dot-resolve";
 import { stripEnemyArmor, stripEnemyBlock } from "./enemy-mitigation-state";
-import { purgeEnemyBenefits, applyPurgeGearRewards } from "./enemy-purge";
+import { applyEnemyPurge } from "./enemy-purge";
 
 type ReactionDamageKey = "shatterDamage" | "frostfireDamage" | "ruptureDamage";
 export interface ReactionPayoff {
@@ -175,11 +175,9 @@ function resolveElementalReactionDamage(
           texts,
         );
       break;
-    case "venomflash": {
-      const purged = purgeEnemyBenefits(next, 1, texts);
-      next = applyPurgeGearRewards(purged.state, purged.removed, texts);
+    case "venomflash":
+      next = applyEnemyPurge(next, 1, texts);
       break;
-    }
   }
   return next;
 }

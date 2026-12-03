@@ -29,7 +29,7 @@ import { applyHolyDamageRiders, applyNatureDamageRiders } from "./elemental-hit-
 import { decayArmorAfterDamage } from "./status-helpers";
 import { addForgeToPlayer, applyIronGuardReward } from "./status-player";
 import type { BattleState, CombatTextEvent } from "./types";
-import { applyPurgeGearRewards, purgeEnemyBenefits } from "./enemy-purge";
+import { applyWardbreakerPurge } from "./enemy-purge";
 import { drawKeywordCard } from "./draw";
 import { isPlayerDefeated } from "./battle-outcome";
 
@@ -52,7 +52,7 @@ export function resolvePlayerHit(
     case "reflected-holy":
       return resolveReflectedHolyHit(state, request.blockLost, combatTexts);
     case "attack-purge":
-      return resolveAttackPurgeHit(state, combatTexts);
+      return applyWardbreakerPurge(state, combatTexts);
   }
 }
 
@@ -103,15 +103,6 @@ function applyArcheryDetonate(state: BattleState, combatTexts: CombatTextEvent[]
   );
 }
 
-function resolveAttackPurgeHit(state: BattleState, combatTexts: CombatTextEvent[]): BattleState {
-  if (state.gearEffects.attackPurgeOncePerTurn <= 0 || state.uniqueGear.wardbreakerPurgeUsed || state.enemyHealth <= 0)
-    return state;
-  const purged = purgeEnemyBenefits(state, 1, combatTexts);
-  if (purged.removed === 0) return state;
-  const marked = { ...purged.state, uniqueGear: { ...purged.state.uniqueGear, wardbreakerPurgeUsed: true } };
-  return applyPurgeGearRewards(marked, purged.removed, combatTexts);
-}
-
 function applyCardArcheryReactions(
   nextState: BattleState,
   request: CardHitRequest,
@@ -144,7 +135,7 @@ function resolveCardHit(
   const companionAttack = request.origin === "companion";
   const eligibility = request.eligibility ?? state;
   // Eligibility precedes purge, but Health facts describe the target after purge.
-  const purged = resolveAttackPurgeHit(state, combatTexts);
+  const purged = applyWardbreakerPurge(state, combatTexts);
   const prePurgeState = settleReactions?.(purged, combatTexts) ?? purged;
   if (prePurgeState.enemyHealth <= 0 || isPlayerDefeated(prePurgeState)) return prePurgeState;
   const hit = applyHitHealth(prePurgeState, modifiedDamage, eligibility, request.critical ?? false);

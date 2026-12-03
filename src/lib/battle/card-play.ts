@@ -11,7 +11,7 @@ import { deliverPendingHandCards } from "./draw";
 import { getBattleRng, rollPercent } from "@/lib/rng";
 import { finishUniqueCardDamage, prepareUniqueCardPlay } from "./unique-card-effects";
 import { computeCardPayment } from "./card-cost-rules";
-import { countRemovableHarmfulStatuses } from "./status-player";
+import { getPlayerCleanseTargets } from "./status-state";
 import { isCcControlled } from "./crowd-control-policy";
 import { applyResonantChimeTrinket, resolveCardEffectChain, shouldElementalTalentRepeat } from "./card-play-effects";
 import { cardHasKeyword } from "./card-classification";
@@ -61,7 +61,7 @@ function cleanseOnlyCardHasNoTargets(card: BattleCard, state: BattleSnapshot): b
       if (
         !hasCleanseTarget &&
         (effect.removeAll === true || (effect.amount ?? 0) > 0) &&
-        ((createdStatuses?.size ?? 0) > 0 || countRemovableHarmfulStatuses(state.playerStatuses) > 0)
+        ((createdStatuses?.size ?? 0) > 0 || getPlayerCleanseTargets(state.playerStatuses, 1).length > 0)
       ) {
         hasCleanseTarget = true;
       }
