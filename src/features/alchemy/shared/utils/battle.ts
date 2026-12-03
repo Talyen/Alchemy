@@ -205,6 +205,7 @@ function buildPendingEnemyChips(state: BattleSnapshot): StatusChip[] {
     }
   }
   const chips: StatusChip[] = [];
+  if (state.reactions.weakenNextAttack) chips.push({ id: "weakenNextAttack", value: 1, hideValue: true });
   if (state.flags.gutPunchReduction > 0) chips.push({ id: "gutPunchReduction", value: state.flags.gutPunchReduction });
   for (const damageType of DAMAGE_TYPES) {
     const amount = incomingByType.get(damageType);

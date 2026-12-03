@@ -67,6 +67,12 @@ const fixedDefinitions = {
     icon: keywordIcons.freeze,
     colorClass: keywordDefinitions.freeze.colorClass,
   },
+  weakenNextAttack: {
+    label: "Weakened",
+    description: "The enemy’s next attack deals half damage.",
+    icon: keywordIcons.stun,
+    colorClass: keywordDefinitions.stun.colorClass,
+  },
   gutPunchReduction: {
     label: "Weakened",
     description: "The next enemy hit deals less damage.",

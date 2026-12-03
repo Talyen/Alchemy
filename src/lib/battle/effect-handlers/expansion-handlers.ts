@@ -11,6 +11,10 @@ import { UTILITY_HANDLERS } from "./utility-handlers";
 export const EXPANSION_HANDLERS = {
   "spend-card-resource": (state) => state,
   "purge-enemy": (state, _card, effect, _multiplier, texts) => applyEnemyPurge(state, effect.amount, texts),
+  "halve-next-enemy-attack": (state, _card, _effect, _multiplier, texts) => {
+    emitNoticeText(texts, "enemy", "stun", "", { signal: "prepared" });
+    return { ...state, reactions: { ...state.reactions, weakenNextAttack: true } };
+  },
   "weaken-next-hit": (state, _card, effect, multiplier, texts) => {
     const amount = applyPotionMultiplier(effect.amount, multiplier);
     state.observer?.descriptionMagnitude?.("amount", amount);

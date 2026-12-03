@@ -258,7 +258,7 @@ Card effects, costs, starting decks and repertoire IDs live in the
 [character catalog](../src/lib/game-data/characters.ts). The following execution
 rules supplement those definitions:
 
-- Concussive Shot weakens the next enemy hit when played. Gut Punch weakens it on contact. The strongest pending reduction applies once, before hero mitigation. A Dodge preserves it.
+- Concussive Shot deals 1 Stun damage, then halves damage from every hit of the next enemy attack before defenses. Utility actions and skipped turns preserve the effect. It shares Toxic Shock’s reduction. Gut Punch separately weakens one landed hit by its stated amount.
 - Feint draws a card and prepares [Dodge](#dodge).
 - Shield Bash grants its modified Block first, then spends half the resulting
   Block (rounded with `Math.round`) as the base of an ordinary Stun hit. It keeps

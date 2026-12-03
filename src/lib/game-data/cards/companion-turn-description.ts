@@ -71,6 +71,7 @@ function companionAction(effect: BattleCardEffect): string | null {
     case "keep-block":
     case "preserve-enemy-poison":
     case "purge-enemy":
+    case "halve-next-enemy-attack":
     case "weaken-next-hit":
     case "remove-enemy-block":
     case "reserve-mana":
