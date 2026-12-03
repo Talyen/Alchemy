@@ -127,7 +127,7 @@ export function processEncounterTraitCardAction(
   card: BattleCard,
   combatTexts: CombatTextEvent[],
   attackAttempted: boolean,
-  options: { cardPlayed?: boolean } = {},
+  repeatAttackAttempted?: boolean,
 ): BattleState {
   let nextState = state;
   if (card.consume && hasEnemyTrait(nextState, "insatiable")) {
@@ -137,10 +137,22 @@ export function processEncounterTraitCardAction(
       enemyPhysicalDamageBonus: nextState.enemyPhysicalDamageBonus + scaleByRoomMultiplier(nextState, 1),
     };
   }
-  if (options.cardPlayed !== false && hasEnemyTrait(nextState, "rooted") && isNatureCard(card)) {
+  if (hasEnemyTrait(nextState, "rooted") && isNatureCard(card)) {
     nextState = recordEnemyAbilityActivation(nextState, "rooted");
     nextState = addEnemyMitigationWithCombatText(nextState, "block", scaleByRoomMultiplier(nextState, 1), combatTexts);
   }
+  nextState = resolveEncounterAttackReactions(nextState, combatTexts, attackAttempted);
+  return repeatAttackAttempted === undefined
+    ? nextState
+    : resolveEncounterAttackReactions(nextState, combatTexts, repeatAttackAttempted);
+}
+
+export function resolveEncounterAttackReactions(
+  state: BattleState,
+  combatTexts: CombatTextEvent[],
+  attackAttempted: boolean,
+): BattleState {
+  let nextState = state;
   if (attackAttempted && nextState.enemyHealth > 0) {
     if (nextState.flags.legacyEnemyThornsReady && hasEnemyTrait(nextState, "thorns")) {
       nextState = recordEnemyAbilityActivation(nextState, "thorns");
@@ -160,27 +172,6 @@ export function processEncounterTraitCardAction(
       );
   }
   return resolvePendingBattleReactions(nextState, combatTexts);
-}
-
-export function processEncounterTraitsForCardCopies(
-  state: BattleState,
-  card: BattleCard,
-  combatTexts: CombatTextEvent[],
-  attackAttempted: boolean,
-  repeatAttackAttempted: boolean | undefined,
-): BattleState {
-  const next = processEncounterTraitCardAction(state, card, combatTexts, attackAttempted);
-  return repeatAttackAttempted === undefined
-    ? next
-    : processEncounterTraitCardAction(
-        next,
-        card.consume ? { ...card, consume: false } : card,
-        combatTexts,
-        repeatAttackAttempted,
-        {
-          cardPlayed: false,
-        },
-      );
 }
 
 export function applyEncounterThorns(state: BattleState, combatTexts: CombatTextEvent[]): BattleState {

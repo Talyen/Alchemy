@@ -11,6 +11,12 @@ import { isDeeplyFrozenData } from "@/lib/immutable-data";
 
 export { cardHasKeyword };
 
+export function countConsumedCards(exhausted: readonly BattleCard[]): number {
+  let count = 0;
+  for (const card of exhausted) if (card.consume) count++;
+  return count;
+}
+
 interface EffectClassification {
   damageTypes: ReadonlySet<string>;
   playTarget: "player" | "enemy";

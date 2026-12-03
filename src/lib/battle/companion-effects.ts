@@ -4,7 +4,7 @@ import { resolvePendingBattleReactions } from "./enemy-attack-damage";
 import type { CardEffectResolutionContext } from "./effect-handlers/handler-types";
 import type { BattleState, CombatTextEvent, CompanionActionCue } from "./types";
 import { applyScaledLeechHealing, computeLeechHeal } from "./stun-leech-resolution";
-import { processEncounterTraitCardAction } from "./encounter-trait-events";
+import { resolveEncounterAttackReactions } from "./encounter-trait-events";
 import { applyHealingWithCombatText, gainManaWithCombatText } from "./player-rewards";
 import { resolveFollowUpHit } from "./follow-up-hit-resolution";
 import { addForgeToPlayer } from "./player-rewards";
@@ -56,7 +56,7 @@ export function resolveCompanionTurnStart(
     const attackAttempted = { value: false };
     let damageDealt = 0;
     let damagePackets = 0;
-    let afterEffects = processEncounterTraitCardAction(
+    let afterEffects = resolveEncounterAttackReactions(
       applyEffects(s, companionCard, texts, {
         manaAtStart: s.mana,
         companionAttackBonus,
@@ -79,10 +79,8 @@ export function resolveCompanionTurnStart(
           currentGroup.after = health(after);
         },
       }),
-      companionCard,
       texts,
       damageEffects.length > 0 || attackAttempted.value,
-      { cardPlayed: false },
     );
 
     afterEffects = {

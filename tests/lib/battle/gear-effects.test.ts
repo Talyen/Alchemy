@@ -234,19 +234,15 @@ it.each([0, MAX_HAND_SIZE])("Runic Quill reports its draw with %i cards already 
   expect(texts).toContainEqual(expect.objectContaining({ target: "player", kind: "status", stat: "draw", amount: 1 }));
 });
 
-it("does not grant armorOnConsume when playing a summon-companion card", () => {
-  const summonCard = makeTestCard({
-    effects: [{ kind: "summon-companion", companionId: "wolf" }],
-  });
+it.each([false, true])("exhausts a summon and grants Consume armor only when it has Consume (%s)", (consume) => {
+  const summonCard = makeTestCard({ consume, effects: [{ kind: "summon-companion", companionId: "wolf" }] });
   const state = patchBattleState({
     playerStatuses: { armor: 0 },
     gearEffects: { armorOnConsume: 3 },
   });
-  const next = handlePostPlayCardDestination(state, summonCard, {
-    triggerConsumeRiders: true,
-    combatTexts: [],
-  });
-  expect(next.playerStatuses.armor).toBe(0);
+  const next = handlePostPlayCardDestination(state, summonCard);
+  expect(next.exhausted).toEqual([summonCard]);
+  expect(next.playerStatuses.armor).toBe(consume ? 3 : 0);
 });
 
 it("grants armorOnConsume when playing an ordinary consume card", () => {
@@ -255,9 +251,6 @@ it("grants armorOnConsume when playing an ordinary consume card", () => {
     playerStatuses: { armor: 0 },
     gearEffects: { armorOnConsume: 3 },
   });
-  const next = handlePostPlayCardDestination(state, regularCard, {
-    triggerConsumeRiders: true,
-    combatTexts: [],
-  });
+  const next = handlePostPlayCardDestination(state, regularCard);
   expect(next.playerStatuses.armor).toBe(3);
 });

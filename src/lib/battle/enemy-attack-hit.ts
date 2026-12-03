@@ -5,7 +5,7 @@ import { readCombatFlag } from "./action-context";
 import { resolveSecondaryAction } from "./action-context";
 import { HALF_DIVISOR, LABYRINTH_MODIFIER_CONFIG, REACTIVE_REWARD_CHANCES } from "../game-constants";
 import type { EnemyAttackEffect } from "@/lib/game-data";
-import { processEncounterTraitsForCardCopies } from "./encounter-trait-events";
+import { processEncounterTraitCardAction } from "./encounter-trait-events";
 import { mergeCombatText, emitDamageText } from "./combat-text-events";
 import { addGoldWithCombatText, applyHealingWithCombatText } from "./player-rewards";
 import { processCompanionTurnStart } from "./companion";
@@ -48,19 +48,14 @@ function applyDodgeDrawAndPlay(state: BattleState, combatTexts: CombatTextEvent[
     playTwice,
     ...(additional?.resource === "thorns" ? { thornsPaid: additional.amount } : {}),
   });
-  nextState = chained.state;
-  nextState = processEncounterTraitsForCardCopies(
-    nextState,
+  nextState = processEncounterTraitCardAction(
+    chained.state,
     drawn.card,
     combatTexts,
     chained.attackAttempted,
-    playTwice ? chained.repeatAttackAttempted : undefined,
+    chained.repeatAttackAttempted,
   );
-  nextState = handlePostPlayCardDestination(nextState, drawn.card, {
-    triggerConsumeRiders: !isPlayerDefeated(nextState),
-    combatTexts,
-  });
-  return nextState;
+  return handlePostPlayCardDestination(nextState, drawn.card, { combatTexts });
 }
 
 function applyDodgeDefensiveReactions(

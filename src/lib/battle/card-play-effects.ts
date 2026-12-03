@@ -56,12 +56,12 @@ function resolveCardEffectChainCore(
 ): {
   state: BattleState;
   attackAttempted: boolean;
-  repeatAttackAttempted: boolean;
+  repeatAttackAttempted: boolean | undefined;
 } {
   const hadNoThornsOnPlay = (options.eligibility ?? state).playerStatuses.thorns === 0;
   state = resolvePendingBattleReactions(state, combatTexts);
   if (isPlayerDefeated(state)) {
-    return { state, attackAttempted: false, repeatAttackAttempted: false };
+    return { state, attackAttempted: false, repeatAttackAttempted: undefined };
   }
   const talentPlay = prepareTalentCardPlay(state, card, combatTexts, {
     countsAsPlayedCard: options.playedCard === true,
@@ -72,7 +72,7 @@ function resolveCardEffectChainCore(
   const repeatedDamageEffects: NonNullable<CardEffectResolutionContext["damageEffects"]> = [];
   let nextState = reacted;
   let attackAttempted = false;
-  let repeatAttackAttempted = false;
+  let repeatAttackAttempted: boolean | undefined;
   for (let copy = 0; copy < (options.playTwice ? 2 : 1); copy++) {
     // The first copy can be accepted during victory grace; repeats require a live fight.
     if (copy > 0 && getBattleOutcome(nextState) !== null) break;
@@ -81,9 +81,10 @@ function resolveCardEffectChainCore(
     // Dodged packets mark the attempt cell without joining the resolved damage
     // that Unique repeats and Archery echoes replay.
     const attemptCell = { value: false };
+    const copyDamageEffects = copy === 0 ? damageEffects : repeatedDamageEffects;
     nextState = applyCardEffects(nextState, card, combatTexts, {
       origin: options.playedCard ? "played-card" : "triggered-card",
-      damageEffects: copy === 0 ? damageEffects : repeatedDamageEffects,
+      damageEffects: copyDamageEffects,
       attackAttempted: attemptCell,
       ...(options.thornsPaid === undefined ? {} : { thornsPaid: options.thornsPaid }),
       ...(concussion ? { damageMultiplier: 0.75 } : {}),
@@ -91,7 +92,7 @@ function resolveCardEffectChainCore(
       ...(options.guaranteedCrit === undefined ? {} : { guaranteedCrit: options.guaranteedCrit }),
       ...(options.lastArcheryDamagePercent ? { lastArcheryDamagePercent: options.lastArcheryDamagePercent } : {}),
     });
-    const attempted = (copy === 0 ? damageEffects : repeatedDamageEffects).length > 0 || attemptCell.value;
+    const attempted = copyDamageEffects.length > 0 || attemptCell.value;
     if (copy === 0) attackAttempted = attempted;
     else repeatAttackAttempted = attempted;
     if (concussion && attempted) nextState = { ...nextState, flags: { ...nextState.flags, concussionReady: false } };

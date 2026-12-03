@@ -8,6 +8,7 @@ import {
   UNIQUE_GEAR_COMBAT,
 } from "../game-constants";
 import { clamp } from "../math";
+import { countConsumedCards } from "./card-classification";
 import { emitNoticeText } from "./combat-text-events";
 import { getBattleRng, rollPercent } from "@/lib/rng";
 import type { BattleState, CombatTextEvent } from "./types";
@@ -36,8 +37,7 @@ function getPlayerDodgeChance(
     state.talentEffects.dodgeChance +
     state.dodgeChanceFromDamage;
   if (state.gearEffects.dodgePerConsumedCard > 0) {
-    const consumed = state.exhausted.filter((card) => card.consume).length;
-    chance += state.gearEffects.dodgePerConsumedCard * consumed;
+    chance += state.gearEffects.dodgePerConsumedCard * countConsumedCards(state.exhausted);
   }
   if (state.mana > 0) chance += state.trinketEffects.dodgeChanceWithMana;
   if (state.playerStatuses.block === 0) chance += state.talentEffects.dodgeChanceWithoutBlock;

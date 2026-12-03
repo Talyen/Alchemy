@@ -108,7 +108,6 @@ function applyConsumeGearRiders(
 }
 
 interface CardDestinationContext {
-  triggerConsumeRiders?: boolean;
   combatTexts?: CombatTextEvent[];
   lastCardInHand?: boolean;
   manaSpent?: number;
@@ -117,15 +116,13 @@ interface CardDestinationContext {
 export function handlePostPlayCardDestination(
   state: BattleState,
   card: BattleCard,
-  { triggerConsumeRiders = true, combatTexts = [], lastCardInHand = false, manaSpent = 0 }: CardDestinationContext = {},
+  { combatTexts = [], lastCardInHand = false, manaSpent = 0 }: CardDestinationContext = {},
 ): BattleState {
-  if (!card.consume) {
-    return isCompanionSummonCard(card)
-      ? { ...state, exhausted: [...state.exhausted, card] }
-      : refillEmptyDrawPile({ ...state, discard: [...state.discard, card] });
+  if (!card.consume && !isCompanionSummonCard(card)) {
+    return refillEmptyDrawPile({ ...state, discard: [...state.discard, card] });
   }
   let nextState = { ...state, exhausted: [...state.exhausted, card] };
-  if (!triggerConsumeRiders) return nextState;
+  if (!card.consume || isPlayerDefeated(state)) return nextState;
   if (state.trinketEffects.runicQuillDrawOnConsume > 0) {
     nextState = drawRewardCardsWithEmergencyWish(nextState, state.trinketEffects.runicQuillDrawOnConsume, combatTexts);
     if (isPlayerDefeated(nextState)) return nextState;

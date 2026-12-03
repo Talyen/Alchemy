@@ -1,4 +1,5 @@
 import { hasEncounterBenefit } from "./encounter-trait-state";
+import { countConsumedCards } from "./card-classification";
 import {
   BATTLE_CONFIG,
   CORROSIVE_POISON_THRESHOLD,
@@ -42,7 +43,7 @@ export function getEnemyPoisonDecay(state: Pick<BattleState, "encounterBenefits"
   const reductionPerCard = state.gearEffects.poisonDecayReductionPerConsumed;
   return {
     multiplier: hasEncounterBenefit(state, "venomous") ? LABYRINTH_MODIFIER_CONFIG.half : 1,
-    reduction: reductionPerCard > 0 ? state.exhausted.filter((card) => card.consume).length * reductionPerCard : 0,
+    reduction: reductionPerCard > 0 ? countConsumedCards(state.exhausted) * reductionPerCard : 0,
   };
 }
 

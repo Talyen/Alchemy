@@ -6,7 +6,7 @@ import { emitDamageText } from "./combat-text-events";
 import { harmfulPlayerStatusIds, type BattleCard, type BattleCardEffect } from "@/lib/game-data";
 import type { BattleResolution, BattleState, BattleSnapshot, CombatFlags, CombatTextEvent } from "./types";
 import { getBattleOutcome, isPlayerDefeated } from "./battle-outcome";
-import { processEncounterTraitsForCardCopies } from "./encounter-trait-events";
+import { processEncounterTraitCardAction } from "./encounter-trait-events";
 import { deliverPendingHandCards } from "./draw";
 import { getBattleRng, rollPercent } from "@/lib/rng";
 import { finishUniqueCardDamage, prepareUniqueCardPlay } from "./unique-card-effects";
@@ -242,12 +242,12 @@ function resolveCardPlay(
     ...(payment.additional?.resource === "thorns" ? { thornsPaid: payment.additional.amount } : {}),
   });
   let nextState = finishUniqueCardDamage(played.state, card, prepared, combatTexts);
-  nextState = processEncounterTraitsForCardCopies(
+  nextState = processEncounterTraitCardAction(
     nextState,
     card,
     combatTexts,
     played.attackAttempted,
-    playTwice ? played.repeatAttackAttempted : undefined,
+    played.repeatAttackAttempted,
   );
 
   if (!isPlayerDefeated(nextState) && state.talentEffects.wishCardRefundsMana && cardHasKeyword(card, "wish")) {
@@ -261,9 +261,7 @@ function resolveCardPlay(
   }
   // Mana restoration can retaliate through healing; settle it before Consume
   // draws can grant an Emergency Wish that defeats the enemy and cancels that hit.
-  const playerAlive = !isPlayerDefeated(nextState);
   nextState = handlePostPlayCardDestination(nextState, card, {
-    triggerConsumeRiders: playerAlive,
     combatTexts,
     lastCardInHand: state.hand.length === 1,
     manaSpent,
