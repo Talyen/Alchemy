@@ -7,8 +7,8 @@ release/
 playwright-report/
 test-results/
 reports/
-Raw Assets/
-Music/
+/assets/sources/*/
+public/Music/
 scratch/
 src/assets/optimized/
 release-notes/

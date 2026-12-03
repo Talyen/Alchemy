@@ -68,6 +68,8 @@ const PATH_CASES: Array<[string, string[], string[]]> = [
   ["scripts/check-prepared-assets.mjs", ["assets", "tooling"], ["assets"]],
   ["scripts/generate-icons.mjs", ["assets", "tooling"], ["assets"]],
   ["desktop/icons/icon.png", ["assets", "desktop"], ["assets", "desktop", "desktop_renderer"]],
+  ["src/assets/boss-idles/stone-titan-idle-1.mp4", ["assets", "runtime"], ["assets"]],
+  ["src/lib/game-data/catalog-art.ts", ["assets", "runtime"], ["assets"]],
   ["public/icon-512.png", ["assets", "runtime"], ["assets"]],
   ["scripts/sync-art-barrels.mjs", ["assets", "tooling"], ["assets"]],
   ["scripts/assets/optimize-pipelines.mjs", ["assets", "tooling"], ["assets"]],

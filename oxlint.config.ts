@@ -19,7 +19,7 @@ export default defineConfig({
     "node_modules",
     ".vite",
     ".worktrees",
-    "Raw Assets",
+    "assets/sources",
     "scratch",
     "playwright-report",
     "test-results",
