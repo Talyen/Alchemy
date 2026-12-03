@@ -1,3 +1,4 @@
+import { ciTimeout } from "../../helpers/ci-timeout";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { BalanceBatchConfig } from "@/lib/balance/simulator-types";
 
@@ -330,7 +331,3 @@ describe("runCardSweepInClass", () => {
     ).toBe(true);
   });
 });
-
-function ciTimeout(ms: number) {
-  return process.env.CI ? 0 : ms;
-}

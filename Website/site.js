@@ -115,7 +115,11 @@ function positionCardTooltip() {
 
   const spaceAbove = anchor.top - inset;
   const spaceBelow = clientHeight - anchor.bottom - inset;
-  const placeAbove = spaceAbove >= height || (spaceBelow < height && spaceAbove > spaceBelow);
+  const cardsGrid = card.closest(".card-examples");
+  const intro = cardsGrid?.previousElementSibling;
+  const introBottom = intro ? intro.getBoundingClientRect().bottom + 8 : 0;
+  const overlapsIntro = anchor.top - height < introBottom;
+  const placeAbove = !overlapsIntro && (spaceAbove >= height || (spaceBelow < height && spaceAbove > spaceBelow));
   const preferredTop = placeAbove ? anchor.top - height : anchor.bottom;
   const centeredLeft = anchor.left + (anchor.width - width) / 2;
   tooltip.dataset.placement = placeAbove ? "above" : "below";
@@ -178,6 +182,205 @@ for (const player of players) {
       player.addEventListener(eventName, () => trackCard.classList.remove("is-playing"));
     }
   }
+}
+
+for (const frame of document.querySelectorAll(".video-frame")) {
+  const video = frame.querySelector("video");
+  const playButton = frame.querySelector(".video-play");
+  if (!video || !playButton) continue;
+  const showOverlay = () => {
+    video.controls = false;
+    playButton.hidden = false;
+    frame.classList.add("has-overlay");
+  };
+  const startPlayback = () => {
+    video.controls = true;
+    playButton.hidden = true;
+    frame.classList.remove("has-overlay");
+    video.play().catch(() => {});
+  };
+  showOverlay();
+  playButton.addEventListener("click", startPlayback);
+  video.addEventListener("play", () => {
+    video.controls = true;
+    playButton.hidden = true;
+    frame.classList.remove("has-overlay");
+  });
+  video.addEventListener("ended", () => {
+    video.currentTime = 0;
+    showOverlay();
+  });
+}
+
+for (const switcher of document.querySelectorAll(".trailer-switcher")) {
+  const heroMedia = switcher.closest(".hero-media");
+  const frame = heroMedia?.querySelector(".video-frame");
+  const video = frame?.querySelector("video");
+  const playButton = frame?.querySelector(".video-play");
+  const tabs = [...switcher.querySelectorAll(".trailer-tab")];
+  if (!video || !tabs.length) continue;
+
+  for (const tab of tabs) {
+    tab.addEventListener("click", () => {
+      if (tab.getAttribute("aria-pressed") === "true") return;
+      for (const other of tabs) other.setAttribute("aria-pressed", String(other === tab));
+      video.pause();
+      const source = video.querySelector("source");
+      const track = video.querySelector("track");
+      const fallbackLink = video.querySelector("a");
+      video.poster = tab.dataset.poster;
+      video.setAttribute("aria-label", `Alchemy: ${tab.dataset.title}`);
+      if (source) source.src = tab.dataset.src;
+      if (track) track.src = tab.dataset.captions;
+      if (fallbackLink) fallbackLink.href = tab.dataset.src;
+      video.load();
+      if (playButton) {
+        const playPrefix = playButton.getAttribute("aria-label")?.split(":")[0] ?? "Play";
+        playButton.setAttribute("aria-label", `${playPrefix}: ${tab.dataset.title}`);
+        video.controls = false;
+        playButton.hidden = false;
+        frame.classList.add("has-overlay");
+      }
+    });
+  }
+}
+
+function formatClock(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const total = Math.floor(seconds);
+  const mins = Math.floor(total / 60);
+  const secs = total % 60;
+  return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+
+for (const ui of document.querySelectorAll(".audio-ui")) {
+  const audio = ui.querySelector("audio");
+  const bar = ui.querySelector(".audio-bar");
+  const toggle = ui.querySelector(".audio-toggle");
+  const seek = ui.querySelector(".audio-seek");
+  const currentLabel = ui.querySelector(".audio-current");
+  const totalLabel = ui.querySelector(".audio-total");
+  const iconPlay = ui.querySelector(".icon-play");
+  const iconPause = ui.querySelector(".icon-pause");
+  if (!audio || !bar || !toggle || !seek) continue;
+
+  audio.controls = false;
+  audio.hidden = true;
+  bar.hidden = false;
+
+  const fallbackDuration = Number.parseFloat(ui.dataset.duration || "0") || 0;
+  const playWord = ui.dataset.playLabel || "Play";
+  const pauseWord = ui.dataset.pauseLabel || "Pause";
+  const trackName = ui.dataset.trackName || "";
+
+  const getDuration = () => (Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : fallbackDuration);
+
+  const syncPlayState = () => {
+    const playing = !audio.paused && !audio.ended;
+    iconPlay.hidden = playing;
+    iconPause.hidden = !playing;
+    toggle.setAttribute("aria-label", `${playing ? pauseWord : playWord}: ${trackName}`);
+  };
+
+  const syncTime = () => {
+    const duration = getDuration();
+    const current = audio.currentTime || 0;
+    const ratio = duration > 0 ? Math.min(1, Math.max(0, current / duration)) : 0;
+    seek.value = String(Math.round(ratio * 1000));
+    seek.style.setProperty("--progress", `${(ratio * 100).toFixed(2)}%`);
+    currentLabel.textContent = formatClock(current);
+    if (duration > 0) totalLabel.textContent = formatClock(duration);
+  };
+
+  toggle.addEventListener("click", () => {
+    if (audio.paused) audio.play().catch(() => {});
+    else audio.pause();
+  });
+
+  seek.addEventListener("input", () => {
+    const duration = getDuration();
+    if (duration <= 0) return;
+    const ratio = Number(seek.value) / 1000;
+    seek.style.setProperty("--progress", `${(ratio * 100).toFixed(2)}%`);
+    currentLabel.textContent = formatClock(ratio * duration);
+    if (audio.readyState === 0) audio.load();
+    if (Number.isFinite(audio.duration) && audio.duration > 0) {
+      audio.currentTime = ratio * audio.duration;
+    } else {
+      const targetTime = ratio * duration;
+      audio.addEventListener(
+        "loadedmetadata",
+        () => {
+          audio.currentTime = Math.min(targetTime, audio.duration || targetTime);
+        },
+        { once: true },
+      );
+    }
+  });
+
+  for (const eventName of ["play", "pause", "ended"]) audio.addEventListener(eventName, syncPlayState);
+  for (const eventName of ["timeupdate", "loadedmetadata", "ended"]) audio.addEventListener(eventName, syncTime);
+  syncPlayState();
+  syncTime();
+}
+
+const copyTimers = new WeakMap();
+let lastCopyAnnouncement = "";
+
+function reportCopy(button, ok) {
+  const tip = button.nextElementSibling;
+  if (!tip) return;
+  globalThis.clearTimeout(copyTimers.get(button));
+  button.removeAttribute("data-copied");
+  button.removeAttribute("data-failed");
+  let message = ok ? button.dataset.copiedLabel || "Copied" : button.dataset.failedLabel || "Copy failed";
+  if (message === lastCopyAnnouncement) message += "\u00A0";
+  lastCopyAnnouncement = message;
+  tip.textContent = "";
+  void button.offsetWidth;
+  button.setAttribute(ok ? "data-copied" : "data-failed", "");
+  globalThis.requestAnimationFrame(() => {
+    tip.textContent = message;
+  });
+  copyTimers.set(
+    button,
+    globalThis.setTimeout(() => {
+      button.removeAttribute("data-copied");
+      button.removeAttribute("data-failed");
+      tip.textContent = "";
+    }, 2000),
+  );
+}
+
+async function copyFromTarget(button, target) {
+  const text = target.matches("input, textarea") ? target.value : target.innerText.trim();
+  if (!text) return;
+  try {
+    await globalThis.navigator.clipboard.writeText(text);
+    reportCopy(button, true);
+  } catch {
+    reportCopy(button, false);
+  }
+}
+
+document.addEventListener(
+  "command",
+  (event) => {
+    if (event.command === "--copy" && event.source && event.target) {
+      copyFromTarget(event.source, event.target);
+    }
+  },
+  true,
+);
+
+if (!("CommandEvent" in globalThis)) {
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented) return;
+    const button = event.target.closest('button[command="--copy"]');
+    if (!button) return;
+    const target = document.getElementById(button.getAttribute("commandfor"));
+    if (target) copyFromTarget(button, target);
+  });
 }
 
 const connection = globalThis.navigator?.connection;
