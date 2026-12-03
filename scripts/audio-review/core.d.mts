@@ -47,7 +47,7 @@ export interface ReviewInventory {
   screens: string[];
   destinations: string[];
   keywords: string[];
-  registry: Record<string, Record<string, string | string[] | null>>;
+  registry: Record<string, Record<string, string | readonly string[] | null>>;
 }
 export interface ReviewMapping extends Omit<ReviewAction, "current"> {
   choiceFrom?: string;
@@ -67,6 +67,7 @@ export interface ReviewMapping extends Omit<ReviewAction, "current"> {
   >;
   silenceReason: string | null;
 }
+export function parseLibraryFilename(file: string): { originalName: string; pack: string; assetId: string };
 export function parseCatalog(csv: string): CatalogAsset[];
 export function readLibraryCatalog(
   libraryRoot: string,

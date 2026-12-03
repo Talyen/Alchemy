@@ -53,6 +53,12 @@ export async function hashFile(file) {
     .digest("hex");
 }
 
+export function parseLibraryFilename(file) {
+  const [originalName, pack, assetId] = path.basename(file, path.extname(file)).split("__");
+  if (!pack || !assetId) throw new Error(`Candidate filename identity mismatch: ${file}`);
+  return { originalName, pack, assetId };
+}
+
 /** A relocated library can retain the masters without its optional catalog. */
 export async function readLibraryCatalog(libraryRoot, candidates) {
   try {
@@ -73,9 +79,8 @@ export async function readLibraryCatalog(libraryRoot, candidates) {
   const catalog = await Promise.all(
     [...selected.values()].map(async (candidate) => {
       const file = containedPath(libraryRoot, candidate.path);
-      const [originalName, pack, filenameId] = path.basename(file, path.extname(file)).split("__");
-      if (filenameId !== candidate.assetId || !pack)
-        throw new Error(`Candidate filename identity mismatch: ${candidate.path}`);
+      const { originalName, pack, assetId } = parseLibraryFilename(candidate.path);
+      if (assetId !== candidate.assetId) throw new Error(`Candidate filename identity mismatch: ${candidate.path}`);
       return {
         asset_id: candidate.assetId,
         path: candidate.path,
@@ -95,28 +100,8 @@ export async function readLibraryCatalog(libraryRoot, candidates) {
 
 export async function loadGameInventory() {
   return withReportServer(async (server) => {
-    const load = (file) => server.ssrLoadModule(`/src/${file}.ts`);
-    const { cardLibrary } = await load("lib/game-data/cards");
-    const { getCardKeywords, keywordDefinitions } = await load("lib/game-data/keywords");
-    const { enemyBestiary } = await load("lib/game-data/compendium/enemies");
-    const { companionLibrary } = await load("lib/game-data/companions");
-    const { ROUTE_SCREEN_VALUES } = await load("lib/routing/screens");
-    const { DESTINATIONS } = await load("lib/routing/destinations");
-    const registry = await load("lib/audio/sound-registry");
-    return {
-      cards: cardLibrary.map((card) => ({ id: card.id, title: card.title, keywords: getCardKeywords(card) })),
-      enemies: enemyBestiary.map(({ id, title, enemyType, abilityIds }) => ({ id, title, enemyType, abilityIds })),
-      companions: Object.values(companionLibrary).map(({ id, title }) => ({ id, title })),
-      screens: ROUTE_SCREEN_VALUES,
-      destinations: Object.values(DESTINATIONS),
-      keywords: Object.keys(keywordDefinitions),
-      registry: Object.fromEntries(
-        ["cardSounds", "battleEventSounds", "uiSounds", "stingerSounds", "screenAmbienceSounds"].map((key) => [
-          key,
-          registry[key],
-        ]),
-      ),
-    };
+    const { getReviewInventory } = await server.ssrLoadModule("/scripts/audio-review/game-inventory.ts");
+    return getReviewInventory();
   });
 }
 

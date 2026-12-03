@@ -68,9 +68,10 @@ Will-o'-Wisp's Companion row owns its shared decision in the focused queue.
 
 ## Identity and evidence
 
-[Curated mappings](../../Docs/design/audio-review/mappings.json) own candidates,
-excerpts, assignments and rationales; [approved choices](../../Docs/design/audio-review/approved-choices.json)
-own installed selections. The command entry is `scripts/audio-review.mjs`;
+[Families](./families.mts) own ordered recordings, excerpts and rationales. [Actions](./actions.mts)
+map game events to families. [Coverage](../../Docs/design/audio-review/coverage.json) owns
+content assignments and audition sequences. The [approved choices](../../Docs/design/audio-review/approved-choices.json)
+record installed selections. The command entry is `scripts/audio-review.mjs`.
 `core.mjs`, `media.mjs` and `server.mjs` in this directory own validation,
 conversion and serving. Generated mappings/report files retain source evidence
 and provenance; code occurrences alone do not prove execution or licensing.
