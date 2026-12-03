@@ -205,6 +205,7 @@ function buildPendingEnemyChips(state: BattleSnapshot): StatusChip[] {
     }
   }
   const chips: StatusChip[] = [];
+  if (state.flags.gutPunchReduction > 0) chips.push({ id: "gutPunchReduction", value: state.flags.gutPunchReduction });
   for (const damageType of DAMAGE_TYPES) {
     const amount = incomingByType.get(damageType);
     if (amount) chips.push({ id: `pending-${damageType}`, value: amount });

@@ -52,7 +52,7 @@ describe("adaptive archetype policy", () => {
 
 describe("Wildcard starter deck roles", () => {
   it("fills the first Companion and defensive roles before piling on additional attacks", () => {
-    const attacks = [cardById.slash!, cardById["concussive-shot"]!];
+    const attacks = [cardById.slash!, cardById["venom-arrow"]!];
     const wolf = cardById["wolf-companion"]!;
     const fangs = cardById.fangs!;
     expect(scoreStarterDraftCard("archetype", "wildcard", wolf, attacks)).toBeGreaterThan(
@@ -66,7 +66,7 @@ describe("Wildcard starter deck roles", () => {
 
   it("takes repeatable attacks over another summon in the recorded Companion-heavy draft", () => {
     const deck = [cardById["wolf-companion"]!, cardById["pack-tactics"]!];
-    const offers = [cardById["fox-companion"]!, cardById["concussive-shot"]!, cardById["gamblers-shot"]!];
+    const offers = [cardById["fox-companion"]!, cardById["venom-arrow"]!, cardById["gamblers-shot"]!];
     const before = JSON.stringify({ deck, offers });
     const legacy = offers.map((entry) => scoreStrategyCard("archetype", "wildcard", entry, deck));
     expect(legacy[0]).toBeGreaterThan(Math.max(legacy[1]!, legacy[2]!));

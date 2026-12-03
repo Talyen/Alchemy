@@ -1,3 +1,4 @@
+import { applyPotionMultiplier } from "../amount-helpers";
 import { emitDamageText, emitNoticeText, emitStatusText, mergeCombatText } from "../combat-text-events";
 import { drawKeywordCard } from "../draw";
 import { applyPurgeGearRewards, purgeEnemyBenefits } from "../enemy-purge";
@@ -12,6 +13,15 @@ export const EXPANSION_HANDLERS = {
   "purge-enemy": (state, _card, effect, _multiplier, texts) => {
     const purged = purgeEnemyBenefits(state, effect.amount, texts);
     return applyPurgeGearRewards(purged.state, purged.removed, texts);
+  },
+  "weaken-next-hit": (state, _card, effect, multiplier, texts) => {
+    const amount = applyPotionMultiplier(effect.amount, multiplier);
+    state.observer?.descriptionMagnitude?.("amount", amount);
+    emitNoticeText(texts, "enemy", "stun", "", { signal: "prepared" });
+    return {
+      ...state,
+      flags: { ...state.flags, gutPunchReduction: Math.max(state.flags.gutPunchReduction, amount) },
+    };
   },
   "remove-enemy-block": (state, _card, effect, _multiplier, texts) => {
     const amount = Math.min(effect.amount, state.enemyMitigation.block);

@@ -162,6 +162,8 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaRoom: 
     }
     case "remove-enemy-block":
       return Math.min(effect.amount, state.enemyMitigation.block);
+    case "weaken-next-hit":
+      return Math.max(0, effect.amount - state.flags.gutPunchReduction) * AUTOPLAY_EFFECT_SCORE.defense;
     case "keep-block":
       return state.flags.keepBlock ? 0 : state.playerStatuses.block - halveRounded(state.playerStatuses.block);
     case "prevent-stun-or-freeze":
@@ -242,7 +244,8 @@ function accumulateDefense(total: number, effect: BattleCardEffect, state: Battl
     effect.kind === "heal" ||
     effect.kind === "remove-harmful-status" ||
     effect.kind === "remove-player-status" ||
-    effect.kind === "prevent-stun-or-freeze"
+    effect.kind === "prevent-stun-or-freeze" ||
+    effect.kind === "weaken-next-hit"
   )
     return total + scoreEffect(effect, state, 0);
   if (effect.kind === "cleanse-player-status-to-damage")

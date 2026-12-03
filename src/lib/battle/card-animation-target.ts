@@ -75,6 +75,7 @@ function numericKind(effect: BattleCardEffect): "attack" | "utility" | null {
     case "play-next-card-twice":
     case "remove-harmful-status":
     case "remove-player-status":
+    case "weaken-next-hit":
     case "remove-enemy-block":
     case "heal-from-cleansed-bleed":
       return "utility";

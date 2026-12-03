@@ -113,6 +113,7 @@ export interface StatusChip {
     | ArmedFlagChipId
     | "poisonTrap"
     | "echo"
+    | "gutPunchReduction"
     | "ccImmunity"
     | "stunned"
     | "frozen"

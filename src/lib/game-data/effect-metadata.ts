@@ -71,6 +71,7 @@ const PRESENTATION: { [K in LeafEffectKind]: EffectPresentation<K> } = {
   "multiply-enemy-status": (effect) => [effect.status],
   "remove-player-status": (effect) => [effect.status],
   "self-damage": (effect) => [effect.damageType],
+  "weaken-next-hit": () => EMPTY_KEYWORDS,
   "next-hit-crit": () => EMPTY_KEYWORDS,
   "next-hit-leech": () => LEECH_KEYWORDS,
   "play-next-card-twice": () => EMPTY_KEYWORDS,
