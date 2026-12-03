@@ -102,7 +102,7 @@ describe("inspection follows resource rewards between ingredients", () => {
       {
         enemyStatuses: { burn: 1, bleed: 1 },
         gearEffects: { burnBleedMirrorAndLeech: 1 },
-        talentEffects: { physicalDoubledBelowHalfHealth: true },
+        talentEffects: { physicalDamageBelowHalfHealthPercent: 100 },
       },
       [2, 2],
     );
@@ -150,7 +150,7 @@ describe("inspection follows guaranteed hit rewards", () => {
         { kind: "damage", damageType: "nature", amount: 4 },
         { kind: "damage", damageType: "physical", amount: 3 },
       ],
-      patch: { talentEffects: { healOnNatureDamageChance: 100, physicalDoubledBelowHalfHealth: true } },
+      patch: { talentEffects: { healOnNatureDamageChance: 100, physicalDamageBelowHalfHealthPercent: 100 } },
       expected: [4, 3],
     },
     {
@@ -159,7 +159,7 @@ describe("inspection follows guaranteed hit rewards", () => {
         { kind: "damage", damageType: "nature", amount: 4 },
         { kind: "damage", damageType: "physical", amount: 3 },
       ],
-      patch: { talentEffects: { natureLeechChance: 100, physicalDoubledBelowHalfHealth: true } },
+      patch: { talentEffects: { natureLeechChance: 100, physicalDamageBelowHalfHealthPercent: 100 } },
       expected: [4, 3],
     },
     {
@@ -168,7 +168,7 @@ describe("inspection follows guaranteed hit rewards", () => {
         { kind: "damage", damageType: "poison", amount: 4 },
         { kind: "damage", damageType: "physical", amount: 3 },
       ],
-      patch: { talentEffects: { poisonLeechChance: 100, physicalDoubledBelowHalfHealth: true } },
+      patch: { talentEffects: { poisonLeechChance: 100, physicalDamageBelowHalfHealthPercent: 100 } },
       expected: [4, 3],
     },
     {
@@ -187,7 +187,7 @@ describe("inspection follows guaranteed hit rewards", () => {
         { kind: "damage", damageType: "physical", amount: 3 },
       ],
       patch: {
-        talentEffects: { holyGoldChance: 100, physicalDoubledBelowHalfHealth: true },
+        talentEffects: { holyGoldChance: 100, physicalDamageBelowHalfHealthPercent: 100 },
         gearEffects: { healOnCombatGoldGain: 2 },
       },
       expected: [4, 3],

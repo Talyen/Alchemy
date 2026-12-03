@@ -22,6 +22,14 @@ export const coreCards: BattleCard[] = [
   ]),
   cardBuilders.damageCard({ id: "fireball", damageType: "burn", amount: 2 }),
   cardBuilders.effectsCard("fangs", [{ kind: "damage", damageType: "bleed", amount: 2, lifesteal: true }]),
+  {
+    ...cardBuilders.effectsCard(
+      "ice-shard",
+      [{ kind: "damage", damageType: "physical", damageTypePool: ["physical", "freeze"], amount: 2 }],
+      { art: assetRefs.frostbolt },
+    ),
+    excludeFromOfferPool: true,
+  },
   cardBuilders.damageCard({ id: "frostbolt", damageType: "freeze", amount: 3 }),
   cardBuilders.playerStatusCard({ id: "anvil", status: "forge", amount: 2 }),
   cardBuilders.damageCard({ id: "bash", damageType: "stun", amount: 3 }),

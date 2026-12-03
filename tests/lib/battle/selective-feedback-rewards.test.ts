@@ -6,6 +6,7 @@ import { addGoldWithCombatText, applyHealingWithCombatText, gainManaWithCombatTe
 import { applyDamageStatuses } from "@/lib/battle/damage-status-riders";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { processEnemyDamageEffect } from "@/lib/battle/enemy-attack-damage";
+import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { applyWishEffect } from "@/lib/battle/wish";
 import { resolveStunTrigger, applyLeechHealing } from "@/lib/battle/stun-leech-resolution";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
@@ -63,6 +64,36 @@ describe("selective feedback rewards", () => {
       holy,
     );
     expect(result.state.playerHealth).toBe(health === 19 ? 29 : health);
+  });
+
+  it("tracks the first qualifying card hits through a save and refreshes them next turn", () => {
+    const card = makeTestCard({
+      cost: 0,
+      tags: ["archery"],
+      effects: [{ kind: "damage", damageType: "holy", amount: 4 }],
+    });
+    const state = battle({
+      playerHealth: 1,
+      talentEffects: computeTalentEffects({ holy: ["holy-lifesteal"], archery: ["archery-piercing-shot"] }),
+    });
+    const first = play(state, card).state;
+    expect(first.enemyHealth).toBe(195);
+    expect(first.playerHealth).toBe(4);
+    const second = play(resume(first), card).state;
+    expect(second.enemyHealth).toBe(191);
+    expect(second.playerHealth).toBe(4);
+    const third = play(advanceToPlayerTurn(second, []), card).state;
+    expect(third.enemyHealth).toBe(186);
+    expect(third.playerHealth).toBe(7);
+  });
+
+  it.each([
+    [19, 20],
+    [20, 20],
+    [21, 21],
+  ])("Lifegiving checks Health at turn start at %i", (health, expected) => {
+    const state = battle({ playerHealth: health, gearEffects: { healthPerTurn: 1 } });
+    expect(advanceToPlayerTurn(state, []).playerHealth).toBe(expected);
   });
 
   it("Overflow accepts card healing but not passive or explicit Leech healing", () => {

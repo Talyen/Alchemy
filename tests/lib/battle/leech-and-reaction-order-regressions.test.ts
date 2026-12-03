@@ -76,7 +76,7 @@ describe("Leech and reaction ordering", () => {
     });
     const next = advanceToPlayerTurn(state);
     expect(next.playerHealth).toBe(0);
-    expect(next.enemyHealth).toBe(99);
+    expect(next.enemyHealth).toBe(97);
     expect(next.playerStatuses.forge).toBe(0);
     expect(next.pendingTurnStartEffects).toEqual(state.pendingTurnStartEffects);
   });

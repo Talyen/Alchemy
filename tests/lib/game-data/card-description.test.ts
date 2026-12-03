@@ -24,9 +24,9 @@ describe("getEffectiveCardDescriptionLines", () => {
         companionBondLevels: { wolf: 2 },
         companionDamageModifiers: { damageBonus: 4, damageMultiplier: 1 },
       }),
-    ).toEqual(["Deals 7 Bleed or Physical damage each turn", "Special rule", "Companion"]);
+    ).toEqual(["Deals 7 Bleed or Physical damage and gains 2 Block each turn", "Special rule", "Companion"]);
     expect(getEffectiveCardDescriptionLines({ ...card, descriptionLines: [] })).toEqual([
-      "Deals 1 Bleed or Physical damage each turn",
+      "Deals 1 Bleed or Physical damage and gains 2 Block each turn",
       "Companion",
     ]);
   });

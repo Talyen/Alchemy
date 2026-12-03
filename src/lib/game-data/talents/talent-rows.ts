@@ -73,7 +73,7 @@ export const talentRows = [
   ),
   archery("archery-piercing-shot", "Piercing Shot")(
     "Aperture",
-    "Archery damage removes 1 Armor and deals 1 additional damage",
+    "Archery damage removes 1 Armor, and your first Archery hit each turn deals 1 additional damage",
     { archeryArmorRemoval: add(1), archeryDamageBonus: add(1) },
   ),
   archery("archery-quickdraw", "Skirmisher")("Zap", "While you have no Block, gain 15% Dodge chance", {
@@ -99,7 +99,7 @@ export const talentRows = [
     armorOnBlockCardChance: 10,
     armorOnBlockCard: 6,
   }),
-  armor("armor-burn-mitigate", "Elemental Ward")("Flame", "25% of Armor mitigates Burn, Freeze, and Nature damage", {
+  armor("armor-burn-mitigate", "Elemental Ward")("Flame", "20% of Armor mitigates Burn, Freeze, and Nature damage", {
     armorMitigatesBurn: true,
   }),
   armor("armor-break-block", "Reactive Guard")("ShieldPlus", "When Armor breaks, gain 3 Block", { armorBreakBlock: 3 }),
@@ -434,9 +434,13 @@ export const talentRows = [
   holy("holy-block-grant", "Radiant Guard")("ShieldPlus", "Gaining Block has a 10% chance to draw a Holy card", {
     drawHolyOnBlockChance: 10,
   }),
-  holy("holy-lifesteal", "Blessed Leech")("HeartPulse", "Holy card hits gain Leech while you're below half Health", {
-    holyLifestealPercent: 50,
-  }),
+  holy("holy-lifesteal", "Blessed Leech")(
+    "HeartPulse",
+    "Your first Holy card hit each turn gains Leech while you're below half Health",
+    {
+      holyLifestealPercent: 50,
+    },
+  ),
   holy("holy-wish-chance", "Divine Intervention")("Sparkles", "Holy damage has a 10% chance to Wish", {
     holyWishChance: 10,
   }),
@@ -569,8 +573,8 @@ export const talentRows = [
   ),
   physical("physical-unrelenting", "Unrelenting")(
     "ShieldCheck",
-    "Physical damage is doubled while you're below half Health",
-    { physicalDoubledBelowHalfHealth: true },
+    "Physical damage is increased by 50% while you're below half Health",
+    { physicalDamageBelowHalfHealthPercent: 50 },
   ),
   poison("poison-leech-chance", "Hemotoxin")("Biohazard", "Poison has a 10% chance to also deal Bleed damage", {
     poisonBleedDamageChance: 10,

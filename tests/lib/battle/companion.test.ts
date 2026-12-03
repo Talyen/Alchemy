@@ -226,7 +226,7 @@ describe("Companion Bond progression", () => {
       const result = processCompanionTurnStart(state, []);
       expect(result.enemyHealth).toBe(state.enemyHealth - baseline - level);
       expect(result.enemyStatuses[status]).toBe(baseline + level);
-      expect(result.playerStatuses.block).toBe(0);
+      expect(result.playerStatuses.block).toBe(id === "wolf" ? 2 : 0);
       expect(state.enemyStatuses[status]).toBe(0);
     }
     const skeleton = bondedState("skeleton", level);

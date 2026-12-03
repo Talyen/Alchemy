@@ -1,5 +1,5 @@
 import { type CompanionId } from "@/lib/game-data";
-import { companionSummonCardId } from "@/lib/homestead/companions";
+import { isCompanionDiscovered } from "@/lib/homestead/companions";
 import { MATERIAL_IDS } from "@/lib/homestead/types";
 import type {
   BuildingId,
@@ -69,8 +69,7 @@ export function completeResearch(draft: GameplayDraft, id: ResearchId): boolean 
 }
 
 export function bondCompanion(draft: GameplayDraft, id: CompanionId): boolean {
-  const cardId = companionSummonCardId(id);
-  if (!cardId || !draft.profile.discoveredCardIds.includes(cardId)) return false;
+  if (!isCompanionDiscovered(id, draft.profile.discoveredCardIds)) return false;
   return rebindOnSuccess(homestead.bondCompanion(draft.runProfile, id), draft);
 }
 

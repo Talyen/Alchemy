@@ -29,7 +29,11 @@ export const defenseCards: BattleCard[] = [
   cardBuilders.effectsCard("shadowstep", [{ kind: "dodge-next-attack" }, { kind: "play-next-card-twice" }], {
     consume: true,
   }),
-  cardBuilders.effectsCard("feint", [{ kind: "dodge-next-attack" }, { kind: "draw-cards", amount: 1 }]),
+  cardBuilders.effectsCard("feint", [
+    { kind: "player-status", status: "block", amount: 3 },
+    { kind: "dodge-next-attack", probability: 0.5 },
+    { kind: "draw-cards", amount: 1 },
+  ]),
 
   cardBuilders.effectsCard("mana-shield", [
     { kind: "player-status", status: "block", amount: 1, perManaCrystal: 1, addManaCrystalScaling: true },

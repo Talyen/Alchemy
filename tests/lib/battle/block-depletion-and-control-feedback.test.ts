@@ -170,7 +170,7 @@ describe("Block depletion outside enemy hits", () => {
       canDodge: true,
     }).state;
     expect(next.playerHealth).toBe(0);
-    expect(next.enemyHealth).toBe(99);
+    expect(next.enemyHealth).toBe(97);
   });
 });
 

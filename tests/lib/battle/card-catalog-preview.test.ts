@@ -253,13 +253,13 @@ describe("complete catalog deterministic preview coverage", () => {
     ]);
     const played = playBattleCardResolved({ ...state, rng: () => 0.99 }, pack.id, 0);
     expect(played.state.enemyHealth).toBeLessThan(state.enemyHealth);
-    expect(played.state.playerStatuses.block).toBe(state.playerStatuses.block);
+    expect(played.state.playerStatuses.block).toBe(state.playerStatuses.block + 10);
     expect(
       getEffectiveCardDescriptionLines(cardById["wolf-companion"]!, {
         companionBondLevels: { wolf: 2 },
         companionDamageModifiers: { damageBonus: 3, damageMultiplier: 1 },
       })[0],
-    ).toContain("damage each turn");
+    ).toContain("damage and gains 2 Block each turn");
   });
 
   it("previews mixed Potion counts before an unknown draw without inventing its identities", () => {

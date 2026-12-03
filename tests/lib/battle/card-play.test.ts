@@ -251,7 +251,7 @@ it("a weakened zero-Cleanse card cannot spend Mana against a harmful status", ()
 });
 
 describe("reusable evasion", () => {
-  it("Feint returns through the draw cycle and evades one attack per play without Consume rewards", () => {
+  it("Feint returns through the draw cycle and prepares a 50% Dodge per play without Consume rewards", () => {
     const card = cardById.feint!;
     let state = makeState({
       hand: [card],
@@ -269,9 +269,11 @@ describe("reusable evasion", () => {
       expect(state.discard).toEqual([]);
       expect(state.exhausted).not.toContainEqual(expect.objectContaining({ id: "feint" }));
       expect(state.playerStatuses.forge).toBe(0);
-      const dodged = applyEnemyAbility(state, cardById.slash!, []);
+      expect(state.flags.dodgeNextAttackChance).toBe(50);
+      expect(state.playerStatuses.block).toBe(before.playerStatuses.block + 3);
+      const dodged = applyEnemyAbility({ ...state, rng: () => 0.4 }, cardById.slash!, []);
       expect(dodged.playerHealth).toBe(state.playerHealth);
-      expect(dodged.flags.dodgeNextAttack).toBe(false);
+      expect(dodged.flags.dodgeNextAttackChance).toBe(0);
       const hit = applyEnemyAbility(dodged, cardById.slash!, []);
       expect(hit.playerHealth).toBeLessThan(dodged.playerHealth);
       state = advanceToPlayerTurn(hit);
@@ -294,7 +296,9 @@ describe("reusable evasion", () => {
     const dodged = applyEnemyAbility({ ...result, rng: () => 0.99 }, cardById.slash!, []);
     expect(dodged.playerHealth).toBe(result.playerHealth);
     expect(dodged.flags.dodgeNextAttack).toBe(false);
-    expect(applyEnemyAbility(dodged, cardById.slash!, []).playerHealth).toBeLessThan(dodged.playerHealth);
+    expect(applyEnemyAbility(dodged, cardById.slash!, []).playerStatuses.block).toBeLessThan(
+      dodged.playerStatuses.block,
+    );
   });
 
   it("Flashpoint preserves The Knight's Answer for the following paid Physical card", () => {

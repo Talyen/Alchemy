@@ -34,6 +34,8 @@ export const FLAG_DEFINITIONS = {
   cinderSkinUsedThisTurn: { default: false as const, secondaryValue: null, lifetime: "player-turn" },
   crackedHaloAttackHitsThisTurn: { default: 0 as const, secondaryValue: null, lifetime: "player-turn" },
   holyRetributionUsedThisTurn: { default: false as const, secondaryValue: null, lifetime: "player-turn" },
+  blessedLeechUsedThisTurn: { default: false as const, secondaryValue: null, lifetime: "player-turn" },
+  piercingShotUsedThisTurn: { default: false as const, secondaryValue: null, lifetime: "player-turn" },
   spitefulHealedThisTurn: { default: false as const, secondaryValue: null, lifetime: "player-turn" },
 
   divineAegisTriggered: { default: false as const, secondaryValue: null, lifetime: "combat" },

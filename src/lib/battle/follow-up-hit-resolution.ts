@@ -17,7 +17,6 @@ import {
 } from "./bonus-effects";
 import { computeCardDamageToEnemy, computeTalentDamageToEnemy } from "./damage-calc";
 import {
-  applyHolyLifesteal,
   applyHolyBlockChance,
   applyHolyTithe,
   applyLeechHitHealing,
@@ -91,7 +90,6 @@ function resolveDerivedFollowUp(
   if (damageType === "holy") {
     if (resolved > 0 && nextState.gearEffects.oathkeeperHolyAndBlock > 0)
       nextState = applyBlockReward(nextState, 1, combatTexts);
-    if (!isPlayer) nextState = applyHolyLifesteal(nextState, resolved, combatTexts, state);
     nextState = applyHolyBlockChance(nextState, hit.facts.healthDamage, combatTexts);
     if (!isPlayer) {
       nextState = applyHolyTithe(nextState, hit.facts.healthDamage, combatTexts);

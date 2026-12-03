@@ -336,7 +336,7 @@ describe("bugfix trio regressions", () => {
       enemyMaxHealth: 20,
       playerHealth: 9,
       playerMaxHealth: 20,
-      talentEffects: { physicalDoubledBelowHalfHealth: true },
+      talentEffects: { physicalDamageBelowHalfHealthPercent: 100 },
     });
     // 9 HP is below half health (9 * 2 < 20).
     // Without heal: Physical 5 doubles to 10.

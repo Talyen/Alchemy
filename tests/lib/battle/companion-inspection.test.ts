@@ -61,7 +61,7 @@ describe("known Companion descriptions", () => {
       gearEffects: { flatBleedDamage: 6, flatPhysicalDamage: 2 },
     });
     expect(getRunCompanionDescriptionLines(companionLibrary.wolf, known)).toEqual([
-      "Deals 4–8 Bleed or Physical damage each turn",
+      "Deals 4–8 Bleed or Physical damage and gains 2 Block each turn",
     ]);
   });
 
@@ -144,7 +144,7 @@ describe("known Companion descriptions", () => {
       gearEffects: { flatPhysicalDamage: 2, flatBleedDamage: 6 },
     });
     expect(getBattleCompanionDescriptionLines(companionLibrary.wolf, state)[0]).toBe(
-      "Deals 7–10 Bleed or Physical damage each turn",
+      "Deals 7–10 Bleed or Physical damage and gains 2 Block each turn",
     );
   });
 

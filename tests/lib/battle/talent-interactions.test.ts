@@ -240,7 +240,7 @@ describe("Sun-Struck Shield reflection", () => {
     expect(next.playerStatuses.block).toBe(0);
   });
 
-  it("retains low-Health Holy healing from reflected damage", () => {
+  it("keeps reflected Holy damage outside the Blessed Leech card-hit allowance", () => {
     const next = applyEnemyAbility(
       battle({
         talentEffects: { ...shieldTalents, holyLifestealPercent: 10 },
@@ -251,7 +251,8 @@ describe("Sun-Struck Shield reflection", () => {
     );
     expect(next.enemyHealth).toBe(183);
     expect(next.playerStatuses.block).toBe(0);
-    expect(next.playerHealth).toBe(12);
+    expect(next.playerHealth).toBe(10);
+    expect(next.flags.blessedLeechUsedThisTurn).toBe(false);
   });
 });
 

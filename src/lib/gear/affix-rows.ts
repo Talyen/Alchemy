@@ -242,7 +242,11 @@ export const gearAffixRows = [
   resistAffix("resist-nature", "Thornward", "nature", "resistNature"),
   defensiveAffix(
     ["health-per-turn", "Lifegiving", "health"],
-    ["healthPerTurn", rollRange(1, 1, 1, 1), "Restore {value} Health each turn"],
+    [
+      "healthPerTurn",
+      rollRange(1, 1, 1, 1),
+      "At the start of each turn, restore {value} Health if you are below half Health",
+    ],
   ),
   defensiveAffix(
     ["block-gain", "Warding", "block"],
@@ -567,7 +571,7 @@ export const gearAffixRows = [
     ["heal-on-first-thorns-damage", "Spiteful", "thorns", "health"],
     [
       "healOnFirstThornsDamageEachTurn",
-      rollRange(1, 3, 3, 5),
+      rollRange(1, 3, 2, 4),
       "Restore {value} Health the first time Thorns deal damage each turn",
     ],
   ),

@@ -190,7 +190,7 @@ function createEffectLine(effect: BattleCardEffect, address: CardEffectAddress):
       return [
         effect.probability === undefined
           ? "Dodge the next attack"
-          : `${Math.round(effect.probability * 100)}% chance to Dodge the next attack.`,
+          : `${Math.round(effect.probability * 100)}% chance to Dodge the next attack`,
       ];
     case "spend-card-resource":
       if (effect.resource === "thorns")

@@ -42,16 +42,21 @@ describe("hasAffordableHomesteadUpgrade", () => {
     ).toBe(false);
   });
 
-  it("is false when everything is maxed out", () => {
+  it("shows the badge for a discovered Companion when its next Bond is affordable", () => {
+    const progress = {
+      ...freshProgress(),
+      constructedBuildings: Object.fromEntries(buildings.map((b) => [b.id, b.tiers.length])),
+      plantedFarms: Object.fromEntries(farmPlots.map((f) => [f.id, f.tiers.length])),
+      completedResearch: Object.fromEntries(researchUpgrades.map((r) => [r.id, r.tiers.length])),
+      bondedCompanions: { wolf: 2 },
+      materialInventory: { ...RICH, food: 30 },
+    };
+    expect(hasAffordableHomesteadUpgrade(progress)).toBe(false);
+    progress.discoveredCardIds.push("wolf-companion");
+    expect(hasAffordableHomesteadUpgrade(progress)).toBe(true);
     expect(
-      hasAffordableHomesteadUpgrade({
-        materialInventory: RICH,
-        constructedBuildings: Object.fromEntries(buildings.map((b) => [b.id, b.tiers.length])),
-        plantedFarms: Object.fromEntries(farmPlots.map((f) => [f.id, f.tiers.length])),
-        completedResearch: Object.fromEntries(researchUpgrades.map((r) => [r.id, r.tiers.length])),
-        bondedCompanions: {},
-        discoveredCardIds: [],
-      }),
+      hasAffordableHomesteadUpgrade({ ...progress, materialInventory: { ...progress.materialInventory, food: 29 } }),
     ).toBe(false);
+    expect(hasAffordableHomesteadUpgrade({ ...progress, bondedCompanions: { wolf: 3 } })).toBe(false);
   });
 });

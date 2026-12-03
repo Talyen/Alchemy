@@ -252,11 +252,13 @@ describe("general-pool ability cards", () => {
     expect(standFirm.pendingTurnStartEffects).toEqual([]);
   });
 
-  it("lets Decoy grant one Companion action on its Dodge and only heals after Health damage", () => {
+  it("consumes Decoy to Dodge once and only triggers Soothing Balm after Health damage", () => {
     const ready = play("decoy", { activeCompanion: companionLibrary.hedgehog });
     const dodged = resolveEnemyAttackHit(ready, enemyHit, [], { canDodge: true });
     expect(dodged.dodged).toBe(true);
-    expect(dodged.state.playerStatuses.thorns).toBe(1);
+    expect(ready.exhausted).toContainEqual(expect.objectContaining({ id: "decoy" }));
+    expect(dodged.state.playerStatuses.thorns).toBe(0);
+    expect(resolveEnemyAttackHit(dodged.state, enemyHit, [], { canDodge: true }).dodged).toBe(false);
     expect(dodged.state.flags.decoyCompanion).toBe(false);
 
     const balm = play("soothing-balm", { playerStatuses: { block: 6 } });

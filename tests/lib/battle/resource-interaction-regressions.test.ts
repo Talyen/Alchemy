@@ -34,7 +34,7 @@ describe("resource interactions", () => {
       currentEnemy: { traits: [{ id: "blood-countess", title: "Profane Blood", description: "" }] },
     });
     const next = applyHealingWithCombatText(state, 1, []);
-    expect(next.enemyHealth).toBe(state.enemyHealth - 1);
+    expect(next.enemyHealth).toBe(state.enemyHealth - 3);
     expect(next.enemyMitigation.armor).toBe(2);
   });
 

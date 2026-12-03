@@ -8,13 +8,13 @@ it("describes pooled damage after applying Bond and damage modifiers once", () =
       damageBonus: 1,
       damageMultiplier: 2,
     }),
-  ).toEqual(["Deals 8 Bleed or Physical damage each turn"]);
+  ).toEqual(["Deals 8 Bleed or Physical damage and gains 2 Block each turn"]);
   expect(companionLibrary.wolf).toEqual(original);
 });
 
 it.each([0, 3])("Bond descriptions describes every effect at Bond %i", (level) => {
   expect(getCompanionDescriptionLines(companionLibrary.wolf, level)).toEqual([
-    `Deals ${1 + level} Bleed or Physical damage each turn`,
+    `Deals ${1 + level} Bleed or Physical damage and gains 2 Block each turn`,
   ]);
   expect(getCompanionDescriptionLines(companionLibrary.panther, level)).toEqual([
     `Deals ${1 + level} Bleed damage each turn`,
