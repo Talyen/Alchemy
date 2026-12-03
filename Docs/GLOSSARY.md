@@ -24,7 +24,7 @@ Definitions of common terms used in the Alchemy codebase.
 - **Block** — Damage absorption on player/enemy; halves at the start of the owner's next turn after one opposing attack window.
 - **Burn** — DoT status; deals its stack as damage, then normally decays by half.
 - **Dodge** — 5% chance for either side to avoid an opposing attack damage packet before Block and Armor. See [Battle Implementation Rules](./GAME_RULES.md#battle-implementation-rules).
-- **Death's Door** — Prevents fatal damage once per battle, leaving the player at 1 HP with 2 grace turns (extendable). Healing does not end the window. While active, lethal hits floor at 1 HP (multi-hit and DoT ticks included). The enemy phase that spends the last grace still floors; damage becomes lethal on a later hit.
+- **Death's Door** — Once per battle, the hero survives a lethal hit at 1 Health and gains a grace period. See [Phoenix Feather priority and grace timing](./GAME_RULES.md#health-thresholds-and-defeat).
 - **Fight pacing** — Hidden combat scaler (not a player-facing rule). Live default on; `ALCHEMY_BALANCE_PACING=off` disables it for the [balance simulation](./SIMULATION.md#balance-simulation).
 - **Homestead** — Between-run hub; spend **Materials** on permanent upgrades.
 - **Mana** — Resource to play cards; resets to `maxMana` each turn, then receives applicable turn-start bonuses. Wellspring adds 1 if the player ended the previous turn with any unspent Mana; it does not carry over the entire remainder.

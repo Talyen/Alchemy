@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { patchBattleState } from "../../fixtures/battle";
 import { applyPlayerCombatDamage, playerHealthLostToDamage } from "@/lib/battle/health-state";
+import type { CombatTextEvent } from "@/lib/battle/types";
 import { DEATHS_DOOR_GRACE_TURNS } from "@/lib/game-constants";
 
 describe("applyPlayerCombatDamage", () => {
@@ -55,16 +56,37 @@ describe("applyPlayerCombatDamage", () => {
     expect(playerHealthLostToDamage(state, result)).toBe(1);
   });
 
-  it("keeps the player defeated when damage hits at zero health after grace", () => {
+  it.each([
+    { deathsDoorUsed: true, phoenixFeather: 0 },
+    { deathsDoorUsed: false, phoenixFeather: 0 },
+    { deathsDoorUsed: true, phoenixFeather: 1 },
+  ])("ignores damage after defeat with %o", ({ deathsDoorUsed, phoenixFeather }) => {
+    const state = patchBattleState({ playerHealth: 0, deathsDoorUsed, playerStatuses: { phoenixFeather } });
+    const texts: CombatTextEvent[] = [];
+    expect(applyPlayerCombatDamage(state, 5, "hostile", undefined, undefined, texts)).toBe(state);
+    expect(texts).toEqual([]);
+  });
+
+  it("spends a Feather during grace and leaves the next lethal hit unprotected", () => {
     const state = patchBattleState({
-      playerHealth: 0,
+      playerHealth: 1,
+      playerMaxHealth: 5,
+      playerStatuses: { phoenixFeather: 1 },
+      deathsDoorUsed: true,
+      deathsDoorActive: true,
+      deathsDoorTriggeredTurn: 1,
+      deathsDoorGraceTurnsRemaining: 1,
+    });
+    const revived = applyPlayerCombatDamage(state, 5, "hostile");
+    expect(revived).toMatchObject({
+      playerHealth: 2,
+      playerStatuses: { phoenixFeather: 0 },
       deathsDoorUsed: true,
       deathsDoorActive: false,
-      deathsDoorTriggeredTurn: 3,
+      deathsDoorTriggeredTurn: null,
+      deathsDoorGraceTurnsRemaining: null,
     });
-    const result = applyPlayerCombatDamage(state, 5, "hostile");
-    expect(result.playerHealth).toBe(0);
-    expect(result.deathsDoorActive).toBe(false);
+    expect(applyPlayerCombatDamage(revived, 2, "self").playerHealth).toBe(0);
   });
 
   it("phoenix feather restores 30% max health and clears the feather instead of dying", () => {
