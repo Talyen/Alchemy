@@ -156,7 +156,7 @@ describe("enemy attack damage", () => {
   });
 
   it.each(["burn", "freeze", "nature"] as const)(
-    "Elemental Ward applies a quarter of Armor to direct %s damage after Block",
+    "Elemental Ward applies a fifth of Armor to direct %s damage after Block",
     (damageType) => {
       const state = patchBattleState({
         playerHealth: 30,
@@ -165,7 +165,7 @@ describe("enemy attack damage", () => {
         talentEffects: { armorMitigatesBurn: true },
       });
       const result = processEnemyDamageEffect(state, { kind: "damage", damageType, amount: 7 }, []);
-      expect(result.playerHealth).toBe(27);
+      expect(result.playerHealth).toBe(26);
       expect(result.playerStatuses.block).toBe(0);
       expect(result.playerStatuses.armor).toBe(5);
       expect(state.playerHealth).toBe(30);
@@ -190,9 +190,9 @@ describe("enemy attack damage", () => {
     expect(result.playerStatuses.bleed).toBe(2);
   });
 
-  it("Elemental Ward protects against typed self-inflicted Burn using rounded quarter Armor", () => {
+  it("Elemental Ward protects against typed self-inflicted Burn using rounded fifth of Armor", () => {
     const state = patchBattleState({ playerStatuses: { armor: 6 }, talentEffects: { armorMitigatesBurn: true } });
-    expect(dealSelfDamage(state, 5, "burn", []).healthLost).toBe(3);
+    expect(dealSelfDamage(state, 5, "burn", []).healthLost).toBe(4);
     expect(dealSelfDamage(state, 5, "health", []).healthLost).toBe(5);
   });
 

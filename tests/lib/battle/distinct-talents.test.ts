@@ -250,11 +250,11 @@ describe("repeatable card and Consume rewards", () => {
     const effects = talents("Whistle");
     const first = play(battle({ talentEffects: effects }), cardById["wolf-companion"]!);
     expect(first.enemyHealth).toBe(99);
-    expect(first.playerStatuses.block).toBe(0);
+    expect(first.playerStatuses.block).toBe(2);
     expect(first.playerStatuses.forge).toBe(0);
     const second = play({ ...first, flags: { ...first.flags, playNextCardTwice: true } }, cardById["pack-tactics"]!);
     expect(second.enemyHealth).toBe(94);
-    expect(second.playerStatuses.block).toBe(0);
+    expect(second.playerStatuses.block).toBe(12);
   });
 
   it("Consume rewards can repeat with cards remaining in hand", () => {

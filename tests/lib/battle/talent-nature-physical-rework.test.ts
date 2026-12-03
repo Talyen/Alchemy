@@ -195,7 +195,7 @@ describe("Nature and Physical Talent reworks", () => {
         patchBattleState({ playerHealth: 19, playerMaxHealth: 40, talentEffects: unrelenting }),
         physical,
       ).modifiedDamage,
-    ).toBe(8);
+    ).toBe(6);
     expect(
       computeCardDamageToEnemy(
         patchBattleState({ playerHealth: 20, playerMaxHealth: 40, talentEffects: unrelenting }),

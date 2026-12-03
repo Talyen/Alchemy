@@ -80,7 +80,7 @@ function computeBaseRawAmount(
   }
   if (card?.tags?.includes("archery")) {
     if (amount > 0) {
-      amount += state.talentEffects.archeryDamageBonus;
+      if (!state.flags.piercingShotUsedThisTurn) amount += state.talentEffects.archeryDamageBonus;
       if (state.activeCompanion) amount += state.trinketEffects.archeryDamageWithCompanion;
     }
     amount += state.talentEffects.flatArrowDamage + state.gearEffects.flatArrowDamage;

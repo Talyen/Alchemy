@@ -28,13 +28,13 @@ describe("Elusive's next attack chance", () => {
     const rng = vi.fn(() => 0.99);
     const state = patchBattleState({ hand: [elusive], mana: 3, rng });
     const played = playBattleCardResolved(state, elusive.id, 0).state;
-    expect(elusive.descriptionLines).toContain("50% chance to Dodge the next attack.");
+    expect(elusive.descriptionLines).toContain("50% chance to Dodge the next attack");
     expect(played.mana).toBe(2);
     expect(played.flags.dodgeNextAttack).toBe(false);
     expect(played.flags.dodgeNextAttackChance).toBe(50);
     expect(getPlayerStatusChips(played)).toContainEqual(expect.objectContaining({ id: "dodgeNextAttackChance" }));
     expect(rng).not.toHaveBeenCalled();
-    expect(cardById.feint!.descriptionLines).toContain("Dodge the next attack");
+    expect(cardById.feint!.descriptionLines).toContain("50% chance to Dodge the next attack");
   });
 
   it.each([
@@ -135,7 +135,7 @@ describe("saved Elusive definitions", () => {
     const restored = hydrateCard(JSON.parse(JSON.stringify(card)));
     expect(restored.effects).toEqual([...card.effects.slice(0, -1), { kind: "dodge-next-attack", probability: 0.5 }]);
     expect(restored.cost).toBe(3);
-    expect(restored.descriptionLines).toContain("50% chance to Dodge the next attack.");
+    expect(restored.descriptionLines).toContain("50% chance to Dodge the next attack");
     if (structured)
       expect(restored.description![0]!.parts).toContainEqual(expect.objectContaining({ distilled: true }));
     expect(card).toEqual(before);

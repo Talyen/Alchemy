@@ -4,7 +4,7 @@ import { emitNoticeText, emitDamageText } from "./combat-text-events";
 import { resolveSecondaryAction } from "./action-context";
 import { resolvePendingBattleReactions } from "./enemy-attack-damage";
 import { hasEncounterBenefit, hasEnemyTrait } from "./encounter-trait-state";
-import { LABYRINTH_MODIFIER_CONFIG, PERCENT_DENOMINATOR } from "../game-constants";
+import { HALF_DIVISOR, LABYRINTH_MODIFIER_CONFIG, PERCENT_DENOMINATOR } from "../game-constants";
 import type { BattleCard } from "@/lib/game-data";
 import { processArcheryEchoes } from "./unique-card-effects";
 import { CARDS_PER_TURN } from "../game-constants";
@@ -290,7 +290,9 @@ export function advanceToPlayerTurn(
     combatTexts,
   );
   const healedState =
-    getBattleOutcome(drawnState) === null && drawnState.gearEffects.healthPerTurn > 0
+    getBattleOutcome(drawnState) === null &&
+    drawnState.gearEffects.healthPerTurn > 0 &&
+    drawnState.playerHealth < drawnState.playerMaxHealth / HALF_DIVISOR
       ? applyHealingWithCombatText(drawnState, drawnState.gearEffects.healthPerTurn, combatTexts)
       : drawnState;
   return reconcileDiscardChoice(resolvePendingBattleReactions(healedState, combatTexts));

@@ -48,7 +48,8 @@ function computeTypeSpecificDamageBonus(
     bonus += (state.maxMana * state.gearEffects.burnDamagePerManaPercent) / PERCENT_DENOMINATOR;
   }
   if (effect.damageType === "physical") {
-    if (state.talentEffects.physicalDoubledBelowHalfHealth && isBelowHalfHealth(state)) bonus += 1;
+    if (isBelowHalfHealth(state))
+      bonus += state.talentEffects.physicalDamageBelowHalfHealthPercent / PERCENT_DENOMINATOR;
     if (
       state.talentEffects.physicalDoubledBelowQuarterHealth &&
       state.enemyHealth * PERCENT_DENOMINATOR < state.enemyMaxHealth * 25

@@ -121,4 +121,4 @@ export const REACTIVE_REWARD_CHANCES = {
   bladedance: 25,
 } as const;
 
-export const ELEMENTAL_WARD_ARMOR_PERCENT = 25;
+export const ELEMENTAL_WARD_ARMOR_PERCENT = 20;

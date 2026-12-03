@@ -87,7 +87,7 @@ describe("inspection resolves correlated production outcomes", () => {
     const state = patchBattleState({
       playerHealth: 20,
       playerMaxHealth: 40,
-      talentEffects: { physicalDoubledBelowHalfHealth: true },
+      talentEffects: { physicalDamageBelowHalfHealthPercent: 100 },
     });
     expect(inspectedDamage(inspectBattleCardOutcomes(card, state).get("1"))).toEqual([6, 12]);
   });

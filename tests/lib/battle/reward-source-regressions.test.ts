@@ -132,6 +132,6 @@ describe("combat healing regressions", () => {
     expect(result.flags.secondWindTriggered).toBe(true);
     expect(result.enemyHealth).toBeGreaterThan(50);
     const repeated = applyHealingWithCombatText(result, 1, []);
-    expect(repeated.enemyHealth).toBe(result.enemyHealth - 1);
+    expect(repeated.enemyHealth).toBe(result.enemyHealth - 3);
   });
 });

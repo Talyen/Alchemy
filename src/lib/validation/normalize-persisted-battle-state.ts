@@ -139,8 +139,8 @@ function isHealthThresholdReward(value: unknown): value is { threshold: number; 
   );
 }
 
-function hasFormerTalentEffect(value: unknown, key: string): boolean {
-  return isRecord(value) && value[key] === 1;
+function hasFormerTalentEffect(value: unknown, key: string, enabledValue: 1 | true = 1): boolean {
+  return isRecord(value) && value[key] === enabledValue;
 }
 
 function normalizeTalentEffects(
@@ -162,6 +162,12 @@ function normalizeTalentEffects(
   // unlocked talent IDs. Carry its ownership into the new effect on resume.
   if (saved && !Object.hasOwn(saved, "blockOnForgeGain") && hasFormerTalentEffect(saved, "forgeOnBlockDepleted"))
     merged.blockOnForgeGain = 1;
+  if (
+    saved &&
+    !Object.hasOwn(saved, "physicalDamageBelowHalfHealthPercent") &&
+    hasFormerTalentEffect(saved, "physicalDoubledBelowHalfHealth", true)
+  )
+    merged.physicalDamageBelowHalfHealthPercent = 50;
   // Older active battles store the former Archery effects instead of talent IDs.
   if (saved && !Object.hasOwn(saved, "archeryArmorRemoval") && hasFormerTalentEffect(saved, "archeryArmorPiercing")) {
     merged.archeryArmorRemoval = 1;

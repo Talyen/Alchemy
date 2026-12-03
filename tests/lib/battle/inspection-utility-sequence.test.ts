@@ -62,7 +62,7 @@ describe("damage inspection follows utility effect execution", () => {
         { kind: "damage", damageType: "physical", amount: 2 },
         { kind: "damage", damageType: "physical", amount: 2 },
       ],
-      { playerHealth: 19, playerMaxHealth: 40, talentEffects: { physicalDoubledBelowHalfHealth: true } },
+      { playerHealth: 19, playerMaxHealth: 40, talentEffects: { physicalDamageBelowHalfHealthPercent: 100 } },
       [4, 2],
     );
   });

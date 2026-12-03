@@ -100,7 +100,7 @@ describe("repeatability-based talent balance", () => {
       physical: ["physical-unrelenting"],
     });
     for (const [health, gain, hit] of [
-      [19, 5, 8],
+      [19, 5, 6],
       [20, 4, 4],
     ] as const) {
       const state = battle({ talentEffects: talents, playerHealth: health });

@@ -58,6 +58,7 @@ export const cardSounds: Readonly<Record<string, readonly string[]>> = {
   "wolf-companion": ["efx-int-mutt-growl-42-b-ef1caab1-0-2443.ogg"],
   "lizard-scout-companion": ["swipe.ogg"],
   frostbolt: ["ice-throw-1.ogg"],
+  "ice-shard": ["ice-throw-1.ogg"],
   "health-potion": ["ice-in-water.ogg"],
   "mana-berries": ["bread-curst-bite-mouth-close-chew-crunch-vari-fefd384f-0-1440.ogg"],
   "mana-crystals": ["buff-pickup.ogg"],

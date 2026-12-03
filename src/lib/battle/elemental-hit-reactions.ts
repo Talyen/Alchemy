@@ -55,9 +55,11 @@ export function applyHolyDamageRiders(
 ) {
   const { resolvedDamage: damage, eligibility } = facts;
   if (damage <= 0) return state;
-  let nextState = alreadyLeeches
-    ? state
-    : applyHolyLifesteal(state, damage, combatTexts, eligibility, attackLeechBlock);
+  let nextState = state;
+  if (heroAttack && card && state.talentEffects.holyLifestealPercent > 0 && !state.flags.blessedLeechUsedThisTurn) {
+    nextState = { ...state, flags: { ...state.flags, blessedLeechUsedThisTurn: true } };
+    if (!alreadyLeeches) nextState = applyHolyLifesteal(nextState, damage, combatTexts, eligibility, attackLeechBlock);
+  }
   if (state.gearEffects.oathkeeperHolyAndBlock > 0 && !forgeTriggers?.has("oathkeeper")) {
     forgeTriggers?.add("oathkeeper");
     nextState = applyBlockReward(nextState, 1, combatTexts);

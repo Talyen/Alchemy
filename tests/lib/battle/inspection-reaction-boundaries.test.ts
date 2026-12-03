@@ -44,7 +44,7 @@ describe("damage inspection includes guaranteed reactions", () => {
         playerHealth: 21,
         enemyStatuses: { thorns: 2 },
         currentEnemy: { traits: [{ id: "thornhide", title: "Thornhide", description: "" }] },
-        talentEffects: { physicalDoubledBelowHalfHealth: true },
+        talentEffects: { physicalDamageBelowHalfHealthPercent: 100 },
       },
       [1, 2],
     );

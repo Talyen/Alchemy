@@ -18,8 +18,8 @@ describe("combat reward ordering", () => {
       playerHealth: 1,
       playerMaxHealth: 30,
       deathsDoorUsed: true,
-      enemyHealth: 2,
-      enemyMaxHealth: 2,
+      enemyHealth: 4,
+      enemyMaxHealth: 4,
       roomScalingMultiplier: 4,
       currentEnemy: {
         traits: [
@@ -44,7 +44,7 @@ describe("combat reward ordering", () => {
       0,
     ).state;
     expect(safe.playerHealth).toBe(7);
-    expect(safe.enemyHealth).toBe(1);
+    expect(safe.enemyHealth).toBe(3);
     expect(safe.gold).toBe(state.gold + 4);
     expect(safe.wishOptions?.length).toBeGreaterThan(0);
   });

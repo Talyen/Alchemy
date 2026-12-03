@@ -70,5 +70,5 @@ export const expansionCards: BattleCard[] = [
     ],
     { tags: ["archery"] },
   ),
-  effectsCard("decoy", [{ kind: "dodge-next-attack", companionFollows: true }]),
+  effectsCard("decoy", [{ kind: "dodge-next-attack" }], { consume: true }),
 ];

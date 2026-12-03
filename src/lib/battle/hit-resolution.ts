@@ -155,6 +155,15 @@ function resolveCardHit(
     effect.goldOnKill && facts.enemyWasAlive && hit.state.enemyHealth <= 0
       ? addGoldWithCombatText(hit.state, effect.goldOnKill, combatTexts)
       : hit.state;
+  if (
+    card?.tags?.includes("archery") &&
+    !companionAttack &&
+    modifiedDamage > 0 &&
+    state.talentEffects.archeryDamageBonus > 0 &&
+    !nextState.flags.piercingShotUsedThisTurn
+  ) {
+    nextState = { ...nextState, flags: { ...nextState.flags, piercingShotUsedThisTurn: true } };
+  }
   nextState = applyIronGuardReward(nextState, effect.damageType, facts.healthDamage, combatTexts);
   if (effect.damageType === "bleed") nextState = applyBleedDamageDraw(nextState, facts.healthDamage, combatTexts);
   if (effect.damageType === "burn") nextState = applyBurnDamageDraw(nextState, facts.healthDamage, combatTexts);

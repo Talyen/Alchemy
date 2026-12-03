@@ -122,7 +122,7 @@ describe("queued rewards and hit ordering", () => {
     });
     const after = tickEnemyStatuses(state, []);
     expect(after.playerHealth).toBe(13);
-    expect(after.enemyHealth).toBe(94);
+    expect(after.enemyHealth).toBe(90);
     expect(after.pendingBleedLeechHealing).toBe(0);
   });
 

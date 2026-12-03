@@ -176,7 +176,8 @@ function resolveDamageAfterMitigation(
 function hasGuaranteedAttackLeech(state: BattleState, effect: Extract<BattleCardEffect, { kind: "damage" }>) {
   if (effect.lifesteal) return true;
   if (effect.damageType === "physical") return state.gearEffects.physicalLeechBelowHalfHealth > 0;
-  if (effect.damageType === "holy") return state.talentEffects.holyLifestealPercent > 0;
+  if (effect.damageType === "holy")
+    return state.talentEffects.holyLifestealPercent > 0 && !state.flags.blessedLeechUsedThisTurn;
   return (
     (effect.damageType === "burn" || effect.damageType === "bleed") &&
     state.gearEffects.burnBleedMirrorAndLeech > 0 &&

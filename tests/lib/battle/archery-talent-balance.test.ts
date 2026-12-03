@@ -57,11 +57,18 @@ describe("talent balance changes", () => {
       archeryArmorRemoval: _removed,
       archeryDamageBonus: _damage,
       dodgeChanceWithoutBlock: _dodge,
+      physicalDamageBelowHalfHealthPercent: _unrelenting,
       ...oldEffects
     } = state.talentEffects;
     const oldSave = {
       ...state,
-      talentEffects: { ...oldEffects, archeryArmorPiercing: 1, archeryDamageWithoutBlock: 1, holyLifestealPercent: 50 },
+      talentEffects: {
+        ...oldEffects,
+        physicalDoubledBelowHalfHealth: true,
+        archeryArmorPiercing: 1,
+        archeryDamageWithoutBlock: 1,
+        holyLifestealPercent: 50,
+      },
     };
     const migrated = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(oldSave)));
     expect(migrated.talentEffects).toMatchObject({
@@ -69,6 +76,7 @@ describe("talent balance changes", () => {
       archeryDamageBonus: 1,
       dodgeChanceWithoutBlock: 15,
       holyLifestealPercent: 50,
+      physicalDamageBelowHalfHealthPercent: 50,
     });
     expect(migrated.talentEffects).not.toHaveProperty("archeryArmorPiercing");
     expect(migrated.talentEffects).not.toHaveProperty("archeryDamageWithoutBlock");
@@ -92,6 +100,7 @@ describe("talent balance changes", () => {
       archeryDamageBonus: 1,
       dodgeChanceWithoutBlock: 15,
       holyLifestealPercent: 50,
+      physicalDamageBelowHalfHealthPercent: 50,
     });
   });
 });

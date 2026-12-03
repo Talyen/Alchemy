@@ -23,6 +23,8 @@ it("gear affix descriptions skips an invalid affix without shifting the followin
       ],
     }),
   );
-  expect(screen.getByText("Lifegiving").closest("div")?.textContent).toContain("Restore 1 Health each turn");
+  expect(screen.getByText("Lifegiving").closest("div")?.textContent).toContain(
+    "At the start of each turn, restore 1 Health if you are below half Health",
+  );
   expect(screen.getByText("Emberforged").closest("div")?.textContent).toContain("20% chance to grant 1 Forge");
 });

@@ -78,7 +78,7 @@ describe("ported Thorns affixes", () => {
     });
     expect(gearAffixCatalog["heal-on-first-thorns-damage"].roll).toMatchObject({
       basic: { min: 1, max: 3 },
-      astral: { min: 3, max: 5 },
+      astral: { min: 2, max: 4 },
     });
     expect(gearAffixCatalog["thorns-damage-while-blocked"].roll).toMatchObject({
       basic: { min: 1, max: 3 },

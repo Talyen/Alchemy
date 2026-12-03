@@ -134,7 +134,7 @@ export const enemyBestiary = [
       trait("frost-elemental", "Deep Cold", "Deals 1 additional Freeze damage."),
       { ...sharedWeaknesses.thawing },
     ],
-    abilityIds: ["frostbolt", "cold-snap", "glacial-ward"],
+    abilityIds: ["ice-shard", "cold-snap", "glacial-ward"],
   }),
   defineEnemy({
     id: "slime",
@@ -254,7 +254,7 @@ export const enemyBestiary = [
     enemyType: "boss",
     traits: [
       trait("crimson-pulse", "Crimson Pulse", "Deals 1 Bleed damage every third turn."),
-      trait("blood-countess", "Profane Blood", "Takes 1 Holy damage whenever the hero restores Health.", "negative"),
+      trait("blood-countess", "Profane Blood", "Takes 3 Holy damage whenever the hero restores Health.", "negative"),
     ],
     abilityIds: ["fangs", "rend", "bloodthorn"],
   }),
@@ -336,7 +336,7 @@ export const enemyBestiary = [
       trait("yeti", "Rimeguard", "Gains 1 Block whenever the hero becomes Frozen."),
       { ...sharedWeaknesses.thawing },
     ],
-    abilityIds: ["maul", "frostbolt", "glacial-ward"],
+    abilityIds: ["maul", "pounce", "glacial-ward"],
   }),
   defineEnemy({
     id: "banshee",

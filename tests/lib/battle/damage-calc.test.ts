@@ -98,7 +98,7 @@ it.each([14, 15, 16])("low-health damage bonuses requires strictly below half He
     playerHealth,
     playerMaxHealth: 30,
     rng: () => 0.99,
-    talentEffects: { ...base.talentEffects, physicalDoubledBelowHalfHealth: true, bleedDesperateMultiplier: 1.5 },
+    talentEffects: { ...base.talentEffects, physicalDamageBelowHalfHealthPercent: 100, bleedDesperateMultiplier: 1.5 },
   });
   expect(computeCardDamageToEnemy(state, { kind: "damage", damageType: "physical", amount: 10 }).modifiedDamage).toBe(
     playerHealth < 15 ? 20 : 10,
