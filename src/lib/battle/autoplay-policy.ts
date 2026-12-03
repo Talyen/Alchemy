@@ -287,7 +287,7 @@ export function getImmediateDefense(card: BattleCard, state?: BattleSnapshot): n
 }
 
 export function getEffectiveDamageScore(card: BattleCard, state: BattleSnapshot): number {
-  const { effectiveCost, blockCost, additional } = computeCardPayment(state, card);
+  const { manaCost, blockCost, additional } = computeCardPayment(state, card);
   const paid =
     blockCost > 0
       ? {
@@ -295,7 +295,7 @@ export function getEffectiveDamageScore(card: BattleCard, state: BattleSnapshot)
           playerStatuses: { ...state.playerStatuses, block: Math.max(0, state.playerStatuses.block - blockCost) },
         }
       : state;
-  const manaAfterPayment = Math.max(0, state.mana - effectiveCost);
+  const manaAfterPayment = state.mana - manaCost;
   return (
     scoreEffects(card.effects, withPaidThorns(paid, additional), Math.max(0, state.maxMana - manaAfterPayment)) +
     scoreAvailableReactions(card, { ...paid, mana: manaAfterPayment }, state.mana)

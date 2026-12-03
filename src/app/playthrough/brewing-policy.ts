@@ -7,7 +7,7 @@ import {
 } from "@/lib/game-data";
 import { tryCreateMixedPotion } from "@/lib/alchemist";
 import { strengthenPotion } from "@/lib/alchemist/brewing";
-import { getEffectiveDamageScore, type BattleSnapshot } from "@/lib/battle";
+import { computeCardPayment, getEffectiveDamageScore, type BattleSnapshot } from "@/lib/battle";
 
 // Visible-effect estimates for preparation, not combat predictions. Healing has
 // future value here even at full Health; combat decisions use the live snapshot.
@@ -139,6 +139,7 @@ export function shouldPreserveConsumable(card: BattleCard, state: BattleSnapshot
   const t = state.talentEffects;
   const g = state.gearEffects;
   const last = state.hand.length === 1;
+  const { manaCost } = computeCardPayment(state, card);
   const payoff =
     (t.drawOnConsume > 0 && t.drawOnConsumeChance > 0) ||
     (t.goldOnConsume > 0 && t.goldOnConsumeChance > 0) ||
@@ -146,10 +147,10 @@ export function shouldPreserveConsumable(card: BattleCard, state: BattleSnapshot
     (t.forgeOnConsume > 0 && t.forgeOnConsumeChance > 0) ||
     (t.consumeDetonatesBurnChance > 0 && state.enemyStatuses.burn > 0) ||
     g.armorOnConsume > 0 ||
-    g.manaOnPaidConsume > 0 ||
+    (g.manaOnPaidConsume > 0 && manaCost > 0) ||
     (g.poisonTickOnConsume > 0 && state.enemyStatuses.poison > 0) ||
     (last && g.drawOnLastHandConsume > 0) ||
-    (g.holyOnConsumeWithoutMana > 0 && state.mana <= card.cost) ||
+    (g.holyOnConsumeWithoutMana > 0 && manaCost === state.mana) ||
     state.trinketEffects.runicQuillDrawOnConsume > 0;
   return !payoff;
 }

@@ -198,7 +198,7 @@ function resolveCardPlay(
     payment.effectiveCost > 0 &&
     (state.talentEffects.homesteadFreeManaChance ?? 0) > 0 &&
     rollPercent(state.talentEffects.homesteadFreeManaChance, getBattleRng(state));
-  const effectiveCost = freeMana ? 0 : payment.effectiveCost;
+  const manaSpent = freeMana ? 0 : payment.manaCost;
   const blockCost = freeMana ? 0 : payment.blockCost;
   // Returning Flight follows this card for its next play, even if another
   // effect waives payment. Independent armed discounts remain untouched.
@@ -211,7 +211,7 @@ function resolveCardPlay(
 
   const existingPlayTwice = readCombatFlag(costState, "playNextCardTwice");
   const playTwice = existingPlayTwice || shouldElementalTalentRepeat(costState, card);
-  const prepared = prepareUniqueCardPlay(costState, card, effectiveCost, index);
+  const prepared = prepareUniqueCardPlay(costState, card, manaSpent, index);
   const paymentState = {
     ...prepared.state,
     playerStatuses: {
@@ -219,14 +219,13 @@ function resolveCardPlay(
       block: Math.max(0, prepared.state.playerStatuses.block - blockCost),
     },
   };
-  const manaSpent = Math.min(paymentState.mana, effectiveCost);
   if (blockCost > 0) emitDamageText(combatTexts, "player", "block", blockCost, { impact: false });
   let stripped: BattleState = {
     ...paymentState,
     hand: paymentState.hand.filter((_, handIndex) => handIndex !== index),
     flags: { ...paymentState.flags, playNextCardTwice: false },
     cardsPlayedThisTurn: Math.min(Number.MAX_SAFE_INTEGER, paymentState.cardsPlayedThisTurn + 1),
-    mana: Math.max(0, paymentState.mana - effectiveCost),
+    mana: paymentState.mana - manaSpent,
   };
   if (manaSpent > 0 && state.playerStatuses.block === 0 && state.gearEffects.blockOnPaidCardWithoutBlock > 0) {
     stripped = applyBlockReward(stripped, state.gearEffects.blockOnPaidCardWithoutBlock, combatTexts);

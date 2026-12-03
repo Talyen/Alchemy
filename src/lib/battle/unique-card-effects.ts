@@ -1,9 +1,9 @@
 import { resolveSecondaryAction } from "./action-context";
 import type { BattleCard, BattleCardEffect } from "@/lib/game-data";
 import { UNIQUE_GEAR_COMBAT } from "../game-constants";
-import { damageOnlyEffects, isAttackCard } from "./card-classification";
+import { cardHasDamageType, cardHasKeyword, damageOnlyEffects, isAttackCard } from "./card-classification";
+import { hasWildheartOpportunity } from "./card-cost-rules";
 import { applyCardEffects } from "./effect-handlers";
-import { cardHasDamageType, cardHasKeyword, isNatureCard } from "./card-classification";
 import type { BattleState, CombatTextEvent } from "./types";
 import { getBattleOutcome } from "./battle-outcome";
 
@@ -25,7 +25,7 @@ export function repeatUniqueCardDamage(
   );
 }
 
-export function prepareUniqueCardPlay(state: BattleState, card: BattleCard, manaCost: number, handIndex: number) {
+export function prepareUniqueCardPlay(state: BattleState, card: BattleCard, manaSpent: number, handIndex: number) {
   const gear = state.gearEffects;
   const unique = state.uniqueGear;
   const archery = (gear.archeryDodgeAndDraw > 0 || gear.recoverLastArcheryCard > 0) && cardHasKeyword(card, "archery");
@@ -33,11 +33,11 @@ export function prepareUniqueCardPlay(state: BattleState, card: BattleCard, mana
   const finalSpark =
     gear.lastManaElementalRepeat > 0 &&
     !unique.finalSparkUsed &&
-    state.mana > 0 &&
-    manaCost >= state.mana &&
+    manaSpent > 0 &&
+    manaSpent === state.mana &&
     isAttackCard(card) &&
     (cardHasKeyword(card, "burn") || cardHasKeyword(card, "freeze"));
-  const critical = gear.dodgeReadiesNatureCrit > 0 && unique.wildheartReady && isNatureCard(card);
+  const critical = hasWildheartOpportunity(state, card);
   const wrenflightActive = unique.wrenflightActive || (gear.archeryDodgeAndDraw > 0 && archery);
   const lastArcheryUid = gear.recoverLastArcheryCard > 0 && archery ? (card.uid ?? null) : unique.lastArcheryUid;
   const uniqueChanged =

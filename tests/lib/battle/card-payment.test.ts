@@ -37,11 +37,13 @@ describe("card payment", () => {
   });
 
   it.each([
-    { cost: 0, mana: 0, block: 0, blockCost: 0, affordable: true },
-    { cost: 3, mana: 3, block: 6, blockCost: 0, affordable: true },
-    { cost: 3, mana: 1, block: 6, blockCost: 6, affordable: true },
-    { cost: 3, mana: 1, block: 5, blockCost: 6, affordable: false },
-  ])("pays cost $cost with $mana Mana and $block Block", ({ cost, mana, block, blockCost, affordable }) => {
+    { cost: 0, mana: 0, manaCost: 0, block: 0, blockCost: 0, affordable: true },
+    { cost: 0, mana: 1, manaCost: 0, block: 0, blockCost: 0, affordable: true },
+    { cost: 3, mana: 3, manaCost: 3, block: 6, blockCost: 0, affordable: true },
+    { cost: 3, mana: 4, manaCost: 3, block: 6, blockCost: 0, affordable: true },
+    { cost: 3, mana: 1, manaCost: 1, block: 6, blockCost: 6, affordable: true },
+    { cost: 3, mana: 1, manaCost: 1, block: 5, blockCost: 6, affordable: false },
+  ])("pays cost $cost with $mana Mana and $block Block", ({ cost, mana, manaCost, block, blockCost, affordable }) => {
     const rng = vi.fn(() => 0.99);
     const card = makeTestCard({ cost, tags: ["freeze"], effects: [] });
     const state = patchBattleState({
@@ -52,13 +54,13 @@ describe("card payment", () => {
       rng,
     });
     const before = structuredClone({ ...state, rng: undefined });
-    expect(computeCardPayment(state, card)).toMatchObject({ effectiveCost: cost, blockCost, affordable });
+    expect(computeCardPayment(state, card)).toMatchObject({ effectiveCost: cost, manaCost, blockCost, affordable });
     expect(canPlayCard(state, card, 0)).toBe(affordable);
     expect(canPlayCard(state, card, 0)).toBe(affordable);
     expect({ ...state, rng: undefined }).toEqual(before);
     const result = playBattleCardResolved(state, card.id, 0);
     if (affordable) {
-      expect(result.state.mana).toBe(Math.max(0, mana - cost));
+      expect(result.state.mana).toBe(mana - manaCost);
       expect(result.state.playerStatuses.block).toBe(block - blockCost);
     } else {
       expect(result.state).toBe(state);

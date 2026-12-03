@@ -220,10 +220,14 @@ or another reward replaces the Armor.
 
 ### Card costs and payment
 
-- **Card base costs** — every playable catalog card costs 1 Mana. Effects may make a card free; valid saved cost overrides remain supported. Richer cards trade output, timing, conditions, or Consume rather than a higher base cost.
-- **Card payment** — `card-cost-rules.ts` calculates cost, affordability, Block payment, and all cost-only allowance changes (including Unique Gear) once against the original state. `card-play.ts` applies that payment result; Unique damage preparation must not independently consume cost-only allowances. Combined damage/free-card opportunities such as Wildheart remain damage-owned. A successful play consumes those flags, prepares unique effects, then pays resources before resolving effects. Preview checks are pure and never cache payment for a later play. Saved zero-cost cards do not spend first-card-free perks, the Labyrinth Quickdraw discount, The Knight’s Answer, or an armed cost reduction; an armed reduction survives when a first-card-free perk pays the cost.
+Every playable catalog card costs 1 Mana. Saved cards can have a different base cost.
 
-- **Additional card payments** — Forge Armor, Thorn Volley, Crack Crystal, and Coin Offering require their stated resource in addition to the ordinary Mana payment. Failed admission spends nothing. Repeating an admitted play reuses that payment and Thorn Volley’s original paid amount. Crack Crystal respects the minimum of one Mana Crystal. Coin Offering spends Gold when played. Victory multipliers apply to earned rewards.
+- **Discount order** — Flashpoint takes priority on a Burn card with a positive base cost. Apply Gear and encounter discounts before spending an armed discount. If a cost remains, use the first matching free-card allowance (Holy, Archery, then Nature) or, failing that, the armed flat reduction. A saved zero-cost card preserves these allowances.
+- **Overlapping discounts** — Quickdraw counts its first eligible positive-cost Archery card even when another effect makes it free. Returning Flight expires on the recovered card’s next play. Wildheart’s Favor spends its critical opportunity on a matching Nature card and preserves The Knight’s Answer when both apply.
+- **Mana and Block** — Check affordability before rolling Leyline Energy. [Winter’s Credit](./UNIQUE_ITEMS.md#combat-semantics) can cover a Freeze card’s Mana shortfall with Block. A successful Leyline roll waives both charges and preserves independent discounts. Effects that depend on Mana spent count only the Mana actually paid.
+- **Additional payments** — Forge Armor, Thorn Volley, Crack Crystal, and Coin Offering also require their stated resource, even on a free play. Crack Crystal must leave at least one Mana Crystal. A rejected play spends nothing. A repeat pays once and reuses Thorn Volley’s original paid amount. Coin Offering spends Gold on play, and victory multipliers apply to earned rewards.
+
+Hand previews check affordability without spending resources or rolling RNG. Committing a play checks the current hand again and pays before resolving the card’s effects.
 
 ### Strategic card conditions
 

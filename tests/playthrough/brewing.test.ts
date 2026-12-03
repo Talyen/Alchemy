@@ -310,6 +310,24 @@ describe("headless brewing through production commands", () => {
 });
 
 describe("consumable preservation and paired evidence", () => {
+  it.each(["manaOnPaidConsume", "holyOnConsumeWithoutMana"] as const)(
+    "uses the discounted Mana payment when deciding whether to Consume for %s",
+    (reward) => {
+      const potion = cardById["health-potion"]!;
+      const battle = createBattleState({
+        runDeck: [potion],
+        currentEnemy: enemyById.skeleton!,
+        playerHealth: 30,
+        rng: () => 0.5,
+      });
+      const state = { ...battle, mana: 1, gearEffects: { ...battle.gearEffects, [reward]: 1 } };
+      expect(shouldPreserveConsumable(potion, state)).toBe(false);
+      const discounted = { ...state, flags: { ...state.flags, nextCardCostReduction: 1 } };
+      expect(shouldPreserveConsumable(potion, discounted)).toBe(true);
+      expect(shouldPreserveConsumable(potion, { ...discounted, mana: 0 })).toBe(reward === "manaOnPaidConsume");
+    },
+  );
+
   it("keeps full-Health healing and unnecessary cleanses but recognizes active Consume rewards", () => {
     const state = createBattleState({
       runDeck: cards("health-potion"),

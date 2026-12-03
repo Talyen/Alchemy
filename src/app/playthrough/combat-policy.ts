@@ -61,7 +61,7 @@ export function scoreCombatCards(
     if (isAttackCard(card) || getImmediateDefense(card, state) <= 0) return score;
     const spendsAllMana =
       state.mana > 0 &&
-      (convertsManaToDefense(card.effects) || computeCardPayment(state, card).effectiveCost >= state.mana);
+      (convertsManaToDefense(card.effects) || computeCardPayment(state, card).manaCost === state.mana);
     // Emergency defense keeps its original priority for two defensive turns.
     // Afterwards an available attack must receive a turn, even if the pure
     // defense's nominal grant keeps growing with the Mana pool.

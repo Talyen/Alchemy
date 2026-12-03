@@ -1,9 +1,7 @@
-import { MIN_MAX_MANA_FLOOR } from "@/lib/game-constants";
+import { LABYRINTH_MODIFIER_CONFIG, MIN_MAX_MANA_FLOOR, UNIQUE_GEAR_COMBAT } from "@/lib/game-constants";
 import { readCombatFlag } from "./action-context";
 import { cardHasDamageType, cardHasKeyword, isNatureCard } from "./card-classification";
 import { hasEncounterBenefit } from "./encounter-trait-state";
-import { LABYRINTH_MODIFIER_CONFIG } from "../game-constants";
-import { UNIQUE_GEAR_COMBAT } from "../game-constants";
 import type { BattleCard } from "@/lib/game-data";
 import type { BattleSnapshot, CombatFlags } from "./types";
 
@@ -15,10 +13,6 @@ type CardCostState = { action?: import("./action-context").BattleActionContext }
   BattleSnapshot,
   "flags" | "talentEffects" | "gearEffects" | "uniqueGear" | "encounterBenefits"
 >;
-
-function applyCostDiscount(cost: number, reduction: number): number {
-  return reduction > 0 ? Math.max(0, cost - reduction) : cost;
-}
 
 function computeStandardCost(state: CardCostState, card: BattleCard, discountedCost: number) {
   const result = {
@@ -49,14 +43,13 @@ function computeStandardCost(state: CardCostState, card: BattleCard, discountedC
     freeFlag = "nextNatureCardFree";
   }
   if (freeFlag) {
-    result.effectiveCost = 0;
     result.disarmedFlags.add(freeFlag);
     return result;
   }
 
   const armedReduction = readCombatFlag(state, "nextCardCostReduction");
-  result.effectiveCost = applyCostDiscount(discountedCost, armedReduction);
   result.spentArmedDiscount = armedReduction > 0;
+  result.effectiveCost = result.spentArmedDiscount ? Math.max(0, discountedCost - armedReduction) : discountedCost;
   return result;
 }
 
@@ -78,12 +71,16 @@ function getEncounterCostDiscount(
 
 type UniqueCostDiscounts = Partial<Pick<BattleSnapshot["uniqueGear"], "knightsAnswerReady" | "returningFlightUids">>;
 
+export function hasWildheartOpportunity(state: Pick<CardCostState, "gearEffects" | "uniqueGear">, card: BattleCard) {
+  return state.gearEffects.dodgeReadiesNatureCrit > 0 && state.uniqueGear.wildheartReady && isNatureCard(card);
+}
+
 function resolveGearCostTriggers(
-  gear: CardCostState["gearEffects"],
-  unique: CardCostState["uniqueGear"],
+  state: CardCostState,
   card: BattleCard,
 ): { isFree: boolean; returnedDiscount: number; uniqueDiscounts: UniqueCostDiscounts } {
-  const natureFree = gear.dodgeReadiesNatureCrit > 0 && unique.wildheartReady && isNatureCard(card);
+  const { gearEffects: gear, uniqueGear: unique } = state;
+  const natureFree = hasWildheartOpportunity(state, card);
   const physicalFree =
     gear.blockReadiesFreePhysical > 0 && unique.knightsAnswerReady && cardHasDamageType(card, "physical");
   const isReturning = card.uid !== undefined && unique.returningFlightUids.includes(card.uid);
@@ -104,15 +101,11 @@ function resolveGearCostTriggers(
 
 export function computeEffectiveCost(state: CardCostState, card: BattleCard) {
   const { discount, quickdrawUsed } = getEncounterCostDiscount(state, card);
-  const { isFree, returnedDiscount, uniqueDiscounts } = resolveGearCostTriggers(
-    state.gearEffects,
-    state.uniqueGear,
-    card,
-  );
+  const { isFree, returnedDiscount, uniqueDiscounts } = resolveGearCostTriggers(state, card);
   const discountedCost = isFree ? 0 : Math.max(0, card.cost - discount - returnedDiscount);
   const result = computeStandardCost(state, card, discountedCost);
   // Flashpoint takes priority and leaves the Unique free-card opportunity armed.
-  if (result.consumedFlags.size > 0) delete uniqueDiscounts.knightsAnswerReady;
+  if (result.consumedFlags.has("firstBurnCardFreeUsed")) delete uniqueDiscounts.knightsAnswerReady;
   if (quickdrawUsed) result.consumedFlags.add("encounterArcheryUsed");
   return { ...result, uniqueDiscounts };
 }
@@ -134,12 +127,14 @@ export function computeAdditionalCardPayment(state: BattleSnapshot, card: Battle
 
 export function computeCardPayment(state: BattleSnapshot, card: BattleCard) {
   const cost = computeEffectiveCost(state, card);
-  const missingMana = Math.max(0, cost.effectiveCost - state.mana);
+  const manaCost = Math.min(state.mana, cost.effectiveCost);
+  const missingMana = cost.effectiveCost - manaCost;
   const usesBlock = missingMana > 0 && state.gearEffects.blockPaysFreezeMana > 0 && cardHasKeyword(card, "freeze");
   const blockCost = usesBlock ? missingMana * UNIQUE_GEAR_COMBAT.winterBlockPerMana : 0;
   const additional = computeAdditionalCardPayment(state, card);
   return {
     ...cost,
+    manaCost,
     blockCost,
     additional,
     affordable:
