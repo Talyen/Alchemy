@@ -19,8 +19,7 @@ portrait refs. The hand and corner HUD remain fixed.
 The hand rests against the bottom viewport edge as a centered fan, with capped
 spacing, responsive card sizing and clearance for rotated artwork. Draw Pile sits beside the hand's left edge and Discard Pile
 beside its right, both with their pile artwork in the bottom corners. Clicking either
-pile opens that pile in the shared card viewer. Draw Pile also includes Hand Overflow
-when cards are waiting for room. All battle transfer and feedback
+opens [pile inspection](#deck-and-pile-inspection). All battle transfer and feedback
 coordinates use the full viewport scene.
 
 Mana crystals sit centered above Draw Pile in the left bottom column. Their shallow
@@ -410,17 +409,15 @@ uses the production resistance calculation before Health loss or death protectio
 The stacked-cards toolbar icon opens the run Deck during drafting, non-battle run
 screens, and meta detours from that run. Battle has no Deck toolbar button; clicking
 Draw Pile or Discard Pile opens that pile. Draw Pile includes a separate Hand Overflow
-section only while cards are queued, preserving their arrival order and individual
-modifications. The section remains available when the draw pile is empty. Other
-collections retain their alphabetical ordering. Each viewer has a centered title
-(Deck, Draw Pile, or Discard Pile) with no collection tabs.
+section whenever cards are queued, even if the draw pile is empty. It shows the
+queued instances in delivery order, including their individual modifications.
+Each viewer has a centered title (Deck, Draw Pile, or Discard Pile) with no collection tabs.
 Titled screen headers place Deck on the left alongside any Back control and Menu
 on the right, with the title centered between them. The icon has no tooltip.
 
 `CardInspectionOverlay` is controlled by props and reuses the modal shell,
-`useDialogFocus`, card presentation, and adaptive pagination. Each copy remains
-visible individually, sorted by displayed title with an instance-content tie
-break independent of draw order. The grid uses
+`useDialogFocus`, card presentation, and adaptive pagination. Outside Hand Overflow, the grid sorts
+individual copies by displayed title and breaks ties by card content. The grid uses
 [`viewCardWidthClass`](../src/features/alchemy/shared/config/layout.ts), matching
 `CardSelectionGrid`'s reference width. The close button remains at the upper right. Empty collections retain
 their title and show the collection icon. Pagination resets when switching collections

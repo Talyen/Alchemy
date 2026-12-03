@@ -8,6 +8,8 @@ import {
   applyDrawResult,
   deliverPendingHandCards,
   drawCards,
+  drawFromState,
+  refillEmptyDrawPile,
   drawKeywordCard,
   takeRandomCardFromDeck,
 } from "@/lib/battle/draw";
@@ -88,6 +90,32 @@ describe("drawCards — edge cases", () => {
       expect(rng).toHaveBeenCalledTimes(kind === "ordinary" ? 1 : 2);
     },
   );
+
+  it("keeps a fully reserved discard in place across refill and draw attempts", () => {
+    const first = makeCard("first", { uid: 1 });
+    const second = makeCard("second", { uid: 2 });
+    const rng = vi.fn(() => 0);
+    const state = patchBattleState({
+      deck: [],
+      discard: [first, second],
+      hand: [],
+      pendingHandCards: [],
+      flags: { recoveringDiscard: true },
+      wishOptions: [first],
+      queuedDiscardChoices: [[2]],
+      rng,
+    });
+
+    expect(refillEmptyDrawPile(state)).toBe(state);
+    expect(drawFromState(state, 3)).toMatchObject({
+      deck: [],
+      discard: [first, second],
+      nextCardUid: state.nextCardUid,
+    });
+    expect(drawKeywordCard(state, "burn")).toBe(state);
+    expect(takeRandomCardFromDeck(state)).toBeNull();
+    expect(rng).not.toHaveBeenCalled();
+  });
 
   it("refills an empty draw pile when a played card enters discard", () => {
     const queued = makeCard("waiting", { uid: 20 });

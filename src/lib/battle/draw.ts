@@ -42,21 +42,24 @@ function remapDrawnCardBenefits(state: BattleState, changes: readonly CardUidCha
   return { ...uniqueGear, returningFlightUids, lastArcheryUid };
 }
 
+function canDrawFromDiscard(card: BattleCard, reserved: ReadonlySet<number> | undefined): boolean {
+  return card.uid === undefined || !reserved?.has(card.uid);
+}
+
 function refillDeck(
   deck: BattleCard[],
   discard: BattleCard[],
   rng: () => number,
   reserved?: ReadonlySet<number>,
-): { deck: BattleCard[]; discard: BattleCard[] } | null {
-  if (deck.length > 0) return { deck, discard };
-  if (discard.length === 0) return null;
+): Pick<BattleState, "deck" | "discard"> {
+  if (deck.length > 0 || discard.length === 0) return { deck, discard };
   if (!reserved?.size) return { deck: shuffle(discard, rng), discard: [] };
   const drawable: BattleCard[] = [];
   const held: BattleCard[] = [];
   for (const card of discard) {
-    (card.uid !== undefined && reserved.has(card.uid) ? held : drawable).push(card);
+    (canDrawFromDiscard(card, reserved) ? drawable : held).push(card);
   }
-  return drawable.length > 0 ? { deck: shuffle(drawable, rng), discard: held } : null;
+  return drawable.length > 0 ? { deck: shuffle(drawable, rng), discard: held } : { deck, discard };
 }
 
 /** Keep offered recovery instances in discard until the player can choose. */
@@ -72,11 +75,11 @@ export function reservedDiscardUids(state: BattleState): ReadonlySet<number> | u
 export function refillEmptyDrawPile(state: BattleState): BattleState {
   if (state.deck.length > 0 || state.discard.length === 0) return state;
   const refilled = refillDeck(state.deck, state.discard, getBattleRng(state), reservedDiscardUids(state));
-  return refilled ? { ...state, ...refilled } : state;
+  return refilled.deck === state.deck ? state : { ...state, ...refilled };
 }
 
 function hasDrawableCard(state: BattleState, reserved: ReadonlySet<number> | undefined): boolean {
-  return state.deck.length > 0 || state.discard.some((card) => card.uid === undefined || !reserved?.has(card.uid));
+  return state.deck.length > 0 || state.discard.some((card) => canDrawFromDiscard(card, reserved));
 }
 
 function distributeHandCards(hand: BattleCard[], queued: BattleCard[]) {
@@ -95,13 +98,16 @@ export function deliverPendingHandCards(state: BattleState): BattleState {
   return { ...state, ...distributeHandCards(state.hand, state.pendingHandCards) };
 }
 
-export function addCardToHandOrQueue(state: BattleState, card: BattleCard): BattleState {
+function receiveHandCard(state: BattleState, card: BattleCard) {
   const received = { ...card, uid: state.nextCardUid };
   return {
-    ...state,
     ...distributeHandCards(state.hand, [...state.pendingHandCards, received]),
     nextCardUid: state.nextCardUid + 1,
   };
+}
+
+export function addCardToHandOrQueue(state: BattleState, card: BattleCard): BattleState {
+  return { ...state, ...receiveHandCard(state, card) };
 }
 
 export function drawCards(
@@ -114,23 +120,16 @@ export function drawCards(
   pendingHandCards: BattleCard[] = [],
   reserved?: ReadonlySet<number>,
 ) {
-  let nextDeck = [...deck];
-  // Only the deck is mutated. shuffle() owns a fresh array when refilling,
-  // so the untouched discard can stay shared with the immutable input state.
-  let nextDiscard = discard;
+  // The initial copy and any reshuffled deck are private to this draw.
+  let piles = { deck: [...deck], discard };
   const queuedCards = [...pendingHandCards];
   let uid = nextCardUid;
   const uidChanges: CardUidChange[] = [];
 
-  for (let i = 0; i < amount; i++) {
-    if (nextDeck.length === 0) {
-      const refilled = refillDeck(nextDeck, nextDiscard, rng, reserved);
-      if (!refilled) break;
-      nextDeck = refilled.deck;
-      nextDiscard = refilled.discard;
-    }
-
-    const card = nextDeck.pop();
+  if (amount > 0 && piles.deck.length === 0) piles = refillDeck(piles.deck, piles.discard, rng, reserved);
+  for (let i = 0; i < amount && piles.deck.length > 0; i++) {
+    const card = piles.deck.pop();
+    if (piles.deck.length === 0) piles = refillDeck(piles.deck, piles.discard, rng, reserved);
     if (!card) break;
     const drawn = { ...card, uid };
     queuedCards.push(drawn);
@@ -138,13 +137,8 @@ export function drawCards(
     uid += 1;
   }
 
-  const refilled =
-    amount > 0 && nextDeck.length === 0 && nextDiscard.length > 0
-      ? refillDeck(nextDeck, nextDiscard, rng, reserved)
-      : null;
   return {
-    deck: refilled?.deck ?? nextDeck,
-    discard: refilled?.discard ?? nextDiscard,
+    ...piles,
     ...distributeHandCards(hand, queuedCards),
     nextCardUid: uid,
     uidChanges,
@@ -166,17 +160,14 @@ export function takeRandomCardFromDeck(
   state.observer?.unknownDraw();
   const battleRng = getBattleRng(state);
   const refilled = refillDeck(state.deck, state.discard, battleRng, reserved);
-  if (!refilled || refilled.deck.length === 0) return null;
   // A reshuffle already returned an owned deck; copy only an existing pile.
   const deck = refilled.deck === state.deck ? [...refilled.deck] : refilled.deck;
   const rawCard = takeRandomItem(deck, battleRng);
   if (!rawCard || (accept && !accept(rawCard))) return null;
   state.onCardsDrawn?.([state.nextCardUid]);
-  const remaining = refillDeck(deck, refilled.discard, battleRng, reserved);
   return {
     card: { ...rawCard, uid: state.nextCardUid },
-    deck: remaining?.deck ?? deck,
-    discard: remaining?.discard ?? refilled.discard,
+    ...refillDeck(deck, refilled.discard, battleRng, reserved),
     nextCardUid: state.nextCardUid + 1,
     uniqueGear: remapDrawnCardBenefits(state, [{ previous: rawCard.uid, next: state.nextCardUid }]),
   };
@@ -246,26 +237,21 @@ export function drawKeywordCard(
   const ready = deliverPendingHandCards(state);
   const readyRng = getBattleRng(ready);
   const reserved = reservedDiscardUids(ready);
-  // Twin-casting does not refill before looking for an eligible card.
+  // Solstice searches only the current draw pile. A successful last draw still refills it.
   const refilled =
     options.refillFromDiscard === false
-      ? ready.deck.length > 0
-        ? { deck: ready.deck, discard: ready.discard }
-        : null
+      ? { deck: ready.deck, discard: ready.discard }
       : refillDeck(ready.deck, ready.discard, readyRng, reserved);
-  if (!refilled) return ready;
+  if (refilled.deck.length === 0) return ready;
   const indices: number[] = [];
   for (let index = 0; index < refilled.deck.length; index++) {
     if (cardHasKeyword(refilled.deck[index]!, keyword)) indices.push(index);
   }
-  if (indices.length === 0) return { ...ready, deck: refilled.deck, discard: refilled.discard };
+  if (indices.length === 0) return { ...ready, ...refilled };
   state.observer?.unknownDraw();
-  const sampled = indices[rngInt(readyRng, indices.length)];
-  if (sampled === undefined) return { ...ready, deck: refilled.deck, discard: refilled.discard };
-  const index = sampled;
+  const index = indices[rngInt(readyRng, indices.length)]!;
   const deckCard = refilled.deck[index];
-  if (!deckCard) return { ...ready, deck: refilled.deck, discard: refilled.discard };
-  const card = { ...deckCard, uid: ready.nextCardUid };
+  if (!deckCard) return { ...ready, ...refilled };
   const remainingDeck = refilled.deck === ready.deck ? [...refilled.deck] : refilled.deck;
   remainingDeck.splice(index, 1);
   const remaining = refillDeck(remainingDeck, refilled.discard, readyRng, reserved);
@@ -273,11 +259,9 @@ export function drawKeywordCard(
     ready,
     {
       ...ready,
-      deck: remaining?.deck ?? remainingDeck,
-      discard: remaining?.discard ?? refilled.discard,
-      ...distributeHandCards(ready.hand, [...ready.pendingHandCards, card]),
-      nextCardUid: ready.nextCardUid + 1,
-      uniqueGear: remapDrawnCardBenefits(ready, [{ previous: deckCard.uid, next: card.uid }]),
+      ...remaining,
+      ...receiveHandCard(ready, deckCard),
+      uniqueGear: remapDrawnCardBenefits(ready, [{ previous: deckCard.uid, next: ready.nextCardUid }]),
     },
     options.combatTexts,
   );
