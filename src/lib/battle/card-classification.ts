@@ -4,6 +4,7 @@ import {
   visitBattleCardEffects,
   type BattleCard,
   type BattleCardEffect,
+  type DamageType,
 } from "@/lib/game-data";
 import { isDeeplyFrozenData } from "@/lib/immutable-data";
 
@@ -17,25 +18,35 @@ interface EffectClassification {
 // Frozen effect trees can share classification; editable copies must be rechecked.
 const EFFECT_CLASSIFICATION_CACHE = new WeakMap<readonly BattleCardEffect[], EffectClassification>();
 
-function classifyEffects(effects: readonly BattleCardEffect[]): EffectClassification {
+function isAttackEffect(effect: BattleCardEffect) {
+  return (
+    effect.kind === "damage" || effect.kind === "random-damage" || effect.kind === "cleanse-player-status-to-damage"
+  );
+}
+
+// Returning true stops at the first matching type, just like visitBattleCardEffects.
+function visitDamageTypes(effect: BattleCardEffect, visit: (type: DamageType) => boolean | void): boolean | void {
+  if (!isAttackEffect(effect)) return;
+  if (effect.kind === "cleanse-player-status-to-damage") return visit(effect.damageType);
+  if (effect.kind === "damage" && effect.damageTypeIfTargetFrozen && visit(effect.damageTypeIfTargetFrozen))
+    return true;
+  if (effect.damageTypePool?.length) return effect.damageTypePool.some(visit);
+  return effect.kind === "damage" ? visit(effect.damageType) : DAMAGE_TYPES.some(visit);
+}
+
+function classifyFrozenEffects(effects: readonly BattleCardEffect[]): EffectClassification | undefined {
   const cached = EFFECT_CLASSIFICATION_CACHE.get(effects);
-  if (cached) return cached;
+  if (cached || !Object.isFrozen(effects)) return cached;
   const damageTypes = new Set<string>();
+  const recordDamageType = (type: DamageType) => {
+    damageTypes.add(type);
+  };
   let playTarget: "player" | "enemy" | null = null;
   visitBattleCardEffects(effects, (effect) => {
     // Targeting uses the first concrete effect; damage queries include the
     // whole tree, even when later effects target the other side.
     playTarget ??= effectTarget(effect);
-    if (effect.kind === "damage") {
-      if (effect.damageTypeIfTargetFrozen) damageTypes.add(effect.damageTypeIfTargetFrozen);
-      if (effect.damageTypePool?.length) {
-        for (const type of effect.damageTypePool) damageTypes.add(type);
-      } else damageTypes.add(effect.damageType);
-    } else if (effect.kind === "cleanse-player-status-to-damage") {
-      damageTypes.add(effect.damageType);
-    } else if (effect.kind === "random-damage") {
-      for (const type of effect.damageTypePool?.length ? effect.damageTypePool : DAMAGE_TYPES) damageTypes.add(type);
-    }
+    visitDamageTypes(effect, recordDamageType);
   });
   const classification: EffectClassification = {
     damageTypes,
@@ -46,14 +57,8 @@ function classifyEffects(effects: readonly BattleCardEffect[]): EffectClassifica
 }
 
 export function hasDamageEffect(effects: readonly BattleCardEffect[]): boolean {
-  const cached = EFFECT_CLASSIFICATION_CACHE.get(effects);
-  if (cached) return cached.damageTypes.size > 0;
-  if (Object.isFrozen(effects)) return classifyEffects(effects).damageTypes.size > 0;
-  return visitBattleCardEffects(
-    effects,
-    (effect) =>
-      effect.kind === "damage" || effect.kind === "random-damage" || effect.kind === "cleanse-player-status-to-damage",
-  );
+  const classification = classifyFrozenEffects(effects);
+  return classification ? classification.damageTypes.size > 0 : visitBattleCardEffects(effects, isAttackEffect);
 }
 
 export function isAttackCard(card: Pick<BattleCard, "effects">): boolean {
@@ -62,25 +67,10 @@ export function isAttackCard(card: Pick<BattleCard, "effects">): boolean {
 
 export function cardHasDamageType(card: BattleCard, damageType: string): boolean {
   const effects = card.effects;
-  const cached = EFFECT_CLASSIFICATION_CACHE.get(effects);
-  if (cached) return cached.damageTypes.has(damageType);
-  if (Object.isFrozen(effects)) return classifyEffects(effects).damageTypes.has(damageType);
-  return visitBattleCardEffects(effects, (effect) => {
-    if (effect.kind === "damage") {
-      return (
-        effect.damageTypeIfTargetFrozen === damageType ||
-        (effect.damageTypePool?.length
-          ? effect.damageTypePool.includes(damageType as typeof effect.damageType)
-          : effect.damageType === damageType)
-      );
-    }
-    if (effect.kind === "cleanse-player-status-to-damage") return effect.damageType === damageType;
-    if (effect.kind === "random-damage") {
-      const pool: readonly string[] = effect.damageTypePool?.length ? effect.damageTypePool : DAMAGE_TYPES;
-      return pool.includes(damageType);
-    }
-    return false;
-  });
+  const classification = classifyFrozenEffects(effects);
+  if (classification) return classification.damageTypes.has(damageType);
+  const matches = (type: DamageType) => type === damageType;
+  return visitBattleCardEffects(effects, (effect) => visitDamageTypes(effect, matches));
 }
 
 export function isNatureCard(card: BattleCard): boolean {
@@ -90,12 +80,7 @@ export function isNatureCard(card: BattleCard): boolean {
 export function damageOnlyEffects(effects: readonly BattleCardEffect[]): BattleCardEffect[] {
   const damage: BattleCardEffect[] = [];
   for (const effect of effects) {
-    if (
-      effect.kind === "damage" ||
-      effect.kind === "random-damage" ||
-      effect.kind === "cleanse-player-status-to-damage"
-    )
-      damage.push(effect);
+    if (isAttackEffect(effect)) damage.push(effect);
     else if (effect.kind === "chance") {
       const successEffects = damageOnlyEffects(effect.successEffects);
       const failureEffects = damageOnlyEffects(effect.failureEffects);
@@ -161,9 +146,8 @@ export function effectTarget(effect: BattleCardEffect): "player" | "enemy" | nul
 
 export function getBattleCardPlayTarget(card: BattleCard): "player" | "enemy" {
   const effects = card.effects;
-  const cached = EFFECT_CLASSIFICATION_CACHE.get(effects);
-  if (cached) return cached.playTarget;
-  if (Object.isFrozen(effects)) return classifyEffects(effects).playTarget;
+  const classification = classifyFrozenEffects(effects);
+  if (classification) return classification.playTarget;
   let target: "player" | "enemy" | null = null;
   visitBattleCardEffects(effects, (effect) => {
     target = effectTarget(effect);

@@ -64,6 +64,13 @@ describe("card classification", () => {
     expect(cardHasDamageType(card, "freeze")).toBe(false);
   });
 
+  it("uses the listed types of a direct damage pool even when its base type differs", () => {
+    const card = makeTestCard({
+      effects: [{ kind: "damage", amount: 2, damageType: "physical", damageTypePool: ["burn", "freeze"] }],
+    });
+    expect(DAMAGE_TYPES.filter((type) => cardHasDamageType(card, type))).toEqual(["burn", "freeze"]);
+  });
+
   it("unrestricted Random damage advertises every type the resolver can roll", () => {
     const card = makeTestCard({ effects: [{ kind: "random-damage", minAmount: 1, maxAmount: 3 }] });
     for (const type of DAMAGE_TYPES) {
@@ -168,10 +175,11 @@ it("keeps mutable and frozen classifications equal across the card catalog", () 
   }
 });
 
-it("reclassifies in-place changes to mutable nested effects", () => {
+it.each([false, true])("reclassifies nested edits when the outer effect array is frozen: %s", (freezeOuter) => {
   const card = makeTestCard({
     effects: [{ kind: "chance", probability: 0.5, successEffects: [{ kind: "heal", amount: 1 }], failureEffects: [] }],
   });
+  if (freezeOuter) Object.freeze(card.effects);
   expect(isAttackCard(card)).toBe(false);
   expect(getBattleCardPlayTarget(card)).toBe("player");
   const chance = card.effects[0];

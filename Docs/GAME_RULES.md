@@ -284,11 +284,11 @@ and return data-only results; low-level mechanics remain internal to the engine.
 
 #### Card classification
 
-- **Card classification** — `src/lib/battle/card-classification.ts` owns attack, damage-type, and keyword queries. Damage classification includes direct damage, random damage, and cleanse-to-damage, including every type in a damage pool, both chance branches, and scheduled effects. Random damage without an explicit pool includes all damage types, matching its runtime rolls. Keyword queries use the same effect-derived keywords and tags shown on cards; tags alone do not make a card an attack. Effect execution, replay selection, and target selection retain their own semantics.
+A card counts as an attack if any effect deals direct damage, rolls random damage, or converts a cleansed status into damage. Check both chance branches and scheduled effects. An explicit damage pool contributes its listed types. Unrestricted random damage contributes all eight types, and a conditional hit also contributes its alternative type against a Frozen target.
+
+Damage-only replays keep those attack effects inside their original branches. Targeting follows the first effect with a target. A card can also gain keywords from its tags or from Consume. A damage tag alone does not make it an attack. See [battle classification](../src/lib/battle/card-classification.ts) and [card keywords](../src/lib/game-data/keywords.ts).
 
 #### Hit resolution and pacing
-
-Classification queries use [Card classification](#card-classification).
 
 - **Damage outcomes** — enemy hit results distinguish attempted damage before defenses, resolved damage after defenses, actual Health loss after death prevention, Dodge, contact, and defeat. Contact is independent of defensive absorption. Player Health-hit results capture resolved damage, actual Health loss, and defeat before threshold healing or secondary reactions; DoT and Companion damage rewards use that captured Health loss. These results are execution-only and do not change saves.
 - **Status ownership** — `addPlayerStatus` delegates assignment to `setPlayerStatus`, so both absolute updates and deltas cap pending enemy Bleed Leech when changing Bleed. Explicit Armor loss uses `removePlayerArmor` so Reactive Guard cannot be skipped. Player Forge grants resolve authored amounts and independent +1 talent bonuses once, then Smithguard, Forged Bulwark, and Everkeen reactions; bonus Forge cannot recursively activate gain bonuses. Initialization and hydration retain raw state construction.
