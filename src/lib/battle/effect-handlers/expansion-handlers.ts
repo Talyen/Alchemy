@@ -14,6 +14,10 @@ export const EXPANSION_HANDLERS = {
     const purged = purgeEnemyBenefits(state, effect.amount, texts);
     return applyPurgeGearRewards(purged.state, purged.removed, texts);
   },
+  "halve-next-enemy-attack": (state, _card, _effect, _multiplier, texts) => {
+    emitNoticeText(texts, "enemy", "stun", "", { signal: "prepared" });
+    return { ...state, reactions: { ...state.reactions, weakenNextAttack: true } };
+  },
   "weaken-next-hit": (state, _card, effect, multiplier, texts) => {
     const amount = applyPotionMultiplier(effect.amount, multiplier);
     state.observer?.descriptionMagnitude?.("amount", amount);

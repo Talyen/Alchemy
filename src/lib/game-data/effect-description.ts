@@ -181,6 +181,8 @@ function createEffectLine(effect: BattleCardEffect, address: CardEffectAddress):
       ];
     case "self-damage":
       return ["Take ", amount(), ` ${capitalizeWord(effect.damageType)} damage`];
+    case "halve-next-enemy-attack":
+      return ["Weaken the enemy’s next attack by half"];
     case "weaken-next-hit":
       return ["Weaken the next enemy hit by ", amount()];
     case "next-hit-crit":

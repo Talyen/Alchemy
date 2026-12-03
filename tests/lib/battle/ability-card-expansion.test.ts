@@ -134,37 +134,42 @@ describe("general-pool ability cards", () => {
     expect(hit.state.flags.gutPunchReduction).toBe(0);
   });
 
-  it("saves Concussive Shot’s reduction through Dodge and spends it on one scaled hit", () => {
-    const played = play("concussive-shot");
-    const saved = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(battleSnapshot(played))));
-    expect(saved.enemyHealth).toBe(50);
-    const dodged = resolveEnemyAttackHit(
-      { ...saved, rng: never, flags: { ...saved.flags, dodgeNextAttack: true } },
-      enemyHit,
-      [],
-      { canDodge: true },
-    );
-    expect(dodged.dodged).toBe(true);
+  it("saves Concussive Shot through a utility turn and halves every hit of one attack", () => {
+    const shot = play("concussive-shot");
+    expect(shot.enemyHealth).toBe(49);
+    expect(shot.enemyStatuses.stun).toBe(1);
+    const saved = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(battleSnapshot(shot))));
+    const waiting = applyEnemyAbility({ ...saved, rng: never }, cardById.block!, []);
+    expect(waiting.reactions.weakenNextAttack).toBe(true);
+    const attack = makeTestCard({ effects: [enemyHit, enemyHit] });
+    const weakened = applyEnemyAbility(waiting, attack, []);
+    const ordinary = applyEnemyAbility(weakened, attack, []);
+    expect(waiting.playerHealth - weakened.playerHealth).toBe(6);
+    expect(weakened.reactions.weakenNextAttack).toBe(false);
+    expect(weakened.playerHealth - ordinary.playerHealth).toBe(12);
+  });
+
+  it("arms the weakening even if the shot misses and refreshes an existing half-damage effect", () => {
+    const first = play("concussive-shot", { rng: () => 0 });
+    expect(first.enemyHealth).toBe(50);
+    expect(first.reactions.weakenNextAttack).toBe(true);
+    const shot = cardById["concussive-shot"]!;
+    const second = playBattleCardResolved({ ...first, hand: [shot], rng: never }, shot.id, 0).state;
+    const hit = applyEnemyAbility(second, makeTestCard({ effects: [enemyHit] }), []);
+    expect(second.playerHealth - hit.playerHealth).toBe(3);
+  });
+
+  it("preserves the stronger flat reduction on saved versions of Concussive Shot after Gut Punch", () => {
+    const legacy = makeTestCard({ id: "concussive-shot", effects: [{ kind: "weaken-next-hit", amount: 8 }] });
+    const punched = play("gut-punch");
+    const armed = playBattleCardResolved({ ...punched, hand: [legacy] }, legacy.id, 0).state;
+    const dodged = resolveEnemyAttackHit({ ...armed, flags: { ...armed.flags, dodgeNextAttack: true } }, enemyHit, [], {
+      canDodge: true,
+    });
+    expect(dodged.state.flags.gutPunchReduction).toBe(8);
     const weakened = resolveEnemyAttackHit(dodged.state, enemyHit, [], { canDodge: true, amountMultiplier: 2 });
     expect(weakened.healthDamage).toBe(4);
     expect(resolveEnemyAttackHit(weakened.state, enemyHit, [], { canDodge: true }).healthDamage).toBe(6);
-  });
-
-  it("retains the strongest pending hit reduction from Concussive Shot and Gut Punch", () => {
-    const arrow = cardById["concussive-shot"]!;
-    const punch = cardById["gut-punch"]!;
-    for (const [first, second] of [
-      [arrow, punch],
-      [punch, arrow],
-      [arrow, arrow],
-    ] as const) {
-      const prepared = play(first.id);
-      const next = playBattleCardResolved({ ...prepared, hand: [second] }, second.id, 0).state;
-      const incoming = { ...enemyHit, amount: 10 };
-      const hit = resolveEnemyAttackHit(next, incoming, [], { canDodge: true });
-      expect(hit.healthDamage).toBe(2);
-      expect(resolveEnemyAttackHit(hit.state, incoming, [], { canDodge: true }).healthDamage).toBe(10);
-    }
   });
 
   it("leaves an unaffordable Bladedance card in the deck without reporting a draw", () => {

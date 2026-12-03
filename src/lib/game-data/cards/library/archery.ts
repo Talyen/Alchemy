@@ -27,7 +27,11 @@ export const archeryCards: BattleCard[] = [
     amount: 2,
     tags: ["archery"],
   }),
-  cardBuilders.effectsCard("concussive-shot", [{ kind: "weaken-next-hit", amount: 8 }], { tags: ["archery"] }),
+  cardBuilders.effectsCard(
+    "concussive-shot",
+    [{ kind: "damage", damageType: "stun", amount: 1 }, { kind: "halve-next-enemy-attack" }],
+    { tags: ["archery"] },
+  ),
   cardBuilders.damageCard({
     id: "lightning-arrow",
     damageType: "nature",
