@@ -294,7 +294,9 @@ export function dealDamageToEnemy(
   // Resolve magnitude and defenses before riders, follow-up hits, then reactions.
   const haloHits = damageState.flags.crackedHaloAttackHitsThisTurn;
   const hasHalo =
-    (!damageState.action || damageState.action.source === "companion") && hasEnemyTrait(damageState, "cracked-halo");
+    damageState.turnPhase === "player" &&
+    (!damageState.action || damageState.action.source === "companion") &&
+    hasEnemyTrait(damageState, "cracked-halo");
   const haloBonus = hasHalo && haloHits === 1 ? CRACKED_HALO_DAMAGE_BONUS : 0;
   const hitState =
     hasHalo && haloHits < 2

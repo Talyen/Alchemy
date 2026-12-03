@@ -129,7 +129,6 @@ export function processEncounterTraitCardAction(
   card: BattleCard,
   combatTexts: CombatTextEvent[],
   attackAttempted: boolean,
-  repeatAttackAttempted?: boolean,
 ): BattleState {
   let nextState = state;
   if (card.consume && hasEnemyTrait(nextState, "insatiable")) {
@@ -143,10 +142,7 @@ export function processEncounterTraitCardAction(
     nextState = recordEnemyAbilityActivation(nextState, "rooted");
     nextState = addEnemyMitigationWithCombatText(nextState, "block", scaleByRoomMultiplier(nextState, 1), combatTexts);
   }
-  nextState = resolveEncounterAttackReactions(nextState, combatTexts, attackAttempted);
-  return repeatAttackAttempted === undefined
-    ? nextState
-    : resolveEncounterAttackReactions(nextState, combatTexts, repeatAttackAttempted);
+  return resolveEncounterAttackReactions(nextState, combatTexts, attackAttempted);
 }
 
 export function resolveEncounterAttackReactions(

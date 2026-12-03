@@ -44,16 +44,11 @@ function applyDodgeDrawAndPlay(state: BattleState, combatTexts: CombatTextEvent[
   const playTwice = shouldElementalTalentRepeat(nextState, drawn.card);
   nextState = spendAdditionalCardPayment(nextState, drawn.card, additional, combatTexts);
   const chained = resolveCardEffectChain(nextState, drawn.card, combatTexts, {
+    eligibility: state,
     playTwice,
     ...(additional?.resource === "thorns" ? { thornsPaid: additional.amount } : {}),
   });
-  nextState = processEncounterTraitCardAction(
-    chained.state,
-    drawn.card,
-    combatTexts,
-    chained.attackAttempted,
-    chained.repeatAttackAttempted,
-  );
+  nextState = processEncounterTraitCardAction(chained.state, drawn.card, combatTexts, chained.attackAttempted);
   return handlePostPlayCardDestination(nextState, drawn.card, { combatTexts });
 }
 

@@ -1,6 +1,7 @@
 import { rollBattleChance } from "./chance-roll";
 import { readCombatFlag, writeCombatFlag, resolveReactionAction } from "./action-context";
 import { resolvePendingBattleReactions } from "./enemy-attack-damage";
+import { resolveEncounterAttackReactions } from "./encounter-trait-events";
 import { prepareTalentCardPlay } from "./talent-card-play";
 import type { CardEffectResolutionContext } from "./effect-handlers/handler-types";
 import { drawKeywordCard } from "./draw";
@@ -56,12 +57,11 @@ function resolveCardEffectChainCore(
 ): {
   state: BattleState;
   attackAttempted: boolean;
-  repeatAttackAttempted: boolean | undefined;
 } {
   const hadNoThornsOnPlay = (options.eligibility ?? state).playerStatuses.thorns === 0;
   state = resolvePendingBattleReactions(state, combatTexts);
   if (isPlayerDefeated(state)) {
-    return { state, attackAttempted: false, repeatAttackAttempted: undefined };
+    return { state, attackAttempted: false };
   }
   const talentPlay = prepareTalentCardPlay(state, card, combatTexts, {
     countsAsPlayedCard: options.playedCard === true,
@@ -70,10 +70,14 @@ function resolveCardEffectChainCore(
   const reacted = resolvePendingBattleReactions(talentPlay, combatTexts);
   let nextState = reacted;
   let attackAttempted = false;
-  let repeatAttackAttempted: boolean | undefined;
   for (let copy = 0; copy < (options.playTwice ? 2 : 1); copy++) {
     // The first copy can be accepted during victory grace; repeats require a live fight.
-    if (copy > 0 && getBattleOutcome(nextState) !== null) break;
+    if (copy > 0) {
+      if (getBattleOutcome(nextState) !== null) break;
+      nextState = resolveEncounterAttackReactions(nextState, combatTexts, attackAttempted);
+      attackAttempted = false;
+      if (getBattleOutcome(nextState) !== null) break;
+    }
     // Each copy starts an attack; an earlier copy may have spent the penalty.
     const concussion = nextState.flags.concussionReady;
     const attemptCell = { value: false };
@@ -87,8 +91,7 @@ function resolveCardEffectChainCore(
       ...(options.guaranteedCrit === undefined ? {} : { guaranteedCrit: options.guaranteedCrit }),
       ...(options.lastArcheryDamagePercent ? { lastArcheryDamagePercent: options.lastArcheryDamagePercent } : {}),
     });
-    if (copy === 0) attackAttempted = attemptCell.value;
-    else repeatAttackAttempted = attemptCell.value;
+    attackAttempted = attemptCell.value;
     if (concussion && attemptCell.value)
       nextState = { ...nextState, flags: { ...nextState.flags, concussionReady: false } };
     nextState = applyPotionUseTrinkets(nextState, card, combatTexts);
@@ -99,7 +102,6 @@ function resolveCardEffectChainCore(
   return {
     state: nextState,
     attackAttempted,
-    repeatAttackAttempted,
   };
 }
 

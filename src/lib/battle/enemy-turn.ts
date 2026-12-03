@@ -47,19 +47,19 @@ function finalizePlayerTurn(state: BattleState, combatTexts: CombatTextEvent[], 
   return { state: finalState, combatTexts, playerTurnSkipped: isCcControlled(finalState.playerCC) };
 }
 
-function beginEnemyPhase(state: BattleState): BattleState {
+function beginEnemyPhase(state: BattleState, manaAtTurnEnd: number): BattleState {
   return deliverPendingHandCards(
     refillEmptyDrawPile({
       ...state,
       turnPhase: "enemy",
-      flags: { ...state.flags, darkRecoveryMana: state.mana === 0 ? state.talentEffects.manaAfterEmptyTurn : 0 },
+      flags: { ...state.flags, darkRecoveryMana: manaAtTurnEnd === 0 ? state.talentEffects.manaAfterEmptyTurn : 0 },
       hand: [],
       discard: [...state.discard, ...state.hand],
     }),
   );
 }
 
-function resolveHasteTurn(state: BattleState) {
+function resolveHasteTurn(state: BattleState, manaAtTurnEnd: number) {
   const combatTexts: CombatTextEvent[] = [];
   const nextState = {
     ...state,
@@ -67,7 +67,7 @@ function resolveHasteTurn(state: BattleState) {
   };
   return {
     kind: "haste" as const,
-    ...finalizePlayerTurn(nextState, combatTexts, { preserveBlock: true, manaAtTurnEnd: state.mana }),
+    ...finalizePlayerTurn(nextState, combatTexts, { preserveBlock: true, manaAtTurnEnd }),
     enemyTurnStartCombatTexts: [] as CombatTextEvent[],
     enemyResolutionCombatTexts: [] as CombatTextEvent[],
     enemyPerformedAbility: false,
@@ -111,7 +111,10 @@ function resolveEnemyPostTickResolution(
   return { state: nextState, skipped, ...(afterAbilityState ? { afterAbilityState } : {}), frozenSkip };
 }
 
-function resolveEnemyTurn(state: BattleState): Exclude<EndPlayerTurnResolution, { kind: "haste" }> {
+function resolveEnemyTurn(
+  state: BattleState,
+  manaAtTurnEnd: number,
+): Exclude<EndPlayerTurnResolution, { kind: "haste" }> {
   const skippedAtStart = isCcControlled(state.enemyCC);
   const enemyTurnStartCombatTexts: CombatTextEvent[] = [];
   const enemyTurnStartState = tickEnemyStatuses(state, enemyTurnStartCombatTexts);
@@ -143,7 +146,7 @@ function resolveEnemyTurn(state: BattleState): Exclude<EndPlayerTurnResolution, 
     ),
   };
   const finalized = finalizePlayerTurn(expired, enemyResolutionCombatTexts, {
-    manaAtTurnEnd: state.mana,
+    manaAtTurnEnd,
     enemyImmunityStarted: result.skipped && expired.enemyCC.cooldown > 0,
     frozenEnemySkipMana: result.frozenSkip ? state.gearEffects.manaAfterFrozenEnemySkip : 0,
   });
@@ -188,14 +191,14 @@ export function endPlayerTurn(state: BattleState): EndPlayerTurnResolution {
     };
   }
   const turnEndedState = reducePlayerSkipTurns(afterPlayerTurn);
-  const nextState = beginEnemyPhase(turnEndedState);
+  const nextState = beginEnemyPhase(turnEndedState, state.mana);
 
   if (turnEndedState.playerStatuses.haste > 0) {
-    const result = resolveHasteTurn(nextState);
+    const result = resolveHasteTurn(nextState, state.mana);
     return { ...result, combatTexts: [...endingTexts, ...result.combatTexts] };
   }
 
-  const result = resolveEnemyTurn(resetEnemyTurnState(nextState));
+  const result = resolveEnemyTurn(resetEnemyTurnState(nextState), state.mana);
   return {
     ...result,
     combatTexts: [...endingTexts, ...result.combatTexts],
