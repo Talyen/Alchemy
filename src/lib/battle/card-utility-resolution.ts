@@ -152,17 +152,12 @@ export function createCardUtilityHandlers(port: CardUtilityPort) {
     },
     "gain-max-mana": (state, _card, effect, _potionMult, combatTexts, context) => {
       const amount = effect.amount;
-      const refill =
-        amount > 0 && isCardEffectOrigin(context)
-          ? Math.min(state.trinketEffects.manaOnCardCrystalGain, Math.max(0, state.maxMana - state.mana))
-          : 0;
-      const gainedMana = amount + refill;
-      emitStatusText(combatTexts, "player", "mana", gainedMana, {
+      emitStatusText(combatTexts, "player", "mana", amount, {
         ...(context?.feedback ? { feedback: context.feedback } : {}),
       });
       return port.manaGainRewards(
-        { ...state, maxMana: state.maxMana + amount, mana: state.mana + gainedMana },
-        gainedMana,
+        { ...state, maxMana: state.maxMana + amount, mana: state.mana + amount },
+        amount,
         combatTexts,
       );
     },
@@ -183,13 +178,7 @@ export function createCardUtilityHandlers(port: CardUtilityPort) {
       const healAmount = port.healingAmount(state, card, effect, potionMult);
       const cardHealing = isCardEffectOrigin(context);
       const bonus = cardHealing && healAmount > 0 ? state.trinketEffects.additionalCardHealing : 0;
-      const healed = port.heal(state, healAmount + bonus, combatTexts, cardHealing, context?.feedback);
-      return cardHealing &&
-        healed.playerHealth > state.playerHealth &&
-        state.trinketEffects.cleanseOnPotionHealing &&
-        isPotionCard(card)
-        ? port.cleanse(healed, 1, combatTexts)
-        : healed;
+      return port.heal(state, healAmount + bonus, combatTexts, cardHealing, context?.feedback);
     },
     "lose-health": (state, _card, effect, _potionMult, combatTexts, context) => {
       return port.healthCost(state, effect.amount, combatTexts, isCardEffectOrigin(context));

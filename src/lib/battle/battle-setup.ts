@@ -7,6 +7,7 @@ import {
   companionLibrary,
   createEmptyTalentEffectManifest,
   type BattleCard,
+  type BattleCardEffect,
   type BestiaryEntry,
   type DifficultyModifier,
   type TalentEffectManifest,
@@ -24,7 +25,6 @@ import { defaultBattleState } from "./battle-setup-defaults";
 import { initializeEnemyState } from "./battle-enemy-setup";
 import { shuffle, getBattleRng } from "@/lib/rng";
 import { resolveFollowUpHit } from "./follow-up-hit-resolution";
-import { cardHasKeyword } from "./card-classification";
 import type { ContentSystemId } from "@/lib/content-systems/types";
 
 export { defaultBattleState, defaultTalentEffects } from "./battle-setup-defaults";
@@ -48,14 +48,33 @@ export interface CreateBattleStateOptions {
   trackMetrics?: boolean;
 }
 
+function grantsOpeningBlock(effects: readonly BattleCardEffect[]): boolean {
+  return effects.some((effect) => {
+    if (effect.kind === "chance") {
+      if (effect.probability === 0) return grantsOpeningBlock(effect.failureEffects);
+      if (effect.probability === 1) return grantsOpeningBlock(effect.successEffects);
+      return grantsOpeningBlock(effect.successEffects) && grantsOpeningBlock(effect.failureEffects);
+    }
+    return (
+      effect.kind === "player-status" &&
+      (effect.statusPool?.length
+        ? effect.statusPool.every((status) => status === "block")
+        : effect.status === "block") &&
+      (effect.amount > 0 || (effect.perManaCrystal ?? 0) > 0 || (effect.convertCurrentMana ?? 0) > 0)
+    );
+  });
+}
+
 export function drawOpeningHand(state: BattleState, combatTexts: CombatTextEvent[] = []): BattleState {
   if (getBattleOutcome(state) !== null) return state;
-  const isBlock = (card: BattleCard) => cardHasKeyword(card, "block");
+  const isBlock = (card: BattleCard) => grantsOpeningBlock(card.effects);
   const blockIndex =
-    state.trinketEffects.openingHandIncludesBlock && !state.hand.some(isBlock) && !state.pendingHandCards.some(isBlock)
+    state.trinketEffects.openingHandIncludesBlockGrant &&
+    !state.hand.some(isBlock) &&
+    !state.pendingHandCards.some(isBlock)
       ? state.deck.findLastIndex(isBlock)
       : -1;
-  // Draw from the end. Pull the nearest Block card into the normal draw only
+  // Draw from the end. Pull the nearest Block grant into the normal draw only
   // when it would otherwise miss, preserving hand size and the rest of the shuffle.
   const openingDeck =
     blockIndex >= 0 && blockIndex < state.deck.length - CARDS_PER_TURN

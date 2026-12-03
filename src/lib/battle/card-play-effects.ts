@@ -5,7 +5,7 @@ import { prepareTalentCardPlay } from "./talent-card-play";
 import type { CardEffectResolutionContext } from "./effect-handlers/handler-types";
 import { drawKeywordCard } from "./draw";
 import { applyCardEffects } from "./effect-handlers";
-import { addPlayerStatusWithCombatText, gainManaWithCombatText } from "./player-rewards";
+import { addPlayerStatusWithCombatText, gainManaWithCombatText, removeHarmfulPlayerStatuses } from "./player-rewards";
 import { isPotionCard, type BattleCard } from "@/lib/game-data";
 import type { BattleState, CombatTextEvent } from "./types";
 import { getBattleOutcome, isPlayerDefeated } from "./battle-outcome";
@@ -16,13 +16,18 @@ import { resolveFollowUpHit } from "./follow-up-hit-resolution";
 import { cardHasKeyword, isNatureCard } from "./card-classification";
 import { WISH_TRINKET_FORK_PERCENT } from "../game-constants";
 
-function applyMortarAndPestlePotionUse(state: BattleState, card: BattleCard, combatTexts: CombatTextEvent[]) {
-  if (isPlayerDefeated(state) || state.trinketEffects.mortarPestlePoisonOnPotionUse <= 0 || !isPotionCard(card))
+function applyPotionUseTrinkets(state: BattleState, card: BattleCard, combatTexts: CombatTextEvent[]) {
+  const { cleanseOnPotionUse, mortarPestlePoisonOnPotionUse } = state.trinketEffects;
+  if ((!cleanseOnPotionUse && mortarPestlePoisonOnPotionUse <= 0) || isPlayerDefeated(state) || !isPotionCard(card))
     return state;
+  const cleansed = cleanseOnPotionUse
+    ? resolvePendingBattleReactions(removeHarmfulPlayerStatuses(state, 1, combatTexts), combatTexts)
+    : state;
+  if (mortarPestlePoisonOnPotionUse <= 0 || isPlayerDefeated(cleansed)) return cleansed;
   return resolvePendingBattleReactions(
     resolveFollowUpHit(
-      state,
-      { source: "player-follow-up", damageType: "poison", amount: state.trinketEffects.mortarPestlePoisonOnPotionUse },
+      cleansed,
+      { source: "player-follow-up", damageType: "poison", amount: mortarPestlePoisonOnPotionUse },
       combatTexts,
     ),
     combatTexts,
@@ -90,7 +95,7 @@ function resolveCardEffectChainCore(
     if (copy === 0) attackAttempted = attempted;
     else repeatAttackAttempted = attempted;
     if (concussion && attempted) nextState = { ...nextState, flags: { ...nextState.flags, concussionReady: false } };
-    nextState = applyMortarAndPestlePotionUse(nextState, card, combatTexts);
+    nextState = applyPotionUseTrinkets(nextState, card, combatTexts);
   }
   // A full-card repeat repeats effects and Potion use, but rewards the play once.
   nextState = applyCardPlayTalentRewards(nextState, card, combatTexts, hadNoThornsOnPlay);

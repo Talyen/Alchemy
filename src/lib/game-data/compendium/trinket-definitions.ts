@@ -185,8 +185,8 @@ export const trinketDefinitions = [
   defineTrinket(
     "quench-tongs",
     "Quench Tongs",
-    { detonateBurnOnFreeze: true },
-    () => "When you Freeze an enemy, detonate its Burn",
+    { tickBurnOnFreeze: true },
+    () => "When you Freeze an enemy, its Burn ticks immediately",
   ),
   defineTrinket(
     "bloodglass-lancet",
@@ -204,8 +204,8 @@ export const trinketDefinitions = [
   defineTrinket(
     "purifying-salts",
     "Purifying Salts",
-    { cleanseOnPotionHealing: true },
-    () => "Cleanse a harmful status effect when a Potion restores your Health",
+    { cleanseOnPotionUse: true },
+    () => "Cleanse a harmful status effect when you use a Potion",
   ),
   defineTrinket(
     "oracles-mirror",
@@ -228,14 +228,14 @@ export const trinketDefinitions = [
   defineTrinket(
     "guards-pennant",
     "Guard's Pennant",
-    { openingHandIncludesBlock: true },
-    () => "Your opening hand includes a Block card",
+    { openingHandIncludesBlockGrant: true },
+    () => "Your opening hand includes a card that grants Block",
   ),
   defineTrinket(
     "crystal-cradle",
     "Crystal Cradle",
-    { manaOnCardCrystalGain: 1 },
-    (effects) => `When a card grants you a Mana Crystal, restore ${effects.manaOnCardCrystalGain} additional Mana`,
+    { drawOnCardCrystalGain: true },
+    () => "When a card grants you a Mana Crystal, draw a card",
   ),
   defineTrinket(
     "menders-bobbin",

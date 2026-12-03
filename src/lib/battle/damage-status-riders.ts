@@ -20,7 +20,7 @@ import { applyPoisonDamageArmorRider } from "./status-helpers";
 import { getBattleRng, rollPercent } from "@/lib/rng";
 import { BLEED_STATUS_MULTIPLIER, BURN_BLEED_MIRROR_CHANCE_PERCENT, HALF_DIVISOR } from "../game-constants";
 import { applyGearCcPhysicalDamage } from "./scaled-damage";
-import { detonateEnemyStatuses } from "./dot-resolve";
+import { detonateEnemyStatuses, tickEnemyBurn } from "./dot-resolve";
 import { emitEnemyBuildupImmunity, emitDamageText, emitMultiplyText } from "./combat-text-events";
 import { getBattleOutcome } from "./battle-outcome";
 
@@ -233,8 +233,8 @@ export function tryTriggerEnemyFreeze(
 }
 
 export function applyQuenchTongs(state: BattleState, texts: CombatTextEvent[]): BattleState {
-  return state.trinketEffects.detonateBurnOnFreeze && getBattleOutcome(state) === null
-    ? detonateEnemyStatuses(state, ["burn"], texts)
+  return state.trinketEffects.tickBurnOnFreeze && getBattleOutcome(state) === null
+    ? tickEnemyBurn(state, texts, false)
     : state;
 }
 

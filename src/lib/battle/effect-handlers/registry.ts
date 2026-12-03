@@ -11,7 +11,12 @@ import { isRecursiveBattleCardEffectKind } from "@/lib/game-data";
 import type { BattleState, CombatTextEvent } from "../types";
 import { getBattleRng, rollChance } from "@/lib/rng";
 import { logError } from "../../error-logger";
-import type { CardEffectResolutionContext, EffectHandler, EffectHandlers } from "./handler-types";
+import {
+  isCardEffectOrigin,
+  type CardEffectResolutionContext,
+  type EffectHandler,
+  type EffectHandlers,
+} from "./handler-types";
 import { DAMAGE_HANDLERS } from "./damage-handlers";
 import { STATUS_HANDLERS } from "./status-handlers";
 import { UTILITY_HANDLERS } from "./utility-handlers";
@@ -83,6 +88,23 @@ export function applyEffectByKind(
     // ("Your Companions act twice when summoned"), not one.
     nextState = resolveCompanionTurnStart(nextState, combatTexts, applyCardEffects);
     nextState = resolveCompanionTurnStart(nextState, combatTexts, applyCardEffects);
+  }
+  if (
+    effect.kind === "gain-max-mana" &&
+    effect.amount > 0 &&
+    state.trinketEffects.drawOnCardCrystalGain &&
+    isCardEffectOrigin(context)
+  ) {
+    nextState = resolvePendingBattleReactions(nextState, combatTexts);
+    if (!isPlayerDefeated(nextState))
+      nextState = SIMPLE_HANDLERS["draw-cards"](
+        nextState,
+        card,
+        { kind: "draw-cards", amount: 1 },
+        1,
+        combatTexts,
+        undefined,
+      );
   }
   return resolvePendingBattleReactions(nextState, combatTexts);
 }

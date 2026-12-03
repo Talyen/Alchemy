@@ -179,7 +179,13 @@ describe("session facade API", () => {
     battle.playerStatuses = { ...battle.playerStatuses, block: 7, armor: 3, forge: 2 };
     battle.enemyHealth = 17;
     battle.enemyStatuses.freeze = 2;
-    battle.trinketEffects.boneCharmHealOnKill = 9;
+    Object.assign(battle.trinketEffects, {
+      boneCharmHealOnKill: 9,
+      manaOnCardCrystalGain: 1,
+      detonateBurnOnFreeze: true,
+      cleanseOnPotionHealing: true,
+      openingHandIncludesBlock: true,
+    });
     battle.flags.nextPhysicalDealsBleed = true;
     battle.flags.nextHitPhysicalBonus = 4;
     battle.flags.darkRecoveryMana = 2;
@@ -191,7 +197,10 @@ describe("session facade API", () => {
     };
     initializeActiveBattle(battle);
     setScreen(ROUTE_SCREENS.BATTLE);
-    const saved = { ...snapshotRun(defaultGameSession), runBoons: ["bone-charm"] };
+    const saved = {
+      ...snapshotRun(defaultGameSession),
+      runBoons: ["bone-charm", "crystal-cradle", "quench-tongs", "purifying-salts", "guards-pennant"],
+    };
     restoreRun(
       saved,
       {},
@@ -212,7 +221,14 @@ describe("session facade API", () => {
       nextAttackPhysicalOnDodge: 2,
       partingCutDamagePercent: 50,
     });
-    expect(restored.trinketEffects.boneCharmHealOnKill).toBe(3);
+    expect(restored.trinketEffects).toMatchObject({
+      boneCharmHealOnKill: 3,
+      drawOnCardCrystalGain: true,
+      tickBurnOnFreeze: true,
+      cleanseOnPotionUse: true,
+      openingHandIncludesBlockGrant: true,
+    });
+    expect(restored.trinketEffects).not.toHaveProperty("manaOnCardCrystalGain");
     expect(restored.playerHealth).toBe(10);
     expect(restored.playerStatuses).toEqual(battle.playerStatuses);
     expect(restored.enemyHealth).toBe(17);
