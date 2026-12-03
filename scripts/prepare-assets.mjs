@@ -7,8 +7,8 @@ import { isMainModule } from "./lib/is-main-module.mjs";
 /**
  * Single in-process orchestrator for explicit local asset preparation.
  * The transform pipelines (art, sounds, music, boss idles) are independent — they write
- * to disjoint output directories — so they run concurrently via the shared
- * OPTIMIZE_PIPELINES table. Art must finish before the art barrels sync because
+ * to disjoint output directories. The default profile runs them concurrently,
+ * and the low-memory profile runs one at a time. Art must finish before the art barrels sync because
  * they regenerate from its manifest.
  *
  * Partial-failure rule: art barrels sync whenever art succeeds, even if another

@@ -8,8 +8,8 @@ import { syncGenerated } from "./sync-generated.mjs";
 function printHelp() {
   console.log(`Usage: node scripts/assets.mjs [command]
   Canonical asset CLI (asset preparation is local and explicit).
-  --prepare (default)  Run full asset prep (art+sounds+music+art barrels+version)
-  --optimize           Run art/sound/music optimization only (skips barrel sync)
+  --prepare (default)  Optimize all media, then sync art barrels and version metadata
+  --optimize           Optimize boss idle videos, art, sounds and music
   --sync               Run barrel sync only (art barrels + version metadata;
                        use --art-only/--gear-only/--version-only via sync:art,
                        sync:gear-art, sync:version for finer slices)

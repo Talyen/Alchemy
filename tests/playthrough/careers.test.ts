@@ -1,3 +1,4 @@
+import { ciTimeout } from "../helpers/ci-timeout";
 import { afterAll, describe, expect, it } from "vitest";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -26,7 +27,7 @@ function career(overrides: Partial<CareerConfig> = {}, fixture?: string, replay?
   const child = spawnSync(
     process.execPath,
     ["scripts/run-playthrough-worker.mjs", `${prefix}.input`, `${prefix}.json`, `${prefix}.journal`],
-    { encoding: "utf8", timeout: process.env.CI ? 0 : timeout },
+    { encoding: "utf8", timeout: ciTimeout(timeout) },
   );
   expect(child.status, child.stderr || child.error?.message).toBe(0);
   return JSON.parse(readFileSync(`${prefix}.json`, "utf8")) as CareerResult;
@@ -196,7 +197,3 @@ describe("headless production careers", () => {
     ciTimeout(15000),
   );
 });
-
-function ciTimeout(ms: number) {
-  return process.env.CI ? 0 : ms;
-}

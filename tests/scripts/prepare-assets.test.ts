@@ -81,6 +81,30 @@ describe("asset pipeline orchestration", () => {
     expect(syncVersionMetadata).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    ["default", 4],
+    ["low-memory", 1],
+  ] as const)("runs the %s profile with at most %i active pipelines", async (profile, expectedPeak) => {
+    vi.stubEnv("ALCHEMY_ASSET_PROFILE", profile);
+    vi.resetModules();
+    const { runAllOptimizePipelinesSettled } = await import("../../scripts/assets/optimize-pipelines.mjs");
+    let active = 0;
+    let peak = 0;
+    for (const optimize of [optimizeBossIdles, optimizeAssets, optimizeSounds, optimizeMusic]) {
+      vi.mocked(optimize).mockImplementation(async () => {
+        active += 1;
+        peak = Math.max(peak, active);
+        await Promise.resolve();
+        active -= 1;
+        return { ok: true };
+      });
+    }
+
+    const results = await runAllOptimizePipelinesSettled();
+    expect(peak).toBe(expectedPeak);
+    expect(results.map((result) => result.key)).toEqual(["bossIdles", "art", "sound", "music"]);
+  });
+
   it("uses the same named failure reporting for optimization alone", async () => {
     vi.mocked(optimizeSounds).mockRejectedValue(null);
     vi.mocked(optimizeMusic).mockResolvedValue({ ok: false });

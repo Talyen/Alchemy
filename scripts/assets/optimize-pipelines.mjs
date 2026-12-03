@@ -2,37 +2,25 @@ import { optimizeAssets } from "../optimize-assets.mjs";
 import { optimizeMusic } from "../optimize-music.mjs";
 import { optimizeSounds } from "../optimize-sounds.mjs";
 import { optimizeBossIdles } from "../optimize-boss-idles.mjs";
+import { mapPool } from "../lib/map-pool.mjs";
 import { LOW_MEMORY_ASSETS } from "./asset-constants.mjs";
 
-const OPTIMIZE_PIPELINES = {
-  bossIdles: { label: "Boss idles", run: optimizeBossIdles },
-  art: {
-    label: "Art",
-    run: optimizeAssets,
-  },
-  sound: {
-    label: "Sound",
-    run: optimizeSounds,
-  },
-  music: {
-    label: "Music",
-    run: optimizeMusic,
-  },
-};
+const OPTIMIZE_PIPELINES = [
+  { key: "bossIdles", run: optimizeBossIdles },
+  { key: "art", run: optimizeAssets },
+  { key: "sound", run: optimizeSounds },
+  { key: "music", run: optimizeMusic },
+];
 
 export async function runAllOptimizePipelinesSettled(options) {
-  const pipelines = Object.entries(OPTIMIZE_PIPELINES);
-  const results = [];
-  if (LOW_MEMORY_ASSETS) {
-    for (const [, pipeline] of pipelines) {
-      const [result] = await Promise.allSettled([Promise.resolve().then(() => pipeline.run(options))]);
-      results.push(result);
+  const concurrency = LOW_MEMORY_ASSETS ? 1 : OPTIMIZE_PIPELINES.length;
+  return mapPool(OPTIMIZE_PIPELINES, concurrency, async ({ key, run }) => {
+    try {
+      return { key, status: "fulfilled", value: await run(options) };
+    } catch (reason) {
+      return { key, status: "rejected", reason };
     }
-  } else {
-    const batch = await Promise.allSettled(pipelines.map(async ([, pipeline]) => pipeline.run(options)));
-    results.push(...batch);
-  }
-  return results.map((result, index) => ({ key: pipelines[index][0], ...result }));
+  });
 }
 
 export function optimizationFailures(results) {
@@ -53,5 +41,5 @@ export async function runAllOptimizePipelines(options) {
       `Asset optimization failed: ${failures.map((error) => error.message).join("\n")}`,
     );
   }
-  return results.map((result) => (result.status === "fulfilled" ? result.value : undefined));
+  return results.map((result) => result.value);
 }

@@ -1,3 +1,4 @@
+import { ciTimeout } from "../helpers/ci-timeout";
 import { runNode, copyFixtureFiles } from "../helpers/script-fixtures";
 import { createCleanup } from "@/lib/cleanup";
 import { spawn, spawnSync } from "node:child_process";
@@ -930,7 +931,3 @@ it("verifies automatic storage defaults and independent tracked clones", { timeo
   );
   expect(result.status, result.stdout + result.stderr).toBe(0);
 });
-
-function ciTimeout(ms: number) {
-  return process.env.CI ? 0 : ms;
-}
