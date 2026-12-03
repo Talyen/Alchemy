@@ -34,6 +34,7 @@ const ranged = baseItem("ranged", ["main-hand"]);
 const offHand = baseItem("standard", ["off-hand"]);
 const quiver = baseItem("quiver", ["off-hand"]);
 const bodyArmor = baseItem("standard", ["body"]);
+const accessory = baseItem("standard", ["left-accessory", "right-accessory"]);
 
 function salvageBy(
   basic: Partial<MaterialInventory>,
@@ -79,13 +80,7 @@ function jewelryBaseItems(): Record<JewelryBaseItemId, Omit<GearBaseItemDefiniti
   for (const gem of JEWELRY_GEMS) {
     for (const kind of JEWELRY_KINDS) {
       const label = kind === "ring" ? "Ring" : "Amulet";
-      entries[`${gem.slug}-${kind}`] = {
-        displayName: `${gem.label} ${label}`,
-        compatibleSlots: ["left-accessory", "right-accessory"],
-        slotRule: "standard",
-        affinityKeywords: [...gem.keywords],
-        salvageByRarity: gem.salvage,
-      };
+      entries[`${gem.slug}-${kind}`] = accessory(`${gem.label} ${label}`, [...gem.keywords], gem.salvage);
     }
   }
   return entries;
@@ -114,6 +109,30 @@ const gearBaseItemCatalog = {
   "leather-armor": bodyArmor("Leather Armor", ["physical", "health", "armor", "dodge"], hideLight),
   "plate-armor": bodyArmor("Plate Armor", ["armor", "block", "stun", "physical"], ironHeavy),
   ...jewelryBaseItems(),
+  "dueling-rapier": oneHanded("Dueling Rapier", ["dodge", "bleed"], ironLight),
+  "harvest-scythe": twoHanded(
+    "Harvest Scythe",
+    ["bleed", "leech"],
+    salvageBy({ iron: 6, wood: 3 }, { iron: 9, wood: 3 }),
+  ),
+  thornbow: ranged("Thornbow", ["archery", "nature", "thorns"], woodMedium),
+  "star-astrolabe": offHand("Star Astrolabe", ["wish"], salvageBy({ iron: 3, gems: 3 }, { iron: 3, gems: 6 })),
+  "venom-flask": offHand("Venom Flask", ["consume", "poison"], gemsLight),
+  "thornwood-shield": offHand(
+    "Thornwood Shield",
+    ["thorns", "armor"],
+    salvageBy({ wood: 6, iron: 3 }, { wood: 9, iron: 3 }),
+  ),
+  chainmail: bodyArmor("Chainmail", ["armor", "forge"], ironMedium),
+  "runeweave-robe": bodyArmor(
+    "Runeweave Robe",
+    ["mana", "freeze"],
+    salvageBy({ hide: 3, gems: 3 }, { hide: 6, gems: 3 }),
+  ),
+  "pilgrims-mantle": bodyArmor("Pilgrim’s Mantle", ["holy", "health"], hideLight),
+  "ashen-coat": bodyArmor("Ashen Coat", ["consume", "burn"], hideLight),
+  "coin-brooch": accessory("Coin Brooch", ["gold"], gemsLight),
+  "falconers-whistle": accessory("Falconer’s Whistle", ["companion", "nature"], woodLight),
 } satisfies Record<string, Omit<GearBaseItemDefinition, "id">>;
 
 export type GearBaseItemId = keyof typeof gearBaseItemCatalog;

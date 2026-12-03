@@ -103,7 +103,7 @@ export function resampleEquipmentShopOfferings(
   heroKeywords: readonly KeywordId[] = [],
 ): GearInstance[] {
   const baseItems: string[] = [];
-  if (modifiers.includes("bowyer")) baseItems.push("shortbow", "longbow", "recurve-bow");
+  if (modifiers.includes("bowyer")) baseItems.push("shortbow", "longbow", "recurve-bow", "thornbow");
   else {
     const armorer = modifiers.includes("armorer");
     for (const item of gearBaseItemList) if (!armorer || item.compatibleSlots.includes("body")) baseItems.push(item.id);

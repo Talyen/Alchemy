@@ -177,7 +177,7 @@ describe("Labyrinth shops", () => {
       for (const item of items) {
         const def = gearDefinitions[item.definitionId]!;
         if (id === "masterwork") expect(def.rarity).toBe("astral");
-        else if (id === "bowyer") expect(["shortbow", "longbow", "recurve-bow"]).toContain(def.baseItemId);
+        else if (id === "bowyer") expect(["shortbow", "longbow", "recurve-bow", "thornbow"]).toContain(def.baseItemId);
         else expect(gearBaseItems[def.baseItemId as GearBaseItemId].compatibleSlots).toContain("body");
       }
     };

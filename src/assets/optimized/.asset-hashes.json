@@ -519,6 +519,16 @@
     "outputHash": "37755c2e5a56779c59c9a8e022984f80",
     "selectionHash": "134efc1b12e3c780cea03d0664d6af62603e7a60f03ffe3f1e41b24aa810f371"
   },
+  "gear-ashen-coat-astral.webp": {
+    "hash": "7475df3829d28984b901183a7d8b3a30",
+    "outputHash": "6587e0febf74b94c9c1c0a6f0ff1a731",
+    "selectionHash": "fc70ada6e8035118678d82b95c705c6f222243529590155ff9cc29067ac5db1b"
+  },
+  "gear-ashen-coat-basic.webp": {
+    "hash": "38bcc3a8fa7f4ee31c539a2b795e945e",
+    "outputHash": "851acd941643509fb2dcfb0030049efd",
+    "selectionHash": "5c43af602bce7afe042317b9a0aab535dda69f4138c325e350608259e22a7118"
+  },
   "gear-blood-channel.webp": {
     "hash": "9fb4c38dffdc8e030e2a15f1b7412baa",
     "outputHash": "8e0fc04583402686be4ca43cd66214ee",
@@ -548,6 +558,26 @@
     "hash": "e480e45cb68a91e0831231cfb0e434e3",
     "outputHash": "98c421ea3f6ea853e2958c798bbc6b63",
     "selectionHash": "6f8339b1251a38b14bf048e840d1ebd6b05c65f9a56a80c51ff5583e9a44016e"
+  },
+  "gear-chainmail-astral.webp": {
+    "hash": "2ce229399273a25d41324d8b0d69e9ea",
+    "outputHash": "b1a20381fd43d50c6fa75f5d9b60d34f",
+    "selectionHash": "a5a35770cb795c9bcf21c2ae1bf2017d04e34a0fe966021a091d63f77a8a452d"
+  },
+  "gear-chainmail-basic.webp": {
+    "hash": "7dc6bc9c728e48676377813566d7f738",
+    "outputHash": "1b1c0984105d891e0807c21735158081",
+    "selectionHash": "b0dc718ed2548723c271c5feb1d92b3cda4804c2f3a8be5dbf261dc257cda22f"
+  },
+  "gear-coin-brooch-astral.webp": {
+    "hash": "58ad261945675f56037590e2a5c4d93c",
+    "outputHash": "0fd58a027bea6b7b0291256da13708b5",
+    "selectionHash": "13d89a065ec4baf6263acf35e7e359fe6a843cc57fa42a8531f344fdb4585391"
+  },
+  "gear-coin-brooch-basic.webp": {
+    "hash": "9d1657e4134cfd087f623698492afca0",
+    "outputHash": "dc87a7febbf598cad2779e410a7dc7f5",
+    "selectionHash": "3429e861f5432c325f32411ae110ea953244dbb0f6be22895800b7ecec53e4ed"
   },
   "gear-cold-kiln.webp": {
     "hash": "e69ec514b1a85ca17db91f4aa6149019",
@@ -584,6 +614,16 @@
     "outputHash": "da7307ff937d812a63e2696bf7ac9a9b",
     "selectionHash": "3449a028bdf38fec674d9736132500a6a4a24e8c86501906c7766b834fcea33d"
   },
+  "gear-dueling-rapier-astral.webp": {
+    "hash": "f8e338a81b786c9ef29b9e984e8ab9e4",
+    "outputHash": "2b74d15a1f284a763d035ab758db3a7e",
+    "selectionHash": "cb37a060f6ef57dcb784d96d583ee9bebb78cb75902cbb956c4b2b4040c89e69"
+  },
+  "gear-dueling-rapier-basic.webp": {
+    "hash": "255bf17d3591a00c7c482361b1ef9ca3",
+    "outputHash": "36ac767002696b35304ee73514378158",
+    "selectionHash": "0596c04744bfa97efcbfe8615fd14922583706eea1da1cfe6ac10c95afd1bfba"
+  },
   "gear-emerald-amulet-astral.webp": {
     "hash": "04aadceba15aabf6af34bd5f6714316d",
     "outputHash": "ef89b91927743cab997969e592ec9ea2",
@@ -603,6 +643,16 @@
     "hash": "e641db9f7288d5ded868e5ac9cb082d2",
     "outputHash": "ccb7f34ebf44818d5f8e747865c094f7",
     "selectionHash": "eeda12068af45db91b3958e0c73aa87d6c0ca1dbf31363d32b9399ca51cc2d27"
+  },
+  "gear-falconers-whistle-astral.webp": {
+    "hash": "beef1323114b1abd9e55996161949fae",
+    "outputHash": "b22e2533be962914d31e27487ce22d6f",
+    "selectionHash": "68e3fadbe73f8f355c5708094d403b63982a3fd12f6a99c9b94c211d39d9efc8"
+  },
+  "gear-falconers-whistle-basic.webp": {
+    "hash": "3e06731885fc43f0302a59c009397211",
+    "outputHash": "c5fb7bc2b4da37bb85f776c5837db92a",
+    "selectionHash": "741d56f8438de3543a8c1a2c547344c91d603ddfa594835cc1339c9626865a35"
   },
   "gear-flail-astral.webp": {
     "hash": "86a841571cd74e11ed680b4eab2aca59",
@@ -628,6 +678,16 @@
     "hash": "31ff16d555fe685f0cca588e5a794788",
     "outputHash": "224ebd24b4571f1ac810ef439aea074c",
     "selectionHash": "f5d66d70e6692daae5e79533b72de08c5dbcc67fa18601ab0981b6fbdc6f3d96"
+  },
+  "gear-harvest-scythe-astral.webp": {
+    "hash": "b4c06333ea12d61c4c225792329dd981",
+    "outputHash": "b69b8a862aa8caee7d1e7918a903d9a1",
+    "selectionHash": "cb9ce7efd018bda0140de1eba3f153875f7c32dcd76702ce7f05af38d7eb6553"
+  },
+  "gear-harvest-scythe-basic.webp": {
+    "hash": "98b1f10e308c0ce05818f953f63e585e",
+    "outputHash": "cdcefac72bd6ce1a3e8c2280e5e39b64",
+    "selectionHash": "3de1a92c9190a7920ea7a2cbbf3e93c99f0d91ab46aa95c9e1fcdc35bd846ef9"
   },
   "gear-hatchet-astral.webp": {
     "hash": "50c473008ef1343d4f2f56cdb85090a8",
@@ -729,6 +789,16 @@
     "outputHash": "455b11eeae9fb28b24a3d4939b763abf",
     "selectionHash": "1ae56d9695c8bc0a56f961414efa801f78784d1cc2d8da4e66be4f31bb61824b"
   },
+  "gear-pilgrims-mantle-astral.webp": {
+    "hash": "7861f8e9dba077612fd0af92310d1594",
+    "outputHash": "3a5ba5ebdf205fa2045818264cff840d",
+    "selectionHash": "61fe855e8101de0b49a91b12323e3475b22683d5d4a5f0f399c6d410c14ad35c"
+  },
+  "gear-pilgrims-mantle-basic.webp": {
+    "hash": "1139c10735bcb4829c19550e23f00fab",
+    "outputHash": "e1f8bc6c3a6c6a65ce52dea5e98d8595",
+    "selectionHash": "5371c0a23fae76669161bfa629f72ffd69cbb606fe4f138cf65a42a5d526103e"
+  },
   "gear-plate-armor-astral.webp": {
     "hash": "e7295473d6fec65a5cfec0fedc0dd293",
     "outputHash": "cfa6d4e2e159bfce040636b6a3280405",
@@ -778,6 +848,16 @@
     "hash": "3be3742a369f2034c78247963987bec5",
     "outputHash": "b8f80b17b73e88474cb62241dee300e9",
     "selectionHash": "1ce0d125bfdfddca15459e68b898e4e2fc57a62420130757d37bdee906ed1e39"
+  },
+  "gear-runeweave-robe-astral.webp": {
+    "hash": "1809fd6328e587ebacf61eb3031939d5",
+    "outputHash": "36202fc2c2b73af404c61075bc6ca78d",
+    "selectionHash": "2ed98d3875b4916afcf63d5a572668befa4461edb603780914acb3edcbbde24a"
+  },
+  "gear-runeweave-robe-basic.webp": {
+    "hash": "632c1177d446d4707bebc5a7d6e4e709",
+    "outputHash": "247fbdc766d552cf84dd5cf4e59e5acb",
+    "selectionHash": "c253df0b717af1ad9e0294760efce34d978aa037501919a211b64d1e4aac1c67"
   },
   "gear-sapphire-amulet-astral.webp": {
     "hash": "a7ccb5a23e7bd8329f7925d675447762",
@@ -864,6 +944,16 @@
     "outputHash": "68c812c764fce22bd0e96d59e3620e05",
     "selectionHash": "076f6cef66fb7bef587321d635c0b56baf2dd8dd87f80e3897f46ca0a900e647"
   },
+  "gear-star-astrolabe-astral.webp": {
+    "hash": "1eee1e0d3c0b0bffa52cfa338d169ee7",
+    "outputHash": "8845cbb9f83e316e832308a7015fe5b0",
+    "selectionHash": "2b9e1a0cccb75048b96ee3f19a18ec9f74e084ea1c93121b73688de150013828"
+  },
+  "gear-star-astrolabe-basic.webp": {
+    "hash": "f1612d075a8afb1a187dd0aa8b2925a4",
+    "outputHash": "08af9089f7c637752ef037b56ef260ea",
+    "selectionHash": "53bfe2ace0a3d2b406466d871eb0b0daff690e7a058fc74def0d5f2273cef4b5"
+  },
   "gear-stillwater-bastion.webp": {
     "hash": "5a4b591cd472a6aac60457dc9198a144",
     "outputHash": "0ef42498951fd0a3fcc41083c62e055a",
@@ -873,6 +963,26 @@
     "hash": "9169c07dcfe14db133d5f2ea0502d75a",
     "outputHash": "3e448c607db7430cd8466b2d48064800",
     "selectionHash": "f242149b2e7e8d232f3af2838d250579600a7670eb67de6577c8d2fed13b39d9"
+  },
+  "gear-thornbow-astral.webp": {
+    "hash": "984afafc61fbbdbbadb0d842a4099185",
+    "outputHash": "f512156b46055af51f5c9ee7ef330707",
+    "selectionHash": "836f23fcee8f4b3024d2e8294e0ff71a1a369cb54d31e19b7224c0402150b321"
+  },
+  "gear-thornbow-basic.webp": {
+    "hash": "74ed009cd32d4a65d6e3bbded58d8705",
+    "outputHash": "f1e28e77c791a70e8c45985383fad331",
+    "selectionHash": "2fcbef718244d3905da39d9a09716c48140bc16647fc3deefcc98c72d27d3769"
+  },
+  "gear-thornwood-shield-astral.webp": {
+    "hash": "285bc61a5fbbd6b66ec058b8a197785b",
+    "outputHash": "cd679c094fa7e836b405c599db60b6b6",
+    "selectionHash": "aa9c76069f01d774ce8b0e8a7d9a3e2d82596d1ad0be6330d32e8f1bd0a17a65"
+  },
+  "gear-thornwood-shield-basic.webp": {
+    "hash": "30ec2dafe149ed855047889b06e56c88",
+    "outputHash": "2c8c45ba9228d2292fe1505f9a5843fa",
+    "selectionHash": "d2b5175dd649185156bfc51da7036cca05cb8a8e53d7f1ace03364431c03d85c"
   },
   "gear-topaz-amulet-astral.webp": {
     "hash": "8610872f0de63586582d2e9e1dde50dd",
@@ -893,6 +1003,16 @@
     "hash": "1845815136267032577d276c21e0fa16",
     "outputHash": "b8de1a6eff8d4f5c1ba7f546575a4621",
     "selectionHash": "9b976d099c0d5e55d5838dbe913f2fbd01481c24270d39247becd6e62abedcfb"
+  },
+  "gear-venom-flask-astral.webp": {
+    "hash": "fcd47e759407b0c6096a8baa2af98acb",
+    "outputHash": "7ddc3eef312df0245f4252b59f82c1a6",
+    "selectionHash": "d222ce656701cd72064291336ebe33ffaf55126a25ce14037b5c754b7e4edf69"
+  },
+  "gear-venom-flask-basic.webp": {
+    "hash": "06246d250d9b3b7204d24a124686d169",
+    "outputHash": "e2d1e9356d33b7389cbc8743e8191356",
+    "selectionHash": "df9e8ab92550ebe059648b1960c88df8983d88015fe86092a0631021cf337ef2"
   },
   "gear-venombriar.webp": {
     "hash": "0133f75062518e31c11d503a095c3fe4",

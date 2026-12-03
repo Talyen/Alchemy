@@ -6,13 +6,13 @@ import { gearAffixList, type GearAffixAspect, type GearAffixDefinition } from ".
 import type { GearDefinition } from "./definitions";
 import type { GearAffixRoll, GearSlot } from "./types";
 
-const SHIELD_BASE_ITEM_IDS = new Set(["leather-buckler", "kite-shield"]);
-const OFF_HAND_OFFENSIVE_BASE_ITEMS = new Set(["quiver", "spellbook"]);
-const JEWELRY_SLOTS = new Set<GearSlot>(["left-accessory", "right-accessory"]);
+const SHIELD_BASE_ITEM_IDS = new Set(["leather-buckler", "kite-shield", "thornwood-shield"]);
+const OFF_HAND_OFFENSIVE_BASE_ITEMS = new Set(["quiver", "spellbook", "star-astrolabe", "venom-flask"]);
+const ACCESSORY_SLOTS = new Set<GearSlot>(["left-accessory", "right-accessory"]);
 
 /** null permits both aspects; ordinary weapons and armor permit one. */
 function requiredAspect(def: GearDefinition): GearAffixAspect | null {
-  if (SHIELD_BASE_ITEM_IDS.has(def.baseItemId) || def.compatibleSlots.some((slot) => JEWELRY_SLOTS.has(slot)))
+  if (SHIELD_BASE_ITEM_IDS.has(def.baseItemId) || def.compatibleSlots.some((slot) => ACCESSORY_SLOTS.has(slot)))
     return null;
   return def.compatibleSlots.includes("main-hand") ||
     (def.compatibleSlots.includes("off-hand") && OFF_HAND_OFFENSIVE_BASE_ITEMS.has(def.baseItemId))

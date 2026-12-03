@@ -61,8 +61,12 @@ describe("shop-state-init", () => {
     expect(refreshed.filter((card) => !current.some((old) => old.id === card.id))).toHaveLength(novelCount);
   });
 
-  it("keeps Bowyer shelves full when every eligible base was already offered", () => {
-    const previous = resampleEquipmentShopOfferings(testRng, lootProgress, 0, new Set(), ["bowyer"]);
+  it("includes Thornbow and fills the Bowyer shelf after the other bows were offered", () => {
+    const previous = ["shortbow", "longbow", "recurve-bow"].map((id) => ({
+      instanceId: id,
+      definitionId: `${id}-basic`,
+      affixes: [],
+    }));
     const refreshed = resampleEquipmentShopOfferings(
       testRng,
       lootProgress,
@@ -72,7 +76,9 @@ describe("shop-state-init", () => {
       previous,
     );
     expect(refreshed).toHaveLength(EQUIPMENT_SHOP_OFFERED);
-    expect(new Set(refreshed.map((item) => gearDefinitions[item.definitionId]!.baseItemId)).size).toBe(3);
+    const refreshedBases = new Set(refreshed.map((item) => gearDefinitions[item.definitionId]!.baseItemId));
+    expect(refreshedBases.size).toBe(EQUIPMENT_SHOP_OFFERED);
+    expect(refreshedBases.has("thornbow")).toBe(true);
     expect(refreshed.every((item) => gearDefinitions[item.definitionId]!.rarity === "astral")).toBe(true);
   });
 

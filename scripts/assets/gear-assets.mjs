@@ -2,11 +2,11 @@ import { ART_PRESETS } from "./asset-constants.mjs";
 import { artGroup } from "./art-group.mjs";
 import { toGearTarget } from "./gear-filenames.mjs";
 
-function gearVariants(names) {
+function gearVariants(names, extension = "jpeg") {
   return artGroup(
     { folder: "Items/Equipment", preset: ART_PRESETS.gear },
     names.flatMap((name) =>
-      ["Astral", "Basic"].map((rarity) => [`${name}/${name} - ${rarity}.jpeg`, toGearTarget(name, rarity)]),
+      ["Astral", "Basic"].map((rarity) => [`${name}/${name} - ${rarity}.${extension}`, toGearTarget(name, rarity)]),
     ),
   );
 }
@@ -63,4 +63,21 @@ export const gearAssets = [
     "Topaz Ring",
     "Wand",
   ]),
+  ...gearVariants(
+    [
+      "Ashen Coat",
+      "Chainmail",
+      "Coin Brooch",
+      "Dueling Rapier",
+      "Falconer’s Whistle",
+      "Harvest Scythe",
+      "Pilgrim’s Mantle",
+      "Runeweave Robe",
+      "Star Astrolabe",
+      "Thornbow",
+      "Thornwood Shield",
+      "Venom Flask",
+    ],
+    "png",
+  ),
 ];
