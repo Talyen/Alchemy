@@ -41,19 +41,18 @@ export function corruptCard(
   modifiers: readonly EncounterRewardTraitId[] = [],
 ): CorruptionResult | null {
   if (!canCorruptCard(selectedCard)) return null;
-  const pure = modifiers.includes("pure-altar");
-  const twin = modifiers.includes("twin-offering");
-  const singleModifiers = twin ? modifiers.filter((id) => id !== "twin-offering") : modifiers;
-  let groups = getCorruptionMutationGroups(selectedCard, singleModifiers);
-  if (pure && groups.length === 0) return null;
+  let groups = getCorruptionMutationGroups(selectedCard, modifiers);
   let transformed = false;
-  const isCandidate = (card: BattleCard) =>
-    card.id !== selectedCard.id && !card.corrupted && !card.transmuted && !isSpecialCorruptionCard(card);
-  if (groups.length === 0 || (!pure && library.some(isCandidate) && rng() < CORRUPTION_TRANSFORM_CHANCE_FRACTION)) {
-    const candidates = pure ? [] : library.filter(isCandidate);
+  const canTransformInto = (card: BattleCard) =>
+    card.id !== selectedCard.id && canCorruptCard(card) && !isSpecialCorruptionCard(card);
+  if (
+    !modifiers.includes("pure-altar") &&
+    (groups.length === 0 || (library.some(canTransformInto) && rng() < CORRUPTION_TRANSFORM_CHANCE_FRACTION))
+  ) {
     const options: CorruptionMutationGroup[][] = [];
-    for (const card of candidates) {
-      const entries = getCorruptionMutationGroups(card, singleModifiers);
+    for (const card of library) {
+      if (!canTransformInto(card)) continue;
+      const entries = getCorruptionMutationGroups(card, modifiers);
       if (entries.length > 0) options.push(entries);
     }
     const picked = pickRandom(options, rng);
@@ -67,8 +66,8 @@ export function corruptCard(
   if (!mutation) return null;
   let finalCard = mutation.card;
   let finalDelta = mutation.delta;
-  if (twin) {
-    const secondGroups = getCorruptionMutationGroups(mutation.card, singleModifiers).filter(
+  if (modifiers.includes("twin-offering")) {
+    const secondGroups = getCorruptionMutationGroups(mutation.card, modifiers).filter(
       (group) => group.kind !== mutation.kind && group.kind !== OPPOSITE_AXIS[mutation.kind],
     );
     const second = pickMutation(secondGroups, rng);

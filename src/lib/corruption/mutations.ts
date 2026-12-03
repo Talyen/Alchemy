@@ -25,6 +25,7 @@ import {
 import { addCorruptionEffect, addCorruptionLine, removeConsume, countCorruptionEffectLines } from "./card-edits";
 import { applyAltarModifiers } from "./altar-modifiers";
 import type { CorruptionMutationGroup, Mutation } from "./mutation-types";
+import { CORRUPTION_COST_EFFECT_KINDS } from "./numeric-targets";
 import { applyNumericCorruption, getEditableCorruptionTargets, type CorruptionTarget } from "./numeric";
 
 export type { CorruptionMutationGroup } from "./mutation-types";
@@ -64,12 +65,7 @@ function numericMutations(card: BattleCard, targets: CorruptionTarget[], strengt
   for (const target of targets) {
     const effect = getCardEffect(card.effects, target);
     if (!effect) continue;
-    const harmful =
-      effect.kind === "lose-health" ||
-      effect.kind === "self-damage" ||
-      effect.kind === "lose-mana" ||
-      effect.kind === "lose-max-mana";
-    const direction = strengthen !== harmful ? 1 : -1;
+    const direction = strengthen !== CORRUPTION_COST_EFFECT_KINDS.has(effect.kind) ? 1 : -1;
     const scalable =
       target.field === "amount" &&
       isPlainMagnitude(effect) &&

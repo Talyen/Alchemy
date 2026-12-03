@@ -184,9 +184,6 @@ Start with [Mystery offer and resume rules](./GAME_RULES.md#mystery-visits).
 
 Preserve [Corruption outcomes and numeric bindings](./GAME_RULES.md#corruption-altars).
 
-- **1. Card mutation rules** — `src/lib/corruption/`
-- **2. Destination handlers (corrupt / exit / abandon)** — `run-loop/navigation/corruption-flow.ts`
-- **2b. Shell wiring** — `createCorruptionFlowHandlers()` wired in `shell/run-flow-engine.ts` (receives advance/return callbacks plus labyrinth-map return)
-- **3. Screen** — `run-loop/screens/corruption-screen.tsx`
-- **4. Resume** — `session.activity` with kind `corruption` owns the result. `run-resume-codec.ts` persists it as `activeRun.activity` with kind `corruption` and the result in `data`; menu visits do not change the saved location.
-- **5. Tests** — `tests/features/alchemy/run-loop/corruption.test.ts`, destination E2E Mystery/Corruption cases
+1. Change transformation selection in `src/lib/corruption/index.ts`, mutation families in `mutations.ts`, and altar weights and keyword preferences in `altar-modifiers.ts`.
+2. `corruptRunCard` in `run-loop/navigation/corruption-commands.ts` updates the deck, discovery, and saved visit result in one command. `corruption-flow.ts` handles selection feedback. `leaveVisit` in `run-loop/run/progression-commands.ts` handles both unused and completed altar exits.
+3. The screen and resume codec use the same `corruption` activity result. Check selection, altar modifiers, and saved cards with the Corruption suites under `tests/features/alchemy/run-loop/`, `tests/lib/corruption/`, and `tests/lib/active-run-session/`.

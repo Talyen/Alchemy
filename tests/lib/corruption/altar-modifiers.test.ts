@@ -5,7 +5,7 @@ import { getCorruptionMutationGroups } from "@/lib/corruption/mutations";
 import { cardById, createEffectDescription, withCardDescription } from "@/lib/game-data";
 import { makeTestCard } from "../../fixtures/cards";
 
-it("Pure Altar preserves identity even when the selected card has no legal mutation", () => {
+it("tries a replacement without a chance roll when no local mutation exists, except at a Pure Altar", () => {
   const effects = [
     { kind: "next-hit-crit" as const },
     { kind: "next-hit-leech" as const },
@@ -13,10 +13,41 @@ it("Pure Altar preserves identity even when the selected card has no legal mutat
     { kind: "next-archery-free" as const },
   ];
   const card = withCardDescription(makeTestCard({ effects }), createEffectDescription(effects));
-  const rng = vi.fn(() => 0.5);
+  const slash = cardById.slash!;
+  const library = [
+    { ...slash, id: card.id },
+    { ...slash, id: "spent", corrupted: true },
+    { ...slash, id: "altered", transmuted: "burn" as const },
+    { ...slash, id: "mixed-potion" },
+    { ...card, id: "no-mutation" },
+    slash,
+  ];
+  const rng = vi.fn(() => 0);
   expect(getCorruptionMutationGroups(card)).toEqual([]);
-  expect(corruptCard(card, [cardById.slash!], rng, ["pure-altar"])).toBeNull();
+  expect(corruptCard(card, library, rng, ["pure-altar"])).toBeNull();
   expect(rng).not.toHaveBeenCalled();
+  expect(corruptCard(card, library, rng)).toMatchObject({
+    transformed: true,
+    corruptedCard: { id: slash.id, corrupted: true },
+  });
+  expect(rng).toHaveBeenCalledTimes(3); // Replacement, mutation family, variant.
+});
+
+it("keeps the first Twin Offering gift when the remaining families repeat or undo it", () => {
+  const card = makeTestCard({
+    effects: [
+      { kind: "heal", amount: 2 },
+      { kind: "player-status", status: "block", amount: 2 },
+      { kind: "damage", damageType: "poison", amount: 1 },
+      { kind: "damage", damageType: "burn", amount: 1 },
+    ],
+  });
+  const source = withCardDescription(card, createEffectDescription(card.effects));
+  const first = corruptCard(source, [], () => 0);
+  const rng = vi.fn(() => 0);
+  expect(first?.corruptedCard.corrupted).toBe(true);
+  expect(corruptCard(source, [], rng, ["twin-offering"])).toEqual(first);
+  expect(rng).toHaveBeenCalledTimes(2);
 });
 
 it.each([-1, 0.5, 1, NaN, Infinity])("rejects invalid corruption deck index %s without spending RNG", (index) => {

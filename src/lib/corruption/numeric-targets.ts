@@ -2,6 +2,7 @@ import {
   getCardDescription,
   renderCardDescription,
   type BattleCard,
+  type BattleCardEffect,
   type CardMagnitudeReference,
   type CardEffectAddress,
 } from "@/lib/game-data";
@@ -17,7 +18,12 @@ export interface CorruptionTarget extends CardEffectAddress {
   affectsCost: boolean;
 }
 
-const COST_EFFECT_KINDS = new Set(["self-damage", "lose-health", "lose-mana", "lose-max-mana"]);
+export const CORRUPTION_COST_EFFECT_KINDS: ReadonlySet<BattleCardEffect["kind"]> = new Set([
+  "self-damage",
+  "lose-health",
+  "lose-mana",
+  "lose-max-mana",
+]);
 
 export function getEditableCorruptionTargets(card: BattleCard): CorruptionTarget[] {
   const seen = new Set<string>();
@@ -31,7 +37,7 @@ export function getEditableCorruptionTargets(card: BattleCard): CorruptionTarget
     seen.add(id);
     let affectsCost = false;
     const edits = magnitude.references.map((entry): NumericEffectEdit => {
-      affectsCost ||= COST_EFFECT_KINDS.has(entry.kind);
+      affectsCost ||= CORRUPTION_COST_EFFECT_KINDS.has(entry.kind);
       return {
         ...entry,
         expectedValue: value * (entry.multiplier ?? 1),
