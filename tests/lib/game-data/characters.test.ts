@@ -1,17 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { cardLibrary, getCardKeywords } from "@/lib/game-data";
+import { cardById, getCardKeywords } from "@/lib/game-data";
 import { characters, getStartingDeck } from "@/lib/game-data/characters";
 
 describe("starting decks", () => {
   it("gives each hero a complete playable deck covering its advertised keywords", () => {
-    const cardIds = new Set(cardLibrary.map((card) => card.id));
     for (const [id, hero] of Object.entries(characters)) {
       const deck = getStartingDeck(hero.id);
       expect(deck, id).toHaveLength(id === "wildcard" ? 0 : id === "alchemist" ? 10 : 7);
-      expect(
-        deck.every((card) => cardIds.has(card.id)),
-        id,
-      ).toBe(true);
+      for (const card of deck) {
+        expect(card, id).toEqual(cardById[card.id]);
+      }
       const deckKeywords = new Set(deck.flatMap(getCardKeywords));
       expect(
         hero.keywords.filter((keyword) => !deckKeywords.has(keyword)),

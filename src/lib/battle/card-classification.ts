@@ -101,6 +101,7 @@ export function effectTarget(effect: BattleCardEffect): "player" | "enemy" | nul
     case "remove-enemy-armor":
     case "multiply-enemy-status":
     case "purge-enemy":
+    case "halve-next-enemy-attack":
     case "weaken-next-hit":
     case "remove-enemy-block":
     case "preserve-enemy-poison":

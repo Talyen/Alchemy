@@ -47,7 +47,7 @@ function finalizePlayerTurn(state: BattleState, combatTexts: CombatTextEvent[], 
   return { state: finalState, combatTexts, playerTurnSkipped: isCcControlled(finalState.playerCC) };
 }
 
-function beginEnemyPhase(state: BattleState, manaAtTurnEnd: number): BattleState {
+function prepareTurnHandoff(state: BattleState, manaAtTurnEnd: number): BattleState {
   return deliverPendingHandCards(
     refillEmptyDrawPile({
       ...state,
@@ -67,7 +67,7 @@ function resolveHasteTurn(state: BattleState, manaAtTurnEnd: number) {
   };
   return {
     kind: "haste" as const,
-    ...finalizePlayerTurn(nextState, combatTexts, { preserveBlock: true, manaAtTurnEnd }),
+    ...finalizePlayerTurn(nextState, combatTexts, { hasteTurn: true, manaAtTurnEnd }),
     enemyTurnStartCombatTexts: [] as CombatTextEvent[],
     enemyResolutionCombatTexts: [] as CombatTextEvent[],
     enemyPerformedAbility: false,
@@ -191,7 +191,7 @@ export function endPlayerTurn(state: BattleState): EndPlayerTurnResolution {
     };
   }
   const turnEndedState = reducePlayerSkipTurns(afterPlayerTurn);
-  const nextState = beginEnemyPhase(turnEndedState, state.mana);
+  const nextState = prepareTurnHandoff(turnEndedState, state.mana);
 
   if (turnEndedState.playerStatuses.haste > 0) {
     const result = resolveHasteTurn(nextState, state.mana);

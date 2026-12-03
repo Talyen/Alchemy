@@ -25,6 +25,7 @@ export const SIMPLE_EFFECT_DEFINITIONS = [
     companionIfAbsent: z.boolean().optional(),
   }),
   defineAmountEffect("draw-cards"),
+  defineFlagEffect("halve-next-enemy-attack"),
   defineAmountEffect("weaken-next-hit"),
   defineFlagEffect("next-hit-crit"),
   defineFlagEffect("next-hit-leech"),

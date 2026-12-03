@@ -61,6 +61,7 @@ export function potionUtility(card: BattleCard): number {
       case "draw-keyword-card":
       case "heal-after-damage":
       case "heal-from-cleansed-bleed":
+      case "halve-next-enemy-attack":
       case "weaken-next-hit":
       case "keep-block":
       case "prevent-stun-or-freeze":

@@ -1,1 +1,1 @@
-export { applyCardEffects } from "./registry";
+export { applyCardEffects, resolveScheduledCardEffects } from "./registry";

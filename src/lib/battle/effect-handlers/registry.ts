@@ -1,14 +1,15 @@
-import { resolveReactionAction } from "../action-context";
+import { scheduleCardEffects } from "../card-utility-resolution";
+import { resolveReactionAction, resolveSecondaryAction } from "../action-context";
 import { resolveBattleSequence } from "../battle-sequence";
 import { applyPotionMultiplier, cardPotionMultiplier } from "../amount-helpers";
 import { mergeCombatText, emitNoticeText } from "../combat-text-events";
 import { resolvePendingBattleReactions } from "../enemy-attack-damage";
 import { resolveCompanionTurnStart } from "../companion-effects";
 import { hasEncounterBenefit } from "../encounter-trait-state";
-import { isPlayerDefeated } from "../battle-outcome";
+import { getBattleOutcome, isPlayerDefeated } from "../battle-outcome";
 import type { BattleCard, BattleCardEffect, BattleCardEffectKind } from "@/lib/game-data";
 import { isRecursiveBattleCardEffectKind } from "@/lib/game-data";
-import type { BattleState, CombatTextEvent } from "../types";
+import type { BattleState, CombatTextEvent, PendingTurnStartPulse } from "../types";
 import { getBattleRng, rollChance } from "@/lib/rng";
 import { logError } from "../../error-logger";
 import {
@@ -157,21 +158,7 @@ function resolveSingleEffect(
     emitNoticeText(combatTexts, "player", "scheduled", "", {
       ...(context.feedback ? { feedback: context.feedback } : {}),
     });
-    return {
-      ...state,
-      pendingTurnStartEffects: [
-        ...state.pendingTurnStartEffects,
-        {
-          remainingTurns: effect.remainingTurns,
-          effects: effect.effects,
-          sourceCard: {
-            id: card.id,
-            ...(card.consume !== undefined ? { consume: card.consume } : {}),
-            ...(card.tags !== undefined ? { tags: card.tags } : {}),
-          },
-        },
-      ],
-    };
+    return scheduleCardEffects(state, card, { remainingTurns: effect.remainingTurns, effects: effect.effects });
   }
 
   return applyEffectByKind(state, card, effect, potionMult, combatTexts, context);
@@ -220,6 +207,7 @@ function ineffectiveEffectFeedback(effect: BattleCardEffect): CombatTextEvent | 
     case "draw-keyword-card":
     case "heal-after-damage":
     case "heal-from-cleansed-bleed":
+    case "halve-next-enemy-attack":
     case "weaken-next-hit":
     case "keep-block":
     case "prevent-stun-or-freeze":
@@ -326,4 +314,27 @@ export function applyCardEffects(
 ): BattleState {
   return resolveReactionAction(state, (current) => ({ state: resolveCardEffects(current, card, combatTexts, context) }))
     .state;
+}
+
+export function resolveScheduledCardEffects(
+  state: BattleState,
+  pulses: readonly PendingTurnStartPulse[],
+  combatTexts: CombatTextEvent[],
+  fallback: Pick<BattleCard, "id" | "title">,
+): BattleState {
+  return resolveSecondaryAction(state, "delayed-card", (current) => {
+    for (const pulse of pulses) {
+      if (getBattleOutcome(current) !== null) break;
+      const card: BattleCard = {
+        ...fallback,
+        art: "",
+        descriptionLines: [],
+        cost: 0,
+        ...pulse.sourceCard,
+        effects: pulse.effects,
+      };
+      current = applyCardEffects(current, card, combatTexts, { manaAtStart: current.mana, origin: "triggered-card" });
+    }
+    return current;
+  });
 }
