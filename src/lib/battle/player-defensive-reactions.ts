@@ -128,11 +128,8 @@ export function applyBlockedAttackRetaliation(
   combatTexts: CombatTextEvent[],
   blockDepleted: boolean,
 ): BattleState {
-  if (state.enemyHealth <= 0 || state.playerHealth <= 0) return state;
-  if (state.talentEffects.holyReflectionBlockLostPercent > 0) {
-    return blockDepleted ? resolvePlayerHit(state, { source: "reflected-holy", blockLost }, combatTexts) : state;
-  }
-  return state;
+  if (!blockDepleted || state.enemyHealth <= 0 || state.playerHealth <= 0) return state;
+  return resolvePlayerHit(state, { source: "reflected-holy", blockLost }, combatTexts);
 }
 
 export function applyPlayerDefensiveReactions(

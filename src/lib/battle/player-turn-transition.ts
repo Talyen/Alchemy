@@ -3,7 +3,7 @@ import { resetTurnFlags } from "./combat-flags";
 import { emitNoticeText, emitDamageText } from "./combat-text-events";
 import { resolveSecondaryAction } from "./action-context";
 import { resolvePendingBattleReactions } from "./enemy-attack-damage";
-import { hasEncounterBenefit, hasEnemyTrait } from "./encounter-trait-state";
+import { getEnemyTraitSet, getLabyrinthThornsTrait, hasEncounterBenefit } from "./encounter-trait-state";
 import { HALF_DIVISOR, LABYRINTH_MODIFIER_CONFIG, PERCENT_DENOMINATOR } from "../game-constants";
 import type { BattleCard } from "@/lib/game-data";
 import { processArcheryEchoes } from "./unique-card-effects";
@@ -138,19 +138,14 @@ function resetPlayerTurnState(state: BattleState, options?: PlayerTurnTransition
 }
 
 export function resetEnemyTurnState(state: BattleState): BattleState {
-  const thornsMinimum = hasEnemyTrait(state, "briar-crown")
-    ? LABYRINTH_MODIFIER_CONFIG.bossThornsMinimum
-    : hasEnemyTrait(state, "thornhide")
-      ? LABYRINTH_MODIFIER_CONFIG.enemyThornsMinimum
-      : 0;
+  const traits = getEnemyTraitSet(state);
+  const thornsMinimum = getLabyrinthThornsTrait(traits)?.minimum ?? 0;
   return {
     ...state,
     enemyStatuses: { ...state.enemyStatuses, thorns: Math.max(state.enemyStatuses.thorns, thornsMinimum) },
     enemyMitigation: {
       ...state.enemyMitigation,
-      block: hasEnemyTrait(state, "entrenched")
-        ? state.enemyMitigation.block
-        : decayHalvedStatus(state.enemyMitigation.block),
+      block: traits.has("entrenched") ? state.enemyMitigation.block : decayHalvedStatus(state.enemyMitigation.block),
     },
   };
 }

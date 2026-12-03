@@ -12,7 +12,7 @@ import { SEPTIC_SPLIT_CHANCE_PERCENT } from "../game-constants";
 import { removePlayerArmor } from "./status-helpers";
 import { applyArmorLossAttackRetaliation } from "./player-defensive-reactions";
 import type { BattleState, CombatTextEvent } from "./types";
-import { hasEnemyTrait } from "./encounter-trait-state";
+import { getEnemyTraitSet, getLabyrinthThornsTrait, hasEnemyTrait } from "./encounter-trait-state";
 import { getBattleOutcome } from "./battle-outcome";
 import { setEnemyStatus } from "./status-state";
 import { writeCombatFlag as setFlag } from "./action-context";
@@ -179,13 +179,9 @@ export function applyEncounterThorns(state: BattleState, combatTexts: CombatText
   const legacyThorns = state.flags.legacyEnemyThornsReady ? 1 : 0;
   const amount = Math.max(0, state.enemyStatuses.thorns - legacyThorns);
   if (amount === 0) return state;
-  const id = hasEnemyTrait(state, "briar-crown")
-    ? "briar-crown"
-    : hasEnemyTrait(state, "thornhide")
-      ? "thornhide"
-      : null;
+  const trait = getLabyrinthThornsTrait(getEnemyTraitSet(state));
   return processEnemyDamageEffect(
-    setEnemyStatus(id ? recordEnemyAbilityActivation(state, id) : state, "thorns", legacyThorns),
+    setEnemyStatus(trait ? recordEnemyAbilityActivation(state, trait.id) : state, "thorns", legacyThorns),
     { kind: "damage", damageType: "nature", amount },
     combatTexts,
   );

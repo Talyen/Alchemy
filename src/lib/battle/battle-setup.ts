@@ -1,3 +1,4 @@
+import { getEnemyTraitSet, getLabyrinthThornsTrait } from "./encounter-trait-state";
 import { resolvePendingBattleReactions } from "./enemy-attack-damage";
 import { applyHealingWithCombatText } from "./player-rewards";
 import { addForgeToPlayer, applyArmorReward, applyBlockReward } from "./status-player";
@@ -116,16 +117,6 @@ function resolveStartingEnemyMitigation(
   };
 }
 
-function resolveStartingEnemyThorns(traits: BestiaryEntry["traits"]): number {
-  let thorns = 0;
-  for (const trait of traits) {
-    if (trait.id === "briar-crown") return LABYRINTH_MODIFIER_CONFIG.bossThornsMinimum;
-    if (trait.id === "thornhide") thorns = LABYRINTH_MODIFIER_CONFIG.enemyThornsMinimum;
-    else if (trait.id === "thorns" && thorns === 0) thorns = 1;
-  }
-  return thorns;
-}
-
 export function createBattleStartState(
   options: CreateBattleStateOptions,
   combatTexts: CombatTextEvent[] = [],
@@ -177,6 +168,8 @@ export function createBattleStartState(
   const openingArmor =
     battleTalents.startArmor + battleGearEffects.startArmor + (battleTalents.manaShellActive ? mana : 0);
   const openingBlock = startBlock + battleGearEffects.startBlock + (battleTalents.manaBulwarkActive ? mana : 0);
+  const traits = getEnemyTraitSet({ currentEnemy: battleEnemy });
+  const legacyEnemyThornsReady = traits.has("thorns");
   const baseState = defaultBattleState();
   const state: BattleState = {
     ...baseState,
@@ -205,14 +198,14 @@ export function createBattleStartState(
     },
     enemyStatuses: {
       ...baseState.enemyStatuses,
-      thorns: resolveStartingEnemyThorns(battleEnemy.traits),
+      thorns: getLabyrinthThornsTrait(traits)?.minimum ?? (legacyEnemyThornsReady ? 1 : 0),
     },
     activeCompanion: startCompanion ? (companionLibrary[startCompanionId] ?? companionLibrary["wolf"]) : null,
     currentEnemy: battleEnemy,
     talentEffects: battleTalents,
     trinketEffects,
     gearEffects: battleGearEffects,
-    flags: { ...baseState.flags, legacyEnemyThornsReady: battleEnemy.traits.some((trait) => trait.id === "thorns") },
+    flags: { ...baseState.flags, legacyEnemyThornsReady },
     discoveredCardIds: battleDiscovered,
     difficultyModifiers: battleDiffs,
     rng: activeRng,

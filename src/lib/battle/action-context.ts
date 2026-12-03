@@ -1,7 +1,7 @@
 import { FLAG_DEFINITIONS } from "./combat-flags";
 import type { BattleState, CombatFlags } from "./types/state-types";
 
-export type SecondaryActionSource = "companion" | "repeat" | "delayed-card" | "retaliation" | "reward";
+export type SecondaryActionSource = "companion" | "repeat" | "delayed-card" | "reward";
 
 /** Execution scope, never persisted. Secondary actions cannot spend a played card's bonuses. */
 export interface BattleActionContext {
