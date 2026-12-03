@@ -45,8 +45,8 @@ export const characters: Record<CharacterId, CharacterDefinition> = {
     startingDeck: resolveDeck([
       "wolf-companion",
       "pack-tactics",
-      "shield-scarab-companion",
-      "venom-arrow",
+      "lightning-arrow",
+      "predators-focus",
       "sap-arrow",
       "concussive-shot",
       "ice-shot",
