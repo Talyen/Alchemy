@@ -60,8 +60,10 @@ press_gallery = (
 )
 press_order = tuple(number for _, _, group in press_gallery for number in group)
 home_detail_shots = (12, 13)
-card_count = sum(key.startswith("catalog.cardLibrary.") and key.endswith(".title") for key in set(catalog["messages"]) | set(catalog["aliases"]))
-stats = ((card_count, "cards"), (6, "reactions"), (200, "talents"), (len(hero_ids), "heroes"), (24, "trinkets"), (len(companion_ids), "companions"))
+catalog_keys = catalog["messages"].keys() | catalog["aliases"].keys()
+card_count = sum(key.startswith("catalog.cardLibrary.") and key.endswith(".title") for key in catalog_keys)
+trinket_count = sum(key.startswith("catalog.trinketLibrary.") and key.endswith(".title") for key in catalog_keys)
+stats = ((card_count, "cards"), (6, "reactions"), (200, "talents"), (len(hero_ids), "heroes"), (trinket_count, "trinkets"), (len(companion_ids), "companions"))
 press_stat_groups = (
     ("combat", ("cards", "reactions"), ("fireball", "frostbolt", "blackjack")),
     ("progression", ("talents", "trinkets"), ("talent-forge", "lucky-clover")),

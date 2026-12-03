@@ -87,6 +87,20 @@ describe("approved Trinket effects", () => {
     expect(immune.enemyStatuses.burn).toBe(4);
   });
 
+  it("keeps Banked Ember for the first natural Burn tick after Quench Tongs", () => {
+    const quenched = play("frostbolt", ["quench-tongs"], {
+      enemyStatuses: { burn: 8, freeze: 50 },
+      gearEffects: { firstBurnTickPreserve: 2 },
+    });
+    expect(quenched.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
+    expect(quenched.enemyStatuses.burn).toBe(4);
+
+    const firstNaturalTick = tickEnemyStatuses(quenched, []);
+    expect(firstNaturalTick.enemyHealth).toBe(quenched.enemyHealth - 4);
+    expect(firstNaturalTick.enemyStatuses.burn).toBe(4);
+    expect(tickEnemyStatuses(firstNaturalTick, []).enemyStatuses.burn).toBe(2);
+  });
+
   it("preserves the full Frostfire payoff and strips Armor on a prepared Freeze", () => {
     const prepared = {
       enemyHealth: 100,

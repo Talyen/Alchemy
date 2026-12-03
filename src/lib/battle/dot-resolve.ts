@@ -125,18 +125,16 @@ export function tickEnemyBurn(state: BattleState, combatTexts: CombatTextEvent[]
     periodic: true,
     ...(damage > state.enemyHealth ? { healthLost: state.enemyHealth } : {}),
   });
+  const firstNaturalTick = natural && !state.flags.bankedEmberTickSpent;
   let remaining = burn;
   const preservesBurn =
     state.talentEffects.burnPreventDecayChance > 0 &&
     rollBattleChance(state.talentEffects.burnPreventDecayChance, state);
   if (!preservesBurn && !hasEncounterBenefit(state, "eternal-flame")) {
     remaining = decayHalvedStatus(burn);
-    if (!state.flags.bankedEmberTickSpent)
-      remaining = Math.min(burn, remaining + state.gearEffects.firstBurnTickPreserve);
+    if (firstNaturalTick) remaining = Math.min(burn, remaining + state.gearEffects.firstBurnTickPreserve);
   }
-  const ticked = state.flags.bankedEmberTickSpent
-    ? state
-    : { ...state, flags: { ...state.flags, bankedEmberTickSpent: true } };
+  const ticked = firstNaturalTick ? { ...state, flags: { ...state.flags, bankedEmberTickSpent: true } } : state;
   return dealEnemyDotTick(
     ticked,
     "burn",

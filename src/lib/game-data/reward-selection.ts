@@ -64,10 +64,8 @@ export function selectRewardCards(
   exclude: BattleCard[] = [],
   rng: () => number,
   seedKeywords: KeywordId[] = [],
-  { extraChoices = 0 }: { extraChoices?: number } = {},
 ): BattleCard[] {
-  const totalChoices = count + extraChoices;
-  if (totalChoices <= 0) return [];
+  if (count <= 0) return [];
   const excludedIds = exclude.length ? new Set<string>() : null;
   if (excludedIds) for (const card of exclude) excludedIds.add(card.id);
   const pool = excludedIds ? allCards.filter((card) => !excludedIds.has(card.id)) : allCards;
@@ -88,7 +86,6 @@ export function selectRewardCards(
   const randomPool = weightedCandidates ? shuffleInPlace(weightedCandidates, rng) : shuffle(effectiveCandidates, rng);
   const selected: BattleCard[] = [];
   const freq = buildKeywordFrequency(deck, seedKeywords);
-  // The ordinary offer keeps its existing affinity pool when an effect adds choices.
   const affinityPool = buildAffinityPool(
     effectiveCandidates,
     deck,
@@ -98,18 +95,18 @@ export function selectRewardCards(
     boostCompanions ? REWARD_SELECTION_CONFIG.companionlessScoreBonus : 0,
   );
 
-  for (let i = 0; i < totalChoices; i++) {
+  for (let i = 0; i < count; i++) {
     const preferredPool = rng() >= REWARD_RANDOM_CHANCE_FRACTION ? affinityPool : randomPool;
     const chosenCard = pickRandom(preferredPool.length > 0 ? preferredPool : randomPool, rng);
     if (!chosenCard) break;
     selected.push(chosenCard);
-    if (selected.length >= totalChoices) break;
+    if (selected.length >= count) break;
     removeChosenCard(affinityPool, chosenCard.id);
     removeChosenCard(randomPool, chosenCard.id);
   }
 
   // Ownership changes preference, not the number of promised choices.
-  if (selected.length < totalChoices) {
+  if (selected.length < count) {
     const selectedIds = new Set<string>();
     for (const card of selected) selectedIds.add(card.id);
     for (const card of shuffleInPlace(
@@ -119,7 +116,7 @@ export function selectRewardCards(
       if (selectedIds.has(card.id)) continue;
       selected.push(card);
       selectedIds.add(card.id);
-      if (selected.length >= totalChoices) break;
+      if (selected.length >= count) break;
     }
   }
 

@@ -38,22 +38,16 @@ export function buildWishOptions(
   }
   const guaranteed = undiscovered.length > 0 ? selectRewardCards(fullDeck, undiscovered, 1, [], battleRng) : [];
   const selected = [...guaranteed];
-  const extraChoices = card
-    ? Math.min(state.trinketEffects.extraCardWishChoices, Math.max(0, candidates.length - baseCount))
-    : 0;
   const remaining = selectRewardCards(
     fullDeck,
     candidates,
     Math.min(baseCount, candidates.length) - guaranteed.length,
     guaranteed,
     battleRng,
-    undefined,
-    { extraChoices },
   );
   for (const candidate of remaining) selected.push(candidate);
 
-  // The final choices can come from Oracle's Mirror. Use an ordinary slot.
-  const ordinarySlot = Math.min(baseCount, selected.length) - 1;
+  const ordinarySlot = selected.length - 1;
   if (
     state.gearEffects.wishGuaranteesConsume > 0 &&
     ordinarySlot >= guaranteed.length &&
@@ -62,6 +56,13 @@ export function buildWishOptions(
     const consumePool = candidates.filter((candidate) => candidate.consume);
     const [offering] = selectRewardCards(fullDeck, consumePool, 1, selected, battleRng);
     if (offering) selected[ordinarySlot] = offering;
+  }
+
+  // Complete the ordinary offer, including Book of Offerings, before drawing bonus choices.
+  if (card && state.trinketEffects.extraCardWishChoices > 0) {
+    selected.push(
+      ...selectRewardCards(fullDeck, candidates, state.trinketEffects.extraCardWishChoices, selected, battleRng),
+    );
   }
 
   if (state.talentEffects.wishCardsUpgraded) {

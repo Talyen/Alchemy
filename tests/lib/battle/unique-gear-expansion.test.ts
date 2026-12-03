@@ -412,24 +412,26 @@ describe("Unique Gear expansion", () => {
     expect(advanceToPlayerTurn(state).playerStatuses.block).toBe(21);
   });
 
-  it("Book of Offerings inserts into ordinary Wish choices without replacing the extra choice from Oracle's Mirror", () => {
+  it("Oracle's Mirror appends a distinct choice to the completed Book of Offerings offer", () => {
     const card = cardById["wishing-potion"]!;
-    let baseline: BattleCard[] = [];
-    let seed = 0;
-    for (; seed < 100; seed += 1) {
-      baseline = buildWishOptions(battle({ rng: seededRng(seed), trinketEffects: { extraCardWishChoices: 1 } }), card);
-      if (baseline.length > 1 && baseline.every((candidate) => !candidate.consume)) break;
-    }
-    expect(seed).toBeLessThan(100);
-    const state = battle({
-      rng: seededRng(seed),
-      trinketEffects: { extraCardWishChoices: 1 },
-      gearEffects: { wishGuaranteesConsume: 1 },
-    });
-    const withBook = applyWishEffect(state, card, 1, []).wishOptions!;
-    expect(withBook).toHaveLength(baseline.length);
-    expect(withBook.at(-1)?.id).toBe(baseline.at(-1)?.id);
-    expect(withBook.slice(0, -1).some((candidate) => candidate.consume)).toBe(true);
+    const offer = (extraCardWishChoices: number) =>
+      applyWishEffect(
+        battle({
+          rng: seededRng(9),
+          trinketEffects: { extraCardWishChoices },
+          gearEffects: { wishGuaranteesConsume: 1 },
+        }),
+        card,
+        1,
+        [],
+      ).wishOptions!;
+    const ordinary = offer(0);
+    const widened = offer(1);
+
+    expect(ordinary.some((candidate) => candidate.consume)).toBe(true);
+    expect(widened.slice(0, ordinary.length)).toEqual(ordinary);
+    expect(widened).toHaveLength(ordinary.length + 1);
+    expect(new Set(widened.map(({ id }) => id)).size).toBe(widened.length);
   });
   it.each([
     { element: "freeze", roll: 0.25, health: 200, block: 96 },
