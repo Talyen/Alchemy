@@ -1,3 +1,4 @@
+import { ciTimeout } from "../helpers/ci-timeout";
 import { describe, expect, it } from "vitest";
 import { lintFixture, lintFixtures } from "../helpers/lint-fixture";
 
@@ -501,7 +502,3 @@ it("keeps generic Gear mutation out of consumers while allowing domain commands"
     [1, 2],
   );
 });
-
-function ciTimeout(ms: number) {
-  return process.env.CI ? 0 : ms;
-}

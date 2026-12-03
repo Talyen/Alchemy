@@ -6,12 +6,7 @@ import { defaultTrinketEffects, computeTrinketManifest, getTrinketEffectValue } 
 import { defaultBattleState } from "@/lib/battle";
 import { createEmptyGearEffectManifest, GEAR_CHANCE_EFFECT_KEYS, GEAR_NUMERIC_EFFECT_KEYS } from "@/lib/gear";
 import { normalizePersistedBattleState } from "@/lib/validation/normalize-persisted-battle-state";
-import {
-  canBondCompanion,
-  companionSummonCardId,
-  companionTierItems,
-  COMPANION_BOND_TIERS,
-} from "@/lib/homestead/companions";
+import { canBondCompanion, companionTierItems, COMPANION_BOND_TIERS } from "@/lib/homestead/companions";
 import { emptyInventory } from "@/lib/homestead/inventory";
 import { tryUpgradeTierItem } from "@/lib/homestead/upgrades";
 
@@ -94,7 +89,7 @@ it("Companion price reads cannot turn a later Bond purchase into a free upgrade"
     Reflect.set(cost, "food", 0);
     Reflect.set(item.tiers[0]!.cost, "food", 0);
     const inventory = emptyInventory();
-    expect(canBondCompanion("wolf", [companionSummonCardId("wolf")!], {}, inventory)).toBe(false);
+    expect(canBondCompanion(item, ["wolf-companion"], {}, inventory)).toBe(false);
     expect(tryUpgradeTierItem(item, 0, inventory).ok).toBe(false);
     expect(tryUpgradeTierItem(item, 0, { ...inventory, food: original })).toMatchObject({
       ok: true,

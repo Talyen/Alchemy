@@ -1,3 +1,4 @@
+import { ciTimeout } from "../helpers/ci-timeout";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -28,7 +29,3 @@ it(
   },
   ciTimeout(20000),
 );
-
-function ciTimeout(ms: number) {
-  return process.env.CI ? 0 : ms;
-}

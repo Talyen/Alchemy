@@ -48,6 +48,7 @@ export const LOCAL_CHECK_INPUTS = Object.freeze([
   "package-lock.json",
   "vitest.local.config.ts",
   "vitest.config.ts",
+  "tests/helpers/ci-timeout.ts",
   "oxlint.config.ts",
   "lint",
   "tsconfig.test.json",

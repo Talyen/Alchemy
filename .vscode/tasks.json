@@ -17,7 +17,7 @@
       "type": "process",
       "command": "npm",
       "problemMatcher": [],
-      "args": ["run", "test:full", "--", "${input:testFile}"]
+      "args": ["run", "test:unit", "--", "${input:testFile}"]
     },
     {
       "label": "test:e2e:critical",
@@ -30,7 +30,7 @@
     {
       "id": "testFile",
       "type": "promptString",
-      "description": "Vitest file path (e.g. tests/lib/battle/foo.test.ts)"
+      "description": "Vitest file path (e.g. tests/scripts/vitest-projects.test.ts)"
     }
   ]
 }

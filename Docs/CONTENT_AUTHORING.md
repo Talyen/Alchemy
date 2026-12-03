@@ -208,21 +208,13 @@ One definition powers a permanent Armory Trinket and a run-scoped **Boon**. Both
 
 ## Add a new companion
 
-Companion combat and descriptions share `getModifiedCompanionEffects()` in `src/lib/game-data/companions.ts`, which applies Bond and the supplied damage modifiers together. Follow [Companion Bond rules](./GAME_RULES.md#companion-bond) for progression and displayed effects; Bond levels and costs retain their existing save representation.
+1. Add the stable ID to `CompanionId` in `src/lib/game-data/types.ts` and define the Companion in `companionLibrary` in `src/lib/game-data/companions.ts`. Supply its title, [art](./WORKFLOWS-ASSETS.md#add-or-replace-game-art), and at least one turn-start effect.
+2. Register the summon sound in `src/lib/audio/sound-registry.ts` under the generated card ID (`<companion-id>-companion`). See the [audio contract](./AUDIO.md#runtime-contract).
+3. Check the displayed effects in `tests/lib/game-data/companions.test.ts`. For a Companion with special Bond scaling, update `getModifiedCompanionEffects()` and its descriptions together. See the [Companion Bond rules](./GAME_RULES.md#companion-bond).
 
-Summon cards omit `consume`; their summon effect routes them to the battle-removed pile after play. Companion utility cards retain ordinary discard behavior unless explicitly authored with Consume. Do not add Companion exceptions to Consume tooltips.
+The catalog entry generates the summon card, starting Bond level, and Homestead upgrade entry. All Companions use the shared Bond costs in `src/lib/homestead/companions.ts`. Summon cards omit `consume` because summoning already removes the card for the battle. Companion utility cards follow ordinary discard and Consume rules.
 
-`defaultCompanionBondLevels` derives zero values from `companionLibrary`; talent and Homestead defaults both copy that map, so new Companions need no separate default registration. If Bond behavior differs from the shared scaling, update `getModifiedCompanionEffects()` and its descriptions together; change Homestead tiers or costs only when intended.
-
-- **1. Add companion ID to `CompanionId` union** — `src/lib/game-data/types.ts`
-- **2. Add art via the [asset workflow § Add or replace game art](./WORKFLOWS-ASSETS.md#add-or-replace-game-art)** — `src/lib/game-data/assets.ts`
-- **3. Define companion in `companionLibrary` record** — `src/lib/game-data/companions.ts`
-- **4. Add summon card via `summonCompanionCard()` in `cardLibrary` (`src/lib/game-data/cards/library/companions.ts`)** — `src/lib/game-data/cards/card-builders.ts` — companion must have **at least one** `turnStartEffects` entry
-- **5. Give the summon card a stable, unique string ID** — `src/lib/game-data/cards/library/companions.ts`; the assembled `cardLibrary` checks uniqueness
-- **6. Register the summon-card sound** — add the Companion’s summon card to `src/lib/audio/sound-registry.ts` as required by the [audio contract](./AUDIO.md#runtime-contract).
-- **7. Update description lines** — `tests/lib/game-data/companions.test.ts` guards companion copy
-
-Run `npm run content:audit` before handing off (companion record checks, summon-card parity, typography).
+Run `npm run content:audit` to check the Companion definition, summon card, and typography.
 
 ---
 
@@ -250,12 +242,11 @@ New keywords still follow [Add a new keyword](./CONTENT_AUTHORING.md#add-a-new-k
 ## Add a homestead upgrade
 
 1. Add `BuildingId` / `FarmId` / `ResearchId` — `src/lib/homestead/types.ts`
-2. Define the item in `src/lib/homestead/data.ts` with `stackingUpgrade` from `data-builders.ts`. Supply four authored tier costs, reusing a matching cost ladder when appropriate, plus per-tier incremental effects and cumulative description callbacks. Upgrades with unequal tier increments pass a per-tier effect builder `(tierOneBased) => effects` instead of a flat object, as Detect Magic does for its Astral chance.
+2. Define the item in `src/lib/homestead/data.ts` with `stackingUpgrade` from `data-builders.ts`. Pass the first tier’s material cost to `scaledMaterialCosts` to generate the four prices. Supply the incremental effects and a cumulative description for each tier. For uneven increases, follow Detect Magic, which derives each increment and its displayed chance from the same table.
 3. Add effect keys only when existing keys cannot express the upgrade — `HomesteadEffectManifest` + `HOMESTEAD_BATTLE_*_KEYS` in `types.ts`. Battle numeric defaults derive from that key list; meta and record defaults live in `defaults.ts`
-4. Companion bond tiers (if companion) — `src/lib/homestead/companions.ts` (`COMPANION_BOND_TIERS` + `companionTierItems`) + `src/lib/game-data/companions.ts`
-5. Art & palette — Add `helpers.tsx:itemArt` entry in `src/features/alchemy/meta/screens/homestead/helpers.tsx` + art via the [asset workflow](./WORKFLOWS-ASSETS.md#add-or-replace-game-art)
-6. Change layout constants only for an intended layout change — `HOMESTEAD_CONFIG` in `helpers.tsx` (page capacities and landscape node width). Artwork retains its native aspect ratio under the [gallery contract](./UI_BROWSING.md#homestead-gallery).
-7. Check affected rules or interactions; saved-shape changes follow the [save contract](../src/features/alchemy/shared/storage/MIGRATIONS.md).
+4. Add the artwork to `itemArt` in `src/features/alchemy/meta/screens/homestead/helpers.tsx`. Follow the [asset workflow](./WORKFLOWS-ASSETS.md#add-or-replace-game-art).
+5. For layout changes, `HOMESTEAD_CONFIG` in the same file owns page capacities and landscape node width. The [gallery contract](./UI_BROWSING.md#homestead-gallery) covers artwork sizing.
+6. Check affected rules or interactions; saved-shape changes follow the [save contract](../src/features/alchemy/shared/storage/MIGRATIONS.md).
 
 Follow the [Homestead gameplay rules](./GAME_RULES.md#hit-resolution-and-pacing)
 and [manifest/progression contract](./TALENT_RULES.md#talent-manifests-and-progression)
@@ -263,8 +254,7 @@ for tier scaling and combat effects. The catalog in `src/lib/homestead/data.ts`
 owns each node's costs and resource bonuses; the [material reward policy](./ARMORY.md#materials-tuning)
 owns eligible sources and modifier order. Keep cumulative descriptions derived
 from the authored effects, using short clauses, capitalized keywords, and no
-terminal periods. Companion descriptions remain card-owned; the summon card must
-be discovered before bonding is permitted.
+terminal periods. For Companion Bonds, follow [Add a new companion](#add-a-new-companion).
 
 Homestead coverage lives in `tests/lib/homestead/`, the screen unit suites, and
 `tests/e2e/specs/homestead-flow.spec.ts`. Screen directories are excluded from

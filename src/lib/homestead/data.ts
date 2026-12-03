@@ -141,6 +141,8 @@ export const farmPlots: HomesteadFarm[] = [
   ),
 ];
 
+const detectMagicAstralChancePercent = [0, 3, 6, 10, 15] as const;
+
 export const researchUpgrades: HomesteadResearch[] = [
   stackingUpgrade(
     "leyline-energy",
@@ -154,8 +156,11 @@ export const researchUpgrades: HomesteadResearch[] = [
     "detect-magic",
     "Detect Magic",
     scaledMaterialCosts({ gems: 10 }),
-    (t) => ({ gearAstralChanceBonus: t <= 2 ? 0.03 : t === 3 ? 0.04 : 0.05, gemFindBonus: 0.1 }),
-    (t) => `Basic gear has a ${[3, 6, 10, 15][t - 1]}% chance to become Astral`,
+    (t) => ({
+      gearAstralChanceBonus: (detectMagicAstralChancePercent[t]! - detectMagicAstralChancePercent[t - 1]!) / 100,
+      gemFindBonus: 0.1,
+    }),
+    (t) => `Basic gear has a ${detectMagicAstralChancePercent[t]}% chance to become Astral`,
     (t) => `Find ${10 * t}% more Gems`,
   ),
   stackingUpgrade(

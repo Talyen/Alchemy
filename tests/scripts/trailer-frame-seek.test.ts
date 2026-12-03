@@ -1,3 +1,4 @@
+import { ciTimeout } from "../helpers/ci-timeout";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -71,7 +72,3 @@ it.skipIf(!available)(
   },
   ciTimeout(25_000),
 );
-
-function ciTimeout(ms: number) {
-  return process.env.CI ? 0 : ms;
-}

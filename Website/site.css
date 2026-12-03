@@ -2120,9 +2120,9 @@ dd {
   isolation: isolate;
   overflow: hidden;
   display: grid;
-  align-items: center;
+  align-items: start;
   min-width: 0;
-  padding: clamp(18px, 3vw, 38px);
+  padding: clamp(20px, 2.8vw, 34px);
   border: 1px solid #654b42;
   border-radius: 14px;
   background: #24191e;
@@ -2249,10 +2249,10 @@ dd {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(0deg, #1b1418f5 0%, #1b1418c8 44%, #1b141826 100%);
+  background: linear-gradient(0deg, #171115fa 0%, #171115e0 54%, #17111588 100%);
 }
 .homestead-buildings::after {
-  background: linear-gradient(0deg, #1b1418 0%, #1b1418b8 24%, #1b141800 70%);
+  background: linear-gradient(0deg, #171115f8 0%, #171115cc 26%, #17111500 68%);
 }
 .homestead-feature h3 {
   color: #ffe0a5;
@@ -2297,5 +2297,182 @@ dd {
   .portrait-shots {
     width: min(100%, 372px);
     margin-inline: auto;
+  }
+}
+
+/* Hero trailer switcher */
+.hero-media {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+.trailer-switcher {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.trailer-tab {
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #59463e;
+  border-radius: 8px;
+  background: rgb(25 20 23 / 82%);
+  color: #d4c4b6;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+.trailer-tab:hover {
+  background: #302527;
+  border-color: #8f725d;
+  color: #f4e6d4;
+}
+.trailer-tab[aria-pressed="true"] {
+  background: #3b2a2a;
+  border-color: var(--gold);
+  color: #ffe3b3;
+  box-shadow: inset 0 1px 0 rgb(220 182 132 / 28%);
+}
+
+/* Mobile companion alignment */
+@media (max-width: 780px) {
+  .roster-companions .roster-grid {
+    justify-content: flex-start;
+  }
+}
+
+/* Card inspect affordance */
+.card-example-trigger {
+  --frame-stroke-color: rgb(220 182 132 / 26%);
+}
+
+@media (max-width: 600px) {
+  .trailer-switcher {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+/* Home closing band */
+.closing-inner {
+  text-align: center;
+}
+.closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 14px;
+}
+.closing-actions .steam {
+  margin-top: 0;
+}
+
+/* Press kit features, artwork specs, and copy-email control */
+.press-features {
+  width: min(100%, 44rem);
+  margin: 0 auto 24px;
+  padding: clamp(16px, 2.4vw, 26px);
+  border: 1px solid #5a4a45;
+  border-radius: 12px;
+  background: #211a1e;
+  box-shadow: inset 0 1px 0 #dcb68438;
+}
+.press-features h3 {
+  font-size: clamp(20px, 2vw, 26px);
+  color: #f4dfbe;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.press-features ul {
+  margin: 0;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 10px;
+  color: #e4d6c8;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.press-features li::marker {
+  color: var(--gold);
+}
+.art-download {
+  grid-template-rows: auto 1fr auto auto;
+}
+.art-spec {
+  display: block;
+  margin-bottom: 6px;
+  color: #bdaea0;
+}
+.press-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.copy {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.copy-button {
+  min-inline-size: 47px;
+  min-block-size: 47px;
+  padding: 11px 14px;
+  border-color: #8c6f58;
+  color: var(--gold);
+  background: transparent;
+}
+.copy-button:hover {
+  border-color: var(--gold);
+  background: #382a28;
+}
+.copy-button svg:last-of-type {
+  display: none;
+}
+.copy-button[data-copied] svg:first-of-type {
+  display: none;
+}
+.copy-button[data-copied] svg:last-of-type {
+  display: block;
+  color: #acd86e;
+}
+.copy-tip {
+  position: absolute;
+  inset-block-end: calc(100% + 8px);
+  inset-inline-start: 50%;
+  translate: -50% 4px;
+  padding: 5px 10px;
+  border: 1px solid #8c6f58;
+  border-radius: 6px;
+  background: #1e191d;
+  color: #f4e5cc;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 150ms ease,
+    translate 150ms ease;
+}
+.copy-button:is([data-copied], [data-failed]) + .copy-tip {
+  opacity: 1;
+  translate: -50% 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy-tip {
+    transition: opacity 150ms ease;
+  }
+  .copy-tip,
+  .copy-button:is([data-copied], [data-failed]) + .copy-tip {
+    translate: -50% 0;
   }
 }

@@ -4,13 +4,18 @@ import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vitest/config";
 import { VITEST_MAX_WORKERS } from "./scripts/lib/verification/test-concurrency.mjs";
 import { SSR_OPTIMIZE_INCLUDE, VITE_ALIAS_PATH, VITE_ALIAS_TARGET } from "./scripts/lib/vite-aliases.mjs";
+import { ciTimeout } from "./tests/helpers/ci-timeout.ts";
+
+const timeouts = {
+  testTimeout: ciTimeout(5_000),
+  hookTimeout: ciTimeout(10_000),
+};
 
 const excludedTestPaths = ["tests/balance/**", "tests/playthrough/**"];
 const domTypeScriptPatterns = ["tests/**/*.dom.test.ts", "tests/**/use-*.test.ts", "tests/**/*-hook.test.ts"];
 const sharedProjectConfig = {
   restoreMocks: true,
-  testTimeout: process.env.CI ? 0 : 5_000,
-  hookTimeout: process.env.CI ? 0 : 10_000,
+  ...timeouts,
   slowTestThreshold: 1_000,
   pool: "threads" as const,
   deps: {
@@ -31,8 +36,7 @@ export default defineConfig({
     },
   },
   test: {
-    testTimeout: process.env.CI ? 0 : 5_000,
-    hookTimeout: process.env.CI ? 0 : 10_000,
+    ...timeouts,
     maxWorkers: Math.min(VITEST_MAX_WORKERS, Math.max(1, availableParallelism() - 1)),
     projects: [
       {

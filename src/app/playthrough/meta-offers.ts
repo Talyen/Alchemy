@@ -17,7 +17,6 @@ import {
 } from "@/features/alchemy/shared/stores/commands/meta-commands";
 import {
   canUnlockTalent,
-  cardLibrary,
   isCharacterUnlocked,
   isGameModeUnlocked,
   isProgressionFeatureUnlocked,
@@ -33,7 +32,7 @@ import {
   isGearCompatibleWithLoadoutSlot,
   type GearInstance,
 } from "@/lib/gear";
-import { companionTierItems } from "@/lib/homestead/companions";
+import { canBondCompanion, companionTierItems } from "@/lib/homestead/companions";
 import { buildings, farmPlots, researchUpgrades } from "@/lib/homestead/data";
 import { canUpgradeTierItem } from "@/lib/homestead/upgrades";
 import type { createSeededRng } from "@/lib/rng";
@@ -63,7 +62,7 @@ export function offerMetaChoices(
       "Unsupported configuration: hero or mode is locked; use an explicitly labeled fixture or earn the unlock",
     );
   if (isProgressionFeatureUnlocked("homestead", finished)) {
-    const discoveredCardIds = new Set(readProfileStore(gameSession).discoveredCardIds);
+    const { discoveredCardIds } = readProfileStore(gameSession);
     for (const item of buildings)
       if (canUpgradeTierItem(item, profile.constructedBuildings[item.id], profile.materialInventory))
         offer("building", item.id, 4, () => constructBuilding(item.id, gameSession));
@@ -74,14 +73,7 @@ export function offerMetaChoices(
       if (canUpgradeTierItem(item, profile.completedResearch[item.id], profile.materialInventory))
         offer("research", item.id, 3, () => completeResearch(item.id, gameSession));
     for (const item of companionTierItems)
-      if (
-        canUpgradeTierItem(item, profile.bondedCompanions[item.id], profile.materialInventory) &&
-        cardLibrary.some(
-          (card) =>
-            discoveredCardIds.has(card.id) &&
-            card.effects.some((effect) => effect.kind === "summon-companion" && effect.companionId === item.id),
-        )
-      )
+      if (canBondCompanion(item, discoveredCardIds, profile.bondedCompanions, profile.materialInventory))
         offer("bond", item.id, 3, () => bondCompanion(item.id, gameSession));
   }
   if (isProgressionFeatureUnlocked("talents", finished)) {

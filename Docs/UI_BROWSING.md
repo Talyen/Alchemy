@@ -99,8 +99,8 @@ Tooltips contain no controls and receive no focus; Tab moves between gallery
 controls. Clicking the artwork or pressing Enter/Space on it directly builds,
 upgrades, or bonds the node.
 
-Stars beside the name show purchased levels or bonds. Unbuilt nodes show
-their name, empty stars, first-tier benefits, and purchase cost. Preview benefits
+Stars beside the name show purchased levels or bonds. Unbuilt upgrades and discovered
+Companions at Bond 0 show their name, empty stars, first-tier benefits, and purchase cost. Preview benefits
 have partially muted text while retaining keyword hues; purchased benefits use full color.
 Each effect row starts with one icon aligned to its first line: 20px for effects
 and 24px for resources, matching the Build/Upgrade cost artwork. Icons reuse
@@ -110,7 +110,6 @@ discounts use a Gold price tag, and Astral chance uses a wand in Gems blue.
 Material bonuses use their first resource's artwork in the same leading slot,
 with colored resource names in the text and no repeated artwork. Icons retain
 their color in preview states.
-Unbonded Companions show their name, empty stars, and bond cost.
 Purchased nodes show current bonuses and Find 10/20/30/40% more resource quantities,
 with uniform effect-row spacing and no section headers or next-tier comparisons.
 Completed nodes show current benefits without costs; undiscovered Companions show

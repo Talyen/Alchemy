@@ -2,25 +2,19 @@ import type { MaterialInventory } from "./types";
 import type { TieredItem } from "./tiers";
 import { canAfford, subtractInventory } from "./inventory";
 
-function readNextTierCost(
-  item: TieredItem<string, { cost: MaterialInventory }> | undefined,
-  currentLevel: number,
-): MaterialInventory | null {
+function readNextTierCost(item: TieredItem | undefined, currentLevel: number): MaterialInventory | null {
   if (!item || currentLevel < 0 || currentLevel >= item.tiers.length) return null;
   const cost = item.tiers[currentLevel]?.cost;
   return cost ?? null;
 }
 
-export function getNextTierCost(
-  item: TieredItem<string, { cost: MaterialInventory }> | undefined,
-  currentLevel: number,
-): MaterialInventory | null {
+export function getNextTierCost(item: TieredItem | undefined, currentLevel: number): MaterialInventory | null {
   const cost = readNextTierCost(item, currentLevel);
   return cost ? { ...cost } : null;
 }
 
 export function canUpgradeTierItem(
-  item: TieredItem<string, { cost: MaterialInventory }> | undefined,
+  item: TieredItem | undefined,
   currentLevel: number,
   inventory: MaterialInventory,
 ): boolean {
@@ -29,7 +23,7 @@ export function canUpgradeTierItem(
 }
 
 export function tryUpgradeTierItem(
-  item: TieredItem<string, { cost: MaterialInventory }> | undefined,
+  item: TieredItem | undefined,
   currentLevel: number,
   inventory: MaterialInventory,
 ): { ok: boolean; inventory: MaterialInventory; nextLevel: number } {

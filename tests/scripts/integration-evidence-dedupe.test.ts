@@ -1,3 +1,4 @@
+import { ciTimeout } from "../helpers/ci-timeout";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -70,7 +71,3 @@ it("does not replace byte-identical files with different or unknown metadata", (
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
-
-function ciTimeout(ms: number) {
-  return process.env.CI ? 0 : ms;
-}

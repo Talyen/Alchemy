@@ -1,5 +1,5 @@
 import { type BattleCard, type CompanionId, getEffectiveCardDescriptionLines } from "@/lib/game-data";
-import { COMPANION_BOND_TIERS, COMPANION_MAX_TIER } from "@/lib/homestead/companions";
+import { companionTierItems, COMPANION_MAX_TIER } from "@/lib/homestead/companions";
 import { canAfford } from "@/lib/homestead/inventory";
 import { type MaterialInventory } from "@/lib/homestead/types";
 import { getNextTierCost } from "@/lib/homestead/upgrades";
@@ -57,7 +57,8 @@ export function getCompanionNode(
 ): HomesteadNodeModel {
   const companionId = getCompanionId(card);
   const level = companionId ? (bondedCompanions[companionId] ?? 0) : 0;
-  const cost = discovered && companionId && level < COMPANION_MAX_TIER ? (COMPANION_BOND_TIERS[level] ?? null) : null;
+  const item = companionTierItems.find((entry) => entry.id === companionId);
+  const cost = discovered ? getNextTierCost(item, level) : null;
   // Unowned nodes preview their first purchase; owned nodes describe the current tier.
   const descriptionBondLevels =
     companionId && level === 0 ? { ...bondedCompanions, [companionId]: 1 } : bondedCompanions;

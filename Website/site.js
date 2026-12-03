@@ -115,7 +115,11 @@ function positionCardTooltip() {
 
   const spaceAbove = anchor.top - inset;
   const spaceBelow = clientHeight - anchor.bottom - inset;
-  const placeAbove = spaceAbove >= height || (spaceBelow < height && spaceAbove > spaceBelow);
+  const cardsGrid = card.closest(".card-examples");
+  const intro = cardsGrid?.previousElementSibling;
+  const introBottom = intro ? intro.getBoundingClientRect().bottom + 8 : 0;
+  const overlapsIntro = anchor.top - height < introBottom;
+  const placeAbove = !overlapsIntro && (spaceAbove >= height || (spaceBelow < height && spaceAbove > spaceBelow));
   const preferredTop = placeAbove ? anchor.top - height : anchor.bottom;
   const centeredLeft = anchor.left + (anchor.width - width) / 2;
   tooltip.dataset.placement = placeAbove ? "above" : "below";
@@ -178,6 +182,89 @@ for (const player of players) {
       player.addEventListener(eventName, () => trackCard.classList.remove("is-playing"));
     }
   }
+}
+
+for (const switcher of document.querySelectorAll(".trailer-switcher")) {
+  const heroMedia = switcher.closest(".hero-media");
+  const video = heroMedia?.querySelector("video");
+  const tabs = [...switcher.querySelectorAll(".trailer-tab")];
+  if (!video || !tabs.length) continue;
+
+  for (const tab of tabs) {
+    tab.addEventListener("click", () => {
+      if (tab.getAttribute("aria-pressed") === "true") return;
+      for (const other of tabs) other.setAttribute("aria-pressed", String(other === tab));
+      video.pause();
+      const source = video.querySelector("source");
+      const track = video.querySelector("track");
+      const fallbackLink = video.querySelector("a");
+      video.poster = tab.dataset.poster;
+      video.setAttribute("aria-label", `Alchemy: ${tab.dataset.title}`);
+      if (source) source.src = tab.dataset.src;
+      if (track) track.src = tab.dataset.captions;
+      if (fallbackLink) fallbackLink.href = tab.dataset.src;
+      video.load();
+    });
+  }
+}
+
+const copyTimers = new WeakMap();
+let lastCopyAnnouncement = "";
+
+function reportCopy(button, ok) {
+  const tip = button.nextElementSibling;
+  if (!tip) return;
+  globalThis.clearTimeout(copyTimers.get(button));
+  button.removeAttribute("data-copied");
+  button.removeAttribute("data-failed");
+  let message = ok ? button.dataset.copiedLabel || "Copied" : button.dataset.failedLabel || "Copy failed";
+  if (message === lastCopyAnnouncement) message += "\u00A0";
+  lastCopyAnnouncement = message;
+  tip.textContent = "";
+  void button.offsetWidth;
+  button.setAttribute(ok ? "data-copied" : "data-failed", "");
+  globalThis.requestAnimationFrame(() => {
+    tip.textContent = message;
+  });
+  copyTimers.set(
+    button,
+    globalThis.setTimeout(() => {
+      button.removeAttribute("data-copied");
+      button.removeAttribute("data-failed");
+      tip.textContent = "";
+    }, 2000),
+  );
+}
+
+async function copyFromTarget(button, target) {
+  const text = target.matches("input, textarea") ? target.value : target.innerText.trim();
+  if (!text) return;
+  try {
+    await globalThis.navigator.clipboard.writeText(text);
+    reportCopy(button, true);
+  } catch {
+    reportCopy(button, false);
+  }
+}
+
+document.addEventListener(
+  "command",
+  (event) => {
+    if (event.command === "--copy" && event.source && event.target) {
+      copyFromTarget(event.source, event.target);
+    }
+  },
+  true,
+);
+
+if (!("CommandEvent" in globalThis)) {
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented) return;
+    const button = event.target.closest('button[command="--copy"]');
+    if (!button) return;
+    const target = document.getElementById(button.getAttribute("commandfor"));
+    if (target) copyFromTarget(button, target);
+  });
 }
 
 const connection = globalThis.navigator?.connection;

@@ -111,6 +111,8 @@ icons = {
     "image": '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1"/><path d="m3 17 5-4 4 3 4-6 5 7"/>',
     "music": '<path d="M9 18V5l11-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/>',
     "zoom": '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>',
+    "copy": '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    "check": '<path d="M5 13l4 4L19 7"/>',
 }
 
 def icon(name):
@@ -129,8 +131,12 @@ def facts(t, lang):
     lines = [
         "Alchemy", t["factsDescription"], "",
         f'{t["platform"]}: Windows (Steam)', f'{t["status"]}: {t["statusValue"]}',
+        f'{t["releaseLabel"]}: {t["releaseValue"]}',
         f'{t["format"]}: {t["singlePlayer"]}', f'{t["genreLabel"]}: {t["genre"]}',
+        f'{t["languagesLabel"]}: {t["languagesValue"]}',
         " / ".join(f"{number} {t[key]}" for number, key in stats),
+        "", t["keyFeaturesTitle"] + ":",
+        *(f"- {item}" for item in t["keyFeatures"]),
         "", t["campaign"] + ": " + t["campaignDesc"], t["labyrinth"] + ": " + t["labyrinthDesc"],
         t["wildwood"] + ": " + t["wildwoodDesc"], "",
         t["developer"] + ": " + author, t["contactLabel"] + ": " + email,
@@ -175,6 +181,22 @@ def player(t, url=video_path, poster="/media/trailer-poster.webp", title_key="tr
     return f'''<video controls playsinline preload="{preload}"{priority_attr} poster="{poster}" aria-label="Alchemy: {t[title_key]}">
 <source src="{url}" type="video/mp4"><track kind="captions" src="{captions}" srclang="en" label="English">
 <a href="{url}">{t['downloadTrailer']}</a></video>'''
+
+
+def home_trailer_switcher(t):
+    items = (
+        (video_path, "/media/trailer-poster.webp", "/media/trailer.en.vtt", "trailerKnight"),
+        *(
+            (f"/media/trailers/{slug}.mp4", f"/media/trailers/{slug}.webp", f"/media/trailers/{slug}.en.vtt", title_key)
+            for slug, title_key in other_trailers
+        ),
+    )
+    buttons = "".join(
+        f'<button type="button" class="trailer-tab" data-src="{url}" data-poster="{poster}" data-captions="{captions}" '
+        f'data-title="{t[title_key]}" aria-pressed="{"true" if index == 0 else "false"}">{t[title_key]}</button>'
+        for index, (url, poster, captions, title_key) in enumerate(items)
+    )
+    return f'<div class="trailer-switcher" role="group" aria-label="{t["moreTrailers"]}">{buttons}</div>'
 
 
 def gallery_dialog(t):
@@ -293,7 +315,7 @@ def cards_section(t, lang):
 
 def stat_band(t, lang):
     items = "".join(
-        f'<li class="stat-{key}">{img("/media/stats/"+key+".webp", width=192, height=192, loading="lazy")}'
+        f'<li class="stat-{key}">{img("/media/stats/"+key+".webp", width=192, height=192)}'
         f'<b>{number}</b><span>{t[key]}</span></li>' for number, key in stats
     )
     return f'<section id="content" class="stat-band" aria-label="{t["gameHeading"]}"><div class="shell"><ul class="stats">{items}</ul></div></section>'
@@ -350,12 +372,22 @@ def roster_section(t, lang):
             f'</div><span>{catalog_name(name, lang)}</span></li>' for name, art in people
         )
         grid = f'<ul class="roster-grid">{entries}</ul>'
+        intro = f'<p class="section-intro">{keyword_text(t, lang, t["companionsIntro"])}</p>' if group == "companions" else ""
         if group == "companions":
             grid = f'<div class="companion-strip-frame"><div class="companion-strip" role="group" aria-labelledby="companions-title" tabindex="0">{grid}</div></div>'
         groups.append(f'''<section class="roster-group roster-{group}" id="{group}" aria-labelledby="{group}-title">
 <div class="section-title"><h2 id="{group}-title">{t[group]}</h2></div>
-{grid}</section>''')
+{intro}{grid}</section>''')
     return f'<div class="ink block roster-section"><div class="shell">{"".join(groups)}</div></div>'
+
+
+def closing_band(t, lang):
+    press = route(lang, True)
+    return f'''<section class="charcoal block closing-band" aria-labelledby="closing-title"><div class="shell closing-inner">
+<div class="section-title"><h2 id="closing-title">{t["closingHeading"]}</h2></div>
+<p class="section-intro">{t["closingIntro"]}</p>
+<div class="closing-actions">{steam_status(t)}<a class="button outline" href="{press}">{icon("film")}<span>{t["pressKit"]}</span></a><a class="button outline" href="mailto:{email}">{icon("mail")}<span>{t["contactAction"]}</span></a></div>
+</div></section>'''
 
 
 def home_page(t, lang):
@@ -364,7 +396,7 @@ def home_page(t, lang):
 <img class="hero-art" src="/media/hero.webp" alt="" fetchpriority="high" width="2400" height="775">
 <div class="shell hero-inner"><div class="hero-copy"><h1>{img("/media/alchemy-logo.webp","Alchemy",width=1200,height=896)}</h1><p class="genre">{t['genre']}</p><p class="pitch">{keyword_text(t, lang, t['heroPitch'])}</p>
 {steam_status(t)}</div>
-<figure class="feature-film" id="trailer">{player(t, priority=True)}</figure></div></section>
+<div class="hero-media"><figure class="feature-film" id="trailer">{player(t, priority=True)}</figure>{home_trailer_switcher(t)}</div></div></section>
 {stat_band(t, lang)}
 <section class="ink block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2></div><div class="modes">
 {''.join(f'<article><div class="mode-image hover-frame">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{keyword_text(t, lang, t[key+"Desc"])}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
@@ -373,7 +405,7 @@ def home_page(t, lang):
 <p class="section-meta"><a class="text-link" href="{press}#screenshots">{t["seeAll"]}{icon("arrow")}</a></p>
 <div class="home-shots">{''.join(shot(t, lang, n) for n in featured if n not in home_detail_shots)}</div>
 <div class="home-shots portrait-shots">{''.join(shot(t, lang, n) for n in home_detail_shots)}</div></div></section>
-{soundtrack_section(t, lang)}</main>{gallery_dialog(t)}'''
+{soundtrack_section(t, lang)}{closing_band(t, lang)}</main>{gallery_dialog(t)}'''
 
 
 def size(url):
@@ -413,6 +445,7 @@ def soundtrack_section(t, lang, *, press=False):
     tone = "charcoal" if press else "ink"
     return f'''<section class="{tone} block" id="soundtrack" aria-labelledby="soundtrack-title"><div class="shell">
 <div class="section-title"><h2 id="soundtrack-title">{t["soundtrack"]}</h2></div>
+<p class="section-intro">{t["soundtrackIntro"]}</p>
 <ul class="soundtrack">{"".join(tracks)}</ul></div></section>'''
 
 
@@ -429,11 +462,28 @@ def press_screenshots(t, lang):
 {groups}</div></section>'''
 
 
+def art_spec(url, extension):
+    path = root / url.lstrip("/")
+    with Image.open(path) as image:
+        dims = f"{image.width}×{image.height}"
+    return f"{extension.upper()} · {dims} · {size(url)}"
+
+
 def press_page(t, lang):
     kit = "/downloads/alchemy-press-kit.zip"
     fact_url = route(lang,True)+"facts.txt"
-    rows = [("genreLabel", t["genre"]), ("platform", "Windows (Steam)"), ("format", t['singlePlayer']), ("status", t['statusValue']), ("developer", author)]
+    rows = [
+        ("genreLabel", t["genre"]),
+        ("platform", "Windows (Steam)"),
+        ("format", t["singlePlayer"]),
+        ("status", t["statusValue"]),
+        ("releaseLabel", t["releaseValue"]),
+        ("languagesLabel", t["languagesValue"]),
+        ("developer", author),
+        ("websiteLabel", f'<a href="{domain}{route(lang)}">alchemythegame.com</a>'),
+    ]
     facts_rows = "".join(f'<div><dt>{t[key]}</dt><dd>{value}</dd></div>' for key,value in rows)
+    feature_items = "".join(f'<li>{keyword_text(t, lang, escape(item))}</li>' for item in t["keyFeatures"])
     resources = (
         (fact_url, "factSheet", "download", "download"),
         ("#trailers", "moreTrailers", "film", ""),
@@ -448,9 +498,10 @@ def press_page(t, lang):
     artwork_formats = " / ".join(sorted({item[-1].upper() for item in press_art}))
     for key, thumb, file, extension in press_art:
         url = f"/downloads/alchemy-{file}.{extension}"
-        artwork.append(f'''<article><a class="art-download" href="{url}" download aria-label="{t["download"]} / {t[key]} ({extension.upper()})">
+        spec = art_spec(url, extension)
+        artwork.append(f'''<article><a class="art-download" href="{url}" download aria-label="{t["download"]} / {t[key]} ({spec})">
 <span class="art-frame {key}">{img("/media/"+thumb, loading="lazy")}</span>
-<h3>{t[key]}</h3><span class="text-link">{icon("download")}{t["download"]}</span></a></article>''')
+<h3>{t[key]}</h3><span class="art-spec file-spec">{spec}</span><span class="text-link">{icon("download")}{t["download"]}</span></a></article>''')
     return f'''<main id="main"><section class="press-hero" id="trailer"><div class="shell press-hero-inner">
 <div class="press-heading"><h1>{t['pressHeading']}</h1><p>{keyword_text(t, lang, t['pressIntro'])}</p></div>
 <figure class="feature-film">{player(t, priority=True)}</figure>
@@ -460,6 +511,7 @@ def press_page(t, lang):
 <section class="charcoal block" id="overview"><div class="shell">
 <div class="section-title"><h2>{t['overview']}</h2></div>
 <p class="section-intro intro">{keyword_text(t, lang, t['factsDescription'])}</p>
+<div class="press-features"><h3>{t['keyFeaturesTitle']}</h3><ul>{feature_items}</ul></div>
 <dl>{facts_rows}</dl></div></section>
 {press_videos(t)}{press_stats(t, lang)}{press_screenshots(t, lang)}
 <section class="charcoal block art-section" id="artwork"><div class="shell"><div class="section-title"><h2>{t['artwork']}</h2></div>
@@ -467,7 +519,9 @@ def press_page(t, lang):
 {soundtrack_section(t, lang, press=True)}
 <section class="ink block" id="contact"><div class="shell">
 <div class="section-title"><h2>{t['contactLabel']}</h2></div>
-<div class="press-contact-card"><p class="press-contact-author">{author}</p><a class="button outline press-email" href="mailto:{email}">{icon('mail')}<span>{email}</span></a></div>
+<div class="press-contact-card"><p class="press-contact-author">{author}</p>
+<div class="press-contact-actions"><a class="button outline press-email" href="mailto:{email}">{icon('mail')}<span id="press-email-address">{email}</span></a>
+<span class="copy"><button type="button" class="button outline copy-button" command="--copy" commandfor="press-email-address" data-copied-label="{t['copied']}" data-failed-label="{t['copyFailed']}" aria-label="{t['copyEmail']}">{icon('copy')}{icon('check')}</button><span class="copy-tip" role="status"></span></span></div></div>
 <div class="press-usage"><h3>{t['editorialUse']}</h3><p>{t['rights']}</p></div>
 </div></section></main>{gallery_dialog(t)}'''
 
