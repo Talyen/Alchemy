@@ -20,7 +20,13 @@ import {
 } from "./status-helpers";
 import type { BattleState } from "./types";
 import { hasEncounterBenefit, hasEnemyTrait } from "./encounter-trait-state";
-import { applySunderingArmorRemoval, reduceEnemyArmor } from "./enemy-mitigation-state";
+import {
+  absorbEnemyBlock,
+  applySunderingArmorRemoval,
+  enemyArmorAgainst,
+  mitigateDamageToEnemy,
+  reduceEnemyArmor,
+} from "./enemy-mitigation-state";
 import { writeCombatFlag as setFlag } from "./action-context";
 import { halveRounded } from "./amount-helpers";
 import { cardHasKeyword } from "./card-classification";
@@ -47,24 +53,6 @@ function applyCrit(
   };
 }
 
-function applyBlockAbsorption(state: BattleState, damage: number, blockBypass = 0, blockDamageMultiplier = 1) {
-  const effectiveBlock = Math.max(0, state.enemyMitigation.block - blockBypass);
-  const blockSpent = Math.min(damage * blockDamageMultiplier, effectiveBlock);
-  const blockAbsorbed = Math.round(blockSpent / blockDamageMultiplier);
-  const remainingDamage = Math.max(0, damage - blockAbsorbed);
-  let nextState = state;
-  if (blockSpent > 0) {
-    nextState = {
-      ...nextState,
-      enemyMitigation: {
-        ...nextState.enemyMitigation,
-        block: nextState.enemyMitigation.block - blockSpent,
-      },
-    };
-  }
-  return { state: nextState, remainingDamage, blockAbsorbed };
-}
-
 export function computeTalentDamageToEnemy(
   state: BattleState,
   damageType: DamageType,
@@ -80,10 +68,9 @@ export function computeTalentDamageToEnemy(
       ? getEnemyTraitDamageMultiplier(state, damageType)
       : getEnemyDamageMultiplier(state, damageType) * gearFrozenDamageMultiplier(state);
   const damage = Math.max(0, Math.round(base * multiplier));
-  const afterBlock = applyBlockAbsorption(state, damage);
-  const sundered = damage > 0 ? applySunderingArmorRemoval(afterBlock.state, damageType) : afterBlock.state;
-  const armor = damageType === "physical" || damageType === "stun" ? sundered.enemyMitigation.armor : 0;
-  return { state: sundered, remainingDamage: Math.max(0, afterBlock.remainingDamage - armor) };
+  if (damage === 0) return { state, remainingDamage: 0 };
+  const { state: mitigated, remainingDamage } = mitigateDamageToEnemy(state, damageType, damage);
+  return { state: mitigated, remainingDamage };
 }
 
 export function computeReflectedHolyDamageToEnemy(state: BattleState, blockLost: number) {
@@ -94,7 +81,7 @@ export function computeReflectedHolyDamageToEnemy(state: BattleState, blockLost:
     (blockLost * state.talentEffects.holyReflectionBlockLostPercent * getEnemyTraitDamageMultiplier(state, "holy")) /
       PERCENT_DENOMINATOR,
   );
-  return applyBlockAbsorption(state, damage);
+  return absorbEnemyBlock(state, damage);
 }
 
 const ENCOUNTER_FIRST_HIT_BY_DAMAGE_TYPE: Partial<
@@ -147,9 +134,8 @@ function resolveDamageAfterMitigation(
     state: stateAfterBlock,
     remainingDamage: damageAfterBlock,
     blockAbsorbed,
-  } = applyBlockAbsorption(state, finalDamage, options.blockBypass, blockDamageMultiplier);
+  } = absorbEnemyBlock(state, finalDamage, options.blockBypass, blockDamageMultiplier);
   const critReady = readCombatFlag(stateAfterBlock, "nextHitCrit");
-  const isPhysicalOrStun = effect.damageType === "physical" || effect.damageType === "stun";
   const serpent = state.gearEffects.poisonedAttacksPierce > 0 && state.enemyStatuses.poison > 0 && card !== undefined;
   let nextState = applySunderingArmorRemoval(stateAfterBlock, effect.damageType);
   if (damageAfterBlock > 0 && card?.tags?.includes("archery"))
@@ -158,9 +144,9 @@ function resolveDamageAfterMitigation(
   const ignoredArmor =
     state.gearEffects.armorPiercing + (card?.tags?.includes("archery") ? state.gearEffects.archeryArmorPiercing : 0);
   const effectiveArmor =
-    isPhysicalOrStun && !serpent && !options.kingbreaker && !effect.ignoreArmor
-      ? Math.max(0, nextState.enemyMitigation.armor - ignoredArmor)
-      : 0;
+    serpent || options.kingbreaker || effect.ignoreArmor
+      ? 0
+      : enemyArmorAgainst(nextState, effect.damageType, ignoredArmor);
   const modifiedDamage = Math.max(0, damageAfterBlock - effectiveArmor);
   if (options.gildedSealReady && modifiedDamage > 0) nextState = setFlag(nextState, "gildedSealReady", false);
   if (critReady && !options.gildedSealReady && modifiedDamage > 0) nextState = setFlag(nextState, "nextHitCrit", false);

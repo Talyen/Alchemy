@@ -178,15 +178,13 @@ function resolveCardHit(
     nextState = addPlayerStatusWithCombatText(nextState, "thorns", halveRounded(blockAbsorbed), combatTexts);
   }
 
+  nextState = decayArmorAfterDamage(nextState, modifiedDamage, "enemy", combatTexts);
   if (isPlayerDefeated(nextState)) {
     // Bloodrush can invoke an Emergency Wish whose retaliation is fatal.
     // Retain feedback for the landed hit without starting its later riders.
-    nextState = decayArmorAfterDamage(nextState, modifiedDamage, "enemy", combatTexts);
     reportEnemyHitDamage(facts, effect.damageType, combatTexts, request.feedback);
     return nextState;
   }
-
-  nextState = decayArmorAfterDamage(nextState, modifiedDamage, "enemy", combatTexts);
 
   nextState = applyCardHitReactions(nextState, request, facts, combatTexts);
   if (isPlayerDefeated(nextState)) {

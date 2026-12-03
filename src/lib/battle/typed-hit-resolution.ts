@@ -30,12 +30,11 @@ export function resolveTypedEnemyHit(
   let next = applyIronGuardReward(damaged, effect.damageType, facts.healthDamage, combatTexts);
   if (effect.damageType === "bleed") next = applyBleedDamageDraw(next, facts.healthDamage, combatTexts);
   if (effect.damageType === "burn") next = applyBurnDamageDraw(next, facts.healthDamage, combatTexts);
+  next = decayArmorAfterDamage(next, resolvedDamage, "enemy", combatTexts);
   if (isPlayerDefeated(next)) {
-    next = decayArmorAfterDamage(next, resolvedDamage, "enemy", combatTexts);
     reportEnemyHitDamage(facts, effect.damageType, combatTexts);
     return { facts, state: next };
   }
-  next = decayArmorAfterDamage(next, resolvedDamage, "enemy", combatTexts);
   // Buildup can trigger another hit. Resolve it before thresholds and once-only kill rewards.
   next = applyDamageStatuses(next, effect, resolvedDamage, combatTexts, facts.previousHealth, {
     ...options,

@@ -3,6 +3,8 @@ import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { processCompanionTurnStart } from "@/lib/battle/companion";
 import { detonateEnemyStatuses, projectEnemyDotDamage } from "@/lib/battle/dot-resolve";
 import { resolveFollowUpHit } from "@/lib/battle/follow-up-hit-resolution";
+import { dealEnemyScaledDamage } from "@/lib/battle/scaled-damage";
+import type { CombatTextEvent } from "@/lib/battle/types";
 import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
 import { cardById, companionLibrary, trinketById } from "@/lib/game-data";
 import { regressionBattle } from "../../fixtures/battle";
@@ -74,6 +76,21 @@ describe("triggered damage contracts", () => {
       [],
     );
     expect(roundedAway.enemyMitigation).toEqual(protectedEnemy.enemyMitigation);
+  });
+
+  it("reports absorbed Block separately from Physical damage after Sundering Charm", () => {
+    const state = regressionBattle({
+      enemyMitigation: { block: 3, armor: 4 },
+      trinketEffects: { sunderingArmorPiercing: 2 },
+    });
+    const texts: CombatTextEvent[] = [];
+    const hit = dealEnemyScaledDamage(state, 9, "physical", texts);
+    expect(hit.enemyHealth).toBe(state.enemyHealth - 4);
+    expect(hit.enemyMitigation).toMatchObject({ block: 0, armor: 1 });
+    expect(texts).toMatchObject([
+      { target: "enemy", kind: "damage", stat: "block", amount: 3 },
+      { target: "enemy", kind: "damage", stat: "physical", amount: 4 },
+    ]);
   });
 
   it("Bleeding Out scales natural and projected Bleed ticks without increasing stacks", () => {

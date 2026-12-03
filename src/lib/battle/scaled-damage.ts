@@ -6,7 +6,7 @@ import { emitDamageText } from "./combat-text-events";
 import type { BattleState, CombatTextEvent } from "./types";
 import { damageEnemyHealth } from "./health-state";
 import { decayArmorAfterDamage, getEnemyDamageMultiplier, getEnemyDamageVulnerabilityBonus } from "./status-helpers";
-import { applySunderingArmorRemoval } from "./enemy-mitigation-state";
+import { mitigateDamageToEnemy } from "./enemy-mitigation-state";
 import { paceCombatDamage } from "./fight-pacing";
 import { applyElementalDamageManaRestore } from "./player-hit-core";
 
@@ -24,31 +24,6 @@ export interface DealEnemyScaledDamageOptions {
   riders?: (state: BattleState, finalDamage: number, combatTexts: CombatTextEvent[]) => BattleState;
 }
 
-/** Shared pacing, vulnerability, Block spending and Armor mitigation before hit reactions. */
-function prepareScaledEnemyHit(
-  state: BattleState,
-  baseDamage: number,
-  stat: "physical" | "burn" | "nature",
-  combatTexts: CombatTextEvent[],
-  multiplier = 1,
-) {
-  if (baseDamage <= 0 || state.enemyHealth <= 0) return { state, damage: 0 };
-  const pacedDamage = paceCombatDamage(state, baseDamage + getEnemyDamageVulnerabilityBonus(state), "player");
-  const damage = Math.max(0, Math.round(pacedDamage * multiplier));
-  const absorbed = Math.min(damage, state.enemyMitigation.block);
-  if (absorbed > 0) {
-    emitDamageText(combatTexts, "enemy", "block", absorbed);
-  }
-  const blocked =
-    absorbed > 0
-      ? { ...state, enemyMitigation: { ...state.enemyMitigation, block: state.enemyMitigation.block - absorbed } }
-      : state;
-  const sundered = applySunderingArmorRemoval(blocked, stat);
-  const armor = stat === "physical" ? sundered.enemyMitigation.armor : 0;
-  const finalDamage = Math.max(0, damage - absorbed - armor);
-  return { state: sundered, damage: finalDamage };
-}
-
 export function dealEnemyScaledDamage(
   state: BattleState,
   baseDamage: number,
@@ -56,15 +31,13 @@ export function dealEnemyScaledDamage(
   combatTexts: CombatTextEvent[],
   options: DealEnemyScaledDamageOptions = {},
 ): BattleState {
-  const { state: sundered, damage: finalDamage } = prepareScaledEnemyHit(
-    state,
-    baseDamage,
-    stat,
-    combatTexts,
-    options.multiplier,
-  );
-  if (finalDamage <= 0) return sundered;
-  const hit = damageEnemyHealth(sundered, finalDamage);
+  if (baseDamage <= 0 || state.enemyHealth <= 0) return state;
+  const pacedDamage = paceCombatDamage(state, baseDamage + getEnemyDamageVulnerabilityBonus(state), "player");
+  const damage = Math.max(0, Math.round(pacedDamage * (options.multiplier ?? 1)));
+  const { state: mitigated, remainingDamage: finalDamage, blockAbsorbed } = mitigateDamageToEnemy(state, stat, damage);
+  if (blockAbsorbed > 0) emitDamageText(combatTexts, "enemy", "block", blockAbsorbed);
+  if (finalDamage <= 0) return mitigated;
+  const hit = damageEnemyHealth(mitigated, finalDamage);
   emitDamageText(combatTexts, "enemy", stat, finalDamage, {
     ...(hit.healthDamage !== finalDamage ? { healthLost: hit.healthDamage } : {}),
   });
