@@ -503,7 +503,7 @@ def press_page(t, lang):
 <span class="art-frame {key}">{img("/media/"+thumb, loading="lazy")}</span>
 <h3>{t[key]}</h3><span class="art-spec file-spec">{spec}</span><span class="text-link">{icon("download")}{t["download"]}</span></a></article>''')
     return f'''<main id="main"><section class="press-hero" id="trailer"><div class="shell press-hero-inner">
-<div class="press-heading"><h1>{t['pressHeading']}</h1><p>{keyword_text(t, lang, t['pressIntro'])}</p></div>
+<div class="press-heading"><h1>{t['pressHeading']}</h1><p>{keyword_text(t, lang, t['heroPitch'])}</p></div>
 <figure class="feature-film">{player(t, priority=True)}</figure>
 <div class="small-links press-trailer-files"><a href="{video_path}" download aria-label="{t['downloadTrailer']} (MP4)">{t['navTrailer']} (MP4)</a><a href="/media/trailer.en.vtt" download>{t['captions']} (EN)</a><a href="/media/trailer.txt">{t['transcript']} (EN)</a></div>
 </div></section>
@@ -531,7 +531,7 @@ def render(lang, press):
     path = route(lang,press)
     canonical = domain + path
     title = t['pressHeading'] if press else "Alchemy | " + t["genre"]
-    desc = t['pressIntro'] if press else t['heroPitch']
+    desc = t['heroPitch']
     alternates = "".join(f'<link rel="alternate" hreflang="{k}" href="{domain+route(k,press)}">' for k in languages)
     footer_nav = (
         f'<a href="{route(lang)}">{t["navHome"]}</a><a href="#contact">{t["contact"]}</a>'
