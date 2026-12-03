@@ -13,6 +13,7 @@ import { ShineBorder } from "@/components/ui/shine-border";
 import { DetailPopup } from "@/features/alchemy/shared/ui/tooltips/card-popup";
 import { TrinketItemTitle } from "@/features/alchemy/shared/ui/gear-item-title";
 import { Surface } from "@/features/alchemy/shared/ui/surface";
+import { getTrinketArtStyle } from "@/features/alchemy/shared/ui/trinket-art-style";
 import { GearSlotArt } from "./gear-slot-art";
 import { SLOT_ARIA_LABELS } from "./slot-labels";
 import { ARMORY_TRINKET_SLOT_TESTID, armorySlotSurfaceClass, useArmorySlotHover } from "./armory-slot-shell";
@@ -92,6 +93,7 @@ export const TrinketSlotButton = memo(function TrinketSlotButton({
             src={trinket.art}
             alt=""
             decoding="async"
+            style={getTrinketArtStyle(trinket.art)}
             className={cn(
               trinketArtFillClass,
               trinketArtImageClass,

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
+import { getTrinketArtStyle } from "@/features/alchemy/shared/ui/trinket-art-style";
 
 import type { FlyingItem } from "./armory-transfer-presentation";
 
@@ -71,6 +72,7 @@ export function ArmoryTransferOverlay({
               src={item.art}
               alt=""
               decoding="async"
+              style={getTrinketArtStyle(item.art)}
               className={cn(
                 "pointer-events-none h-full w-full object-cover",
                 item.isTrinket ? "aspect-[3/4]" : "rounded-none",

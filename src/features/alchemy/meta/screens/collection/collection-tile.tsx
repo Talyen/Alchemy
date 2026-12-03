@@ -33,6 +33,7 @@ import { EnemyTooltip } from "../../../shared/ui/tooltips/enemy-tooltip";
 import { GearItemTitle, TrinketItemTitle } from "../../../shared/ui/gear-item-title";
 import { HeroTooltip } from "../../../shared/ui/tooltips/hero-tooltip";
 import { Surface } from "../../../shared/ui/surface";
+import { getTrinketArtStyle } from "../../../shared/ui/trinket-art-style";
 import { useInteractiveCard } from "../../../shared/ui/use-interactive-card";
 import { useHoverVisible } from "../../../shared/ui/use-hover-visible";
 
@@ -229,6 +230,7 @@ function TileImage({ item, className }: { item: CollectionTileItem; className: s
       src={item.art || undefined}
       alt={i18n.displayText(item.title)}
       decoding="async"
+      style={getTrinketArtStyle(item.art)}
       className={cn(
         "block w-full transition-opacity duration-300",
         className,

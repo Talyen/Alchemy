@@ -27,6 +27,7 @@ import { DetailPopup } from "./tooltips/card-popup";
 import { GearDetailPopup } from "./tooltips/gear-detail-popup";
 import { InteractiveArtTile, type InteractiveArtTileProps } from "./interactive-art-tile";
 import { TrinketItemTitle } from "./gear-item-title";
+import { getTrinketArtStyle } from "./trinket-art-style";
 
 type ItemTileProps = Pick<
   InteractiveArtTileProps,
@@ -70,6 +71,7 @@ export function TrinketTile({
       art={trinket.art}
       className={cn(trinketArtTileClass, className)}
       imageClassName={cn(trinketArtFillClass, trinketArtImageClass, imageClassName)}
+      imageStyle={getTrinketArtStyle(trinket.art)}
       shineOnHover
       shineColor={shine ? getTrinketShineColors(trinket.id) : undefined}
       popup={({ visible, triggerRef }) => (

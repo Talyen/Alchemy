@@ -1,5 +1,5 @@
 import { TOOLTIP_FADE_MS } from "@/lib/game-constants";
-import { type RefObject, type ReactNode } from "react";
+import { type CSSProperties, type RefObject, type ReactNode } from "react";
 
 import { ShineBorder } from "@/components/ui/shine-border";
 import { cn } from "@/lib/cn";
@@ -21,6 +21,7 @@ export interface InteractiveArtTileProps {
   art: string | undefined;
   className: string;
   imageClassName: string;
+  imageStyle?: CSSProperties | undefined;
   popup?: (ctx: PopupContext) => ReactNode;
   as?: "button" | "div" | undefined;
   interactive?: boolean | undefined;
@@ -48,6 +49,7 @@ export function InteractiveArtTile({
   art,
   className,
   imageClassName,
+  imageStyle,
   popup,
   as = "div",
   interactive = true,
@@ -122,7 +124,7 @@ export function InteractiveArtTile({
         ariaLabel={ariaLabel ?? title}
         {...(ariaDisabled !== undefined ? { ariaDisabled } : {})}
       >
-        {art ? <img src={art} alt={title} className={imageClassName} decoding="async" /> : null}
+        {art ? <img src={art} alt={title} className={imageClassName} style={imageStyle} decoding="async" /> : null}
         {children}
       </Surface>
     </div>
