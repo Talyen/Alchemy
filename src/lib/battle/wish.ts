@@ -71,14 +71,16 @@ export function buildWishOptions(
   );
   for (const candidate of remaining) selected.push(candidate);
 
+  // The final choices can come from Oracle's Mirror. Use an ordinary slot.
+  const ordinarySlot = Math.min(baseCount, selected.length) - 1;
   if (
     state.gearEffects.wishGuaranteesConsume > 0 &&
-    selected.length > guaranteed.length &&
+    ordinarySlot >= guaranteed.length &&
     !selected.some((candidate) => candidate.consume)
   ) {
     const consumePool = candidates.filter((candidate) => candidate.consume);
     const [offering] = selectRewardCards(fullDeck, consumePool, 1, selected, battleRng);
-    if (offering) selected[selected.length - 1] = offering;
+    if (offering) selected[ordinarySlot] = offering;
   }
 
   if (state.talentEffects.wishCardsUpgraded) {

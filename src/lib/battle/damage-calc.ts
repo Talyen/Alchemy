@@ -268,7 +268,7 @@ export function computeCardDamageToEnemy(
     effect.damageType === "burn" &&
     state.gearEffects.consumeBurnIgnoresBlock > 0;
   const tolltakerBypass =
-    finalDamage > 0 && card && context?.origin !== "companion" && !flashwick
+    finalDamage > 0 && card && context?.origin !== "companion"
       ? readCombatFlag(stateAfterFirst, "nextAttackBlockBypass")
       : 0;
   let prepared = tolltakerBypass > 0 ? setFlag(stateAfterFirst, "nextAttackBlockBypass", 0) : stateAfterFirst;

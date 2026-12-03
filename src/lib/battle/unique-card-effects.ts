@@ -25,7 +25,7 @@ export function repeatUniqueCardDamage(
   );
 }
 
-export function prepareUniqueCardPlay(state: BattleState, card: BattleCard, manaCost: number) {
+export function prepareUniqueCardPlay(state: BattleState, card: BattleCard, manaCost: number, handIndex: number) {
   const gear = state.gearEffects;
   const unique = state.uniqueGear;
   const archery = (gear.archeryDodgeAndDraw > 0 || gear.recoverLastArcheryCard > 0) && cardHasKeyword(card, "archery");
@@ -49,7 +49,7 @@ export function prepareUniqueCardPlay(state: BattleState, card: BattleCard, mana
   const lastArcheryDamagePercent =
     gear.lastArcheryDamagePercent > 0 &&
     cardHasKeyword(card, "archery") &&
-    state.hand.filter((candidate) => cardHasKeyword(candidate, "archery")).length === 1
+    !state.hand.some((candidate, index) => index !== handIndex && cardHasKeyword(candidate, "archery"))
       ? gear.lastArcheryDamagePercent
       : 0;
   const damageEffects: Array<Extract<BattleCardEffect, { kind: "damage" }>> = [];

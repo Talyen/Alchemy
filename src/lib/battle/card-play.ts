@@ -211,7 +211,7 @@ function resolveCardPlay(
 
   const existingPlayTwice = readCombatFlag(costState, "playNextCardTwice");
   const playTwice = existingPlayTwice || shouldElementalTalentRepeat(costState, card);
-  const prepared = prepareUniqueCardPlay(costState, card, effectiveCost);
+  const prepared = prepareUniqueCardPlay(costState, card, effectiveCost, index);
   const paymentState = {
     ...prepared.state,
     playerStatuses: {

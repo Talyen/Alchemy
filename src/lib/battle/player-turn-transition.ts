@@ -110,7 +110,7 @@ function resetPlayerTurnState(state: BattleState, options?: PlayerTurnTransition
   const block = state.playerStatuses.block;
   const fullManaRetention = state.gearEffects.fullManaBlockRetentionPercent;
   const manaAtTurnEnd = options?.manaAtTurnEnd ?? state.mana;
-  const endedAtFullMana = state.maxMana > 0 && manaAtTurnEnd === state.maxMana;
+  const endedAtFullMana = state.maxMana > 0 && manaAtTurnEnd >= state.maxMana;
   const protectedBlock = Math.min(block, manaAtTurnEnd * state.gearEffects.blockProtectedPerUnspentMana);
   const ordinaryBlock = protectedBlock + decayHalvedStatus(block - protectedBlock);
   const retainedBlock =
