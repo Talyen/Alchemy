@@ -39,6 +39,8 @@ function validateConfig(config: CareerConfig) {
     throw new Error("Invalid scenario configuration");
   for (const value of [config.runs, config.horizon, config.maxSteps, config.maxTurns])
     if (!Number.isSafeInteger(value) || value < 1) throw new Error("Scenario budgets must be positive integers");
+  if (config.resumeAt !== undefined && (!Number.isSafeInteger(config.resumeAt) || config.resumeAt < 1))
+    throw new Error("Resume action must be a positive integer");
   if (!Number.isSafeInteger(config.seed) || config.seed < 0 || config.seed > 0xffffffff)
     throw new Error("Seed must be an unsigned 32-bit integer");
 }
@@ -162,6 +164,8 @@ export async function runCareer(
       }
     }
     if (result.status !== "completed") throw new Error("Incomplete: career step budget exhausted");
+    if (config.resumeAt !== undefined && !result.resumeChecks)
+      throw new Error(`Incomplete: career ended before requested resume at action ${config.resumeAt}`);
     if (replay && replay.length !== result.journal.length) throw new Error("Replay completed before journal ended");
   } catch (error) {
     result.status = "incomplete";

@@ -51,13 +51,7 @@ function buildCohortSummary(cohort: string, cohortResults: CareerResult[]): Agen
     coverageGaps,
   );
   const brewing = summarizeBrewing(careers);
-  if (
-    careers.length &&
-    (brewing.missingCareers > 0 ||
-      !brewing.services.some(
-        (service) => ["mix", "distill", "campfire-new", "campfire-mix"].includes(service.kind) && service.used > 0,
-      ))
-  ) {
+  if (careers.length && (brewing.missingCareers > 0 || brewing.preparations === 0)) {
     findings.push({
       id: "brewing-exposure",
       cohort,
@@ -119,7 +113,7 @@ export function buildAgentPlaythroughSummary(
 ): AgentPlaythroughSummary {
   const groups = groupCareersByCohort(results);
   const cohorts = [...groups].map(([cohort, cohortResults]) => buildCohortSummary(cohort, cohortResults));
-  const workerFailures = (options.workerFailures ?? []).filter(Boolean).slice(0, 3);
+  const workerFailures = (options.workerFailures ?? []).filter(Boolean);
   const findings: AgentFinding[] = cohorts.flatMap((cohort) =>
     cohort.findings.map((finding) => ({ ...finding, cohort: cohort.cohort })),
   );
@@ -130,43 +124,45 @@ export function buildAgentPlaythroughSummary(
       priority: "high",
       confidence: "high",
       title: "One or more careers failed before telemetry completed",
-      claim: `${workerFailures.length} worker failure${workerFailures.length === 1 ? "" : "s"} require investigation.`,
+      claim: `Recorded ${workerFailures.length} worker failure${workerFailures.length === 1 ? "" : "s"}.`,
       evidence: Object.fromEntries(
-        workerFailures.map((failure, index) => [`failure${index + 1}`, compactError(failure)]),
+        workerFailures.slice(0, 3).map((failure, index) => [`failure${index + 1}`, compactError(failure)]),
       ),
       interpretation:
         "Incomplete careers are excluded from gameplay-rate findings and should not be counted as defeats.",
       nextStep: "Replay the first incomplete career using its preserved bundle.",
     });
   }
-  const heroCohorts = cohorts
-    .map((cohort) => ({ cohort, hero: cohort.cohort.split("/")[1] ?? "unknown" }))
-    .filter((entry) => entry.hero !== "unknown");
-  if (new Set(heroCohorts.map((entry) => entry.hero)).size >= 2) {
-    const heroRates = heroCohorts.map(({ cohort, hero }) => {
-      const victories = cohort.runOutcomes.reduce((sum, run) => sum + run.victories, 0);
-      const runs = cohort.runOutcomes.reduce((sum, run) => sum + run.runs, 0);
-      return { hero, rate: rate(victories, runs), runs };
-    });
-    let weakest = heroRates[0]!;
-    let strongest = weakest;
-    for (const entry of heroRates.slice(1)) {
-      if (entry.rate < weakest.rate) weakest = entry;
-      if (entry.rate > strongest.rate) strongest = entry;
-    }
+  // Compare heroes within the same cohort settings. An unsampled cohort has no victory rate.
+  const heroGroups = new Map<string, Array<{ hero: string; rate: number; runs: number }>>();
+  for (const cohort of cohorts) {
+    if (!cohort.runs) continue;
+    const [origin, hero, mode, ...settings] = cohort.cohort.split("/");
+    if (!hero) continue;
+    const context = [origin, mode, ...settings].join("/");
+    const group = heroGroups.get(context) ?? [];
+    group.push({ hero, rate: rate(cohort.outcomes.victory ?? 0, cohort.runs), runs: cohort.runs });
+    heroGroups.set(context, group);
+  }
+  for (const [context, heroRates] of heroGroups) {
+    if (heroRates.length < 2) continue;
+    heroRates.sort((a, b) => a.rate - b.rate);
+    const weakest = heroRates[0]!;
+    const strongest = heroRates.at(-1)!;
+    if (weakest.rate === strongest.rate) continue;
     findings.unshift({
       id: "hero-variance",
+      cohort: context,
       kind: "balance-signal",
       priority: "high",
       confidence: "directional",
       title: "Hero victory rates vary across the supplied cohorts",
-      claim: `${strongest.hero} is at ${strongest.rate}% and ${weakest.hero} is at ${weakest.rate}% across paired cohort runs.`,
+      claim: `${strongest.hero} won ${strongest.rate}% of observed runs and ${weakest.hero} won ${weakest.rate}% (${context}).`,
       evidence: {
         heroes: heroRates.map((entry) => `${entry.hero}=${entry.rate}%/${entry.runs}`).join(", "),
         spread: round(strongest.rate - weakest.rate),
       },
-      interpretation:
-        "Targeted cohorts identify a balance signal but do not establish earned unlock or fresh-save progression parity.",
+      interpretation: "These observed rates can reflect differences in starting saves and sampled seeds.",
       nextStep: "Compare adaptive policy results on the same seed manifest before changing any hero content.",
     });
   }
