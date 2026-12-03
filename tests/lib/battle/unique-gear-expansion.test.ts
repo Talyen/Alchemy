@@ -22,6 +22,7 @@ import {
   type DamageType,
 } from "@/lib/game-data";
 import { MAX_PLAYER_DODGE_CHANCE_PERCENT } from "@/lib/game-constants";
+import { computeGearManifest, createEmptyGearLoadouts, equipGear, type GearSlot } from "@/lib/gear";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
 import { inspectedDamage } from "../../fixtures/inspection";
 import { makeEffect, makeTestCard, patchBattleState, seededRng, type BattleStatePatch } from "../../fixtures/battle";
@@ -44,6 +45,16 @@ function attack(damageType: DamageType, amount: number, card?: Partial<BattleCar
 
 function play(state: ReturnType<typeof battle>, card: BattleCard, otherCards: BattleCard[] = []) {
   return playBattleCardResolved({ ...state, hand: [card, ...otherCards] }, card.id, 0);
+}
+
+function equippedGear(items: ReadonlyArray<readonly [GearSlot, string]>) {
+  const inventory = items.map(([, id]) => ({ instanceId: id, definitionId: id, affixes: [] }));
+  const loadouts = items.reduce((equipped, [slot, id], index) => {
+    const next = equipGear(equipped, "knight", slot, inventory[index]!, inventory);
+    expect(next.knight[slot]).toBe(id);
+    return next;
+  }, createEmptyGearLoadouts());
+  return computeGearManifest("knight", inventory, loadouts);
 }
 
 describe("Unique Gear expansion", () => {
@@ -565,5 +576,65 @@ describe("Unique Gear expansion", () => {
     const landed = play({ ...dodged, rng: state.rng }, holy).state;
     expect(landed.enemyHealth).toBe(first.enemyHealth - 8);
     expect(landed.flags.gildedSealReady).toBe(false);
+  });
+
+  it("Cold Kiln can activate Quench Tongs through full Block, or complete prepared Frostfire once", () => {
+    const gearEffects = equippedGear([["main-hand", "cold-kiln"]]);
+    const quench = trinketById["quench-tongs"].effects;
+    const state = battle({
+      enemyMitigation: { block: 100, armor: 30 },
+      enemyStatuses: { burn: 40, freeze: 99 },
+      gearEffects,
+    });
+    const card = cardById.frostbolt!;
+    const unprepared = play(state, card);
+    const quenched = play({ ...state, trinketEffects: { ...state.trinketEffects, ...quench } }, card);
+    expect(quenched.state.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
+    expect(quenched.state.enemyStatuses.burn).toBe(20);
+    expect(quenched.state.enemyHealth).toBe(unprepared.state.enemyHealth - 40);
+    expect(quenched.state.reactions.naturalBurnDamage).toBe(0);
+
+    const prepared = { ...state, reactions: { ...state.reactions, naturalBurnDamage: 25 } };
+    const native = play(prepared, card);
+    const withTongs = play({ ...prepared, trinketEffects: { ...state.trinketEffects, ...quench } }, card);
+    expect(withTongs.state.enemyHealth).toBe(native.state.enemyHealth);
+    expect(withTongs.state.enemyMitigation.armor).toBe(0);
+    expect(withTongs.state.enemyStatuses.burn).toBe(0);
+    expect(
+      withTongs.combatTexts.filter((event) => event.kind === "notice" && event.signal === "reaction"),
+    ).toMatchObject([{ reactionId: "frostfire" }]);
+  });
+
+  it("wears both Topaz Ring Uniques and carries one rearmed Gilded Seal charge through resume", () => {
+    const gearEffects = equippedGear([
+      ["left-accessory", "golden-verdict"],
+      ["right-accessory", "the-gilded-seal"],
+    ]);
+    const state = addGoldWithCombatText(battle({ gearEffects, enemyStatuses: { stun: 90 } }), 1);
+    const result = play(state, cardById.tithe!).state;
+    expect(result.enemyCC.stunSkipTurns).toBeGreaterThan(0);
+    expect(result.gold).toBe(state.gold + 2);
+    expect(result.flags.gildedSealReady).toBe(true);
+
+    const resumed = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(battleSnapshot(result))));
+    const holy = attack("holy", 4);
+    const next = play({ ...resumed, rng: state.rng }, holy).state;
+    expect(result.enemyHealth - next.enemyHealth).toBe((4 + gearEffects.flatHolyDamage) * 2);
+    expect(next.flags.gildedSealReady).toBe(false);
+    expect(next.gold).toBe(result.gold);
+  });
+
+  it("Breachcall and Last Word use the same hit with a Companion and the last Archery card in hand", () => {
+    const gearEffects = equippedGear([
+      ["main-hand", "breachcall"],
+      ["off-hand", "last-word"],
+    ]);
+    const state = battle({ gearEffects, activeCompanion: companionLibrary.wolf, enemyMitigation: { block: 9 } });
+    const card = cardById["lightning-arrow"]!;
+    const expectedPower = inspectedDamage(inspectBattleCardOutcomes(card, { ...state, hand: [card] }).get("0"));
+    expect(typeof expectedPower).toBe("number");
+    const resolved = play(state, card).state;
+    expect(resolved.enemyMitigation.block).toBe(0);
+    expect(state.enemyHealth - resolved.enemyHealth).toBe(Number(expectedPower) - 5);
   });
 });
