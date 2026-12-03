@@ -20,7 +20,7 @@ import { emitDamageText } from "./combat-text-events";
 import { applyEnemyLeechHealing, resolvePendingBattleReactions } from "./enemy-attack-damage";
 import { resolvePoisonBleedFollowUp, tryPoisonStunProc } from "./follow-up-hit-resolution";
 import { payPendingBleedLeech } from "./stun-leech-resolution";
-import { dealEnemyDotTick, projectEnemyDotDamage } from "./dot-resolve";
+import { dealEnemyDotTick, projectEnemyDotDamage, tickEnemyBurn } from "./dot-resolve";
 import { processContagion } from "./enemy-healing";
 
 const DECAYING_PLAYER_STATUSES = ["burn", "poison"] as const;
@@ -35,29 +35,6 @@ function emitDotCombatText(
   emitDamageText(combatTexts, target, stat, amount, {
     periodic: true,
     ...(healthLost !== amount ? { healthLost } : {}),
-  });
-}
-
-function tickBurn(state: BattleState, combatTexts: CombatTextEvent[]) {
-  const damage = state.enemyStatuses.burn;
-  if (damage <= 0) return state;
-
-  const finalDamage = projectEnemyDotDamage(state, "burn");
-  emitDotCombatText(combatTexts, "enemy", "burn", finalDamage, Math.min(finalDamage, state.enemyHealth));
-  let nextBurn = state.enemyStatuses.burn;
-  const preventsDecay =
-    state.talentEffects.burnPreventDecayChance > 0 &&
-    rollBattleChance(state.talentEffects.burnPreventDecayChance, state);
-  if (!preventsDecay && !hasEncounterBenefit(state, "eternal-flame")) {
-    nextBurn = decayHalvedStatus(damage);
-    if (!state.flags.bankedEmberTickSpent)
-      nextBurn = Math.min(damage, nextBurn + state.gearEffects.firstBurnTickPreserve);
-  }
-  const ticked = !state.flags.bankedEmberTickSpent
-    ? { ...state, flags: { ...state.flags, bankedEmberTickSpent: true } }
-    : state;
-  return dealEnemyDotTick(ticked, "burn", finalDamage, nextBurn, combatTexts, (next, hit) => {
-    return recordNaturalReactionTick(next, "burn", hit.healthDamage);
   });
 }
 
@@ -122,7 +99,7 @@ export function tickEnemyStatuses(state: BattleState, combatTexts: CombatTextEve
     ["burn", "poison", "bleed"] as const,
     combatTexts,
     (current, stat) => {
-      if (stat === "burn") return tickBurn(current, combatTexts);
+      if (stat === "burn") return tickEnemyBurn(current, combatTexts, true);
       if (stat === "poison") return tickEnemyPoison(current, combatTexts, true);
       return tickBleed(current, combatTexts);
     },

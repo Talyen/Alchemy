@@ -324,7 +324,7 @@ export function dealDamageToEnemy(
     result = { ...result, flags: { ...result.flags, gutPunchReduction: packet.reduceNextHitOnContact } };
   const payoffs = reactionEligible ? getPostHitReactionPayoffs(state, result, packet.damageType, healthDamage) : [];
   const froze =
-    state.trinketEffects.detonateBurnOnFreeze &&
+    state.trinketEffects.tickBurnOnFreeze &&
     packet.damageType === "freeze" &&
     afterViper.enemyCC.freezeSkipTurns === 0 &&
     result.enemyCC.freezeSkipTurns > 0;

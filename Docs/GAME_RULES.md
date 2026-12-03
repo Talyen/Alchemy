@@ -618,7 +618,7 @@ preserve existing Freeze/Stun duration.
   detonates all remaining Burn, adds the stored Burn bonus, and strips all Armor.
   Burn against an already Frozen enemy no longer triggers it. Trinket's equivalent
   unique benefit adds one frozen action skip because that game has no Armor pool.
-  Alchemy resolves prepared Frostfire before Quench Tongs can consume its Burn.
+  Alchemy resolves prepared Frostfire before Quench Tongs can trigger an extra Burn tick. The extra tick uses normal Burn decay and earns no natural preparation credit.
 - **Rupture:** a Bleed attack dealing Health damage against an already Stunned enemy
   with prepared Bleed detonates all remaining Bleed, adds the stored Bleed bonus,
   and reduces enemy healing by 50% for two enemy turns. Decrement the timer after

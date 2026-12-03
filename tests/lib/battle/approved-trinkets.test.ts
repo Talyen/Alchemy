@@ -5,6 +5,7 @@ import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { processCompanionTurnStart } from "@/lib/battle/companion";
 import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { tryDodgeEnemyAttackPacket } from "@/lib/battle/dodge";
+import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
 import { applyEmergencyWish, buildWishOptions } from "@/lib/battle/wish";
 import { cardById, companionLibrary, type BattleCard, type CompanionDefinition } from "@/lib/game-data";
 import { computeTrinketManifest } from "@/lib/trinkets";
@@ -60,7 +61,7 @@ describe("approved Trinket effects", () => {
     expect(advanceToPlayerTurn(scheduled).playerStatuses.armor).toBe(2);
   });
 
-  it("detonates pending Burn when Freeze actually triggers", () => {
+  it("ticks Burn when Freeze succeeds and preserves decay and natural preparation", () => {
     const trinkets = ["quench-tongs"];
     const warmed = play("frostbolt", trinkets, { enemyStatuses: { burn: 4 } });
     expect(warmed.enemyCC.freezeSkipTurns).toBe(0);
@@ -68,8 +69,18 @@ describe("approved Trinket effects", () => {
     const frozen = play("frostbolt", trinkets, { enemyStatuses: { burn: 4, freeze: 50 } });
     const withoutTongs = play("frostbolt", [], { enemyStatuses: { burn: 4, freeze: 50 } });
     expect(frozen.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
-    expect(frozen.enemyStatuses.burn).toBe(0);
+    expect(frozen.enemyStatuses.burn).toBe(2);
     expect(frozen.enemyHealth).toBe(withoutTongs.enemyHealth - 4);
+    expect(frozen.reactions.naturalBurnDamage).toBe(0);
+    const nextTick = tickEnemyStatuses(frozen, []);
+    expect(nextTick.enemyHealth).toBe(frozen.enemyHealth - 2);
+    expect(nextTick.reactions.naturalBurnDamage).toBe(2);
+    const eternal = play("frostbolt", trinkets, {
+      enemyStatuses: { burn: 4, freeze: 50 },
+      encounterBenefits: ["eternal-flame"],
+    });
+    expect(eternal.enemyHealth).toBe(frozen.enemyHealth);
+    expect(eternal.enemyStatuses.burn).toBe(4);
     const immune = play("frostbolt", trinkets, { enemyStatuses: { burn: 4, freeze: 50 }, enemyCC: { cooldown: 1 } });
     expect(immune.enemyCC.freezeSkipTurns).toBe(0);
     expect(immune.enemyStatuses.burn).toBe(4);
@@ -91,7 +102,7 @@ describe("approved Trinket effects", () => {
     expect(equipped.reactions.naturalBurnDamage).toBe(0);
   });
 
-  it("gives Quench Tongs its ordinary detonation when multiplying Freeze without an attack", () => {
+  it("ticks Burn when multiplying Freeze without an attack", () => {
     const multiplier = makeTestCard({ effects: [{ kind: "multiply-enemy-status", status: "freeze", factor: 2 }] });
     const prepared = {
       enemyStatuses: { burn: 5, freeze: 14 },
@@ -100,7 +111,8 @@ describe("approved Trinket effects", () => {
     const result = play(multiplier, ["quench-tongs"], prepared);
     expect(result.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
     expect(result.enemyHealth).toBe(45);
-    expect(result.enemyStatuses.burn).toBe(0);
+    expect(result.enemyStatuses.burn).toBe(3);
+    expect(result.reactions.naturalBurnDamage).toBe(5);
   });
 
   it("adds Bleed after a Health cost and never pays it again on the follow-up Poison hit", () => {
@@ -129,13 +141,15 @@ describe("approved Trinket effects", () => {
     expect(equipped.enemyStatuses.poison).toBe(control.enemyStatuses.poison);
   });
 
-  it("combines extra card healing with a Potion cleanse only when Health is restored", () => {
+  it("cleanses on healing and utility Potion use, including at full Health", () => {
     const trinkets = ["purifying-salts", "menders-bobbin"];
     const patch = { playerStatuses: { poison: 2 } };
     const healed = play("health-potion", trinkets, patch);
     expect(healed.playerHealth).toBe(29);
     expect(healed.playerStatuses.poison).toBe(0);
-    expect(play("health-potion", trinkets, { ...patch, playerHealth: 40 }).playerStatuses.poison).toBe(2);
+    const fullHealth = { ...patch, playerHealth: 40 };
+    expect(play("health-potion", trinkets, fullHealth).playerStatuses.poison).toBe(0);
+    expect(play("mana-potion", trinkets, fullHealth).playerStatuses.poison).toBe(0);
     const nonPotion = play("heal", trinkets, patch);
     expect(nonPotion.playerHealth).toBe(25);
     expect(nonPotion.playerStatuses.poison).toBe(2);
@@ -151,6 +165,14 @@ describe("approved Trinket effects", () => {
       1 + computeTrinketManifest(["sin-eaters-lantern"]).sinEaterHealOnHarmfulStatusRemove,
     );
     expect(Number(withTrinkets.playerStatuses.poison > 0) + Number(withTrinkets.playerStatuses.bleed > 0)).toBe(1);
+  });
+
+  it("cleanses again when a Potion repeats through the ordinary card repeat", () => {
+    const result = play("mana-potion", ["purifying-salts"], {
+      flags: { playNextCardTwice: true },
+      playerStatuses: { poison: 2, bleed: 2 },
+    });
+    expect(result.playerStatuses).toMatchObject({ poison: 0, bleed: 0 });
   });
 
   it("widens each card Wish offer while keeping the emergency offer and number of picks intact", () => {
@@ -187,21 +209,34 @@ describe("approved Trinket effects", () => {
     expect(next.playerStatuses.armor).toBe(0);
   });
 
-  it("moves the nearest Block card into the ordinary opening draw and preserves the other cards", () => {
+  it("brings an actual Block grant into the normal opening draw and preserves natural Block draws", () => {
     const block = cardById.block!;
     const slash = cardById.slash!;
-    const deck = [block, slash, slash, slash, slash, slash];
+    const hook = cardById["hook-arrow"]!;
+    const deck = [block, slash, slash, slash, slash, hook];
     const state = battle(["guards-pennant"], { deck });
     const opening = drawOpeningHand(state);
-    expect(opening.hand.map(({ id }) => id)).toEqual([block.id, slash.id, slash.id, slash.id]);
+    expect(opening.hand.map(({ id }) => id)).toEqual([block.id, hook.id, slash.id, slash.id]);
     expect(opening.deck).toEqual([slash, slash]);
     expect(state.deck).toEqual(deck);
+    const shieldBash = cardById["shield-bash"]!;
+    const naturalDeck = [block, slash, slash, slash, slash, shieldBash];
+    const natural = drawOpeningHand(battle(["guards-pennant"], { deck: naturalDeck }));
+    expect(natural.hand.map(({ id }) => id)).toEqual([shieldBash.id, slash.id, slash.id, slash.id]);
   });
 
-  it("refills available Mana on top of the Crystal gain without adding another Crystal", () => {
+  it.each([1, 4])("draws a card on Crystal gain at %s Mana alongside the normal Mana gain", (mana) => {
     const card = { ...cardById["mana-crystals"]!, cost: 0 };
     const trinkets = ["crystal-cradle"];
-    expect(play(card, trinkets, { mana: 1, maxMana: 4 })).toMatchObject({ mana: 3, maxMana: 5 });
-    expect(play(card, trinkets, { mana: 4, maxMana: 4 })).toMatchObject({ mana: 5, maxMana: 5 });
+    const result = play(card, trinkets, { mana, maxMana: 4, deck: [cardById.slash!] });
+    expect(result).toMatchObject({ mana: mana + 1, maxMana: 5 });
+    expect(result.hand.map(({ id }) => id)).toEqual(["slash"]);
+    expect(result.exhausted.map(({ id }) => id)).toEqual([card.id]);
+  });
+
+  it("uses the ordinary emergency Wish when Crystal Cradle draws from an empty deck", () => {
+    const card = { ...cardById["mana-crystals"]!, cost: 0 };
+    expect(play(card, ["crystal-cradle"]).wishOptions).toHaveLength(3);
+    expect(play(card, []).wishOptions).toBeNull();
   });
 });

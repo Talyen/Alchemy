@@ -22,6 +22,8 @@ import { emitDamageText } from "./combat-text-events";
 import { payPendingBleedLeech } from "./stun-leech-resolution";
 import { applyBleedDamageDraw, applyBurnDamageDraw, applyElementalDamageManaRestore } from "./player-hit-core";
 import { gearFrozenDamageMultiplier } from "./scaled-damage";
+import { rollBattleChance } from "./chance-roll";
+import { recordNaturalReactionTick } from "./elemental-reaction-state";
 
 export type EnemyDotStatus = "burn" | "poison" | "bleed";
 
@@ -112,6 +114,37 @@ export function dealEnemyDotTick(
   applyRiders?: (state: BattleState, hit: EnemyHitHealth) => BattleState,
 ): BattleState {
   return applyEnemyDotDamage(state, [{ status, finalDamage, nextStacks }], combatTexts, applyRiders);
+}
+
+export function tickEnemyBurn(state: BattleState, combatTexts: CombatTextEvent[], natural: boolean): BattleState {
+  const burn = state.enemyStatuses.burn;
+  if (burn <= 0) return state;
+
+  const damage = projectEnemyDotDamage(state, "burn");
+  emitDamageText(combatTexts, "enemy", "burn", damage, {
+    periodic: true,
+    ...(damage > state.enemyHealth ? { healthLost: state.enemyHealth } : {}),
+  });
+  let remaining = burn;
+  const preservesBurn =
+    state.talentEffects.burnPreventDecayChance > 0 &&
+    rollBattleChance(state.talentEffects.burnPreventDecayChance, state);
+  if (!preservesBurn && !hasEncounterBenefit(state, "eternal-flame")) {
+    remaining = decayHalvedStatus(burn);
+    if (!state.flags.bankedEmberTickSpent)
+      remaining = Math.min(burn, remaining + state.gearEffects.firstBurnTickPreserve);
+  }
+  const ticked = state.flags.bankedEmberTickSpent
+    ? state
+    : { ...state, flags: { ...state.flags, bankedEmberTickSpent: true } };
+  return dealEnemyDotTick(
+    ticked,
+    "burn",
+    damage,
+    remaining,
+    combatTexts,
+    natural ? (next, hit) => recordNaturalReactionTick(next, "burn", hit.healthDamage) : undefined,
+  );
 }
 
 export function projectEnemyDotDamage(
