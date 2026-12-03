@@ -88,6 +88,16 @@ export function scaleReceivedPlayerDamage(
   return key && talentEffects[key] ? halveRounded(damage) : damage;
 }
 
+/** These defenses remain available across all costs and repeats of a card. */
+export function applyPersistentDamageReduction(
+  state: Pick<BattleSnapshot, "talentEffects" | "gearEffects">,
+  damage: number,
+  type: string | undefined,
+): number {
+  const reduced = Math.max(0, damage - flatDamageReduction(state.talentEffects, type));
+  return applyGearDamageResistance(reduced, type, state.gearEffects);
+}
+
 export function applyGearDamageResistance(
   damage: number,
   damageType: string | undefined,

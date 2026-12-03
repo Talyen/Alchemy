@@ -114,6 +114,7 @@ function resolveEnemyPostTickResolution(
 function resolveEnemyTurn(
   state: BattleState,
   manaAtTurnEnd: number,
+  maxManaAtTurnEnd: number,
 ): Exclude<EndPlayerTurnResolution, { kind: "haste" }> {
   const skippedAtStart = isCcControlled(state.enemyCC);
   const enemyTurnStartCombatTexts: CombatTextEvent[] = [];
@@ -147,6 +148,7 @@ function resolveEnemyTurn(
   };
   const finalized = finalizePlayerTurn(expired, enemyResolutionCombatTexts, {
     manaAtTurnEnd,
+    maxManaAtTurnEnd,
     enemyImmunityStarted: result.skipped && expired.enemyCC.cooldown > 0,
     frozenEnemySkipMana: result.frozenSkip ? state.gearEffects.manaAfterFrozenEnemySkip : 0,
   });
@@ -198,7 +200,7 @@ export function endPlayerTurn(state: BattleState): EndPlayerTurnResolution {
     return { ...result, combatTexts: [...endingTexts, ...result.combatTexts] };
   }
 
-  const result = resolveEnemyTurn(resetEnemyTurnState(nextState), state.mana);
+  const result = resolveEnemyTurn(resetEnemyTurnState(nextState), state.mana, state.maxMana);
   return {
     ...result,
     combatTexts: [...endingTexts, ...result.combatTexts],

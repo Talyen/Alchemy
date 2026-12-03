@@ -33,6 +33,24 @@ export function decayHalvedStatus(value: number) {
   return halveRounded(value);
 }
 
+export function keepsBlockBetweenTurns(state: Pick<BattleState, "flags" | "encounterBenefits" | "gearEffects">) {
+  return (
+    state.flags.keepBlock || hasEncounterBenefit(state, "unbroken") || state.gearEffects.dodgeSpendsPreservedBlock > 0
+  );
+}
+
+export function poisonStacksLostToDecay(
+  state: Pick<
+    BattleState,
+    "enemyCC" | "talentEffects" | "enemyStatuses" | "encounterBenefits" | "gearEffects" | "exhausted"
+  >,
+) {
+  if (state.enemyCC.freezeSkipTurns > 0 && state.talentEffects.freezePreventsPoisonDecay) return 0;
+  const stacks = state.enemyStatuses.poison;
+  const decay = getEnemyPoisonDecay(state);
+  return stacks - decayPoisonStacks(stacks, decay.multiplier, decay.reduction);
+}
+
 export function decayPoisonStacks(stacks: number, decayMultiplier = 1, decayReduction = 0): number {
   if (stacks <= 0) return 0;
   const decay = Math.round((stacks * POISON_DECAY_PERCENT * decayMultiplier) / PERCENT_DENOMINATOR);

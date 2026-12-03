@@ -241,8 +241,8 @@ function resolveCardPlay(
     manaAtStart: paymentState.mana,
     ...(payment.additional?.resource === "thorns" ? { thornsPaid: payment.additional.amount } : {}),
   });
-  let nextState = finishUniqueCardDamage(played.state, card, prepared, combatTexts);
-  nextState = processEncounterTraitCardAction(nextState, card, combatTexts, played.attackAttempted);
+  let nextState = processEncounterTraitCardAction(played.state, card, combatTexts, played.attackAttempted);
+  nextState = finishUniqueCardDamage(nextState, card, prepared, combatTexts);
 
   if (!isPlayerDefeated(nextState) && state.talentEffects.wishCardRefundsMana && cardHasKeyword(card, "wish")) {
     nextState = resolvePendingBattleReactions(

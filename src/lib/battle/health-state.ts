@@ -3,7 +3,7 @@ import type { BattleState, CombatTextEvent } from "./types";
 import { CAMPFIRE_HEAL_FRACTION, DEATHS_DOOR_GRACE_TURNS, HALF_DIVISOR } from "../game-constants";
 import { halveRounded } from "./amount-helpers";
 import { clamp } from "@/lib/math";
-import { flatDamageReduction, applyGearDamageResistance } from "./damage-modifiers";
+import { applyPersistentDamageReduction } from "./damage-modifiers";
 import { hasEnemyTrait } from "./encounter-trait-state";
 import { addPlayerStatus, blockAmountWithForge } from "./status-state";
 export function clampHealth(current: number, delta: number, max: number): number {
@@ -80,9 +80,7 @@ export function mitigatePlayerCombatDamage(
   if (!Number.isFinite(damage) || damage <= 0) return 0;
   let reducedDamage = damage;
   if (!options?.ignoreMitigation) {
-    reducedDamage -= flatDamageReduction(state.talentEffects, damageType);
-    reducedDamage = Math.max(0, reducedDamage);
-    reducedDamage = applyGearDamageResistance(reducedDamage, damageType, state.gearEffects);
+    reducedDamage = applyPersistentDamageReduction(state, reducedDamage, damageType);
     if (
       state.playerStatuses.block > 0 &&
       ((damageType === "bleed" && state.talentEffects.blockHalvesBleedDamage) ||
@@ -154,7 +152,7 @@ export function applyPlayerCombatDamage(
     if (state.playerHealth === 1 && reducedDamage > 0) {
       combatTexts?.push({ target: "player", kind: "notice", stat: "deathsDoor", text: "" });
     }
-    return { ...state, playerHealth: 1 };
+    return { ...(state.playerHealth > 1 ? queueBalmHealing(state, damageType) : state), playerHealth: 1 };
   }
   return { ...state, playerHealth: 0, deathsDoorActive: false, dodgeChanceFromDamage: 0 };
 }

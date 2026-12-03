@@ -27,7 +27,8 @@ export function nominalCardValue(effects: readonly BattleCardEffect[]): { damage
         effect.detonateAllBleed
           ? Math.max(effect.amount, 1)
           : effect.amount;
-    } else if (effect.kind === "random-damage") damage += (effect.minAmount + effect.maxAmount) / 2;
+    } else if (effect.kind === "trap-enemy-attack") damage += effect.amount;
+    else if (effect.kind === "random-damage") damage += (effect.minAmount + effect.maxAmount) / 2;
     else if (effect.kind === "cleanse-player-status-to-damage") {
       damage++;
       defense += AUTOPLAY_EFFECT_SCORE.cleanse;

@@ -1,3 +1,6 @@
+import { applyPersistentDamageReduction, scaleReceivedPlayerDamage } from "./damage-modifiers";
+import { isStunFreezeBuildupBlocked } from "./crowd-control-policy";
+import { decayHalvedStatus, keepsBlockBetweenTurns, poisonStacksLostToDecay } from "./status-helpers";
 import { phoenixFeatherRevivalHealth } from "./health-state";
 import { projectEnemyDotDamage } from "./dot-resolve";
 import { scoreAvailableReactions } from "./reaction-score";
@@ -134,6 +137,8 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaRoom: 
     case "companion-action":
       return effect.amount * scoreEffects(activeCompanionEffects(state), state, manaRoom);
     case "multiply-enemy-status": {
+      if ((effect.status === "freeze" || effect.status === "stun") && isStunFreezeBuildupBlocked(state.enemyCC))
+        return 0;
       const current = state.enemyStatuses[effect.status] ?? 0;
       // Mirror the live pipeline's nearest-integer rounding so close picks agree.
       return current > 0 ? Math.round((effect.factor - 1) * current) : 0;
@@ -166,7 +171,9 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaRoom: 
     case "weaken-next-hit":
       return Math.max(0, effect.amount - state.flags.gutPunchReduction) * AUTOPLAY_EFFECT_SCORE.defense;
     case "keep-block":
-      return state.flags.keepBlock ? 0 : state.playerStatuses.block - halveRounded(state.playerStatuses.block);
+      return keepsBlockBetweenTurns(state)
+        ? 0
+        : state.playerStatuses.block - decayHalvedStatus(state.playerStatuses.block);
     case "prevent-stun-or-freeze":
       return !state.flags.preventStunOrFreeze &&
         state.currentEnemy.abilityIds.some((id) => {
@@ -178,7 +185,7 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaRoom: 
     case "trap-enemy-attack":
       return effect.amount * 0.6;
     case "preserve-enemy-poison":
-      return state.flags.preserveEnemyPoison ? 0 : Math.round(state.enemyStatuses.poison / 5);
+      return state.flags.preserveEnemyPoison ? 0 : poisonStacksLostToDecay(state);
     case "transfer-burn":
       return state.playerStatuses.burn * 2;
     case "heal-from-cleansed-bleed":
@@ -245,6 +252,7 @@ function accumulateDefense(total: number, effect: BattleCardEffect, state: Battl
     effect.kind === "heal" ||
     effect.kind === "remove-harmful-status" ||
     effect.kind === "remove-player-status" ||
+    effect.kind === "heal-from-cleansed-bleed" ||
     effect.kind === "prevent-stun-or-freeze" ||
     effect.kind === "weaken-next-hit" ||
     effect.kind === "halve-next-enemy-attack"
@@ -329,20 +337,30 @@ function selfCostOutcomes(
   effects: readonly BattleCardEffect[],
   outcomes: SelfCostOutcome[],
   revivedHealth: number,
+  state: BattleSnapshot,
 ): SelfCostOutcome[] {
   for (const effect of effects) {
     if (effect.kind === "lose-health" || effect.kind === "self-damage") {
+      // Ignore temporary defenses: another effect or copy may spend those first.
+      const cost =
+        effect.kind === "lose-health"
+          ? effect.amount
+          : applyPersistentDamageReduction(
+              state,
+              scaleReceivedPlayerDamage(effect.amount, state.talentEffects, effect.damageType),
+              effect.damageType,
+            );
       outcomes = outcomes.map((outcome) => {
-        if (outcome.health <= 0 || effect.amount <= 0) return outcome;
-        if (effect.amount >= outcome.health && outcome.phoenixFeather) {
+        if (outcome.health <= 0 || cost <= 0) return outcome;
+        if (cost >= outcome.health && outcome.phoenixFeather) {
           return { health: revivedHealth, phoenixFeather: false };
         }
-        return { ...outcome, health: Math.max(0, outcome.health - effect.amount) };
+        return { ...outcome, health: Math.max(0, outcome.health - cost) };
       });
     } else if (effect.kind === "chance") {
       const branches = [
-        ...(effect.probability > 0 ? selfCostOutcomes(effect.successEffects, outcomes, revivedHealth) : []),
-        ...(effect.probability < 1 ? selfCostOutcomes(effect.failureEffects, outcomes, revivedHealth) : []),
+        ...(effect.probability > 0 ? selfCostOutcomes(effect.successEffects, outcomes, revivedHealth, state) : []),
+        ...(effect.probability < 1 ? selfCostOutcomes(effect.failureEffects, outcomes, revivedHealth, state) : []),
       ];
       // At most two meaningful worst cases: Feather retained or already spent.
       let withoutFeather: number | undefined;
@@ -369,6 +387,7 @@ export function hasPotentialLethalSelfCost(card: BattleCard, state: BattleSnapsh
     card.effects,
     [{ health: state.playerHealth, phoenixFeather: state.playerStatuses.phoenixFeather > 0 }],
     revivedHealth,
+    state,
   );
   if (first.some((outcome) => outcome.health <= 0)) return true;
 
@@ -389,5 +408,7 @@ export function hasPotentialLethalSelfCost(card: BattleCard, state: BattleSnapsh
         (talents.poisonCardPlayTwiceChance > 0 && cardHasKeyword(card, "poison")) ||
         (talents.stunCardPlayTwiceChance > 0 && cardHasKeyword(card, "stun")) ||
         (talents.wishCardPlayTwiceChance > 0 && cardHasKeyword(card, "wish"))));
-  return mayRepeat && selfCostOutcomes(card.effects, first, revivedHealth).some((outcome) => outcome.health <= 0);
+  return (
+    mayRepeat && selfCostOutcomes(card.effects, first, revivedHealth, state).some((outcome) => outcome.health <= 0)
+  );
 }

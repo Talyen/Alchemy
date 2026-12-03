@@ -22,7 +22,7 @@ import { settleEmergencyWishForEmptyDraw } from "./reward-draw";
 import { resolveScheduledCardEffects } from "./effect-handlers";
 import { decrementCcSkipTurns } from "./status-cc";
 import { isCcControlled } from "./crowd-control-policy";
-import { decayHalvedStatus } from "./status-helpers";
+import { decayHalvedStatus, keepsBlockBetweenTurns } from "./status-helpers";
 import { PER_TURN_UNIQUE_GEAR_RESET } from "./unique-gear-state";
 import { getBattleRng } from "@/lib/rng";
 import type { BattleState, CombatTextEvent, PendingTurnStartPulse } from "./types";
@@ -90,6 +90,7 @@ function processPendingTurnStartEffects(state: BattleState, combatTexts: CombatT
 export interface PlayerTurnTransitionOptions {
   hasteTurn?: boolean;
   manaAtTurnEnd?: number;
+  maxManaAtTurnEnd?: number;
   frozenEnemySkipMana?: number;
   enemyImmunityStarted?: boolean;
 }
@@ -98,7 +99,8 @@ function resetPlayerTurnState(state: BattleState, options?: PlayerTurnTransition
   const block = state.playerStatuses.block;
   const fullManaRetention = state.gearEffects.fullManaBlockRetentionPercent;
   const manaAtTurnEnd = options?.manaAtTurnEnd ?? state.mana;
-  const endedAtFullMana = state.maxMana > 0 && manaAtTurnEnd >= state.maxMana;
+  const maxManaAtTurnEnd = options?.maxManaAtTurnEnd ?? state.maxMana;
+  const endedAtFullMana = maxManaAtTurnEnd > 0 && manaAtTurnEnd >= maxManaAtTurnEnd;
   const protectedBlock = Math.min(block, manaAtTurnEnd * state.gearEffects.blockProtectedPerUnspentMana);
   const ordinaryBlock = protectedBlock + decayHalvedStatus(block - protectedBlock);
   const retainedBlock =
@@ -117,13 +119,7 @@ function resetPlayerTurnState(state: BattleState, options?: PlayerTurnTransition
       thorns: hasEncounterBenefit(state, "bramblecoat")
         ? Math.max(state.playerStatuses.thorns, LABYRINTH_MODIFIER_CONFIG.playerThornsMinimum)
         : state.playerStatuses.thorns,
-      block:
-        options?.hasteTurn ||
-        state.flags.keepBlock ||
-        hasEncounterBenefit(state, "unbroken") ||
-        state.gearEffects.dodgeSpendsPreservedBlock > 0
-          ? block
-          : retainedBlock,
+      block: options?.hasteTurn || keepsBlockBetweenTurns(state) ? block : retainedBlock,
     },
     cardsPlayedThisTurn: 0,
     uniqueGear: {

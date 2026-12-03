@@ -10,7 +10,7 @@ import {
   decayArmorAfterDamage,
   decayHalvedStatus,
   decayPoisonStacks,
-  getEnemyPoisonDecay,
+  poisonStacksLostToDecay,
   mitigatePlayerStatusDamage,
 } from "./status-helpers";
 import { POISON_GAIN_AMOUNT } from "../game-constants";
@@ -42,13 +42,11 @@ export function tickEnemyPoison(state: BattleState, combatTexts: CombatTextEvent
   if (damage <= 0) return state;
   const finalDamage = projectEnemyDotDamage(state, "poison");
   emitDotCombatText(combatTexts, "enemy", "poison", finalDamage, Math.min(finalDamage, state.enemyHealth));
-  const isFrozenPreserved = state.enemyCC.freezeSkipTurns > 0 && state.talentEffects.freezePreventsPoisonDecay;
   let nextPoison = state.enemyStatuses.poison;
   if (rollBattleChance(state.talentEffects.poisonGainChance, state)) {
     nextPoison += POISON_GAIN_AMOUNT;
-  } else if (!isFrozenPreserved && !(natural && state.flags.preserveEnemyPoison)) {
-    const { multiplier, reduction } = getEnemyPoisonDecay(state);
-    nextPoison = decayPoisonStacks(nextPoison, multiplier, reduction);
+  } else if (!(natural && state.flags.preserveEnemyPoison)) {
+    nextPoison -= poisonStacksLostToDecay(state);
   }
   const ticked =
     natural && state.flags.preserveEnemyPoison
