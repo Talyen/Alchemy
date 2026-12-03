@@ -268,7 +268,11 @@ selection, retirement scope and reporting. Keep scenarios focused: combining
 unrelated checks into one journey or matrix does not improve protection. Share
 fixtures when they protect a common invariant and leave scenario-specific setup clear.
 
-For exhaustive orchestration checks such as the affix sweep, retain the scenario coverage while collecting invariant violations into a total and bounded, scenario-specific examples. Avoid thousands of identical matcher calls. Test-local timeouts are failure ceilings, not performance targets; reproduce a slowdown with the full unit suite running separately from browser work before changing global workers, timeouts, or gameplay.
+For exhaustive orchestration checks such as the affix sweep, retain the scenario coverage while collecting invariant violations into a total and bounded, scenario-specific examples. Avoid thousands of identical matcher calls. Reproduce a slowdown with the full unit suite running separately from browser work before changing workers, timeouts, or gameplay.
+
+The main Vitest config allows five seconds per test and ten per hook locally. Suites that need
+a longer local deadline use `ciTimeout(milliseconds)`. Both the config and those suites
+disable their deadlines in CI.
 
 Deleted tests retain their route escalations but are not executed. Select surviving
 replacements as well as deleted paths, and update explicit gate selections. Timing
