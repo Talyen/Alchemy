@@ -4,13 +4,14 @@ import { getBattleRng, rollPercent } from "@/lib/rng";
 import {
   CRIT_MULTIPLIER,
   GLOBAL_CRIT_CHANCE_PERCENT,
+  HALF_DIVISOR,
   LABYRINTH_MODIFIER_CONFIG,
   PERCENT_DENOMINATOR,
 } from "../game-constants";
 import type { CardEffectResolutionContext } from "./effect-handlers/handler-types";
 import { paceCombatDamage } from "./fight-pacing";
 import { gearFrozenDamageMultiplier } from "./scaled-damage";
-import { computeBaseDamage } from "./player-damage-base";
+import { computeBaseDamage, shatterbellBuildupSpent } from "./player-damage-base";
 import { applyFirstDamageBonus, resolveDamageBonusMultiplier } from "./player-damage-multipliers";
 import {
   getEnemyDamageMultiplier,
@@ -18,9 +19,12 @@ import {
   getEnemyTraitDamageMultiplier,
 } from "./status-helpers";
 import type { BattleState } from "./types";
-import { hasEncounterBenefit } from "./encounter-trait-state";
+import { hasEncounterBenefit, hasEnemyTrait } from "./encounter-trait-state";
 import { applySunderingArmorRemoval, reduceEnemyArmor } from "./enemy-mitigation-state";
 import { writeCombatFlag as setFlag } from "./action-context";
+import { halveRounded } from "./amount-helpers";
+import { cardHasKeyword } from "./card-classification";
+import { setEnemyStatus } from "./status-state";
 
 function applyCrit(
   damage: number,
@@ -43,25 +47,22 @@ function applyCrit(
   };
 }
 
-function applyBlockAbsorption(
-  state: BattleState,
-  damage: number,
-  blockBypass = 0,
-): { state: BattleState; remainingDamage: number } {
+function applyBlockAbsorption(state: BattleState, damage: number, blockBypass = 0, blockDamageMultiplier = 1) {
   const effectiveBlock = Math.max(0, state.enemyMitigation.block - blockBypass);
-  const blockAbsorbed = Math.min(damage, effectiveBlock);
+  const blockSpent = Math.min(damage * blockDamageMultiplier, effectiveBlock);
+  const blockAbsorbed = Math.round(blockSpent / blockDamageMultiplier);
   const remainingDamage = Math.max(0, damage - blockAbsorbed);
   let nextState = state;
-  if (blockAbsorbed > 0) {
+  if (blockSpent > 0) {
     nextState = {
       ...nextState,
       enemyMitigation: {
         ...nextState.enemyMitigation,
-        block: nextState.enemyMitigation.block - blockAbsorbed,
+        block: nextState.enemyMitigation.block - blockSpent,
       },
     };
   }
-  return { state: nextState, remainingDamage };
+  return { state: nextState, remainingDamage, blockAbsorbed };
 }
 
 export function computeTalentDamageToEnemy(
@@ -133,15 +134,20 @@ function resolveDamageAfterMitigation(
   card: BattleCard | undefined,
   finalDamage: number,
   critical: boolean,
-  physicalCritReady: boolean,
-  kingbreaker: boolean,
-  tolltakerBypass: number,
-): { nextState: BattleState; modifiedDamage: number; critical: boolean } {
-  const { state: stateAfterBlock, remainingDamage: damageAfterBlock } = applyBlockAbsorption(
-    state,
-    finalDamage,
-    effect.ignoreBlock ? state.enemyMitigation.block : tolltakerBypass,
-  );
+  options: { physicalCritReady: boolean; gildedSealReady: boolean; kingbreaker: boolean; blockBypass: number },
+) {
+  const blockDamageMultiplier =
+    state.gearEffects.companionArcheryBlockDamageMultiplier > 0 &&
+    state.activeCompanion &&
+    card &&
+    cardHasKeyword(card, "archery")
+      ? state.gearEffects.companionArcheryBlockDamageMultiplier
+      : 1;
+  const {
+    state: stateAfterBlock,
+    remainingDamage: damageAfterBlock,
+    blockAbsorbed,
+  } = applyBlockAbsorption(state, finalDamage, options.blockBypass, blockDamageMultiplier);
   const critReady = readCombatFlag(stateAfterBlock, "nextHitCrit");
   const isPhysicalOrStun = effect.damageType === "physical" || effect.damageType === "stun";
   const serpent = state.gearEffects.poisonedAttacksPierce > 0 && state.enemyStatuses.poison > 0 && card !== undefined;
@@ -152,24 +158,41 @@ function resolveDamageAfterMitigation(
   const ignoredArmor =
     state.gearEffects.armorPiercing + (card?.tags?.includes("archery") ? state.gearEffects.archeryArmorPiercing : 0);
   const effectiveArmor =
-    isPhysicalOrStun && !serpent && !kingbreaker && !effect.ignoreArmor
+    isPhysicalOrStun && !serpent && !options.kingbreaker && !effect.ignoreArmor
       ? Math.max(0, nextState.enemyMitigation.armor - ignoredArmor)
       : 0;
   const modifiedDamage = Math.max(0, damageAfterBlock - effectiveArmor);
-  if (critReady && modifiedDamage > 0) nextState = setFlag(nextState, "nextHitCrit", false);
-  if (physicalCritReady && modifiedDamage > 0) nextState = setFlag(nextState, "nextPhysicalCrit", false);
+  if (options.gildedSealReady && modifiedDamage > 0) nextState = setFlag(nextState, "gildedSealReady", false);
+  if (critReady && !options.gildedSealReady && modifiedDamage > 0) nextState = setFlag(nextState, "nextHitCrit", false);
+  if (options.physicalCritReady && modifiedDamage > 0) nextState = setFlag(nextState, "nextPhysicalCrit", false);
   return {
     nextState,
     modifiedDamage,
     critical,
+    blockAbsorbed,
   };
+}
+
+function hasGuaranteedAttackLeech(state: BattleState, effect: Extract<BattleCardEffect, { kind: "damage" }>) {
+  if (effect.lifesteal) return true;
+  if (effect.damageType === "physical") return state.gearEffects.physicalLeechBelowHalfHealth > 0;
+  if (effect.damageType === "holy") return state.talentEffects.holyLifestealPercent > 0;
+  return (
+    (effect.damageType === "burn" || effect.damageType === "bleed") &&
+    state.gearEffects.burnBleedMirrorAndLeech > 0 &&
+    state.enemyStatuses.burn > 0 &&
+    state.enemyStatuses.bleed > 0
+  );
 }
 
 export function computeCardAttackPower(
   state: BattleState,
   effect: Extract<BattleCardEffect, { kind: "damage" }>,
   card?: BattleCard,
-  context?: Pick<CardEffectResolutionContext, "origin" | "baseDamageBonus" | "damageMultiplier">,
+  context?: Pick<
+    CardEffectResolutionContext,
+    "origin" | "baseDamageBonus" | "damageMultiplier" | "lastArcheryDamagePercent"
+  >,
   includeEnemyTraits = true,
 ) {
   const encounter = resolveEncounterFirstHit(state, effect, context?.origin === "played-card");
@@ -187,7 +210,17 @@ export function computeCardAttackPower(
     companionAttack,
     includeEnemyTraits,
   });
-  const scaledDamage = Math.round(baseDamage * totalMultiplier * encounter.multiplier);
+  const lastWord = 1 + (context?.lastArcheryDamagePercent ?? 0) / PERCENT_DENOMINATOR;
+  const bloodHunger =
+    card &&
+    !companionAttack &&
+    state.gearEffects.leechDamageBelowHalfHealthPercent > 0 &&
+    state.playerHealth < state.playerMaxHealth / HALF_DIVISOR &&
+    !hasEnemyTrait(state, "hollow-frame") &&
+    hasGuaranteedAttackLeech(state, effect)
+      ? 1 + state.gearEffects.leechDamageBelowHalfHealthPercent / PERCENT_DENOMINATOR
+      : 1;
+  const scaledDamage = Math.round(baseDamage * totalMultiplier * encounter.multiplier * lastWord * bloodHunger);
   const pacedDamage = paceCombatDamage(stateAfterFirst, scaledDamage, "player");
   const repeatedDamage = Math.round(pacedDamage * (context?.damageMultiplier ?? 1));
   return { state: stateAfterFirst, damage: repeatedDamage };
@@ -209,11 +242,17 @@ export function computeCardDamageToEnemy(
     context?.origin !== "companion" &&
     state.talentEffects.archeryCritOnCrowdControl &&
     state.flags.hawkEyeReady;
+  const gildedSealReady =
+    card !== undefined &&
+    context?.origin !== "companion" &&
+    effect.damageType === "holy" &&
+    state.gearEffects.goldPreparesHolyCrit > 0 &&
+    readCombatFlag(stateAfterFirst, "gildedSealReady");
   const criticalResult = applyCrit(
     power.damage,
     stateAfterFirst,
     effect.damageType,
-    context?.guaranteedCrit === true || physicalCritReady || hawkEyeCritReady,
+    context?.guaranteedCrit === true || physicalCritReady || hawkEyeCritReady || gildedSealReady,
     criticalMode === "random",
   );
   const kingbreaker = effect.damageType === "stun" && state.gearEffects.armorIncreasesStun > 0;
@@ -223,22 +262,48 @@ export function computeCardDamageToEnemy(
       (context?.enemyHitFlatBonus ?? 0),
   );
 
+  const flashwick =
+    card?.consume &&
+    context?.origin !== "companion" &&
+    effect.damageType === "burn" &&
+    state.gearEffects.consumeBurnIgnoresBlock > 0;
   const tolltakerBypass =
-    finalDamage > 0 && card && context?.origin !== "companion"
+    finalDamage > 0 && card && context?.origin !== "companion" && !flashwick
       ? readCombatFlag(stateAfterFirst, "nextAttackBlockBypass")
       : 0;
-  const prepared = tolltakerBypass > 0 ? setFlag(stateAfterFirst, "nextAttackBlockBypass", 0) : stateAfterFirst;
-  const result = resolveDamageAfterMitigation(
+  let prepared = tolltakerBypass > 0 ? setFlag(stateAfterFirst, "nextAttackBlockBypass", 0) : stateAfterFirst;
+  const freezeSpent =
+    finalDamage > 0 && card && context?.origin !== "companion"
+      ? shatterbellBuildupSpent(prepared, effect.damageType)
+      : 0;
+  if (freezeSpent > 0) prepared = setEnemyStatus(prepared, "freeze", prepared.enemyStatuses.freeze - freezeSpent);
+  const { blockAbsorbed, ...hit } = resolveDamageAfterMitigation(
     prepared,
     effect,
     card,
     finalDamage,
     criticalResult.critical,
-    physicalCritReady,
-    kingbreaker,
-    tolltakerBypass,
+    {
+      physicalCritReady,
+      gildedSealReady,
+      kingbreaker,
+      blockBypass: effect.ignoreBlock || flashwick ? state.enemyMitigation.block : tolltakerBypass,
+    },
   );
-  return hawkEyeCritReady && result.modifiedDamage > 0
-    ? { ...result, nextState: setFlag(result.nextState, "hawkEyeReady", false) }
-    : result;
+  const bonusFreezeBuildup =
+    card &&
+    context?.origin !== "companion" &&
+    effect.damageType === "freeze" &&
+    state.gearEffects.blockedFreezeBuildupAgainstBurning > 0 &&
+    state.enemyStatuses.burn > 0
+      ? halveRounded(blockAbsorbed)
+      : 0;
+  return {
+    ...hit,
+    nextState:
+      hawkEyeCritReady && !gildedSealReady && hit.modifiedDamage > 0
+        ? setFlag(hit.nextState, "hawkEyeReady", false)
+        : hit.nextState,
+    bonusFreezeBuildup,
+  };
 }

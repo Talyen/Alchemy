@@ -38,6 +38,7 @@ interface CardEffectChainOptions {
   eligibility?: BattleState;
   playedCard?: boolean;
   guaranteedCrit?: boolean;
+  lastArcheryDamagePercent?: number;
   damageEffects?: NonNullable<CardEffectResolutionContext["damageEffects"]>;
   manaAtStart?: number;
   thornsPaid?: number;
@@ -88,6 +89,7 @@ function resolveCardEffectChainCore(
       ...(concussion ? { damageMultiplier: 0.75 } : {}),
       manaAtStart: copy === 0 ? (options.manaAtStart ?? reacted.mana) : nextState.mana,
       ...(options.guaranteedCrit === undefined ? {} : { guaranteedCrit: options.guaranteedCrit }),
+      ...(options.lastArcheryDamagePercent ? { lastArcheryDamagePercent: options.lastArcheryDamagePercent } : {}),
     });
     const attempted = (copy === 0 ? damageEffects : repeatedDamageEffects).length > 0 || attemptCell.value;
     if (copy === 0) attackAttempted = attempted;

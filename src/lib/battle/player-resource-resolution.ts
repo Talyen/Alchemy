@@ -154,6 +154,7 @@ export function createPlayerResourceResolver(port: PlayerResourceResolutionPort)
     const scaledGold = gold - state.gold;
     if (scaledGold <= 0) return state;
     let nextState = { ...state, gold };
+    if (state.gearEffects.goldPreparesHolyCrit > 0) nextState = setFlag(nextState, "gildedSealReady", true);
     if (options?.theft && state.gearEffects.goldTheftBlockBypass > 0)
       nextState = setFlag(nextState, "nextAttackBlockBypass", state.gearEffects.goldTheftBlockBypass);
     if (combatTexts) {

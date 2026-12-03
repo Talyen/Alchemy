@@ -25,6 +25,7 @@ export interface CardEffectResolutionContext {
     texts: CombatTextEvent[],
   ) => void;
   damageMultiplier?: number;
+  lastArcheryDamagePercent?: number;
   baseDamageBonus?: number;
   enemyHitFlatBonus?: number;
   guaranteedCrit?: boolean;

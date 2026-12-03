@@ -12,6 +12,7 @@ export function repeatUniqueCardDamage(
   card: BattleCard,
   combatTexts: CombatTextEvent[],
   multiplier = 1,
+  lastArcheryDamagePercent = 0,
 ): BattleState {
   if (getBattleOutcome(state) !== null) return state;
   return resolveSecondaryAction(state, "repeat", (current) =>
@@ -19,6 +20,7 @@ export function repeatUniqueCardDamage(
       origin: "triggered-card",
       manaAtStart: current.mana,
       damageMultiplier: multiplier,
+      lastArcheryDamagePercent,
     }),
   );
 }
@@ -44,9 +46,16 @@ export function prepareUniqueCardPlay(state: BattleState, card: BattleCard, mana
     finalSpark ||
     wrenflightActive !== unique.wrenflightActive ||
     lastArcheryUid !== unique.lastArcheryUid;
+  const lastArcheryDamagePercent =
+    gear.lastArcheryDamagePercent > 0 &&
+    cardHasKeyword(card, "archery") &&
+    state.hand.filter((candidate) => cardHasKeyword(candidate, "archery")).length === 1
+      ? gear.lastArcheryDamagePercent
+      : 0;
   const damageEffects: Array<Extract<BattleCardEffect, { kind: "damage" }>> = [];
   return {
     damageEffects,
+    lastArcheryDamagePercent,
     repeatCount: Number(everkeen) + Number(finalSpark),
     critical,
     state: uniqueChanged
@@ -82,7 +91,9 @@ export function finishUniqueCardDamage(
       uniqueGear: { ...next.uniqueGear, archeryEchoes: [...next.uniqueGear.archeryEchoes, damageCard] },
     };
   }
-  for (let i = 0; i < prepared.repeatCount; i++) next = repeatUniqueCardDamage(next, damageCard, combatTexts);
+  for (let i = 0; i < prepared.repeatCount; i++) {
+    next = repeatUniqueCardDamage(next, damageCard, combatTexts, 1, prepared.lastArcheryDamagePercent);
+  }
   return next;
 }
 

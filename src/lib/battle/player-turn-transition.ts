@@ -100,14 +100,19 @@ function processPendingTurnStartEffects(state: BattleState, combatTexts: CombatT
   });
 }
 
-function resetPlayerTurnState(
-  state: BattleState,
-  options?: { preserveBlock?: boolean; manaAtTurnEnd?: number },
-): BattleState {
+export interface PlayerTurnTransitionOptions {
+  preserveBlock?: boolean;
+  manaAtTurnEnd?: number;
+  frozenEnemySkipMana?: number;
+}
+
+function resetPlayerTurnState(state: BattleState, options?: PlayerTurnTransitionOptions): BattleState {
   const block = state.playerStatuses.block;
   const fullManaRetention = state.gearEffects.fullManaBlockRetentionPercent;
-  const endedAtFullMana = state.maxMana > 0 && (options?.manaAtTurnEnd ?? state.mana) === state.maxMana;
-  const ordinaryBlock = decayHalvedStatus(block);
+  const manaAtTurnEnd = options?.manaAtTurnEnd ?? state.mana;
+  const endedAtFullMana = state.maxMana > 0 && manaAtTurnEnd === state.maxMana;
+  const protectedBlock = Math.min(block, manaAtTurnEnd * state.gearEffects.blockProtectedPerUnspentMana);
+  const ordinaryBlock = protectedBlock + decayHalvedStatus(block - protectedBlock);
   const retainedBlock =
     fullManaRetention > 0 && endedAtFullMana
       ? Math.max(ordinaryBlock, Math.round((block * fullManaRetention) / PERCENT_DENOMINATOR))
@@ -169,7 +174,7 @@ export function reducePlayerSkipTurns(state: BattleState): BattleState {
 function performDrawAndResetPhase(
   state: BattleState,
   deathsDoorNeedsRecoveryTurn: boolean,
-  options?: { preserveBlock?: boolean; manaAtTurnEnd?: number },
+  options?: PlayerTurnTransitionOptions,
 ): BattleState {
   const returningUid = state.gearEffects.recoverLastArcheryCard > 0 ? state.uniqueGear.lastArcheryUid : null;
   const returningIndex = returningUid === null ? -1 : state.discard.findIndex((card) => card.uid === returningUid);
@@ -216,6 +221,7 @@ function performDrawAndResetPhase(
     mana:
       nextState.maxMana +
       wellspringBonus +
+      (options?.frozenEnemySkipMana ?? 0) +
       Math.min(state.flags.reserveMana, options?.manaAtTurnEnd ?? state.mana) +
       (hasEncounterBenefit(state, "wellspring") ? LABYRINTH_MODIFIER_CONFIG.manaBonus : 0),
     playerCC: {
@@ -229,7 +235,7 @@ function performDrawAndResetPhase(
 export function advanceToPlayerTurn(
   state: BattleState,
   combatTexts: CombatTextEvent[] = [],
-  options?: { preserveBlock?: boolean; manaAtTurnEnd?: number },
+  options?: PlayerTurnTransitionOptions,
 ) {
   if (getBattleOutcome(state) !== null) return state;
   const deathsDoorNeedsRecoveryTurn = state.deathsDoorActive;

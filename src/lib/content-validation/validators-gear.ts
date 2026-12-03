@@ -77,9 +77,6 @@ function validateDefinitionReferences(collector: Collector, data: ResolvedGearDa
 function validateGearDefinitions(collector: Collector, data: ResolvedGearData): Set<string> {
   const reachableAffixes = new Set<string>();
   for (const definition of data.definitionList) {
-    // Unique definitions intentionally reuse their base item's Astral art, so
-    // only ordinary definitions need a barrel entry of their own. A missing
-    // base entry is already an error on that base's own definition.
     if (definition.rarity !== "unique" && !gearArtByDefinitionId[definition.id])
       collector.error("gear", definition.id, "Missing generated gear art mapping");
     if (definition.rarity === "unique") continue;
@@ -149,8 +146,8 @@ function validateUniqueItems(collector: Collector, data: ResolvedGearData): void
     if (!baseItemIds.has(unique.baseItemId)) {
       collector.error("gear", unique.id, `Unique references unknown base item ${unique.baseItemId}`);
     }
-    if (seenBases.has(unique.baseItemId)) {
-      collector.error("gear", unique.id, `Duplicate unique for base item ${unique.baseItemId}`);
+    if (unique.dedicatedArt && !gearArtByDefinitionId[unique.id]) {
+      collector.error("gear", unique.id, "Missing dedicated Unique gear art mapping");
     }
     seenBases.add(unique.baseItemId);
     if (seenSignatures.has(unique.signatureAffix.id)) {

@@ -1,3 +1,4 @@
+import { halveRounded } from "./amount-helpers";
 import { resolveSecondaryAction } from "./action-context";
 import {
   BRAWLER_PENALTY_MULTIPLIER,
@@ -133,7 +134,8 @@ function applyThornsRetaliation(
   const amount =
     nextState.playerStatuses.thorns +
     nextState.gearEffects.flatThornsDamage +
-    (nextState.playerStatuses.block > 0 ? nextState.gearEffects.thornsDamageWhileBlocked : 0);
+    (nextState.playerStatuses.block > 0 ? nextState.gearEffects.thornsDamageWhileBlocked : 0) +
+    (nextState.gearEffects.thornsDamageFromArmor > 0 ? halveRounded(nextState.playerStatuses.armor) : 0);
   let thornsHealthDamage = 0;
   nextState = resolveSecondaryAction(setPlayerStatus(nextState, "thorns", 0), "retaliation", (current) =>
     resolveFollowUpHit(

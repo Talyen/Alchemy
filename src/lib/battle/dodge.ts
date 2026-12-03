@@ -26,6 +26,7 @@ function getPlayerDodgeChance(
     | "enemyStatuses"
     | "dodgeChanceFromDamage"
     | "uniqueGear"
+    | "exhausted"
     | "encounterBenefits"
   >,
 ): number {
@@ -34,6 +35,10 @@ function getPlayerDodgeChance(
     state.gearEffects.dodgeChance +
     state.talentEffects.dodgeChance +
     state.dodgeChanceFromDamage;
+  if (state.gearEffects.dodgePerConsumedCard > 0) {
+    const consumed = state.exhausted.filter((card) => card.consume).length;
+    chance += state.gearEffects.dodgePerConsumedCard * consumed;
+  }
   if (state.mana > 0) chance += state.trinketEffects.dodgeChanceWithMana;
   if (state.playerStatuses.block === 0) chance += state.talentEffects.dodgeChanceWithoutBlock;
   if (hasEncounterBenefit(state, "elusive")) chance += LABYRINTH_MODIFIER_CONFIG.playerDodgeBonusPercent;

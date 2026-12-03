@@ -139,7 +139,7 @@ function tickPlayerBleed(state: BattleState, combatTexts: CombatTextEvent[]) {
     if (state.pendingEnemyBleedLeechHealing === 0) return state;
     return { ...state, pendingEnemyBleedLeechHealing: 0 };
   }
-  const finalDamage = mitigatePlayerStatusDamage(state, damage, "bleed");
+  const finalDamage = mitigatePlayerStatusDamage(state, damage, "bleed", { ongoing: true });
   const pendingLeech = state.pendingEnemyBleedLeechHealing;
   return dealPlayerDotTick(state, finalDamage, "bleed", 0, combatTexts, (nextState) => {
     const healthLost = playerHealthLostToDamage(state, nextState);
@@ -169,7 +169,7 @@ export function tickPlayerStatuses(state: BattleState, combatTexts: CombatTextEv
     if (stacks > 0) {
       nextState = dealPlayerDotTick(
         nextState,
-        mitigatePlayerStatusDamage(nextState, stacks, status),
+        mitigatePlayerStatusDamage(nextState, stacks, status, { ongoing: true }),
         status,
         status === "burn" ? decayHalvedStatus(stacks) : decayPoisonStacks(stacks),
         combatTexts,

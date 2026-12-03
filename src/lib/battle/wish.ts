@@ -56,11 +56,10 @@ export function buildWishOptions(
     }
   }
   const guaranteed = undiscovered.length > 0 ? selectRewardCards(fullDeck, undiscovered, 1, [], battleRng) : [];
-  const selected = guaranteed;
+  const selected = [...guaranteed];
   const extraChoices = card
     ? Math.min(state.trinketEffects.extraCardWishChoices, Math.max(0, candidates.length - baseCount))
     : 0;
-  // Both arrays belong to this offer; append without copying the guaranteed choices.
   const remaining = selectRewardCards(
     fullDeck,
     candidates,
@@ -71,6 +70,16 @@ export function buildWishOptions(
     { extraChoices },
   );
   for (const candidate of remaining) selected.push(candidate);
+
+  if (
+    state.gearEffects.wishGuaranteesConsume > 0 &&
+    selected.length > guaranteed.length &&
+    !selected.some((candidate) => candidate.consume)
+  ) {
+    const consumePool = candidates.filter((candidate) => candidate.consume);
+    const [offering] = selectRewardCards(fullDeck, consumePool, 1, selected, battleRng);
+    if (offering) selected[selected.length - 1] = offering;
+  }
 
   if (state.talentEffects.wishCardsUpgraded) {
     for (let index = 0; index < selected.length; index++) selected[index] = upgradeWishCard(selected[index]!);
