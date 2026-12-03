@@ -134,6 +134,22 @@ describe("general-pool ability cards", () => {
     expect(hit.state.flags.gutPunchReduction).toBe(0);
   });
 
+  it("saves Concussive Shot’s reduction through Dodge and spends it on one scaled hit", () => {
+    const played = play("concussive-shot");
+    const saved = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(battleSnapshot(played))));
+    expect(saved.enemyHealth).toBe(50);
+    const dodged = resolveEnemyAttackHit(
+      { ...saved, rng: never, flags: { ...saved.flags, dodgeNextAttack: true } },
+      enemyHit,
+      [],
+      { canDodge: true },
+    );
+    expect(dodged.dodged).toBe(true);
+    const weakened = resolveEnemyAttackHit(dodged.state, enemyHit, [], { canDodge: true, amountMultiplier: 2 });
+    expect(weakened.healthDamage).toBe(4);
+    expect(resolveEnemyAttackHit(weakened.state, enemyHit, [], { canDodge: true }).healthDamage).toBe(6);
+  });
+
   it("retains the strongest pending hit reduction from Concussive Shot and Gut Punch", () => {
     const arrow = cardById["concussive-shot"]!;
     const punch = cardById["gut-punch"]!;
@@ -146,7 +162,7 @@ describe("general-pool ability cards", () => {
       const next = playBattleCardResolved({ ...prepared, hand: [second] }, second.id, 0).state;
       const incoming = { ...enemyHit, amount: 10 };
       const hit = resolveEnemyAttackHit(next, incoming, [], { canDodge: true });
-      expect(hit.healthDamage).toBe(4);
+      expect(hit.healthDamage).toBe(2);
       expect(resolveEnemyAttackHit(hit.state, incoming, [], { canDodge: true }).healthDamage).toBe(10);
     }
   });

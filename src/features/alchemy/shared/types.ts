@@ -112,6 +112,7 @@ export interface StatusChip {
     | EnemyStatusId
     | ArmedFlagChipId
     | "echo"
+    | "gutPunchReduction"
     | "ccImmunity"
     | "stunned"
     | "frozen"

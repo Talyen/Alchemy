@@ -71,7 +71,7 @@ describe("retained headless rejection and persistence contracts", () => {
     controller.flow.handleCharacterSelect("wildcard");
     mutateGameplayForTest((draft) => {
       setRunDeck(draft, [cardById["wolf-companion"]!, cardById["pack-tactics"]!]);
-      setStarterDraftChoices(draft, [cardById["fox-companion"]!, cardById["concussive-shot"]!]);
+      setStarterDraftChoices(draft, [cardById["fox-companion"]!, cardById["venom-arrow"]!]);
     });
     const config = {
       seed: 2,
@@ -92,11 +92,11 @@ describe("retained headless rejection and persistence contracts", () => {
       choices.reduce((chosen, choice) => (choice.score > chosen.score ? choice : chosen));
     expect(best(legacy.observe()).id).toBe("fox-companion");
     const picked = best(modern.observe());
-    expect(picked.id).toBe("concussive-shot");
+    expect(picked.id).toBe("venom-arrow");
     expect(best(modern.observe())).toEqual(picked);
     expect(stateDigest(defaultGameSession)).toBe(before);
     modern.execute(picked);
-    expect(readActiveRun(defaultGameSession).runDeck.at(-1)?.id).toBe("concussive-shot");
+    expect(readActiveRun(defaultGameSession).runDeck.at(-1)?.id).toBe("venom-arrow");
   });
 
   it("previews an alteration after source selection and commits only through confirmation", () => {
