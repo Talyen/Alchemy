@@ -262,3 +262,95 @@ describe("agent playthrough reports", () => {
     expect(missing).toMatchObject({ careers: 0, meanDelta: null, standardError: null });
   });
 });
+
+describe("playthrough evidence integrity", () => {
+  it("keeps endless horizons out of campaign defeat findings", () => {
+    const result = career({
+      config: { ...config, mode: "wildwood" },
+      outcomes: [{ outcome: "horizon", rooms: 12, steps: 100, gold: 10 }],
+    });
+    const summary = buildAgentPlaythroughSummary([result]);
+    expect(summary.cohorts[0]?.outcomes).toEqual({ horizon: 1 });
+    expect(summary.findings.some(({ id }) => id === "no-full-victories")).toBe(false);
+  });
+
+  it("includes a shop Brew in exposure, coverage and paired service totals", () => {
+    const baseline = career();
+    baseline.telemetry.brewing = [];
+    const current = career();
+    current.telemetry.brewing = [
+      {
+        run: 0,
+        room: 1,
+        activity: "alchemist",
+        omittedDecisions: 0,
+        opportunities: [{ kind: "brew", eligible: 3, affordable: 3, beneficial: 1, reasons: ["available"] }],
+        decisions: [{ kind: "brew", id: "health-potion", score: 2, step: 1, deckDelta: 1, goldSpent: 8 }],
+      },
+    ];
+    const summary = buildAgentPlaythroughSummary([current]);
+    expect(summary.cohorts[0]?.brewing.services).toContainEqual(
+      expect.objectContaining({
+        kind: "brew",
+        used: 1,
+        eligibleVisits: 1,
+        affordableVisits: 1,
+        beneficialVisits: 1,
+      }),
+    );
+    expect(summary.findings.some(({ id }) => id === "brewing-exposure")).toBe(false);
+    expect(
+      comparePlaythroughReports([baseline], [current])[0]?.metrics.find(({ metric }) => metric === "brewingServices"),
+    ).toMatchObject({ careers: 1, meanDelta: 1 });
+  });
+
+  it("excludes missing and truncated brewing evidence from paired spending and use", () => {
+    const missing = career();
+    const truncated = career();
+    truncated.telemetry.brewing = [];
+    truncated.telemetry.brewingTruncated = true;
+    const measured = career();
+    measured.telemetry.brewing = [];
+    for (const incomplete of [missing, truncated]) {
+      const metrics = comparePlaythroughReports([measured], [incomplete])[0]!.metrics;
+      for (const metric of ["brewingGoldSpent", "brewingServices"])
+        expect(metrics.find((entry) => entry.metric === metric)).toMatchObject({ careers: 0, meanDelta: null });
+    }
+  });
+
+  it("pairs equivalent scenario objects regardless of JSON field order", () => {
+    const original = career();
+    const { seed, ...rest } = original.config;
+    const reordered = career({ config: { ...rest, seed } });
+    expect(
+      comparePlaythroughReports([original], [reordered])[0]?.metrics.find(({ metric }) => metric === "rooms")
+        ?.meanDelta,
+    ).toBe(0);
+  });
+
+  it("only reports hero variance across distinct measured victory rates", () => {
+    const knight = career();
+    const wizard = career({ config: { ...config, hero: "wizard" } });
+    const hasVariance = () =>
+      buildAgentPlaythroughSummary([knight, wizard]).findings.some(({ id }) => id === "hero-variance");
+    expect(hasVariance()).toBe(false);
+    knight.outcomes[0]!.outcome = "victory";
+    expect(hasVariance()).toBe(true);
+    wizard.status = "incomplete";
+    expect(hasVariance()).toBe(false);
+  });
+
+  it("counts all worker failures while keeping error samples bounded", () => {
+    const summary = buildAgentPlaythroughSummary([], { workerFailures: ["one", "two", "three", "four"] });
+    const finding = summary.findings.find(({ id }) => id === "worker-failures");
+    expect(finding?.claim).toMatch(/4 worker failures/);
+    expect(Object.keys(finding!.evidence)).toHaveLength(3);
+  });
+
+  it("leaves average combat turns unmeasured when one career recorded no battles", () => {
+    const baseline = career();
+    baseline.telemetry.battles = [];
+    const metrics = comparePlaythroughReports([baseline], [career()])[0]!.metrics;
+    expect(metrics.find(({ metric }) => metric === "combatTurns")).toMatchObject({ careers: 0, meanDelta: null });
+  });
+});

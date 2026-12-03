@@ -49,7 +49,7 @@ export function buildFindings(
     return findings;
   }
 
-  if (victories === 0) {
+  if (defeats > 0 && defeats === runs.length) {
     findings.push({
       id: "no-full-victories",
       kind: "balance-signal",
