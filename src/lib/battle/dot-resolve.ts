@@ -33,10 +33,16 @@ export interface EnemyDotPulse {
   nextStacks: number;
 }
 
-function pulseHealthDamage(pulses: readonly EnemyDotPulse[], index: number, health: number): number {
-  let earlierDamage = 0;
-  for (let i = 0; i < index; i++) earlierDamage += pulses[i]!.finalDamage;
-  return Math.min(pulses[index]?.finalDamage ?? 0, Math.max(0, health - earlierDamage));
+type ResolvedDotPulse = EnemyDotPulse & { healthDamage: number };
+
+function attributePulseDamage(pulses: readonly EnemyDotPulse[], enemyHealth: number): ResolvedDotPulse[] {
+  // Earlier pulses can exhaust the target's Health before later pulses land.
+  let remainingHealth = enemyHealth;
+  return pulses.map((pulse) => {
+    const healthDamage = Math.min(pulse.finalDamage, Math.max(0, remainingHealth));
+    remainingHealth -= healthDamage;
+    return { ...pulse, healthDamage };
+  });
 }
 
 export function applyEnemyDotDamage(
@@ -46,19 +52,24 @@ export function applyEnemyDotDamage(
   applyRiders?: (state: BattleState, hit: EnemyHitHealth) => BattleState,
   onDamageDealt?: (healthDamage: number) => void,
 ): BattleState {
-  let finalDamage = 0;
-  let poisonPulse: EnemyDotPulse | undefined;
-  let bleedIndex = -1;
-  let damageBeforeBleed = 0;
-  for (let index = 0; index < pulses.length; index++) {
-    const pulse = pulses[index]!;
-    if (bleedIndex < 0 && pulse.status === "bleed") {
-      bleedIndex = index;
-      damageBeforeBleed = finalDamage;
-    }
-    finalDamage += pulse.finalDamage;
-    if (!poisonPulse && pulse.status === "poison") poisonPulse = pulse;
-  }
+  return applyResolvedDotDamage(
+    state,
+    attributePulseDamage(pulses, state.enemyHealth),
+    combatTexts,
+    applyRiders,
+    onDamageDealt,
+  );
+}
+
+function applyResolvedDotDamage(
+  state: BattleState,
+  pulses: readonly ResolvedDotPulse[],
+  combatTexts: CombatTextEvent[],
+  applyRiders?: (state: BattleState, hit: EnemyHitHealth) => BattleState,
+  onDamageDealt?: (healthDamage: number) => void,
+): BattleState {
+  const finalDamage = pulses.reduce((total, pulse) => total + pulse.finalDamage, 0);
+  const poisonPulse = pulses.find((pulse) => pulse.status === "poison");
   const hit = damageEnemyHealth(state, finalDamage);
   onDamageDealt?.(hit.healthDamage);
   const previousHealth = hit.previousHealth;
@@ -69,30 +80,21 @@ export function applyEnemyDotDamage(
   // Commit the tick's consumed stacks before rewards can apply fresh statuses.
   for (const pulse of pulses) nextState = setEnemyStatus(nextState, pulse.status, pulse.nextStacks);
 
-  // Each pulse is one event; earlier pulses can exhaust the target's Health.
-  for (let index = 0; index < pulses.length; index++) {
-    if (pulses[index]!.status !== "burn") continue;
-    nextState = applyBurnDamageDraw(nextState, pulseHealthDamage(pulses, index, previousHealth), combatTexts);
+  for (const pulse of pulses) {
+    if (pulse.status !== "burn") continue;
+    nextState = applyBurnDamageDraw(nextState, pulse.healthDamage, combatTexts);
     if (isPlayerDefeated(nextState)) return nextState;
   }
 
-  const bleedHealthDamage =
-    bleedIndex >= 0 ? Math.min(pulses[bleedIndex]!.finalDamage, Math.max(0, previousHealth - damageBeforeBleed)) : 0;
+  const bleedHealthDamage = pulses.find((pulse) => pulse.status === "bleed")?.healthDamage ?? 0;
   if (bleedHealthDamage > 0) {
     nextState = applyBleedDamageDraw(nextState, bleedHealthDamage, combatTexts);
     if (isPlayerDefeated(nextState)) return nextState;
     nextState = resolveBleedGoldReward(nextState, bleedHealthDamage, combatTexts);
   }
 
-  let earlierDamage = 0;
   for (const pulse of pulses) {
-    nextState = applyElementalDamageManaRestore(
-      nextState,
-      pulse.status,
-      Math.min(pulse.finalDamage, Math.max(0, previousHealth - earlierDamage)),
-      combatTexts,
-    );
-    earlierDamage += pulse.finalDamage;
+    nextState = applyElementalDamageManaRestore(nextState, pulse.status, pulse.healthDamage, combatTexts);
   }
   if (applyRiders) nextState = applyRiders(nextState, hit);
   nextState = processEncounterTraitHealthThreshold(previousHealth, nextState, combatTexts);
@@ -203,7 +205,7 @@ export function projectEnemyDotDamage(
 
 export function detonateEnemyStatuses(
   state: BattleState,
-  statuses: ReadonlyArray<"bleed" | "poison" | "burn">,
+  statuses: readonly EnemyDotStatus[],
   combatTexts: CombatTextEvent[],
   mode: "next-tick" | "remaining-ticks" = "next-tick",
   applyPoisonRiders?: (
@@ -216,14 +218,10 @@ export function detonateEnemyStatuses(
 ): BattleState {
   if (state.enemyHealth <= 0) return state;
   const pulses: EnemyDotPulse[] = [];
-  let poisonIndex = -1;
-  let bleedIndex = -1;
   for (const status of statuses) {
     const amount = state.enemyStatuses[status];
     if (amount <= 0) continue;
     const finalDamage = projectEnemyDotDamage(state, status, mode);
-    if (status === "poison" && poisonIndex < 0) poisonIndex = pulses.length;
-    if (status === "bleed" && bleedIndex < 0) bleedIndex = pulses.length;
     pulses.push({
       status,
       finalDamage,
@@ -232,35 +230,31 @@ export function detonateEnemyStatuses(
   }
   if (pulses.length === 0) return state;
 
-  const previousHealth = state.enemyHealth;
+  const resolved = attributePulseDamage(pulses, state.enemyHealth);
   let reported = false;
   const reportDamage = () => {
     reported = true;
-    let earlierDamage = 0;
-    for (const pulse of pulses) {
-      if (pulse.finalDamage > 0) {
-        const healthLost = Math.min(pulse.finalDamage, Math.max(0, previousHealth - earlierDamage));
-        emitDamageText(combatTexts, "enemy", pulse.status, pulse.finalDamage, {
+    for (const { status, finalDamage, healthDamage } of resolved) {
+      if (finalDamage > 0) {
+        emitDamageText(combatTexts, "enemy", status, finalDamage, {
           detonation: true,
-          ...(healthLost !== pulse.finalDamage ? { healthLost } : {}),
+          ...(healthDamage !== finalDamage ? { healthLost: healthDamage } : {}),
         });
       }
-      earlierDamage += pulse.finalDamage;
     }
   };
-  const result = applyEnemyDotDamage(
+  const result = applyResolvedDotDamage(
     state,
-    pulses,
+    resolved,
     combatTexts,
     (nextState) => {
       reportDamage();
-      if (poisonIndex >= 0 && applyPoisonRiders) {
-        // Attribute overkill in pulse order so Poison cannot Leech Health already lost to Bleed.
-        const healthDamage = pulseHealthDamage(pulses, poisonIndex, previousHealth);
-        nextState = applyPoisonRiders(nextState, pulses[poisonIndex]!.finalDamage, combatTexts, healthDamage);
+      const poison = resolved.find((pulse) => pulse.status === "poison");
+      if (poison && applyPoisonRiders) {
+        nextState = applyPoisonRiders(nextState, poison.finalDamage, combatTexts, poison.healthDamage);
       }
-      if (bleedIndex < 0) return nextState;
-      return payPendingBleedLeech(nextState, pulseHealthDamage(pulses, bleedIndex, previousHealth), combatTexts);
+      const bleed = resolved.find((pulse) => pulse.status === "bleed");
+      return bleed ? payPendingBleedLeech(nextState, bleed.healthDamage, combatTexts) : nextState;
     },
     onDamageDealt,
   );
