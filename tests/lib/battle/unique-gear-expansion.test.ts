@@ -82,6 +82,15 @@ describe("Unique Gear expansion", () => {
     expect(freeze.enemyMitigation.block).toBe(72);
   });
 
+  it("Flashwick checks the element Astral Arrow actually rolls", () => {
+    const card = cardById["astral-arrow"]!;
+    const state = battle({ gearEffects: { consumeBurnIgnoresBlock: 1 }, enemyMitigation: { block: 10 } });
+    const burn = play({ ...state, rng: () => 0.5 }, card).state;
+    expect(burn).toMatchObject({ enemyHealth: 196, enemyMitigation: { block: 10 }, enemyStatuses: { burn: 4 } });
+    const holy = play(state, card).state;
+    expect(holy).toMatchObject({ enemyHealth: 200, enemyMitigation: { block: 6 }, enemyStatuses: { burn: 0 } });
+  });
+
   it("Cold Kiln adds half of Blocked Freeze and can complete prepared Frostfire", () => {
     const state = battle({
       enemyStatuses: { burn: 40, freeze: 100 },
@@ -624,7 +633,7 @@ describe("Unique Gear expansion", () => {
     expect(next.gold).toBe(result.gold);
   });
 
-  it("Breachcall and Last Word use the same hit with a Companion and the last Archery card in hand", () => {
+  it("combines Breachcall, Last Word and Packhunter's Fletching on the last Archery card with a Companion", () => {
     const gearEffects = equippedGear([
       ["main-hand", "breachcall"],
       ["off-hand", "last-word"],
@@ -636,5 +645,11 @@ describe("Unique Gear expansion", () => {
     const resolved = play(state, card).state;
     expect(resolved.enemyMitigation.block).toBe(0);
     expect(state.enemyHealth - resolved.enemyHealth).toBe(Number(expectedPower) - 5);
+
+    const fletching = trinketById["packhunters-fletching"].effects;
+    const equipped = { ...state, trinketEffects: { ...state.trinketEffects, ...fletching } };
+    const equippedPower = inspectedDamage(inspectBattleCardOutcomes(card, { ...equipped, hand: [card] }).get("0"));
+    expect(equippedPower).toBeGreaterThan(Number(expectedPower));
+    expect(state.enemyHealth - play(equipped, card).state.enemyHealth).toBe(Number(equippedPower) - 5);
   });
 });

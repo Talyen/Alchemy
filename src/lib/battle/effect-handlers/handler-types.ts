@@ -5,6 +5,7 @@ import type { AttackLeechBlockBudget } from "../stun-leech-resolution";
 export interface CardEffectResolutionContext {
   forgeTriggers?: Set<string>;
   attackLeechBlock?: AttackLeechBlockBudget | undefined;
+  cardHealingBonus?: { remaining: number } | undefined;
   manaAtStart: number;
   thornsPaid?: number;
   origin?: "played-card" | "triggered-card" | "companion";

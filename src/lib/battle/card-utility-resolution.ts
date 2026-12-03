@@ -11,7 +11,12 @@ import { writeCombatFlag } from "./action-context";
 import { reduceEnemyArmor } from "./enemy-mitigation-state";
 import { emitNoticeText, emitDamageText, emitStatusText } from "./combat-text-events";
 import { scaleGoldReward } from "./resource-state";
-import { isCardEffectOrigin, type EffectHandlers, type EffectHandler } from "./effect-handlers/handler-types";
+import {
+  isCardEffectOrigin,
+  type CardEffectResolutionContext,
+  type EffectHandlers,
+  type EffectHandler,
+} from "./effect-handlers/handler-types";
 import type { BattleState, CombatTextEvent } from "./types";
 
 type PlayerStatusEffect = Extract<BattleCardEffect, { kind: "player-status" }>;
@@ -132,6 +137,14 @@ export function cardHealingAmount(
   return Math.round(adjusted * (1 + consumeBonus));
 }
 
+export function applyCardHealingBonus(amount: number, context?: CardEffectResolutionContext): number {
+  const bonus = context?.cardHealingBonus;
+  if (amount <= 0 || !bonus?.remaining) return amount;
+  const adjusted = amount + bonus.remaining;
+  bonus.remaining = 0;
+  return adjusted;
+}
+
 /** Execute utility rules once; live combat and inspection supply reaction policies. */
 export function createCardUtilityHandlers(port: CardUtilityPort) {
   const handlers = {
@@ -177,8 +190,7 @@ export function createCardUtilityHandlers(port: CardUtilityPort) {
     heal: (state, card, effect, potionMult, combatTexts, context) => {
       const healAmount = port.healingAmount(state, card, effect, potionMult);
       const cardHealing = isCardEffectOrigin(context);
-      const bonus = cardHealing && healAmount > 0 ? state.trinketEffects.additionalCardHealing : 0;
-      return port.heal(state, healAmount + bonus, combatTexts, cardHealing, context?.feedback);
+      return port.heal(state, applyCardHealingBonus(healAmount, context), combatTexts, cardHealing, context?.feedback);
     },
     "lose-health": (state, _card, effect, _potionMult, combatTexts, context) => {
       return port.healthCost(state, effect.amount, combatTexts, isCardEffectOrigin(context));

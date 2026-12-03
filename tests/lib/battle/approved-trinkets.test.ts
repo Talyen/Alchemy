@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { createMixedPotion } from "@/lib/alchemist";
 import { drawOpeningHand } from "@/lib/battle/battle-setup";
+import { getBattleCardDescriptionInspection } from "@/lib/battle/card-damage-inspection";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { processCompanionTurnStart } from "@/lib/battle/companion";
 import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { tryDodgeEnemyAttackPacket } from "@/lib/battle/dodge";
 import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
-import { applyEmergencyWish, buildWishOptions } from "@/lib/battle/wish";
+import { applyEmergencyWish, buildWishOptions, upgradeWishCard } from "@/lib/battle/wish";
 import { cardById, companionLibrary, type BattleCard, type CompanionDefinition } from "@/lib/game-data";
 import { computeTrinketManifest } from "@/lib/trinkets";
 import { makeTestCard, patchBattleState, seededRng, type BattleStatePatch } from "../../fixtures/battle";
@@ -167,6 +168,20 @@ describe("approved Trinket effects", () => {
     expect(Number(withTrinkets.playerStatuses.poison > 0) + Number(withTrinkets.playerStatuses.bleed > 0)).toBe(1);
   });
 
+  it("adds Mender's Bobbin healing once per Mixed Potion, whether or not its healing effects fold", () => {
+    const healthPotion = cardById["health-potion"]!;
+    const starting = { playerMaxHealth: 80 };
+    for (const ingredient of [healthPotion, cardById["panacea-potion"]!]) {
+      const mixed = createMixedPotion(healthPotion, ingredient);
+      const baseHealing = play(mixed, [], starting).playerHealth;
+      expect(play(mixed, ["menders-bobbin"], starting).playerHealth).toBe(baseHealing + 1);
+
+      const repeat = { ...starting, flags: { playNextCardTwice: true } };
+      const repeatedBaseHealing = play(mixed, [], repeat).playerHealth;
+      expect(play(mixed, ["menders-bobbin"], repeat).playerHealth).toBe(repeatedBaseHealing + 2);
+    }
+  });
+
   it("cleanses again when a Potion repeats through the ordinary card repeat", () => {
     const result = play("mana-potion", ["purifying-salts"], {
       flags: { playNextCardTwice: true },
@@ -238,5 +253,19 @@ describe("approved Trinket effects", () => {
     const card = { ...cardById["mana-crystals"]!, cost: 0 };
     expect(play(card, ["crystal-cradle"]).wishOptions).toHaveLength(3);
     expect(play(card, []).wishOptions).toBeNull();
+  });
+
+  it("keeps the upgraded Mana Crystal amount visible while Crystal Cradle draws one card", () => {
+    const card = upgradeWishCard(cardById["mana-crystals"]!);
+    const state = battle(["crystal-cradle"], {
+      hand: [card],
+      deck: [cardById.slash!, cardById.block!],
+    });
+
+    expect(getBattleCardDescriptionInspection(card, state).effects).toEqual([{ kind: "gain-max-mana", amount: 2 }]);
+    const played = playBattleCardResolved(state, card.id, 0).state;
+    expect(played.maxMana).toBe(state.maxMana + 2);
+    expect(played.hand.map(({ id }) => id)).toEqual(["block"]);
+    expect(played.deck.map(({ id }) => id)).toEqual(["slash"]);
   });
 });
