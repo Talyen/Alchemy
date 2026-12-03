@@ -176,12 +176,10 @@ export function createInitialAlchemistState(
 }
 
 export function createInitialTrinketShopState(rng: () => number, ownedIds: readonly string[] = []): TrinketShopState {
-  const trinkets = sampleUnownedTrinkets(rng, ownedIds);
-  return {
-    ...emptyTrinketShopState(),
-    trinkets,
-    refreshesLeft: trinkets.length > 0 ? 1 : 0,
-  };
+  const state = emptyTrinketShopState();
+  state.trinkets = sampleUnownedTrinkets(rng, ownedIds);
+  if (state.trinkets.length === 0) state.refreshesLeft = 0;
+  return state;
 }
 
 export function createInitialEquipmentShopState(

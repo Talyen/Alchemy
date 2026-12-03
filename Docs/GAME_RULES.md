@@ -383,15 +383,9 @@ hit-stage ordering above and must not reorder RNG or feedback.
 ## Shops
 
 `runShopTransaction` guards validation, payment, acquisition and visit writes.
-Commands bind a session and take a shelf slot key (instance ID for equipment),
-then derive item, price and Talent/Homestead effects from the live transaction.
-Quotes read current progression; callers supply no cached manifests, allowance or
-price override. SFX runs only after confirmed success. Kind `merchant` means Card Shop.
+A purchase identifies a card or Trinket by its ID and shelf index, or equipment by its rolled instance ID. The command reads the offered item and current discounts from the active visit and spends Gold in that session. Gear and Trinket acquisition share the open transaction. Purchase sounds play after success. See [Armory write paths](./ARMORY.md#write-paths).
 
-Slot identity helpers stay independent of command/audio modules.
-Preserve the per-visit `firstPurchaseUsed` reset. Compose `mutateGearWithRunHealthSync` with
-the open transaction; the dispatching Gear wrapper is for the outer boundary.
-[Armory write paths](./ARMORY.md#write-paths) owns that composition.
+Merchant’s Favor discounts the first successful shelf purchase of each visit, even if the final price is zero. Services and refreshes leave that discount available. Card removal combines the Talent and Homestead removal discounts. Brewing, mixing, and distilling share the Alchemist service price and its Talent and Homestead discounts. Clean Slate makes card removal free. Open Kitchen makes all three Alchemist services free.
 
 Refreshes use `createShopRefreshAction` and a `shop-state-init.ts` sampler:
 
@@ -403,8 +397,7 @@ Refreshes use `createShopRefreshAction` and a `shop-state-init.ts` sampler:
   typed shelf that preserves service/purchase flags. Only success clears purchased
   slots and consumes a refresh; rejection never samples.
 - Avoid current offers when alternatives permit. Equipment compares bases across
-  rarities and preserves room themes. Nearly exhausted pools still fill the shelf
-  while maximizing novel offers.
+  rarities and preserves room themes. A Trinket shelf can be shorter than usual when few unowned Trinkets remain. Collecting the last one disables refreshes.
 
 ## Corruption altars
 

@@ -30,7 +30,7 @@ import {
   createShopPurchaseActions,
   createShopRefreshAction,
 } from "./shop-commands-core";
-import { computeMixPotionPrice, draftShopDiscounts, getShopBuyPrice, readShopDiscounts } from "./shop-pricing";
+import { draftShopDiscounts, getShopBuyPrice, getShopServicePrice, readShopDiscounts } from "./shop-pricing";
 import { applyStrongSpiritsToPotions, resampleCardShopOfferings } from "./shop-state-init";
 
 export function createAlchemistShopCommands(gameSession: GameSession) {
@@ -44,10 +44,7 @@ export function createAlchemistShopCommands(gameSession: GameSession) {
     },
     gameSession,
   );
-  const getMixPrice = () => {
-    const { talentEffects, homesteadEffects, modifiers } = readShopDiscounts(gameSession);
-    return computeMixPotionPrice(talentEffects, modifiers, homesteadEffects.mixPotionDiscount);
-  };
+  const getMixPrice = () => getShopServicePrice("preparePotion", readShopDiscounts(gameSession));
   const getRefreshPrice = createGetRefreshPrice("alchemist", gameSession);
 
   function preparePotion(
@@ -57,8 +54,7 @@ export function createAlchemistShopCommands(gameSession: GameSession) {
     return runShopTransaction(
       "alchemist",
       (draft) => {
-        const { talentEffects, homesteadEffects, modifiers } = draftShopDiscounts(draft);
-        const price = computeMixPotionPrice(talentEffects, modifiers, homesteadEffects.mixPotionDiscount);
+        const price = getShopServicePrice("preparePotion", draftShopDiscounts(draft));
         const state = readActivityData(snapshotTransactionValue(draft.session.activity), "alchemist");
         if (state[service] || readDraftGold(draft) < price) return { committed: false, price, value: null };
         const prepared = prepare(snapshotTransactionValue(draft.run.activeRun.runDeck), state);

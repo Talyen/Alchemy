@@ -92,7 +92,7 @@ export const CONSUME_DESCRIPTION_LINE = "Consume";
 export const LABYRINTH_REWARD_CONFIG = {
   generousGoldBonusFraction: 0.5,
   scavengerMaterialMultiplier: 2,
-  companionCardChoices: 3,
+  bonusCardChoices: 3,
   herbalistHerbBonus: 3,
   wellProvisionedHealFraction: 0.15,
 } as const;
