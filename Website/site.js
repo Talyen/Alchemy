@@ -330,7 +330,7 @@ let lastCopyAnnouncement = "";
 function reportCopy(button, ok) {
   const tip = button.nextElementSibling;
   if (!tip) return;
-  clearTimeout(copyTimers.get(button));
+  globalThis.clearTimeout(copyTimers.get(button));
   button.removeAttribute("data-copied");
   button.removeAttribute("data-failed");
   let message = ok ? button.dataset.copiedLabel || "Copied" : button.dataset.failedLabel || "Copy failed";
