@@ -183,7 +183,7 @@ def player(t, url=video_path, poster="/media/trailer-poster.webp", title_key="tr
 <a href="{url}">{t['downloadTrailer']}</a></video>'''
 
 
-def home_trailer_switcher(t):
+def trailer_switcher(t):
     items = (
         (video_path, "/media/trailer-poster.webp", "/media/trailer.en.vtt", "trailerKnight"),
         *(
@@ -396,7 +396,7 @@ def home_page(t, lang):
 <img class="hero-art" src="/media/hero.webp" alt="" fetchpriority="high" width="2400" height="775">
 <div class="shell hero-inner"><div class="hero-copy"><h1>{img("/media/alchemy-logo.webp","Alchemy",width=1200,height=896)}</h1><p class="genre">{t['genre']}</p><p class="pitch">{keyword_text(t, lang, t['heroPitch'])}</p>
 {steam_status(t)}</div>
-<div class="hero-media"><figure class="feature-film" id="trailer">{player(t, priority=True)}</figure>{home_trailer_switcher(t)}</div></div></section>
+<div class="hero-media"><figure class="feature-film" id="trailer">{player(t, priority=True)}</figure>{trailer_switcher(t)}</div></div></section>
 {stat_band(t, lang)}
 <section class="ink block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2></div><div class="modes">
 {''.join(f'<article><div class="mode-image hover-frame">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{keyword_text(t, lang, t[key+"Desc"])}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
@@ -504,8 +504,8 @@ def press_page(t, lang):
 <h3>{t[key]}</h3><span class="art-spec file-spec">{spec}</span><span class="text-link">{icon("download")}{t["download"]}</span></a></article>''')
     return f'''<main id="main"><section class="press-hero" id="trailer"><div class="shell press-hero-inner">
 <div class="press-heading"><h1>{t['pressHeading']}</h1><p>{keyword_text(t, lang, t['heroPitch'])}</p></div>
-<figure class="feature-film">{player(t, priority=True)}</figure>
-<div class="small-links press-trailer-files"><a href="{video_path}" download aria-label="{t['downloadTrailer']} (MP4)">{t['navTrailer']} (MP4)</a><a href="/media/trailer.en.vtt" download>{t['captions']} (EN)</a><a href="/media/trailer.txt">{t['transcript']} (EN)</a></div>
+<div class="hero-media"><figure class="feature-film">{player(t, priority=True)}</figure>{trailer_switcher(t)}</div>
+<div class="small-links press-trailer-files"><a data-trailer-download href="{video_path}" download aria-label="{t['downloadTrailer']} (MP4)">{t['navTrailer']} (MP4)</a><a data-trailer-captions href="/media/trailer.en.vtt" download>{t['captions']} (EN)</a><a data-trailer-transcript href="/media/trailer.txt">{t['transcript']} (EN)</a></div>
 </div></section>
 <div class="press-resource-band"><nav class="shell press-resources" aria-label="{t['pressResources']}">{archive_link(kit, t["downloadKit"], "red")}{resource_links}</nav></div>
 <section class="charcoal block" id="overview"><div class="shell">

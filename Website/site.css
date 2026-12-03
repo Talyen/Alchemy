@@ -1568,7 +1568,7 @@ dd {
   align-self: end;
   text-align: center;
 }
-.press-hero .feature-film {
+.press-hero .hero-media {
   grid-area: film;
 }
 .press-trailer-files {
@@ -1577,6 +1577,9 @@ dd {
   margin-top: 0;
   column-gap: 14px;
   justify-content: center;
+}
+.press-trailer-files [hidden] {
+  display: none;
 }
 .press-resource-band {
   border-block: 1px solid #54433c;
