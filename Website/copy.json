@@ -197,9 +197,6 @@
     "copyEmail": "Copy email",
     "copied": "Copied",
     "copyFailed": "Copy failed",
-    "play": "Play",
-    "pause": "Pause",
-    "seek": "Seek",
     "closingHeading": "Follow Alchemy",
     "closingIntro": "Coming to Windows on Steam. Download the press kit or reach out directly for coverage and inquiries."
   },
@@ -405,9 +402,6 @@
     "copyEmail": "E-Mail kopieren",
     "copied": "Kopiert",
     "copyFailed": "Kopieren fehlgeschlagen",
-    "play": "Abspielen",
-    "pause": "Pausieren",
-    "seek": "Vorspulen",
     "closingHeading": "Alchemy verfolgen",
     "closingIntro": "Erscheint für Windows auf Steam. Lade das Pressekit herunter oder melde dich direkt für Berichterstattung und Anfragen."
   },
@@ -606,9 +600,6 @@
     "copyEmail": "复制邮箱",
     "copied": "已复制",
     "copyFailed": "复制失败",
-    "play": "播放",
-    "pause": "暂停",
-    "seek": "调整进度",
     "closingHeading": "关注 Alchemy",
     "closingIntro": "即将登陆 Steam（Windows）。下载媒体资料包，或直接联系我们咨询报道事宜。"
   },
@@ -816,9 +807,6 @@
     "copyEmail": "Скопировать почту",
     "copied": "Скопировано",
     "copyFailed": "Не удалось скопировать",
-    "play": "Воспроизвести",
-    "pause": "Пауза",
-    "seek": "Перемотка",
     "closingHeading": "Следите за Alchemy",
     "closingIntro": "Выйдет на Windows в Steam. Скачайте пресс-кит или напишите напрямую по вопросам публикаций."
   },
@@ -1019,9 +1007,6 @@
     "copyEmail": "Copiar correo",
     "copied": "Copiado",
     "copyFailed": "Error al copiar",
-    "play": "Reproducir",
-    "pause": "Pausar",
-    "seek": "Buscar en la pista",
     "closingHeading": "Sigue Alchemy",
     "closingIntro": "Próximamente para Windows en Steam. Descarga el dossier de prensa o escribe directamente para cobertura y consultas."
   },
@@ -1222,9 +1207,6 @@
     "copyEmail": "Copiar e-mail",
     "copied": "Copiado",
     "copyFailed": "Falha ao copiar",
-    "play": "Reproduzir",
-    "pause": "Pausar",
-    "seek": "Avançar na faixa",
     "closingHeading": "Acompanhe Alchemy",
     "closingIntro": "Em breve para Windows no Steam. Baixe o press kit ou entre em contato diretamente para cobertura e dúvidas."
   },
@@ -1425,9 +1407,6 @@
     "copyEmail": "メールをコピー",
     "copied": "コピーしました",
     "copyFailed": "コピーに失敗しました",
-    "play": "再生",
-    "pause": "一時停止",
-    "seek": "再生位置",
     "closingHeading": "Alchemyをチェック",
     "closingIntro": "Windows向けにSteamで配信予定。プレスキットのダウンロードや取材のお問い合わせはこちらから。"
   },
@@ -1631,9 +1610,6 @@
     "copyEmail": "Copier l’e-mail",
     "copied": "Copié",
     "copyFailed": "Échec de la copie",
-    "play": "Lire",
-    "pause": "Pause",
-    "seek": "Avancer dans la piste",
     "closingHeading": "Suivre Alchemy",
     "closingIntro": "Bientôt sur Windows via Steam. Téléchargez le dossier de presse ou contactez-nous directement pour toute couverture ou demande."
   }

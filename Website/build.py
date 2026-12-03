@@ -111,36 +111,12 @@ icons = {
     "image": '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1"/><path d="m3 17 5-4 4 3 4-6 5 7"/>',
     "music": '<path d="M9 18V5l11-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/>',
     "zoom": '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>',
-    "play": '<polygon points="7 4 20 12 7 20 7 4" fill="currentColor" stroke="none"/>',
-    "pause": '<rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/>',
     "copy": '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
     "check": '<path d="M5 13l4 4L19 7"/>',
 }
 
 def icon(name):
     return f'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{icons[name]}</svg>'
-
-
-def format_duration(seconds):
-    total = max(0, round(seconds))
-    minutes, secs = divmod(total, 60)
-    return f"{minutes}:{secs:02d}"
-
-
-def audio_duration(path):
-    for cmd in (
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
-        ["afinfo", str(path)],
-    ):
-        try:
-            out = subprocess.check_output(cmd, text=True, stderr=subprocess.DEVNULL)
-        except (OSError, subprocess.CalledProcessError):
-            continue
-        match = re.search(r"estimated duration:\s*([0-9.]+)", out) if cmd[0] == "afinfo" else re.search(r"([0-9.]+)", out)
-        if match:
-            secs = float(match.group(1))
-            return secs, format_duration(secs)
-    return 0.0, "0:00"
 
 
 def route(lang, press=False):
@@ -202,10 +178,9 @@ def player(t, url=video_path, poster="/media/trailer-poster.webp", title_key="tr
     captions = "/media/trailer.en.vtt" if url == video_path else url.removesuffix(".mp4") + ".en.vtt"
     preload = "metadata" if priority else "none"
     priority_attr = ' data-preload="priority"' if priority else ' data-preload="lazy"'
-    return f'''<div class="video-frame"><video controls playsinline preload="{preload}"{priority_attr} poster="{poster}" aria-label="Alchemy: {t[title_key]}">
+    return f'''<video controls playsinline preload="{preload}"{priority_attr} poster="{poster}" aria-label="Alchemy: {t[title_key]}">
 <source src="{url}" type="video/mp4"><track kind="captions" src="{captions}" srclang="en" label="English">
-<a href="{url}">{t['downloadTrailer']}</a></video>
-<button type="button" class="video-play" aria-label="{t['play']}: {t[title_key]}" hidden>{icon("play")}</button></div>'''
+<a href="{url}">{t['downloadTrailer']}</a></video>'''
 
 
 def home_trailer_switcher(t):
@@ -391,18 +366,12 @@ def catalog_name(key, lang):
 def roster_section(t, lang):
     groups = []
     for group, people in roster.items():
-        items = []
-        for name, art in people:
-            role = (
-                f'<small class="roster-role">{catalog_name(f"catalog.characters.{art}.role", lang)}</small>'
-                if group == "heroes" else ""
-            )
-            items.append(
-                f'<li><div class="hover-frame">'
-                f'{img("/media/roster/"+art+".webp", width=288, height=360, loading="lazy")}'
-                f'</div><span>{catalog_name(name, lang)}</span>{role}</li>'
-            )
-        grid = f'<ul class="roster-grid">{"".join(items)}</ul>'
+        entries = "".join(
+            f'<li><div class="hover-frame">'
+            f'{img("/media/roster/"+art+".webp", width=288, height=360, loading="lazy")}'
+            f'</div><span>{catalog_name(name, lang)}</span></li>' for name, art in people
+        )
+        grid = f'<ul class="roster-grid">{entries}</ul>'
         intro = f'<p class="section-intro">{keyword_text(t, lang, t["companionsIntro"])}</p>' if group == "companions" else ""
         if group == "companions":
             grid = f'<div class="companion-strip-frame"><div class="companion-strip" role="group" aria-labelledby="companions-title" tabindex="0">{grid}</div></div>'
@@ -456,22 +425,12 @@ def press_videos(t):
 <div class="press-trailers">{"".join(videos)}</div></div></section>'''
 
 
-soundtrack_durations = {}
-
-
-def get_track_duration(key, filename):
-    if key not in soundtrack_durations:
-        soundtrack_durations[key] = audio_duration(repo / "public/Music" / filename)
-    return soundtrack_durations[key]
-
-
 def soundtrack_section(t, lang, *, press=False):
     tracks = []
-    for key, filename, song in soundtrack:
+    for key, _, song in soundtrack:
         name = catalog_name(f"catalog.enemyBestiary.{key}.title", lang)
         subtitle = f'<p lang="en">{song}</p>' if song else ""
         url = f"/media/soundtrack/{key}.mp3"
-        duration_sec, duration_label = get_track_duration(key, filename)
         with Image.open(boss_art[key]) as original:
             width, height = original.size
         download = (
@@ -481,13 +440,7 @@ def soundtrack_section(t, lang, *, press=False):
         tracks.append(f'''<li class="track hover-frame">
 {img(f"/media/bosses/{key}.webp", loading="lazy", width=width, height=height)}
 <div class="track-body"><div><h3 id="track-{key}">{name}</h3>{subtitle}</div>
-<div class="audio-ui" data-duration="{duration_sec:.2f}" data-play-label="{t['play']}" data-pause-label="{t['pause']}" data-track-name="{name}">
 <audio aria-labelledby="track-{key}" controls controlslist="nodownload" preload="none" src="{url}"></audio>
-<div class="audio-bar" hidden>
-<button type="button" class="audio-toggle" aria-label="{t['play']}: {name}"><span class="icon-play">{icon("play")}</span><span class="icon-pause" hidden>{icon("pause")}</span></button>
-<input type="range" class="audio-seek" min="0" max="1000" value="0" aria-label="{t['seek']}: {name}">
-<span class="audio-time"><span class="audio-current">0:00</span> / <span class="audio-total">{duration_label}</span></span>
-</div></div>
 {download}</div></li>''')
     tone = "charcoal" if press else "ink"
     return f'''<section class="{tone} block" id="soundtrack" aria-labelledby="soundtrack-title"><div class="shell">

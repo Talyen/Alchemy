@@ -184,39 +184,9 @@ for (const player of players) {
   }
 }
 
-for (const frame of document.querySelectorAll(".video-frame")) {
-  const video = frame.querySelector("video");
-  const playButton = frame.querySelector(".video-play");
-  if (!video || !playButton) continue;
-  const showOverlay = () => {
-    video.controls = false;
-    playButton.hidden = false;
-    frame.classList.add("has-overlay");
-  };
-  const startPlayback = () => {
-    video.controls = true;
-    playButton.hidden = true;
-    frame.classList.remove("has-overlay");
-    video.play().catch(() => {});
-  };
-  showOverlay();
-  playButton.addEventListener("click", startPlayback);
-  video.addEventListener("play", () => {
-    video.controls = true;
-    playButton.hidden = true;
-    frame.classList.remove("has-overlay");
-  });
-  video.addEventListener("ended", () => {
-    video.currentTime = 0;
-    showOverlay();
-  });
-}
-
 for (const switcher of document.querySelectorAll(".trailer-switcher")) {
   const heroMedia = switcher.closest(".hero-media");
-  const frame = heroMedia?.querySelector(".video-frame");
-  const video = frame?.querySelector("video");
-  const playButton = frame?.querySelector(".video-play");
+  const video = heroMedia?.querySelector("video");
   const tabs = [...switcher.querySelectorAll(".trailer-tab")];
   if (!video || !tabs.length) continue;
 
@@ -234,94 +204,8 @@ for (const switcher of document.querySelectorAll(".trailer-switcher")) {
       if (track) track.src = tab.dataset.captions;
       if (fallbackLink) fallbackLink.href = tab.dataset.src;
       video.load();
-      if (playButton) {
-        const playPrefix = playButton.getAttribute("aria-label")?.split(":")[0] ?? "Play";
-        playButton.setAttribute("aria-label", `${playPrefix}: ${tab.dataset.title}`);
-        video.controls = false;
-        playButton.hidden = false;
-        frame.classList.add("has-overlay");
-      }
     });
   }
-}
-
-function formatClock(seconds) {
-  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
-  const total = Math.floor(seconds);
-  const mins = Math.floor(total / 60);
-  const secs = total % 60;
-  return `${mins}:${String(secs).padStart(2, "0")}`;
-}
-
-for (const ui of document.querySelectorAll(".audio-ui")) {
-  const audio = ui.querySelector("audio");
-  const bar = ui.querySelector(".audio-bar");
-  const toggle = ui.querySelector(".audio-toggle");
-  const seek = ui.querySelector(".audio-seek");
-  const currentLabel = ui.querySelector(".audio-current");
-  const totalLabel = ui.querySelector(".audio-total");
-  const iconPlay = ui.querySelector(".icon-play");
-  const iconPause = ui.querySelector(".icon-pause");
-  if (!audio || !bar || !toggle || !seek) continue;
-
-  audio.controls = false;
-  audio.hidden = true;
-  bar.hidden = false;
-
-  const fallbackDuration = Number.parseFloat(ui.dataset.duration || "0") || 0;
-  const playWord = ui.dataset.playLabel || "Play";
-  const pauseWord = ui.dataset.pauseLabel || "Pause";
-  const trackName = ui.dataset.trackName || "";
-
-  const getDuration = () => (Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : fallbackDuration);
-
-  const syncPlayState = () => {
-    const playing = !audio.paused && !audio.ended;
-    iconPlay.hidden = playing;
-    iconPause.hidden = !playing;
-    toggle.setAttribute("aria-label", `${playing ? pauseWord : playWord}: ${trackName}`);
-  };
-
-  const syncTime = () => {
-    const duration = getDuration();
-    const current = audio.currentTime || 0;
-    const ratio = duration > 0 ? Math.min(1, Math.max(0, current / duration)) : 0;
-    seek.value = String(Math.round(ratio * 1000));
-    seek.style.setProperty("--progress", `${(ratio * 100).toFixed(2)}%`);
-    currentLabel.textContent = formatClock(current);
-    if (duration > 0) totalLabel.textContent = formatClock(duration);
-  };
-
-  toggle.addEventListener("click", () => {
-    if (audio.paused) audio.play().catch(() => {});
-    else audio.pause();
-  });
-
-  seek.addEventListener("input", () => {
-    const duration = getDuration();
-    if (duration <= 0) return;
-    const ratio = Number(seek.value) / 1000;
-    seek.style.setProperty("--progress", `${(ratio * 100).toFixed(2)}%`);
-    currentLabel.textContent = formatClock(ratio * duration);
-    if (audio.readyState === 0) audio.load();
-    if (Number.isFinite(audio.duration) && audio.duration > 0) {
-      audio.currentTime = ratio * audio.duration;
-    } else {
-      const targetTime = ratio * duration;
-      audio.addEventListener(
-        "loadedmetadata",
-        () => {
-          audio.currentTime = Math.min(targetTime, audio.duration || targetTime);
-        },
-        { once: true },
-      );
-    }
-  });
-
-  for (const eventName of ["play", "pause", "ended"]) audio.addEventListener(eventName, syncPlayState);
-  for (const eventName of ["timeupdate", "loadedmetadata", "ended"]) audio.addEventListener(eventName, syncTime);
-  syncPlayState();
-  syncTime();
 }
 
 const copyTimers = new WeakMap();
