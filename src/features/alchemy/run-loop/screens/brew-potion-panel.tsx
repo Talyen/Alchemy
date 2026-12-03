@@ -11,6 +11,7 @@ import { strengthenPotion, type BrewOperation } from "@/lib/alchemist/brewing";
 import { tryCreateMixedPotion } from "@/lib/alchemist";
 import { cn } from "@/lib/utils";
 import { collectionShellWidthClass, collectionTileWidthClass } from "../../shared/config";
+import { getCardDisplayTitle } from "../../shared/ui/cards/card-description-ui";
 import { BattleCardButton } from "../../shared/ui/cards/card-button";
 import { SelectableCard } from "../../shared/ui/cards/selectable-card";
 import { CardSelectionGrid } from "../../shared/ui/cards/card-selection-grid";
@@ -263,7 +264,7 @@ export function BrewPotionPanel({
           {resultCard(
             acceptedPotion,
             i18n.text("ui.brew-potion-panel.3", "Inspect brew result: {{value0}}", {
-              value0: i18n.displayText(acceptedPotion.title),
+              value0: i18n.read(() => getCardDisplayTitle(acceptedPotion)),
             }),
           )}
         </div>
@@ -429,7 +430,7 @@ export function BrewPotionPanel({
                   resultCard(
                     result,
                     i18n.text("ui.brew-potion-panel.3", "Inspect brew result: {{value0}}", {
-                      value0: i18n.displayText(result.title),
+                      value0: i18n.read(() => getCardDisplayTitle(result)),
                     }),
                   )
                 ) : (

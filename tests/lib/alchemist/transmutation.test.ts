@@ -7,6 +7,9 @@ import {
   cardById,
   cardLibrary,
   cloneBattleCard,
+  appendCardDescriptionTrailer,
+  createEffectDescription,
+  withCardDescription,
   getCardKeywords,
   isCompanionSummonCard,
   type BattleCard,
@@ -40,6 +43,23 @@ function numericFields(value: unknown, path = ""): Record<string, number> {
     ),
   );
 }
+
+it.each([
+  ["steal", "Steal 1 Gold"],
+  ["blackjack", "Steal 2 Gold if the enemy is Stunned"],
+  ["bounty-shot", "10% chance to Steal 4 Gold"],
+])("preserves the theft condition on transmuted %s", (id, theft) => {
+  const card = cardById[id]!;
+  expect(card.descriptionLines).toContain(theft);
+  for (const keyword of ["consume", "leech"] as const) {
+    const { result } = getTransmutationVariants(card, keyword, [card])[0]!;
+    expect(result.descriptionLines).toContain(theft);
+    const generic = createEffectDescription(result.effects);
+    appendCardDescriptionTrailer(generic, result.tags, result.consume === true);
+    const oldSave = withCardDescription(result, generic);
+    expect(hydrateCard(oldSave)).toEqual(result);
+  }
+});
 
 it("checks eligibility against the same variants used to construct previews", () => {
   for (const deck of [[], [cardById.slash!], [cardById.slash!, cardById["wolf-companion"]!]]) {

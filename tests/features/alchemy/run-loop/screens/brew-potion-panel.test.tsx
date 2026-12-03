@@ -61,6 +61,21 @@ describe("Brew selection safety", () => {
     fireEvent.click(screen.getByRole("button", { name: "Distill" }));
     expect(onConfirm).toHaveBeenCalledExactlyOnceWith({ kind: "strengthen", index: 1 });
   });
+  it("announces the Corrupted title on the Alchemist's Distill preview", () => {
+    const potion = { ...cardById["health-potion"]!, corrupted: true };
+    render(
+      <BrewPotionPanel
+        kind="strengthen"
+        variant="alchemist"
+        deck={[potion]}
+        onConfirm={() => null}
+        onBack={() => {}}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Select Health Potion" }));
+    expect(screen.queryByRole("button", { name: "Inspect brew result: Corrupted Health Potion" })).toBeTruthy();
+  });
+
   it("requires fresh source selection if the deck changes before confirmation", () => {
     const deck = [cardById["health-potion"]!, cardById["mana-potion"]!];
     const onConfirm = vi.fn(() => null);

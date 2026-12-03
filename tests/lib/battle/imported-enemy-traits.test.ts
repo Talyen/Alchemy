@@ -167,6 +167,15 @@ describe("imported enemy attack reactions", () => {
     expect(snake.playerHealth).toBe(100);
   });
 
+  it("keeps Block when Gut Punch neutralizes Giant Snake's Venom Fangs", () => {
+    const state = stateForEnemy("giant-snake", { playerStatuses: defaultPlayerStatusValues({ block: 5 }) });
+    state.flags.gutPunchReduction = 2;
+    const result = applyEnemyAbility(state, cardById["venom-fangs"]!, []);
+    expect(result.flags.gutPunchReduction).toBe(0);
+    expect(result.playerStatuses.block).toBe(5);
+    expect(result.playerHealth).toBe(state.playerHealth);
+  });
+
   it("applies player mitigation to Pyromancer Burn", () => {
     const state = stateForEnemy("pyromancer", {
       playerStatuses: defaultPlayerStatusValues({ block: 5 }),

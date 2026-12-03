@@ -12,6 +12,11 @@ import {
 } from "./card-description-model";
 import type { BattleCardEffect } from "./types";
 
+// These authored cards describe their Gold awards as theft. Card identity survives save and crafting.
+export function isGoldTheftCard(cardId: string): boolean {
+  return cardId === "steal" || cardId === "blackjack" || cardId === "bounty-shot";
+}
+
 type EffectDescription = CardDescriptionPart[][];
 
 function joinOptions(items: readonly string[]): string {
@@ -416,6 +421,7 @@ function describeEffects(
   effects: readonly BattleCardEffect[],
   addressFor: (index: number) => CardEffectAddress,
   keywordCount?: { value: number },
+  stealsGold = false,
 ): EffectDescription {
   const lines: EffectDescription = [];
   for (let index = 0; index < effects.length; index++) {
@@ -423,6 +429,19 @@ function describeEffects(
     if (!effect) continue;
     const next = effects[index + 1];
     const address = addressFor(index);
+    if (stealsGold) {
+      const chance =
+        effect.kind === "chance" && effect.failureEffects.length === 0 && effect.successEffects.length === 1;
+      const gold = chance ? effect.successEffects[0] : effect;
+      if (gold?.kind === "gain-gold") {
+        lines.push([
+          chance ? `${Math.round(effect.probability * 100)}% chance to Steal ` : "Steal ",
+          value(gold, chance ? childAddress(address, 0) : address, "amount"),
+          gold.ifEnemyStunned ? " Gold if the enemy is Stunned" : " Gold",
+        ]);
+        continue;
+      }
+    }
     if (effect.kind === "summon-companion") {
       lines.push(...getCompanionDescriptionLines(companionLibrary[effect.companionId]).map((line) => [line]));
       continue;
@@ -549,9 +568,15 @@ function describeEffects(
 /** Text and mutation bindings are built together; prose is never parsed for rules. */
 export function createEffectDescription(
   effects: readonly BattleCardEffect[],
+  cardId?: string,
 ): import("./card-description-model").CardDescription {
   const keywordCount = { value: 0 };
-  const lines = describeEffects(effects, (effectIndex) => ({ effectIndex }), keywordCount);
+  const lines = describeEffects(
+    effects,
+    (effectIndex) => ({ effectIndex }),
+    keywordCount,
+    cardId !== undefined && isGoldTheftCard(cardId),
+  );
   return lines.map((parts, index) => ({
     parts,
     role: index >= lines.length - keywordCount.value ? "keyword" : "effect",

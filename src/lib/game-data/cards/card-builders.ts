@@ -49,7 +49,7 @@ export function effectsCard<const E extends BattleCardEffect[]>(
   effects: E,
   { definitionVersion, title, art, tags, consume = false, describe, cost = 1 }: EffectsCardOptions<E> = {},
 ): BattleCard {
-  const description = [...(describe ? describe(effects) : createEffectDescription(effects))];
+  const description = [...(describe ? describe(effects) : createEffectDescription(effects, id))];
   appendCardDescriptionTrailer(description, tags, consume);
   return withCardDescription(
     {
