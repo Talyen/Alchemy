@@ -235,7 +235,7 @@ function applyStunTrinketEffects(state: BattleState, combatTexts?: CombatTextEve
             enemyWasAlive,
             texts,
             undefined,
-            state.playerStatuses.forge >= 5,
+            state.playerStatuses.forge,
           );
         },
       },
@@ -317,7 +317,7 @@ export function resolveStunFollowUpHit(
       hit.facts.enemyWasAlive,
       combatTexts,
       undefined,
-      afterMods.playerStatuses.forge >= 5,
+      afterMods.playerStatuses.forge,
     );
   });
 }

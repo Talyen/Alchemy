@@ -19,19 +19,17 @@ import type { BattleSnapshot, BattleState } from "./types";
 function forgeDamagePercent(
   damageType: DamageType,
   talents: TalentEffectManifest,
-  gear?: BattleState["gearEffects"],
+  gear: BattleSnapshot["gearEffects"],
 ): number {
-  // Full-strength Homestead/Gear grants take precedence;
-  // overlapping permissions do not award Forge twice.
   const burn = Math.max(talents.forgeBurnDamagePercent, talents.homesteadForgeBurnPercent ?? 0);
   const bleed = talents.forgeBleedDamagePercent;
-  const shared = (gear?.sharedBurnBleedBonuses ?? 0) > 0;
+  const shared = gear.sharedBurnBleedBonuses > 0;
   switch (damageType) {
     case "physical":
     case "stun":
       return PERCENT_DENOMINATOR;
     case "holy":
-      return (gear?.oathkeeperHolyAndBlock ?? 0) > 0 || (gear?.goldGrantsForgeAndHoly ?? 0) > 0
+      return gear.oathkeeperHolyAndBlock > 0 || gear.goldGrantsForgeAndHoly > 0
         ? Math.max(50, talents.forgeHolyDamagePercent)
         : talents.forgeHolyDamagePercent;
     case "burn":
@@ -61,23 +59,23 @@ export function getForgeBonusForDamage(state: BattleSnapshot, damageType: Damage
   return scalePercent(forge, percent);
 }
 
+/** An explicit Forge percentage replaces the normal damage-type conversion. */
+export function getAttackAmountWithForge(state: BattleSnapshot, effect: Extract<BattleCardEffect, { kind: "damage" }>) {
+  if (effect.forgeBonusPercent !== undefined)
+    return effect.amount + scalePercent(state.playerStatuses.forge, effect.forgeBonusPercent);
+
+  const forge = getForgeBonusForDamage(state, effect.damageType);
+  if (effect.equalToBlock)
+    return scalePercent(state.playerStatuses.block, effect.equalToBlockPercent ?? PERCENT_DENOMINATOR) + forge;
+  return (effect.equalToArmor ? state.playerStatuses.armor : effect.amount) + forge;
+}
+
 function computeBaseRawAmount(
   state: BattleState,
   effect: Extract<BattleCardEffect, { kind: "damage" }>,
   card?: BattleCard,
 ): number {
-  // Explicit Forge scaling replaces the usual Forge bonus.
-  const forgeBonus = effect.forgeBonusPercent === undefined ? getForgeBonusForDamage(state, effect.damageType) : 0;
-  let amount: number;
-  if (effect.forgeBonusPercent !== undefined) {
-    amount = effect.amount + scalePercent(state.playerStatuses.forge, effect.forgeBonusPercent);
-  } else if (effect.equalToBlock) {
-    amount = scalePercent(state.playerStatuses.block, effect.equalToBlockPercent ?? PERCENT_DENOMINATOR) + forgeBonus;
-  } else if (effect.equalToArmor) {
-    amount = state.playerStatuses.armor + forgeBonus;
-  } else {
-    amount = effect.amount + forgeBonus;
-  }
+  let amount = getAttackAmountWithForge(state, effect);
   if (card?.tags?.includes("archery")) {
     if (amount > 0) {
       if (!state.flags.piercingShotUsedThisTurn) amount += state.talentEffects.archeryDamageBonus;

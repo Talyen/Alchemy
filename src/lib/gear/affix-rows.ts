@@ -12,7 +12,7 @@ import {
   ROLL_MEDIUM,
   type AffixRowInput,
 } from "./affix-definition";
-import { AETHERWARD_MANA_REDUCTION_PERCENT } from "@/lib/game-constants";
+import { AETHERWARD_MANA_REDUCTION_PERCENT, TITHEBOUND_FORGE_THRESHOLD } from "@/lib/game-constants";
 
 const ASTRAL_BURN_POISON_BLEED_NATURE_ROLL = { ...ROLL_SMALL, astral: { min: 2, max: 3 } };
 const ASTRAL_ARCHERY_DAMAGE_ROLL = { ...rollRange(2, 3, 4, 5), astral: { min: 3, max: 4 } };
@@ -485,7 +485,11 @@ export const gearAffixRows = [
   ),
   offensiveAffix(
     ["gold-on-kill-with-forge", "Tithebound", "gold", "forge"],
-    ["goldOnKillWithForge", rollRange(2, 2, 3, 3), "Gain {value} Gold when you defeat an enemy with at least 5 Forge"],
+    [
+      "goldOnKillWithForge",
+      rollRange(2, 2, 3, 3),
+      `Gain {value} Gold when you defeat an enemy with at least ${TITHEBOUND_FORGE_THRESHOLD} Forge`,
+    ],
   ),
   defensiveAffix(
     ["thorns-on-leech-without-thorns", "Bloodroot", "leech", "thorns"],

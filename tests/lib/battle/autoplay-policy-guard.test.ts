@@ -158,6 +158,20 @@ describe("autoplay policy", () => {
       1,
       5,
     ],
+    [
+      "explicit Forge replaces the ordinary Burn conversion",
+      hit("burn", 1, { forgeBonusPercent: 50 }),
+      { playerStatuses: { forge: 5 }, talentEffects: { forgeBurnDamagePercent: 100 } },
+      1,
+      4,
+    ],
+    [
+      "Block attack averages Forge across its damage types",
+      hit("physical", 0, { equalToBlock: true, damageTypePool: ["physical", "nature"] }),
+      { playerStatuses: { forge: 4, block: 3 } },
+      1,
+      5,
+    ],
     ["empty Forge scaling", hit("physical", 0, { forgeBonusPercent: 50 }), {}, 1, 0],
   ])("preserves %s damage in drafting, immediate estimates and autoplay", (_name, effect, patch, nominal, live) => {
     const card = makeTestCard({ cost: 0, effects: [effect] });

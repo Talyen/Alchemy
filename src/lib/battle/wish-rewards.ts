@@ -157,7 +157,7 @@ function applyWishBurningEnemyHit(state: BattleState, amount: number, texts: Com
         state.enemyHealth > 0,
         events,
         undefined,
-        state.playerStatuses.forge >= 5,
+        state.playerStatuses.forge,
       ),
   });
 }
