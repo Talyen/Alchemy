@@ -455,19 +455,9 @@ include collected Materials and crafting currencies.
 
 ### Mystery visits
 
-Mystery Boon choices prefer distinct unowned Boons across alternatives, but an unchosen alternative cannot exhaust the pool: reuse an available Boon across mutually exclusive choices before falling back to Astral Gear. Multiple grants within one choice remain distinct.
+A Mystery choice that offers a Boon names the specific Boon. Each choice checks the player's run Boons and equipped Trinket. An owned Boon or a repeat within the same choice becomes Astral Gear. Before Astral Gear unlocks, that excludes the whole event. Two alternatives can offer the same unowned Boon because the player picks only one.
 
-Before Astral Gear becomes eligible, Mystery selection excludes an entire event if any choice would need an Astral fallback: an owned or repeated named Boon, an authored Astral grant, or too few unowned Boons for its named and random grants. Random grants reserve the named Boons in their own choice, even when those named effects appear later. Already offered and saved visits keep their resolved rewards; this gate applies only when selecting a new event.
-
-The committed `mysteryChosenChoice` records Material amounts actually awarded, including Homestead find bonuses, for the reward summary and save/resume. Keep the offered event's base amounts unchanged and apply bonuses only at the grant. `applyMysteryEffect` returns the actual Material award in `MysteryEffectResult`; navigation records that result without reconstructing it from inventory differences.
-
-Save the complete resolved Mystery offer after Boon substitution and Labyrinth modifiers. Resume uses that offer directly, so an event-pool edit cannot change a choice the player already saw. The chosen choice remains a separate record of rewards actually granted.
-
-Mystery choice commands accept only a choice object from the current resolved visit. Retained callbacks from an earlier visit, even one with the same event, cannot apply effects to the new visit. Resolve effects from the stored offer so the displayed choice and awarded outcome stay together. Choice and card-pick callbacks return whether the command was accepted; rejected actions keep the screen open, show a concise error, and suppress success feedback.
-
-`removeCard` removes a random deck card immediately with no picker.
-
-Live pool events are authored in `src/lib/mystery/pool.ts`; other `MysteryEffect` kinds stay on the union and handlers for authoring even when no live event uses them.
+Save the resolved offer after Boon substitution and Labyrinth modifiers. Resume restores the choices as displayed. Only a choice from the current visit can grant its effects. A rejected choice or card pick keeps the screen open and shows an error. The chosen choice separately records the Gold, Materials, and healing actually received, including bonuses and the Health cap. The reward summary and resumed visit use those amounts.
 
 ### Labyrinth exploration
 
@@ -525,7 +515,7 @@ named family and use normal Basic/Astral relative weights. Astral, Unique,
 and Trinket Hoards make the entire reward choice set the named tier. Premium
 Hoards only roll on depth-eligible nodes; if their tier or unowned pool is
 unavailable at victory, the reward uses the ordinary roll. Gold and material
-bonuses remain the existing Generous, Wealthy, Scavenger, and Herbalist rules.
+bonuses remain the Generous, Scavenger, and Herbalist rules.
 
 Card Shop themes survive refreshes. Gear specialties constrain ordinary and
 Unique offers and fallbacks. Shop displays and transactions share prices; free
@@ -535,9 +525,11 @@ Purchases use the actual shelf card; modifications survive acquisition, mixing,
 and restoration. Trinket Shops draw from the unowned catalog. Collector’s
 Favor discounts purchases and Fresh Curios waives refresh costs.
 
-Mystery rooms select a compatible event and modify its displayed choices before
-resolution. Resume restores the saved resolved offer without rerolling choices or
-reapplying rewards.
+Golden Omen, Bountiful, and Enlightening select a Mystery event with at least
+one choice that grants Gold, Materials, or XP respectively, then double the
+matching amounts. Restful Discovery adds healing worth 15% of maximum Health
+to each choice. The [Mystery visit rules](#mystery-visits) govern selection and resume.
+
 Corruption chambers reuse the Campaign altar rules and their green modifier
 changes the corruption roll. Leaving before corrupting returns to the maze with
 the chamber still reachable.
