@@ -50,10 +50,7 @@ export function getEnemyModifiersForNodeType(
   rng: () => number,
   enemyTraits: readonly string[] = [],
 ): EncounterCombatTraitId[] {
-  const candidates = eligibleEncounterTraitIds("labyrinth", "combat").filter((id) =>
-    isLabyrinthTraitEligible(id, type),
-  );
-  return selectEnemyModifiers(candidates, type, rng, enemyTraits);
+  return createEnemyModifierPicker()(type, rng, enemyTraits);
 }
 
 function selectEnemyModifiers(

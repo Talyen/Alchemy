@@ -191,14 +191,13 @@ that offered them. See [run workflows](./RUN_WORKFLOWS.md) for editing steps and
 
 ## Shop commands
 
-| Responsibility                                         | Owner in `run-loop/shop/` |
-| ------------------------------------------------------ | ------------------------- |
-| Session-bound route capabilities                       | `create-shop-actions.ts`  |
-| Shop-specific player actions                           | `*-shop-commands.ts`      |
-| Purchase validation, shared pricing and refresh recipe | `shop-commands-core.ts`   |
-| Current progression effects and quotes                 | `shop-pricing.ts`         |
-| Pure shelf sampling                                    | `shop-state-init.ts`      |
-| Shared shelf props and tile selection                  | `shop-shelf.tsx`          |
+| Responsibility                             | Owner under `run-loop/`                                     |
+| ------------------------------------------ | ----------------------------------------------------------- |
+| Session-bound shop actions                 | `shop/create-shop-actions.ts` and `shop/*-shop-commands.ts` |
+| Purchase validation, payment and refreshes | `shop/shop-commands-core.ts`                                |
+| Item, service and refresh prices           | `shop/shop-pricing.ts`                                      |
+| Shelf sampling                             | `shop/shop-state-init.ts`                                   |
+| Shared shelf props and tile selection      | `screens/shop-shelf.tsx`                                    |
 
 `run-loop/run/room-visit-initialization.ts` initializes shops and other visits only
 through `room-entry-commands.ts`, enforced by import boundaries. Room entry commits

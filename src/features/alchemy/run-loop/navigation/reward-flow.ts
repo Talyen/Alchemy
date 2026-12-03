@@ -12,7 +12,7 @@ import type { MaterialInventory } from "@/lib/homestead/types";
 import { REWARD_ROUTES, type Destination, type RewardRoute } from "@/lib/routing";
 import { createRewardOffer, type RewardOfferInput } from "./reward-offers";
 
-export { getCompanionCardChoices, getRandomPotionCard } from "./reward-offers";
+export { getRandomPotionCard } from "./reward-offers";
 
 export interface FinalizeRewardInput {
   rewardState: RewardState;

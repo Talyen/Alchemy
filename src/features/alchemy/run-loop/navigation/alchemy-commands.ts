@@ -27,9 +27,8 @@ export function brewAtCampfire(operation: BrewOperation, gameSession: GameSessio
       if (draft.session.activity.kind !== "campfire" || draft.session.activity.data.completed)
         return rejectCommand("Alchemy action is unavailable", null);
       const visit = draft.session.activity.data;
-      const deck = draft.run.activeRun.runDeck;
-      if (operation.kind !== getCampfireBrewKind(snapshotTransactionValue(deck)))
-        return rejectCommand("Alchemy action is unavailable", null);
+      const deck = snapshotTransactionValue(draft.run.activeRun.runDeck);
+      if (operation.kind !== getCampfireBrewKind(deck)) return rejectCommand("Alchemy action is unavailable", null);
       let result: BattleCard | null;
       if (operation.kind === "new") {
         const offer = visit.offers[operation.offerIndex];
@@ -38,7 +37,7 @@ export function brewAtCampfire(operation: BrewOperation, gameSession: GameSessio
         appendCardToRunWithDiscovery(draft, result);
       } else if (operation.kind === "combine") {
         const [a, b] = operation.indices;
-        const prepared = tryMixPotionDeck(snapshotTransactionValue(deck), a, b);
+        const prepared = tryMixPotionDeck(deck, a, b);
         if (!prepared) return rejectCommand("Alchemy action is unavailable", null);
         result = prepared.potion;
         setRunDeck(draft, prepared.deck);

@@ -25,8 +25,7 @@ import { getBattleOutcome, type BattleSnapshot } from "@/lib/battle";
 import type { ContentSystemId } from "@/lib/content-systems/types";
 import { CONTENT_SYSTEMS } from "@/lib/content-systems/types";
 import { getOwnedUniqueDefinitionIds } from "@/lib/gear";
-import { getCompanionCardChoices } from "../navigation/reward-flow";
-import { shouldGrantCompanionReward } from "../navigation/reward-math";
+import { getVictoryBonusCardChoices } from "../navigation/reward-offers";
 import type { VictoryRewardsResult } from "../navigation/victory-flow";
 import { computeVictoryRewards } from "../navigation/victory-flow";
 
@@ -59,9 +58,7 @@ export function commitVictoryRewards(
       lastVictoryEnemyType: deps.battleState.currentEnemy.enemyType,
       lastVictoryContentSystem: deps.contentSystemType,
     },
-    shouldGrantCompanionReward(result.labyrinthRewardModifiers)
-      ? getCompanionCardChoices(rng, result.labyrinthRewardModifiers)
-      : null,
+    getVictoryBonusCardChoices(rng, result.labyrinthRewardModifiers),
   );
   return result.goldEarned > 0 && goldAward > 0;
 }

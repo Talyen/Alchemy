@@ -9,6 +9,7 @@ import {
   mapCardDescriptionReferences,
   type CardMagnitudeReference,
   type CardDescription,
+  isAttackEffect,
   isMixedPotionCard,
   isCompanionSummonCard,
   mapEffectChildren,
@@ -288,14 +289,7 @@ function getPendingVariants(
     return variants;
   }
   if (keyword === "archery") {
-    const damage = visitBattleCardEffects(
-      card.effects,
-      (effect) =>
-        effect.kind === "damage" ||
-        effect.kind === "random-damage" ||
-        effect.kind === "cleanse-player-status-to-damage",
-    );
-    if (!damage) return [];
+    if (!visitBattleCardEffects(card.effects, isAttackEffect)) return [];
     return [
       {
         sourceKeyword: null,
@@ -307,11 +301,7 @@ function getPendingVariants(
   if (keyword === "leech") {
     let damage = false;
     const infuseDamage = (effect: BattleCardEffect): BattleCardEffect => {
-      if (
-        effect.kind === "damage" ||
-        effect.kind === "random-damage" ||
-        effect.kind === "cleanse-player-status-to-damage"
-      ) {
+      if (isAttackEffect(effect)) {
         damage = true;
         return { ...effect, lifesteal: true };
       }

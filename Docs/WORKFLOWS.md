@@ -42,8 +42,8 @@ Follow [Armory](./ARMORY.md#data-model) for the data model and
    the final `salvageValue`.
 2. Register [Gear art](./WORKFLOWS-ASSETS.md#add-or-replace-gear-art) and regenerate
    outputs. Missing ordinary art retains fallback definitions for saves/loot but
-   fails validation; Uniques reuse their base's Astral art.
-3. Add the base's Unique in `src/lib/gear/unique-catalog.ts` under the
+   fails validation. A named Unique can supply its own portrait and falls back to its base’s Astral art.
+3. If the base has named Uniques, define them in `src/lib/gear/unique-catalog.ts` under the
    [fixed-affix contract](./UNIQUE_ITEMS.md#affix-contract).
 4. Check affected generation/acquisition, then run `npm run content:audit` and the
    [task gate](../CONTRIBUTING.md#what-to-run-when-you-change). Loot-weight/depth
@@ -88,8 +88,8 @@ navigation. Keep persisted drafts and resume paths in their existing owners.
   starting deck, including after a Wildcard starter draft. Core columns are 0–3;
   side rooms use columns -1 and 4. `currentNodeId` records the last completed room.
 - Add modifiers in `content-systems/labyrinth/trait-catalog.ts`;
-  `content-systems/labyrinth/modifiers.ts` owns node eligibility, incompatible pairs, and exclusion
-  of superseded modifiers from new rolls. Preserve existing saved IDs. Write
+  `content-systems/labyrinth/modifiers.ts` owns node eligibility and incompatible pairs.
+  The encounter catalog in `content-systems/encounter-traits.ts` owns active and retired IDs. Preserve existing saved IDs. Write
   descriptions of at most ten words, omit periods, use one theme, and never call
   a theme a “keyword” (enforced by `src/lib/content-validation/validators-typography.ts`; run `npm run content:audit`).
 - Pass support-room modifiers through the existing active reward-modifier list
@@ -174,14 +174,9 @@ not exhaustive action coverage.
 
 Start with [Mystery offer and resume rules](./GAME_RULES.md#mystery-visits).
 
-- **1. Add `kind` string to `MysteryEffect` union** — `src/lib/mystery/types.ts`
-- **2. Add a case to `applyMysteryEffect`** — `src/features/alchemy/run-loop/navigation/mystery-flow.ts`
-- **3. Add fields to `MysteryEffectContext` if needed** — `mystery-flow.ts`
-- **4. Wire event commands if needed** — `run-loop/navigation/mystery-event-navigation.ts`
-- **5. Wire follow-up UI in mystery screen** — `run-loop/screens/mystery/mystery-screen.tsx` (exported via screens barrel)
-- **6. Route-held fade / empty-visit continue** — `app/screen-routes/mystery-screen-route.tsx`
-- **7. Persist new visit fields if the kind stores rolled results** — Mystery visit schema in `src/lib/validation/save-schemas/active-run.ts` + `src/lib/active-run-session/mystery-visit-persistence.ts`
-- **8. Author choice `effects` in display order** — `src/lib/mystery/pool.ts`: XP → portrait reward → gold → materials per choice
+1. Add the kind to `MysteryEffect` in `src/lib/mystery/types.ts` and to `MysteryEffectSchema` in `src/lib/validation/save-schemas/active-run.ts` so saved offers can restore it. If it adds visit state, update `src/lib/active-run-session/mystery-visit-persistence.ts` alongside the schema.
+2. Implement the grant in `applyMysteryEffect` in `run-loop/navigation/mystery-flow.ts`. If it needs a follow-up choice or records an awarded amount, wire that through `mystery-commands.ts` and the Mystery screen.
+3. Set its display rank in `src/lib/mystery/effect-order.ts` and update the choice and reward displays in `run-loop/screens/mystery/`. Author choices in `src/lib/mystery/pool.ts` in display order (XP, portrait reward, Gold, Materials).
 
 ---
 

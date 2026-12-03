@@ -384,15 +384,9 @@ hit-stage ordering above and must not reorder RNG or feedback.
 ## Shops
 
 `runShopTransaction` guards validation, payment, acquisition and visit writes.
-Commands bind a session and take a shelf slot key (instance ID for equipment),
-then derive item, price and Talent/Homestead effects from the live transaction.
-Quotes read current progression; callers supply no cached manifests, allowance or
-price override. SFX runs only after confirmed success. Kind `merchant` means Card Shop.
+A purchase identifies a card or Trinket by its ID and shelf index, or equipment by its rolled instance ID. The command reads the offered item and current discounts from the active visit and spends Gold in that session. Gear and Trinket acquisition share the open transaction. Purchase sounds play after success. See [Armory write paths](./ARMORY.md#write-paths).
 
-Slot identity helpers stay independent of command/audio modules.
-Preserve the per-visit `firstPurchaseUsed` reset. Compose `mutateGearWithRunHealthSync` with
-the open transaction; the dispatching Gear wrapper is for the outer boundary.
-[Armory write paths](./ARMORY.md#write-paths) owns that composition.
+Merchant’s Favor discounts the first successful shelf purchase of each visit, even if the final price is zero. Services and refreshes leave that discount available. Card removal combines the Talent and Homestead removal discounts. Brewing, mixing, and distilling share the Alchemist service price and its Talent and Homestead discounts. Clean Slate makes card removal free. Open Kitchen makes all three Alchemist services free.
 
 Refreshes use `createShopRefreshAction` and a `shop-state-init.ts` sampler:
 
@@ -404,8 +398,7 @@ Refreshes use `createShopRefreshAction` and a `shop-state-init.ts` sampler:
   typed shelf that preserves service/purchase flags. Only success clears purchased
   slots and consumes a refresh; rejection never samples.
 - Avoid current offers when alternatives permit. Equipment compares bases across
-  rarities and preserves room themes. Nearly exhausted pools still fill the shelf
-  while maximizing novel offers.
+  rarities and preserves room themes. A Trinket shelf can be shorter than usual when few unowned Trinkets remain. Collecting the last one disables refreshes.
 
 ## Corruption altars
 
@@ -463,19 +456,9 @@ include collected Materials and crafting currencies.
 
 ### Mystery visits
 
-Mystery Boon choices prefer distinct unowned Boons across alternatives, but an unchosen alternative cannot exhaust the pool: reuse an available Boon across mutually exclusive choices before falling back to Astral Gear. Multiple grants within one choice remain distinct.
+A Mystery choice that offers a Boon names the specific Boon. Each choice checks the player's run Boons and equipped Trinket. An owned Boon or a repeat within the same choice becomes Astral Gear. Before Astral Gear unlocks, that excludes the whole event. Two alternatives can offer the same unowned Boon because the player picks only one.
 
-Before Astral Gear becomes eligible, Mystery selection excludes an entire event if any choice would need an Astral fallback: an owned or repeated named Boon, an authored Astral grant, or too few unowned Boons for its named and random grants. Random grants reserve the named Boons in their own choice, even when those named effects appear later. Already offered and saved visits keep their resolved rewards; this gate applies only when selecting a new event.
-
-The committed `mysteryChosenChoice` records Material amounts actually awarded, including Homestead find bonuses, for the reward summary and save/resume. Keep the offered event's base amounts unchanged and apply bonuses only at the grant. `applyMysteryEffect` returns the actual Material award in `MysteryEffectResult`; navigation records that result without reconstructing it from inventory differences.
-
-Save the complete resolved Mystery offer after Boon substitution and Labyrinth modifiers. Resume uses that offer directly, so an event-pool edit cannot change a choice the player already saw. The chosen choice remains a separate record of rewards actually granted.
-
-Mystery choice commands accept only a choice object from the current resolved visit. Retained callbacks from an earlier visit, even one with the same event, cannot apply effects to the new visit. Resolve effects from the stored offer so the displayed choice and awarded outcome stay together. Choice and card-pick callbacks return whether the command was accepted; rejected actions keep the screen open, show a concise error, and suppress success feedback.
-
-`removeCard` removes a random deck card immediately with no picker.
-
-Live pool events are authored in `src/lib/mystery/pool.ts`; other `MysteryEffect` kinds stay on the union and handlers for authoring even when no live event uses them.
+Save the resolved offer after Boon substitution and Labyrinth modifiers. Resume restores the choices as displayed. Only a choice from the current visit can grant its effects. A rejected choice or card pick keeps the screen open and shows an error. The chosen choice separately records the Gold, Materials, and healing actually received, including bonuses and the Health cap. The reward summary and resumed visit use those amounts.
 
 ### Labyrinth exploration
 
@@ -533,7 +516,7 @@ named family and use normal Basic/Astral relative weights. Astral, Unique,
 and Trinket Hoards make the entire reward choice set the named tier. Premium
 Hoards only roll on depth-eligible nodes; if their tier or unowned pool is
 unavailable at victory, the reward uses the ordinary roll. Gold and material
-bonuses remain the existing Generous, Wealthy, Scavenger, and Herbalist rules.
+bonuses remain the Generous, Scavenger, and Herbalist rules.
 
 Card Shop themes survive refreshes. Gear specialties constrain ordinary and
 Unique offers and fallbacks. Shop displays and transactions share prices; free
@@ -543,9 +526,11 @@ Purchases use the actual shelf card; modifications survive acquisition, mixing,
 and restoration. Trinket Shops draw from the unowned catalog. Collector’s
 Favor discounts purchases and Fresh Curios waives refresh costs.
 
-Mystery rooms select a compatible event and modify its displayed choices before
-resolution. Resume restores the saved resolved offer without rerolling choices or
-reapplying rewards.
+Golden Omen, Bountiful, and Enlightening select a Mystery event with at least
+one choice that grants Gold, Materials, or XP respectively, then double the
+matching amounts. Restful Discovery adds healing worth 15% of maximum Health
+to each choice. The [Mystery visit rules](#mystery-visits) govern selection and resume.
+
 Corruption chambers reuse the Campaign altar rules and their green modifier
 changes the corruption roll. Leaving before corrupting returns to the maze with
 the chamber still reachable.
@@ -555,22 +540,18 @@ the chamber still reachable.
 [Visit interaction](./UI_BROWSING.md#campfire-and-transmutation) owns layout,
 selection, feedback and completion presentation.
 
-Campfires offer Rest or Brew, including at full Health (where recovery is zero). When the deck contains
-at least two eligible Potions, Brew combines two chosen instances; otherwise, it
-grants one of three fixed standard Potion offers (at least one recovery/defense
-option). The deck determines which brewing action is available. Rest and Brew
-share one use per visit, with no resource cost for Brew. Potions remain in the run
-deck after Consume. Rest-only room bonuses apply only to Rest.
+Campfires offer one free action, Rest or Brew, even at full Health. With at least
+two Potions in the deck, Brew mixes two chosen Potion instances. Otherwise, choose one
+of three standard Potions fixed for the visit, including a recovery or defense
+option. Camp Kettle heals on either successful Brew. Hidden Purse and Herbal
+Hearth grant their bonuses on Rest. Consumed Potions stay in the run deck.
 
-The Alchemist shop sells ordinary Potions separately from its Potion Brewing menu.
-Brew, Mix, and Distill each have one independent use per visit, each costing 40 Gold
-before mixing discounts. Brew grants one of three fixed standard Potion offers
-(including a recovery/defense option); Mix combines two chosen deck instances;
-Distill strengthens one chosen instance. Only final confirmation charges Gold and
-uses that service.
-All seven standard Potions can be distilled. Mixed and previously strengthened
-Potions remain eligible for brewing at later visits; refreshing or reloading does
-not restore any of the current visit's spent services or reroll Brew offers.
+The Alchemist sells Potions and offers three services, each usable once per visit.
+Brew uses the same three-offer recipe as the Campfire. Mix combines two Potions,
+and Distill strengthens one. Each service costs 40 Gold before discounts, charged
+on confirmation. All standard Potions can be distilled. Mixed and previously
+strengthened Potions remain eligible for brewing at later visits. Refreshing or
+reloading preserves the Brew offers and spent services.
 
 Potion mixing scales amounts in every chance branch, preserving probabilities and
 all alternative descriptions. Same-ID ingredients double only with matching effects;
@@ -584,7 +565,14 @@ adds 1 Health. A full-cleanse Potion without healing gains Restore 1 Health when
 distilled. The Distillation talent's combat potency bonus is separate from the
 Distill service.
 
-Transmutation offers one free alteration to an eligible card. Each visit rolls up to three class-independent keywords for each eligible card: one Damage, one Buffs/Restoration, and one Resources/Additions when that card supports all three groups. Health and Leech belong to Buffs/Restoration. An unavailable group is filled from the remaining useful keywords without duplicates; a card with fewer than three compatible keywords shows fewer choices. Other cards cannot crowd out its useful choices, so the saved visit can contain more than three distinct keywords across the deck. Offers and randomly selected source keywords are fixed for each card throughout the visit, including Back and reload.
+Transmutation grants one free alteration per visit. Each eligible card rolls up to
+three keywords from its own compatible pool, regardless of Hero class. Damage,
+Buffs/Restoration (including Health and Leech), and Resources/Additions each
+contribute one keyword when possible. When a group has no compatible keyword,
+another group can fill its slot. A card with fewer than three compatible keywords offers each once.
+Back and reload preserve the exact previews, including the source keyword chosen
+for each conversion. A saved Companion addition still requires a summon in the
+current deck.
 
 Each new Labyrinth Transmutation node has one room modifier. Prismatic Crucible offers every compatible keyword for each card. A keyword Crucible guarantees its keyword within the normal three choices for each compatible card, preserving the other supported groups. Keyword Crucibles are eligible only when the deck can use that alteration as the floor is generated; later deck changes do not reroll the room or bypass card eligibility. All Crucibles retain one free alteration per visit and fixed saved previews. Campaign Transmutation keeps its normal offers.
 

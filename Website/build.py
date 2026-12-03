@@ -159,7 +159,7 @@ def header(t, lang, press):
     press_url = route(lang, True)
     options = "".join(f'<li><a href="{route(k, press)}" lang="{k}" hreflang="{k}" {"aria-current=page" if k == lang else ""}>{v["name"]}</a></li>' for k, v in languages.items())
     destinations = (
-        [(home, "navHome"), ("#trailer", "navTrailer"), ("#overview", "navOverview"),
+        [(home, "navHome"), ("#trailer", "navTrailer"),
          ("#content", "navContent"), ("#screenshots", "navGallery"), ("#artwork", "artwork"), ("#contact", "contact")]
         if press else [("#modes", "navModes"), ("#heroes", "heroes"), ("#game", "cardsTitle"), ("#homestead", "homestead"), ("#screens", "navGallery"), (press_url, "pressKit")]
     )
@@ -183,7 +183,7 @@ def player(t, url=video_path, poster="/media/trailer-poster.webp", title_key="tr
 <a href="{url}">{t['downloadTrailer']}</a></video>'''
 
 
-def home_trailer_switcher(t):
+def trailer_switcher(t):
     items = (
         (video_path, "/media/trailer-poster.webp", "/media/trailer.en.vtt", "trailerKnight"),
         *(
@@ -300,7 +300,7 @@ def cards_section(t, lang):
 <input type="radio" id="{radio}" name="reaction" aria-controls="{radio}-panel" {"checked" if index == 0 else ""}>
 <label for="{radio}">{title}</label>
 <div class="reaction-panel" id="{radio}-panel" role="region" aria-label="{title}"><div class="ingredients">{first_type}<span class="join" aria-hidden="true">+</span>{second_type}</div>
-<span class="reaction-arrow" aria-hidden="true">→</span><div class="payoff"><h4>{title}</h4><p>{keyword_text(t, lang, t["reaction"+name+"Desc"])}</p></div></div></div>''')
+<span class="reaction-arrow" aria-hidden="true">{icon("arrow")}</span><div class="payoff"><h4>{title}</h4><p>{keyword_text(t, lang, t["reaction"+name+"Desc"])}</p></div></div></div>''')
     return f'''<section class="charcoal block" id="game" aria-labelledby="cards-heading"><div class="shell">
 <div class="section-title"><h2 id="cards-heading">{t["cardsTitle"]}</h2></div>
 <p class="section-intro">{keyword_text(t, lang, intro)}</p>
@@ -396,7 +396,7 @@ def home_page(t, lang):
 <img class="hero-art" src="/media/hero.webp" alt="" fetchpriority="high" width="2400" height="775">
 <div class="shell hero-inner"><div class="hero-copy"><h1>{img("/media/alchemy-logo.webp","Alchemy",width=1200,height=896)}</h1><p class="genre">{t['genre']}</p><p class="pitch">{keyword_text(t, lang, t['heroPitch'])}</p>
 {steam_status(t)}</div>
-<div class="hero-media"><figure class="feature-film" id="trailer">{player(t, priority=True)}</figure>{home_trailer_switcher(t)}</div></div></section>
+<div class="hero-media"><figure class="feature-film" id="trailer">{player(t, priority=True)}</figure>{trailer_switcher(t)}</div></div></section>
 {stat_band(t, lang)}
 <section class="ink block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2></div><div class="modes">
 {''.join(f'<article><div class="mode-image hover-frame">{img("/media/mode-"+file+".webp",loading="lazy",width=900,height=672)}</div><h3>{t[key]}</h3><p>{keyword_text(t, lang, t[key+"Desc"])}</p></article>' for file,key in [('campaign','campaign'),('labyrinth','labyrinth'),('wildwood','wildwood')])}</div></div></section>
@@ -410,19 +410,6 @@ def home_page(t, lang):
 
 def size(url):
     return f'{(root / url.lstrip("/")).stat().st_size / 1_000_000:.1f} MB'
-
-
-def press_videos(t):
-    videos = []
-    for slug, title_key in other_trailers:
-        url = f"/media/trailers/{slug}.mp4"
-        poster = f"/media/trailers/{slug}.webp"
-        title = t[title_key]
-        videos.append(f'''<article><figure class="feature-film">{player(t, url, poster, title_key)}</figure>
-<h3>{title}</h3><div class="small-links"><a href="{url}" download aria-label="{t["downloadTrailer"]} (MP4) / {title}">{t["downloadTrailer"]} (MP4)</a><a href="/media/trailers/{slug}.en.vtt" download aria-label="{t["captions"]} (EN) / {title}">{t["captions"]} (EN)</a></div></article>''')
-    return f'''<section class="ink block" id="trailers"><div class="shell">
-<div class="section-title"><h2>{t["moreTrailers"]}</h2></div>
-<div class="press-trailers">{"".join(videos)}</div></div></section>'''
 
 
 def soundtrack_section(t, lang, *, press=False):
@@ -457,7 +444,7 @@ def press_screenshots(t, lang):
                      for section, key, numbers in press_gallery)
     return f'''<section class="charcoal block" id="screenshots"><div class="shell">
 <div class="section-title"><h2>{t['screenshots']}</h2></div>
-<div class="gallery-tools">{archive_link("/downloads/alchemy-screenshots.zip", t["downloadScreenshots"])}
+<div class="gallery-tools">
 <nav class="gallery-index" aria-label="{t["galleryCategories"]}">{links}</nav></div>
 {groups}</div></section>'''
 
@@ -472,21 +459,8 @@ def art_spec(url, extension):
 def press_page(t, lang):
     kit = "/downloads/alchemy-press-kit.zip"
     fact_url = route(lang,True)+"facts.txt"
-    rows = [
-        ("genreLabel", t["genre"]),
-        ("platform", "Windows (Steam)"),
-        ("format", t["singlePlayer"]),
-        ("status", t["statusValue"]),
-        ("releaseLabel", t["releaseValue"]),
-        ("languagesLabel", t["languagesValue"]),
-        ("developer", author),
-        ("websiteLabel", f'<a href="{domain}{route(lang)}">alchemythegame.com</a>'),
-    ]
-    facts_rows = "".join(f'<div><dt>{t[key]}</dt><dd>{value}</dd></div>' for key,value in rows)
-    feature_items = "".join(f'<li>{keyword_text(t, lang, escape(item))}</li>' for item in t["keyFeatures"])
     resources = (
         (fact_url, "factSheet", "download", "download"),
-        ("#trailers", "moreTrailers", "film", ""),
         ("#screenshots", "screenshots", "image", ""),
         ("#artwork", "artwork", "image", ""),
         ("#soundtrack", "soundtrack", "music", ""),
@@ -503,17 +477,12 @@ def press_page(t, lang):
 <span class="art-frame {key}">{img("/media/"+thumb, loading="lazy")}</span>
 <h3>{t[key]}</h3><span class="art-spec file-spec">{spec}</span><span class="text-link">{icon("download")}{t["download"]}</span></a></article>''')
     return f'''<main id="main"><section class="press-hero" id="trailer"><div class="shell press-hero-inner">
-<div class="press-heading"><h1>{t['pressHeading']}</h1><p>{keyword_text(t, lang, t['pressIntro'])}</p></div>
-<figure class="feature-film">{player(t, priority=True)}</figure>
-<div class="small-links press-trailer-files"><a href="{video_path}" download aria-label="{t['downloadTrailer']} (MP4)">{t['navTrailer']} (MP4)</a><a href="/media/trailer.en.vtt" download>{t['captions']} (EN)</a><a href="/media/trailer.txt">{t['transcript']} (EN)</a></div>
+<div class="press-heading"><h1>{t['pressHeading']}</h1><p>{keyword_text(t, lang, t['heroPitch'])}</p>
+{archive_link(kit, t["downloadKit"], "red")}</div>
+<div class="hero-media"><figure class="feature-film">{player(t, priority=True)}</figure>{trailer_switcher(t)}</div>
 </div></section>
-<div class="press-resource-band"><nav class="shell press-resources" aria-label="{t['pressResources']}">{archive_link(kit, t["downloadKit"], "red")}{resource_links}</nav></div>
-<section class="charcoal block" id="overview"><div class="shell">
-<div class="section-title"><h2>{t['overview']}</h2></div>
-<p class="section-intro intro">{keyword_text(t, lang, t['factsDescription'])}</p>
-<div class="press-features"><h3>{t['keyFeaturesTitle']}</h3><ul>{feature_items}</ul></div>
-<dl>{facts_rows}</dl></div></section>
-{press_videos(t)}{press_stats(t, lang)}{press_screenshots(t, lang)}
+<div class="press-resource-band"><nav class="shell press-resources" aria-label="{t['pressResources']}">{resource_links}</nav></div>
+{press_stats(t, lang)}{press_screenshots(t, lang)}
 <section class="charcoal block art-section" id="artwork"><div class="shell"><div class="section-title"><h2>{t['artwork']}</h2></div>
 <p class="section-meta file-spec">{artwork_formats}</p><div class="press-art">{"".join(artwork)}</div></div></section>
 {soundtrack_section(t, lang, press=True)}
@@ -531,7 +500,7 @@ def render(lang, press):
     path = route(lang,press)
     canonical = domain + path
     title = t['pressHeading'] if press else "Alchemy | " + t["genre"]
-    desc = t['pressIntro'] if press else t['heroPitch']
+    desc = t['heroPitch']
     alternates = "".join(f'<link rel="alternate" hreflang="{k}" href="{domain+route(k,press)}">' for k in languages)
     footer_nav = (
         f'<a href="{route(lang)}">{t["navHome"]}</a><a href="#contact">{t["contact"]}</a>'

@@ -11,24 +11,25 @@ function mysteryTrinketFallbackEffect(seed: string): Extract<MysteryEffect, { ki
   return { kind: "gainGeneratedGear", baseItemId: baseItem.id, astral: true };
 }
 
+function claimNamedBoon(id: string, owned: ReadonlySet<string>, claimedInChoice: Set<string>): boolean {
+  if (owned.has(id) || claimedInChoice.has(id)) return false;
+  claimedInChoice.add(id);
+  return true;
+}
+
 export function resolveMysteryEventTrinkets(event: MysteryEvent, ownedTrinketIds: readonly string[]): MysteryEvent {
+  const owned = new Set(ownedTrinketIds);
   return {
     ...event,
-    // Each choice resolves independently from the pre-event collection: the
-    // player picks only one choice, so offerings must not steal from each
-    // other. Effects within a single choice still accumulate, keeping
-    // sequential grants in one choice distinct.
     choices: event.choices.map((choice, choiceIndex) => {
-      let choiceOwned: Set<string> | undefined;
+      let claimed: Set<string> | undefined;
       return {
         ...choice,
         effects: choice.effects.map((effect, effectIndex) => {
           if (effect.kind !== "gainTrinket") return effect;
-          choiceOwned ??= new Set(ownedTrinketIds);
-          if (choiceOwned.has(effect.trinketId))
-            return mysteryTrinketFallbackEffect(`${event.id}:${choiceIndex}:${effectIndex}`);
-          choiceOwned.add(effect.trinketId);
-          return effect;
+          claimed ??= new Set();
+          if (claimNamedBoon(effect.trinketId, owned, claimed)) return effect;
+          return mysteryTrinketFallbackEffect(`${event.id}:${choiceIndex}:${effectIndex}`);
         }),
       };
     }),
@@ -42,16 +43,13 @@ export function mysteryLootEligibility(progress: LootProgress, ownedTrinketIds: 
   for (const entry of trinketLibrary) if (!owned.has(entry.id)) available++;
   return (event: MysteryEvent): boolean =>
     event.choices.every((choice) => {
-      let seen: Set<string> | undefined;
-      let needed = 0;
+      let claimed: Set<string> | undefined;
       for (const effect of choice.effects) {
         if (effect.kind !== "gainTrinket") continue;
-        if (owned.has(effect.trinketId) || seen?.has(effect.trinketId)) return false;
-        (seen ??= new Set()).add(effect.trinketId);
-        needed += 1;
-        if (needed > available) return false;
+        claimed ??= new Set();
+        if (!claimNamedBoon(effect.trinketId, owned, claimed) || claimed.size > available) return false;
       }
-      return needed <= available;
+      return true;
     });
 }
 

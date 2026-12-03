@@ -2,10 +2,10 @@ import { makeTestCard } from "../../../../fixtures/cards";
 import { describe, expect, it, vi } from "vitest";
 import {
   createNextRewardState,
-  getCompanionCardChoices,
   getRandomPotionCard,
   finalizeRewardState,
 } from "@/features/alchemy/run-loop/navigation/reward-flow";
+import { getVictoryBonusCardChoices } from "@/features/alchemy/run-loop/navigation/reward-offers";
 import { createEmptyRewardState, type BoonRewardState } from "@/lib/active-run-session";
 import * as cardPools from "@/lib/game-data/cards/card-pools";
 import { getOfferableCardPool, getStandardPotionPool } from "@/lib/game-data/cards/card-pools";
@@ -34,9 +34,9 @@ describe("reward flow orchestration", () => {
     expect(next.materials).toEqual(emptyInventory());
   });
 
-  describe("getCompanionCardChoices", () => {
+  describe("Companion bonus card offers", () => {
     it("returns three unique companion cards", () => {
-      const choices = getCompanionCardChoices(() => 0);
+      const choices = getVictoryBonusCardChoices(() => 0, ["companion"])!;
 
       expect(choices).toHaveLength(3);
       expect(new Set(choices.map((card) => card.id)).size).toBe(3);
@@ -45,13 +45,13 @@ describe("reward flow orchestration", () => {
 
     it("draws companion cards from the offerable pool", () => {
       const offerableIds = new Set(getOfferableCardPool().map((card) => card.id));
-      for (const choice of getCompanionCardChoices(() => 0.3)) {
+      for (const choice of getVictoryBonusCardChoices(() => 0.3, ["companion"])!) {
         expect(offerableIds.has(choice.id)).toBe(true);
       }
     });
 
     it("uses Fisher-Yates ordering with injected rng", () => {
-      const choices = getCompanionCardChoices(() => 0).map((card) => card.id);
+      const choices = getVictoryBonusCardChoices(() => 0, ["companion"])!.map((card) => card.id);
 
       expect(choices).toEqual(["lizard-scout-companion", "frost-whelp-companion", "bear-companion"]);
     });
