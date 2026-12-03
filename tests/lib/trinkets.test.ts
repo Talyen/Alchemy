@@ -8,7 +8,7 @@ import {
 
 describe("Trinket manifests", () => {
   it("retains the neutral fields used by saved battles", () => {
-    expect(defaultTrinketEffects).toEqual({
+    expect(defaultTrinketEffects).toMatchObject({
       tatteredPagesBurnDrawChance: 0,
       brassCenserProcChance: 0,
       firstBurnDoubled: false,
@@ -36,6 +36,7 @@ describe("Trinket manifests", () => {
       thunderstoneDamageOnStun: 0,
       luckyCloverGoldChance: 0,
     });
+    expect(Object.values(defaultTrinketEffects).every((value) => value === 0 || value === false)).toBe(true);
   });
 
   it("combines a boolean Boon and a numeric Boon without sharing mutable defaults", () => {

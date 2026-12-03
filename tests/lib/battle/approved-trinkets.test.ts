@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { createMixedPotion } from "@/lib/alchemist";
 import { drawOpeningHand } from "@/lib/battle/battle-setup";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
+import { processCompanionTurnStart } from "@/lib/battle/companion";
+import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { tryDodgeEnemyAttackPacket } from "@/lib/battle/dodge";
-import { applyEmergencyWish } from "@/lib/battle/wish";
-import { cardById, companionLibrary, type BattleCard } from "@/lib/game-data";
+import { applyEmergencyWish, buildWishOptions } from "@/lib/battle/wish";
+import { cardById, companionLibrary, type BattleCard, type CompanionDefinition } from "@/lib/game-data";
 import { computeTrinketManifest } from "@/lib/trinkets";
-import { makeTestCard, patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { makeTestCard, patchBattleState, seededRng, type BattleStatePatch } from "../../fixtures/battle";
 
 function battle(trinketIds: string[], patch: BattleStatePatch = {}) {
   return patchBattleState({
@@ -30,6 +33,13 @@ describe("approved Trinket effects", () => {
     const state = battle(["dancers-slipper"], { mana: 1, rng: () => 0.1 });
     expect(tryDodgeEnemyAttackPacket(state, [], true).dodged).toBe(true);
     expect(tryDodgeEnemyAttackPacket({ ...state, mana: 0 }, [], true).dodged).toBe(false);
+    expect(
+      tryDodgeEnemyAttackPacket({ ...state, playerCC: { ...state.playerCC, stunSkipTurns: 1 } }, [], true).dodged,
+    ).toBe(false);
+    expect(
+      tryDodgeEnemyAttackPacket({ ...state, mana: 0, flags: { ...state.flags, dodgeNextAttack: true } }, [], true)
+        .dodged,
+    ).toBe(true);
   });
 
   it("adds to card Armor with Forge and to Archery damage with a Companion", () => {
@@ -38,6 +48,16 @@ describe("approved Trinket effects", () => {
     const arrow = makeTestCard({ tags: ["archery"], effects: [{ kind: "damage", damageType: "physical", amount: 3 }] });
     expect(play(arrow, ["packhunters-fletching"], { activeCompanion: companionLibrary.hedgehog }).enemyHealth).toBe(46);
     expect(play(arrow, ["packhunters-fletching"]).enemyHealth).toBe(47);
+  });
+
+  it("checks Forge after card payment and again when scheduled Armor resolves", () => {
+    const trinkets = ["rivet-punch"];
+    const spent = play("forge-armor", trinkets, { playerStatuses: { forge: 1 } });
+    expect(spent.playerStatuses.armor).toBe(3);
+    const scheduled = play("stand-firm", trinkets);
+    const fortified = { ...scheduled, playerStatuses: { ...scheduled.playerStatuses, forge: 1 } };
+    expect(advanceToPlayerTurn(fortified).playerStatuses.armor).toBe(3);
+    expect(advanceToPlayerTurn(scheduled).playerStatuses.armor).toBe(2);
   });
 
   it("detonates pending Burn when Freeze actually triggers", () => {
@@ -50,6 +70,37 @@ describe("approved Trinket effects", () => {
     expect(frozen.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
     expect(frozen.enemyStatuses.burn).toBe(0);
     expect(frozen.enemyHealth).toBe(withoutTongs.enemyHealth - 4);
+    const immune = play("frostbolt", trinkets, { enemyStatuses: { burn: 4, freeze: 50 }, enemyCC: { cooldown: 1 } });
+    expect(immune.enemyCC.freezeSkipTurns).toBe(0);
+    expect(immune.enemyStatuses.burn).toBe(4);
+  });
+
+  it("preserves the full Frostfire payoff and strips Armor on a prepared Freeze", () => {
+    const prepared = {
+      enemyHealth: 100,
+      enemyMaxHealth: 100,
+      enemyStatuses: { burn: 16, freeze: 100 },
+      enemyMitigation: { armor: 25 },
+      reactions: { naturalBurnDamage: 16 },
+    };
+    const native = play("frostbolt", [], prepared);
+    const equipped = play("frostbolt", ["quench-tongs"], prepared);
+    expect(native.enemyMitigation.armor).toBe(0);
+    expect(equipped.enemyHealth).toBe(native.enemyHealth);
+    expect(equipped.enemyMitigation.armor).toBe(0);
+    expect(equipped.reactions.naturalBurnDamage).toBe(0);
+  });
+
+  it("gives Quench Tongs its ordinary detonation when multiplying Freeze without an attack", () => {
+    const multiplier = makeTestCard({ effects: [{ kind: "multiply-enemy-status", status: "freeze", factor: 2 }] });
+    const prepared = {
+      enemyStatuses: { burn: 5, freeze: 14 },
+      reactions: { naturalBurnDamage: 5 },
+    };
+    const result = play(multiplier, ["quench-tongs"], prepared);
+    expect(result.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
+    expect(result.enemyHealth).toBe(45);
+    expect(result.enemyStatuses.burn).toBe(0);
   });
 
   it("adds Bleed after a Health cost and never pays it again on the follow-up Poison hit", () => {
@@ -66,6 +117,18 @@ describe("approved Trinket effects", () => {
     expect(play("blood-offering", trinkets, { playerHealth: 1 }).enemyStatuses.bleed).toBe(0);
   });
 
+  it("does not apply Barbed Fang to a Companion Poison hit", () => {
+    const activeCompanion: CompanionDefinition = {
+      ...companionLibrary.hedgehog!,
+      turnStartEffects: [{ kind: "damage", damageType: "poison", amount: 2 }],
+    };
+    const initial = { activeCompanion, enemyStatuses: { bleed: 3 } };
+    const control = processCompanionTurnStart(battle([], initial), []);
+    const equipped = processCompanionTurnStart(battle(["barbed-fang"], initial), []);
+    expect(control.enemyStatuses.poison).toBeGreaterThan(0);
+    expect(equipped.enemyStatuses.poison).toBe(control.enemyStatuses.poison);
+  });
+
   it("combines extra card healing with a Potion cleanse only when Health is restored", () => {
     const trinkets = ["purifying-salts", "menders-bobbin"];
     const patch = { playerStatuses: { poison: 2 } };
@@ -79,6 +142,17 @@ describe("approved Trinket effects", () => {
     expect(play("soothing-balm", trinkets).flags.balmHealing).toBe(4);
   });
 
+  it("settles mixed Potion healing with Salts and Sin-Eater without repeating cleanse rewards", () => {
+    const mixed = createMixedPotion(cardById["health-potion"]!, cardById["mana-potion"]!);
+    const starting = { playerStatuses: { poison: 3, bleed: 3 }, playerMaxHealth: 60 };
+    const baseline = play(mixed, [], starting);
+    const withTrinkets = play(mixed, ["purifying-salts", "sin-eaters-lantern", "menders-bobbin"], starting);
+    expect(withTrinkets.playerHealth - baseline.playerHealth).toBe(
+      1 + computeTrinketManifest(["sin-eaters-lantern"]).sinEaterHealOnHarmfulStatusRemove,
+    );
+    expect(Number(withTrinkets.playerStatuses.poison > 0) + Number(withTrinkets.playerStatuses.bleed > 0)).toBe(1);
+  });
+
   it("widens each card Wish offer while keeping the emergency offer and number of picks intact", () => {
     const trinkets = ["oracles-mirror"];
     const offered = play("wishing-potion", trinkets, { encounterBenefits: ["wishful"] });
@@ -87,9 +161,26 @@ describe("approved Trinket effects", () => {
     expect(applyEmergencyWish(battle(trinkets)).wishOptions).toHaveLength(3);
   });
 
+  it("preserves the ordinary Wish options and adds a distinct choice from the same eligible pool", () => {
+    const source = cardById.wish!;
+    const deck = [cardById.frostbolt!, cardById["wishing-potion"]!, cardById["wolf-companion"]!];
+    for (let seed = 1; seed <= 16; seed++) {
+      const before = (): BattleStatePatch => ({ deck, rng: seededRng(seed), encounterBenefits: ["wishful"] });
+      const without = buildWishOptions(battle([], before()), source);
+      const equipped = buildWishOptions(battle(["oracles-mirror"], before()), source);
+      expect(equipped.slice(0, without.length)).toEqual(without);
+      expect(equipped).toHaveLength(without.length + 1);
+      expect(new Set(equipped.map(({ id }) => id)).size).toBe(equipped.length);
+      expect(equipped.some(({ id }) => id === source.id)).toBe(false);
+    }
+  });
+
   it("adds summon Armor alongside existing Block", () => {
     const card = makeTestCard({ effects: [{ kind: "summon-companion", companionId: "hedgehog" }] });
-    const summoned = play(card, ["handlers-glove"], { gearEffects: { blockOnCompanionSummon: 3 } });
+    const summoned = play(card, ["handlers-glove"], {
+      gearEffects: { blockOnCompanionSummon: 3 },
+      encounterBenefits: ["eager-pack"],
+    });
     expect(summoned.activeCompanion?.id).toBe("hedgehog");
     expect(summoned.playerStatuses).toMatchObject({ armor: 2, block: 3 });
     const next = play("slash", ["handlers-glove"], { activeCompanion: summoned.activeCompanion });

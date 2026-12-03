@@ -117,6 +117,20 @@ describe("alchemy visit transactions and resume", () => {
       expect(readActiveRun(defaultGameSession).runPlayerHealth).toBe(healed);
     },
   );
+  it.each([true, false])("applies equipped Camp Kettle once when matching Boon is %s", (alsoHasBoon) => {
+    mutateGameplayForTest((draft) => {
+      draft.gear.ownedTrinketIds = ["camp-kettle"];
+      draft.gear.equippedTrinkets.knight = "camp-kettle";
+    });
+    setRunProgress({
+      runBoons: alsoHasBoon ? ["camp-kettle"] : [],
+      runDeck: [cardById.slash!, cardById["health-potion"]!],
+    });
+    initializeAlchemyVisit("campfire", defaultGameSession);
+    expect(brewAtCampfire({ kind: "new", offerIndex: 0 }, defaultGameSession)).not.toBeNull();
+    expect(readActiveRun(defaultGameSession).runPlayerHealth).toBe(14);
+  });
+
   it("Herbal Hearth draws its Potion from the events stream, leaving rewards untouched", () => {
     setRunProgress({
       contentSystemType: "labyrinth",

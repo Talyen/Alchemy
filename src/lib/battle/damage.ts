@@ -13,6 +13,7 @@ import { addGoldWithCombatText } from "./player-rewards";
 import { computeCardAttackPower, computeCardDamageToEnemy } from "./damage-calc";
 import { computeBaseDamage } from "./player-damage-base";
 import { resolvePlayerHit } from "./hit-resolution";
+import { applyQuenchTongs } from "./damage-status-riders";
 import { tryDodgePlayerAttackPacket } from "./dodge";
 import type { CardEffectResolutionContext } from "./effect-handlers/handler-types";
 import { applyEncounterThorns } from "./encounter-trait-events";
@@ -322,6 +323,11 @@ export function dealDamageToEnemy(
   if (packet.reduceNextHitOnContact && result.enemyHealth > 0)
     result = { ...result, flags: { ...result.flags, gutPunchReduction: packet.reduceNextHitOnContact } };
   const payoffs = reactionEligible ? getPostHitReactionPayoffs(state, result, packet.damageType, healthDamage) : [];
+  const froze =
+    state.trinketEffects.detonateBurnOnFreeze &&
+    packet.damageType === "freeze" &&
+    afterViper.enemyCC.freezeSkipTurns === 0 &&
+    result.enemyCC.freezeSkipTurns > 0;
   if (shatter) payoffs.unshift({ id: "shatter", damage: shatterDamage });
   result = applyAttackPacketFollowUps(
     result,
@@ -335,6 +341,10 @@ export function dealDamageToEnemy(
   result = resolvePendingBattleReactions(applyEncounterThorns(result, combatTexts), combatTexts);
   for (const payoff of payoffs) {
     result = resolvePendingBattleReactions(applyElementalReactionDamage(result, payoff, combatTexts), combatTexts);
+  }
+  // Give prepared Frostfire the Burn it earned. Quench handles other successful freezes.
+  if (froze && !payoffs.some(({ id }) => id === "frostfire")) {
+    result = resolvePendingBattleReactions(applyQuenchTongs(result, combatTexts), combatTexts);
   }
   // Attribute the entire packet, including reaction kills, to its Archery card exactly once.
   if (result.enemyHealth <= 0 && card.tags?.includes("archery") && result.talentEffects.goldOnArcheryKill > 0) {

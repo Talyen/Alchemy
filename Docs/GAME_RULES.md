@@ -334,7 +334,8 @@ execution and defeat cutoffs for card sequences, enemy abilities, status ticks,
 and Wish rewards. An explicit reaction boundary selects settlement after each
 step or in the enclosing hit. Card Wishes settle between Wishes; triggered Holy
 Wishes settle with their enclosing hit. `wish-rewards.ts` retains Wish eligibility
-and reward ordering, and `companion-effects.ts` retains Companion action scope,
+and reward ordering. Oracle’s Mirror appends its choice to the ordinary card
+Wish offer, preserving its normal picks. `companion-effects.ts` retains Companion action scope,
 Bond scaling, captured damage facts, and fatal cutoffs.
 
 Battle inspection replays production resolution with isolated inputs. Its
@@ -536,9 +537,8 @@ Unique offers and fallbacks. Shop displays and transactions share prices; free
 services retain their visit limits. Strong Spirits doubles Potion amounts and
 matching description numbers while preserving probabilities, cost, and Consume.
 Purchases use the actual shelf card; modifications survive acquisition, mixing,
-and restoration. Trinket themes require enough unowned matching content. The
-current catalog has only two direct healing Trinkets and no Archery-specific
-Trinkets, so neither theme rolls.
+and restoration. Trinket Shops draw from the unowned catalog. Collector’s
+Favor discounts purchases and Fresh Curios waives refresh costs.
 
 Mystery rooms select a compatible event and modify its displayed choices before
 resolution. Resume restores the saved resolved offer without rerolling choices or
@@ -618,6 +618,7 @@ preserve existing Freeze/Stun duration.
   detonates all remaining Burn, adds the stored Burn bonus, and strips all Armor.
   Burn against an already Frozen enemy no longer triggers it. Trinket's equivalent
   unique benefit adds one frozen action skip because that game has no Armor pool.
+  Alchemy resolves prepared Frostfire before Quench Tongs can consume its Burn.
 - **Rupture:** a Bleed attack dealing Health damage against an already Stunned enemy
   with prepared Bleed detonates all remaining Bleed, adds the stored Bleed bonus,
   and reduces enemy healing by 50% for two enemy turns. Decrement the timer after

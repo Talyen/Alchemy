@@ -39,7 +39,6 @@ export function buildWishOptions(
 ): BattleCard[] {
   const baseCount =
     WISH_CHOICE_COUNT +
-    (card ? state.trinketEffects.extraCardWishChoices : 0) +
     (!state.flags.encounterWishUsed && hasEncounterBenefit(state, "wishful") ? 1 : 0) +
     (rollBattleChance(state.talentEffects.wishExtraChoiceChance, state) ? 1 : 0);
 
@@ -58,6 +57,9 @@ export function buildWishOptions(
   }
   const guaranteed = undiscovered.length > 0 ? selectRewardCards(fullDeck, undiscovered, 1, [], battleRng) : [];
   const selected = guaranteed;
+  const extraChoices = card
+    ? Math.min(state.trinketEffects.extraCardWishChoices, Math.max(0, candidates.length - baseCount))
+    : 0;
   // Both arrays belong to this offer; append without copying the guaranteed choices.
   const remaining = selectRewardCards(
     fullDeck,
@@ -65,6 +67,8 @@ export function buildWishOptions(
     Math.min(baseCount, candidates.length) - guaranteed.length,
     guaranteed,
     battleRng,
+    undefined,
+    { extraChoices },
   );
   for (const candidate of remaining) selected.push(candidate);
 

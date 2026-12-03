@@ -195,6 +195,7 @@ export function tryTriggerEnemyFreeze(
   texts: CombatTextEvent[],
   preHitHealth = eligibility.enemyHealth,
   setupHealthDamage = 0,
+  deferQuench = false,
 ): BattleState {
   const triggered = tryTriggerEnemyCc({
     preHitHealth,
@@ -228,9 +229,13 @@ export function tryTriggerEnemyFreeze(
   );
   if (next.gearEffects.freezeGrantsBlockAndMana > 0 && eligibility.mana === 0)
     next = gainManaWithCombatText(next, halveRounded(next.playerStatuses.block), texts, { skipFightPacing: true });
-  return next.trinketEffects.detonateBurnOnFreeze && getBattleOutcome(next) === null
-    ? detonateEnemyStatuses(next, ["burn"], texts)
-    : next;
+  return deferQuench ? next : applyQuenchTongs(next, texts);
+}
+
+export function applyQuenchTongs(state: BattleState, texts: CombatTextEvent[]): BattleState {
+  return state.trinketEffects.detonateBurnOnFreeze && getBattleOutcome(state) === null
+    ? detonateEnemyStatuses(state, ["burn"], texts)
+    : state;
 }
 
 function applyFreezeStatusRider(
@@ -239,6 +244,7 @@ function applyFreezeStatusRider(
   combatTexts: CombatTextEvent[],
   preHitHealth: number,
   eligibility: BattleState,
+  deferQuench: boolean | undefined,
 ): BattleState {
   if (actualDamage <= 0) return state;
   emitEnemyBuildupImmunity(state, "freeze", actualDamage, combatTexts);
@@ -248,7 +254,14 @@ function applyFreezeStatusRider(
       skipFightPacing: true,
     });
   }
-  return tryTriggerEnemyFreeze(eligibility, nextState, combatTexts, preHitHealth, Math.min(actualDamage, preHitHealth));
+  return tryTriggerEnemyFreeze(
+    eligibility,
+    nextState,
+    combatTexts,
+    preHitHealth,
+    Math.min(actualDamage, preHitHealth),
+    deferQuench,
+  );
 }
 
 function applyPhysicalStatusRider(
@@ -306,6 +319,7 @@ export function applyDamageStatuses(
     forgeBeforeHit?: number;
     forgeTriggers?: Set<string> | undefined;
     extraPoisonBuildup?: number;
+    deferQuench?: boolean;
   } = {},
 ) {
   switch (effect.damageType) {
@@ -334,7 +348,14 @@ export function applyDamageStatuses(
     case "stun":
       return applyStunStatusRider(state, actualDamage, combatTexts, preHitHealth, false, options.heroAttack);
     case "freeze":
-      return applyFreezeStatusRider(state, actualDamage, combatTexts, preHitHealth, options.eligibility ?? state);
+      return applyFreezeStatusRider(
+        state,
+        actualDamage,
+        combatTexts,
+        preHitHealth,
+        options.eligibility ?? state,
+        options.deferQuench,
+      );
     case "physical":
       return applyPhysicalStatusRider(
         state,
