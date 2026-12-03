@@ -128,6 +128,21 @@ function applyAttackPacketFollowUps(
   return result;
 }
 
+// Purge and later follow-ups both belong to the attack that triggered them.
+function awardArcheryKill(state: BattleState, card: BattleCard, texts: CombatTextEvent[]) {
+  if (
+    state.enemyHealth > 0 ||
+    isPlayerDefeated(state) ||
+    !card.tags?.includes("archery") ||
+    state.talentEffects.goldOnArcheryKill <= 0
+  )
+    return state;
+  return resolvePendingBattleReactions(
+    addGoldWithCombatText(state, state.talentEffects.goldOnArcheryKill, texts),
+    texts,
+  );
+}
+
 export function dealDamageToEnemy(
   state: BattleState,
   card: BattleCard,
@@ -173,7 +188,9 @@ export function dealDamageToEnemy(
       card.tags?.includes("archery") && readCombatFlag(state, "archerySecondCardActive")
         ? state.talentEffects.archerySecondCardDamage
         : 0;
-    context.damageEffects.push({ ...packet, amount: packet.amount + sequenceBonus });
+    // Resource-scaled packets recalculate the resource on replay; only their earned flat bonus is recorded.
+    const baseAmount = packet.equalToBlock || packet.equalToArmor ? 0 : packet.amount;
+    context.damageEffects.push({ ...packet, amount: baseAmount + sequenceBonus });
   }
   const reactionEligible = canInitiateElementalReaction(state, context);
   const shatter =
@@ -187,7 +204,8 @@ export function dealDamageToEnemy(
     resolvePlayerHit(beforePurge, { source: "attack-purge" }, combatTexts),
     combatTexts,
   );
-  if (damageState.enemyHealth <= 0 || isPlayerDefeated(damageState)) return damageState;
+  if (damageState.enemyHealth <= 0 || isPlayerDefeated(damageState))
+    return awardArcheryKill(damageState, card, combatTexts);
 
   if (state.observer) {
     const power = computeCardAttackPower(damageState, packet, card, { ...context, baseDamageBonus }, false).damage;
@@ -275,7 +293,8 @@ export function dealDamageToEnemy(
 
   // Resolve magnitude and defenses before riders, follow-up hits, then reactions.
   const haloHits = damageState.flags.crackedHaloAttackHitsThisTurn;
-  const hasHalo = hasEnemyTrait(damageState, "cracked-halo");
+  const hasHalo =
+    (!damageState.action || damageState.action.source === "companion") && hasEnemyTrait(damageState, "cracked-halo");
   const haloBonus = hasHalo && haloHits === 1 ? CRACKED_HALO_DAMAGE_BONUS : 0;
   const hitState =
     hasHalo && haloHits < 2
@@ -305,6 +324,7 @@ export function dealDamageToEnemy(
     afterViper,
     {
       source: "card-attack",
+      eligibility: beforePurge,
       card,
       effect: packet,
       resolvedDamage: modifiedDamage,
@@ -357,10 +377,5 @@ export function dealDamageToEnemy(
   if (froze && payoff?.id !== "frostfire") {
     result = resolvePendingBattleReactions(applyQuenchTongs(result, combatTexts), combatTexts);
   }
-  // Attribute the entire packet, including reaction kills, to its Archery card exactly once.
-  if (result.enemyHealth <= 0 && card.tags?.includes("archery") && result.talentEffects.goldOnArcheryKill > 0) {
-    result = addGoldWithCombatText(result, result.talentEffects.goldOnArcheryKill, combatTexts);
-    result = resolvePendingBattleReactions(result, combatTexts);
-  }
-  return result;
+  return awardArcheryKill(result, card, combatTexts);
 }

@@ -1,7 +1,7 @@
 import { applyPotionMultiplier } from "../amount-helpers";
 import { emitDamageText, emitNoticeText, emitStatusText, mergeCombatText } from "../combat-text-events";
 import { drawKeywordCard } from "../draw";
-import { applyPurgeGearRewards, purgeEnemyBenefits } from "../enemy-purge";
+import { applyEnemyPurge } from "../enemy-purge";
 import { addEnemyStatus } from "../status-state";
 import { offerDiscardChoice } from "../wish";
 import { applyCardHealingBonus } from "../card-utility-resolution";
@@ -10,10 +10,7 @@ import { UTILITY_HANDLERS } from "./utility-handlers";
 
 export const EXPANSION_HANDLERS = {
   "spend-card-resource": (state) => state,
-  "purge-enemy": (state, _card, effect, _multiplier, texts) => {
-    const purged = purgeEnemyBenefits(state, effect.amount, texts);
-    return applyPurgeGearRewards(purged.state, purged.removed, texts);
-  },
+  "purge-enemy": (state, _card, effect, _multiplier, texts) => applyEnemyPurge(state, effect.amount, texts),
   "halve-next-enemy-attack": (state, _card, _effect, _multiplier, texts) => {
     emitNoticeText(texts, "enemy", "stun", "", { signal: "prepared" });
     return { ...state, reactions: { ...state.reactions, weakenNextAttack: true } };

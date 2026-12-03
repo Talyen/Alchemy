@@ -8,14 +8,6 @@ import { preventPlayerStunOrFreeze } from "./status-cc";
 
 export { rollForgeAffixAwards };
 
-export function countRemovableHarmfulStatuses(playerStatuses: BattleState["playerStatuses"]): number {
-  let count = 0;
-  for (const statusId of harmfulPlayerStatusIds) {
-    if (playerStatuses[statusId] > 0) count += 1;
-  }
-  return count;
-}
-
 function scaleBleedStatus(status: PlayerStatusId, amount: number): number {
   return status === "bleed" ? amount * BLEED_STATUS_MULTIPLIER : amount;
 }

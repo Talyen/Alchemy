@@ -1,7 +1,7 @@
-import { beneficialEnemyStatusIds, type EnemyStatusId } from "@/lib/game-data";
+import { beneficialEnemyStatusIds } from "@/lib/game-data";
 import { applyBlockReward } from "./status-player";
 import { resolveFollowUpHit } from "./follow-up-hit-resolution";
-import type { BattleState, CombatTextEvent } from "./types";
+import type { BattleSnapshot, BattleState, CombatTextEvent } from "./types";
 import { setEnemyStatus } from "./status-state";
 import { rollBattleChance } from "./chance-roll";
 import { getBattleOutcome } from "./battle-outcome";
@@ -9,11 +9,25 @@ import { getBattleOutcome } from "./battle-outcome";
 export function applyTurnStartPurge(state: BattleState, combatTexts: CombatTextEvent[]): BattleState {
   if (getBattleOutcome(state) !== null || !rollBattleChance(state.gearEffects.turnStartPurgeChance, state))
     return state;
-  const purged = purgeEnemyBenefits(state, 1, combatTexts);
+  return applyEnemyPurge(state, 1, combatTexts);
+}
+
+export function applyEnemyPurge(state: BattleState, count: number, combatTexts: CombatTextEvent[]): BattleState {
+  const purged = purgeEnemyBenefits(state, count, combatTexts);
   return applyPurgeGearRewards(purged.state, purged.removed, combatTexts);
 }
 
-function nextPurgeTarget(state: BattleState): "armor" | "block" | "forge" | EnemyStatusId | undefined {
+export function applyWardbreakerPurge(state: BattleState, combatTexts: CombatTextEvent[]): BattleState {
+  if (state.gearEffects.attackPurgeOncePerTurn <= 0 || state.uniqueGear.wardbreakerPurgeUsed || state.enemyHealth <= 0)
+    return state;
+  const purged = purgeEnemyBenefits(state, 1, combatTexts);
+  if (purged.removed === 0) return state;
+  const marked = { ...purged.state, uniqueGear: { ...purged.state.uniqueGear, wardbreakerPurgeUsed: true } };
+  return applyPurgeGearRewards(marked, purged.removed, combatTexts);
+}
+
+export function nextEnemyPurgeTarget(state: BattleSnapshot) {
+  if (state.enemyHealth <= 0) return undefined;
   const mitigation = state.enemyMitigation;
   if (mitigation.armor > 0) return "armor";
   if (mitigation.block > 0) return "block";
@@ -21,15 +35,15 @@ function nextPurgeTarget(state: BattleState): "armor" | "block" | "forge" | Enem
   return beneficialEnemyStatusIds.find((candidate) => state.enemyStatuses[candidate] > 0);
 }
 
-export function purgeEnemyBenefits(
+function purgeEnemyBenefits(
   state: BattleState,
   count: number,
   combatTexts: CombatTextEvent[],
 ): { state: BattleState; removed: number } {
   let nextState = state;
   let removed = 0;
-  while (removed < count && nextState.enemyHealth > 0) {
-    const purged = nextPurgeTarget(nextState);
+  while (removed < count) {
+    const purged = nextEnemyPurgeTarget(nextState);
     if (!purged) break;
     nextState =
       purged === "armor" || purged === "block" || purged === "forge"
@@ -44,11 +58,7 @@ export function purgeEnemyBenefits(
   return { state: nextState, removed };
 }
 
-export function applyPurgeGearRewards(
-  state: BattleState,
-  removed: number,
-  combatTexts: CombatTextEvent[],
-): BattleState {
+function applyPurgeGearRewards(state: BattleState, removed: number, combatTexts: CombatTextEvent[]): BattleState {
   if (removed <= 0) return state;
   const blocked =
     state.gearEffects.blockOnPurge > 0 ? applyBlockReward(state, state.gearEffects.blockOnPurge, combatTexts) : state;

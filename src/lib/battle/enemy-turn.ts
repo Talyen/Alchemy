@@ -144,6 +144,7 @@ function resolveEnemyTurn(state: BattleState): Exclude<EndPlayerTurnResolution, 
   };
   const finalized = finalizePlayerTurn(expired, enemyResolutionCombatTexts, {
     manaAtTurnEnd: state.mana,
+    enemyImmunityStarted: result.skipped && expired.enemyCC.cooldown > 0,
     frozenEnemySkipMana: result.frozenSkip ? state.gearEffects.manaAfterFrozenEnemySkip : 0,
   });
   return {

@@ -60,6 +60,7 @@ export type FollowUpHitRequest =
 
 export type CardHitRequest = Readonly<{
   source: "card-attack";
+  eligibility?: BattleState;
   forgeTriggers?: Set<string>;
   attackLeechBlock?: CardEffectResolutionContext["attackLeechBlock"];
   card: BattleCard;
