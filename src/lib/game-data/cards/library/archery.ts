@@ -1,6 +1,5 @@
 import type { BattleCard } from "../../types";
 import * as cardBuilders from "../card-builders";
-import { cardMagnitude } from "../../card-description-model";
 
 export const archeryCards: BattleCard[] = [
   cardBuilders.effectsCard("fire-arrow", [{ kind: "damage", damageType: "burn", amount: 1 }], { tags: ["archery"] }),
@@ -46,23 +45,7 @@ export const archeryCards: BattleCard[] = [
         failureEffects: [],
       },
     ],
-    {
-      tags: ["archery"],
-      describe: () => [
-        {
-          role: "effect",
-          parts: ["Deal ", cardMagnitude({ effectIndex: 0, kind: "damage", field: "amount" }), " Physical damage"],
-        },
-        {
-          role: "effect",
-          parts: [
-            "10% chance to Steal ",
-            cardMagnitude({ effectIndex: 1, effectPath: [0], kind: "gain-gold", field: "amount" }),
-            " Gold",
-          ],
-        },
-      ],
-    },
+    { tags: ["archery"] },
   ),
   cardBuilders.damageCard({
     id: "sap-arrow",

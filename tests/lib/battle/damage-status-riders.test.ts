@@ -126,6 +126,23 @@ describe("damage status riders", () => {
     );
   });
 
+  it("uses pre-hit Freeze Talents and live buildup at the 10% threshold floor", () => {
+    const before = patchBattleState({
+      enemyHealth: 30,
+      talentEffects: { freezeThresholdReduction: 0.45, archeryCritOnCrowdControl: true },
+    });
+    const after = patchBattleState({
+      enemyHealth: 20,
+      enemyStatuses: { freeze: 2 },
+      trinketEffects: { freezeDurationExtension: 1 },
+    });
+    expect(tryTriggerEnemyFreeze(before, after, [])).toBe(after);
+    const atThreshold = { ...after, enemyStatuses: { ...after.enemyStatuses, freeze: 3 } };
+    const frozen = tryTriggerEnemyFreeze(before, atThreshold, []);
+    expect(frozen.enemyCC.freezeSkipTurns).toBe(2);
+    expect(frozen.flags.hawkEyeReady).toBe(true);
+  });
+
   it("still Freezes a Frostbound Ward enemy when its threshold is met", () => {
     const state = patchBattleState({
       enemyHealth: 30,

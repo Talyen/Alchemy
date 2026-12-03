@@ -13,8 +13,8 @@ import {
   type BattleCardEffect,
   type DamageType,
 } from "@/lib/game-data";
-import { halveRounded, scalePercent } from "./amount-helpers";
-import { getForgeBonusForDamage } from "./player-damage-base";
+import { halveRounded } from "./amount-helpers";
+import { getAttackAmountWithForge, getForgeBonusForDamage } from "./player-damage-base";
 import { computeAdditionalCardPayment, computeCardPayment } from "./card-cost-rules";
 import { createCompanionActionCard } from "./companion-scaling";
 
@@ -38,26 +38,18 @@ function averageForgeBonus(state: BattleSnapshot, damageTypes: readonly DamageTy
 }
 
 function scoreDamageBase(effect: Extract<BattleCardEffect, { kind: "damage" }>, state: BattleSnapshot): number {
-  if (effect.forgeBonusPercent !== undefined)
-    return effect.amount + scalePercent(state.playerStatuses.forge, effect.forgeBonusPercent);
-  if (effect.equalToBlock)
-    return (
-      scalePercent(state.playerStatuses.block, effect.equalToBlockPercent ?? 100) +
-      getForgeBonusForDamage(state, effect.damageType)
+  if (effect.damageTypeIfTargetFrozen || effect.bonusIfTargetBleeding !== undefined)
+    effect = resolveConditionalCardDamage(effect, state.enemyCC.freezeSkipTurns > 0, state.enemyStatuses.bleed > 0);
+  if (effect.damageFromThornsPaid)
+    effect = { ...effect, amount: state.playerStatuses.thorns * (effect.damageFromThornsPaid === 2 ? 2 : 1) };
+  if (effect.damageTypePool?.length) {
+    const total = effect.damageTypePool.reduce(
+      (sum, damageType) => sum + getAttackAmountWithForge(state, { ...effect, damageType }),
+      0,
     );
-  if (effect.damageFromThornsPaid) return state.playerStatuses.thorns * (effect.damageFromThornsPaid === 2 ? 2 : 1);
-  if (effect.equalToArmor) return state.playerStatuses.armor + getForgeBonusForDamage(state, effect.damageType);
-  if (effect.damageTypePool?.length) return effect.amount + averageForgeBonus(state, effect.damageTypePool);
-  // Ordinary attacks include the usual Forge bonus like the live base pipeline;
-  // explicit Forge scaling and equal-resource attacks already add it above.
-  if (!effect.damageTypeIfTargetFrozen && effect.bonusIfTargetBleeding === undefined)
-    return effect.amount + getForgeBonusForDamage(state, effect.damageType);
-  const resolved = resolveConditionalCardDamage(
-    effect,
-    state.enemyCC.freezeSkipTurns > 0,
-    state.enemyStatuses.bleed > 0,
-  );
-  return resolved.amount + getForgeBonusForDamage(state, resolved.damageType);
+    return total / effect.damageTypePool.length;
+  }
+  return getAttackAmountWithForge(state, effect);
 }
 
 function scoreDamageEffect(effect: Extract<BattleCardEffect, { kind: "damage" }>, state: BattleSnapshot): number {

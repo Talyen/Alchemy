@@ -82,8 +82,10 @@ export function recordBrewingCommit(
   });
 }
 
+const preparationServices = ["brew", "mix", "distill", "campfire-new", "campfire-mix"] as const;
+const services = [...preparationServices, "purchase", "refresh"] as const;
+
 export function summarizeBrewing(careers: CareerResult[]) {
-  const services = ["mix", "distill", "campfire-new", "campfire-mix", "purchase", "refresh"] as const;
   const totals = new Map<
     string,
     {
@@ -135,6 +137,7 @@ export function summarizeBrewing(careers: CareerResult[]) {
     }
   }
   return {
+    preparations: preparationServices.reduce((sum, kind) => sum + totals.get(kind)!.used, 0),
     recordedCareers,
     missingCareers: careers.length - recordedCareers,
     truncated,

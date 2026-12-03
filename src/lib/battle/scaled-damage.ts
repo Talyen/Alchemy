@@ -55,6 +55,6 @@ export function applyGearCcPhysicalDamage(
   return dealEnemyScaledDamage(state, gearDamage, "physical", combatTexts, {
     multiplier: getEnemyDamageMultiplier(state, "physical") * gearFrozenDamageMultiplier(state),
     riders: (nextState, _finalDamage, texts) =>
-      applyHitEpilogue(nextState, state.enemyHealth, enemyWasAlive, texts, undefined, state.playerStatuses.forge >= 5),
+      applyHitEpilogue(nextState, state.enemyHealth, enemyWasAlive, texts, undefined, state.playerStatuses.forge),
   });
 }

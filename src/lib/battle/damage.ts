@@ -1,7 +1,7 @@
 import {
   applyShatter,
   applyElementalReactionDamage,
-  getPostHitReactionPayoffs,
+  getAttackReactionPayoff,
   canInitiateElementalReaction,
   canShatter,
 } from "./elemental-reactions";
@@ -12,7 +12,7 @@ import { CRACKED_HALO_DAMAGE_BONUS, UNIQUE_GEAR_COMBAT } from "../game-constants
 import { addGoldWithCombatText } from "./player-rewards";
 import { addEnemyStatus } from "./status-state";
 import { emitStatusText } from "./combat-text-events";
-import { computeCardAttackPower, computeCardDamageToEnemy } from "./damage-calc";
+import { computeCardAttackPower, computeCardDamageToEnemy, kingbreakerArmorDamage } from "./damage-calc";
 import { computeBaseDamage } from "./player-damage-base";
 import { resolvePlayerHit } from "./hit-resolution";
 import { applyQuenchTongs } from "./damage-status-riders";
@@ -143,8 +143,7 @@ export function dealDamageToEnemy(
   const consumed = prepareAttackPacket(state, resolvedEffect, companionBonus);
   const { packet, applyPartingCut } = consumed;
   const { baseDamageBonus } = consumed;
-  const armorSuppliesDamage =
-    packet.damageType === "stun" && state.gearEffects.armorIncreasesStun > 0 && state.enemyMitigation.armor > 0;
+  const armorSuppliesDamage = kingbreakerArmorDamage(state, packet.damageType) > 0;
   if (
     !armorSuppliesDamage &&
     computeBaseDamage(consumed.state, packet, {
@@ -179,10 +178,8 @@ export function dealDamageToEnemy(
   const reactionEligible = canInitiateElementalReaction(state, context);
   const shatter =
     reactionEligible &&
-    packet.damageType === "physical" &&
-    canShatter(state) &&
+    canShatter(state, packet.damageType) &&
     computeCardAttackPower(consumed.state, packet, card, { ...context, baseDamageBonus }).damage > 0;
-  const shatterDamage = shatter ? state.reactions.shatterDamage : 0;
   const beforePurge = shatter ? applyShatter(consumed.state, combatTexts) : consumed.state;
   // Purge removes the defense before this hit can absorb into it. Its own
   // damage and retaliation may also end combat before mitigation starts.
@@ -194,10 +191,7 @@ export function dealDamageToEnemy(
 
   if (state.observer) {
     const power = computeCardAttackPower(damageState, packet, card, { ...context, baseDamageBonus }, false).damage;
-    const armorBonus =
-      packet.damageType === "stun" && state.gearEffects.armorIncreasesStun > 0
-        ? damageState.enemyMitigation.armor * (context?.damageMultiplier ?? 1)
-        : 0;
+    const armorBonus = kingbreakerArmorDamage(damageState, packet.damageType, context?.damageMultiplier);
     observeAttackPower(state, packet, power + armorBonus);
     const description = context?.descriptionDamage;
     const authored = description?.effect;
@@ -294,7 +288,6 @@ export function dealDamageToEnemy(
     {
       manaAtStart: hitState.mana,
       ...context,
-      guaranteedCrit: context?.guaranteedCrit === true,
       baseDamageBonus,
       enemyHitFlatBonus: haloBonus,
     },
@@ -339,13 +332,14 @@ export function dealDamageToEnemy(
         gutPunchReduction: Math.max(result.flags.gutPunchReduction, packet.reduceNextHitOnContact),
       },
     };
-  const payoffs = reactionEligible ? getPostHitReactionPayoffs(state, result, packet.damageType, healthDamage) : [];
+  const payoff = reactionEligible
+    ? getAttackReactionPayoff(state, result, packet.damageType, healthDamage, shatter)
+    : undefined;
   const froze =
     state.trinketEffects.tickBurnOnFreeze &&
     packet.damageType === "freeze" &&
     afterViper.enemyCC.freezeSkipTurns === 0 &&
     result.enemyCC.freezeSkipTurns > 0;
-  if (shatter) payoffs.unshift({ id: "shatter", damage: shatterDamage });
   result = applyAttackPacketFollowUps(
     result,
     packet.damageType,
@@ -356,11 +350,11 @@ export function dealDamageToEnemy(
     combatTexts,
   );
   result = resolvePendingBattleReactions(applyEncounterThorns(result, combatTexts), combatTexts);
-  for (const payoff of payoffs) {
+  if (payoff) {
     result = resolvePendingBattleReactions(applyElementalReactionDamage(result, payoff, combatTexts), combatTexts);
   }
   // Give prepared Frostfire the Burn it earned. Quench handles other successful freezes.
-  if (froze && !payoffs.some(({ id }) => id === "frostfire")) {
+  if (froze && payoff?.id !== "frostfire") {
     result = resolvePendingBattleReactions(applyQuenchTongs(result, combatTexts), combatTexts);
   }
   // Attribute the entire packet, including reaction kills, to its Archery card exactly once.

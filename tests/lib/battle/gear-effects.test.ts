@@ -20,7 +20,7 @@ import { addEnemyStatus } from "@/lib/battle/status-state";
 import { tickEnemyStatuses, tickPlayerStatuses } from "@/lib/battle/status-ticks";
 import { dealSelfDamage, reduceDamageByMana } from "@/lib/battle/status-helpers";
 import { processCompanionTurnStart } from "@/lib/battle/companion";
-import { resolvePlayerCrowdControlTrigger } from "@/lib/battle/status-cc";
+import { resolvePlayerCrowdControlTriggers } from "@/lib/battle/status-cc";
 import { cardById } from "@/lib/game-data";
 import { MAX_HAND_SIZE } from "@/lib/game-constants";
 
@@ -162,11 +162,8 @@ it("Companion attacks heal a wounded hero", () => {
 });
 
 it("being Stunned grants the hero the configured Armor", () => {
-  const state = makeState({ gearEffects: { armorOnStunOrFreeze: 4 } });
-  expect(
-    resolvePlayerCrowdControlTrigger({ state, stat: "stun", stackValue: 60, thresholdFraction: 0.5, combatTexts: [] })
-      .playerStatuses.armor,
-  ).toBe(4);
+  const state = makeState({ playerStatuses: { stun: 60 }, gearEffects: { armorOnStunOrFreeze: 4 } });
+  expect(resolvePlayerCrowdControlTriggers(state, []).playerStatuses.armor).toBe(4);
 });
 
 it.each(["burn", "bleed"] as const)("Pyric grants its percentage per Mana Crystal to %s", (damageType) => {

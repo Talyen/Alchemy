@@ -13,15 +13,7 @@ import {
   gainManaWithCombatText,
 } from "./player-rewards";
 import { applyPercentBonus, scalePercent } from "./amount-helpers";
-import {
-  BATTLE_CONFIG,
-  HALF_DIVISOR,
-  LEECH_HEAL_FRACTION,
-  LABYRINTH_MODIFIER_CONFIG,
-  MIN_CC_THRESHOLD_FRACTION,
-  STUN_THRESHOLD_FRACTION,
-  UNIQUE_GEAR_COMBAT,
-} from "../game-constants";
+import { HALF_DIVISOR, LEECH_HEAL_FRACTION, LABYRINTH_MODIFIER_CONFIG, UNIQUE_GEAR_COMBAT } from "../game-constants";
 import { writeCombatFlag, resolveSecondaryAction } from "./action-context";
 import { recordEnemyAbilityActivation } from "./battle-metrics";
 import { tryTriggerEnemyCc } from "./status-cc";
@@ -243,7 +235,7 @@ function applyStunTrinketEffects(state: BattleState, combatTexts?: CombatTextEve
             enemyWasAlive,
             texts,
             undefined,
-            state.playerStatuses.forge >= 5,
+            state.playerStatuses.forge,
           );
         },
       },
@@ -260,25 +252,10 @@ export function resolveStunTrigger(
   setupHealthDamage = 0,
 ): BattleState {
   const texts = combatTexts ?? [];
-  const triggered = tryTriggerEnemyCc({
-    preHitHealth,
-    nextState: state,
-    stat: "stun",
-    setupHealthDamage,
-    stackValue: state.enemyStatuses.stun,
-    thresholdFraction: Math.max(
-      MIN_CC_THRESHOLD_FRACTION,
-      STUN_THRESHOLD_FRACTION - state.talentEffects.stunThresholdReduction,
-    ),
-    ccCooldown: state.enemyCC.cooldown,
-    skipDuration: BATTLE_CONFIG.BASE_CC_DURATION + state.talentEffects.stunDurationExtension,
-    combatTexts: texts,
-  });
+  const triggered = tryTriggerEnemyCc({ state, stat: "stun", preHitHealth, setupHealthDamage, combatTexts: texts });
   if (!triggered) return state;
   if (triggered.kind === "immune") return triggered.state;
-  let next = state.talentEffects.archeryCritOnCrowdControl
-    ? writeCombatFlag(triggered.state, "hawkEyeReady", true)
-    : triggered.state;
+  let next = triggered.state;
   if (state.gearEffects.retainStunBuildup > 0)
     next = setEnemyStatus(
       next,
@@ -340,7 +317,7 @@ export function resolveStunFollowUpHit(
       hit.facts.enemyWasAlive,
       combatTexts,
       undefined,
-      afterMods.playerStatuses.forge >= 5,
+      afterMods.playerStatuses.forge,
     );
   });
 }

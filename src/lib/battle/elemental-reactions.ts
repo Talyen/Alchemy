@@ -8,10 +8,10 @@ import { getReactionBonus, isReactionDotPrepared, REACTION_DOT_KEYS } from "./el
 import { getBattleOutcome } from "./battle-outcome";
 import { mergeCombatText, emitDamageText } from "./combat-text-events";
 import { damageEnemyHealth } from "./health-state";
-import { applyHitEpilogue } from "./player-rewards";
+import { applyBlockReward, applyHitEpilogue } from "./player-rewards";
 import { decayArmorAfterDamage } from "./status-helpers";
 import { detonateEnemyStatuses, projectEnemyDotDamage, type EnemyDotStatus } from "./dot-resolve";
-import { applyBlockReward } from "./player-rewards";
+import { stripEnemyArmor, stripEnemyBlock } from "./enemy-mitigation-state";
 import { purgeEnemyBenefits, applyPurgeGearRewards } from "./enemy-purge";
 
 type ReactionDamageKey = "shatterDamage" | "frostfireDamage" | "ruptureDamage";
@@ -24,6 +24,15 @@ const STORED_REACTION_KEYS: Partial<Record<ReactionId, ReactionDamageKey>> = {
   frostfire: "frostfireDamage",
   rupture: "ruptureDamage",
 };
+export const REACTION_DETONATIONS: Readonly<Record<ReactionId, readonly EnemyDotStatus[]>> = {
+  shatter: [],
+  frostfire: ["burn"],
+  rupture: ["bleed"],
+  toxicShock: ["poison"],
+  consecration: ["bleed"],
+  venomflash: ["poison", "burn"],
+};
+
 function announceReaction(texts: CombatTextEvent[], id: ReactionId) {
   const { text, stat } = REACTION_DEFINITIONS[id];
   mergeCombatText(texts, { target: "enemy", kind: "notice", signal: "reaction", reactionId: id, text, stat });
@@ -39,18 +48,20 @@ export function canInitiateElementalReaction(state: BattleState, context?: CardE
       context.origin === "companion")
   );
 }
-export function canShatter(state: BattleSnapshot): boolean {
-  return state.enemyCC.freezeSkipTurns > 0 && state.reactions.shatterDamage > 0;
+export function canShatter(state: BattleSnapshot, damageType: DamageType): boolean {
+  return damageType === "physical" && state.enemyCC.freezeSkipTurns > 0 && state.reactions.shatterDamage > 0;
 }
 
-/** Eligibility precedes riders; only a Freeze packet itself can initiate Frostfire's infliction route. */
-export function getPostHitReactionPayoffs(
+/** Shatter claims the action before mitigation. Other finishers check the hit before follow-ups settle. */
+export function getAttackReactionPayoff(
   before: BattleSnapshot,
   after: BattleSnapshot & { reactionSpent?: boolean },
   damageType: DamageType,
   healthDamage: number,
-): ReactionPayoff[] {
-  if (after.reactionSpent) return [];
+  shatterTriggered: boolean,
+): ReactionPayoff | undefined {
+  if (shatterTriggered) return { id: "shatter", damage: before.reactions.shatterDamage };
+  if (after.reactionSpent) return;
   if (
     damageType === "freeze" &&
     before.enemyCC.freezeSkipTurns === 0 &&
@@ -58,58 +69,39 @@ export function getPostHitReactionPayoffs(
     isReactionDotPrepared(before, "burn") &&
     after.reactions.frostfireDamage > 0
   )
-    return [{ id: "frostfire", damage: after.reactions.frostfireDamage }];
-  if (healthDamage <= 0) return [];
+    return { id: "frostfire", damage: after.reactions.frostfireDamage };
+  if (healthDamage <= 0) return;
   if (
     damageType === "bleed" &&
     before.enemyCC.stunSkipTurns > 0 &&
     before.reactions.ruptureDamage > 0 &&
     isReactionDotPrepared(before, "bleed")
   )
-    return [{ id: "rupture", damage: before.reactions.ruptureDamage }];
+    return { id: "rupture", damage: before.reactions.ruptureDamage };
   if (damageType === "holy" && isReactionDotPrepared(before, "bleed"))
-    return [{ id: "consecration", damage: getReactionBonus(before.reactions.naturalBleedDamage) }];
+    return { id: "consecration", damage: getReactionBonus(before.reactions.naturalBleedDamage) };
   if (damageType === "burn" && isReactionDotPrepared(before, "poison"))
-    return [{ id: "venomflash", damage: getReactionBonus(before.reactions.naturalPoisonDamage) }];
-  return [];
+    return { id: "venomflash", damage: getReactionBonus(before.reactions.naturalPoisonDamage) };
 }
 
 export function applyShatter(state: BattleState, texts: CombatTextEvent[]): BattleState {
   const { block } = state.enemyMitigation;
-  const next = {
-    ...state,
-    reactionSpent: true,
-    enemyMitigation: { ...state.enemyMitigation, block: 0 },
-    reactions: { ...state.reactions, shatterDamage: 0 },
-  };
+  const next = spendReactionPreparation(stripEnemyBlock(state), "shatter");
   announceReaction(texts, "shatter");
   if (block > 0) emitDamageText(texts, "enemy", "block", block, { impact: false });
   return next;
 }
 
-export function consumeReactionOpportunity(state: BattleState, id: ReactionId): BattleState {
-  const key = STORED_REACTION_KEYS[id];
-  return key ? { ...state, reactions: { ...state.reactions, [key]: 0 } } : state;
-}
-
-export function reactionDotIngredients(id: ReactionId): EnemyDotStatus[] {
-  switch (id) {
-    case "frostfire":
-      return ["burn"];
-    case "rupture":
-    case "consecration":
-      return ["bleed"];
-    case "toxicShock":
-      return ["poison"];
-    case "venomflash":
-      return ["poison", "burn"];
-    case "shatter":
-      return [];
-  }
+export function spendReactionPreparation(state: BattleState, id: ReactionId): BattleState {
+  const reactions = { ...state.reactions };
+  const stored = STORED_REACTION_KEYS[id];
+  if (stored) reactions[stored] = 0;
+  for (const status of REACTION_DETONATIONS[id]) reactions[REACTION_DOT_KEYS[status]] = 0;
+  return { ...state, reactions, reactionSpent: true };
 }
 
 export function projectReactionDamage(state: BattleState, payoff: ReactionPayoff): number {
-  return reactionDotIngredients(payoff.id).reduce(
+  return REACTION_DETONATIONS[payoff.id].reduce(
     (total, status) => total + projectEnemyDotDamage(state, status, "remaining-ticks"),
     payoff.damage,
   );
@@ -123,12 +115,9 @@ function resolveElementalReactionDamage(
 ): BattleState {
   if (getBattleOutcome(state) !== null || payoff.damage <= 0 || (state.reactionSpent && payoff.id !== "shatter"))
     return state;
-  let marked = { ...consumeReactionOpportunity(state, payoff.id), reactionSpent: true };
+  const marked = spendReactionPreparation(state, payoff.id);
   if (payoff.id !== "shatter") announceReaction(texts, payoff.id);
-  const ingredients = reactionDotIngredients(payoff.id);
-  const reactions = { ...marked.reactions };
-  for (const status of ingredients) reactions[REACTION_DOT_KEYS[status]] = 0;
-  marked = { ...marked, reactions };
+  const ingredients = REACTION_DETONATIONS[payoff.id];
   const detonationTexts: CombatTextEvent[] = [];
   let damage = 0;
   let next = detonateEnemyStatuses(marked, ingredients, detonationTexts, "remaining-ticks", undefined, (amount) => {
@@ -154,7 +143,7 @@ function resolveElementalReactionDamage(
       hit.enemyWasAlive,
       texts,
       state.enemyStatuses,
-      state.playerStatuses.forge >= 5,
+      state.playerStatuses.forge,
     );
   }
   switch (payoff.id) {
@@ -162,7 +151,7 @@ function resolveElementalReactionDamage(
       break;
     case "frostfire": {
       const armor = next.enemyMitigation.armor;
-      next = { ...next, enemyMitigation: { ...next.enemyMitigation, armor: 0 } };
+      next = stripEnemyArmor(next);
       if (armor > 0) emitDamageText(texts, "enemy", "armor", armor, { impact: false });
       break;
     }

@@ -1,7 +1,7 @@
 import type { BattleCard, BattleCardEffect } from "../types";
-import { createEffectDescription } from "../effect-description";
+import { createEffectDescription, isGoldTheftCard } from "../effect-description";
 import { mapEffectChildren, visitBattleCardEffects } from "../effect-tree";
-import { renderCardDescription, withCardDescription } from "../card-description-model";
+import { carryCardDescriptionMarks, renderCardDescription, withCardDescription } from "../card-description-model";
 import { getCardDescription } from "../effect-metadata";
 import { BattleCardEffectSchema } from "../effects/registry";
 import { REND_FIXED_BLEED_VERSION, SHIELD_BASH_SPEND_VERSION } from "./card-definition-versions";
@@ -64,10 +64,33 @@ function normalizeElusive(card: BattleCard): NormalizationResult {
   };
 }
 
+/** Older Transmutation previews generated ordinary Gold wording. Keep all other saved clauses and marks. */
+function normalizeTransmutedTheft(card: BattleCard): NormalizationResult {
+  if (!card.transmuted || !card.descriptionLines.some((line) => line.includes("Gain ") && line.includes(" Gold")))
+    return { card, outcome: "unchanged" };
+  const generic = createEffectDescription(card.effects);
+  const corrected = createEffectDescription(card.effects, card.id);
+  const oldLines = renderCardDescription(card.effects, generic).descriptionLines;
+  const newLines = renderCardDescription(card.effects, corrected).descriptionLines;
+  const index = oldLines.findIndex((line, i) => line !== newLines[i] && card.descriptionLines.includes(line));
+  if (index === -1) return { card, outcome: "unchanged" };
+  const savedIndex = card.descriptionLines.indexOf(oldLines[index]!);
+  const descriptionLines = card.descriptionLines.with(savedIndex, newLines[index]!);
+  const description = card.description?.with(
+    savedIndex,
+    carryCardDescriptionMarks(card.description, corrected)[index]!,
+  );
+  return { card: { ...card, descriptionLines, ...(description && { description }) }, outcome: "normalized" };
+}
+
 /** Normalize identifiable retired rules without replacing saved modifications from the catalog. */
 export function normalizeSavedCardDefinition(card: BattleCard): NormalizationResult {
   const elusive = normalizeElusive(card);
-  const revised = card.id === "rend" ? normalizeRend(elusive.card) : normalizeShieldBash(elusive.card);
+  const revised = isGoldTheftCard(card.id)
+    ? normalizeTransmutedTheft(elusive.card)
+    : card.id === "rend"
+      ? normalizeRend(elusive.card)
+      : normalizeShieldBash(elusive.card);
   if (revised.outcome === "ambiguous") return revised;
   if (elusive.outcome === "ambiguous") return { ...elusive, card: revised.card };
   return { card: revised.card, outcome: elusive.outcome === "normalized" ? "normalized" : revised.outcome };

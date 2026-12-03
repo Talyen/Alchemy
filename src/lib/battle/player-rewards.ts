@@ -1,3 +1,4 @@
+import { TITHEBOUND_FORGE_THRESHOLD } from "../game-constants";
 import { createPlayerResourceResolver } from "./player-resource-resolution";
 import { drawKeywordCard } from "./draw";
 import { emitDamageText, mergeCombatText } from "./combat-text-events";
@@ -31,7 +32,7 @@ function applyBloodCountessHealingReaction(
     enemyWasAlive,
     combatTexts ?? [],
     undefined,
-    state.playerStatuses.forge >= 5,
+    state.playerStatuses.forge,
   );
 }
 
@@ -48,7 +49,7 @@ export function applyGearKillRewards(
   enemyWasAlive: boolean,
   combatTexts: CombatTextEvent[],
   enemyStatusesOverride?: BattleState["enemyStatuses"],
-  forgeAtKill = state.playerStatuses.forge >= 5,
+  forgeAtKill = state.playerStatuses.forge,
 ): BattleState {
   if (state.enemyHealth > 0 || !enemyWasAlive) return state;
   let nextState = state;
@@ -63,7 +64,7 @@ export function applyGearKillRewards(
   if (goldOnKill > 0) {
     nextState = addGoldWithCombatText(nextState, goldOnKill, combatTexts);
   }
-  if (forgeAtKill && goldOnKillWithForge > 0) {
+  if (forgeAtKill >= TITHEBOUND_FORGE_THRESHOLD && goldOnKillWithForge > 0) {
     nextState = addGoldWithCombatText(nextState, goldOnKillWithForge, combatTexts);
   }
   return nextState;
@@ -74,7 +75,7 @@ export function payKillPayouts(
   enemyWasAlive: boolean,
   combatTexts: CombatTextEvent[],
   enemyStatusesOverride?: BattleState["enemyStatuses"],
-  forgeAtKill = state.playerStatuses.forge >= 5,
+  forgeAtKill = state.playerStatuses.forge,
 ): BattleState {
   if (state.enemyHealth > 0 || !enemyWasAlive || state.flags.killRewardsPaid) return state;
   state = { ...state, flags: { ...state.flags, killRewardsPaid: true } };
@@ -101,7 +102,7 @@ export function applyHitEpilogue(
   enemyWasAlive: boolean,
   combatTexts: CombatTextEvent[],
   enemyStatusesOverride?: BattleState["enemyStatuses"],
-  forgeAtKill = state.playerStatuses.forge >= 5,
+  forgeAtKill = state.playerStatuses.forge,
 ): BattleState {
   return payKillPayouts(
     processEncounterTraitHealthThreshold(preHitHealth, state, combatTexts),

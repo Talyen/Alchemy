@@ -111,7 +111,7 @@ export function appendCardDescriptionTrailer(
 
 export function getCardDescription(card: BattleCard): CardDescription {
   if (card.description) return card.description;
-  const description = createEffectDescription(card.effects);
+  const description = createEffectDescription(card.effects, card.id);
   appendCardDescriptionTrailer(
     description,
     card.tags,

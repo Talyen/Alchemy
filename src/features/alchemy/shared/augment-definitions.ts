@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Copy, Focus, Repeat, ShieldCheck } from "lucide-react";
+import { Copy, Crosshair, Focus, Repeat, ShieldCheck } from "lucide-react";
 import { keywordIcons } from "./config";
 import { DAMAGE_TYPES, keywordDefinitions, type DamageType } from "@/lib/game-data";
 
@@ -43,6 +43,12 @@ const pendingPulseDefinitions = Object.fromEntries(
 ) as Record<PendingPulseChipId, AugmentDefinition>;
 
 const fixedDefinitions = {
+  poisonTrap: {
+    label: "Poison Trap",
+    description: "If the enemy attacks next turn, it takes Poison damage before its attack.",
+    icon: Crosshair,
+    colorClass: keywordDefinitions.poison.colorClass,
+  },
   hawkEyeReady: {
     label: "Hawk Eye",
     description: "Hawk Eye makes your next attack a Critical Hit.",

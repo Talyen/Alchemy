@@ -13,13 +13,12 @@ import {
   OGRE_BLOCK_BREAK_MULTIPLIER,
   SOUL_HARVEST_PURGE_CHANCE,
 } from "../game-constants";
-import { scalePercent } from "./amount-helpers";
+import { scaleByRoomMultiplier, scalePercent } from "./amount-helpers";
 import { recordEnemyAbilityActivation } from "./battle-metrics";
 import { scaleEnemyAbilityDamage } from "./battle-enemy-setup";
 import { applyEnemyHealingWithCombatText } from "./enemy-healing";
 import { resolveEnemyAttackHit } from "./enemy-attack-hit";
 import { addEnemyMitigationWithCombatText } from "./encounter-trait-health-threshold";
-import { scaleByRoomMultiplier } from "./amount-helpers";
 import type { BattleState, CombatTextEvent } from "./types";
 import { hasEnemyTrait } from "./encounter-trait-state";
 import { getBattleOutcome } from "./battle-outcome";
@@ -121,8 +120,8 @@ function prepareEnemyAbilityDamage(state: BattleState, effect: EnemyAbilityDamag
     resourceEffect = {
       ...effect,
       amount:
-        Math.round(effect.amount * state.roomScalingMultiplier) +
-        Math.round((state.enemyMitigation.forge * effect.forgeBonusPercent) / 100),
+        scaleByRoomMultiplier(state, effect.amount) +
+        scalePercent(state.enemyMitigation.forge, effect.forgeBonusPercent),
     };
   if (effect.equalToBlock)
     resourceEffect = {

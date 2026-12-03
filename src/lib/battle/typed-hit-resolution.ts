@@ -52,7 +52,7 @@ export function resolveTypedEnemyHit(
     facts.enemyWasAlive,
     combatTexts,
     undefined,
-    state.playerStatuses.forge >= 5,
+    state.playerStatuses.forge,
   );
   return { facts, state: next };
 }

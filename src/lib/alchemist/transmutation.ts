@@ -203,7 +203,7 @@ function finishAlteration(
         kind: getCardEffect(effects, reference)?.kind ?? reference.kind,
       }) as CardMagnitudeReference,
   );
-  const description = carryCardDescriptionMarks(previous, createEffectDescription(effects));
+  const description = carryCardDescriptionMarks(previous, createEffectDescription(effects, card.id));
   appendCardDescriptionTrailer(description, result.tags, result.consume === true);
   return cloneBattleCard({
     ...result,

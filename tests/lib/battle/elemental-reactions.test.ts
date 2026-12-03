@@ -1,5 +1,6 @@
 import { scoreAvailableReactions } from "@/lib/battle/reaction-score";
 import { describe, expect, it } from "vitest";
+import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { applyCardEffects } from "@/lib/battle/effect-handlers";
 import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
 import { applyEnemyHealingWithCombatText } from "@/lib/battle/enemy-healing";
@@ -156,7 +157,26 @@ describe("reaction finishers", () => {
     expect(scoreAvailableReactions(card, start)).toBe(29);
   });
 
-  it("natural ticks only establish readiness and never trigger Bloodboil", () => {
+  it("lets a full-card repeat finish a reaction prepared by the first copy", () => {
+    const card = makeTestCard({
+      cost: 0,
+      effects: [
+        { kind: "damage", damageType: "holy", amount: 4 },
+        { kind: "damage", damageType: "bleed", amount: 20 },
+      ],
+    });
+    const once = base({ hand: [card], reactions: { naturalBleedDamage: 20 } });
+    const twice = { ...once, flags: { ...once.flags, playNextCardTwice: true } };
+    expect(reactions(playBattleCardResolved(once, card.id, 0).combatTexts)).toEqual([]);
+    expect(scoreAvailableReactions(card, once)).toBe(0);
+
+    const repeated = playBattleCardResolved(twice, card.id, 0);
+    expect(reactions(repeated.combatTexts)).toEqual(["consecration"]);
+    expect(repeated.state.enemyStatuses.bleed).toBe(20);
+    expect(scoreAvailableReactions(card, twice)).toBe(25);
+  });
+
+  it("scheduled ticks build Burn and Bleed preparation without releasing a reaction", () => {
     const texts: CombatTextEvent[] = [];
     const result = tickEnemyStatuses(base({ enemyStatuses: { burn: 40, bleed: 20 } }), texts);
     expect(reactions(texts)).toEqual([]);

@@ -10,7 +10,7 @@ Each keyword with a Talent tree earns points from its own XP. The first five poi
 
 Each Talent costs one point from its keyword. Catalog order fills rows of one, two, three, and four Talents, with any overflow in a final row. Players can buy any missing Talent in the first incomplete row. Saved purchases keep their IDs when the catalog is reordered. Reset Talents clears purchases and keeps keyword XP, so players can spend those points again. A completed tree shows no unspent points.
 
-Talent tuning follows repeatability, not merely whether a condition exists. Frequent rewards stay small; once-per-combat opening grants and bounded opening/finishing windows can remain larger. Brittle Ice adds 1 damage to positive player/Companion packets against Frozen enemies; Corrosive does the same when the enemy already has at least 5 Poison. Exploit Weakness retains double damage. Active Stun/Freeze blocks further crowd control, and recovery starts their shared three-turn immunity. Do not balance around simultaneous Stun and Freeze as an ordinarily reachable state. Health threshold rewards can retrigger after returning across their threshold unless explicitly limited to once per combat.
+Talent tuning follows repeatability, not merely whether a condition exists. Frequent rewards stay small; once-per-combat opening grants and bounded opening/finishing windows can remain larger. Brittle Ice adds 1 damage to positive player/Companion packets against Frozen enemies; Corrosive does the same when the enemy already has at least 5 Poison. Exploit Weakness retains double damage. Balance Stun and Freeze Talents around the [shared crowd-control immunity](./GAME_RULES.md#mitigation-and-crowd-control). Health threshold rewards can retrigger after returning across their threshold unless explicitly limited to once per combat.
 
 Current scaling talents use numeric percentage fields. Run restoration rebuilds derived manifests from purchased talent IDs and Homestead effects without replaying opening rewards. Preserve valid current combat flags and progression; retire obsolete manifest fields and incompatible development snapshots under the [save baseline](../src/features/alchemy/shared/storage/MIGRATIONS.md#supported-baseline).
 
@@ -18,11 +18,9 @@ The [ordered Talent catalog](../src/lib/game-data/talents/talent-rows.ts) owns
 proc chances, payout magnitudes and descriptions. This guide owns eligibility,
 ordering and interactions; read exact tuning at that catalog. Nature riders use the resolved packet amount and
 roll independently. Tempered Guard applies once per positive Block grant,
-including triggered rewards and Overflow. Overlapping Homestead, Talent and Gear
-conversions use the strongest applicable percentage without adding Forge twice;
-Burn/Bleed sharing follows that rule. Below-half conditions are strict. Round
-fractional magnitudes normally, including zero results. Forge awards follow
-[their gain recipe](./GAME_RULES.md#armor-forge-and-gold).
+including triggered rewards and Overflow. Below-half conditions are strict. Round
+fractional magnitudes normally, including zero results. See [Forge attack scaling](./GAME_RULES.md#persistent-forge)
+and [Forge gains](./GAME_RULES.md#armor-forge-and-gold).
 
 Homestead Buildings, Farms and Research have four tiers; Companion Bonds have
 three. The [Homestead catalog](../src/lib/homestead/data.ts) owns tier magnitudes.
@@ -34,9 +32,7 @@ Block through Winter’s Credit. Unaffordable attempts cannot roll.
 Culinary adds flat healing to existing positive healing, including campfire rest;
 Mycology adds flat Leech healing without granting Leech. Alchemy Lab adds flat
 Potion damage/healing, without increasing draw counts or Mana restoration.
-Blacksmith’s Burn contribution uses the strongest Forge percentage across
-Homestead and talents, never their sum. Shop removal
-and Potion mixing apply Homestead discounts in both the price and transaction.
+Shop removal and Potion mixing apply Homestead discounts in both the price and transaction.
 Detect Magic can convert eligible Basic equipment outcomes to Astral
 after ordinary progression weighting; it preserves total equipment probability,
 Unique outcomes, and Astral eligibility. Existing generated items are unchanged.

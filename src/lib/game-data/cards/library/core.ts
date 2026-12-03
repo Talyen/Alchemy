@@ -2,7 +2,6 @@ import type { BattleCard } from "../../types";
 import { CONSUME_DESCRIPTION_LINE } from "@/lib/game-constants";
 import * as assetRefs from "../../assets";
 import * as cardBuilders from "../card-builders";
-import { cardMagnitude } from "../../card-description-model";
 import { REND_FIXED_BLEED_VERSION, SHIELD_BASH_SPEND_VERSION } from "../card-definition-versions";
 
 export const coreCards: BattleCard[] = [
@@ -107,53 +106,19 @@ export const coreCards: BattleCard[] = [
     ],
     { definitionVersion: SHIELD_BASH_SPEND_VERSION },
   ),
-  cardBuilders.effectsCard(
-    "steal",
-    [
-      { kind: "damage", damageType: "stun", amount: 2 },
-      { kind: "gain-gold", amount: 1 },
-    ],
-    {
-      describe: () => [
-        {
-          parts: ["Deal ", cardMagnitude({ effectIndex: 0, kind: "damage", field: "amount" }), " Stun damage"],
-          role: "effect",
-        },
-        {
-          parts: ["Steal ", cardMagnitude({ effectIndex: 1, kind: "gain-gold", field: "amount" }), " Gold"],
-          role: "effect",
-        },
-      ],
-    },
-  ),
+  cardBuilders.effectsCard("steal", [
+    { kind: "damage", damageType: "stun", amount: 2 },
+    { kind: "gain-gold", amount: 1 },
+  ]),
   cardBuilders.effectsCard("burning-blade", [{ kind: "damage", damageType: "burn", amount: 1, forgeBonusPercent: 50 }]),
   cardBuilders.effectsCard("cauterize", [
     { kind: "remove-harmful-status", amount: 1 },
     { kind: "damage", damageType: "burn", amount: 1 },
   ]),
-  cardBuilders.effectsCard(
-    "blackjack",
-    [
-      { kind: "damage", damageType: "stun", amount: 2 },
-      { kind: "gain-gold", amount: 2, ifEnemyStunned: true },
-    ],
-    {
-      describe: () => [
-        {
-          parts: ["Deal ", cardMagnitude({ effectIndex: 0, kind: "damage", field: "amount" }), " Stun damage"],
-          role: "effect",
-        },
-        {
-          parts: [
-            "Steal ",
-            cardMagnitude({ effectIndex: 1, kind: "gain-gold", field: "amount" }),
-            " Gold if the enemy is Stunned",
-          ],
-          role: "effect",
-        },
-      ],
-    },
-  ),
+  cardBuilders.effectsCard("blackjack", [
+    { kind: "damage", damageType: "stun", amount: 2 },
+    { kind: "gain-gold", amount: 2, ifEnemyStunned: true },
+  ]),
   cardBuilders.effectsCard("sunburst", [
     { kind: "heal", amount: 2 },
     { kind: "damage", damageType: "burn", amount: 1 },

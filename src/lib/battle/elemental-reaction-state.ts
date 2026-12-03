@@ -33,19 +33,11 @@ export function createElementalReactionState(): ElementalReactionState {
   };
 }
 
-/** Divide first so even two safe-integer damage facts retain one exact rounding. */
-export function getReactionBonus(...amounts: readonly number[]): number {
+export function getReactionBonus(healthDamage: number): number {
+  if (healthDamage <= 0) return 0;
+  // Divide before rounding to keep large saved damage totals precise.
   const divisor = PERCENT_DENOMINATOR / ELEMENTAL_REACTION_DAMAGE_PERCENT;
-  let whole = 0;
-  let remainder = 0;
-  let hasPositive = false;
-  for (const amount of amounts) {
-    const portion = amount % divisor;
-    whole += (amount - portion) / divisor;
-    remainder += portion;
-    if (amount > 0) hasPositive = true;
-  }
-  return hasPositive ? Math.max(ELEMENTAL_REACTION_MIN_DAMAGE, whole + Math.round(remainder / divisor)) : 0;
+  return Math.max(ELEMENTAL_REACTION_MIN_DAMAGE, Math.round(healthDamage / divisor));
 }
 
 export function prepareCcReactions(state: BattleState, stat: "freeze" | "stun", healthDamage: number): BattleState {

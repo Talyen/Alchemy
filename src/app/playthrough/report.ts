@@ -1,3 +1,4 @@
+import { stableJson } from "@/lib/utils";
 import { summarizeBrewing } from "./brewing-evidence";
 import { careerCohort, summarizeProgress } from "./progress-telemetry";
 import type { AgentPlaythroughSummary } from "./agent-report";
@@ -66,9 +67,9 @@ export function comparePlaythroughReports(
 ) {
   const manifest = (results: CareerResult[]) =>
     results.map(({ config }) => {
-      if (comparison === "exact") return JSON.stringify(config);
+      if (comparison === "exact") return config;
       const { brewing: _brewing, ...scenario } = config;
-      return JSON.stringify(scenario);
+      return scenario;
     });
   if (
     comparison === "brewing" &&
@@ -81,7 +82,7 @@ export function comparePlaythroughReports(
       ))
   )
     throw new Error("Brewing comparison requires paired explicit on/off treatments");
-  if (JSON.stringify(manifest(baseline)) !== JSON.stringify(manifest(current)))
+  if (stableJson(manifest(baseline)) !== stableJson(manifest(current)))
     throw new Error("Comparison requires the same ordered scenario manifest (including fixtures and policies)");
   if ([...baseline, ...current].some((result) => result.status !== "completed"))
     throw new Error("Cannot compare balance with incomplete careers");
@@ -92,15 +93,16 @@ export function comparePlaythroughReports(
       summary = summarizeBrewing([result]);
       brewingSummaries.set(result, summary);
     }
-    return summary;
+    return summary.missingCareers || summary.truncated ? null : summary;
   };
   const metrics = {
     victoryFraction: (result: CareerResult) => victoryCount(result) / result.outcomes.length,
     rooms: (result: CareerResult) =>
       result.outcomes.reduce((sum, outcome) => sum + outcome.rooms, 0) / result.outcomes.length,
     combatTurns: (result: CareerResult) =>
-      result.telemetry.battles.reduce((sum, battle) => sum + battle.turns, 0) /
-      Math.max(1, result.telemetry.battles.length),
+      result.telemetry.battles.length
+        ? result.telemetry.battles.reduce((sum, battle) => sum + battle.turns, 0) / result.telemetry.battles.length
+        : null,
     finalGold: (result: CareerResult) => result.finalSave.gold,
     netHealthLostPerBattle: (result: CareerResult) => {
       const ends = new Map<number, Map<number, number>>();
@@ -125,11 +127,8 @@ export function comparePlaythroughReports(
       const first = result.outcomes.findIndex((outcome) => outcome.outcome === "victory");
       return first < 0 ? result.config.runs + 1 : first + 1;
     },
-    brewingGoldSpent: (result: CareerResult) => brewingSummary(result).goldSpent,
-    brewingServices: (result: CareerResult) =>
-      brewingSummary(result)
-        .services.filter((service) => ["mix", "distill", "campfire-new", "campfire-mix"].includes(service.kind))
-        .reduce((sum, service) => sum + service.used, 0),
+    brewingGoldSpent: (result: CareerResult) => brewingSummary(result)?.goldSpent ?? null,
+    brewingServices: (result: CareerResult) => brewingSummary(result)?.preparations ?? null,
   };
   const cohorts = new Map<string, number[]>();
   current.forEach((result, index) => {

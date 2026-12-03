@@ -88,7 +88,14 @@ function resolveEnemyDamageEffectCore(
       : state;
   if (preDamageBlockStrip > 0) emitDamageText(combatTexts, "player", "block", preDamageBlockStrip, { impact: false });
 
-  const mitigation = calculateBlockAndArmorMitigation(hitState, effect, incomingDamage, combatTexts, options, state);
+  const mitigation = calculateBlockAndArmorMitigation(
+    hitState,
+    effect,
+    { attemptedDamage, incomingDamage },
+    combatTexts,
+    options,
+    state,
+  );
 
   let attackState = hitState;
   if (mitigation.totalExtraBlock > 0) {

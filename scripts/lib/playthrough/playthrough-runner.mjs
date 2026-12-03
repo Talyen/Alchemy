@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { resolveEdition } from "../../../game-edition.mjs";
 import { mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
@@ -106,7 +107,7 @@ export async function runPlaythrough() {
       : String(arg("seeds", "1"))
           .split(",")
           .map((seed) => ({
-            seed: Number(seed),
+            seed: /^\d+$/.test(seed.trim()) ? Number(seed) : NaN,
             hero: arg("hero", "knight"),
             mode: arg("mode", "campaign"),
             difficulty: arg("difficulty", "difficulty-1"),
@@ -192,7 +193,16 @@ export async function runPlaythrough() {
             error: entry.error,
             stage: entry.stage,
           });
+        // A worker killed before settlement can leave only an attempted-action journal.
+        const journalOnly =
+          bundle.status === "incomplete" && bundle.outcomes === undefined && bundle.finalSave === undefined;
+        const outcomeMatched =
+          journalOnly ||
+          (isDeepStrictEqual(result.outcomes, bundle.outcomes) &&
+            isDeepStrictEqual(result.finalSave, bundle.finalSave));
         const matched =
+          outcomeMatched &&
+          result.status === bundle.status &&
           result.error === bundle.error &&
           result.journal.length === bundle.journal.length &&
           result.journal.every((entry, index) => comparable(entry) === comparable(bundle.journal[index]));

@@ -98,13 +98,7 @@ function applyResolvedDotDamage(
   }
   if (applyRiders) nextState = applyRiders(nextState, hit);
   nextState = processEncounterTraitHealthThreshold(previousHealth, nextState, combatTexts);
-  return payKillPayouts(
-    nextState,
-    hit.enemyWasAlive,
-    combatTexts,
-    state.enemyStatuses,
-    state.playerStatuses.forge >= 5,
-  );
+  return payKillPayouts(nextState, hit.enemyWasAlive, combatTexts, state.enemyStatuses, state.playerStatuses.forge);
 }
 
 export function dealEnemyDotTick(
