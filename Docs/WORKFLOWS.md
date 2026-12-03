@@ -42,8 +42,8 @@ Follow [Armory](./ARMORY.md#data-model) for the data model and
    the final `salvageValue`.
 2. Register [Gear art](./WORKFLOWS-ASSETS.md#add-or-replace-gear-art) and regenerate
    outputs. Missing ordinary art retains fallback definitions for saves/loot but
-   fails validation; Uniques reuse their base's Astral art.
-3. Add the base's Unique in `src/lib/gear/unique-catalog.ts` under the
+   fails validation. A named Unique can supply its own portrait and falls back to its base’s Astral art.
+3. If the base has named Uniques, define them in `src/lib/gear/unique-catalog.ts` under the
    [fixed-affix contract](./UNIQUE_ITEMS.md#affix-contract).
 4. Check affected generation/acquisition, then run `npm run content:audit` and the
    [task gate](../CONTRIBUTING.md#what-to-run-when-you-change). Loot-weight/depth

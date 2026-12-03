@@ -32,54 +32,41 @@ import {
   createEmptyGearLoadout,
   createEmptyEquippedTrinkets,
   GEAR_CHARACTER_IDS,
+  GEAR_SLOTS,
   flattenGearInventories,
-  type GearInventories,
-  type GearLoadouts,
-  type EquippedTrinkets,
 } from "@/lib/gear/types";
 import { SettingsSaveFieldsSchema } from "./settings";
 import { pruneOrphanGearLoadouts } from "@/lib/gear/loadout-operations";
 
-function characterShape<T extends z.ZodType>(factory: (id: string) => T): Record<string, T> {
-  const shape: Record<string, T> = {};
-  for (const id of CHARACTER_IDS) shape[id] = factory(id);
+function keyedShape<K extends string, T extends z.ZodType>(keys: readonly K[], schema: T): Record<K, T> {
+  const shape = {} as Record<K, T>;
+  for (const key of keys) shape[key] = schema;
   return shape;
 }
 
-const GearInventorySchema = GearInstanceArraySchema;
 // Object-valued catch templates are factories so no two parses share
 // containers: hydrate paths can alias parsed output into live state.
+const GearInventorySchema = GearInstanceArraySchema.catch(() => []);
 const GearInventoriesSchema = z
-  .object(characterShape(() => GearInventorySchema.catch([])))
+  .object(keyedShape(CHARACTER_IDS, GearInventorySchema))
   .catch(createEmptyGearInventories)
   .transform((inventories) => {
     const seen = new Set<string>();
-    const unique = inventories as GearInventories;
     for (const characterId of GEAR_CHARACTER_IDS) {
-      unique[characterId] = unique[characterId].filter((item) => {
+      inventories[characterId] = inventories[characterId].filter((item) => {
         if (seen.has(item.instanceId)) return false;
         seen.add(item.instanceId);
         return true;
       });
     }
-    return unique;
+    return inventories;
   });
-const GearLoadoutSchema = z
-  .object({
-    "main-hand": z.string().nullable().catch(null),
-    "off-hand": z.string().nullable().catch(null),
-    body: z.string().nullable().catch(null),
-    "left-accessory": z.string().nullable().catch(null),
-    "right-accessory": z.string().nullable().catch(null),
-  })
-  .catch(createEmptyGearLoadout);
-const GearLoadoutsSchema = z
-  .object(characterShape(() => GearLoadoutSchema))
-  .transform((loadouts) => loadouts as GearLoadouts);
+const EquippedItemIdSchema = z.string().nullable().catch(null);
+const GearLoadoutSchema = z.object(keyedShape(GEAR_SLOTS, EquippedItemIdSchema)).catch(createEmptyGearLoadout);
+const GearLoadoutsSchema = z.object(keyedShape(CHARACTER_IDS, GearLoadoutSchema));
 const EquippedTrinketsSchema = z
-  .object(characterShape(() => z.string().nullable().catch(null)))
-  .catch(createEmptyEquippedTrinkets)
-  .transform((value) => value as EquippedTrinkets);
+  .object(keyedShape(CHARACTER_IDS, EquippedItemIdSchema))
+  .catch(createEmptyEquippedTrinkets);
 
 export function readRawCombatGold(value: unknown): unknown {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;

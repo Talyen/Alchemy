@@ -6,6 +6,8 @@ import {
   gearDefinitions,
   generateLootGearChoices,
   gearBaseItemList,
+  GEAR_SLOTS,
+  isGearHandPairCompatible,
   type GearBaseItemDefinition,
   type GearSlot,
 } from "@/lib/gear";
@@ -14,7 +16,6 @@ import { pickRandom } from "@/lib/rng";
 import type { TalentPreset } from "./simulator-types";
 
 const MID_GEAR_SLOTS: GearSlot[] = ["main-hand", "body"];
-const LATE_GEAR_SLOTS: GearSlot[] = ["main-hand", "off-hand", "body", "left-accessory", "right-accessory"];
 
 // Late-campaign probe roll for typical sim gear. Both the typical loadout and
 // the gear-ablation sweep use this so gear deltas stay comparable. Tier depth
@@ -25,10 +26,10 @@ export const SIM_GEAR_ROLL_SOURCE = "mystery" as const;
 const SIM_GEAR_INSTANCE_ID = () => "sim-gear";
 const NO_OWNED_UNIQUES: ReadonlySet<string> = new Set();
 
-function slotsForPreset(preset: TalentPreset): GearSlot[] {
+function slotsForPreset(preset: TalentPreset): readonly GearSlot[] {
   if (preset === "early") return [];
   if (preset === "mid") return MID_GEAR_SLOTS;
-  return LATE_GEAR_SLOTS;
+  return GEAR_SLOTS;
 }
 
 const SLOT_POOL_CACHE = new Map<string, readonly GearBaseItemDefinition[]>();
@@ -36,9 +37,9 @@ const SLOT_POOL_CACHE = new Map<string, readonly GearBaseItemDefinition[]>();
 function poolForSlot(
   characterId: CharacterId,
   slot: GearSlot,
-  rangedMainHand: boolean,
+  mainHand: GearBaseItemDefinition | undefined,
 ): readonly GearBaseItemDefinition[] {
-  const key = `${characterId}:${slot}:${rangedMainHand}`;
+  const key = `${characterId}:${slot}:${slot === "off-hand" ? mainHand?.slotRule : ""}`;
   let pool = SLOT_POOL_CACHE.get(key);
   if (!pool) {
     const keywords = characters[characterId].keywords;
@@ -46,7 +47,7 @@ function poolForSlot(
     const affinity: GearBaseItemDefinition[] = [];
     for (const item of gearBaseItemList) {
       if (!item.compatibleSlots.includes(slot)) continue;
-      if (slot === "off-hand" && (rangedMainHand ? item.slotRule !== "quiver" : item.slotRule === "quiver")) continue;
+      if (slot === "off-hand" && !isGearHandPairCompatible(mainHand, item)) continue;
       inSlot.push(item);
       if (keywords.length > 0 && item.affinityKeywords.some((keyword) => keywords.includes(keyword)))
         affinity.push(item);
@@ -73,12 +74,10 @@ export function buildTypicalGearEffects(
     astralChanceBonus,
   });
   const effects = createEmptyGearEffectManifest();
-  let rangedMainHand = false;
-  let skipOffHand = false;
+  let mainHand: GearBaseItemDefinition | undefined;
 
   for (const slot of slots) {
-    if (slot === "off-hand" && skipOffHand) continue;
-    const pool = poolForSlot(characterId, slot, rangedMainHand);
+    const pool = poolForSlot(characterId, slot, mainHand);
     const chosen = pickRandom(pool, rng);
     if (!chosen) continue;
     const instance = generateLootGearChoices(
@@ -93,10 +92,7 @@ export function buildTypicalGearEffects(
     )[0];
     if (!instance) continue;
     addAffixRollEffects(effects, getGearInstanceAffixes(instance), gearDefinitions[instance.definitionId]!.rarity);
-    if (slot === "main-hand") {
-      rangedMainHand = chosen.slotRule === "ranged";
-      skipOffHand = chosen.slotRule === "two-handed";
-    }
+    if (slot === "main-hand") mainHand = chosen;
   }
 
   return effects;
