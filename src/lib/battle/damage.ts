@@ -1,7 +1,7 @@
 import {
   applyShatter,
   applyElementalReactionDamage,
-  getPostHitReactionPayoffs,
+  getAttackReactionPayoff,
   canInitiateElementalReaction,
   canShatter,
 } from "./elemental-reactions";
@@ -179,10 +179,8 @@ export function dealDamageToEnemy(
   const reactionEligible = canInitiateElementalReaction(state, context);
   const shatter =
     reactionEligible &&
-    packet.damageType === "physical" &&
-    canShatter(state) &&
+    canShatter(state, packet.damageType) &&
     computeCardAttackPower(consumed.state, packet, card, { ...context, baseDamageBonus }).damage > 0;
-  const shatterDamage = shatter ? state.reactions.shatterDamage : 0;
   const beforePurge = shatter ? applyShatter(consumed.state, combatTexts) : consumed.state;
   // Purge removes the defense before this hit can absorb into it. Its own
   // damage and retaliation may also end combat before mitigation starts.
@@ -339,13 +337,14 @@ export function dealDamageToEnemy(
         gutPunchReduction: Math.max(result.flags.gutPunchReduction, packet.reduceNextHitOnContact),
       },
     };
-  const payoffs = reactionEligible ? getPostHitReactionPayoffs(state, result, packet.damageType, healthDamage) : [];
+  const payoff = reactionEligible
+    ? getAttackReactionPayoff(state, result, packet.damageType, healthDamage, shatter)
+    : undefined;
   const froze =
     state.trinketEffects.tickBurnOnFreeze &&
     packet.damageType === "freeze" &&
     afterViper.enemyCC.freezeSkipTurns === 0 &&
     result.enemyCC.freezeSkipTurns > 0;
-  if (shatter) payoffs.unshift({ id: "shatter", damage: shatterDamage });
   result = applyAttackPacketFollowUps(
     result,
     packet.damageType,
@@ -356,11 +355,11 @@ export function dealDamageToEnemy(
     combatTexts,
   );
   result = resolvePendingBattleReactions(applyEncounterThorns(result, combatTexts), combatTexts);
-  for (const payoff of payoffs) {
+  if (payoff) {
     result = resolvePendingBattleReactions(applyElementalReactionDamage(result, payoff, combatTexts), combatTexts);
   }
   // Give prepared Frostfire the Burn it earned. Quench handles other successful freezes.
-  if (froze && !payoffs.some(({ id }) => id === "frostfire")) {
+  if (froze && payoff?.id !== "frostfire") {
     result = resolvePendingBattleReactions(applyQuenchTongs(result, combatTexts), combatTexts);
   }
   // Attribute the entire packet, including reaction kills, to its Archery card exactly once.

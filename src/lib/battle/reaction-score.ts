@@ -18,10 +18,10 @@ import { createCompanionActionCard } from "./companion-scaling";
 import {
   applyShatter,
   canShatter,
-  consumeReactionOpportunity,
-  getPostHitReactionPayoffs,
+  spendReactionPreparation,
+  getAttackReactionPayoff,
   projectReactionDamage,
-  reactionDotIngredients,
+  REACTION_DETONATIONS,
 } from "./elemental-reactions";
 import { projectEnemyDotDamage } from "./dot-resolve";
 import { addPlayerStatus, setEnemyStatus } from "./status-state";
@@ -66,7 +66,7 @@ function projectHit(path: Projection, card: BattleCard, effect: DamageEffect): P
     )
   )
     return { ...path, state: attempted };
-  const shatter = before.reactionSpent !== true && consumed.packet.damageType === "physical" && canShatter(before);
+  const shatter = before.reactionSpent !== true && canShatter(before, consumed.packet.damageType);
   const candidate = shatter ? applyShatter(consumed.state, []) : consumed.state;
   const resolved = computeCardDamageToEnemy(
     candidate,
@@ -100,18 +100,15 @@ function projectHit(path: Projection, card: BattleCard, effect: DamageEffect): P
     const detonated = projectEnemyDotDamage(state, "bleed");
     state = { ...setEnemyStatus(state, "bleed", 0), enemyHealth: Math.max(0, state.enemyHealth - detonated) };
   }
-  const payoffs = getPostHitReactionPayoffs(before, state, consumed.packet.damageType, healthDamage);
+  const payoff = getAttackReactionPayoff(before, state, consumed.packet.damageType, healthDamage, shatter);
   let score = shatter ? before.enemyMitigation.block : 0;
-  if (shatter) payoffs.unshift({ id: "shatter", damage: before.reactions.shatterDamage });
-  for (const payoff of payoffs) {
-    if (state.enemyHealth <= 0) break;
+  if (payoff && state.enemyHealth > 0) {
     const damage = projectReactionDamage(state, payoff);
     score += Math.min(state.enemyHealth, damage);
     const enemyStatuses = { ...state.enemyStatuses };
-    for (const status of reactionDotIngredients(payoff.id)) enemyStatuses[status] = 0;
+    for (const status of REACTION_DETONATIONS[payoff.id]) enemyStatuses[status] = 0;
     state = {
-      ...consumeReactionOpportunity(state, payoff.id),
-      reactionSpent: true,
+      ...spendReactionPreparation(state, payoff.id),
       enemyStatuses,
       enemyHealth: Math.max(0, state.enemyHealth - damage),
     };

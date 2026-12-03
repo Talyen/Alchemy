@@ -592,72 +592,21 @@ Transmute commits the exact saved preview once. Cards keep their identity and ar
 
 ## Universal reactions
 
-The active roster is Shatter, Frostfire, Rupture, Toxic Shock, Consecration, and
-Venomflash. Bloodboil is shelved; Thunderclap and Wildfire are retired in favor of
-the shared Trinket roster. Direct card hits, eligible automatic plays and Companion
-attacks initiate attack finishers. Secondary hits, retaliation, delayed pulses,
-repeats and extra ticks do not. Fresh successful Stun from any source can release
-Toxic Shock. One complete card action, including nested effects and multiple hits,
-can release at most one reaction. Execution-only action claims are never saved.
+A card action can release one reaction across all its hits, nested effects and full-card repeats. Either copy can release it. Direct attacks from played cards, eligible automatic plays and Companions can trigger attack finishers. Secondary damage repeats, retaliation, delayed pulses and extra ticks cannot initiate an attack finisher. Toxic Shock can trigger on a successful new Stun from any source.
 
-DoT finishers require accumulated actual natural tick Health damage and current
-potency of their preparation keyword to each reach 10% of maximum enemy Health,
-rounded, minimum one. Normal scheduled ticks count even on control-skipped turns;
-extra ticks, detonations and Haste do not. Preparation accumulates across phases
-and status gaps. This is initial tuning toward occasional large reactions, not a
-hard limit of one or two per battle.
+**Burn, Bleed or Poison is prepared** when its current stacks and the total enemy Health lost to its scheduled ticks each reach 10% of the enemy's maximum Health (rounded, minimum 1). Tick credit carries across phases and gaps in the status. Scheduled ticks on skipped enemy turns count. Haste, extra ticks and detonations earn no credit.
 
-Successful Freeze prepares separate Shatter and Frostfire bonuses; Stun prepares
-Rupture. The bonus is 25% of actual Health damage from the triggering packet,
-rounded, minimum one. Non-damaging control prepares one. Control ending expires
-unused opportunities; extensions and turn resets do not refresh them. All finishers
-preserve existing Freeze/Stun duration.
+**Control bonuses** equal 25% of the Health lost to the hit that caused Freeze or Stun (rounded, minimum 1 even for non-damaging control). Freeze prepares separate bonuses for Shatter and Frostfire. Stun prepares Rupture and supplies Toxic Shock's bonus. Extending control does not refresh a spent bonus. Unused bonuses expire when control ends. Finishers preserve control duration.
 
-- **Shatter:** a positive, undodged Physical attack against a Frozen enemy strips
-  all Block before mitigation and pays the stored Physical bonus. Armor remains.
-- **Frostfire:** a Freeze attack successfully Freezing an enemy with prepared Burn
-  detonates all remaining Burn, adds the stored Burn bonus, and strips all Armor.
-  Burn against an already Frozen enemy no longer triggers it. Trinket's equivalent
-  unique benefit adds one frozen action skip because that game has no Armor pool.
-  Alchemy resolves prepared Frostfire before Quench Tongs can trigger an extra Burn tick. The extra tick uses normal Burn decay and earns no natural preparation credit.
-- **Rupture:** a Bleed attack dealing Health damage against an already Stunned enemy
-  with prepared Bleed detonates all remaining Bleed, adds the stored Bleed bonus,
-  and reduces enemy healing by 50% for two enemy turns. Decrement the timer after
-  enemy regeneration, including skipped turns; Haste does not shorten it.
-- **Toxic Shock:** fresh successful Stun against prepared Poison detonates all
-  remaining Poison and adds the Stun packet's control bonus as Poison damage. The
-  enemy's next actual attack deals 50% less damage across all its hits. Chance
-  branches resolving utility and control-skipped turns preserve that debuff.
-- **Consecration:** Holy Health damage against prepared Bleed immediately detonates
-  all remaining Bleed and adds Holy damage equal to 25% of accumulated natural Bleed
-  damage. Grants the Hero Block equal to 25% of total actual reaction Health damage,
-  rounded, minimum one, through normal Block rewards. The triggering Holy hit is
-  excluded. Alchemy Companions are invulnerable and have no Block pool; Trinket
-  grants the same percentage separately to each living ally.
-- **Venomflash:** Burn Health damage against prepared Poison detonates all remaining
-  Poison and Burn, adds Burn damage equal to 25% of accumulated natural Poison
-  damage, and Purges one enemy benefit through normal Purge rewards. Existing Burn
-  no longer prevents it.
+| Reaction     | Trigger                                                                                               | Effect                                                                                                                                                                                                                  |
+| ------------ | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shatter      | A positive, undodged Physical attack hits a Frozen enemy with Shatter ready.                          | Strip all Block before mitigation, then deal the stored Physical bonus even if Armor absorbed the hit.                                                                                                                  |
+| Frostfire    | A Freeze attack newly Freezes an enemy with prepared Burn.                                            | Detonate Burn, deal the Freeze bonus as Burn damage and strip all Armor. This replaces the extra Burn tick from Quench Tongs.                                                                                           |
+| Rupture      | A Bleed attack deals Health damage to an already Stunned enemy with prepared Bleed and Rupture ready. | Detonate Bleed, deal the Stun bonus as Bleed damage and halve enemy healing for two enemy turns. The timer advances after regeneration, including on skipped turns. Haste does not advance it.                          |
+| Toxic Shock  | A new Stun lands on an enemy with prepared Poison.                                                    | Detonate Poison, deal the Stun bonus as Poison damage and halve every hit of the enemy's next attack. Utility actions and skipped turns preserve the penalty.                                                           |
+| Consecration | A Holy attack deals Health damage to an enemy with prepared Bleed.                                    | Detonate Bleed and deal 25% of its accumulated tick credit as Holy damage. Gain Block equal to 25% of the enemy Health lost to the reaction itself (rounded, minimum 1 for positive damage), with normal Block rewards. |
+| Venomflash   | A Burn attack deals Health damage to an enemy with prepared Poison.                                   | Detonate Poison and Burn together, assigning Health loss to Poison first. Deal 25% of Poison's accumulated tick credit as Burn damage and Purge one enemy benefit with normal Purge rewards.                            |
 
-Native remaining-tick detonation preserves its existing conditional multipliers,
-decay/tail rules and supported damage, draw, Mana, Gold and pending Bleed Leech
-rewards. Ingredients are projected together before removal so cross-status bonuses
-are retained in the payout. New effects from callbacks remain separate. Consumed
-keywords' natural preparation resets before payout. Growth/preservation chances,
-future natural-only tick rewards and continued status bonuses are not guaranteed
-by detonation; substantial setup, front-loaded damage and distinct benefits are
-intended to make the trade worthwhile rather than guarantee pure upside.
+Attack finishers pay out after normal follow-ups and retaliation if both combatants survive. Each detonation clears the consumed statuses' tick credit and pays all remaining ticks with their usual damage modifiers and rewards, including draw, Mana, Gold and pending Bleed Leech. Bonus damage rounds to the nearest whole point, with a minimum of 1. It bypasses Block and Armor and cannot critically hit, add buildup or trigger another reaction. Kill rewards pay once. See [status ticks and detonation](#status-ticks-and-detonation) for how combined damage and rewards are calculated.
 
-The additional bonus bypasses Block/Armor, cannot Critical and adds no buildup,
-attack riders or recursive reactions. Existing native detonation rules still apply
-to its cash-out. Resolve attack finishers after normal follow-ups and retaliation,
-while both combatants survive. All payoff damage shares one typed reaction origin
-for presentation; direct damage remains separate. Actual Health loss, not overkill
-or unrelated riders, funds Consecration's Block. Kill rewards remain once-only.
-
-Snapshots preserve natural preparation, spent control opportunities, pending Toxic
-Shock and its next-attack debuff, and Rupture duration. Hydration accepts the previous
-reaction shape: Thunderclap preparation maps to Rupture; earned Wildfire damage
-and unmatched Burn tick credit map to natural Burn preparation without replaying a
-payoff or refreshing spent Freeze opportunities. Retired delayed Consecration marks
-are discarded. No readiness UI or added instructional copy is introduced.
+Battle saves preserve earned preparation, spent control bonuses and pending reaction effects. See [reaction save compatibility](../src/features/alchemy/shared/storage/MIGRATIONS.md#reaction-finishers) for older saves.
