@@ -54,9 +54,8 @@ Leech caps against pre-hit Health, and the Companion damage callback uses actual
 Health lost before threshold healing. Never substitute the final Health difference
 for those facts.
 
-All chance checks retain their execution order in the seeded world stream. Card-style
-calculation can roll critical strikes (a reserved or guaranteed critical strike skips
-that draw). Talent/reflection/purge calculations do not. Intrinsic status reactions
+All chance checks retain their execution order in the seeded world stream. Only
+card-style attacks roll for [critical hits](#hit-resolution-and-pacing). Intrinsic status reactions
 and source-specific rewards can draw RNG, and nested hits finish depth-first before
 the parent resumes. Do not eagerly roll disabled reactions or move rolls across
 zero-damage/death cutoffs. Non-card Holy Wishes have no source card to exclude;
@@ -136,8 +135,6 @@ Bond 0 preserves the baseline. Damage, healing, Gold, and Scarab Block gain +1 p
 
 #### Mitigation and crowd control
 
-Crowd-control triggers require both combatants to survive the hit. A lethal Stun or Freeze hit does not control the defeated enemy or award crowd-control bonuses.
-
 - **Player damage mitigation** — Aetherward reduces hostile hits, Burn/Poison/Bleed ticks, and typed self-damage by 75% of filled Mana Crystals, rounded to the nearest integer, before the remaining defenses. Temporary overflow Mana does not count, and multiple Aetherward copies do not stack; Health costs bypass it. Burn, Poison, and Bleed ticks retain their damage type through flat reductions and Gear resistance. Enemy attack buildup, ordinary enemy Leech (including Flesheater), and Armor decay use damage after all applicable mitigation, before death prevention; fully resisted damage grants none. Later hero healing cannot cancel earned Leech. Ravenous still limits Leech to actual Health lost.
 - **Reinforce** — Reinforce divides absorbed Physical damage by its absorption multiplier to determine Block spent, rounded to nearest integer; exhausting the full absorption capacity spends all remaining Block. Extra enemy Block destruction applies to Block spent.
 - **Elemental Armor** — Elemental Ward lets 20% of Armor mitigate Burn, Freeze, and Nature damage, including Burn ticks and typed self-damage; Thick Hide lets full Armor mitigate Bleed. Enemy hits spend Block before applying Armor. Health costs still bypass Armor.
@@ -147,9 +144,9 @@ Crowd-control triggers require both combatants to survive the hit. A lethal Stun
 - **Damage vulnerabilities** — Brittle Ice adds 1 damage to positive player/Companion packets against Frozen enemies, and Corrosive adds 1 when the enemy already has at least 5 Poison. These include Icy Heart, Thunderstone, and crowd-control Gear damage; Exploit Weakness doubles damage against Stunned enemies. A matching enemy trait never disables these Talents. Trait matching retains its established first-match order.
 - **Sundering Charm** — Physical and Stun packets remove its stated Armor before Armor mitigation, including fixed/derived Talent hits and crowd-control Gear/Trinket damage. A fully blocked hit still removes Armor. Talent hits that round to zero before Block and Gear effects with zero base damage skip removal.
 - **Enemy status** — stack changes go through `addEnemyStatus()` / `setEnemyStatus()` in `src/lib/battle/status-state.ts`; `braced` enemy trait halves incoming stun.
-- **Crowd-control thresholds** — baseline Stun and Freeze trigger when buildup reaches at least half Health. Enemies use Health before the hit; heroes use maximum Health. Enemy current Health lets control become easier as a boss weakens, while checking before the hit prevents one damage packet from both adding buildup and lowering its own threshold. Threshold modifiers apply before the comparison.
-- **Skipped player turns** — the committed turn resolver advances through Stun and Freeze skips until the hero can act or combat ends; skipped turns do not trigger Companion actions.
-- **Crowd-control immunity** — neither side gains Stun or Freeze buildup while already Stunned, Frozen, or on the shared immunity cooldown. Typed damage still deals Health damage during immunity.
+- **Crowd-control thresholds** — Stun and Freeze buildup must reach at least half the hero’s maximum Health or half the enemy’s Health immediately before the hit. Talents can lower the enemy threshold by percentage points, down to 10% of pre-hit Health. A hit triggers enemy crowd control and its rewards only if both combatants survive.
+- **Skipped turns** — a successful Stun or Freeze normally costs one turn. If the hero meets both thresholds together, Stun triggers first and the existing Freeze buildup stays in place. Skipped hero turns advance until the hero can act or combat ends and grant no Companion action.
+- **Crowd-control immunity** — a target skips its last Stunned or Frozen turn before its shared three-turn immunity begins. During the skip and cooldown, Stun and Freeze hits can deal damage but add no new buildup.
 
 #### Health thresholds and defeat
 
@@ -309,14 +306,15 @@ Damage-only replays keep those attack effects inside their original branches. Ta
 
 - **Damage outcomes** — enemy hit results distinguish attempted damage before defenses, resolved damage after defenses, actual Health loss after death prevention, Dodge, contact, and defeat. Contact is independent of defensive absorption. Player Health-hit results capture resolved damage, actual Health loss, and defeat before threshold healing or secondary reactions; DoT and Companion damage rewards use that captured Health loss. These results are execution-only and do not change saves.
 - **Status ownership** — `addPlayerStatus` delegates assignment to `setPlayerStatus`, so both absolute updates and deltas cap pending enemy Bleed Leech when changing Bleed. Explicit Armor loss uses `removePlayerArmor` so Reactive Guard cannot be skipped. Player Forge grants resolve authored amounts and independent +1 talent bonuses once, then Smithguard, Forged Bulwark, and Everkeen reactions; bonus Forge cannot recursively activate gain bonuses. Initialization and hydration retain raw state construction.
-- **Damage module ownership** — `player-damage-base.ts` constructs player damage packets from base amounts, Forge, and flat typed bonuses. `player-damage-multipliers.ts` owns additive multipliers and first-Burn bonus flags. `damage-calc.ts` orders those stages, then applies pacing, critical strikes, and card-specific mitigation. `enemy-mitigation-state.ts` owns enemy Block absorption, Sundering Charm, and effective Armor. `player-defensive-reactions.ts` owns Block/Health-triggered defensive rewards; `enemy-attack-damage.ts` retains incoming-hit orchestration and reaction ordering.
+- **Card damage and rounding** — Start with base damage, Forge and flat bonuses. Combine the additive bonuses into one multiplier (minimum 0.1×), multiply by any encounter first-hit bonus, Last Word and Blood Hunger, then round to the nearest whole point. Apply fight pacing next. Round again after applying a damage repeat’s multiplier or Concussion’s reduction. These stages are shared by combat and damage inspection.
+- **Critical hits** — Card-style attacks have a base 5% chance to double their attack power. Gear can raise that chance at Death’s Door. A guaranteed critical skips the roll. Each Sparring Grounds tier increases the Physical critical multiplier by 10% of its base, up to 2.8×. Add Kingbreaker’s scaled Armor damage and Cracked Halo’s flat bonus after the critical multiplier, then round before Block and Armor. Card descriptions show offensive power before criticals and defenses. See [battle inspection](./UI_BATTLE.md#damage-values-in-battle-inspection).
+- **Prepared criticals** — A Dodge or full mitigation preserves next-hit critical charges. When a Holy hit spends the Gilded Seal, it preserves Hawk Eye and the general next-hit charge. Other damaging hits spend each applicable charge. Talent eligibility is listed under [attack bonuses](./TALENT_RULES.md#attack-bonuses).
+- **Damage module ownership** — `player-damage-base.ts` builds the base hit, `player-damage-multipliers.ts` combines additive bonuses, and `damage-calc.ts` orders pacing, criticals and mitigation. `damage-modifiers.ts` maps flat bonuses, reductions and resistances to damage types. `enemy-mitigation-state.ts` owns enemy Block and Armor. Incoming hits use `enemy-attack-damage.ts` and `player-defensive-reactions.ts`.
 - **Armor gain limits** — Layered adds its flat Armor bonus only to the first positive Armor grant each player turn, including opening grants and reactions. Ironroot grants Armor only for the first Nature card played each player turn, including automatic plays. Each limit has its own persisted combat flag and resets at the next player turn; save/resume cannot refresh either allowance.
 - **Meteor** — its Mana-loss effect is additional to its card cost; it neither removes a Mana Crystal nor triggers Mana Flare. Its effects and magnitudes belong to the [card catalog](../src/lib/game-data/cards/library/core.ts).
 - **Resource scaling** — Talent bonuses from Forge, Armor, and Block, including below-half-Health Armor gains, use percentage fields in the talent manifest. Retired boolean overrides are absent from defaults and ignored during load. Homestead and Gear retain their distinct permissions and never add the same Forge contribution twice.
-- **Homestead** — Wheat Field restores purchased-tier Health after each combat, stacking with post-combat recovery and clamping to maximum Health in every mode. Orchard adds purchased-tier starting Thorns alongside gear/encounter grants; resume never repeats starting grants. Crystal Garden scales Freeze damage from current Mana, stacking with talents at normal damage-resolution timing; its tier magnitudes belong to the [Homestead catalog](../src/lib/homestead/data.ts). Homestead resource bonuses increase eligible reward quantities by 10 percentage points per node tier; they never grant per-room or run-end resources.
-- **Sparring Grounds** — Each tier increases Physical Critical Hit damage by 10%, for total bonuses of 10/20/30/40%. The normal 2× critical multiplier becomes 2.2/2.4/2.6/2.8× before rounding, Block and Armor. It strengthens the existing hit without an extra damage packet or combat-text event. Noncritical hits, other damage types and critical chance are unchanged; card descriptions retain their noncritical baseline. Upgrades and resume rebuild this modifier from the owned tier without removing already-held Block or other live progress. The building retains its Iron find bonus.
+- **Homestead** — Wheat Field restores purchased-tier Health after each combat, stacking with post-combat recovery and clamping to maximum Health in every mode. Orchard adds purchased-tier starting Thorns alongside gear/encounter grants; resume never repeats starting grants. Crystal Garden scales Freeze damage from current Mana, stacking with talents at normal damage-resolution timing; its tier magnitudes belong to the [Homestead catalog](../src/lib/homestead/data.ts). Sparring Grounds also improves Iron finds. Its Physical critical bonus follows the owned tier on upgrade and resume. Homestead resource bonuses increase eligible reward quantities by 10 percentage points per node tier; they never grant per-room or run-end resources.
 - **Typed hit resolution** — `typed-hit-resolution.ts` owns the shared Health → Armor decay → buildup → combat text → threshold → kill-payout order for player follow-up and talent hits. Card attack riders retain their distinct ordering, including recursive Archery hits and persistent Forge. `follow-up-hit-resolution.ts` declares recurring damage-conversion reactions in ordered data; changing that order changes RNG consumption. Talent manifest types derive from their current defaults; retired fields follow the [save baseline](../src/features/alchemy/shared/storage/MIGRATIONS.md#supported-baseline).
-- **Common damage modifiers** — `damage-modifiers.ts` owns the typed mapping from damage types to Talent and Gear flat bonuses, flat reductions, half-damage traits, and Gear resistances. Preserve their existing application stages and rounding; special conversion and reaction handlers keep their explicit order. Source manifests follow the current Talent and Gear contracts and the save baseline.
 - **Fight pacing** — hidden combat scaler for damage, Block, Mana and healing; player Forge, Armor and Gold bypass it. Attack and triggered damage also receive a capped quadratic ramp, configured by enemy type and side in [FIGHT_PACING](../src/lib/game-constants/combat-rules.ts) and applied by [fight-pacing.ts](../src/lib/battle/fight-pacing.ts). The boss ramp is symmetric. This ramp is separate from the resource clock and does not affect healing or defensive/resource grants; derived hits and status ticks retain inherited pacing without applying it twice. [Pacing tests](../tests/lib/battle/fight-pacing.test.ts) protect these permissions. In the balance simulation, `ALCHEMY_BALANCE_PACING=off` disables both pacing components while retaining enemy progression scaling.
 
 ### Non-card reaction eligibility
@@ -594,72 +592,21 @@ Transmute commits the exact saved preview once. Cards keep their identity and ar
 
 ## Universal reactions
 
-The active roster is Shatter, Frostfire, Rupture, Toxic Shock, Consecration, and
-Venomflash. Bloodboil is shelved; Thunderclap and Wildfire are retired in favor of
-the shared Trinket roster. Direct card hits, eligible automatic plays and Companion
-attacks initiate attack finishers. Secondary hits, retaliation, delayed pulses,
-repeats and extra ticks do not. Fresh successful Stun from any source can release
-Toxic Shock. One complete card action, including nested effects and multiple hits,
-can release at most one reaction. Execution-only action claims are never saved.
+A card action can release one reaction across all its hits, nested effects and full-card repeats. Either copy can release it. Direct attacks from played cards, eligible automatic plays and Companions can trigger attack finishers. Secondary damage repeats, retaliation, delayed pulses and extra ticks cannot initiate an attack finisher. Toxic Shock can trigger on a successful new Stun from any source.
 
-DoT finishers require accumulated actual natural tick Health damage and current
-potency of their preparation keyword to each reach 10% of maximum enemy Health,
-rounded, minimum one. Normal scheduled ticks count even on control-skipped turns;
-extra ticks, detonations and Haste do not. Preparation accumulates across phases
-and status gaps. This is initial tuning toward occasional large reactions, not a
-hard limit of one or two per battle.
+**Burn, Bleed or Poison is prepared** when its current stacks and the total enemy Health lost to its scheduled ticks each reach 10% of the enemy's maximum Health (rounded, minimum 1). Tick credit carries across phases and gaps in the status. Scheduled ticks on skipped enemy turns count. Haste, extra ticks and detonations earn no credit.
 
-Successful Freeze prepares separate Shatter and Frostfire bonuses; Stun prepares
-Rupture. The bonus is 25% of actual Health damage from the triggering packet,
-rounded, minimum one. Non-damaging control prepares one. Control ending expires
-unused opportunities; extensions and turn resets do not refresh them. All finishers
-preserve existing Freeze/Stun duration.
+**Control bonuses** equal 25% of the Health lost to the hit that caused Freeze or Stun (rounded, minimum 1 even for non-damaging control). Freeze prepares separate bonuses for Shatter and Frostfire. Stun prepares Rupture and supplies Toxic Shock's bonus. Extending control does not refresh a spent bonus. Unused bonuses expire when control ends. Finishers preserve control duration.
 
-- **Shatter:** a positive, undodged Physical attack against a Frozen enemy strips
-  all Block before mitigation and pays the stored Physical bonus. Armor remains.
-- **Frostfire:** a Freeze attack successfully Freezing an enemy with prepared Burn
-  detonates all remaining Burn, adds the stored Burn bonus, and strips all Armor.
-  Burn against an already Frozen enemy no longer triggers it. Trinket's equivalent
-  unique benefit adds one frozen action skip because that game has no Armor pool.
-  Alchemy resolves prepared Frostfire before Quench Tongs can trigger an extra Burn tick. The extra tick uses normal Burn decay and earns no natural preparation credit.
-- **Rupture:** a Bleed attack dealing Health damage against an already Stunned enemy
-  with prepared Bleed detonates all remaining Bleed, adds the stored Bleed bonus,
-  and reduces enemy healing by 50% for two enemy turns. Decrement the timer after
-  enemy regeneration, including skipped turns; Haste does not shorten it.
-- **Toxic Shock:** fresh successful Stun against prepared Poison detonates all
-  remaining Poison and adds the Stun packet's control bonus as Poison damage. The
-  enemy's next actual attack deals 50% less damage across all its hits. Chance
-  branches resolving utility and control-skipped turns preserve that debuff.
-- **Consecration:** Holy Health damage against prepared Bleed immediately detonates
-  all remaining Bleed and adds Holy damage equal to 25% of accumulated natural Bleed
-  damage. Grants the Hero Block equal to 25% of total actual reaction Health damage,
-  rounded, minimum one, through normal Block rewards. The triggering Holy hit is
-  excluded. Alchemy Companions are invulnerable and have no Block pool; Trinket
-  grants the same percentage separately to each living ally.
-- **Venomflash:** Burn Health damage against prepared Poison detonates all remaining
-  Poison and Burn, adds Burn damage equal to 25% of accumulated natural Poison
-  damage, and Purges one enemy benefit through normal Purge rewards. Existing Burn
-  no longer prevents it.
+| Reaction     | Trigger                                                                                               | Effect                                                                                                                                                                                                                  |
+| ------------ | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shatter      | A positive, undodged Physical attack hits a Frozen enemy with Shatter ready.                          | Strip all Block before mitigation, then deal the stored Physical bonus even if Armor absorbed the hit.                                                                                                                  |
+| Frostfire    | A Freeze attack newly Freezes an enemy with prepared Burn.                                            | Detonate Burn, deal the Freeze bonus as Burn damage and strip all Armor. This replaces the extra Burn tick from Quench Tongs.                                                                                           |
+| Rupture      | A Bleed attack deals Health damage to an already Stunned enemy with prepared Bleed and Rupture ready. | Detonate Bleed, deal the Stun bonus as Bleed damage and halve enemy healing for two enemy turns. The timer advances after regeneration, including on skipped turns. Haste does not advance it.                          |
+| Toxic Shock  | A new Stun lands on an enemy with prepared Poison.                                                    | Detonate Poison, deal the Stun bonus as Poison damage and halve every hit of the enemy's next attack. Utility actions and skipped turns preserve the penalty.                                                           |
+| Consecration | A Holy attack deals Health damage to an enemy with prepared Bleed.                                    | Detonate Bleed and deal 25% of its accumulated tick credit as Holy damage. Gain Block equal to 25% of the enemy Health lost to the reaction itself (rounded, minimum 1 for positive damage), with normal Block rewards. |
+| Venomflash   | A Burn attack deals Health damage to an enemy with prepared Poison.                                   | Detonate Poison and Burn together, assigning Health loss to Poison first. Deal 25% of Poison's accumulated tick credit as Burn damage and Purge one enemy benefit with normal Purge rewards.                            |
 
-Native remaining-tick detonation preserves its existing conditional multipliers,
-decay/tail rules and supported damage, draw, Mana, Gold and pending Bleed Leech
-rewards. Ingredients are projected together before removal so cross-status bonuses
-are retained in the payout. New effects from callbacks remain separate. Consumed
-keywords' natural preparation resets before payout. Growth/preservation chances,
-future natural-only tick rewards and continued status bonuses are not guaranteed
-by detonation; substantial setup, front-loaded damage and distinct benefits are
-intended to make the trade worthwhile rather than guarantee pure upside.
+Attack finishers pay out after normal follow-ups and retaliation if both combatants survive. Each detonation clears the consumed statuses' tick credit and pays all remaining ticks with their usual damage modifiers and rewards, including draw, Mana, Gold and pending Bleed Leech. Bonus damage rounds to the nearest whole point, with a minimum of 1. It bypasses Block and Armor and cannot critically hit, add buildup or trigger another reaction. Kill rewards pay once. See [status ticks and detonation](#status-ticks-and-detonation) for how combined damage and rewards are calculated.
 
-The additional bonus bypasses Block/Armor, cannot Critical and adds no buildup,
-attack riders or recursive reactions. Existing native detonation rules still apply
-to its cash-out. Resolve attack finishers after normal follow-ups and retaliation,
-while both combatants survive. All payoff damage shares one typed reaction origin
-for presentation; direct damage remains separate. Actual Health loss, not overkill
-or unrelated riders, funds Consecration's Block. Kill rewards remain once-only.
-
-Snapshots preserve natural preparation, spent control opportunities, pending Toxic
-Shock and its next-attack debuff, and Rupture duration. Hydration accepts the previous
-reaction shape: Thunderclap preparation maps to Rupture; earned Wildfire damage
-and unmatched Burn tick credit map to natural Burn preparation without replaying a
-payoff or refreshing spent Freeze opportunities. Retired delayed Consecration marks
-are discarded. No readiness UI or added instructional copy is introduced.
+Battle saves preserve earned preparation, spent control bonuses and pending reaction effects. See [reaction save compatibility](../src/features/alchemy/shared/storage/MIGRATIONS.md#reaction-finishers) for older saves.

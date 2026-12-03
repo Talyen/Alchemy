@@ -16,23 +16,15 @@ import { drawCards, applyDrawResult, drawFromState, reservedDiscardUids } from "
 import { reconcileDiscardChoice } from "./wish";
 import { settleEmergencyWishForEmptyDraw } from "./reward-draw";
 import { applyCardEffects } from "./effect-handlers";
-import { finalizeCcSkipTurnDecrement } from "./status-cc";
+import { decrementCcSkipTurns } from "./status-cc";
 import { isCcControlled } from "./crowd-control-policy";
 import { decayHalvedStatus } from "./status-helpers";
 import { PER_TURN_UNIQUE_GEAR_RESET } from "./unique-gear-state";
 import { getBattleRng } from "@/lib/rng";
-import type { BattleState, CcState, CombatTextEvent } from "./types";
+import type { BattleState, CombatTextEvent } from "./types";
 import { deathsDoorGraceTurns } from "./health-state";
 import { getBattleOutcome } from "./battle-outcome";
 import { applyTurnStartPurge } from "./enemy-purge";
-
-function decrementCcSkipTurns(cc: CcState): CcState {
-  return {
-    ...cc,
-    stunSkipTurns: Math.max(0, cc.stunSkipTurns - 1),
-    freezeSkipTurns: Math.max(0, cc.freezeSkipTurns - 1),
-  };
-}
 
 function applyPlagueDoctorMask(state: BattleState, combatTexts: CombatTextEvent[]): BattleState {
   if (state.playerHealth <= 0 || state.enemyHealth <= 0) return state;
@@ -168,7 +160,7 @@ export function reducePlayerSkipTurns(state: BattleState): BattleState {
   if (!isCcControlled(prevCc)) return state;
   return {
     ...state,
-    playerCC: finalizeCcSkipTurnDecrement(prevCc, decrementCcSkipTurns(prevCc)),
+    playerCC: decrementCcSkipTurns(prevCc),
   };
 }
 
@@ -294,10 +286,9 @@ export function advanceToPlayerTurn(
 
 export function reduceSkipTurns(state: BattleState, combatTexts: CombatTextEvent[] = []): BattleState {
   const prevCc = state.enemyCC;
-  const decrementedCc = decrementCcSkipTurns(prevCc);
   const nextState = expireCcReactions({
     ...state,
-    enemyCC: finalizeCcSkipTurnDecrement(prevCc, decrementedCc),
+    enemyCC: decrementCcSkipTurns(prevCc),
   });
   return prevCc.freezeSkipTurns > 0 &&
     nextState.enemyCC.freezeSkipTurns === 0 &&

@@ -10,9 +10,9 @@ import {
   paceCombatDamage,
 } from "@/lib/battle/fight-pacing";
 import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
-import { resolvePlayerCrowdControlTrigger } from "@/lib/battle/status-cc";
+import { resolvePlayerCrowdControlTriggers } from "@/lib/battle/status-cc";
 import { appliesFightPacingFromEnv } from "@/lib/balance";
-import { FIGHT_PACING, STUN_THRESHOLD_FRACTION } from "@/lib/game-constants";
+import { FIGHT_PACING } from "@/lib/game-constants";
 import type { BattleCardEffect } from "@/lib/game-data";
 import type { CombatTextEvent } from "@/lib/battle/types";
 import { makeTestCard, patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
@@ -149,18 +149,18 @@ describe("paceCombatMagnitude", () => {
 });
 
 it("proc defensive grants bypass pacing (policy pin) grants CC-proc armor at authored magnitude even while the player is behind", () => {
-  const base = pacedState({ playerHealth: 4, playerMaxHealth: 30, enemyHealth: 30, enemyMaxHealth: 30 });
   const armorAmount = 6;
-  const state = { ...base, gearEffects: { ...base.gearEffects, armorOnStunOrFreeze: armorAmount } };
+  const state = pacedState({
+    playerHealth: 4,
+    playerMaxHealth: 30,
+    enemyHealth: 30,
+    enemyMaxHealth: 30,
+    playerStatuses: { stun: 15 },
+    gearEffects: { armorOnStunOrFreeze: armorAmount },
+  });
   expect(paceCombatMagnitude(state, 10, "player")).toBeGreaterThan(10);
   const texts: CombatTextEvent[] = [];
-  const triggered = resolvePlayerCrowdControlTrigger({
-    state,
-    stat: "stun",
-    stackValue: 999,
-    thresholdFraction: STUN_THRESHOLD_FRACTION,
-    combatTexts: texts,
-  });
+  const triggered = resolvePlayerCrowdControlTriggers(state, texts);
   expect(triggered.playerStatuses.armor).toBe(armorAmount);
   expect(texts).toContainEqual({ target: "player", kind: "status", stat: "armor", amount: armorAmount });
 });

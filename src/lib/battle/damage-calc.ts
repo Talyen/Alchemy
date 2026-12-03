@@ -1,4 +1,4 @@
-import { readCombatFlag } from "./action-context";
+import { readCombatFlag, writeCombatFlag as setFlag } from "./action-context";
 import type { BattleCard, BattleCardEffect, DamageType } from "@/lib/game-data";
 import { getBattleRng, rollPercent } from "@/lib/rng";
 import {
@@ -27,7 +27,6 @@ import {
   mitigateDamageToEnemy,
   reduceEnemyArmor,
 } from "./enemy-mitigation-state";
-import { writeCombatFlag as setFlag } from "./action-context";
 import { halveRounded } from "./amount-helpers";
 import { cardHasKeyword } from "./card-classification";
 import { setEnemyStatus } from "./status-state";
@@ -36,21 +35,16 @@ function applyCrit(
   damage: number,
   state: BattleState,
   damageType: DamageType,
-  guaranteed = false,
-  rollCritical = true,
+  guaranteed: boolean,
+  rollCritical: boolean,
 ) {
   const chance =
     GLOBAL_CRIT_CHANCE_PERCENT + (state.deathsDoorActive ? state.gearEffects.criticalChanceWhileDeathsDoor : 0);
-  const critical =
-    guaranteed ||
-    readCombatFlag(state, "nextHitCrit") ||
-    (rollCritical && rollPercent(chance, getBattleRng(state), "critical"));
+  const critical = guaranteed || (rollCritical && rollPercent(chance, getBattleRng(state), "critical"));
+  if (!critical || damage <= 0) return { damage, critical: false };
   const bonusPercent = damageType === "physical" ? state.talentEffects.homesteadPhysicalCritDamagePercent : 0;
   const criticalMultiplier = CRIT_MULTIPLIER * (1 + bonusPercent / PERCENT_DENOMINATOR);
-  return {
-    damage: critical && damage > 0 ? damage * criticalMultiplier : damage,
-    critical: critical && damage > 0,
-  };
+  return { damage: damage * criticalMultiplier, critical: true };
 }
 
 export function computeTalentDamageToEnemy(
@@ -115,13 +109,19 @@ function resolveEncounterFirstHit(
   return { state, multiplier: 1 };
 }
 
+/** Kingbreaker adds enemy Armor after the critical multiplier, before final rounding and Block. */
+export function kingbreakerArmorDamage(state: BattleState, damageType: DamageType, damageMultiplier = 1): number {
+  return damageType === "stun" && state.gearEffects.armorIncreasesStun > 0
+    ? state.enemyMitigation.armor * damageMultiplier
+    : 0;
+}
+
 function resolveDamageAfterMitigation(
   state: BattleState,
   effect: Extract<BattleCardEffect, { kind: "damage" }>,
   card: BattleCard | undefined,
   finalDamage: number,
-  critical: boolean,
-  options: { physicalCritReady: boolean; gildedSealReady: boolean; kingbreaker: boolean; blockBypass: number },
+  blockBypass: number,
 ) {
   const blockDamageMultiplier =
     state.gearEffects.companionArcheryBlockDamageMultiplier > 0 &&
@@ -134,8 +134,7 @@ function resolveDamageAfterMitigation(
     state: stateAfterBlock,
     remainingDamage: damageAfterBlock,
     blockAbsorbed,
-  } = absorbEnemyBlock(state, finalDamage, options.blockBypass, blockDamageMultiplier);
-  const critReady = readCombatFlag(stateAfterBlock, "nextHitCrit");
+  } = absorbEnemyBlock(state, finalDamage, blockBypass, blockDamageMultiplier);
   const serpent = state.gearEffects.poisonedAttacksPierce > 0 && state.enemyStatuses.poison > 0 && card !== undefined;
   let nextState = applySunderingArmorRemoval(stateAfterBlock, effect.damageType);
   if (damageAfterBlock > 0 && card?.tags?.includes("archery"))
@@ -144,19 +143,11 @@ function resolveDamageAfterMitigation(
   const ignoredArmor =
     state.gearEffects.armorPiercing + (card?.tags?.includes("archery") ? state.gearEffects.archeryArmorPiercing : 0);
   const effectiveArmor =
-    serpent || options.kingbreaker || effect.ignoreArmor
+    serpent || kingbreakerArmorDamage(state, effect.damageType) > 0 || effect.ignoreArmor
       ? 0
       : enemyArmorAgainst(nextState, effect.damageType, ignoredArmor);
   const modifiedDamage = Math.max(0, damageAfterBlock - effectiveArmor);
-  if (options.gildedSealReady && modifiedDamage > 0) nextState = setFlag(nextState, "gildedSealReady", false);
-  if (critReady && !options.gildedSealReady && modifiedDamage > 0) nextState = setFlag(nextState, "nextHitCrit", false);
-  if (options.physicalCritReady && modifiedDamage > 0) nextState = setFlag(nextState, "nextPhysicalCrit", false);
-  return {
-    nextState,
-    modifiedDamage,
-    critical,
-    blockAbsorbed,
-  };
+  return { nextState, modifiedDamage, blockAbsorbed };
 }
 
 function hasGuaranteedAttackLeech(state: BattleState, effect: Extract<BattleCardEffect, { kind: "damage" }>) {
@@ -222,6 +213,7 @@ export function computeCardDamageToEnemy(
 ) {
   const power = computeCardAttackPower(state, effect, card, context);
   const stateAfterFirst = power.state;
+  const nextHitCrit = readCombatFlag(stateAfterFirst, "nextHitCrit");
   const physicalCritReady = effect.damageType === "physical" && readCombatFlag(stateAfterFirst, "nextPhysicalCrit");
   const hawkEyeCritReady =
     card !== undefined &&
@@ -239,13 +231,12 @@ export function computeCardDamageToEnemy(
     power.damage,
     stateAfterFirst,
     effect.damageType,
-    context?.guaranteedCrit === true || physicalCritReady || hawkEyeCritReady || gildedSealReady,
+    context?.guaranteedCrit === true || nextHitCrit || physicalCritReady || hawkEyeCritReady || gildedSealReady,
     criticalMode === "random",
   );
-  const kingbreaker = effect.damageType === "stun" && state.gearEffects.armorIncreasesStun > 0;
   const finalDamage = Math.round(
     criticalResult.damage +
-      (kingbreaker ? state.enemyMitigation.armor * (context?.damageMultiplier ?? 1) : 0) +
+      kingbreakerArmorDamage(state, effect.damageType, context?.damageMultiplier) +
       (context?.enemyHitFlatBonus ?? 0),
   );
 
@@ -264,34 +255,35 @@ export function computeCardDamageToEnemy(
       ? shatterbellBuildupSpent(prepared, effect.damageType)
       : 0;
   if (freezeSpent > 0) prepared = setEnemyStatus(prepared, "freeze", prepared.enemyStatuses.freeze - freezeSpent);
-  const { blockAbsorbed, ...hit } = resolveDamageAfterMitigation(
+  const hit = resolveDamageAfterMitigation(
     prepared,
     effect,
     card,
     finalDamage,
-    criticalResult.critical,
-    {
-      physicalCritReady,
-      gildedSealReady,
-      kingbreaker,
-      blockBypass: effect.ignoreBlock || flashwick ? state.enemyMitigation.block : tolltakerBypass,
-    },
+    effect.ignoreBlock || flashwick ? state.enemyMitigation.block : tolltakerBypass,
   );
+  let nextState = hit.nextState;
+  if (hit.modifiedDamage > 0) {
+    if (gildedSealReady) {
+      nextState = setFlag(nextState, "gildedSealReady", false);
+    } else {
+      if (nextHitCrit) nextState = setFlag(nextState, "nextHitCrit", false);
+      if (hawkEyeCritReady) nextState = setFlag(nextState, "hawkEyeReady", false);
+    }
+    if (physicalCritReady) nextState = setFlag(nextState, "nextPhysicalCrit", false);
+  }
   const bonusFreezeBuildup =
     card &&
     context?.origin !== "companion" &&
     effect.damageType === "freeze" &&
     state.gearEffects.blockedFreezeBuildupAgainstBurning > 0 &&
     state.enemyStatuses.burn > 0
-      ? halveRounded(blockAbsorbed)
+      ? halveRounded(hit.blockAbsorbed)
       : 0;
   return {
     ...hit,
-    blockAbsorbed,
-    nextState:
-      hawkEyeCritReady && !gildedSealReady && hit.modifiedDamage > 0
-        ? setFlag(hit.nextState, "hawkEyeReady", false)
-        : hit.nextState,
+    nextState,
+    critical: criticalResult.critical,
     bonusFreezeBuildup,
   };
 }

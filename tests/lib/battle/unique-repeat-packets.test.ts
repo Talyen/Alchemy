@@ -24,12 +24,19 @@ describe("Unique damage repeats retain the resolved attack", () => {
     expect(result.flags.nextHitLeech).toBe(false);
   });
 
-  it("Returning Gale halves Kingbreaker's added Armor damage along with the Stun packet", () => {
+  it("Kingbreaker adds Armor after a critical and scales it separately on a Returning Gale echo", () => {
     const played = play(
-      battle({ gearEffects: { archeryEchoNextTurn: 1, armorIncreasesStun: 1 }, enemyMitigation: { armor: 8 } }),
-      attack("stun", { tags: ["archery"], effects: [{ kind: "damage", damageType: "stun", amount: 4 }] }),
+      battle({
+        flags: { nextHitCrit: true },
+        gearEffects: { archeryEchoNextTurn: 1, armorIncreasesStun: 1 },
+        enemyMitigation: { armor: 8 },
+      }),
+      attack("stun", { tags: ["archery"], effects: [{ kind: "damage", damageType: "stun", amount: 5 }] }),
     );
-    expect(played.enemyHealth).toBe(988);
-    expect(advanceToPlayerTurn(played).enemyHealth).toBe(982);
+    // The critical doubles the 5 Stun damage, then adds 8 Armor.
+    expect(played.enemyHealth).toBe(982);
+    expect(played.enemyMitigation.armor).toBe(7);
+    // The echo rounds half of 5 to 3, adds half of 7 Armor, then rounds to 7.
+    expect(advanceToPlayerTurn(played).enemyHealth).toBe(975);
   });
 });

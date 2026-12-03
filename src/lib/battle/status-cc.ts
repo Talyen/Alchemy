@@ -1,3 +1,4 @@
+import { writeCombatFlag } from "./action-context";
 import { prepareCcReactions } from "./elemental-reaction-state";
 import { recordEnemyAbilityActivation } from "./battle-metrics";
 import { emitNoticeText, emitStatusText } from "./combat-text-events";
@@ -7,6 +8,7 @@ import {
   BATTLE_CONFIG,
   COLD_EMBRACE_HEALING,
   FREEZE_THRESHOLD_FRACTION,
+  MIN_CC_THRESHOLD_FRACTION,
   STATUS_CONFIG,
   STUN_THRESHOLD_FRACTION,
 } from "../game-constants";
@@ -18,6 +20,7 @@ import { getBattleOutcome } from "./battle-outcome";
 import { applyEnemyHealingWithCombatText } from "./enemy-healing";
 import { isCcControlled, type ActiveCcKeyword } from "./crowd-control-policy";
 
+const BASE_THRESHOLD_FRACTIONS = { stun: STUN_THRESHOLD_FRACTION, freeze: FREEZE_THRESHOLD_FRACTION };
 const CC_TRIGGER_ORDER = ["stun", "freeze"] as const;
 
 export function preventPlayerStunOrFreeze(
@@ -30,25 +33,43 @@ export function preventPlayerStunOrFreeze(
   return { ...state, flags: { ...state.flags, preventStunOrFreeze: false } };
 }
 
-export function finalizeCcSkipTurnDecrement(prev: CcState, next: CcState): CcState {
+export function decrementCcSkipTurns(prev: CcState): CcState {
+  const next = {
+    ...prev,
+    stunSkipTurns: Math.max(0, prev.stunSkipTurns - 1),
+    freezeSkipTurns: Math.max(0, prev.freezeSkipTurns - 1),
+  };
   if (isCcControlled(prev) && !isCcControlled(next)) {
     return { ...next, cooldown: BATTLE_CONFIG.CC_IMMUNITY_DURATION };
   }
   return next;
 }
 
-export interface PlayerCcTriggerInput {
-  state: BattleState;
-  stat: ActiveCcKeyword;
-  stackValue: number;
-  thresholdFraction: number;
-  combatTexts: CombatTextEvent[];
+function startCcSkip(
+  cc: CcState,
+  stat: ActiveCcKeyword,
+  duration: number,
+  target: "player" | "enemy",
+  combatTexts: CombatTextEvent[],
+): CcState {
+  emitNoticeText(
+    combatTexts,
+    target,
+    stat,
+    stat === "stun" ? STATUS_CONFIG.CC_NOTICE_STUN : STATUS_CONFIG.CC_NOTICE_FREEZE,
+  );
+  const skipKey = stat === "stun" ? "stunSkipTurns" : "freezeSkipTurns";
+  return { ...cc, [skipKey]: cc[skipKey] + duration };
 }
 
-export function resolvePlayerCrowdControlTrigger(input: PlayerCcTriggerInput): BattleState {
-  const { state, stat, stackValue, thresholdFraction, combatTexts } = input;
+function resolvePlayerCrowdControlTrigger(
+  state: BattleState,
+  stat: ActiveCcKeyword,
+  combatTexts: CombatTextEvent[],
+): BattleState {
+  const stackValue = state.playerStatuses[stat];
   if (stackValue <= 0) return state;
-  if (state.playerHealth <= 0 || stackValue < state.playerMaxHealth * thresholdFraction) {
+  if (state.playerHealth <= 0 || stackValue < state.playerMaxHealth * BASE_THRESHOLD_FRACTIONS[stat]) {
     return state;
   }
   if (state.playerCC.cooldown > 0) {
@@ -56,19 +77,9 @@ export function resolvePlayerCrowdControlTrigger(input: PlayerCcTriggerInput): B
   }
   const prevented = preventPlayerStunOrFreeze(state, stat, combatTexts);
   if (prevented) return setPlayerStatus(prevented, stat, 0);
-  emitNoticeText(
-    combatTexts,
-    "player",
-    stat,
-    stat === "stun" ? STATUS_CONFIG.CC_NOTICE_STUN : STATUS_CONFIG.CC_NOTICE_FREEZE,
-  );
-  const skipKey = stat === "stun" ? "stunSkipTurns" : "freezeSkipTurns";
   let nextState: BattleState = {
     ...setPlayerStatus(state, stat, 0),
-    playerCC: {
-      ...state.playerCC,
-      [skipKey]: state.playerCC[skipKey] + BATTLE_CONFIG.BASE_CC_DURATION,
-    },
+    playerCC: startCcSkip(state.playerCC, stat, BATTLE_CONFIG.BASE_CC_DURATION, "player", combatTexts),
   };
 
   if (state.gearEffects.armorOnStunOrFreeze > 0) {
@@ -96,55 +107,53 @@ export function resolvePlayerCrowdControlTrigger(input: PlayerCcTriggerInput): B
 }
 
 export function resolvePlayerCrowdControlTriggers(state: BattleState, combatTexts: CombatTextEvent[]): BattleState {
-  // Mirror the enemy guard in tryTriggerEnemyCc: while controlled, new buildup
-  // banks for later instead of extending the skip or firing the other stat on
-  // a follow-up packet of the same attack.
+  // Stun takes priority when both thresholds are met. A skip leaves the other stack untouched.
   for (const stat of CC_TRIGGER_ORDER) {
-    // Stun takes priority; once controlled, bank the other stat for later.
     if (isCcControlled(state.playerCC)) break;
-    state = resolvePlayerCrowdControlTrigger({
-      state,
-      stat,
-      stackValue: state.playerStatuses[stat],
-      thresholdFraction: stat === "stun" ? STUN_THRESHOLD_FRACTION : FREEZE_THRESHOLD_FRACTION,
-      combatTexts,
-    });
+    state = resolvePlayerCrowdControlTrigger(state, stat, combatTexts);
   }
   return state;
 }
 
-export interface EnemyCcTriggerCheckInput {
+interface EnemyCcTriggerCheckInput {
+  state: BattleState;
+  eligibility?: BattleState;
+  stat: ActiveCcKeyword;
   preHitHealth: number;
   setupHealthDamage?: number;
-
-  nextState: BattleState;
-  stat: ActiveCcKeyword;
-  stackValue: number;
-  thresholdFraction: number;
-  ccCooldown: number;
-  skipDuration: number;
   combatTexts: CombatTextEvent[];
 }
 
 export type EnemyCcTriggerResult = { kind: "skip"; state: BattleState } | { kind: "immune"; state: BattleState };
 
-export function tryTriggerEnemyCc(input: EnemyCcTriggerCheckInput): EnemyCcTriggerResult | null {
-  const { preHitHealth, nextState, stat, stackValue, thresholdFraction, ccCooldown, skipDuration, combatTexts } = input;
-  if (getBattleOutcome(nextState) !== null) return null;
-  if (isCcControlled(nextState.enemyCC)) return null;
-  if (preHitHealth <= 0 || stackValue < preHitHealth * thresholdFraction) return null;
-  const cleared = setEnemyStatus(nextState, stat, 0);
-  if (ccCooldown > 0) return { kind: "immune", state: cleared };
-  const skipKey = stat === "stun" ? "stunSkipTurns" : "freezeSkipTurns";
-  const state = {
+export function tryTriggerEnemyCc({
+  state,
+  eligibility = state,
+  stat,
+  preHitHealth,
+  setupHealthDamage = 0,
+  combatTexts,
+}: EnemyCcTriggerCheckInput): EnemyCcTriggerResult | null {
+  if (getBattleOutcome(state) !== null || isCcControlled(state.enemyCC)) return null;
+  const reduction =
+    stat === "stun"
+      ? eligibility.talentEffects.stunThresholdReduction
+      : eligibility.talentEffects.freezeThresholdReduction;
+  const thresholdFraction = Math.max(MIN_CC_THRESHOLD_FRACTION, BASE_THRESHOLD_FRACTIONS[stat] - reduction);
+  if (preHitHealth <= 0 || state.enemyStatuses[stat] < preHitHealth * thresholdFraction) return null;
+  const cleared = setEnemyStatus(state, stat, 0);
+  if (state.enemyCC.cooldown > 0) return { kind: "immune", state: cleared };
+  const extension =
+    stat === "stun" ? state.talentEffects.stunDurationExtension : state.trinketEffects.freezeDurationExtension;
+  const skipped = {
     ...cleared,
-    enemyCC: { ...cleared.enemyCC, [skipKey]: cleared.enemyCC[skipKey] + skipDuration },
+    enemyCC: startCcSkip(cleared.enemyCC, stat, BATTLE_CONFIG.BASE_CC_DURATION + extension, "enemy", combatTexts),
   };
-  emitNoticeText(
-    combatTexts,
-    "enemy",
-    stat,
-    stat === "stun" ? STATUS_CONFIG.CC_NOTICE_STUN : STATUS_CONFIG.CC_NOTICE_FREEZE,
-  );
-  return { kind: "skip", state: prepareCcReactions(state, stat, input.setupHealthDamage ?? 0) };
+  const prepared = prepareCcReactions(skipped, stat, setupHealthDamage);
+  return {
+    kind: "skip",
+    state: eligibility.talentEffects.archeryCritOnCrowdControl
+      ? writeCombatFlag(prepared, "hawkEyeReady", true)
+      : prepared,
+  };
 }
