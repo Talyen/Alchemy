@@ -1198,6 +1198,7 @@ dialog::backdrop {
   color: #f3e4d2;
 }
 .reaction-panel {
+  --symbol-size: clamp(60px, 6.5vw, 90px);
   display: none;
   grid-column: 1/-1;
   grid-row: 2;
@@ -1222,7 +1223,6 @@ dialog::backdrop {
   }
 }
 .ingredients {
-  --symbol-size: clamp(60px, 6.5vw, 90px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
   grid-template-rows: var(--symbol-size) auto;
@@ -1282,7 +1282,7 @@ dialog::backdrop {
   text-align: center;
 }
 .payoff h4 {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   font: 500 clamp(25px, 2.6vw, 40px)/1.12 var(--serif);
   letter-spacing: -0.015em;
   color: #f4dcba;
@@ -1293,12 +1293,8 @@ dialog::backdrop {
   margin-inline: auto;
 }
 @media (width > 660px) {
-  .ingredients,
-  .payoff {
-    display: grid;
-    grid-row: 1 / span 2;
-    grid-template-rows: subgrid;
-    align-self: stretch;
+  .reaction-choice input:checked ~ .reaction-panel {
+    align-items: start;
   }
   .ingredients {
     grid-column: 1;
@@ -1313,15 +1309,15 @@ dialog::backdrop {
     overflow-wrap: anywhere;
   }
   .reaction-arrow {
-    grid-area: 1 / 2;
+    height: var(--symbol-size);
   }
   .payoff {
     grid-column: 3;
     text-align: start;
   }
   .payoff h4 {
-    align-self: center;
-    margin: 0;
+    /* Center the first title line on the icons while keeping the description in flow. */
+    margin-block-start: calc((var(--symbol-size) - 1lh) / 2);
   }
   .payoff p {
     margin: 0;
