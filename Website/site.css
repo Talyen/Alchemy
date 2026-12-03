@@ -1206,8 +1206,8 @@ dialog::backdrop {
 }
 .reaction-choice input:checked ~ .reaction-panel {
   display: grid;
-  grid-template-columns: minmax(230px, 0.85fr) auto minmax(0, 1.3fr);
-  gap: clamp(20px, 4vw, 64px);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px clamp(20px, 4vw, 56px);
   align-items: center;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1259,6 +1259,8 @@ dialog::backdrop {
 }
 .join {
   grid-area: 1 / 2;
+  color: var(--gold);
+  font-size: 26px;
   line-height: 1;
 }
 .ingredient strong {
@@ -1267,10 +1269,14 @@ dialog::backdrop {
   font: 500 20px/1.2 var(--serif);
   text-align: center;
 }
-.join,
 .reaction-arrow {
+  display: grid;
+  place-items: center;
   color: var(--gold);
-  font-size: 26px;
+}
+.reaction-arrow svg {
+  width: 28px;
+  height: 28px;
 }
 .payoff {
   text-align: center;
@@ -1285,6 +1291,41 @@ dialog::backdrop {
   color: #e0d0c2;
   max-width: 52ch;
   margin-inline: auto;
+}
+@media (width > 660px) {
+  .ingredients,
+  .payoff {
+    display: grid;
+    grid-row: 1 / span 2;
+    grid-template-rows: subgrid;
+    align-self: stretch;
+  }
+  .ingredients {
+    grid-column: 1;
+    grid-template-columns: var(--symbol-size) 24px var(--symbol-size);
+    width: auto;
+    column-gap: clamp(10px, 2vw, 32px);
+    justify-self: end;
+  }
+  .ingredient strong {
+    width: max-content;
+    max-width: calc(var(--symbol-size) + 2rem);
+    overflow-wrap: anywhere;
+  }
+  .reaction-arrow {
+    grid-area: 1 / 2;
+  }
+  .payoff {
+    grid-column: 3;
+    text-align: start;
+  }
+  .payoff h4 {
+    align-self: center;
+    margin: 0;
+  }
+  .payoff p {
+    margin: 0;
+  }
 }
 @media (max-width: 660px) {
   .glossary dl {
@@ -1309,7 +1350,6 @@ dialog::backdrop {
   }
   .reaction-arrow {
     justify-self: center;
-    line-height: 1;
     transform: rotate(90deg);
   }
 }

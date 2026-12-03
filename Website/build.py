@@ -300,7 +300,7 @@ def cards_section(t, lang):
 <input type="radio" id="{radio}" name="reaction" aria-controls="{radio}-panel" {"checked" if index == 0 else ""}>
 <label for="{radio}">{title}</label>
 <div class="reaction-panel" id="{radio}-panel" role="region" aria-label="{title}"><div class="ingredients">{first_type}<span class="join" aria-hidden="true">+</span>{second_type}</div>
-<span class="reaction-arrow" aria-hidden="true">→</span><div class="payoff"><h4>{title}</h4><p>{keyword_text(t, lang, t["reaction"+name+"Desc"])}</p></div></div></div>''')
+<span class="reaction-arrow" aria-hidden="true">{icon("arrow")}</span><div class="payoff"><h4>{title}</h4><p>{keyword_text(t, lang, t["reaction"+name+"Desc"])}</p></div></div></div>''')
     return f'''<section class="charcoal block" id="game" aria-labelledby="cards-heading"><div class="shell">
 <div class="section-title"><h2 id="cards-heading">{t["cardsTitle"]}</h2></div>
 <p class="section-intro">{keyword_text(t, lang, intro)}</p>
