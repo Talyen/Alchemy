@@ -153,41 +153,16 @@ export function getShopRefreshPrice(
   return basePrice;
 }
 
-function computeServicePrice(
-  basePrice: number,
-  freeTrait: EncounterRewardTraitId,
-  modifiers: readonly EncounterRewardTraitId[],
-  talentDiscount: number,
-  homesteadDiscount: number,
+const SHOP_SERVICE_POLICY = {
+  removeCard: { basePrice: SHOP_REMOVE_PRICE, freeTrait: "clean-slate", discount: "removeCardDiscount" },
+  preparePotion: { basePrice: ALCHEMIST_MIX_PRICE, freeTrait: "open-kitchen", discount: "mixPotionDiscount" },
+} as const;
+
+export function getShopServicePrice(
+  service: keyof typeof SHOP_SERVICE_POLICY,
+  { modifiers, talentEffects, homesteadEffects }: ShopDiscounts,
 ): number {
+  const { basePrice, freeTrait, discount } = SHOP_SERVICE_POLICY[service];
   if (modifiers.includes(freeTrait)) return 0;
-  return Math.max(0, basePrice - (talentDiscount + homesteadDiscount));
-}
-
-export function computeRemoveCardPrice(
-  talentEffects: TalentEffectManifest,
-  modifiers: readonly EncounterRewardTraitId[] = [],
-  homesteadDiscount = 0,
-): number {
-  return computeServicePrice(
-    SHOP_REMOVE_PRICE,
-    "clean-slate",
-    modifiers,
-    talentEffects.removeCardDiscount,
-    homesteadDiscount,
-  );
-}
-
-export function computeMixPotionPrice(
-  talentEffects: TalentEffectManifest,
-  modifiers: readonly EncounterRewardTraitId[] = [],
-  homesteadDiscount = 0,
-): number {
-  return computeServicePrice(
-    ALCHEMIST_MIX_PRICE,
-    "open-kitchen",
-    modifiers,
-    talentEffects.mixPotionDiscount,
-    homesteadDiscount,
-  );
+  return Math.max(0, basePrice - (talentEffects[discount] + homesteadEffects[discount]));
 }

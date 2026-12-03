@@ -23,16 +23,6 @@ interface VictoryGoldResult {
   persistedGold: number;
 }
 
-const COMPANION_REWARD_TRAITS: readonly EncounterRewardTraitId[] = [
-  "companion",
-  "fletched",
-  "wishkeeper",
-  "kindred-spoils",
-];
-
-export const shouldGrantCompanionReward = (modifiers: EncounterRewardTraitId[]): boolean =>
-  COMPANION_REWARD_TRAITS.some((id) => modifiers.includes(id));
-
 export const shouldGrantAlchemistReward = (modifiers: EncounterRewardTraitId[]): boolean =>
   modifiers.includes("alchemist");
 

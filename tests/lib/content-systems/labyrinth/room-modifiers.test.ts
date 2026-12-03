@@ -13,7 +13,7 @@ import { LabyrinthMapSchema } from "@/lib/validation/save-schemas/labyrinth-sche
 import { keywordDefinitions } from "@/lib/game-data";
 import { findMysteryEvent, mysteryPool, pickResolvedMysteryEvent } from "@/lib/mystery";
 import { emptyHydratedMysteryVisit, hydrateMysteryVisit, serializeMysteryVisit } from "@/lib/active-run-session";
-import { getCompanionCardChoices } from "@/features/alchemy/run-loop/navigation/reward-flow";
+import { getVictoryBonusCardChoices } from "@/features/alchemy/run-loop/navigation/reward-offers";
 import { getCardKeywords } from "@/lib/game-data/keywords";
 import { seededRng } from "../../../fixtures/rng";
 
@@ -136,7 +136,7 @@ describe("Labyrinth support rules", () => {
     ["wishkeeper", "wish"],
     ["kindred-spoils", "nature"],
   ] as const)("%s uses the existing bonus card reward with matching cards", (id, theme) => {
-    const cards = getCompanionCardChoices(seededRng(17), [id]);
+    const cards = getVictoryBonusCardChoices(seededRng(17), [id])!;
     expect(cards).toHaveLength(3);
     expect(cards.every((card) => getCardKeywords(card).includes(theme))).toBe(true);
   });

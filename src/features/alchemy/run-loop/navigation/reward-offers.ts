@@ -53,22 +53,26 @@ export function getRandomPotionCard(rng: () => number): BattleCard | null {
   return potion;
 }
 
-export function getCompanionCardChoices(
+// Earlier themes take precedence when a room has multiple bonus-card traits.
+const BONUS_CARD_THEMES = [
+  ["fletched", "archery"],
+  ["wishkeeper", "wish"],
+  ["kindred-spoils", "nature"],
+  ["companion", "companion"],
+] as const;
+
+export function getVictoryBonusCardChoices(
   rng: () => number,
-  modifiers: readonly EncounterRewardTraitId[] = ["companion"],
-): BattleCard[] {
-  const theme = modifiers.includes("fletched")
-    ? "archery"
-    : modifiers.includes("wishkeeper")
-      ? "wish"
-      : modifiers.includes("kindred-spoils")
-        ? "nature"
-        : "companion";
-  const companions =
-    theme === "companion"
-      ? getOfferableCardPoolView().filter(isCompanionSummonCard)
-      : getOfferableCardPoolView().filter((card) => cardHasKeyword(card, theme));
-  return sampleItems(companions, LABYRINTH_REWARD_CONFIG.companionCardChoices, rng);
+  modifiers: readonly EncounterRewardTraitId[],
+): BattleCard[] | null {
+  for (const [trait, theme] of BONUS_CARD_THEMES) {
+    if (!modifiers.includes(trait)) continue;
+    const pool = getOfferableCardPoolView();
+    const eligible =
+      theme === "companion" ? pool.filter(isCompanionSummonCard) : pool.filter((card) => cardHasKeyword(card, theme));
+    return sampleItems(eligible, LABYRINTH_REWARD_CONFIG.bonusCardChoices, rng);
+  }
+  return null;
 }
 
 const HOARD_FILTERS: Partial<Record<EncounterRewardTraitId, (base: (typeof gearBaseItemList)[number]) => boolean>> = {

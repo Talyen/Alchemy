@@ -19,7 +19,7 @@ import {
   createShopPurchaseActions,
   createShopRefreshAction,
 } from "./shop-commands-core";
-import { computeRemoveCardPrice, draftShopDiscounts, getShopBuyPrice, readShopDiscounts } from "./shop-pricing";
+import { draftShopDiscounts, getShopBuyPrice, getShopServicePrice, readShopDiscounts } from "./shop-pricing";
 import { merchantShopPoolView, resampleCardShopOfferings } from "./shop-state-init";
 
 export function createMerchantShopCommands(gameSession: GameSession) {
@@ -33,10 +33,7 @@ export function createMerchantShopCommands(gameSession: GameSession) {
     },
     gameSession,
   );
-  const getRemoveCardPrice = () => {
-    const { talentEffects, homesteadEffects, modifiers } = readShopDiscounts(gameSession);
-    return computeRemoveCardPrice(talentEffects, modifiers, homesteadEffects.removeCardDiscount);
-  };
+  const getRemoveCardPrice = () => getShopServicePrice("removeCard", readShopDiscounts(gameSession));
   const getRefreshPrice = createGetRefreshPrice("shop", gameSession);
 
   function removeCard(index: number): boolean {
@@ -44,8 +41,7 @@ export function createMerchantShopCommands(gameSession: GameSession) {
       "shop",
       (draft) => {
         const state = readActivityData(snapshotTransactionValue(draft.session.activity), "shop");
-        const { talentEffects, homesteadEffects, modifiers } = draftShopDiscounts(draft);
-        const price = computeRemoveCardPrice(talentEffects, modifiers, homesteadEffects.removeCardDiscount);
+        const price = getShopServicePrice("removeCard", draftShopDiscounts(draft));
         const run = draft.run.activeRun;
         if (state.removeUsed || !isValidDeckIndex(index, run.runDeck.length) || readDraftGold(draft) < price) {
           return { committed: false, price, value: null };

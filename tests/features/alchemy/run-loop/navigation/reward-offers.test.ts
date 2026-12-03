@@ -1,6 +1,6 @@
 import * as gameData from "@/lib/game-data";
 import { expect, it, vi } from "vitest";
-import { createRewardOffer, getCompanionCardChoices } from "@/features/alchemy/run-loop/navigation/reward-offers";
+import { createRewardOffer, getVictoryBonusCardChoices } from "@/features/alchemy/run-loop/navigation/reward-offers";
 import { trinketLibrary } from "@/lib/game-data";
 import { gearDefinitions } from "@/lib/gear";
 
@@ -51,11 +51,20 @@ it("Companion offers recognize summons inside Chance and delayed effects", () =>
     .mockReturnValue([conditional, delayed, gameData.cardById.slash!]);
   try {
     expect(
-      getCompanionCardChoices(() => 0.5)
+      getVictoryBonusCardChoices(() => 0.5, ["companion"])!
         .map((card) => card.id)
         .sort(),
     ).toEqual(["conditional-summon", "delayed-summon"]);
   } finally {
     pool.mockRestore();
   }
+});
+
+it("skips unrelated traits without a draw and keeps bonus-card precedence independent of modifier order", () => {
+  const rng = vi.fn(() => 0.5);
+  expect(getVictoryBonusCardChoices(rng, ["generous"])).toBeNull();
+  expect(rng).not.toHaveBeenCalled();
+  const archery = getVictoryBonusCardChoices(rng, ["fletched"]);
+  expect(archery).toHaveLength(3);
+  expect(getVictoryBonusCardChoices(rng, ["companion", "kindred-spoils", "wishkeeper", "fletched"])).toEqual(archery);
 });
