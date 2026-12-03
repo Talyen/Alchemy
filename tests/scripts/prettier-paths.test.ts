@@ -10,7 +10,7 @@ describe("prettier-paths", () => {
         "Docs/ARCHITECTURE.md",
         "oxlint.config.ts",
         "src/App.tsx",
-        "Raw Assets/foo.png",
+        "assets/sources/2d Assets/foo.png",
         ".github/workflows/ci.yml",
         ".agents/skills/verifier/SKILL.md",
         "performance/catalog.json",

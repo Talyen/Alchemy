@@ -184,7 +184,7 @@ jobs:
               - "public/site.webmanifest"
               - "public/Music/**"
               - "src/lib/game-data/assets.generated.ts"
-              - "src/lib/game-data/gear-art.generated.ts"
+              - "src/lib/game-data/catalog-art.ts"
   lint:
     runs-on: ubuntu-latest
     steps:

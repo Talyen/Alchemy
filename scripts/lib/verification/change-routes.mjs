@@ -120,6 +120,7 @@ const ROUTES = Object.freeze([
       "scripts/lib/write-text-if-changed.mjs",
       "desktop/icons/**",
       "src/assets/optimized/**",
+      "src/assets/boss-idles/**",
       "public/sounds/**",
       "public/Music/**",
       "public/favicon*",
