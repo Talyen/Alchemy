@@ -21,9 +21,8 @@ export async function syncGenerated({ check = false, artOnly = false, gearOnly =
 function printHelp() {
   console.log(`Usage: node scripts/sync-generated.mjs [--check] [--art-only|--gear-only|--version-only]
   Default syncs the art registry + version metadata.
-  Fine-grained syncs (npm run sync:art / sync:gear-art / sync:version forward here):
-    --art-only      Sync assets.generated.ts (Gear register eagerly from catalogs)
-    --gear-only     Compatibility alias for --art-only
+    --art-only      Sync assets.generated.ts (npm run sync:art)
+    --gear-only     Compatibility alias for --art-only (npm run sync:gear-art)
     --version-only  Sync metadata.generated.ts only`);
 }
 

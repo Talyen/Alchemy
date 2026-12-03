@@ -286,22 +286,24 @@ and then referenced by `src/lib/audio/sound-registry.ts` or the owning audio mod
 
 ## Add or replace music
 
-Select source paths and stable output filenames in `scripts/assets/music-assets.mjs`. Music is copied without transcoding into
-`public/Music/`. The optimizer removes files without a corresponding source;
-there is no curated-source exception for music. Filenames are validated for
-duplicates and supported extensions by `scripts/assets/music-assets.mjs`. Output targets must be basenames, and their extensions must match the selected source because this pipeline does not transcode.
-Register playable tracks in `MUSIC_CATALOG` in `src/lib/audio/music-catalog.ts`. Its
-`allRegisteredMusicFiles()` list is cross-checked against `public/Music/` by
-`tests/lib/audio/audio-assets.test.ts`.
+Select tracks in `scripts/assets/music-assets.mjs` and register playable tracks in
+`MUSIC_CATALOG` in `src/lib/audio/music-catalog.ts`. Music is copied to `public/Music/`.
+Each target must be a unique basename with the source's supported extension. Preparation
+removes unselected files. The audio asset test checks `allRegisteredMusicFiles()` against
+the prepared directory.
 
 ## Authoring models
 
-Three authoring shapes coexist by design:
+Manifests select files explicitly. Adding a master to a source folder does not select it.
 
-- **Static manifest** — `scripts/assets/{core,card,content,talent}-assets.mjs` declare `{source,target,width,quality}`. Art manifests use `artGroup()` from `scripts/assets/art-group.mjs` to share a folder relative to `2d Assets/Game Sources`, an `ART_PRESETS` entry, and optional transparency requirements across explicit `[sourceFilename, targetFilename, optionalPresetOverride]` rows. Nested source paths are allowed; targets remain explicit basenames. Adding files to the source folder never adds selections. Every target is explicitly registered and validated for duplicate targets and export names; shared sources may produce distinct targets. Width/quality presets, Sharp defaults, schema version, and audio settings live in `scripts/assets/asset-constants.mjs`.
-- **Explicit Gear and Music selections** — `scripts/assets/gear-assets.mjs` expands each selected item into Basic and Astral art using the canonical Gear filename owner. Music and sound manifests use `assetGroup()` from `scripts/assets/asset-group.mjs`: string selections retain source basenames (sounds use `.ogg`), while tuples pin renamed targets. `artGroup()` uses that same expansion with art presets. Selections never scan directories. Adding files to `assets/sources/` does not change the selected inventory. Every output directory is fully managed; unregistered outputs are swept only after successful preparation. All current sound masters live under `assets/sources/`; OGG masters are copied unchanged and receive MP3 fallbacks.
-
-- **Sound manifest** — `scripts/assets/sound-assets.mjs` lists `generatedSoundAssets` (selected WAV and OGG masters) plus the legacy `curatedSoundFiles` fallback (currently empty; all production masters are repo-local). Conversion and fallback behavior follow [sound preparation](#add-or-replace-sound). The optimizer owns `public/sounds/` and tags each hash manifest entry with `owner: generated|curated`.
+- Art uses `artGroup()` to share a folder under `2d Assets/Game Sources`, an `ART_PRESETS` entry
+  and optional transparency requirements. Each row names a source, target basename and optional
+  preset override. Nested sources and multiple targets per source are supported. Targets and generated
+  export names must be unique.
+- Gear expands each selected item into Basic and Astral art using `gear-filenames.mjs`.
+- Music and sound use `assetGroup()`. A string retains the source basename (sound uses an `.ogg`
+  extension), and a tuple supplies an explicit target. The sound registry separates source-backed
+  entries from `curatedSoundFiles`, currently empty. See [sound preparation](#add-or-replace-sound).
 
 ## Pipeline publication and failures
 
@@ -317,23 +319,21 @@ advance its barrel even when another pipeline fails. Version stamping is an
 independent step governed by [release setup](./RELEASE_SETUP.md); art and version
 sync failures are reported together. Partial success never makes the run pass.
 
-Each pipeline publishes its complete hash manifest only after processing succeeds.
-Discovery/processing failure preserves the previous manifest and skips orphan
-removal; successful individual outputs may already have advanced. Each transform
-writes a temporary sibling and replaces its output only on success, removing
-partial temporaries after interruption. Cleanup follows manifest publication and
-cannot roll it back if deletion fails. Missing cleanup directories are no-ops.
+Art, sound and music publish their manifests after all entries succeed. A processing failure
+preserves the previous manifest and skips orphan removal, though individual outputs may already
+have advanced. Transforms stage output before replacement. Boss video preparation checkpoints
+each completed master's variants so interrupted jobs can resume. [Boss battle idle clips](#boss-battle-idle-clips)
+covers that workflow. Cleanup follows publication. A missing cleanup directory is harmless,
+and a cleanup failure leaves the published manifest in place.
 
-During optimization, missing/malformed JSON manifests are cache misses. Other
-filesystem errors retain their code and path and fail preparation: unreadable
-sources/manifests, invalid path types, and failed directory reads/deletions are
-not cache misses. Missing outputs are stale. Check mode performs no publication
-or cleanup and verifies output hashes after partial runs.
+During optimization, missing or malformed JSON manifests are cache misses. Other filesystem
+errors fail preparation with the original code and path. Missing outputs are stale.
+Check mode verifies output hashes and performs no publication or cleanup.
 
-Hash entries contain `hash`, `outputHash` and optional sound `owner` only. The next
-successful preparation removes filesystem metadata without changing digests or
-re-encoding unchanged media. Legacy string hashes or missing output digests need
-regeneration for full freshness validation.
+Prepared entries record `hash`, `outputHash`, `selectionHash` and, for sound, `owner`.
+Preparation drops old filesystem metadata when rewriting a manifest and can reuse unchanged
+media with matching source and output hashes. Legacy string hashes and entries missing
+an output digest require regeneration for full freshness validation.
 
 ### Strict generated-art inputs
 

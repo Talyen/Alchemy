@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { readArtManifest } from "../../scripts/assets/sync-generated-helpers.mjs";
+import { readArtManifest } from "../../scripts/sync-art-barrels.mjs";
 import { describe, expect, it } from "vitest";
 import { staticAssets, validateAssetRegistry } from "../../scripts/assets/asset-manifest.mjs";
 import { ART_PRESETS } from "../../scripts/assets/asset-constants.mjs";

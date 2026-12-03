@@ -26,25 +26,19 @@ quality targets, setup and retained bundles; these tools do not enter the game b
 
 ## Assets
 
-[WORKFLOWS-ASSETS](../Docs/WORKFLOWS-ASSETS.md) owns authoring commands and the
-choice between fast generated checks and prepared-output verification.
-Asset and synchronization CLIs validate selectors before writing, including in
-skip mode; keep that validation at each entry point.
+Use the [asset workflow](../Docs/WORKFLOWS-ASSETS.md#asset-lifecycle) to choose an authoring command
+or freshness check. Asset and sync commands validate selectors before writing, including in skip mode.
 
-| Concern                                    | Implementation owner                                                                                                                                                                                                                                                                                                                                       |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Asset CLI and preparation                  | `assets.mjs` → `prepare-assets.mjs` (canonical surface; `npm run assets:check` is the local source check; `assets:check:outputs` adds `--outputs-only` for CI; direct `optimize-*.mjs` calls are the supported iteration shortcut behind `assets:optimize[:art\|:sounds\|:music]`)                                                                         |
-| Art, sound, and music optimization         | `assets/optimize-pipelines.mjs` → `optimize-assets.mjs`, `optimize-sounds.mjs`, `optimize-music.mjs` via `assets/asset-pipeline-runner.mjs`                                                                                                                                                                                                                |
-| Generated art barrels and version metadata | `sync-generated.mjs` → `sync-art-barrels.mjs`, `sync-version-metadata.mjs` (`sync:art` syncs the general art barrel; Gear use eager catalog registration; `sync:gear-art` aliases the art sync; `sync:version` stamps the build version alone; asset preparation syncs art barrels and version metadata independently; `assets:check` only validates them) |
-| Fast generated-output validation           | `sync-generated.mjs --check`                                                                                                                                                                                                                                                                                                                               |
-| Read-only prepared-output freshness        | `assets.mjs --check` → `check-prepared-assets.mjs` (partial-failure `prepare` advances barrels when art succeeds; `check` is all-or-nothing)                                                                                                                                                                                                               |
+| Operation                    | Implementation                                                                                                                                                   |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Prepare media                | `assets.mjs` dispatches to `prepare-assets.mjs`. `assets/optimize-pipelines.mjs` schedules the art, sound, music and boss idle optimizers.                       |
+| Check media                  | `check-prepared-assets.mjs` coordinates source freshness checks. Its outputs-only mode uses `assets/check-asset-outputs.mjs`.                                    |
+| Sync or check generated code | `sync-generated.mjs` selects `sync-art-barrels.mjs`, `sync-version-metadata.mjs`, or both. The art command reads the prepared manifest and writes named exports. |
 
-Shared: `assets/asset-constants.mjs` (tuning, `MANAGED_DIRS` managed outputs — the manifest is the complete inventory, no directory exceptions), `assets/asset-pipeline-runner.mjs` (pipeline paths, output-dir creation, source reads, freshness, failure normalization),
-`assets/asset-manifest-cache.mjs` (freshness,
-check-mode `ENOENT` maps to stale errors),
-`lib/process-helpers.mjs` (generic `targetErrorHandler`, `failedResult`),
-`assets/gear-filenames.mjs` (single owner for gear slugging/patterns, slot IDs, WebP/gear classification), `assets/music-assets.mjs` (music filename registry).
-Manifest paths derive from `MANAGED_DIRS` + `MANIFEST_BASENAME` via `getManagedManifestPath` (`getOptimizedManifestPath` is the art-specific alias used by barrel sync).
+Under `scripts/assets/`, `asset-sources.mjs` resolves masters, `asset-constants.mjs` owns
+transform settings and managed directories, and `asset-manifest-cache.mjs` owns hashes and manifest publication.
+`asset-pipeline-runner.mjs` runs manifest entries for art, music and the OGG sound phase.
+`optimize-boss-idles.mjs` in the parent directory checkpoints each completed master.
 
 ## Agent owner lookup
 
