@@ -102,6 +102,7 @@ export interface PlayerTurnTransitionOptions {
   preserveBlock?: boolean;
   manaAtTurnEnd?: number;
   frozenEnemySkipMana?: number;
+  enemyImmunityStarted?: boolean;
 }
 
 function resetPlayerTurnState(state: BattleState, options?: PlayerTurnTransitionOptions): BattleState {
@@ -119,7 +120,9 @@ function resetPlayerTurnState(state: BattleState, options?: PlayerTurnTransition
     ...state,
     turn: state.turn + 1,
     playerCC: { ...state.playerCC, cooldown: Math.max(0, state.playerCC.cooldown - 1) },
-    enemyCC: { ...state.enemyCC, cooldown: Math.max(0, state.enemyCC.cooldown - 1) },
+    enemyCC: options?.enemyImmunityStarted
+      ? state.enemyCC
+      : { ...state.enemyCC, cooldown: Math.max(0, state.enemyCC.cooldown - 1) },
     playerStatuses: {
       ...state.playerStatuses,
       thorns: hasEncounterBenefit(state, "bramblecoat")

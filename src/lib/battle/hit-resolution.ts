@@ -142,7 +142,7 @@ function resolveCardHit(
   request = { ...request, forgeTriggers: request.forgeTriggers ?? new Set<string>() };
   const { card, effect, resolvedDamage: modifiedDamage, blockAbsorbed = 0, onDamageDealt } = request;
   const companionAttack = request.origin === "companion";
-  const eligibility = state;
+  const eligibility = request.eligibility ?? state;
   // Eligibility precedes purge, but Health facts describe the target after purge.
   const purged = resolveAttackPurgeHit(state, combatTexts);
   const prePurgeState = settleReactions?.(purged, combatTexts) ?? purged;
@@ -158,7 +158,6 @@ function resolveCardHit(
   if (
     card?.tags?.includes("archery") &&
     !companionAttack &&
-    modifiedDamage > 0 &&
     state.talentEffects.archeryDamageBonus > 0 &&
     !nextState.flags.piercingShotUsedThisTurn
   ) {

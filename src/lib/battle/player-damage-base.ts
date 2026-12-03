@@ -76,6 +76,7 @@ function computeBaseRawAmount(
   card?: BattleCard,
 ): number {
   let amount = getAttackAmountWithForge(state, effect);
+  if (state.action?.source === "repeat" && (effect.equalToBlock || effect.equalToArmor)) amount += effect.amount;
   if (card?.tags?.includes("archery")) {
     if (amount > 0) {
       if (!state.flags.piercingShotUsedThisTurn) amount += state.talentEffects.archeryDamageBonus;
