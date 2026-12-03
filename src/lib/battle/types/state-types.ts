@@ -24,7 +24,7 @@ import type { UniqueGearBattleState } from "../unique-gear-state";
 
 export type { TrinketManifest };
 
-interface PendingTurnStartPulse {
+export interface PendingTurnStartPulse {
   trigger?: "enemy-attack";
   sourceCard?: Pick<BattleCard, "id" | "consume" | "tags">;
   remainingTurns: number;

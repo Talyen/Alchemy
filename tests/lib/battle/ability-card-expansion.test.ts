@@ -73,17 +73,24 @@ describe("general-pool ability cards", () => {
     expect(crystal.exhausted.some((card) => card.id === "crack-crystal")).toBe(true);
   });
 
-  it("keeps delayed hits separate from the next actual enemy attack", () => {
-    const armed = play("poison-trap");
-    const haste = advanceToPlayerTurn(armed, [], { preserveBlock: true });
-    expect(haste.enemyHealth).toBe(50);
+  it("fires Slow Fuse on the Haste turn and keeps Poison Trap for the next enemy attack", () => {
+    const state = baseline({
+      hand: [cardById["poison-trap"]!, cardById["slow-fuse"]!],
+      playerStatuses: { haste: 1 },
+    });
+    const trapped = playBattleCardResolved(state, "poison-trap", 0).state;
+    const armed = playBattleCardResolved(trapped, "slow-fuse", 0).state;
+    expect(armed.enemyHealth).toBe(50);
+
+    const extraTurn = endPlayerTurn(armed);
+    expect(extraTurn.kind).toBe("haste");
+    expect(extraTurn.state.enemyHealth).toBe(46);
+    expect(extraTurn.state.pendingTurnStartEffects).toEqual(trapped.pendingTurnStartEffects);
+
     const attack = makeTestCard({ effects: [enemyHit, enemyHit] });
-    const sprung = applyEnemyAbility(haste, attack, []);
-    expect(sprung.enemyHealth).toBe(47);
+    const sprung = applyEnemyAbility(extraTurn.state, attack, []);
+    expect(sprung.enemyHealth).toBe(43);
     expect(sprung.pendingTurnStartEffects).toEqual([]);
-    const fuse = play("slow-fuse");
-    expect(fuse.enemyHealth).toBe(50);
-    expect(advanceToPlayerTurn(fuse).enemyHealth).toBe(46);
   });
 
   it("restores a lethal Poison Trap and expires a trap after a skipped enemy turn", () => {
@@ -260,7 +267,7 @@ describe("general-pool ability cards", () => {
 
   it("carries Mana once and preserves Stand Firm’s Block through a Haste turn", () => {
     const retained = play("stand-firm", { playerStatuses: { block: 8 } });
-    const haste = advanceToPlayerTurn(retained, [], { preserveBlock: true });
+    const haste = advanceToPlayerTurn(retained, [], { hasteTurn: true });
     expect(haste.flags.keepBlock).toBe(true);
     expect(haste.playerStatuses.armor).toBe(2);
     const next = advanceToPlayerTurn(haste);

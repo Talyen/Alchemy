@@ -1,5 +1,4 @@
-import { applyCardEffects } from "./effect-handlers";
-import { resolveSecondaryAction } from "./action-context";
+import { resolveScheduledCardEffects } from "./effect-handlers";
 import { resolveBattleSequence } from "./battle-sequence";
 import { resolvePendingBattleReactions } from "./enemy-attack-damage";
 import {
@@ -73,26 +72,7 @@ function resolveEnemyEffect(
           ...state,
           pendingTurnStartEffects: state.pendingTurnStartEffects.filter((pulse) => !context.armedTraps.has(pulse)),
         };
-        state = resolveSecondaryAction(state, "delayed-card", (current) => {
-          for (const trap of traps) {
-            if (getBattleOutcome(current) !== null) break;
-            current = applyCardEffects(
-              current,
-              {
-                id: "poison-trap",
-                title: "Poison Trap",
-                art: "",
-                descriptionLines: [],
-                cost: 0,
-                ...trap.sourceCard,
-                effects: trap.effects,
-              },
-              combatTexts,
-              { manaAtStart: current.mana, origin: "triggered-card" },
-            );
-          }
-          return current;
-        });
+        state = resolveScheduledCardEffects(state, traps, combatTexts, { id: "poison-trap", title: "Poison Trap" });
       }
       return getBattleOutcome(state) === null ? applyAbilityDamage(state, effect, context, combatTexts) : state;
     }

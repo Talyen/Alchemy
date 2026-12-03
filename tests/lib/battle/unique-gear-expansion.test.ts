@@ -196,7 +196,7 @@ describe("Unique Gear expansion", () => {
       gearEffects: { blockProtectedPerUnspentMana: 2 },
     });
     expect(advanceToPlayerTurn(state).playerStatuses.block).toBe(expected);
-    expect(advanceToPlayerTurn(state, [], { preserveBlock: true }).playerStatuses.block).toBe(10);
+    expect(advanceToPlayerTurn(state, [], { hasteTurn: true }).playerStatuses.block).toBe(10);
   });
 
   it("Stillwater takes the strongest retention and activates ordinary retention riders without a Block gain", () => {
