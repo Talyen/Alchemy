@@ -1,21 +1,11 @@
 import { performance } from "node:perf_hooks";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import {
-  closeSync,
-  existsSync,
-  fstatSync,
-  mkdirSync,
-  openSync,
-  readFileSync,
-  renameSync,
-  statSync,
-  unlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { withReportServer } from "./lib/vite-report-server.mjs";
 import { readBalanceShards } from "./lib/balance-shards.mjs";
+import { holdBalanceLock } from "./lib/balance-lock.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const checkpoint = resolve(root, process.env.ALCHEMY_BALANCE_CHECKPOINT ?? "reports/balance-batches");
@@ -86,30 +76,7 @@ function writeAtomic(path, value) {
   renameSync(temp, path);
 }
 
-mkdirSync(checkpoint, { recursive: true });
-const lockPath = resolve(checkpoint, ".lock");
-let lock;
-try {
-  lock = openSync(lockPath, "wx");
-} catch (error) {
-  if (error.code === "EEXIST")
-    throw new Error(`Checkpoint is locked: ${lockPath}. Verify its owner before recovery.`, { cause: error });
-  throw error;
-}
-writeFileSync(lock, JSON.stringify({ pid: process.pid }));
-function releaseLock() {
-  if (lock === undefined) return;
-  const owned = fstatSync(lock);
-  closeSync(lock);
-  lock = undefined;
-  try {
-    const current = statSync(lockPath);
-    if (current.dev === owned.dev && current.ino === owned.ino) unlinkSync(lockPath);
-  } catch (error) {
-    if (error.code !== "ENOENT") throw error;
-  }
-}
-process.once("exit", releaseLock);
+holdBalanceLock(resolve(checkpoint, ".lock"), "Checkpoint");
 process.once("SIGINT", () => process.exit(130));
 process.once("SIGTERM", () => process.exit(143));
 

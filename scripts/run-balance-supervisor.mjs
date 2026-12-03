@@ -1,8 +1,9 @@
 import { performance } from "node:perf_hooks";
 import { spawn, execFileSync } from "node:child_process";
-import { closeSync, fstatSync, mkdirSync, openSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { holdBalanceLock } from "./lib/balance-lock.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 if (
@@ -18,30 +19,8 @@ const commonDir = resolve(
 );
 const lane = process.env.ALCHEMY_HEAVY_LANE ?? resolve(dirname(commonDir), "..", ".coordination/heavy_lane.py");
 const owner = process.env.ALCHEMY_BALANCE_OWNER ?? `balance-supervisor-${process.pid}`;
-mkdirSync(checkpoint, { recursive: true });
-const lockPath = resolve(checkpoint, ".supervisor.lock");
-let lock;
-try {
-  lock = openSync(lockPath, "wx");
-} catch (error) {
-  if (error.code === "EEXIST")
-    throw new Error(`Supervisor is locked: ${lockPath}. Verify its owner before recovery.`, { cause: error });
-  throw error;
-}
-writeFileSync(lock, JSON.stringify({ pid: process.pid, owner }));
-function release() {
-  if (lock === undefined) return;
-  const owned = fstatSync(lock);
-  closeSync(lock);
-  lock = undefined;
-  try {
-    const current = statSync(lockPath);
-    if (current.dev === owned.dev && current.ino === owned.ino) unlinkSync(lockPath);
-  } catch (error) {
-    if (error.code !== "ENOENT") throw error;
-  }
-}
-process.once("exit", release);
+holdBalanceLock(resolve(checkpoint, ".supervisor.lock"), "Supervisor", owner);
+
 function checkpointProgress(dir) {
   let progress = "";
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
