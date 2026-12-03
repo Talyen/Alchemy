@@ -270,7 +270,7 @@ describe("reusable evasion", () => {
       expect(state.exhausted).not.toContainEqual(expect.objectContaining({ id: "feint" }));
       expect(state.playerStatuses.forge).toBe(0);
       expect(state.flags.dodgeNextAttackChance).toBe(50);
-      expect(state.playerStatuses.block).toBe(before.playerStatuses.block + 3);
+      expect(state.playerStatuses.block).toBe(before.playerStatuses.block);
       const dodged = applyEnemyAbility({ ...state, rng: () => 0.4 }, cardById.slash!, []);
       expect(dodged.playerHealth).toBe(state.playerHealth);
       expect(dodged.flags.dodgeNextAttackChance).toBe(0);
@@ -296,9 +296,7 @@ describe("reusable evasion", () => {
     const dodged = applyEnemyAbility({ ...result, rng: () => 0.99 }, cardById.slash!, []);
     expect(dodged.playerHealth).toBe(result.playerHealth);
     expect(dodged.flags.dodgeNextAttack).toBe(false);
-    expect(applyEnemyAbility(dodged, cardById.slash!, []).playerStatuses.block).toBeLessThan(
-      dodged.playerStatuses.block,
-    );
+    expect(applyEnemyAbility(dodged, cardById.slash!, []).playerHealth).toBeLessThan(dodged.playerHealth);
   });
 
   it("Flashpoint preserves The Knight's Answer for the following paid Physical card", () => {

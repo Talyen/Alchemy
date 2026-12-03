@@ -336,7 +336,13 @@ export function dealDamageToEnemy(
   );
   if (isPlayerDefeated(result)) return result;
   if (packet.reduceNextHitOnContact && result.enemyHealth > 0)
-    result = { ...result, flags: { ...result.flags, gutPunchReduction: packet.reduceNextHitOnContact } };
+    result = {
+      ...result,
+      flags: {
+        ...result.flags,
+        gutPunchReduction: Math.max(result.flags.gutPunchReduction, packet.reduceNextHitOnContact),
+      },
+    };
   const payoffs = reactionEligible ? getPostHitReactionPayoffs(state, result, packet.damageType, healthDamage) : [];
   const froze =
     state.trinketEffects.tickBurnOnFreeze &&

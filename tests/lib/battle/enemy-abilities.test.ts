@@ -8,6 +8,7 @@ import {
   enemyAbilityDealsDamage,
   getEnemyAbilities,
   getEnemyAbilityCard,
+  getOfferableCardPoolView,
   isEnemyAbilityCard,
 } from "@/lib/game-data";
 import { applyEnemyAbility, processEnemyAbility } from "@/lib/battle/enemy-turn-attack";
@@ -103,12 +104,14 @@ describe("enemy repertoire", () => {
     expect(texts.some((text) => text.target === "enemy" && text.stat === "forge")).toBe(false);
   });
 
-  it("assigns three distinct canonical, fully supported cards to every enemy", () => {
+  it("assigns three distinct, supported hero-pool cards to every enemy", () => {
+    const heroPool = new Set(getOfferableCardPoolView());
     for (const enemy of enemyBestiary) {
       expect(enemy.abilityIds).toHaveLength(3);
       expect(new Set(enemy.abilityIds).size).toBe(3);
       for (const card of getEnemyAbilities(enemy)) {
         expect(card).toBe(cardById[card.id]);
+        expect(heroPool.has(card)).toBe(true);
         expect(isEnemyAbilityCard(card)).toBe(true);
       }
     }
@@ -228,6 +231,19 @@ describe("enemy repertoire", () => {
     });
     expect(repaired.currentEnemy.abilityIds).toEqual(enemyById.skeleton.abilityIds);
     expect(repaired.lastEnemyAbilityId).toBeNull();
+  });
+
+  it("restores the Frost Elemental’s hero-pool repertoire when a save contains the retired Ice Shard", () => {
+    const state = enemyState();
+    const enemy = enemyById["frost-elemental"];
+    const restored = normalizePersistedBattleState({
+      ...state,
+      currentEnemy: { ...enemy, abilityIds: ["ice-shard", "cold-snap", "glacial-ward"] },
+      lastEnemyAbilityId: "ice-shard",
+    });
+    expect(restored.currentEnemy.abilityIds).toEqual(enemy.abilityIds);
+    expect(restored.lastEnemyAbilityId).toBeNull();
+    expect(restored.playerHealth).toBe(state.playerHealth);
   });
 
   it("treats inherited object names as invalid catalog references when restoring a battle", () => {

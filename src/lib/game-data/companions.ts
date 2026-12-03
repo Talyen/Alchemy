@@ -18,28 +18,17 @@ import {
 import type { BattleCardEffect, CompanionDefinition, CompanionId } from "./types";
 import { mapEffectChildren } from "./effect-tree";
 
-function companion(
-  id: CompanionId,
-  title: string,
-  art: string,
-  ...turnStartEffects: BattleCardEffect[]
-): CompanionDefinition {
-  return { id, title, art, turnStartEffects };
+function companion(id: CompanionId, title: string, art: string, effect: BattleCardEffect): CompanionDefinition {
+  return { id, title, art, turnStartEffects: [effect] };
 }
 
 export const companionLibrary: Record<CompanionId, CompanionDefinition> = {
-  wolf: companion(
-    "wolf",
-    "Wolf Companion",
-    wolfCompanion,
-    {
-      kind: "damage",
-      damageType: "bleed",
-      damageTypePool: ["bleed", "physical"],
-      amount: 1,
-    },
-    { kind: "player-status", status: "block", amount: 2 },
-  ),
+  wolf: companion("wolf", "Wolf Companion", wolfCompanion, {
+    kind: "damage",
+    damageType: "bleed",
+    damageTypePool: ["bleed", "physical"],
+    amount: 1,
+  }),
   "lizard-scout": companion("lizard-scout", "Lizard Scout Companion", lizardScoutCompanion, {
     kind: "damage",
     damageType: "poison",

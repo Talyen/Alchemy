@@ -113,7 +113,7 @@ it("accepts scheduled Leech and keeps missing keyword tags as warnings", () => {
   expect(validateCardDescriptionParity(base).map(({ severity }) => severity)).toEqual(["warning", "warning"]);
   const summon = card(
     [{ kind: "summon-companion", companionId: "wolf" }],
-    ["Deals 1 Bleed or Physical damage and gains 2 Block each turn"],
+    ["Deals 1 Bleed or Physical damage each turn"],
   );
   expect(validateCardDescriptionParity(summon).map(({ severity }) => severity)).toEqual(["warning"]);
 });

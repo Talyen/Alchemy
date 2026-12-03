@@ -48,7 +48,7 @@ export const characters: Record<CharacterId, CharacterDefinition> = {
       "lightning-arrow",
       "venom-arrow",
       "sap-arrow",
-      "astral-arrow",
+      "concussive-shot",
       "ice-shot",
     ]),
     keywords: ["companion", "nature", "archery"],

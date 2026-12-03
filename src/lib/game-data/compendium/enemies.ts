@@ -134,7 +134,7 @@ export const enemyBestiary = [
       trait("frost-elemental", "Deep Cold", "Deals 1 additional Freeze damage."),
       { ...sharedWeaknesses.thawing },
     ],
-    abilityIds: ["ice-shard", "cold-snap", "glacial-ward"],
+    abilityIds: ["frostbolt", "cold-snap", "glacial-ward"],
   }),
   defineEnemy({
     id: "slime",
@@ -336,7 +336,7 @@ export const enemyBestiary = [
       trait("yeti", "Rimeguard", "Gains 1 Block whenever the hero becomes Frozen."),
       { ...sharedWeaknesses.thawing },
     ],
-    abilityIds: ["maul", "pounce", "glacial-ward"],
+    abilityIds: ["maul", "bash", "glacial-ward"],
   }),
   defineEnemy({
     id: "banshee",

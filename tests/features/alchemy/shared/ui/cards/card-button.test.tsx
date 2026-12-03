@@ -285,7 +285,7 @@ describe("BattleCardButton", () => {
     );
     act(() => screen.getByRole("button", { name: "Result" }).focus());
     const tooltip = screen.getByRole("tooltip");
-    expect(tooltip.textContent).toContain("Deals 7 Bleed or Physical damage and gains 2 Block each turn");
+    expect(tooltip.textContent).toContain("Deals 7 Bleed or Physical damage each turn");
     expect(within(tooltip).getByText("NEW").parentElement?.textContent).toBe("ConsumeNEW");
   });
 

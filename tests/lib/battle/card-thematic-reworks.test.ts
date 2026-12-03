@@ -219,7 +219,7 @@ describe("thematic card effects", () => {
     expect(chooseWishCard(absent, chosen.id).hand.some((card) => card.id === chosen.id)).toBe(true);
     const lethal = play("pack-tactics", { activeCompanion: companionLibrary.wolf, enemyHealth: 1 });
     expect(lethal.enemyHealth).toBe(0);
-    expect(lethal.playerStatuses.block).toBe(2);
+    expect(lethal.playerStatuses.block).toBe(0);
     expect(lethal.wishOptions).toBeNull();
   });
 

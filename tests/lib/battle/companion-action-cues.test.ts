@@ -234,10 +234,7 @@ describe("resolved Companion action facts", () => {
     expect(miss.companionActions?.[0]?.resolution).toMatchObject({
       before: { enemyHealth: 100 },
       after: { enemyHealth: 100 },
-      texts: [
-        { stat: "dodge", kind: "notice" },
-        { stat: "block", kind: "status", amount: 2 },
-      ],
+      texts: [{ stat: "dodge", kind: "notice" }],
     });
     expect(miss.companionActions?.[1]?.resolution?.after.enemyHealth).toBe(99);
   });

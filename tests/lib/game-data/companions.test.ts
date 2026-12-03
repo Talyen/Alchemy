@@ -10,10 +10,7 @@ describe("companionLibrary data integrity", () => {
         damageBonus: 0.5,
         damageMultiplier: 1.5,
       }),
-    ).toEqual([
-      { ...companion.turnStartEffects[0], amount: 5 },
-      { kind: "player-status", status: "block", amount: 2 },
-    ]);
+    ).toEqual([{ ...companion.turnStartEffects[0], amount: 5 }]);
     expect(companion.turnStartEffects).toEqual(before);
   });
 });

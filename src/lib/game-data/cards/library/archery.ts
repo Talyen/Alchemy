@@ -30,7 +30,15 @@ export const archeryCards: BattleCard[] = [
   }),
   cardBuilders.effectsCard(
     "concussive-shot",
-    [{ kind: "damage", damageType: "stun", damageTypePool: ["stun", "physical"], amount: 2 }],
+    [
+      {
+        kind: "damage",
+        damageType: "stun",
+        damageTypePool: ["stun", "physical"],
+        amount: 2,
+        reduceNextHitOnContact: 6,
+      },
+    ],
     { tags: ["archery"] },
   ),
   cardBuilders.damageCard({

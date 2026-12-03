@@ -30,7 +30,6 @@ export const defenseCards: BattleCard[] = [
     consume: true,
   }),
   cardBuilders.effectsCard("feint", [
-    { kind: "player-status", status: "block", amount: 3 },
     { kind: "dodge-next-attack", probability: 0.5 },
     { kind: "draw-cards", amount: 1 },
   ]),

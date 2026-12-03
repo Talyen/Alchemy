@@ -134,6 +134,23 @@ describe("general-pool ability cards", () => {
     expect(hit.state.flags.gutPunchReduction).toBe(0);
   });
 
+  it("retains the strongest pending hit reduction from Concussive Shot and Gut Punch", () => {
+    const arrow = cardById["concussive-shot"]!;
+    const punch = cardById["gut-punch"]!;
+    for (const [first, second] of [
+      [arrow, punch],
+      [punch, arrow],
+      [arrow, arrow],
+    ] as const) {
+      const prepared = play(first.id);
+      const next = playBattleCardResolved({ ...prepared, hand: [second] }, second.id, 0).state;
+      const incoming = { ...enemyHit, amount: 10 };
+      const hit = resolveEnemyAttackHit(next, incoming, [], { canDodge: true });
+      expect(hit.healthDamage).toBe(4);
+      expect(resolveEnemyAttackHit(hit.state, incoming, [], { canDodge: true }).healthDamage).toBe(10);
+    }
+  });
+
   it("leaves an unaffordable Bladedance card in the deck without reporting a draw", () => {
     const offering = cardById["coin-offering"]!;
     const receipts: number[] = [];

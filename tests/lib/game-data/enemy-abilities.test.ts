@@ -8,6 +8,9 @@ it("reassesses replaced effects and card eligibility without retaining stale car
   expect(enemyAbilityDealsDamage(card)).toBe(false);
   card.effects = cardById.maul.effects;
   expect(enemyAbilityDealsDamage(card)).toBe(true);
+  card.excludeFromOfferPool = true;
+  expect(isEnemyAbilityCard(card)).toBe(false);
+  card.excludeFromOfferPool = false;
   card.consume = true;
   expect(isEnemyAbilityCard(card)).toBe(false);
   card.consume = false;

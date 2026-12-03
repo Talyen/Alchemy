@@ -90,7 +90,9 @@ function analyzeEffects(effects: readonly BattleCardEffect[]): EnemyEffectAnalys
 }
 
 export function isEnemyAbilityCard(card: BattleCard): card is EnemyAbilityCard {
-  return !card.consume && card.effects.length > 0 && !analyzeEffects(card.effects).unsupported;
+  return (
+    !card.excludeFromOfferPool && !card.consume && card.effects.length > 0 && !analyzeEffects(card.effects).unsupported
+  );
 }
 
 export function findEnemyAbilityCard(id: string): EnemyAbilityCard | undefined {
@@ -110,6 +112,7 @@ export function getEnemyAbilityCard(id: string): EnemyAbilityCard {
 
 function describeEnemyAbilityProblem(card: BattleCard | undefined): string {
   if (!card || typeof card !== "object" || !Array.isArray(card.effects)) return "unknown card id";
+  if (card.excludeFromOfferPool) return "card is outside the hero offer pool";
   if (card.consume) return "consume cards cannot be enemy abilities";
   if (card.effects.length === 0) return "no effects";
   const bad = analyzeEffects(card.effects).unsupported;
