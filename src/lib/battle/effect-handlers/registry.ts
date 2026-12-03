@@ -21,7 +21,7 @@ import { DAMAGE_HANDLERS } from "./damage-handlers";
 import { STATUS_HANDLERS } from "./status-handlers";
 import { UTILITY_HANDLERS } from "./utility-handlers";
 import { EXPANSION_HANDLERS } from "./expansion-handlers";
-import { SIMPLE_HANDLERS } from "./simple-handlers";
+import { drawCardsWithEmergencyWish, SIMPLE_HANDLERS } from "./simple-handlers";
 
 type RegisteredEffectKind = keyof EffectHandlers;
 
@@ -96,15 +96,7 @@ export function applyEffectByKind(
     isCardEffectOrigin(context)
   ) {
     nextState = resolvePendingBattleReactions(nextState, combatTexts);
-    if (!isPlayerDefeated(nextState))
-      nextState = SIMPLE_HANDLERS["draw-cards"](
-        nextState,
-        card,
-        { kind: "draw-cards", amount: 1 },
-        1,
-        combatTexts,
-        undefined,
-      );
+    if (!isPlayerDefeated(nextState)) nextState = drawCardsWithEmergencyWish(nextState, 1, combatTexts);
   }
   return resolvePendingBattleReactions(nextState, combatTexts);
 }
@@ -255,6 +247,10 @@ function resolveCardEffects(
   context = {
     ...context,
     forgeTriggers: new Set<string>(),
+    cardHealingBonus:
+      state.trinketEffects.additionalCardHealing > 0 && isCardEffectOrigin(context)
+        ? { remaining: state.trinketEffects.additionalCardHealing }
+        : undefined,
     attackLeechBlock:
       state.gearEffects.attackLeechOverflowBlockCap > 0 && context.origin !== "companion"
         ? { remaining: state.gearEffects.attackLeechOverflowBlockCap }
