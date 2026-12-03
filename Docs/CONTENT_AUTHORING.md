@@ -61,7 +61,7 @@ saved effects and descriptions stay paired while catalog identity metadata refre
 Cards in `cardLibrary` are automatically included in card shop, combat rewards, mysteries, wish, and draft via `getOfferableCardPool()` — no separate pool registration. Exclude a card with `excludeFromOfferPool: true` (`mixed-potion` is the current example).
 
 Standard Potions are the explicit `POTION_CARD_IDS` list in `cards/card-pools.ts`;
-`getStandardPotionPool()` supplies shop stock and new Campfire offers.
+`getStandardPotionPoolView()` supplies shop stock and new Campfire offers.
 `isPotionCard` also recognizes Mixed Potions for brewing and the Distillation
 talent's combat potency. Add a new standard Potion to the list deliberately;
 Mana Berries, Mana Crystals, Apple, and Bread are intentionally excluded.
@@ -264,7 +264,7 @@ subject to the shared test value policy.
 3. Make `getCardKeywords` report it through effect metadata in `src/lib/game-data/effect-metadata.ts` or an explicit card tag. This same classification drives card display and ordinary card-play XP.
    `cardHasKeyword` shares that cache for single-keyword queries; use it when no keyword array is needed.
 4. Ordinary XP already flows through `awardCardXP` in `src/features/alchemy/shared/stores/commands/write/run-progress.ts`; add a separate trigger there only when the mechanic needs one, as Dodge does. `src/lib/game-data/talents/progression.ts` owns point math, not event triggering. Add its talent tree through [Add a new talent](#add-a-new-talent).
-5. Update Transmutation in `src/lib/game-constants/transmutation.ts`: assign the keyword to `TRANSMUTATION_KEYWORD_GROUPS` and add its title prefix to `TRANSMUTATION_PREFIXES`. Implement compatible conversions or additions in `getTransmutationVariants` in `src/lib/alchemist/transmutation.ts`; listing a keyword alone does not make it offerable. Verify a useful alteration and its saved preview under the [Transmutation contract](#transmutation-keywords-and-potion-brewing).
+5. Follow [Transmutation keyword authoring](#transmutation-keywords-and-potion-brewing) to make the new keyword offerable.
 
 Keyword labels and descriptions must pass the typography rules (no em dashes; tooltip sentences may use periods — see `src/lib/content-validation/validators-typography.ts`). Run `npm run content:audit` before handing off.
 
@@ -275,8 +275,10 @@ Keyword labels and descriptions must pass the typography rules (no em dashes; to
 [Brewing and Transmutation rules](./GAME_RULES.md#brewing-and-transmutation)
 own eligibility, fixed offers, conversion limits and service behavior. To extend them:
 
-- Register keyword groups and title prefixes in `game-constants/transmutation.ts`,
-  and implement useful variants in `lib/alchemist/transmutation.ts`.
+- Add the keyword to `TRANSMUTATION_KEYWORD_GROUPS` and its title prefix to
+  `TRANSMUTATION_PREFIXES` in `src/lib/game-constants/transmutation.ts`.
+  Define compatible alterations in `getPendingVariants` in `src/lib/alchemist/transmutation.ts`.
+  Both eligibility checks and preview generation use it.
 - Keep recursive effects, keyword detection and structured magnitude bindings aligned.
   Preserve effects, descriptions, `transmuted`, `baseTitle`, added tags and `distilled`
   marks together through preview, mixing and hydration.

@@ -539,22 +539,18 @@ the chamber still reachable.
 [Visit interaction](./UI_BROWSING.md#campfire-and-transmutation) owns layout,
 selection, feedback and completion presentation.
 
-Campfires offer Rest or Brew, including at full Health (where recovery is zero). When the deck contains
-at least two eligible Potions, Brew combines two chosen instances; otherwise, it
-grants one of three fixed standard Potion offers (at least one recovery/defense
-option). The deck determines which brewing action is available. Rest and Brew
-share one use per visit, with no resource cost for Brew. Potions remain in the run
-deck after Consume. Rest-only room bonuses apply only to Rest.
+Campfires offer one free action, Rest or Brew, even at full Health. With at least
+two Potions in the deck, Brew mixes two chosen Potion instances. Otherwise, choose one
+of three standard Potions fixed for the visit, including a recovery or defense
+option. Camp Kettle heals on either successful Brew. Hidden Purse and Herbal
+Hearth grant their bonuses on Rest. Consumed Potions stay in the run deck.
 
-The Alchemist shop sells ordinary Potions separately from its Potion Brewing menu.
-Brew, Mix, and Distill each have one independent use per visit, each costing 40 Gold
-before mixing discounts. Brew grants one of three fixed standard Potion offers
-(including a recovery/defense option); Mix combines two chosen deck instances;
-Distill strengthens one chosen instance. Only final confirmation charges Gold and
-uses that service.
-All seven standard Potions can be distilled. Mixed and previously strengthened
-Potions remain eligible for brewing at later visits; refreshing or reloading does
-not restore any of the current visit's spent services or reroll Brew offers.
+The Alchemist sells Potions and offers three services, each usable once per visit.
+Brew uses the same three-offer recipe as the Campfire. Mix combines two Potions,
+and Distill strengthens one. Each service costs 40 Gold before discounts, charged
+on confirmation. All standard Potions can be distilled. Mixed and previously
+strengthened Potions remain eligible for brewing at later visits. Refreshing or
+reloading preserves the Brew offers and spent services.
 
 Potion mixing scales amounts in every chance branch, preserving probabilities and
 all alternative descriptions. Same-ID ingredients double only with matching effects;
@@ -568,7 +564,14 @@ adds 1 Health. A full-cleanse Potion without healing gains Restore 1 Health when
 distilled. The Distillation talent's combat potency bonus is separate from the
 Distill service.
 
-Transmutation offers one free alteration to an eligible card. Each visit rolls up to three class-independent keywords for each eligible card: one Damage, one Buffs/Restoration, and one Resources/Additions when that card supports all three groups. Health and Leech belong to Buffs/Restoration. An unavailable group is filled from the remaining useful keywords without duplicates; a card with fewer than three compatible keywords shows fewer choices. Other cards cannot crowd out its useful choices, so the saved visit can contain more than three distinct keywords across the deck. Offers and randomly selected source keywords are fixed for each card throughout the visit, including Back and reload.
+Transmutation grants one free alteration per visit. Each eligible card rolls up to
+three keywords from its own compatible pool, regardless of Hero class. Damage,
+Buffs/Restoration (including Health and Leech), and Resources/Additions each
+contribute one keyword when possible. When a group has no compatible keyword,
+another group can fill its slot. A card with fewer than three compatible keywords offers each once.
+Back and reload preserve the exact previews, including the source keyword chosen
+for each conversion. A saved Companion addition still requires a summon in the
+current deck.
 
 Each new Labyrinth Transmutation node has one room modifier. Prismatic Crucible offers every compatible keyword for each card. A keyword Crucible guarantees its keyword within the normal three choices for each compatible card, preserving the other supported groups. Keyword Crucibles are eligible only when the deck can use that alteration as the floor is generated; later deck changes do not reroll the room or bypass card eligibility. All Crucibles retain one free alteration per visit and fixed saved previews. Campaign Transmutation keeps its normal offers.
 

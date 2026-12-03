@@ -96,18 +96,6 @@ export function tryCreateMixedPotion(cardA: BattleCard | undefined, cardB: Battl
   return prepareMixedPotion(cardA, cardB);
 }
 
-function applyMixToDeck(deck: BattleCard[], indexA: number, indexB: number, mixed: BattleCard): BattleCard[] {
-  if (indexA === indexB || !isValidDeckIndex(indexA, deck.length) || !isValidDeckIndex(indexB, deck.length)) {
-    throw new Error("Invalid potion indices for mixing");
-  }
-  const next: BattleCard[] = [];
-  for (let index = 0; index < deck.length; index++) {
-    if (index !== indexA && index !== indexB) next.push(deck[index]!);
-  }
-  next.push(mixed);
-  return next;
-}
-
 /** Prepare the complete replacement before either visit spends its service. */
 export function tryMixPotionDeck(deck: BattleCard[], indexA: number, indexB: number) {
   if (indexA === indexB || !isValidDeckIndex(indexA, deck.length) || !isValidDeckIndex(indexB, deck.length))
@@ -115,6 +103,9 @@ export function tryMixPotionDeck(deck: BattleCard[], indexA: number, indexB: num
   const cardA = deck[indexA];
   const cardB = deck[indexB];
   if (!cardA || !cardB || !isPotionCard(cardA) || !isPotionCard(cardB)) return null;
-  const potion = tryCreateMixedPotion(cardA, cardB);
-  return potion ? { potion, deck: applyMixToDeck(deck, indexA, indexB, potion) } : null;
+  const potion = prepareMixedPotion(cardA, cardB);
+  if (!potion) return null;
+  const remaining = deck.filter((_, index) => index !== indexA && index !== indexB);
+  remaining.push(potion);
+  return { potion, deck: remaining };
 }

@@ -1,5 +1,6 @@
 import {
   cardHasKeyword,
+  isAttackEffect,
   DAMAGE_TYPES,
   visitBattleCardEffects,
   type BattleCard,
@@ -17,12 +18,6 @@ interface EffectClassification {
 
 // Frozen effect trees can share classification; editable copies must be rechecked.
 const EFFECT_CLASSIFICATION_CACHE = new WeakMap<readonly BattleCardEffect[], EffectClassification>();
-
-function isAttackEffect(effect: BattleCardEffect) {
-  return (
-    effect.kind === "damage" || effect.kind === "random-damage" || effect.kind === "cleanse-player-status-to-damage"
-  );
-}
 
 // Returning true stops at the first matching type, just like visitBattleCardEffects.
 function visitDamageTypes(effect: BattleCardEffect, visit: (type: DamageType) => boolean | void): boolean | void {

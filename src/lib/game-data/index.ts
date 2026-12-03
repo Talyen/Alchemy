@@ -16,7 +16,7 @@ export { defaultTrinketEffects } from "./trinket-manifest";
 export type { TrinketManifest } from "./trinket-manifest";
 export * from "./types";
 
-export { areBattleCardEffectsEqual, mapEffectChildren, visitBattleCardEffects } from "./effect-tree";
+export { areBattleCardEffectsEqual, isAttackEffect, mapEffectChildren, visitBattleCardEffects } from "./effect-tree";
 
 export {
   appendCardDescriptionTrailer,

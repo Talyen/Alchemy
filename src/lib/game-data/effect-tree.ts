@@ -1,5 +1,11 @@
 import type { BattleCardEffect } from "./types";
 
+export function isAttackEffect(effect: BattleCardEffect) {
+  return (
+    effect.kind === "damage" || effect.kind === "random-damage" || effect.kind === "cleanse-player-status-to-damage"
+  );
+}
+
 /** Visit wrappers before their children in card order; returning true stops the entire walk. */
 export function visitBattleCardEffects(
   effects: readonly BattleCardEffect[],
