@@ -4,7 +4,7 @@ import { drawKeywordCard } from "../draw";
 import { applyEnemyPurge } from "../enemy-purge";
 import { addEnemyStatus } from "../status-state";
 import { offerDiscardChoice } from "../wish";
-import { applyCardHealingBonus } from "../card-utility-resolution";
+import { applyCardHealingBonus, scheduleCardEffects } from "../card-utility-resolution";
 import type { EffectHandlers } from "./handler-types";
 import { UTILITY_HANDLERS } from "./utility-handlers";
 
@@ -90,22 +90,11 @@ export const EXPANSION_HANDLERS = {
   },
   "trap-enemy-attack": (state, card, effect, _multiplier, texts) => {
     emitNoticeText(texts, "enemy", "poison", "", { signal: "prepared" });
-    return {
-      ...state,
-      pendingTurnStartEffects: [
-        ...state.pendingTurnStartEffects,
-        {
-          trigger: "enemy-attack",
-          remainingTurns: 1,
-          sourceCard: {
-            id: card.id,
-            ...(card.consume === undefined ? {} : { consume: card.consume }),
-            ...(card.tags === undefined ? {} : { tags: card.tags }),
-          },
-          effects: [{ kind: "damage", damageType: "poison", amount: effect.amount }],
-        },
-      ],
-    };
+    return scheduleCardEffects(state, card, {
+      trigger: "enemy-attack",
+      remainingTurns: 1,
+      effects: [{ kind: "damage", damageType: "poison", amount: effect.amount }],
+    });
   },
   "draw-keyword-card": (state, _card, effect, _multiplier, combatTexts) =>
     drawKeywordCard(state, effect.keyword, { combatTexts }),

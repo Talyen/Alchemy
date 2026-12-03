@@ -18,7 +18,7 @@ import {
   type EffectHandlers,
   type EffectHandler,
 } from "./effect-handlers/handler-types";
-import type { BattleState, CombatTextEvent } from "./types";
+import type { BattleState, CombatTextEvent, PendingTurnStartPulse } from "./types";
 
 type PlayerStatusEffect = Extract<BattleCardEffect, { kind: "player-status" }>;
 type Feedback = CombatTextEvent["feedback"];
@@ -118,6 +118,19 @@ const FLAG_HANDLERS = {
         );
   }) satisfies EffectHandler<"dodge-next-attack">,
 } satisfies Pick<EffectHandlers, FlagEffectKind | "dodge-next-attack">;
+
+export function scheduleCardEffects(
+  state: BattleState,
+  card: BattleCard,
+  pulse: Omit<PendingTurnStartPulse, "sourceCard">,
+): BattleState {
+  const sourceCard = {
+    id: card.id,
+    ...(card.consume === undefined ? {} : { consume: card.consume }),
+    ...(card.tags === undefined ? {} : { tags: card.tags }),
+  };
+  return { ...state, pendingTurnStartEffects: [...state.pendingTurnStartEffects, { ...pulse, sourceCard }] };
+}
 
 /** Card-specific healing modifiers belong to live resolution, not nominal autoplay utility. */
 export function cardHealingAmount(

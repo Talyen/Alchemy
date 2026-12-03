@@ -64,15 +64,22 @@ card-origin Wishes exclude the real originating card.
 ### Turn order and resources
 
 - **1-on-1 targeting** — one enemy per battle; attacks/debuffs go to the enemy, blocks/heals/buffs to player/companions; no target selectors.
-- **Turn order** — Player (companion acts → play cards → player DoTs when passing to the enemy) → Enemy (enemy DoTs → ability → regen) → reset (draw 4, restore mana, halve player Block). Enemy Block halves when the next enemy phase begins.
+- **Turn order** — End-of-turn rewards resolve first. On an ordinary handoff, the hero’s status damage ticks and the hand is discarded. The enemy starts its turn, ticks its statuses, resolves turn-start traits, takes or skips its action, then regenerates. If combat continues, the next player turn begins.
 - **Mana** — resets to `maxMana` each turn before applicable turn-start bonuses. Wellspring adds 1 when the player ended the previous turn with unspent Mana, regardless of the amount left.
-- **Companions** — invulnerable; act at player turn start; persist indefinitely. For summon card destinations, see [Consume, exhaustion, and repeats](#consume-exhaustion-and-repeats).
+- **Companions** — An active Companion acts before the opening hand is drawn. On later player turns, including extra turns, it acts after turn-start effects if combat continues and the hero can act. Companions are invulnerable and persist through combat. For summon card destinations, see [Consume, exhaustion, and repeats](#consume-exhaustion-and-repeats).
 - **Opening and turn draws** — Ecosystem draws one eligible Nature card before the opening hand. On a live battle start, the game commits the opening four cards and any bonus draws before animating them. Later turns draw four. Ending the player turn discards the hand. Cards received during the enemy phase stay in hand for the next turn. A terminal opening or turn-end effect stops the next draw or discard phase.
 - **Reshuffles** — Drawing the last card immediately refills the draw pile from eligible discard, even on the final requested draw. Discarding into an empty draw pile also triggers a refill. Cards reserved by an open or queued Rekindle choice stay in discard. If every discard is reserved, the draw pile stays empty. Consumed cards stay out of play for the battle.
 - **Hand Overflow** — The hand holds seven cards. Ordinary draws, keyword draws, and cards granted to a full hand join the same queue. The oldest cards enter first as slots open, ahead of new arrivals. Queued cards keep their identities through turn changes and save/resume and stay outside the reshuffle.
 - **Emergency Wish** — During a live player turn, an eligible draw opens the standard Wish choices if the hand, overflow queue, draw pile, and discard are all empty and no card choice is open. Opening draws, turn-start draws, and draws from eligible card effects and rewards use this rule. It can trigger again after the chosen card leaves play.
-- **Block** — absorbs incoming damage first; halved (not cleared) at the start of the owner's next turn, after the opposing side had a chance to attack into it.
-- **Haste** — extra turns skip the enemy phase; both blocks hold until a real attack window resolves, then halve once each.
+- **Block** — On an ordinary handoff, enemy Block decays at enemy turn start and hero Block at the next player turn start, even if crowd control skips the enemy action. Ordinary decay halves the remaining Block.
+- **Haste** — At turn end, spend one stack to start another player turn. Discard the hand, advance the player turn counter, reset once-per-turn effects, draw and refill Mana as usual. Both sides keep their Block through this handoff. Scheduled Burn, Poison, and Bleed ticks on both sides wait for the next enemy phase.
+
+On later player turns, queued card effects resolve after the draw and Mana refill.
+Slow Fuse fires on a Haste turn. If a queued card schedules another turn-start effect,
+the new effect first fires on the following player turn. Archery echoes and
+turn-start Gear healing follow the queued cards. Poison Trap stays armed across Haste and springs before the first
+damaging effect of the next enemy turn. It expires if that turn passes without
+an attack.
 
 ### Persistent Forge
 
@@ -287,7 +294,7 @@ Simulation-only instrumentation and measurement semantics live in [Balance simul
 #### State, turns, and randomness
 
 - **State and arithmetic** — treat `BattleState` as immutable. Combat magnitudes use nearest-integer `Math.round()`, never `Math.floor()`; the battle-engine lint boundary enforces this convention.
-- **Turn presentation** — [committed playback](./RUN_STATE.md#committed-battle-playback) owns publication before animation. Companion turn-start effects resolve after the enemy and next-hand rules, before the next player action. Autoplay and automatic End Turn are separate preferences: autoplay ends when no safe card remains, while manual automatic End Turn leaves playable lethal cards for the player. Live defensive selection includes the active Companion’s immediate healing and Block from commanded actions. Immediate battle estimates exclude scheduled future pulses; stateless drafting estimates retain their total authored value.
+- **Turn presentation** — [committed playback](./RUN_STATE.md#committed-battle-playback) owns publication before animation. Autoplay and automatic End Turn are separate preferences: autoplay ends when no safe card remains, while manual automatic End Turn leaves playable lethal cards for the player. Live defensive selection includes the active Companion’s immediate healing and Block from commanded actions. Immediate battle estimates exclude scheduled future pulses; stateless drafting estimates retain their total authored value.
 - **Battle RNG** — live combat draws the persisted `world` run stream through `BattleResolutionContext` (see [run randomness](./RUN_STATE.md#run-randomness) for command wiring). Engine consumers use `getBattleRng(state)`, never direct `state.rng` access or `Math.random()`; RNG setup helpers own the execution-only callback seam; committed and saved `BattleSnapshot` values never contain it. Tests use `createRunStreamRng`; the balance simulator uses `createRunStateRng` over a local `RunRngState` (both use the same mixer as `stepRunRng`). Simulator card and Wish decisions use a separate seed-derived policy RNG and never advance combat counters. `createBattleState` may pass explicit RNG in unit tests. All dice draw from `@/lib/rng` and stay in `[0, 1)`; out-of-range draws and empty ranges throw instead of biasing. Chance helpers share one probability core (`rollChance`; `rollPercent` is the 0–100 wrapper). Small math lives in `@/lib/math` (`clamp`, `clamp01`, `lerp`).
 
 #### Action admission
@@ -388,7 +395,7 @@ hit-stage ordering above and must not reorder RNG or feedback.
 
 ### General-pool ability timing
 
-- **Preparation** — Slow Fuse hits at the next player turn start. Poison Trap springs before the first damaging branch of the next actual enemy turn and expires if the enemy takes no attack. Gut Punch weakens one landed enemy attack packet. Fester preserves the next natural Poison tick’s remaining stacks while ordinary tick rewards still resolve.
+- **Preparation** — For Slow Fuse and Poison Trap timing, see [turn order and resources](#turn-order-and-resources). Gut Punch weakens one landed enemy attack packet. Fester preserves the next natural Poison tick’s remaining stacks while ordinary tick rewards still resolve.
 - **Retention and recovery** — Stand Firm skips one ordinary Block-halving step and holds through Haste. It grants 2 Armor at the start of the next player turn. Reserve carries up to 2 unspent Mana to the next refill and draws one additional card on that turn. The Armor and draw resolve even with zero retained Block or Mana. Soothing Balm heals after a surviving hit removes actual Health. A voluntary Health cost leaves the healing armed.
 - **Smelling Salts** — consumes the card and guards against one incoming Stun or Freeze. A protected packet spends no Block or Armor, deals no damage or buildup, and triggers no landed-hit rewards. Dodge takes priority and preserves the protection. Stun or Freeze from a buildup-only effect also spends the protection. Save/resume keeps an armed use.
 - **Thorn Volley** — pays up to 3 Thorns and uses twice the amount paid as base Nature damage. It needs at least one Thorn to play.

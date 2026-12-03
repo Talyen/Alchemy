@@ -5,7 +5,6 @@ import { resolveSecondaryAction } from "./action-context";
 import { resolvePendingBattleReactions } from "./enemy-attack-damage";
 import { getEnemyTraitSet, getLabyrinthThornsTrait, hasEncounterBenefit } from "./encounter-trait-state";
 import { LABYRINTH_MODIFIER_CONFIG, PERCENT_DENOMINATOR } from "../game-constants";
-import type { BattleCard } from "@/lib/game-data";
 import { processArcheryEchoes } from "./unique-card-effects";
 import { CARDS_PER_TURN } from "../game-constants";
 import {
@@ -20,13 +19,13 @@ import { applyBlockDepletionRewards, applyCleanseHeals, addForgeToPlayer } from 
 import { drawCards, applyDrawResult, drawFromState, reservedDiscardUids } from "./draw";
 import { reconcileDiscardChoice } from "./wish";
 import { settleEmergencyWishForEmptyDraw } from "./reward-draw";
-import { applyCardEffects } from "./effect-handlers";
+import { resolveScheduledCardEffects } from "./effect-handlers";
 import { decrementCcSkipTurns } from "./status-cc";
 import { isCcControlled } from "./crowd-control-policy";
 import { decayHalvedStatus } from "./status-helpers";
 import { PER_TURN_UNIQUE_GEAR_RESET } from "./unique-gear-state";
 import { getBattleRng } from "@/lib/rng";
-import type { BattleState, CombatTextEvent } from "./types";
+import type { BattleState, CombatTextEvent, PendingTurnStartPulse } from "./types";
 import { deathsDoorGraceTurns } from "./health-state";
 import { getBattleOutcome } from "./battle-outcome";
 import { applyTurnStartPurge } from "./enemy-purge";
@@ -70,36 +69,26 @@ function computeDeathsDoorGraceRemaining(state: BattleState): number {
 
 function processPendingTurnStartEffects(state: BattleState, combatTexts: CombatTextEvent[]): BattleState {
   if (state.pendingTurnStartEffects.length === 0) return state;
-  const kept: BattleState["pendingTurnStartEffects"] = [];
+  const due: PendingTurnStartPulse[] = [];
+  const kept: PendingTurnStartPulse[] = [];
   for (const pulse of state.pendingTurnStartEffects) {
-    if (pulse.trigger === "enemy-attack") kept.push(pulse);
-    else if (pulse.remainingTurns > 1) kept.push({ ...pulse, remainingTurns: pulse.remainingTurns - 1 });
+    if (pulse.trigger === "enemy-attack") {
+      kept.push(pulse);
+      continue;
+    }
+    due.push(pulse);
+    if (pulse.remainingTurns > 1) kept.push({ ...pulse, remainingTurns: pulse.remainingTurns - 1 });
   }
-  const pulseCard: BattleCard = {
+  if (due.length === 0) return state;
+  // Commit the schedule first so effects queued by a pulse wait until the following turn.
+  return resolveScheduledCardEffects({ ...state, pendingTurnStartEffects: kept }, due, combatTexts, {
     id: "pending-turn-start",
     title: "",
-    descriptionLines: [],
-    art: "",
-    cost: 0,
-    effects: [],
-  };
-  // Commit the remaining schedule before executing pulses, so effects queued
-  // by a pulse survive and start on the following turn.
-  return resolveSecondaryAction({ ...state, pendingTurnStartEffects: kept }, "delayed-card", (current) => {
-    for (const pulse of state.pendingTurnStartEffects) {
-      if (getBattleOutcome(current) !== null) break;
-      if (pulse.trigger === "enemy-attack") continue;
-      current = applyCardEffects(current, { ...pulseCard, ...pulse.sourceCard, effects: pulse.effects }, combatTexts, {
-        manaAtStart: current.mana,
-        origin: "triggered-card",
-      });
-    }
-    return current;
   });
 }
 
 export interface PlayerTurnTransitionOptions {
-  preserveBlock?: boolean;
+  hasteTurn?: boolean;
   manaAtTurnEnd?: number;
   frozenEnemySkipMana?: number;
   enemyImmunityStarted?: boolean;
@@ -129,7 +118,7 @@ function resetPlayerTurnState(state: BattleState, options?: PlayerTurnTransition
         ? Math.max(state.playerStatuses.thorns, LABYRINTH_MODIFIER_CONFIG.playerThornsMinimum)
         : state.playerStatuses.thorns,
       block:
-        options?.preserveBlock ||
+        options?.hasteTurn ||
         state.flags.keepBlock ||
         hasEncounterBenefit(state, "unbroken") ||
         state.gearEffects.dodgeSpendsPreservedBlock > 0
@@ -141,7 +130,7 @@ function resetPlayerTurnState(state: BattleState, options?: PlayerTurnTransition
       ...state.uniqueGear,
       ...PER_TURN_UNIQUE_GEAR_RESET,
     },
-    flags: resetTurnFlags({ ...state.flags, keepBlock: options?.preserveBlock === true && state.flags.keepBlock }),
+    flags: resetTurnFlags({ ...state.flags, keepBlock: options?.hasteTurn === true && state.flags.keepBlock }),
   };
 }
 
@@ -241,7 +230,7 @@ export function advanceToPlayerTurn(
   const deathsDoorNeedsRecoveryTurn = state.deathsDoorActive;
 
   let nextState = state;
-  if (deathsDoorNeedsRecoveryTurn && !options?.preserveBlock) {
+  if (deathsDoorNeedsRecoveryTurn && !options?.hasteTurn) {
     nextState = {
       ...state,
       deathsDoorGraceTurnsRemaining: computeDeathsDoorGraceRemaining(state) - 1,
