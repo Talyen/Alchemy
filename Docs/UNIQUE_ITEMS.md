@@ -23,7 +23,7 @@ Opportunities last until used or battle end unless the item says otherwise. Cost
 
 | Unique               | Mechanical rule                                                                                                                                                                                                                                                                                                                                  |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Wardbreaker          | Once per player turn, an attack Purges the first active Armor → Block → Forge → Thorns → Burn Bonus → Freeze Bonus category. The whole category is removed. No Holy damage is added; an unsuccessful Purge does not spend the use.                                                                                                               |
+| Wardbreaker          | Once per player turn, a landed attack can [Purge one enemy benefit](./GAME_RULES.md#purge-and-cleansing) before damage mitigation. A Dodge or finding no benefit preserves the use. Purge rewards resolve before the attack continues.                                                                                                           |
 | Dance of Blades      | A hero Dodge has a 25% chance to draw a random card from the deck and resolves its effects without paying Mana or putting it into the hand. It works with a full hand and uses normal post-play card placement. This automatic action does not consume player-chosen Unique allowances.                                                          |
 | Bloodfire Signet     | Positive Burn/Bleed hits have a 20% chance to add equal stacks of the other status. Leech requires both Burn and Bleed before the hit; a newly applied or mirrored status cannot qualify the same hit. The mirrored stacks are an application, not another damage hit that recursively mirrors. Leech modifiers apply.                           |
 | Rimeheart Locket     | Freeze damage grants Block only when starting without Block. Successful Freeze restores half the then-current Block only when starting with zero Mana, rounded normally and capped at maximum Mana; it does not increase Mana Crystals.                                                                                                          |
@@ -76,10 +76,6 @@ The Unclosing Wound retains the remaining Bleed Leech stacks after each halved
 tick. Rimeheart checks pre-hit Block when deciding whether Freeze damage grants
 Block. The Final Spark requires a card with damage effects; Smelling Salts does
 not spend its repeat opportunity.
-
-Wardbreaker resolves its Purge and any Purge retaliation before calculating the
-triggering hit's mitigation. Removed Armor and Block cannot absorb that hit;
-Dodge preserves the Purge opportunity.
 
 ### The twelve new Gear bases
 

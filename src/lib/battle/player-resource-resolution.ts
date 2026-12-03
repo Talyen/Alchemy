@@ -2,7 +2,7 @@ import { harmfulPlayerStatusIds, type BattleCardEffect, type PlayerStatusId } fr
 import { HALF_DIVISOR, PERCENT_DENOMINATOR, SECOND_WIND_HEALTH_THRESHOLD_PERCENT } from "../game-constants";
 import { applyPercentBonus } from "./amount-helpers";
 import { emitStatusText, emitHealText, emitNoticeText } from "./combat-text-events";
-import { blockAmountWithForge, setPlayerStatus, addPlayerStatus } from "./status-state";
+import { blockAmountWithForge, setPlayerStatus, addPlayerStatus, getPlayerCleanseTargets } from "./status-state";
 import { effectivePlayerHealingAmount, resolvePlayerHealing } from "./health-state";
 import { readCombatFlag, resolveSecondaryAction, writeCombatFlag as setFlag } from "./action-context";
 import { gainMana, scaleGoldReward } from "./resource-state";
@@ -246,20 +246,16 @@ export function createPlayerResourceResolver(port: PlayerResourceResolutionPort)
     combatTexts?: CombatTextEvent[],
     options?: FeedbackOptions,
   ) {
-    const limit = Number.isFinite(amount) ? amount : harmfulPlayerStatusIds.length;
+    const targets = getPlayerCleanseTargets(state.playerStatuses, amount);
     let nextState = state;
-    let removed = 0;
-    for (const statusId of harmfulPlayerStatusIds) {
-      if (removed >= limit) break;
-      if (nextState.playerStatuses[statusId] <= 0) continue;
+    for (const statusId of targets) {
       nextState = setPlayerStatus(nextState, statusId, 0);
       if (combatTexts) {
         emitNoticeText(combatTexts, "player", statusId, "", { signal: "cleanse", ...feedbackIntent(options) });
       }
-      removed++;
     }
     // Clear all selected statuses before healing can trigger further cleansing.
-    return applyCleanseHeals(nextState, combatTexts, removed);
+    return applyCleanseHeals(nextState, combatTexts, targets.length);
   }
 
   function applyArmorStatusEffect(

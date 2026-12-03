@@ -7,7 +7,7 @@ import { computeCardDamageToEnemy } from "@/lib/battle/damage-calc";
 import { resolveDeathsDoorGraceExpiry } from "@/lib/battle/player-turn-transition";
 import type { CombatTextEvent } from "@/lib/battle/types";
 import { applyPlayerCombatDamage } from "@/lib/battle/health-state";
-import { applyPurgeGearRewards, purgeEnemyBenefits } from "@/lib/battle/enemy-purge";
+import { applyEnemyPurge } from "@/lib/battle/enemy-purge";
 import { processEncounterTraitCardAction } from "@/lib/battle/encounter-trait-events";
 import { applyDodgeTalentStatuses } from "@/lib/battle/dodge-talent-rewards";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
@@ -180,7 +180,7 @@ describe("ported Death's Door affix reactions", () => {
   });
 });
 
-it("ported Purge affix rewards rewards a successful Purge once even when it removes two benefits", () => {
+it("Purge removes whole benefits in order and grants Gear rewards once", () => {
   const state = patchBattleState({
     enemyHealth: 30,
     enemyMaxHealth: 30,
@@ -189,18 +189,16 @@ it("ported Purge affix rewards rewards a successful Purge once even when it remo
     rng: () => 0.99,
   });
   const texts: CombatTextEvent[] = [];
-  const purged = purgeEnemyBenefits(state, 2, texts);
-  const rewarded = applyPurgeGearRewards(purged.state, purged.removed, texts);
-  expect(purged.removed).toBe(2);
+  const rewarded = applyEnemyPurge(state, 2, texts);
+  const notices = texts.filter((event) => event.kind === "notice" && event.signal === "purge");
+  expect(notices.map((event) => event.stat)).toEqual(["armor", "block"]);
   expect(rewarded.enemyMitigation).toMatchObject({ armor: 0, block: 0 });
   expect(rewarded.playerStatuses.block).toBe(2);
   expect(rewarded.enemyHealth).toBe(28);
 
   const emptyTexts: CombatTextEvent[] = [];
-  const empty = purgeEnemyBenefits(rewarded, 1, emptyTexts);
-  expect(empty.removed).toBe(0);
+  expect(applyEnemyPurge(rewarded, 1, emptyTexts)).toBe(rewarded);
   expect(emptyTexts).toEqual([]);
-  expect(applyPurgeGearRewards(empty.state, empty.removed, []).enemyHealth).toBe(28);
 });
 
 it("Purge disarms the enemy's ready Thorns retaliation", () => {
@@ -211,7 +209,7 @@ it("Purge disarms the enemy's ready Thorns retaliation", () => {
     currentEnemy: { traits: [{ id: "thorns", title: "Thorns", description: "" }] },
     rng: () => 0.99,
   });
-  const purged = purgeEnemyBenefits(state, 1, []).state;
+  const purged = applyEnemyPurge(state, 1, []);
   expect(purged.flags.legacyEnemyThornsReady).toBe(false);
   expect(processEncounterTraitCardAction(purged, card, [], true).playerHealth).toBe(state.playerHealth);
 });

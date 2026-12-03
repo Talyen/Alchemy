@@ -8,11 +8,12 @@ import {
   cardById,
   cardHasKeyword,
   visitBattleCardEffects,
-  harmfulPlayerStatusIds,
   type BattleCard,
   type BattleCardEffect,
   type DamageType,
 } from "@/lib/game-data";
+import { getPlayerCleanseTargets } from "./status-state";
+import { nextEnemyPurgeTarget } from "./enemy-purge";
 import { halveRounded } from "./amount-helpers";
 import { getAttackAmountWithForge, getForgeBonusForDamage } from "./player-damage-base";
 import { computeAdditionalCardPayment, computeCardPayment } from "./card-cost-rules";
@@ -107,10 +108,8 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaRoom: 
     case "heal":
       return Math.min(effect.amount, Math.max(0, state.playerMaxHealth - state.playerHealth));
     case "remove-harmful-status": {
-      let removable = 0;
-      for (const status of harmfulPlayerStatusIds) if (state.playerStatuses[status] > 0) removable += 1;
-      const count = effect.removeAll ? removable : Math.min(effect.amount ?? 0, removable);
-      return count * AUTOPLAY_EFFECT_SCORE.cleanse;
+      const targets = getPlayerCleanseTargets(state.playerStatuses, effect.removeAll ? Infinity : (effect.amount ?? 0));
+      return targets.length * AUTOPLAY_EFFECT_SCORE.cleanse;
     }
     case "chance":
       return (
@@ -191,7 +190,7 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaRoom: 
     case "draw-keyword-card":
       return state.deck.some((card) => cardHasKeyword(card, effect.keyword)) ? AUTOPLAY_EFFECT_SCORE.draw : 0;
     case "purge-enemy":
-      return Number(Object.values(state.enemyMitigation).some((amount) => amount > 0));
+      return Number(nextEnemyPurgeTarget(state) !== undefined);
     case "spend-card-resource":
       return effect.resource === "crystal" ? -(effect.amount ?? 0) * AUTOPLAY_EFFECT_SCORE.mana : 0;
     case "lose-mana":

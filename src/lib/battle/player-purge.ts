@@ -19,8 +19,7 @@ export function purgeOnePlayerBenefit(
       : setPlayerStatus(state, target, 0);
   combatTexts.push({ target: "player", kind: "notice", stat: target, text: "Purged", signal: "purge" });
   if (target === "block") nextState = applyBlockDepletionRewards(state, nextState, combatTexts);
-  // Both callers are enemy attack reactions. Capture the purged Armor before
-  // Reactive Guard or Armored Surge can replace it.
+  // Counterplate uses the Armor lost to this attack, even if a depletion reward replaces it.
   return {
     state: applyArmorLossAttackRetaliation(nextState, target === "armor" ? state.playerStatuses.armor : 0, combatTexts),
     purged: true,
