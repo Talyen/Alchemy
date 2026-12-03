@@ -5,7 +5,7 @@ import { resolveWishRewards, upgradeWishCard } from "./wish-rewards";
 import { hasEncounterBenefit } from "./encounter-trait-state";
 import { getOfferableCardPoolView, isCompanionSummonCard, selectRewardCards, type BattleCard } from "@/lib/game-data";
 import { cardHasKeyword } from "./card-classification";
-import { addCardToHandOrQueue, deliverPendingHandCards, refillEmptyDrawPile } from "./draw";
+import { addCardToHandOrQueue, deliverPendingHandCards, refillEmptyDrawPile, reservedDiscardUids } from "./draw";
 import type { BattleSnapshot, BattleState, CombatTextEvent } from "./types";
 import { getBattleRng, pickRandom } from "@/lib/rng";
 import { WISH_CHOICE_COUNT } from "../game-constants";
@@ -220,7 +220,25 @@ export function chooseWishCard(state: BattleState, cardId: string, cardUid?: num
         ? addCardToHandOrQueue(next, recovered)
         : deliverPendingHandCards({ ...next, pendingHandCards: [...next.pendingHandCards, recovered] }),
     );
-    return getBattleOutcome(completed) === null ? refillEmptyDrawPile(completed) : completed;
+    if (getBattleOutcome(completed) !== null) return completed;
+    // Returning Flight can owe a card that Rekindle was still offering at turn start.
+    const reserved = reservedDiscardUids(completed);
+    const returns = completed.discard.filter(
+      (card) =>
+        card.uid !== undefined &&
+        completed.uniqueGear.returningFlightUids.includes(card.uid) &&
+        state.wishOptions?.some((option) => option.uid === card.uid) &&
+        !reserved?.has(card.uid),
+    );
+    const delivered =
+      returns.length === 0
+        ? completed
+        : deliverPendingHandCards({
+            ...completed,
+            discard: completed.discard.filter((card) => !returns.includes(card)),
+            pendingHandCards: [...completed.pendingHandCards, ...returns],
+          });
+    return refillEmptyDrawPile(delivered);
   }
   let nextState = addCardToHandOrQueue({ ...state, wishOptions: nextWishOptions, wishQueue }, chosenCard);
   const acquiredIds = [chosenCard.id];

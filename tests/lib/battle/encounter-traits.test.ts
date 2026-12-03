@@ -562,7 +562,7 @@ describe("Cinder Skin Health damage reactions", () => {
     expect(result.flags.pendingCinderSkinReaction).toBe(false);
   });
 
-  it("drains a saved pending reaction once without retriggering on counter-damage", () => {
+  it("drains a saved Cinder Skin reaction once without triggering Reactive", () => {
     const state = makeState();
     const defended = {
       ...state,
@@ -574,7 +574,8 @@ describe("Cinder Skin Health damage reactions", () => {
     expect(resumed.flags.pendingCinderSkinReaction).toBe(true);
     const resolved = resolvePendingBattleReactions({ ...resumed, rng: state.rng }, []);
     expect(resolved.playerHealth).toBe(30);
-    expect(resolved.enemyHealth).toBe(98);
+    expect(resolved.enemyHealth).toBe(99);
+    expect(resolved.playerStatuses.block).toBe(0);
     expect(resolved.flags.pendingCinderSkinReaction).toBe(false);
     expect(resolvePendingBattleReactions(resolved, [])).toBe(resolved);
   });

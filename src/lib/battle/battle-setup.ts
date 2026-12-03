@@ -1,5 +1,5 @@
 import { resolvePendingBattleReactions } from "./enemy-attack-damage";
-import { applyHealingWithCombatText } from "./player-rewards";
+import { applyHealingWithCombatText, applyTurnStartHealing } from "./player-rewards";
 import { addForgeToPlayer, applyArmorReward, applyBlockReward } from "./status-player";
 import { LABYRINTH_MODIFIER_CONFIG } from "../game-constants";
 import type { EncounterRewardTraitId } from "@/lib/content-systems/encounter-traits";
@@ -244,6 +244,7 @@ export function createBattleStartState(
       combatTexts,
     );
   }
+  started = resolvePendingBattleReactions(applyTurnStartHealing(started, combatTexts), combatTexts);
   if (started.enemyHealth <= 0 || started.playerHealth <= 0 || !battleTalents.drawNatureCardAtCombatStart)
     return started;
   return drawKeywordCard(started, "nature", { combatTexts });

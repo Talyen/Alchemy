@@ -2,6 +2,7 @@ import type { EnemyAttackEffect } from "@/lib/game-data";
 import {
   GLACIAL_SURGE_FREEZE_DAMAGE_BONUS,
   HALF_DIVISOR,
+  REACTION_CONFIG,
   LABYRINTH_MODIFIER_CONFIG,
   PERCENT_DENOMINATOR,
 } from "../game-constants";
@@ -21,8 +22,10 @@ function applyEnemyAttackBonuses(state: BattleState, effect: EnemyAttackEffect &
 }
 
 export interface EnemyDamageOptions {
+  source?: "attack" | "trait";
   triggerBlockRetaliation?: boolean;
   amountMultiplier?: number;
+  toxicShockPenalty?: boolean;
   flatBonus?: number;
   flatReduction?: number;
   ignorePlayerMitigation?: boolean;
@@ -83,12 +86,16 @@ export function prepareEnemyDamage(
       hasEnemyTrait(state, "executioner")
     )
       damage *= LABYRINTH_MODIFIER_CONFIG.double;
-    return Math.round(paceCombatDamage(state, damage, "enemy"));
+    const paced = paceCombatDamage(state, damage, "enemy");
+    // Halve the paced hit before defenses. Pacing a rounded half-point can restore the entire hit.
+    return Math.round(paced * (options.toxicShockPenalty ? REACTION_CONFIG.toxicShockAttackMultiplier : 1));
   };
   const attemptedDamage = Math.max(0, scale(baseDamage + elementalBonus) - (options.flatReduction ?? 0));
   const manaMitigated = options.ignorePlayerMitigation ? attemptedDamage : reduceDamageByMana(state, attemptedDamage);
   const spentward =
-    !options.ignorePlayerMitigation && state.mana === 0 ? state.gearEffects.enemyAttackReductionWithoutMana : 0;
+    options.source !== "trait" && !options.ignorePlayerMitigation && state.mana === 0
+      ? state.gearEffects.enemyAttackReductionWithoutMana
+      : 0;
   return { attemptedDamage, incomingDamage: Math.max(0, manaMitigated - spentward) };
 }
 

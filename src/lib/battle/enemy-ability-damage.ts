@@ -1,4 +1,3 @@
-import { REACTION_CONFIG } from "../game-constants";
 import { resolveConditionalCardDamage } from "./conditional-card-damage";
 import type { DamageType, EnemyAbilityDamageEffect } from "@/lib/game-data";
 import { getBattleRng, pickRandom, rollChance } from "@/lib/rng";
@@ -176,8 +175,11 @@ export function applyAbilityDamage(
   }
   const prepared = prepareEnemyAbilityDamage(state, effect, context.brawlerPenalty);
   const { damage, flatBonus, banditBonus, activatedTraits } = prepared;
-  const amountMultiplier =
-    prepared.amountMultiplier * (context.toxicShockPenalty ? REACTION_CONFIG.toxicShockAttackMultiplier : 1);
+  const hitPower = {
+    amountMultiplier: prepared.amountMultiplier,
+    flatBonus,
+    toxicShockPenalty: context.toxicShockPenalty,
+  };
   if (effect.spendBlock && effect.equalToBlock) {
     const block = state.enemyMitigation.block;
     const spent = Math.min(block, Math.max(0, scalePercent(block, effect.equalToBlockPercent ?? 100)));
@@ -189,26 +191,21 @@ export function applyAbilityDamage(
       state,
       effect,
       prepareEnemyDamage(state, damage, {
-        amountMultiplier,
-        flatBonus,
+        ...hitPower,
         ignorePlayerMitigation: true,
       }).attemptedDamage,
     );
   let nextState = state;
   for (const id of activatedTraits) nextState = recordEnemyAbilityActivation(nextState, id);
   const trait = (id: string) => hasEnemyTrait(nextState, id);
-  const reduction = Math.min(
-    context.attackReduction,
-    prepareEnemyDamage(nextState, damage, { amountMultiplier, flatBonus }).attemptedDamage,
-  );
+  const reduction = Math.min(context.attackReduction, prepareEnemyDamage(nextState, damage, hitPower).attemptedDamage);
   context.attackReduction -= reduction;
   const result = resolveEnemyAttackHit(nextState, damage, combatTexts, {
     flatReduction: reduction,
     canDodge: true,
     ignoreArmor: effect.ignoreArmor === true,
     ignoreBlock: effect.ignoreBlock === true,
-    amountMultiplier,
-    flatBonus,
+    ...hitPower,
     ...(effect.damageType === "physical" && trait("ogre")
       ? { physicalBlockBreakMultiplier: OGRE_BLOCK_BREAK_MULTIPLIER }
       : {}),
@@ -231,7 +228,7 @@ export function applyAbilityDamage(
       recordEnemyAbilityActivation(nextState, "inquisitor"),
       { kind: "damage", damageType: "holy", amount: 1 },
       combatTexts,
-      { canDodge: false },
+      { canDodge: false, toxicShockPenalty: context.toxicShockPenalty },
     ).state;
   }
   if (getBattleOutcome(nextState) !== null) return nextState;

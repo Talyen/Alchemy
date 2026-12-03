@@ -1,11 +1,6 @@
 import { halveRounded } from "./amount-helpers";
 import { resolveSecondaryAction } from "./action-context";
-import {
-  BRAWLER_PENALTY_MULTIPLIER,
-  ENEMY_ABILITY_TRAIT_REWARD,
-  VAMPIRE_BLOOD_SCENT_DAMAGE,
-  REACTION_CONFIG,
-} from "../game-constants";
+import { BRAWLER_PENALTY_MULTIPLIER, ENEMY_ABILITY_TRAIT_REWARD, VAMPIRE_BLOOD_SCENT_DAMAGE } from "../game-constants";
 import { recordEnemyAbilityActivation } from "./battle-metrics";
 import { type EnemyAbilityContext } from "./enemy-ability-damage";
 import { applyArmorReward, applyHealingWithCombatText } from "./player-rewards";
@@ -41,9 +36,8 @@ export function applyNativeHitFollowups(
       {
         canDodge: false,
         skipTraitReactions: true,
-        amountMultiplier:
-          (context.brawlerPenalty ? BRAWLER_PENALTY_MULTIPLIER : 1) *
-          (context.toxicShockPenalty ? REACTION_CONFIG.toxicShockAttackMultiplier : 1),
+        amountMultiplier: context.brawlerPenalty ? BRAWLER_PENALTY_MULTIPLIER : 1,
+        toxicShockPenalty: context.toxicShockPenalty,
       },
     );
     nextState = result.state;
@@ -72,7 +66,7 @@ export function applyNativeHitFollowups(
         amount: ENEMY_ABILITY_TRAIT_REWARD,
       },
       combatTexts,
-      { canDodge: false, amountMultiplier: context.toxicShockPenalty ? REACTION_CONFIG.toxicShockAttackMultiplier : 1 },
+      { canDodge: false, toxicShockPenalty: context.toxicShockPenalty },
     ).state;
   }
   if (getBattleOutcome(nextState) !== null) return nextState;

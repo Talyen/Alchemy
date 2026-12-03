@@ -33,6 +33,7 @@ export function processEnemyTraits(state: BattleState, combatTexts: CombatTextEv
         recordEnemyAbilityActivation(nextState, trait.id),
         { kind: "damage", damageType, amount: 1 },
         combatTexts,
+        { source: "trait" },
       );
       continue;
     }

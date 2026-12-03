@@ -29,10 +29,15 @@ import { getBattleOutcome } from "./battle-outcome";
 import { writeCombatFlag as setFlag } from "./action-context";
 import { hasEnemyTrait } from "./encounter-trait-state";
 
+interface AbilityResolution extends EnemyAbilityContext {
+  card: BattleCard;
+  armedTraps: ReadonlySet<BattleState["pendingTurnStartEffects"][number]>;
+}
+
 function applyEnemyEffect(
   state: BattleState,
   effect: EnemyAbilityEffect,
-  context: EnemyAbilityContext & { card: BattleCard },
+  context: AbilityResolution,
   combatTexts: CombatTextEvent[],
 ): BattleState {
   if (state.observer)
@@ -43,7 +48,7 @@ function applyEnemyEffect(
 function resolveEnemyEffect(
   state: BattleState,
   effect: EnemyAbilityEffect,
-  context: EnemyAbilityContext & { card: BattleCard },
+  context: AbilityResolution,
   combatTexts: CombatTextEvent[],
 ): BattleState {
   if (getBattleOutcome(state) !== null) return state;
@@ -62,11 +67,11 @@ function resolveEnemyEffect(
       );
     }
     case "damage": {
-      const traps = state.pendingTurnStartEffects.filter((pulse) => pulse.trigger === "enemy-attack");
+      const traps = state.pendingTurnStartEffects.filter((pulse) => context.armedTraps.has(pulse));
       if (traps.length > 0) {
         state = {
           ...state,
-          pendingTurnStartEffects: state.pendingTurnStartEffects.filter((pulse) => pulse.trigger !== "enemy-attack"),
+          pendingTurnStartEffects: state.pendingTurnStartEffects.filter((pulse) => !context.armedTraps.has(pulse)),
         };
         state = resolveSecondaryAction(state, "delayed-card", (current) => {
           for (const trap of traps) {
@@ -140,7 +145,8 @@ export function applyEnemyAbility(state: BattleState, card: BattleCard, combatTe
   if (!isEnemyAbilityCard(card)) throw new Error(`Unsupported enemy ability: ${card.id}`);
   if (getBattleOutcome(state) !== null) return state;
   const damaging = enemyAbilityDealsDamage(card);
-  const context = { ...createEnemyAbilityContext(state, damaging), card };
+  const armedTraps = new Set(state.pendingTurnStartEffects.filter((pulse) => pulse.trigger === "enemy-attack"));
+  const context = { ...createEnemyAbilityContext(state, damaging), card, armedTraps };
   let nextState = recordEnemyAbilityUse({ ...state, lastEnemyAbilityId: card.id }, card.id);
   if (damaging) nextState = recordEnemyAttackAction(nextState);
   if (damaging) nextState = setFlag(nextState, "enemyAttackDamageReduction", 0);

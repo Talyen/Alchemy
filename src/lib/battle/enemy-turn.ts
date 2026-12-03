@@ -138,7 +138,9 @@ function resolveEnemyTurn(state: BattleState): Exclude<EndPlayerTurnResolution, 
   // the final phase rather than existing only in the combined engine result.
   const expired = {
     ...result.state,
-    pendingTurnStartEffects: result.state.pendingTurnStartEffects.filter((pulse) => pulse.trigger !== "enemy-attack"),
+    pendingTurnStartEffects: result.state.pendingTurnStartEffects.filter(
+      (pulse) => pulse.trigger !== "enemy-attack" || !state.pendingTurnStartEffects.includes(pulse),
+    ),
   };
   const finalized = finalizePlayerTurn(expired, enemyResolutionCombatTexts, {
     manaAtTurnEnd: state.mana,

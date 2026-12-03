@@ -4,11 +4,16 @@ import { emitNoticeText, emitDamageText } from "./combat-text-events";
 import { resolveSecondaryAction } from "./action-context";
 import { resolvePendingBattleReactions } from "./enemy-attack-damage";
 import { hasEncounterBenefit, hasEnemyTrait } from "./encounter-trait-state";
-import { HALF_DIVISOR, LABYRINTH_MODIFIER_CONFIG, PERCENT_DENOMINATOR } from "../game-constants";
+import { LABYRINTH_MODIFIER_CONFIG, PERCENT_DENOMINATOR } from "../game-constants";
 import type { BattleCard } from "@/lib/game-data";
 import { processArcheryEchoes } from "./unique-card-effects";
 import { CARDS_PER_TURN } from "../game-constants";
-import { addPlayerStatusWithCombatText, applyHealingWithCombatText, gainManaWithCombatText } from "./player-rewards";
+import {
+  addPlayerStatusWithCombatText,
+  applyHealingWithCombatText,
+  applyTurnStartHealing,
+  gainManaWithCombatText,
+} from "./player-rewards";
 import { halveRounded } from "./amount-helpers";
 import { resolveFollowUpHit } from "./follow-up-hit-resolution";
 import { applyBlockDepletionRewards, applyCleanseHeals, addForgeToPlayer } from "./status-player";
@@ -170,7 +175,10 @@ function performDrawAndResetPhase(
   options?: PlayerTurnTransitionOptions,
 ): BattleState {
   const returningUid = state.gearEffects.recoverLastArcheryCard > 0 ? state.uniqueGear.lastArcheryUid : null;
-  const returningIndex = returningUid === null ? -1 : state.discard.findIndex((card) => card.uid === returningUid);
+  const reserved = reservedDiscardUids(state);
+  const deferredReturn = returningUid !== null && reserved?.has(returningUid);
+  const returningIndex =
+    returningUid === null || deferredReturn ? -1 : state.discard.findIndex((card) => card.uid === returningUid);
   // An empty draw pile can already have refilled from discard before this turn.
   // Recover that same card before ordinary draws so its one-play discount survives.
   const deckIndex =
@@ -190,7 +198,7 @@ function performDrawAndResetPhase(
     state.nextCardUid + Number(!!recovered),
     getBattleRng(state),
     pendingHandCards,
-    reservedDiscardUids(state),
+    reserved,
   );
   // Enemy-phase deliveries and overflow queues have not had a playable turn yet.
   const returningFlightUids: number[] = [];
@@ -202,6 +210,7 @@ function performDrawAndResetPhase(
       if (eligibleUids.has(uid)) returningFlightUids.push(uid);
     }
   }
+  if (deferredReturn) returningFlightUids.push(returningUid);
   if (returningFlightUid !== null) returningFlightUids.push(returningFlightUid);
   const nextState = resetPlayerTurnState(state, options);
   const hadUnspentMana = (options?.manaAtTurnEnd ?? state.mana) > 0;
@@ -275,12 +284,7 @@ export function advanceToPlayerTurn(
     processPendingTurnStartEffects(applyPlagueDoctorMask(recovered, combatTexts), combatTexts),
     combatTexts,
   );
-  const healedState =
-    getBattleOutcome(drawnState) === null &&
-    drawnState.gearEffects.healthPerTurn > 0 &&
-    drawnState.playerHealth < drawnState.playerMaxHealth / HALF_DIVISOR
-      ? applyHealingWithCombatText(drawnState, drawnState.gearEffects.healthPerTurn, combatTexts)
-      : drawnState;
+  const healedState = applyTurnStartHealing(drawnState, combatTexts);
   return reconcileDiscardChoice(resolvePendingBattleReactions(healedState, combatTexts));
 }
 

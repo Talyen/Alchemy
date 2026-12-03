@@ -72,6 +72,7 @@ function dealTraitDamage(
     state,
     { kind: "damage", damageType, amount: scaleByRoomMultiplier(state, baseAmount) },
     combatTexts,
+    { source: "trait" },
   );
 }
 
@@ -111,6 +112,7 @@ export function processEncounterTraitActionDamage(state: BattleState, combatText
       nextState,
       { kind: "damage", damageType: "bleed", amount: scaleByRoomMultiplier(nextState, 1), lifesteal: true },
       combatTexts,
+      { source: "trait" },
     );
   }
   // These riders share resolution, but their order and defeat boundary are gameplay rules.
@@ -188,5 +190,6 @@ export function applyEncounterThorns(state: BattleState, combatTexts: CombatText
     setEnemyStatus(id ? recordEnemyAbilityActivation(state, id) : state, "thorns", legacyThorns),
     { kind: "damage", damageType: "nature", amount },
     combatTexts,
+    { source: "trait" },
   );
 }

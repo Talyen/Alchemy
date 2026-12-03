@@ -138,7 +138,7 @@ function resolveEnemyDamageEffectCore(
   let nextState = applyPlayerDefensiveReactions(
     prepared,
     effect,
-    { before: state, mitigation, isBlockDepleted },
+    { before: state, mitigation, isBlockDepleted, isAttack: options.source !== "trait" },
     combatTexts,
     resolvePendingBattleReactions,
   );
@@ -175,7 +175,7 @@ function resolveEnemyDamageEffectCore(
         nextState,
         { kind: "damage", damageType: "physical", amount: scaleByRoomMultiplier(nextState, 1) },
         combatTexts,
-        { skipTraitReactions: true, traitSet },
+        { source: "trait", skipTraitReactions: true, traitSet },
       );
     }
   }
@@ -194,6 +194,7 @@ function resolvePendingCinderSkinReaction(state: BattleState, combatTexts: Comba
     recordEnemyAbilityActivation(ready, "cinder-skin"),
     { kind: "damage", damageType: "burn", amount: scaleByRoomMultiplier(ready, 1) },
     combatTexts,
+    { source: "trait" },
   ).state;
 }
 

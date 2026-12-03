@@ -1,3 +1,5 @@
+import { HALF_DIVISOR } from "../game-constants";
+import { getBattleOutcome } from "./battle-outcome";
 import { createPlayerResourceResolver } from "./player-resource-resolution";
 import { drawKeywordCard } from "./draw";
 import { emitDamageText, mergeCombatText } from "./combat-text-events";
@@ -163,3 +165,11 @@ export const {
   removeHarmfulPlayerStatuses,
   applyArmorStatusEffect,
 } = resources;
+
+export function applyTurnStartHealing(state: BattleState, combatTexts: CombatTextEvent[]): BattleState {
+  return getBattleOutcome(state) === null &&
+    state.gearEffects.healthPerTurn > 0 &&
+    state.playerHealth < state.playerMaxHealth / HALF_DIVISOR
+    ? applyHealingWithCombatText(state, state.gearEffects.healthPerTurn, combatTexts)
+    : state;
+}

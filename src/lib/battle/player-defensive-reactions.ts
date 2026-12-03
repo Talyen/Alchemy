@@ -56,6 +56,7 @@ function resolvePostDamageThresholds(
   blockAbsorb: number,
   remainingDamage: number,
   actualDamage: number,
+  isAttack: boolean,
   combatTexts: CombatTextEvent[],
 ): BattleState {
   const healthAfterHit = state.playerHealth;
@@ -64,9 +65,9 @@ function resolvePostDamageThresholds(
   let nextState = decayArmorAfterDamage(state, actualDamage, "player", combatTexts, (amount) => {
     armorLost = amount;
   });
-  nextState = applyVanguardCrestAfterBlock(nextState, blockAbsorb, remainingDamage, combatTexts);
+  if (isAttack) nextState = applyVanguardCrestAfterBlock(nextState, blockAbsorb, remainingDamage, combatTexts);
   nextState = checkHealthThresholds(prevHealth, healthAfterHit, nextState, combatTexts);
-  nextState = applyArmorLossAttackRetaliation(nextState, armorLost, combatTexts);
+  if (isAttack) nextState = applyArmorLossAttackRetaliation(nextState, armorLost, combatTexts);
   if (armorLost > 0 && state.gearEffects.blockFromForgeOnArmorDecay > 0 && getBattleOutcome(nextState) === null) {
     nextState = applyBlockReward(nextState, state.playerStatuses.forge, combatTexts);
   }
@@ -91,12 +92,13 @@ function applyBlockDepletedHeal(
   nextState: BattleState,
   combatTexts: CombatTextEvent[],
   isBlockDepleted: boolean,
+  isAttack: boolean,
   settleReactions: (state: BattleState, combatTexts: CombatTextEvent[]) => BattleState,
 ): BattleState {
   if (isPlayerDefeated(nextState)) return nextState;
   // The hit depleted Block even if threshold or healing rewards refilled it.
   let finalState = applyBlockDepletionRewards(prevState, nextState, combatTexts, isBlockDepleted);
-  if (isBlockDepleted && prevState.gearEffects.stunOnBlockDepleted > 0 && finalState.enemyHealth > 0) {
+  if (isAttack && isBlockDepleted && prevState.gearEffects.stunOnBlockDepleted > 0 && finalState.enemyHealth > 0) {
     finalState = resolveFollowUpHit(
       finalState,
       { source: "player-follow-up", damageType: "stun", amount: prevState.gearEffects.stunOnBlockDepleted },
@@ -107,7 +109,7 @@ function applyBlockDepletedHeal(
   finalState = settleReactions(finalState, combatTexts);
   if (isPlayerDefeated(finalState)) return finalState;
 
-  if (isBlockDepleted && prevState.gearEffects.saintfallRetribution > 0 && finalState.enemyHealth > 0) {
+  if (isAttack && isBlockDepleted && prevState.gearEffects.saintfallRetribution > 0 && finalState.enemyHealth > 0) {
     finalState = resolveFollowUpHit(
       finalState,
       { source: "player-follow-up", damageType: "holy", amount: prevState.gearEffects.saintfallRetribution },
@@ -142,6 +144,7 @@ export function applyPlayerDefensiveReactions(
     before: BattleState;
     mitigation: { blockAbsorb: number; remainingDamage: number; actualDamage: number };
     isBlockDepleted: boolean;
+    isAttack: boolean;
   },
   combatTexts: CombatTextEvent[],
   settleReactions: (state: BattleState, combatTexts: CombatTextEvent[]) => BattleState,
@@ -150,9 +153,10 @@ export function applyPlayerDefensiveReactions(
     before: state,
     mitigation: { blockAbsorb, remainingDamage, actualDamage },
     isBlockDepleted,
+    isAttack,
   } = facts;
   const prevHealth = state.playerHealth;
-  if (blockAbsorb > 0 && state.gearEffects.blockReadiesFreePhysical > 0) {
+  if (isAttack && blockAbsorb > 0 && state.gearEffects.blockReadiesFreePhysical > 0) {
     nextState = { ...nextState, uniqueGear: { ...nextState.uniqueGear, knightsAnswerReady: true } };
   }
   recordPlayerHealthLost(state, nextState, effect.damageType, combatTexts);
@@ -184,9 +188,10 @@ export function applyPlayerDefensiveReactions(
     blockAbsorb,
     remainingDamage,
     actualDamage,
+    isAttack,
     combatTexts,
   );
-  nextState = applyBlockDepletedHeal(state, nextState, combatTexts, isBlockDepleted, settleReactions);
+  nextState = applyBlockDepletedHeal(state, nextState, combatTexts, isBlockDepleted, isAttack, settleReactions);
 
   return nextState;
 }

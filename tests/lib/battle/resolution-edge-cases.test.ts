@@ -6,7 +6,7 @@ import { upgradeWishCard } from "@/lib/battle/wish";
 import { createEffectDescription, withCardDescription } from "@/lib/game-data";
 import { makeTestCard, regressionBattle } from "../../fixtures/battle";
 
-it("ticks player Burn before a skipped enemy's Crimson Pulse can trigger Counterplate", () => {
+it("ticks player Burn before a skipped enemy's Crimson Pulse without triggering Counterplate", () => {
   const state = regressionBattle({
     turn: 3,
     playerHealth: 20,
@@ -28,16 +28,16 @@ it("ticks player Burn before a skipped enemy's Crimson Pulse can trigger Counter
   expect(result.state.playerHealth).toBe(14);
 });
 
-it("turn-start retaliation can defeat the enemy before any ability is performed", () => {
+it("Emberwake retaliation to Crimson Pulse can defeat the enemy before any ability is performed", () => {
   const state = regressionBattle({
     turn: 3,
-    playerHealth: 20,
+    playerHealth: 1,
     playerMaxHealth: 30,
     playerStatuses: { armor: 1 },
     enemyHealth: 1,
     enemyMaxHealth: 30,
     currentEnemy: { traits: [{ id: "crimson-pulse", title: "Crimson Pulse", description: "" }] },
-    gearEffects: { stunOnArmorLostToAttack: 2 },
+    gearEffects: { burnOnDeathsDoorEntry: 2 },
     lastEnemyAbilityId: "slash",
   });
   const result = endPlayerTurn(state);
@@ -47,17 +47,17 @@ it("turn-start retaliation can defeat the enemy before any ability is performed"
   expect(result.state.lastEnemyAbilityId).toBe("slash");
 });
 
-it("turn-start retaliation can Stun the enemy before it chooses an ability", () => {
+it("turn-start Bleed Leech can Stun the enemy before it chooses an ability", () => {
   const state = regressionBattle({
     turn: 3,
-    playerHealth: 20,
+    playerHealth: 6,
     playerMaxHealth: 30,
     playerStatuses: { armor: 1 },
     enemyHealth: 20,
     enemyMaxHealth: 30,
-    enemyStatuses: { stun: 9 },
+    enemyStatuses: { stun: 9, bleed: 4 },
     currentEnemy: { traits: [{ id: "crimson-pulse", title: "Crimson Pulse", description: "" }] },
-    gearEffects: { stunOnArmorLostToAttack: 2 },
+    gearEffects: { bleedTickLeechPercent: 25, stunOnLeechBelowHalfHealth: 2 },
     lastEnemyAbilityId: "slash",
   });
   const result = endPlayerTurn(state);
