@@ -135,6 +135,14 @@ function resolveEnemyDamageEffectCore(
     stunBonus > 0 && options.triggerBlockRetaliation && mitigation.blockAbsorb > 0 && mitigation.remainingDamage === 0
       ? { ...afterBlock, flags: { ...afterBlock.flags, nextStunBuildupBonus: stunBonus } }
       : afterBlock;
+  if (outcome.healthDamage > 0) {
+    emitDamageText(
+      combatTexts,
+      "player",
+      effect.damageType === "physical" ? "health" : effect.damageType,
+      outcome.healthDamage,
+    );
+  }
   let nextState = applyPlayerDefensiveReactions(
     prepared,
     effect,

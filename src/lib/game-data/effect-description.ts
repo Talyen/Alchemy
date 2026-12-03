@@ -1,4 +1,4 @@
-import { CAMPFIRE_HEAL_FRACTION } from "@/lib/game-constants";
+import { PHOENIX_FEATHER_REVIVE_PERCENT } from "@/lib/game-constants";
 import { capitalizeWord } from "@/lib/utils";
 import { areBattleCardEffectsEqual } from "./effect-tree";
 import { companionLibrary } from "./companions";
@@ -114,7 +114,7 @@ function createEffectLine(effect: BattleCardEffect, address: CardEffectAddress):
         return ["Convert each of your Mana into ", value(effect, address, "convertCurrentMana"), ` ${status}`];
       if (effect.status === "haste") return ["Take ", amount("turns"), " after this one"];
       if (effect.status === "phoenixFeather")
-        return [`Upon death, revive with ${Math.round(CAMPFIRE_HEAL_FRACTION * 100)}% Health`];
+        return [`Upon death, revive with ${PHOENIX_FEATHER_REVIVE_PERCENT}% Health`];
       if (effect.statusPool && effect.forgeAmount !== undefined)
         return [
           "Gain ",

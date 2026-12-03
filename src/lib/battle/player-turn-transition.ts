@@ -26,7 +26,7 @@ import { decayHalvedStatus } from "./status-helpers";
 import { PER_TURN_UNIQUE_GEAR_RESET } from "./unique-gear-state";
 import { getBattleRng } from "@/lib/rng";
 import type { BattleState, CombatTextEvent, PendingTurnStartPulse } from "./types";
-import { deathsDoorGraceTurns } from "./health-state";
+import { clearDeathsDoorGrace, deathsDoorGraceTurns } from "./health-state";
 import { getBattleOutcome } from "./battle-outcome";
 import { applyTurnStartPurge } from "./enemy-purge";
 
@@ -293,12 +293,7 @@ export function resolveDeathsDoorGraceExpiry(state: BattleState, combatTexts: Co
   if (!state.deathsDoorActive) return state;
   const remaining = computeDeathsDoorGraceRemaining(state);
   if (remaining <= 0) {
-    const survived = {
-      ...state,
-      deathsDoorActive: false,
-      deathsDoorTriggeredTurn: null,
-      deathsDoorGraceTurnsRemaining: null,
-    };
+    const survived = clearDeathsDoorGrace(state);
     return survived.playerHealth > 0 && survived.gearEffects.healOnDeathsDoorSurvival > 0
       ? applyHealingWithCombatText(survived, survived.gearEffects.healOnDeathsDoorSurvival, combatTexts)
       : survived;

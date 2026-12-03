@@ -93,7 +93,7 @@ function resolveEnemyPostTickResolution(
     nextState = reduceSkipTurns(nextState, texts);
   }
   nextState = resolvePendingBattleReactions(resolvePlayerCrowdControlTriggers(nextState, texts), texts);
-  if (getBattleOutcome(nextState) !== null || isPlayerDefeated(nextState)) {
+  if (getBattleOutcome(nextState) !== null) {
     return afterAbilityState ? { state: nextState, skipped, afterAbilityState } : { state: nextState, skipped };
   }
   if (!skipped) {
