@@ -143,6 +143,18 @@ it("accepts the canonical gear catalogs", () => {
   expect(collectGearIssues().filter((issue) => issue.severity === "error")).toEqual([]);
 });
 
+it("accepts Basic and Astral gear on a base without named Uniques", () => {
+  const issues = collectGearIssues((data) => {
+    const uniqueIds = new Set(
+      data.uniques.filter((unique) => unique.baseItemId === "flail").map((unique) => unique.id),
+    );
+    for (const id of uniqueIds) delete data.definitions[id];
+    data.definitionList = data.definitionList.filter((definition) => !uniqueIds.has(definition.id));
+    data.uniques = data.uniques.filter((unique) => !uniqueIds.has(unique.id));
+  });
+  expect(issues.filter((issue) => issue.severity === "error")).toEqual([]);
+});
+
 it.each([
   {
     requirement: "base item record identity",

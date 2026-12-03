@@ -11,7 +11,7 @@ Collection rules.
 Every Unique has exactly one exclusive fixed signature and three fixed standard affixes at their respective Unique maximum. Unique and Astral ranges usually match, but Astral-only tuning can leave the Unique maximum higher. No item-generation RNG chooses or rolls a Unique's affixes. Crafting currencies
 cannot modify Uniques; salvage uses the normal crafting and Homestead definitions.
 
-Generation, inventory normalization, tooltips, and battle manifests use the same canonical affixes. Tooltip templates replace every occurrence of an affix value, including Saintfall's damage and healing. Existing owned items receive the corrected standard rolls without changing identity, ownership, or Collection discovery. A saved battle retains its captured manifest until normal live meta rebinding or a new battle. Several Uniques can share a base. Each can register its own portrait under its named definition. Earlier Uniques continue to use their base's Astral portrait.
+Generation, inventory normalization, tooltips, and battle manifests use the same canonical affixes. Tooltip templates replace every occurrence of an affix value, including Saintfall's damage and healing. Existing owned items receive the corrected standard rolls without changing identity, ownership, or Collection discovery. A saved battle retains its captured manifest until normal live meta rebinding or a new battle. Each Unique references an existing base, and a base can have zero or more Uniques. Each Unique can register its own portrait under its named definition. Earlier Uniques continue to use their base's Astral portrait.
 
 All affix descriptions are period-free. Unique signatures may use line breaks to separate distinct effects within the same affix; the full description remains one localized message. The [typography validator](../src/lib/content-validation/validators-typography.ts) checks all affix templates; this reference does not maintain a second wording table.
 
@@ -85,7 +85,7 @@ Dodge preserves the Purge opportunity.
 
 [Catalog tests](../tests/lib/gear/unique-catalog.test.ts) protect canonical rolls,
 repair, restrictions and salvage; [shared validation](../src/lib/content-validation/validators-gear.ts)
-protects base coverage, exclusive signatures, supporting affixes and art. The
+protects valid base references, exclusive signatures, supporting affixes and art. The
 catalog prose check keeps authored signature magnitudes aligned with tuning.
 [Battle units](../tests/lib/battle/) protect triggers, costs, repeats, delayed
 opportunities and current-save persistence. Missing fields follow

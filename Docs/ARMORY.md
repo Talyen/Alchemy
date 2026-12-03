@@ -42,8 +42,8 @@ Hero.
 - Definitions own compatible slots, hand rules, affinity keywords, salvage value, and presentation metadata. Placement presets in `base-items.ts` bind legal slots and hand rules together. One-handed melee weapons and wands may occupy `main-hand` or `off-hand`; two-handers and ranged weapons stay main-hand only (ranged pairs with a quiver off-hand).
 - `loadout-operations.ts` owns one private hand-pair resolver shared by slot validation, equipping, and saved-loadout repair. Equipping preserves the incoming hand by displacing a conflicting item; save repair preserves main-hand by clearing an invalid off-hand. Quiver requirements reject incompatible selections (including a shield beside a bow or a melee weapon beside a Quiver). Equipping body armor or accessories preserves valid hand pairs. The Armory grid checks legality through `isGearCompatibleWithLoadoutSlot`; `equipGear` applies the same resolution. `pruneOrphanGearLoadouts` removes orphan and duplicate references before validating each hero's hand pair; invalid off-hand references do not reserve another hero's equipment. Save parsing repairs each slot separately so a malformed slot cannot erase valid neighboring equipment; removing, salvaging, or transferring a bow also unequips its unsupported Quiver without removing the Quiver from inventory.
 - Gear slots are `main-hand`, `off-hand`, `body`, `left-accessory`, and `right-accessory`. Both Accessory slots accept Rings or Amulets. The Armory lays these out over `left-accessory | trinket | right-accessory`; the dedicated Trinket slot accepts only permanent Trinkets.
-- **Unique** is the third Gear rarity alongside Basic and Astral. Each base has
-  at least one named Unique and can have several. Saved instances retain their
+- **Unique** is the third Gear rarity alongside Basic and Astral. A base can
+  have zero or more named Uniques. Saved instances retain their
   named identity and resolve canonical fixed
   affixes. [Unique items](./UNIQUE_ITEMS.md#affix-contract) owns signature/supporting
   affixes, roll normalization and crafting restrictions. Collection discovery

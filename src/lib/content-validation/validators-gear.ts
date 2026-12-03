@@ -135,21 +135,18 @@ function validateUniqueItems(collector: Collector, data: ResolvedGearData): void
     "unique item id",
     collector,
   );
-  const baseItemIds = new Set(Object.keys(data.baseItems));
-  const seenBases = new Set<string>();
   const seenSignatures = new Set<string>();
   for (const unique of data.uniques) {
     const definition = Object.hasOwn(data.definitions, unique.id) ? data.definitions[unique.id] : undefined;
     if (!definition) collector.error("gear", unique.id, "Missing generated gear definition for unique item");
     else if (definition.rarity !== "unique" || definition.baseItemId !== unique.baseItemId)
       collector.error("gear", unique.id, "Generated unique definition does not match canonical rarity and base item");
-    if (!baseItemIds.has(unique.baseItemId)) {
+    if (!Object.hasOwn(data.baseItems, unique.baseItemId)) {
       collector.error("gear", unique.id, `Unique references unknown base item ${unique.baseItemId}`);
     }
     if (unique.dedicatedArt && !gearArtByDefinitionId[unique.id]) {
       collector.error("gear", unique.id, "Missing dedicated Unique gear art mapping");
     }
-    seenBases.add(unique.baseItemId);
     if (seenSignatures.has(unique.signatureAffix.id)) {
       collector.error("gear", unique.id, `Duplicate unique signature ${unique.signatureAffix.id}`);
     }
@@ -193,11 +190,6 @@ function validateUniqueItems(collector: Collector, data: ResolvedGearData): void
           `Supporting affix ${supporting.id} must roll the unique maximum (${supportingMaximum})`,
         );
       }
-    }
-  }
-  for (const baseItemId of baseItemIds) {
-    if (!seenBases.has(baseItemId)) {
-      collector.error("gear", baseItemId, "Base item has no unique item");
     }
   }
 }
