@@ -1,20 +1,12 @@
-import { resolvePendingBattleReactions } from "./enemy-attack-damage";
 import { rollBattleChance } from "./chance-roll";
 import { getCardKeywordView, type BattleCard } from "@/lib/game-data";
 import { addForgeToPlayer, applyArmorReward, applyBlockReward } from "./status-player";
-import { applyDrawResult, drawFromState } from "./draw";
 import type { BattleState, CombatTextEvent } from "./types";
 import { isPlayerDefeated } from "./battle-outcome";
 import { reduceEnemyArmor } from "./enemy-mitigation-state";
 import { writeCombatFlag as setFlag } from "./action-context";
 import { emitDamageText } from "./combat-text-events";
-import { applyEmergencyWishForEmptyDraw } from "./wish";
-
-function drawCardPlayReward(state: BattleState, amount: number, combatTexts: CombatTextEvent[]): BattleState {
-  const drawn = applyDrawResult(state, drawFromState(state, amount), combatTexts);
-  const wished = applyEmergencyWishForEmptyDraw(drawn, amount, combatTexts);
-  return wished === drawn ? drawn : resolvePendingBattleReactions(wished, combatTexts);
-}
+import { drawRewardCardsWithEmergencyWish } from "./reward-draw";
 
 function applyTalentDrawTriggers(
   state: BattleState,
@@ -31,7 +23,7 @@ function applyTalentDrawTriggers(
     talents.drawOnArcheryVsStunned > 0 &&
     !nextState.flags.eagleEyeUsedThisTurn
   ) {
-    nextState = drawCardPlayReward(
+    nextState = drawRewardCardsWithEmergencyWish(
       setFlag(nextState, "eagleEyeUsedThisTurn", true),
       talents.drawOnArcheryVsStunned,
       combatTexts,
@@ -39,11 +31,11 @@ function applyTalentDrawTriggers(
     if (isPlayerDefeated(nextState)) return nextState;
   }
   if (archery && rollBattleChance(state.gearEffects.archeryDrawChance, state)) {
-    nextState = drawCardPlayReward(nextState, 1, combatTexts);
+    nextState = drawRewardCardsWithEmergencyWish(nextState, 1, combatTexts);
     if (isPlayerDefeated(nextState)) return nextState;
   }
   if (talents.drawOnCompanionCard > 0 && !nextState.flags.huntersBondUsedThisTurn && keywords.includes("companion")) {
-    nextState = drawCardPlayReward(
+    nextState = drawRewardCardsWithEmergencyWish(
       setFlag(nextState, "huntersBondUsedThisTurn", true),
       talents.drawOnCompanionCard,
       combatTexts,

@@ -13,7 +13,8 @@ import { halveRounded } from "./amount-helpers";
 import { resolveFollowUpHit } from "./follow-up-hit-resolution";
 import { applyBlockDepletionRewards, applyCleanseHeals, addForgeToPlayer } from "./status-player";
 import { drawCards, applyDrawResult, drawFromState, reservedDiscardUids } from "./draw";
-import { applyEmergencyWish, reconcileDiscardChoice } from "./wish";
+import { reconcileDiscardChoice } from "./wish";
+import { settleEmergencyWishForEmptyDraw } from "./reward-draw";
 import { applyCardEffects } from "./effect-handlers";
 import { finalizeCcSkipTurnDecrement } from "./status-cc";
 import { isCcControlled } from "./crowd-control-policy";
@@ -269,14 +270,7 @@ export function advanceToPlayerTurn(
   if (getBattleOutcome(nextState) !== null) return nextState;
   if (nextState.gearEffects.forgeEveryThreeTurns > 0 && nextState.turn % 3 === 0)
     nextState = addForgeToPlayer(nextState, 1, combatTexts);
-  if (getBattleOutcome(nextState) !== null) return nextState;
-  if (
-    !nextState.wishOptions &&
-    nextState.hand.length === 0 &&
-    nextState.deck.length === 0 &&
-    nextState.discard.length === 0
-  )
-    nextState = resolvePendingBattleReactions(applyEmergencyWish(nextState, combatTexts), combatTexts);
+  nextState = settleEmergencyWishForEmptyDraw(nextState, CARDS_PER_TURN, combatTexts);
   if (getBattleOutcome(nextState) !== null) return nextState;
   const recovered =
     state.flags.darkRecoveryMana > 0

@@ -18,7 +18,7 @@ import { createEmptyGearEffectManifest } from "@/lib/gear";
 import type { BattleState, CombatTextEvent, EnemyMitigation } from "./types";
 import { EMPTY_ENEMY_MITIGATION } from "./enemy-mitigation-state";
 import { getBattleOutcome } from "./battle-outcome";
-import { applyEmergencyWish } from "./wish";
+import { settleEmergencyWishForEmptyDraw } from "./reward-draw";
 import { computeTrinketManifest } from "../trinkets";
 import { applyDrawResult, drawCards, drawKeywordCard, reservedDiscardUids } from "./draw";
 import { defaultBattleState } from "./battle-setup-defaults";
@@ -93,13 +93,7 @@ export function drawOpeningHand(state: BattleState, combatTexts: CombatTextEvent
       reservedDiscardUids(state),
     ),
   );
-  return getBattleOutcome(drawn) === null &&
-    !drawn.wishOptions &&
-    drawn.hand.length === 0 &&
-    drawn.deck.length === 0 &&
-    drawn.discard.length === 0
-    ? resolvePendingBattleReactions(applyEmergencyWish(drawn, combatTexts), combatTexts)
-    : drawn;
+  return settleEmergencyWishForEmptyDraw(drawn, CARDS_PER_TURN, combatTexts);
 }
 
 function resolveStartingEnemyMitigation(

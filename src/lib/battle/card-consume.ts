@@ -1,6 +1,6 @@
 import { rollBattleChance } from "./chance-roll";
 import { resolvePendingBattleReactions } from "./enemy-attack-damage";
-import { drawFromState, applyDrawResult, refillEmptyDrawPile } from "./draw";
+import { refillEmptyDrawPile } from "./draw";
 import {
   addGoldWithCombatText,
   applyBlockReward,
@@ -16,21 +16,14 @@ import { tickEnemyPoison } from "./status-ticks";
 import { rollForgeAffixAwards, addForgeToPlayer, applyArmorReward } from "./status-player";
 import { resolveFollowUpHit } from "./follow-up-hit-resolution";
 import { cardHasKeyword } from "./card-classification";
-import { applyEmergencyWishForEmptyDraw } from "./wish";
-
-function drawConsumeReward(state: BattleState, amount: number, combatTexts: CombatTextEvent[]): BattleState {
-  const drawn = applyDrawResult(state, drawFromState(state, amount), combatTexts);
-  const wished = applyEmergencyWishForEmptyDraw(drawn, amount, combatTexts);
-  // A failed draw can now trigger Wish damage; settle its retaliation before another reward.
-  return wished === drawn ? drawn : resolvePendingBattleReactions(wished, combatTexts);
-}
+import { drawRewardCardsWithEmergencyWish } from "./reward-draw";
 
 function applyConsumeTalentRiders(state: BattleState, combatTexts: CombatTextEvent[]): BattleState {
   const talents = state.talentEffects;
   let nextState = state;
 
   if (talents.drawOnConsume > 0 && rollBattleChance(talents.drawOnConsumeChance, nextState)) {
-    nextState = drawConsumeReward(nextState, talents.drawOnConsume, combatTexts);
+    nextState = drawRewardCardsWithEmergencyWish(nextState, talents.drawOnConsume, combatTexts);
     if (isPlayerDefeated(nextState)) return nextState;
   }
   if (talents.forgeOnConsume > 0 && rollBattleChance(talents.forgeOnConsumeChance, nextState))
@@ -109,7 +102,7 @@ function applyConsumeGearRiders(
     if (isPlayerDefeated(nextState)) return nextState;
   }
   if (lastCardInHand && nextState.gearEffects.drawOnLastHandConsume > 0) {
-    nextState = drawConsumeReward(nextState, nextState.gearEffects.drawOnLastHandConsume, combatTexts);
+    nextState = drawRewardCardsWithEmergencyWish(nextState, nextState.gearEffects.drawOnLastHandConsume, combatTexts);
   }
   return nextState;
 }
@@ -134,7 +127,7 @@ export function handlePostPlayCardDestination(
   let nextState = { ...state, exhausted: [...state.exhausted, card] };
   if (!triggerConsumeRiders) return nextState;
   if (state.trinketEffects.runicQuillDrawOnConsume > 0) {
-    nextState = drawConsumeReward(nextState, state.trinketEffects.runicQuillDrawOnConsume, combatTexts);
+    nextState = drawRewardCardsWithEmergencyWish(nextState, state.trinketEffects.runicQuillDrawOnConsume, combatTexts);
     if (isPlayerDefeated(nextState)) return nextState;
   }
   nextState = applyConsumeGearRiders(nextState, card, combatTexts, lastCardInHand, manaSpent, state.mana);

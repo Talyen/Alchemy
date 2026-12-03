@@ -14,7 +14,7 @@ import { seededRng } from "../../fixtures/rng";
 import { patchBattleState } from "../../fixtures/battle";
 import { makeTestCard } from "../../fixtures/cards";
 import { MAX_HAND_SIZE } from "@/lib/game-constants";
-import { cardById, BattleCardEffectSchema } from "@/lib/game-data";
+import { cardById, BattleCardEffectSchema, getOfferableCardPoolView, isCompanionSummonCard } from "@/lib/game-data";
 
 describe("buildWishOptions", () => {
   it("returns shuffled options excluding the triggering card", () => {
@@ -26,16 +26,20 @@ describe("buildWishOptions", () => {
     expect(new Set(options.map((option) => option.id)).size).toBe(3);
   });
 
-  it("returns only undiscovered cards when wishUndiscoveredCards is active", () => {
-    const card = makeTestCard({ id: "strike", title: "Strike" });
+  it("reserves an undiscovered summon for a Companion-only Wish and fills the other slots", () => {
+    const missing = cardById["wolf-companion"]!;
+    const discoveredCardIds = getOfferableCardPoolView()
+      .filter((card) => isCompanionSummonCard(card) && card.id !== missing.id)
+      .map((card) => card.id);
     const state = patchBattleState({
       talentEffects: { wishUndiscoveredCards: true },
-      discoveredCardIds: ["strike", "bash", "block"],
-      rng: () => 0.99,
+      discoveredCardIds,
+      rng: seededRng(7),
     });
-    const options = buildWishOptions(state, card);
+    const options = buildWishOptions(state, cardById["pack-tactics"]!, true);
     expect(options).toHaveLength(3);
-    expect(options.every((o) => !["strike", "bash", "block"].includes(o.id))).toBe(true);
+    expect(options.every(isCompanionSummonCard)).toBe(true);
+    expect(options.filter((card) => !discoveredCardIds.includes(card.id))).toEqual([missing]);
   });
 
   it("draws distinct Companion summon options from the seeded Wish pool", () => {
