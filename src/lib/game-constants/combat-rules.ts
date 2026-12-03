@@ -51,6 +51,7 @@ export const GOLD_TROVE_REWARD_MULTIPLIER = 2;
 export const CARDS_PER_TURN = 4;
 
 export const DEATHS_DOOR_GRACE_TURNS = 2;
+export const PHOENIX_FEATHER_REVIVE_PERCENT = 30;
 export const MAX_HAND_SIZE = 7;
 export const MAX_PLAYER_HEALTH = 30;
 export const MAX_HEALTH_PER_TALENT_POINT = 1;

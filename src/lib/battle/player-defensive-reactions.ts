@@ -1,6 +1,6 @@
 import type { EnemyAttackEffect } from "@/lib/game-data";
 import { applyBlockReward, applyHealingWithCombatText } from "./player-rewards";
-import { emitDamageText, emitNoticeText } from "./combat-text-events";
+import { emitNoticeText } from "./combat-text-events";
 import { resolvePlayerHit } from "./hit-resolution";
 import { resolveFollowUpHit } from "./follow-up-hit-resolution";
 import { decayArmorAfterDamage } from "./status-helpers";
@@ -11,8 +11,7 @@ import {
   checkHealthThresholds,
   shouldBlockPreventStatusBuildup,
 } from "./status-player";
-import type { BattleState, CombatTextEvent, CombatTextStat } from "./types";
-import { playerHealthLostToDamage } from "./health-state";
+import type { BattleState, CombatTextEvent } from "./types";
 import { getBattleOutcome, isPlayerDefeated } from "./battle-outcome";
 
 function applyVanguardCrestAfterBlock(
@@ -72,19 +71,6 @@ function resolvePostDamageThresholds(
     nextState = applyBlockReward(nextState, state.playerStatuses.forge, combatTexts);
   }
   return nextState;
-}
-
-function recordPlayerHealthLost(
-  prevState: BattleState,
-  nextState: BattleState,
-  damageType: CombatTextStat,
-  combatTexts: CombatTextEvent[],
-) {
-  const healthLost = playerHealthLostToDamage(prevState, nextState);
-  if (healthLost > 0) {
-    const stat = damageType === "physical" ? "health" : damageType;
-    emitDamageText(combatTexts, "player", stat, healthLost);
-  }
 }
 
 function applyBlockDepletedHeal(
@@ -156,7 +142,6 @@ export function applyPlayerDefensiveReactions(
   if (isAttack && blockAbsorb > 0 && state.gearEffects.blockReadiesFreePhysical > 0) {
     nextState = { ...nextState, uniqueGear: { ...nextState.uniqueGear, knightsAnswerReady: true } };
   }
-  recordPlayerHealthLost(state, nextState, effect.damageType, combatTexts);
 
   if (
     nextState.enemyHealth > 0 &&

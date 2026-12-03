@@ -1,7 +1,7 @@
 import { isPlayerDefeated } from "./battle-outcome";
 import type { BattleState, CombatTextEvent } from "./types";
-import { CAMPFIRE_HEAL_FRACTION, DEATHS_DOOR_GRACE_TURNS, HALF_DIVISOR } from "../game-constants";
-import { halveRounded } from "./amount-helpers";
+import { DEATHS_DOOR_GRACE_TURNS, HALF_DIVISOR, PHOENIX_FEATHER_REVIVE_PERCENT } from "../game-constants";
+import { halveRounded, scalePercent } from "./amount-helpers";
 import { clamp } from "@/lib/math";
 import { flatDamageReduction, applyGearDamageResistance } from "./damage-modifiers";
 import { hasEnemyTrait } from "./encounter-trait-state";
@@ -62,9 +62,13 @@ export function deathsDoorGraceTurns(extension: number): number {
   return DEATHS_DOOR_GRACE_TURNS + Math.max(0, extension);
 }
 
+export function clearDeathsDoorGrace(state: BattleState): BattleState {
+  return { ...state, deathsDoorActive: false, deathsDoorTriggeredTurn: null, deathsDoorGraceTurnsRemaining: null };
+}
+
 /** Revival must leave a living hero even when maximum Health is very low. */
 export function phoenixFeatherRevivalHealth(maxHealth: number): number {
-  return Math.max(1, Math.round(maxHealth * CAMPFIRE_HEAL_FRACTION));
+  return Math.max(1, scalePercent(maxHealth, PHOENIX_FEATHER_REVIVE_PERCENT));
 }
 
 export interface EnemyTraitIgnoreMitigationOptions {
@@ -107,6 +111,7 @@ export function applyPlayerCombatDamage(
   options?: EnemyTraitIgnoreMitigationOptions,
   combatTexts?: CombatTextEvent[],
 ): BattleState {
+  if (isPlayerDefeated(state)) return state;
   const reducedDamage = mitigatePlayerCombatDamage(state, damage, damageType, options);
   if (reducedDamage <= 0) return state;
   const nextHealth = clampHealth(state.playerHealth, -reducedDamage, state.playerMaxHealth);
@@ -125,12 +130,9 @@ export function applyPlayerCombatDamage(
     combatTexts?.push({ target: "player", kind: "notice", stat: "phoenixFeather", text: "Revived" });
     combatTexts?.push({ target: "player", kind: "heal", stat: "health", amount: healAmount });
     return {
-      ...queueBalmHealing(state, damageType),
+      ...clearDeathsDoorGrace(queueBalmHealing(state, damageType)),
       playerHealth: healAmount,
       playerStatuses: { ...state.playerStatuses, phoenixFeather: 0 },
-      deathsDoorActive: false,
-      deathsDoorTriggeredTurn: null,
-      deathsDoorGraceTurnsRemaining: null,
     };
   }
   if (!state.deathsDoorUsed) {
