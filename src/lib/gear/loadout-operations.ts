@@ -21,13 +21,14 @@ function resolveEquippedDefinitionAt(
   return instance ? gearDefinitions[instance.definitionId] : undefined;
 }
 
+type HandItem = Pick<GearDefinition, "slotRule">;
 type HandSlot = "main-hand" | "off-hand";
 type HandPairResolution = "compatible" | "reject" | HandSlot;
 
 /** Equip preserves the incoming hand; save repair preserves main-hand. Quiver requirements cannot be displaced. */
 function resolveHandPair(
-  mainHand: GearDefinition | undefined,
-  offHand: GearDefinition | undefined,
+  mainHand: HandItem | undefined,
+  offHand: HandItem | undefined,
   incomingSlot?: HandSlot,
 ): HandPairResolution {
   if (offHand?.slotRule === "quiver" && mainHand?.slotRule !== "ranged") {
@@ -40,6 +41,11 @@ function resolveHandPair(
     return incomingSlot === "off-hand" ? "main-hand" : "off-hand";
   }
   return "compatible";
+}
+
+/** Whether both hands can stay equipped without displacing either item. */
+export function isGearHandPairCompatible(mainHand: HandItem | undefined, offHand: HandItem | undefined): boolean {
+  return resolveHandPair(mainHand, offHand) === "compatible";
 }
 
 function resolveLoadoutEquip(
@@ -97,7 +103,7 @@ export function pruneOrphanGearLoadouts(inventory: GearInstance[], loadouts: Gea
     }
     const mainHand = definitionById.get(next[characterId]["main-hand"] ?? "");
     const offHand = definitionById.get(next[characterId]["off-hand"] ?? "");
-    if (resolveHandPair(mainHand, offHand) !== "compatible") {
+    if (!isGearHandPairCompatible(mainHand, offHand)) {
       // Release rejected references so they cannot reserve another hero's item.
       seen.delete(next[characterId]["off-hand"]!);
       next[characterId]["off-hand"] = null;
