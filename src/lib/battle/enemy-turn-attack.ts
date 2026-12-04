@@ -6,6 +6,7 @@ import {
   getEnemyAbilityCard,
   isEnemyAbilityCard,
   type BattleCard,
+  type EnemyAbilityCard,
   type EnemyAbilityEffect,
 } from "@/lib/game-data";
 import { getBattleRng, pickRandom, rollChance } from "@/lib/rng";
@@ -31,7 +32,7 @@ import { hasEnemyTrait } from "./encounter-trait-state";
 interface AbilityResolution extends EnemyAbilityContext {
   attackStarted: boolean;
   card: BattleCard;
-  armedTraps: ReadonlySet<BattleState["pendingTurnStartEffects"][number]>;
+  armedTraps: ReadonlySet<BattleState["pendingTurnStartEffects"][number]> | undefined;
 }
 
 function applyEnemyEffect(
@@ -70,14 +71,17 @@ function resolveEnemyEffect(
       if (!context.attackStarted) {
         context.attackStarted = true;
         state = recordEnemyAttackAction(state);
-      }
-      const traps = state.pendingTurnStartEffects.filter((pulse) => context.armedTraps.has(pulse));
-      if (traps.length > 0) {
-        state = {
-          ...state,
-          pendingTurnStartEffects: state.pendingTurnStartEffects.filter((pulse) => !context.armedTraps.has(pulse)),
-        };
-        state = resolveScheduledCardEffects(state, traps, combatTexts, { id: "poison-trap", title: "Poison Trap" });
+        const armed = context.armedTraps;
+        if (armed) {
+          const traps = state.pendingTurnStartEffects.filter((pulse) => armed.has(pulse));
+          if (traps.length) {
+            state = {
+              ...state,
+              pendingTurnStartEffects: state.pendingTurnStartEffects.filter((pulse) => !armed.has(pulse)),
+            };
+            state = resolveScheduledCardEffects(state, traps, combatTexts, { id: "poison-trap", title: "Poison Trap" });
+          }
+        }
       }
       return getBattleOutcome(state) === null ? applyAbilityDamage(state, effect, context, combatTexts) : state;
     }
@@ -128,9 +132,18 @@ function resolveEnemyEffect(
 
 export function applyEnemyAbility(state: BattleState, card: BattleCard, combatTexts: CombatTextEvent[]): BattleState {
   if (!isEnemyAbilityCard(card)) throw new Error(`Unsupported enemy ability: ${card.id}`);
+  return resolveEnemyAbility(state, card, combatTexts);
+}
+
+function resolveEnemyAbility(state: BattleState, card: EnemyAbilityCard, combatTexts: CombatTextEvent[]): BattleState {
   if (getBattleOutcome(state) !== null) return state;
   const damaging = enemyAbilityDealsDamage(card);
-  const armedTraps = new Set(state.pendingTurnStartEffects.filter((pulse) => pulse.trigger === "enemy-attack"));
+  let armedTraps: Set<BattleState["pendingTurnStartEffects"][number]> | undefined;
+  if (damaging) {
+    for (const pulse of state.pendingTurnStartEffects) {
+      if (pulse.trigger === "enemy-attack") (armedTraps ??= new Set()).add(pulse);
+    }
+  }
   const context = { ...createEnemyAbilityContext(state, damaging), card, armedTraps, attackStarted: false };
   let nextState = recordEnemyAbilityUse({ ...state, lastEnemyAbilityId: card.id }, card.id);
   // Reserve the existing reduction so retaliation during the ability can arm the next one.
@@ -168,5 +181,5 @@ export function processEnemyAbility(state: BattleState, combatTexts: CombatTextE
   if (candidates.length === 0) throw new Error(`Enemy has no available ability: ${state.currentEnemy.id}`);
   const id = pickRandom(candidates, getBattleRng(state));
   if (!id) throw new Error(`Enemy has no available ability: ${state.currentEnemy.id}`);
-  return applyEnemyAbility(state, getEnemyAbilityCard(id), combatTexts);
+  return resolveEnemyAbility(state, getEnemyAbilityCard(id), combatTexts);
 }

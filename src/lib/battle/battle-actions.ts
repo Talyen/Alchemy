@@ -3,7 +3,7 @@ import type { BattleCard } from "@/lib/game-data";
 import { createBattleEventRecorder } from "./battle-event-recorder";
 import { battleSnapshot } from "./battle-snapshot";
 import { getBattleOutcome } from "./battle-outcome";
-import { canPlayCard, playBattleCardResolved, type CardPlayOptions } from "./card-play";
+import { prepareCardPlay, type CardPlayOptions } from "./card-play";
 import { resolveTurnSequence, type BattleTurnFrame, type ResolvedBattleTurn } from "./enemy-turn";
 import { chooseWishCard, reconcileDiscardChoice } from "./wish";
 import type { BattleResolutionContext, BattleSnapshot, CombatTextEvent, CompanionActionCue } from "./types";
@@ -56,25 +56,15 @@ export function resolveBattleAction(
 
   switch (action.kind) {
     case "card": {
-      const card = snapshot.hand[action.index];
-      if (
-        !Number.isInteger(action.index) ||
-        !card ||
-        card.id !== action.cardId ||
-        !canPlayCard(snapshot, card, action.index, action.options)
-      )
-        return reject("Card play is unavailable");
+      if (!Number.isInteger(action.index)) return reject("Card play is unavailable");
+      const play = prepareCardPlay(snapshot, action.cardId, action.index, action.options);
+      if (!play) return reject("Card play is unavailable");
       const { hooks, events } = createBattleEventRecorder(context);
-      const result = playBattleCardResolved(
-        { ...snapshot, rng: getBattleRng(context), ...hooks },
-        card.id,
-        action.index,
-        action.options,
-      );
+      const result = play.resolve({ rng: getBattleRng(context), ...hooks });
       return {
         kind: "accepted",
         action: "card",
-        card,
+        card: play.card,
         resolution: {
           state: battleSnapshot(reconcileDiscardChoice(result.state)),
           combatTexts: result.combatTexts,
