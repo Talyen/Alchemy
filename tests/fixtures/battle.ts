@@ -14,15 +14,7 @@ export function makeCombatTexts(): CombatTextEvent[] {
   return [];
 }
 
-type DamageEffect = Extract<BattleCardEffect, { kind: "damage" }>;
-
-export function makeEffect(
-  damageType: DamageEffect["damageType"],
-  amount: number,
-  extras: Partial<Omit<DamageEffect, "kind" | "damageType" | "amount">> = {},
-): DamageEffect {
-  return { kind: "damage", damageType, amount, ...extras };
-}
+export { damage as makeEffect } from "@/lib/game-data/cards/card-effects";
 
 export function makeState(overrides: Parameters<typeof makeTestBattleState>[0] = {}) {
   return makeTestBattleState({ mana: 10, ...overrides });
@@ -35,7 +27,9 @@ export function makeStateWithFailedRolls(overrides: Parameters<typeof makeTestBa
 }
 
 export function dealDamage(state: BattleState, card: BattleCard, texts: CombatTextEvent[] = makeCombatTexts()) {
-  const effect = card.effects.find((candidate): candidate is DamageEffect => candidate.kind === "damage");
+  const effect = card.effects.find(
+    (candidate): candidate is Extract<BattleCardEffect, { kind: "damage" }> => candidate.kind === "damage",
+  );
   if (!effect) throw new Error("dealDamage fixture: card has no damage effect");
   return dealDamageToEnemy(state, card, effect, texts);
 }

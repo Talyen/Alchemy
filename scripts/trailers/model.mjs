@@ -38,15 +38,46 @@ const target = z
         1,
     "Specify one role/name, testId, selector, or cardPriority target",
   );
+const actionTime = z.number().nonnegative();
 const action = z
   .object({
-    at: z.number().nonnegative(),
+    at: z.union([actionTime, z.array(actionTime).min(1)]),
     kind: z.enum(["click", "hover", "move-away", "play-card"]),
     target: target.optional(),
     moveDuration: z.number().min(0).max(2).default(0.3),
   })
   .strict()
   .refine((v) => ["move-away", "play-card"].includes(v.kind) || v.target, "Click and hover need a target");
+function expandActionTimes(actions) {
+  if (!actions.some((action) => Array.isArray(action.at))) return actions;
+  return actions
+    .flatMap(({ at, ...direction }) =>
+      Array.isArray(at)
+        ? at.map((time) => ({ at: time, ...globalThis.structuredClone(direction) }))
+        : [{ at, ...direction }],
+    )
+    .sort((a, b) => a.at - b.at);
+}
+
+const shot = z
+  .object({
+    clip: identifier,
+    in: z.number().nonnegative().default(0),
+    duration: z.number().positive().max(120),
+    speed: z.number().min(0.25).max(2).default(1),
+    framing: z
+      .object({ steam: move.optional(), vertical: move.optional(), square: move.optional() })
+      .strict()
+      .default({}),
+    transition: z
+      .object({
+        kind: z.enum(["cut", "dissolve", "wipe"]).default("cut"),
+        duration: z.number().nonnegative().max(2).default(0),
+      })
+      .strict()
+      .default({ kind: "cut", duration: 0 }),
+  })
+  .strict();
 const recipeSchema = z
   .object({
     version: z.literal(1),
@@ -103,35 +134,13 @@ const recipeSchema = z
             checkpoint: z.string().optional(),
             seed: z.number().int().min(0).max(4294967295).default(42),
             duration: z.number().positive().max(120),
-            actions: z.array(action).default([]),
+            actions: z.array(action).transform(expandActionTimes).default([]),
             prepare: z.array(target).optional(),
           })
           .strict(),
       )
       .min(1),
-    shots: z
-      .array(
-        z
-          .object({
-            clip: identifier,
-            in: z.number().nonnegative().default(0),
-            duration: z.number().positive().max(120),
-            speed: z.number().min(0.25).max(2).default(1),
-            framing: z
-              .object({ steam: move.optional(), vertical: move.optional(), square: move.optional() })
-              .strict()
-              .default({}),
-            transition: z
-              .object({
-                kind: z.enum(["cut", "dissolve", "wipe"]).default("cut"),
-                duration: z.number().nonnegative().max(2).default(0),
-              })
-              .strict()
-              .default({ kind: "cut", duration: 0 }),
-          })
-          .strict(),
-      )
-      .min(1),
+    shots: z.union([z.literal("full-clips"), z.array(shot).min(1)]),
     endCard: z
       .object({
         duration: z.number().min(0).max(10).default(3),
@@ -149,6 +158,9 @@ export const OUTPUTS = {
 };
 export function parseRecipe(value) {
   const recipe = recipeSchema.parse(value);
+  if (recipe.shots === "full-clips") {
+    recipe.shots = recipe.clips.map(({ id, duration }) => shot.parse({ clip: id, duration }));
+  }
   const ids = new Set();
   for (const clip of recipe.clips) {
     if (ids.has(clip.id)) throw new Error(`Duplicate clip: ${clip.id}`);

@@ -1,9 +1,9 @@
 import { getCatalogArt } from "../assets";
-import { capitalizeWord } from "@/lib/utils";
+import { titleFromSlug } from "../catalog-title";
 import { companionLibrary } from "../companions";
 import { appendCardDescriptionTrailer, createEffectDescription } from "../effect-metadata";
 import { withCardDescription, type CardDescription } from "../card-description-model";
-import type { BattleCard, BattleCardEffect, DamageType, KeywordId } from "../types";
+import type { BattleCard, BattleCardEffect, KeywordId } from "../types";
 import { getCompanionDescriptionLines } from "./companion-turn-description";
 
 interface CardBaseInput {
@@ -17,26 +17,7 @@ interface CardBaseInput {
 function deriveTitle(id: string, customTitle?: string): string {
   if (customTitle) return customTitle;
   const base = id.endsWith("-companion") ? id.slice(0, -10) : id;
-  return base.split("-").map(capitalizeWord).join(" ");
-}
-
-type DamageCardInput = CardBaseInput & {
-  damageType: DamageType;
-  amount: number;
-  lifesteal?: boolean;
-  tags?: KeywordId[];
-};
-export function damageCard({ damageType, amount, lifesteal = false, ...base }: DamageCardInput): BattleCard {
-  return effectsCard(
-    base.id,
-    [{ kind: "damage", damageType, amount, ...(lifesteal ? { lifesteal: true } : {}) }],
-    base,
-  );
-}
-
-type PlayerStatusCardInput = CardBaseInput & { status: "block" | "armor" | "thorns" | "forge"; amount: number };
-export function playerStatusCard({ status, amount, ...base }: PlayerStatusCardInput): BattleCard {
-  return effectsCard(base.id, [{ kind: "player-status", status, amount }], base);
+  return titleFromSlug(base);
 }
 
 type EffectsCardOptions<E extends BattleCardEffect[]> = Omit<CardBaseInput, "id"> & {

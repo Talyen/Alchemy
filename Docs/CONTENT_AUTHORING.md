@@ -37,7 +37,8 @@ card effects also follow [Battle handlers](../src/lib/game-data/effects/BATTLE_H
 
 1. Add the entry to the matching topical library under `src/lib/game-data/cards/library/`;
    `cards.ts` assembles the groups. Use `effectsCard` from `card-builders.ts` with its
-   effects; ordinary descriptions derive from those effects.
+   effects. Damage, player status, chance and repeat effects have typed builders in
+   `card-effects.ts`. Ordinary descriptions derive from the effects.
 2. Register art in `src/lib/game-data/assets.ts` through the
    [asset workflow](./WORKFLOWS-ASSETS.md#add-or-replace-game-art); `placeholderCard`
    is available while drafting.
@@ -190,7 +191,7 @@ which is shared by combat and content validation. Damage resistance and
 vulnerability coverage comes directly from `TRAIT_DAMAGE_RULES`.
 
 - **1. Define entry in `enemyBestiary` (`id` becomes `EnemyId`)** — `src/lib/game-data/compendium/enemies.ts`
-- **2. Set `enemyType` (`normal`/`elite`/`boss`)** — same file
+- **2. Choose the `normal`, `elite` or `boss` builder.** Pass the three ability IDs and both traits in order. Supply a title or art override when the catalog convention differs.
 - **3. Add traits as `{ id, title, description }` objects** — same file (logic lives in battle system)
 - **4. Use registered ability cards** — enemy turns use each ability card's focal cue; enemies have no separate sound mapping. Follow the [audio checklist](./AUDIO.md#change-checklist).
 - **5. Wildwood gauntlet bosses must also be listed in `WILDWOOD_BOSS_IDS`** — `src/lib/content-systems/wildwood/bosses.ts`
@@ -208,7 +209,7 @@ One definition powers a permanent Armory Trinket and a run-scoped **Boon**. Both
 
 ## Add a new companion
 
-1. Add the stable ID to `CompanionId` in `src/lib/game-data/types.ts` and define the Companion in `companionLibrary` in `src/lib/game-data/companions.ts`. Supply its title, [art](./WORKFLOWS-ASSETS.md#add-or-replace-game-art), and at least one turn-start effect.
+1. Add the stable ID to `CompanionId` in `src/lib/game-data/types.ts` and define the Companion in `companionLibrary` in `src/lib/game-data/companions.ts`. Supply its turn-start effect and register the [summon artwork](./WORKFLOWS-ASSETS.md#add-or-replace-game-art). The builder derives the name and art from the ID, with overrides for exceptions.
 2. Register the summon sound in `src/lib/audio/sound-registry.ts` under the generated card ID (`<companion-id>-companion`). See the [audio contract](./AUDIO.md#runtime-contract).
 3. Check the displayed effects in `tests/lib/game-data/companions.test.ts`. For a Companion with special Bond scaling, update `getModifiedCompanionEffects()` and its descriptions together. See the [Companion Bond rules](./GAME_RULES.md#companion-bond).
 
@@ -227,7 +228,7 @@ Define talents in the ordered `src/lib/game-data/talents/talent-rows.ts` catalog
 Numeric and boolean fields set their authored values; arrays concatenate. Wrap a stackable numeric bonus in `add(amount)`, including when two keywords write the same bonus. Keep talent-owned magnitudes beside their descriptions. Talent descriptions omit periods, as enforced by content typography validation. Keyword tooltips may use full sentences with periods.
 
 1. Ordinary bonus field types and neutral manifest defaults derive from the catalog. Register only Homestead-only fields and nonzero defaults (such as `healMultiplier: 1`) in `talents/manifest-defaults.ts`. Numeric fields start at zero, flags at false, arrays and dictionaries empty, and threshold rewards at null. `talent-effect-manifest.ts` re-exports the derived type.
-2. Add the talent row and register its Lucide icon in `src/features/alchemy/shared/config/talent-icons.ts`. `talent-pool-definitions.ts` owns the derived ID and keyword indexes; the talent barrel exposes the catalog.
+2. Add the talent row and re-export its Lucide icon from `src/features/alchemy/shared/config/talent-icon-set.ts`. `talent-pool-definitions.ts` owns the derived ID and keyword indexes; the talent barrel exposes the catalog.
 3. Keyword portrait art (new keyword or replacement art) — [Asset workflow § Add or replace game art](./WORKFLOWS-ASSETS.md#add-or-replace-game-art) (`scripts/assets/talent-assets.mjs` + `talentArt` in `src/lib/game-data/assets.ts`)
 4. Adding the first Talent for a keyword automatically makes that keyword eligible for card XP. A separate award is needed only for a distinct event, such as a successful Dodge. See [Add a new keyword](#add-a-new-keyword).
 
@@ -259,7 +260,7 @@ subject to the shared test value policy.
 
 ## Add a new keyword
 
-1. Extend `KeywordId` in `src/lib/game-data/types.ts`, then add the label, description, and colors to `keywordDefinitions` in `src/lib/game-data/keywords.ts`.
+1. Extend `KeywordId` in `src/lib/game-data/types.ts`, then add the description and colors to `keywordRows` in `src/lib/game-data/keywords.ts`.
 2. Add the keyword's icon to `keywordIcons` in `src/features/alchemy/shared/config/metadata.ts`. Register its display wording and inflections in `src/lib/keyword-text.ts` so descriptions, item shine, and tooltips recognize it.
 3. Make `getCardKeywords` report it through effect metadata in `src/lib/game-data/effect-metadata.ts` or an explicit card tag. This same classification drives card display and ordinary card-play XP.
    `cardHasKeyword` shares that cache for single-keyword queries; use it when no keyword array is needed.

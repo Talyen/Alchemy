@@ -5,14 +5,11 @@
     "viewport": {
       "width": 1280,
       "height": 720
-    },
-    "scale": 2,
-    "fps": 60
+    }
   },
   "music": {
     "boss": "blood-countess",
     "offset": 18.68,
-    "lyrics": true,
     "fadeIn": 0,
     "fadeOut": 0
   },
@@ -21,8 +18,6 @@
       "id": "menu-story",
       "scene": "menu",
       "boss": "blood-countess",
-      "hero": "knight",
-      "seed": 42,
       "duration": 12.683333333333334,
       "checkpoint": "/Users/ryanmcintire/Developer/Alchemy/output/trailers/alchemy-directors-cut-2026-10-25/sources/vocal-story-build-v3/countess-ready.json",
       "actions": [
@@ -50,7 +45,7 @@
           }
         },
         {
-          "at": 4.383333333333333,
+          "at": [4.383333333333333, 6.166666666666667, 8.383333333333333, 11.116666666666667],
           "kind": "play-card",
           "moveDuration": 0
         },
@@ -64,11 +59,6 @@
           }
         },
         {
-          "at": 6.166666666666667,
-          "kind": "play-card",
-          "moveDuration": 0
-        },
-        {
           "at": 7.116666666666666,
           "kind": "hover",
           "moveDuration": 0.25,
@@ -78,11 +68,6 @@
           }
         },
         {
-          "at": 8.383333333333333,
-          "kind": "play-card",
-          "moveDuration": 0
-        },
-        {
           "at": 10.033333333333333,
           "kind": "hover",
           "moveDuration": 0.25,
@@ -90,28 +75,11 @@
             "role": "button",
             "name": "Play Sunder"
           }
-        },
-        {
-          "at": 11.116666666666667,
-          "kind": "play-card",
-          "moveDuration": 0
         }
       ]
     }
   ],
-  "shots": [
-    {
-      "clip": "menu-story",
-      "in": 0,
-      "duration": 12.683333333333334,
-      "speed": 1,
-      "framing": {},
-      "transition": {
-        "kind": "cut",
-        "duration": 0
-      }
-    }
-  ],
+  "shots": "full-clips",
   "endCard": {
     "duration": 0,
     "text": "Opening excerpt"

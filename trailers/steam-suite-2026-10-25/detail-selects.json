@@ -1,29 +1,17 @@
 {
   "version": 1,
   "id": "current-detail-selects",
-  "capture": {
-    "viewport": {
-      "width": 1920,
-      "height": 1080
-    },
-    "scale": 2,
-    "fps": 60
-  },
   "music": {
     "boss": "blood-countess",
     "offset": 0,
     "lyrics": false,
-    "volume": 0.8,
-    "fadeIn": 0.05,
-    "fadeOut": 1.5
+    "fadeIn": 0.05
   },
   "clips": [
     {
       "id": "card-shop",
       "scene": "shop",
       "duration": 5.5,
-      "hero": "knight",
-      "seed": 42,
       "actions": [
         {
           "at": 0.8,
@@ -36,7 +24,6 @@
         {
           "at": 2.6,
           "kind": "click",
-          "moveDuration": 0.3,
           "target": {
             "selector": "[aria-label^=\"Buy \"]:not([disabled])"
           }
@@ -48,8 +35,6 @@
       "id": "armory-loadout",
       "scene": "armory",
       "duration": 5.5,
-      "hero": "knight",
-      "seed": 42,
       "actions": [
         {
           "at": 0.8,
@@ -79,23 +64,18 @@
       "id": "talents-block",
       "scene": "talents",
       "duration": 5.5,
-      "hero": "knight",
-      "seed": 42,
       "prepare": [
         {
           "role": "button",
           "name": "Select Block Talents"
         }
       ],
-      "actions": [],
       "lyrics": false
     },
     {
       "id": "homestead-build",
       "scene": "homestead",
       "duration": 5.5,
-      "hero": "knight",
-      "seed": 42,
       "actions": [
         {
           "at": 0.8,
@@ -108,7 +88,6 @@
         {
           "at": 2.6,
           "kind": "click",
-          "moveDuration": 0.3,
           "target": {
             "selector": "[aria-label^=\"Build Blacksmith\"]"
           }
@@ -120,8 +99,6 @@
       "id": "homestead-companions",
       "scene": "homestead",
       "duration": 5.5,
-      "hero": "knight",
-      "seed": 42,
       "prepare": [
         {
           "role": "button",
@@ -148,28 +125,7 @@
       "lyrics": false
     }
   ],
-  "shots": [
-    {
-      "clip": "card-shop",
-      "duration": 5.5
-    },
-    {
-      "clip": "armory-loadout",
-      "duration": 5.5
-    },
-    {
-      "clip": "talents-block",
-      "duration": 5.5
-    },
-    {
-      "clip": "homestead-build",
-      "duration": 5.5
-    },
-    {
-      "clip": "homestead-companions",
-      "duration": 5.5
-    }
-  ],
+  "shots": "full-clips",
   "endCard": {
     "duration": 0,
     "text": "Alchemy"

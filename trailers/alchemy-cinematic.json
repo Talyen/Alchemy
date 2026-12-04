@@ -1,34 +1,20 @@
 {
   "version": 1,
   "id": "alchemy-cinematic-first-cut",
-  "capture": {
-    "viewport": {
-      "width": 1920,
-      "height": 1080
-    },
-    "scale": 2,
-    "fps": 60
-  },
   "music": {
     "boss": "blood-countess",
     "offset": 20.68,
-    "lyrics": true,
-    "volume": 0.8,
-    "fadeIn": 0.05,
-    "fadeOut": 1.5
+    "fadeIn": 0.05
   },
   "clips": [
     {
       "id": "countess-hook",
       "scene": "boss",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "actions": [
         {
           "at": 0.5,
           "kind": "hover",
-          "moveDuration": 0.3,
           "target": {
             "role": "button",
             "name": "Play Sunder"
@@ -46,13 +32,10 @@
       "id": "heroes-roster",
       "scene": "heroes",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "actions": [
         {
           "at": 0.5,
           "kind": "hover",
-          "moveDuration": 0.3,
           "target": {
             "role": "button",
             "name": "Select Knight"
@@ -64,13 +47,10 @@
       "id": "heroes-wizard",
       "scene": "heroes",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "actions": [
         {
           "at": 0.5,
           "kind": "hover",
-          "moveDuration": 0.3,
           "target": {
             "role": "button",
             "name": "Select Wizard"
@@ -82,13 +62,10 @@
       "id": "draft-choice",
       "scene": "draft",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "actions": [
         {
           "at": 0.5,
           "kind": "hover",
-          "moveDuration": 0.3,
           "target": {
             "selector": "[aria-label^=\"Select \"]"
           }
@@ -96,7 +73,6 @@
         {
           "at": 2,
           "kind": "click",
-          "moveDuration": 0.3,
           "target": {
             "selector": "[aria-label^=\"Select \"]"
           }
@@ -107,8 +83,6 @@
       "id": "cards-library",
       "scene": "collection",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "prepare": [
         {
           "role": "button",
@@ -119,7 +93,6 @@
         {
           "at": 0.5,
           "kind": "hover",
-          "moveDuration": 0.3,
           "target": {
             "selector": "[aria-label^=\"Inspect \"]"
           }
@@ -130,55 +103,44 @@
       "id": "bestiary-library",
       "scene": "collection",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "prepare": [
         {
           "role": "button",
           "name": "Bestiary"
         }
-      ],
-      "actions": []
+      ]
     },
     {
       "id": "trinkets-library",
       "scene": "collection",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "prepare": [
         {
           "role": "button",
           "name": "Trinkets"
         }
-      ],
-      "actions": []
+      ]
     },
     {
       "id": "uniques-library",
       "scene": "collection",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "prepare": [
         {
           "role": "button",
           "name": "Uniques"
         }
-      ],
-      "actions": []
+      ]
     },
     {
       "id": "wizard-battle",
       "scene": "combat",
       "duration": 4.5,
       "hero": "wizard",
-      "seed": 42,
       "actions": [
         {
           "at": 0.5,
           "kind": "hover",
-          "moveDuration": 0.3,
           "target": {
             "selector": "[aria-label^=\"Play \"]:not([disabled]):not(.hand-card-unplayable)"
           }
@@ -194,13 +156,10 @@
       "id": "campaign-route",
       "scene": "destination",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "actions": [
         {
           "at": 0.5,
           "kind": "hover",
-          "moveDuration": 0.3,
           "target": {
             "role": "button",
             "name": "Card Shop"
@@ -212,13 +171,10 @@
       "id": "card-shop",
       "scene": "shop",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "actions": [
         {
           "at": 0.5,
           "kind": "hover",
-          "moveDuration": 0.3,
           "target": {
             "selector": "[aria-label^=\"Buy \"]:not([disabled])"
           }
@@ -226,7 +182,6 @@
         {
           "at": 2,
           "kind": "click",
-          "moveDuration": 0.3,
           "target": {
             "selector": "[aria-label^=\"Buy \"]:not([disabled])"
           }
@@ -237,8 +192,6 @@
       "id": "potion-brewing",
       "scene": "alchemist",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "prepare": [
         {
           "role": "button",
@@ -249,7 +202,6 @@
         {
           "at": 0.5,
           "kind": "hover",
-          "moveDuration": 0.3,
           "target": {
             "role": "button",
             "name": "Brew"
@@ -260,38 +212,26 @@
     {
       "id": "potion-shop",
       "scene": "alchemist",
-      "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
-      "actions": []
+      "duration": 4.5
     },
     {
       "id": "campfire-rest",
       "scene": "campfire",
-      "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
-      "actions": []
+      "duration": 4.5
     },
     {
       "id": "corruption-risk",
       "scene": "corruption",
-      "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
-      "actions": []
+      "duration": 4.5
     },
     {
       "id": "labyrinth-route",
       "scene": "labyrinth",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "actions": [
         {
           "at": 0.5,
           "kind": "hover",
-          "moveDuration": 0.3,
           "target": {
             "role": "button",
             "name": "Combat chamber, reachable, enterable"
@@ -303,13 +243,10 @@
       "id": "three-modes",
       "scene": "modes",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "actions": [
         {
           "at": 0.5,
           "kind": "hover",
-          "moveDuration": 0.3,
           "target": {
             "role": "button",
             "name": "The Labyrinth"
@@ -321,8 +258,6 @@
       "id": "armory-loadout",
       "scene": "armory",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "actions": [
         {
           "at": 0.5,
@@ -350,8 +285,6 @@
       "id": "armory-gear",
       "scene": "armory",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "actions": [
         {
           "at": 0.5,
@@ -367,13 +300,10 @@
       "id": "talents-overview",
       "scene": "talents",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "actions": [
         {
           "at": 0.5,
           "kind": "hover",
-          "moveDuration": 0.3,
           "target": {
             "role": "button",
             "name": "Select Burn Talents"
@@ -385,27 +315,21 @@
       "id": "talents-block",
       "scene": "talents",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "prepare": [
         {
           "role": "button",
           "name": "Select Block Talents"
         }
-      ],
-      "actions": []
+      ]
     },
     {
       "id": "homestead-build",
       "scene": "homestead",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "actions": [
         {
           "at": 0.5,
           "kind": "hover",
-          "moveDuration": 0.3,
           "target": {
             "selector": "[aria-label^=\"Build Blacksmith\"]"
           }
@@ -413,7 +337,6 @@
         {
           "at": 2,
           "kind": "click",
-          "moveDuration": 0.3,
           "target": {
             "selector": "[aria-label^=\"Build Blacksmith\"]"
           }
@@ -424,22 +347,17 @@
       "id": "homestead-farm",
       "scene": "homestead",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "prepare": [
         {
           "role": "button",
           "name": "Farm"
         }
-      ],
-      "actions": []
+      ]
     },
     {
       "id": "homestead-companions",
       "scene": "homestead",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "prepare": [
         {
           "role": "button",
@@ -468,12 +386,10 @@
       "scene": "boss",
       "duration": 4.5,
       "hero": "druid",
-      "seed": 42,
       "actions": [
         {
           "at": 0.5,
           "kind": "hover",
-          "moveDuration": 0.3,
           "target": {
             "selector": "[aria-label^=\"Play \"]:not([disabled]):not(.hand-card-unplayable)"
           }
@@ -492,12 +408,10 @@
       "scene": "boss",
       "duration": 4.5,
       "hero": "wizard",
-      "seed": 42,
       "actions": [
         {
           "at": 0.5,
           "kind": "hover",
-          "moveDuration": 0.3,
           "target": {
             "selector": "[aria-label^=\"Play \"]:not([disabled]):not(.hand-card-unplayable)"
           }
@@ -515,13 +429,10 @@
       "id": "titan-knight",
       "scene": "boss",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "actions": [
         {
           "at": 0.5,
           "kind": "hover",
-          "moveDuration": 0.3,
           "target": {
             "selector": "[aria-label^=\"Play \"]:not([disabled]):not(.hand-card-unplayable)"
           }
@@ -539,13 +450,10 @@
       "id": "countess-finale",
       "scene": "boss",
       "duration": 4.5,
-      "hero": "knight",
-      "seed": 42,
       "actions": [
         {
           "at": 0.5,
           "kind": "hover",
-          "moveDuration": 0.3,
           "target": {
             "role": "button",
             "name": "Play Sunder"
@@ -572,14 +480,8 @@
       "duration": 3,
       "framing": {
         "steam": {
-          "from": {
-            "x": 0.5,
-            "y": 0.5,
-            "zoom": 1
-          },
+          "from": {},
           "to": {
-            "x": 0.5,
-            "y": 0.5,
             "zoom": 1.12
           }
         }
@@ -592,12 +494,10 @@
       "framing": {
         "steam": {
           "from": {
-            "x": 0.5,
             "y": 0.52,
             "zoom": 1.1
           },
           "to": {
-            "x": 0.5,
             "y": 0.52,
             "zoom": 1.16
           }
@@ -612,12 +512,10 @@
         "steam": {
           "from": {
             "x": 0.48,
-            "y": 0.5,
             "zoom": 1.14
           },
           "to": {
             "x": 0.52,
-            "y": 0.5,
             "zoom": 1.14
           }
         }
@@ -634,14 +532,8 @@
       "duration": 3,
       "framing": {
         "steam": {
-          "from": {
-            "x": 0.5,
-            "y": 0.5,
-            "zoom": 1
-          },
+          "from": {},
           "to": {
-            "x": 0.5,
-            "y": 0.5,
             "zoom": 1.12
           }
         }
@@ -654,12 +546,10 @@
       "framing": {
         "steam": {
           "from": {
-            "x": 0.5,
             "y": 0.48,
             "zoom": 1.1
           },
           "to": {
-            "x": 0.5,
             "y": 0.48,
             "zoom": 1.17
           }
@@ -673,12 +563,9 @@
       "framing": {
         "steam": {
           "from": {
-            "x": 0.5,
-            "y": 0.5,
             "zoom": 1.05
           },
           "to": {
-            "x": 0.5,
             "y": 0.49,
             "zoom": 1.12
           }
@@ -696,12 +583,9 @@
       "framing": {
         "steam": {
           "from": {
-            "x": 0.5,
-            "y": 0.5,
             "zoom": 1.04
           },
           "to": {
-            "x": 0.5,
             "y": 0.48,
             "zoom": 1.12
           }
@@ -715,7 +599,6 @@
       "framing": {
         "steam": {
           "from": {
-            "x": 0.5,
             "y": 0.51,
             "zoom": 1.08
           },
@@ -734,13 +617,9 @@
       "framing": {
         "steam": {
           "from": {
-            "x": 0.5,
-            "y": 0.5,
             "zoom": 1.02
           },
           "to": {
-            "x": 0.5,
-            "y": 0.5,
             "zoom": 1.1
           }
         }
@@ -752,14 +631,9 @@
       "duration": 3.2,
       "framing": {
         "steam": {
-          "from": {
-            "x": 0.5,
-            "y": 0.5,
-            "zoom": 1
-          },
+          "from": {},
           "to": {
             "x": 0.52,
-            "y": 0.5,
             "zoom": 1.1
           }
         }
@@ -772,12 +646,9 @@
       "framing": {
         "steam": {
           "from": {
-            "x": 0.5,
-            "y": 0.52,
-            "zoom": 1
+            "y": 0.52
           },
           "to": {
-            "x": 0.5,
             "y": 0.52,
             "zoom": 1.13
           }
@@ -790,14 +661,8 @@
       "duration": 3.2,
       "framing": {
         "steam": {
-          "from": {
-            "x": 0.5,
-            "y": 0.5,
-            "zoom": 1
-          },
+          "from": {},
           "to": {
-            "x": 0.5,
-            "y": 0.5,
             "zoom": 1.1
           }
         }
@@ -810,13 +675,10 @@
       "framing": {
         "steam": {
           "from": {
-            "x": 0.5,
-            "y": 0.5,
             "zoom": 1.06
           },
           "to": {
             "x": 0.52,
-            "y": 0.5,
             "zoom": 1.1
           }
         }
@@ -848,7 +710,6 @@
     }
   ],
   "endCard": {
-    "duration": 4,
-    "text": "Wishlist on Steam"
+    "duration": 4
   }
 }

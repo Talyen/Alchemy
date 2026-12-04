@@ -1,78 +1,27 @@
+import { chance, damage } from "../card-effects";
 import type { BattleCard } from "../../types";
-import * as cardBuilders from "../card-builders";
+import { effectsCard } from "../card-builders";
 
 export const archeryCards: BattleCard[] = [
-  cardBuilders.effectsCard("fire-arrow", [{ kind: "damage", damageType: "burn", amount: 1 }], { tags: ["archery"] }),
-  cardBuilders.effectsCard(
-    "ice-shot",
-    [
-      {
-        kind: "damage",
-        damageType: "freeze",
-        amount: 3,
-        damageTypeIfTargetFrozen: "freeze",
-        amountIfTargetFrozen: 6,
-      },
-    ],
-    { tags: ["archery"] },
-  ),
-  cardBuilders.effectsCard(
-    "venom-arrow",
-    [{ kind: "damage", damageType: "poison", damageTypePool: ["poison", "physical"], amount: 2 }],
-    { tags: ["archery"] },
-  ),
-  cardBuilders.damageCard({
-    id: "serrated-arrowhead",
-    damageType: "bleed",
-    amount: 2,
+  effectsCard("fire-arrow", [damage("burn", 1)], { tags: ["archery"] }),
+  effectsCard("ice-shot", [damage("freeze", 3, { damageTypeIfTargetFrozen: "freeze", amountIfTargetFrozen: 6 })], {
     tags: ["archery"],
   }),
-  cardBuilders.effectsCard(
-    "concussive-shot",
-    [{ kind: "damage", damageType: "stun", amount: 1 }, { kind: "halve-next-enemy-attack" }],
-    { tags: ["archery"] },
-  ),
-  cardBuilders.damageCard({
-    id: "lightning-arrow",
-    damageType: "nature",
-    amount: 3,
+  effectsCard("venom-arrow", [damage("poison", 2, { damageTypePool: ["poison", "physical"] })], { tags: ["archery"] }),
+  effectsCard("serrated-arrowhead", [damage("bleed", 2)], { tags: ["archery"] }),
+  effectsCard("concussive-shot", [damage("stun", 1), { kind: "halve-next-enemy-attack" }], { tags: ["archery"] }),
+  effectsCard("lightning-arrow", [damage("nature", 3)], { tags: ["archery"] }),
+  effectsCard("bounty-shot", [damage("physical", 2), chance(0.1, [{ kind: "gain-gold", amount: 4 }])], {
     tags: ["archery"],
   }),
-  cardBuilders.effectsCard(
-    "bounty-shot",
-    [
-      { kind: "damage", damageType: "physical", amount: 2 },
-      {
-        kind: "chance",
-        probability: 0.1,
-        successEffects: [{ kind: "gain-gold", amount: 4 }],
-        failureEffects: [],
-      },
-    ],
-    { tags: ["archery"] },
-  ),
-  cardBuilders.damageCard({
-    id: "sap-arrow",
-    damageType: "nature",
-    amount: 2,
-    lifesteal: true,
-    tags: ["archery"],
-  }),
-  cardBuilders.effectsCard(
+  effectsCard("sap-arrow", [damage("nature", 2, { lifesteal: true })], { tags: ["archery"] }),
+  effectsCard(
     "gamblers-shot",
     [{ kind: "random-damage", minAmount: 1, maxAmount: 4, damageTypePool: ["stun", "physical", "bleed"] }],
     { title: "Gambler's Shot", tags: ["archery"] },
   ),
-  cardBuilders.effectsCard(
-    "astral-arrow",
-    [
-      {
-        kind: "damage",
-        damageType: "holy",
-        damageTypePool: ["freeze", "burn", "holy"],
-        amount: 4,
-      },
-    ],
-    { consume: true, tags: ["archery"] },
-  ),
+  effectsCard("astral-arrow", [damage("holy", 4, { damageTypePool: ["freeze", "burn", "holy"] })], {
+    consume: true,
+    tags: ["archery"],
+  }),
 ];

@@ -2,17 +2,11 @@
   "version": 1,
   "id": "countess-chorus-canary",
   "capture": {
-    "viewport": {
-      "width": 1920,
-      "height": 1080
-    },
-    "scale": 1,
-    "fps": 60
+    "scale": 1
   },
   "music": {
     "boss": "blood-countess",
     "offset": 20.68,
-    "lyrics": true,
     "fadeIn": 0,
     "fadeOut": 0.5
   },
@@ -21,8 +15,6 @@
       "id": "countess-canary",
       "scene": "boss",
       "boss": "blood-countess",
-      "hero": "knight",
-      "seed": 42,
       "duration": 4,
       "actions": [
         {
@@ -42,12 +34,7 @@
       ]
     }
   ],
-  "shots": [
-    {
-      "clip": "countess-canary",
-      "duration": 4
-    }
-  ],
+  "shots": "full-clips",
   "endCard": {
     "duration": 0,
     "text": "Alchemy"

@@ -69,6 +69,16 @@ capture does not need a real-time GPU recording rate; review platform rendering
 before accepting that runner as a visual baseline. Nothing publishes to Steam or
 social media. The workflow can later be moved to a dedicated GPU runner.
 
+## Authoring repeated directions
+
+An action's `at` accepts a time in seconds or an array of times for the same
+direction. For example, `{"kind":"play-card","moveDuration":0,"at":[1.8,4.2]}`
+plays the inspected card twice. The parser expands repeated directions in time
+order. Actions at the same time keep their declaration order.
+
+Use `"shots": "full-clips"` to play every clip once, at normal speed, in declared
+order. An explicit shot list controls trims, repeats, framing and transitions.
+
 ## Cinematic feature compilation
 
 [The directing script](../trailers/alchemy-cinematic-direction.md) owns the

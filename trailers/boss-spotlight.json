@@ -1,25 +1,15 @@
 {
   "version": 1,
   "id": "forge-golem-spotlight",
-  "capture": {
-    "viewport": {
-      "width": 1920,
-      "height": 1080
-    },
-    "scale": 2,
-    "fps": 60
-  },
   "music": {
     "boss": "forge-golem",
-    "offset": 30,
-    "lyrics": true
+    "offset": 30
   },
   "clips": [
     {
       "id": "forge-golem",
       "scene": "boss",
       "boss": "forge-golem",
-      "hero": "knight",
       "duration": 16,
       "actions": [
         {
@@ -39,7 +29,7 @@
           }
         },
         {
-          "at": 3,
+          "at": [3, 6, 15],
           "kind": "move-away"
         },
         {
@@ -49,10 +39,6 @@
             "role": "button",
             "name": "Play Shield Bash"
           }
-        },
-        {
-          "at": 6,
-          "kind": "move-away"
         },
         {
           "at": 8,
@@ -65,10 +51,6 @@
         {
           "at": 14,
           "kind": "play-card"
-        },
-        {
-          "at": 15,
-          "kind": "move-away"
         }
       ]
     },
@@ -76,7 +58,6 @@
       "id": "forge-golem-return",
       "scene": "boss",
       "boss": "forge-golem",
-      "hero": "knight",
       "duration": 16,
       "actions": [
         {
@@ -96,7 +77,7 @@
           }
         },
         {
-          "at": 3,
+          "at": [3, 6, 15],
           "kind": "move-away"
         },
         {
@@ -106,10 +87,6 @@
             "role": "button",
             "name": "Play Shield Bash"
           }
-        },
-        {
-          "at": 6,
-          "kind": "move-away"
         },
         {
           "at": 8,
@@ -122,10 +99,6 @@
         {
           "at": 14,
           "kind": "play-card"
-        },
-        {
-          "at": 15,
-          "kind": "move-away"
         }
       ]
     },
@@ -138,7 +111,6 @@
   "shots": [
     {
       "clip": "forge-golem",
-      "in": 0,
       "duration": 4
     },
     {
@@ -177,9 +149,5 @@
         "duration": 0.25
       }
     }
-  ],
-  "endCard": {
-    "duration": 3,
-    "text": "Wishlist on Steam"
-  }
+  ]
 }

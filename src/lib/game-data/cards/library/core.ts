@@ -1,43 +1,32 @@
+import { chance, damage, playerStatus, repeatOverTurns } from "../card-effects";
 import type { BattleCard } from "../../types";
 import { CONSUME_DESCRIPTION_LINE } from "@/lib/game-constants";
 import * as assetRefs from "../../assets";
-import * as cardBuilders from "../card-builders";
+import { effectsCard } from "../card-builders";
 import { REND_FIXED_BLEED_VERSION, SHIELD_BASH_SPEND_VERSION } from "../card-definition-versions";
 
 export const coreCards: BattleCard[] = [
-  cardBuilders.damageCard({ id: "slash", damageType: "physical", amount: 4 }),
-  cardBuilders.effectsCard("stab", [
-    { kind: "damage", damageType: "physical", amount: 3, ignoreArmor: true, ignoreBlock: true },
-  ]),
-  cardBuilders.effectsCard("cleanse", [
+  effectsCard("slash", [damage("physical", 4)]),
+  effectsCard("stab", [damage("physical", 3, { ignoreArmor: true, ignoreBlock: true })]),
+  effectsCard("cleanse", [
     { kind: "remove-harmful-status", amount: 1 },
     { kind: "heal", amount: 2 },
   ]),
-  cardBuilders.effectsCard("heal", [{ kind: "heal", amount: 4 }]),
-  cardBuilders.effectsCard("haste", [{ kind: "player-status", status: "haste", amount: 1 }], { consume: true }),
-  cardBuilders.effectsCard("poison-dagger", [
-    { kind: "damage", damageType: "poison", amount: 1 },
-    { kind: "next-hit-poison" },
+  effectsCard("heal", [{ kind: "heal", amount: 4 }]),
+  effectsCard("haste", [playerStatus("haste", 1)], { consume: true }),
+  effectsCard("poison-dagger", [damage("poison", 1), { kind: "next-hit-poison" }]),
+  effectsCard("fireball", [damage("burn", 2)]),
+  effectsCard("fangs", [damage("bleed", 2, { lifesteal: true })]),
+  effectsCard("frostbolt", [damage("freeze", 3)]),
+  effectsCard("anvil", [playerStatus("forge", 2)]),
+  effectsCard("bash", [damage("stun", 3)]),
+  effectsCard("block", [playerStatus("block", 5)]),
+  effectsCard("blessed-aegis", [
+    playerStatus("block", 2),
+    damage("holy", 0, { equalToBlock: true, equalToBlockPercent: 50 }),
   ]),
-  cardBuilders.damageCard({ id: "fireball", damageType: "burn", amount: 2 }),
-  cardBuilders.effectsCard("fangs", [{ kind: "damage", damageType: "bleed", amount: 2, lifesteal: true }]),
-  cardBuilders.damageCard({ id: "frostbolt", damageType: "freeze", amount: 3 }),
-  cardBuilders.playerStatusCard({ id: "anvil", status: "forge", amount: 2 }),
-  cardBuilders.damageCard({ id: "bash", damageType: "stun", amount: 3 }),
-  cardBuilders.playerStatusCard({ id: "block", status: "block", amount: 5 }),
-  cardBuilders.effectsCard("blessed-aegis", [
-    { kind: "player-status", status: "block", amount: 2 },
-    { kind: "damage", damageType: "holy", amount: 0, equalToBlock: true, equalToBlockPercent: 50 },
-  ]),
-  cardBuilders.effectsCard("wish", [{ kind: "wish", amount: 1 }]),
-  cardBuilders.effectsCard(
-    "meteor",
-    [
-      { kind: "damage", damageType: "burn", amount: 7 },
-      { kind: "lose-mana", amount: 1 },
-    ],
-    { consume: true },
-  ),
+  effectsCard("wish", [{ kind: "wish", amount: 1 }]),
+  effectsCard("meteor", [damage("burn", 7), { kind: "lose-mana", amount: 1 }], { consume: true }),
   {
     id: "mixed-potion",
     title: "Mixed Potion",
@@ -52,184 +41,65 @@ export const coreCards: BattleCard[] = [
     effects: [],
     excludeFromOfferPool: true,
   },
-  cardBuilders.effectsCard(
-    "ray-of-frost",
-    [
-      { kind: "damage", damageType: "freeze", amount: 1 },
-      { kind: "damage", damageType: "freeze", amount: 1 },
-    ],
-    { title: "Ray of Frost" },
-  ),
-  cardBuilders.effectsCard("tithe", [
-    { kind: "damage", damageType: "holy", amount: 2 },
-    { kind: "gain-gold", amount: 1 },
-  ]),
-  cardBuilders.effectsCard("exorcism", [
+  effectsCard("ray-of-frost", [damage("freeze", 1), damage("freeze", 1)], { title: "Ray of Frost" }),
+  effectsCard("tithe", [damage("holy", 2), { kind: "gain-gold", amount: 1 }]),
+  effectsCard("exorcism", [
     { kind: "self-damage", damageType: "burn", amount: 1 },
     { kind: "cleanse-player-status-to-damage", status: "burn", damageType: "holy" },
   ]),
-  cardBuilders.effectsCard("kindling", [
-    { kind: "damage", damageType: "burn", amount: 1, tripleIfEnemyNotBurning: true },
-  ]),
-  cardBuilders.effectsCard("roll-the-dice", [{ kind: "random-draw", minAmount: 1, maxAmount: 6 }], {
+  effectsCard("kindling", [damage("burn", 1, { tripleIfEnemyNotBurning: true })]),
+  effectsCard("roll-the-dice", [{ kind: "random-draw", minAmount: 1, maxAmount: 6 }], {
     title: "Roll the Dice",
     consume: true,
   }),
-  cardBuilders.damageCard({ id: "lightning-bolt", damageType: "nature", amount: 4 }),
-  cardBuilders.effectsCard("wishing-well", [
-    {
-      kind: "chance",
-      probability: 0.5,
-      successEffects: [{ kind: "wish", amount: 1 }],
-      failureEffects: [{ kind: "gain-gold", amount: 1 }],
-    },
-  ]),
-  cardBuilders.effectsCard("hemorrhage", [{ kind: "damage", damageType: "bleed", amount: 2, detonateAllBleed: true }]),
-  cardBuilders.effectsCard(
-    "phoenix-feather",
-    [
-      { kind: "damage", damageType: "burn", amount: 1 },
-      { kind: "player-status", status: "phoenixFeather", amount: 1 },
-    ],
-    { consume: true },
-  ),
-  cardBuilders.playerStatusCard({ id: "plate-mail", status: "armor", amount: 2 }),
-  cardBuilders.effectsCard("sanctified-plate", [
-    { kind: "player-status", status: "armor", amount: 1 },
-    { kind: "damage", damageType: "holy", amount: 2 },
-  ]),
-  cardBuilders.effectsCard(
+  effectsCard("lightning-bolt", [damage("nature", 4)]),
+  effectsCard("wishing-well", [chance(0.5, [{ kind: "wish", amount: 1 }], [{ kind: "gain-gold", amount: 1 }])]),
+  effectsCard("hemorrhage", [damage("bleed", 2, { detonateAllBleed: true })]),
+  effectsCard("phoenix-feather", [damage("burn", 1), playerStatus("phoenixFeather", 1)], { consume: true }),
+  effectsCard("plate-mail", [playerStatus("armor", 2)]),
+  effectsCard("sanctified-plate", [playerStatus("armor", 1), damage("holy", 2)]),
+  effectsCard(
     "shield-bash",
-    [
-      { kind: "player-status", status: "block", amount: 2 },
-      { kind: "damage", damageType: "stun", amount: 0, equalToBlock: true, equalToBlockPercent: 50, spendBlock: true },
-    ],
+    [playerStatus("block", 2), damage("stun", 0, { equalToBlock: true, equalToBlockPercent: 50, spendBlock: true })],
     { definitionVersion: SHIELD_BASH_SPEND_VERSION },
   ),
-  cardBuilders.effectsCard("steal", [
-    { kind: "damage", damageType: "stun", amount: 2 },
-    { kind: "gain-gold", amount: 1 },
-  ]),
-  cardBuilders.effectsCard("burning-blade", [{ kind: "damage", damageType: "burn", amount: 1, forgeBonusPercent: 50 }]),
-  cardBuilders.effectsCard("cauterize", [
-    { kind: "remove-harmful-status", amount: 1 },
-    { kind: "damage", damageType: "burn", amount: 1 },
-  ]),
-  cardBuilders.effectsCard("blackjack", [
-    { kind: "damage", damageType: "stun", amount: 2 },
-    { kind: "gain-gold", amount: 2, ifEnemyStunned: true },
-  ]),
-  cardBuilders.effectsCard("sunburst", [
-    { kind: "heal", amount: 2 },
-    { kind: "damage", damageType: "burn", amount: 1 },
-  ]),
-  cardBuilders.effectsCard("holy-radiance", [
-    { kind: "heal", amount: 2 },
-    { kind: "damage", damageType: "holy", amount: 2 },
-  ]),
-  cardBuilders.damageCard({
-    id: "venom-fangs",
-    damageType: "poison",
-    amount: 1,
-    lifesteal: true,
-  }),
-  cardBuilders.damageCard({
-    id: "bloodthorn",
-    damageType: "nature",
-    amount: 2,
-    lifesteal: true,
-  }),
-  cardBuilders.effectsCard("cinderbloom", [
-    { kind: "damage", damageType: "burn", damageTypePool: ["burn", "nature"], amount: 2 },
-  ]),
-  cardBuilders.effectsCard("grasping-vines", [
-    { kind: "damage", damageType: "stun", damageTypePool: ["stun", "nature"], amount: 3 },
-  ]),
-  cardBuilders.effectsCard("briar-shield", [
-    { kind: "player-status", status: "block", amount: 2 },
-    { kind: "player-status", status: "thorns", amount: 4 },
-  ]),
-  cardBuilders.effectsCard("thorn-mail", [
-    { kind: "player-status", status: "armor", amount: 1 },
-    { kind: "player-status", status: "thorns", amount: 2 },
-  ]),
-  cardBuilders.effectsCard("thorn-whip", [
-    { kind: "damage", damageType: "nature", amount: 3 },
-    { kind: "player-status", status: "thorns", amount: 1 },
-  ]),
-  cardBuilders.effectsCard("porcupine-quill", [
-    { kind: "player-status", status: "thorns", amount: 2 },
-    { kind: "companion-action", amount: 1 },
-  ]),
-  cardBuilders.effectsCard("pack-tactics", [
+  effectsCard("steal", [damage("stun", 2), { kind: "gain-gold", amount: 1 }]),
+  effectsCard("burning-blade", [damage("burn", 1, { forgeBonusPercent: 50 })]),
+  effectsCard("cauterize", [{ kind: "remove-harmful-status", amount: 1 }, damage("burn", 1)]),
+  effectsCard("blackjack", [damage("stun", 2), { kind: "gain-gold", amount: 2, ifEnemyStunned: true }]),
+  effectsCard("sunburst", [{ kind: "heal", amount: 2 }, damage("burn", 1)]),
+  effectsCard("holy-radiance", [{ kind: "heal", amount: 2 }, damage("holy", 2)]),
+  effectsCard("venom-fangs", [damage("poison", 1, { lifesteal: true })]),
+  effectsCard("bloodthorn", [damage("nature", 2, { lifesteal: true })]),
+  effectsCard("cinderbloom", [damage("burn", 2, { damageTypePool: ["burn", "nature"] })]),
+  effectsCard("grasping-vines", [damage("stun", 3, { damageTypePool: ["stun", "nature"] })]),
+  effectsCard("briar-shield", [playerStatus("block", 2), playerStatus("thorns", 4)]),
+  effectsCard("thorn-mail", [playerStatus("armor", 1), playerStatus("thorns", 2)]),
+  effectsCard("thorn-whip", [damage("nature", 3), playerStatus("thorns", 1)]),
+  effectsCard("porcupine-quill", [playerStatus("thorns", 2), { kind: "companion-action", amount: 1 }]),
+  effectsCard("pack-tactics", [
     { kind: "companion-action", amount: 2 },
     { kind: "wish", amount: 1, companionIfAbsent: true },
   ]),
-  cardBuilders.effectsCard("serrated-edge", [
-    { kind: "damage", damageType: "physical", damageTypePool: ["physical", "bleed"], amount: 2 },
-  ]),
-  cardBuilders.effectsCard("caustic-jab", [
-    { kind: "remove-enemy-armor", amount: 2 },
-    { kind: "damage", damageType: "poison", amount: 2 },
-  ]),
-  cardBuilders.effectsCard("rend", [{ kind: "damage", damageType: "bleed", amount: 1, bonusIfTargetBleeding: 3 }], {
+  effectsCard("serrated-edge", [damage("physical", 2, { damageTypePool: ["physical", "bleed"] })]),
+  effectsCard("caustic-jab", [{ kind: "remove-enemy-armor", amount: 2 }, damage("poison", 2)]),
+  effectsCard("rend", [damage("bleed", 1, { bonusIfTargetBleeding: 3 })], {
     definitionVersion: REND_FIXED_BLEED_VERSION,
   }),
-  cardBuilders.effectsCard("pounce", [
-    { kind: "damage", damageType: "physical", damageTypePool: ["physical", "stun"], amount: 2 },
-  ]),
-  cardBuilders.effectsCard("earthquake", [
-    { kind: "damage", damageType: "stun", amount: 2 },
-    {
-      kind: "repeat-over-turns",
-      remainingTurns: 1,
-      effects: [{ kind: "damage", damageType: "stun", amount: 2 }],
-    },
-  ]),
-  cardBuilders.effectsCard("stargaze", [
-    { kind: "damage", damageType: "freeze", amount: 1 },
-    { kind: "wish", amount: 1 },
-  ]),
-  cardBuilders.effectsCard("pixie-dust", [
-    { kind: "damage", damageType: "burn", amount: 1 },
-    { kind: "restore-mana", amount: 1 },
-  ]),
-  cardBuilders.effectsCard("maul", [
-    { kind: "damage", damageType: "bleed", damageTypePool: ["bleed", "stun"], amount: 3 },
-  ]),
-  cardBuilders.effectsCard(
-    "sniff-out",
-    [{ kind: "damage", damageType: "bleed", amount: 1 }, { kind: "next-archery-free" }],
-    { tags: ["archery"] },
-  ),
-  cardBuilders.effectsCard(
-    "predators-focus",
-    [{ kind: "damage", damageType: "bleed", amount: 1 }, { kind: "next-hit-leech" }],
-    { title: "Predator's Focus" },
-  ),
-  cardBuilders.effectsCard("blizzard", [
-    { kind: "damage", damageType: "freeze", amount: 2 },
-    {
-      kind: "repeat-over-turns",
-      remainingTurns: 1,
-      effects: [{ kind: "damage", damageType: "freeze", amount: 2 }],
-    },
-  ]),
-  cardBuilders.effectsCard(
+  effectsCard("pounce", [damage("physical", 2, { damageTypePool: ["physical", "stun"] })]),
+  effectsCard("earthquake", [damage("stun", 2), repeatOverTurns(1, [damage("stun", 2)])]),
+  effectsCard("stargaze", [damage("freeze", 1), { kind: "wish", amount: 1 }]),
+  effectsCard("pixie-dust", [damage("burn", 1), { kind: "restore-mana", amount: 1 }]),
+  effectsCard("maul", [damage("bleed", 3, { damageTypePool: ["bleed", "stun"] })]),
+  effectsCard("sniff-out", [damage("bleed", 1), { kind: "next-archery-free" }], { tags: ["archery"] }),
+  effectsCard("predators-focus", [damage("bleed", 1), { kind: "next-hit-leech" }], { title: "Predator's Focus" }),
+  effectsCard("blizzard", [damage("freeze", 2), repeatOverTurns(1, [damage("freeze", 2)])]),
+  effectsCard(
     "avatar",
-    [
-      { kind: "damage", damageType: "holy", amount: 5 },
-      { kind: "player-status", status: "block", statusPool: ["block", "forge", "armor"], amount: 5, forgeAmount: 2 },
-    ],
+    [damage("holy", 5), playerStatus("block", 5, { statusPool: ["block", "forge", "armor"], forgeAmount: 2 })],
     { consume: true },
   ),
-  cardBuilders.effectsCard("combustion", [{ kind: "damage", damageType: "burn", amount: 1, detonateAllBurn: true }]),
-  cardBuilders.effectsCard("bellows-blast", [
-    { kind: "player-status", status: "forge", amount: 1 },
-    { kind: "damage", damageType: "burn", amount: 1 },
-  ]),
-  cardBuilders.effectsCard("quench", [
-    { kind: "remove-harmful-status", amount: 1 },
-    { kind: "player-status", status: "forge", amount: 1 },
-  ]),
+  effectsCard("combustion", [damage("burn", 1, { detonateAllBurn: true })]),
+  effectsCard("bellows-blast", [playerStatus("forge", 1), damage("burn", 1)]),
+  effectsCard("quench", [{ kind: "remove-harmful-status", amount: 1 }, playerStatus("forge", 1)]),
 ];

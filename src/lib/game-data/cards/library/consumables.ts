@@ -1,10 +1,11 @@
+import { chance, damage, playerStatus } from "../card-effects";
 import type { BattleCard } from "../../types";
 import * as assetRefs from "../../assets";
-import * as cardBuilders from "../card-builders";
+import { effectsCard } from "../card-builders";
 
 export const consumableCards: BattleCard[] = [
-  cardBuilders.effectsCard("health-potion", [{ kind: "heal", amount: 8 }], { consume: true }),
-  cardBuilders.effectsCard(
+  effectsCard("health-potion", [{ kind: "heal", amount: 8 }], { consume: true }),
+  effectsCard(
     "mana-berries",
     [
       { kind: "restore-mana", amount: 1 },
@@ -12,12 +13,12 @@ export const consumableCards: BattleCard[] = [
     ],
     { consume: true },
   ),
-  cardBuilders.effectsCard("mana-crystals", [{ kind: "gain-max-mana", amount: 1 }], {
+  effectsCard("mana-crystals", [{ kind: "gain-max-mana", amount: 1 }], {
     art: assetRefs.manaCrystal,
     consume: true,
   }),
-  cardBuilders.effectsCard("mana-potion", [{ kind: "restore-mana", amount: 2 }], { consume: true }),
-  cardBuilders.effectsCard(
+  effectsCard("mana-potion", [{ kind: "restore-mana", amount: 2 }], { consume: true }),
+  effectsCard(
     "panacea-potion",
     [
       { kind: "remove-harmful-status", removeAll: true },
@@ -25,18 +26,11 @@ export const consumableCards: BattleCard[] = [
     ],
     { consume: true },
   ),
-  cardBuilders.effectsCard("stoneskin-potion", [{ kind: "player-status", status: "armor", amount: 4 }], {
+  effectsCard("stoneskin-potion", [playerStatus("armor", 4)], {
     consume: true,
   }),
-  cardBuilders.effectsCard(
-    "acid-potion",
-    [
-      { kind: "remove-enemy-armor", halve: true },
-      { kind: "damage", damageType: "poison", amount: 2 },
-    ],
-    { consume: true },
-  ),
-  cardBuilders.effectsCard(
+  effectsCard("acid-potion", [{ kind: "remove-enemy-armor", halve: true }, damage("poison", 2)], { consume: true }),
+  effectsCard(
     "apple",
     [
       { kind: "heal", amount: 4 },
@@ -44,28 +38,20 @@ export const consumableCards: BattleCard[] = [
     ],
     { consume: true },
   ),
-  cardBuilders.effectsCard("bread", [{ kind: "heal", amount: 6 }], { consume: true }),
-  cardBuilders.effectsCard(
+  effectsCard("bread", [{ kind: "heal", amount: 6 }], { consume: true }),
+  effectsCard(
     "luck-potion",
     [
-      {
-        kind: "chance",
-        probability: 0.5,
-        successEffects: [{ kind: "restore-mana", amount: 4 }],
-        failureEffects: [
-          {
-            kind: "chance",
-            probability: 0.5,
-            successEffects: [{ kind: "gain-gold", amount: 4 }],
-            failureEffects: [{ kind: "player-status", status: "block", amount: 4 }],
-          },
-        ],
-      },
+      chance(
+        0.5,
+        [{ kind: "restore-mana", amount: 4 }],
+        [chance(0.5, [{ kind: "gain-gold", amount: 4 }], [playerStatus("block", 4)])],
+      ),
     ],
     { consume: true },
   ),
-  cardBuilders.effectsCard("wishing-potion", [{ kind: "wish", amount: 2 }], { consume: true }),
-  cardBuilders.effectsCard(
+  effectsCard("wishing-potion", [{ kind: "wish", amount: 2 }], { consume: true }),
+  effectsCard(
     "blood-offering",
     [
       { kind: "lose-health", amount: 1 },
@@ -74,14 +60,10 @@ export const consumableCards: BattleCard[] = [
     ],
     { consume: true },
   ),
-  cardBuilders.effectsCard("faustian-bargain", [
+  effectsCard("faustian-bargain", [
     { kind: "lose-health", amount: 1 },
     { kind: "restore-mana", amount: 1 },
     { kind: "wish", amount: 1 },
   ]),
-  cardBuilders.effectsCard("dark-pact", [
-    { kind: "damage", damageType: "burn", amount: 4 },
-    { kind: "lose-health", amount: 1 },
-    { kind: "wish", amount: 1 },
-  ]),
+  effectsCard("dark-pact", [damage("burn", 4), { kind: "lose-health", amount: 1 }, { kind: "wish", amount: 1 }]),
 ];

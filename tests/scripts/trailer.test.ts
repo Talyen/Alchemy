@@ -307,6 +307,27 @@ describe("trailer edit admission and synchronization", () => {
     expect(() => parseRecipe(target)).toThrow("Specify one");
   });
 
+  it("expands repeated inputs on the clip clock and cuts full clips in declaration order", () => {
+    const raw = structuredClone(authored);
+    raw.shots = "full-clips";
+    raw.music.lyrics = false;
+    raw.clips[0].actions = [
+      { kind: "hover", at: [2, 1], target: { role: "button", name: "Play Bash" } },
+      { kind: "play-card", at: 2, moveDuration: 0 },
+    ];
+    const recipe = parseRecipe(raw);
+    expect(recipe.clips[0].actions.map(({ at, kind }) => [at, kind])).toEqual([
+      [1, "hover"],
+      [2, "hover"],
+      [2, "play-card"],
+    ]);
+    expect(recipe.shots.map(({ clip, duration, in: start }) => [clip, duration, start])).toEqual(
+      recipe.clips.map(({ id, duration }) => [id, duration, 0]),
+    );
+    raw.clips[0].actions[0].at.push(raw.clips[0].duration);
+    expect(() => parseRecipe(raw)).toThrow("action outside clip");
+  });
+
   it("accounts for transition overlap in exact frames without changing timing for drafts or social formats", () => {
     const recipe = parseRecipe(authored);
     const steam = compileTimeline(recipe);
