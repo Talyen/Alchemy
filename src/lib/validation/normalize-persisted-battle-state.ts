@@ -292,46 +292,48 @@ function normalizeCardPiles(state: BattleSnapshot, defaults: BattleSnapshot) {
   const maxRetainedUid = Number.MAX_SAFE_INTEGER - piles.reduce((total, pile) => total + live[pile].length, 0) - 2;
   const isUsableUid = (uid: number | undefined): uid is number =>
     typeof uid === "number" && Number.isSafeInteger(uid) && uid >= 0 && uid <= maxRetainedUid;
-  const counts = new Map<number, number>();
+  const seen = new Set<number>();
+  let duplicates: Set<number> | undefined;
+  const repairs: Array<{ cards: BattleCard[]; index: number }> = [];
   let highestCardUid = 0;
   for (const pile of piles) {
-    for (const card of live[pile]) {
-      if (isUsableUid(card.uid)) {
-        counts.set(card.uid, (counts.get(card.uid) ?? 0) + 1);
-        highestCardUid = Math.max(highestCardUid, card.uid);
+    const cards = live[pile];
+    for (let index = 0; index < cards.length; index++) {
+      const uid = cards[index]!.uid;
+      if (isUsableUid(uid)) {
+        if (!seen.has(uid)) {
+          seen.add(uid);
+          highestCardUid = Math.max(highestCardUid, uid);
+          continue;
+        }
+        (duplicates ??= new Set()).add(uid);
+      } else if (uid === undefined && pile !== "hand" && pile !== "pendingHandCards") {
+        // Undrawn cards may have no presentation identity yet; visible cards must.
+        continue;
       }
+      repairs.push({ cards, index });
     }
   }
   let nextCardUid = Math.max(
     isUsableUid(state.nextCardUid) ? state.nextCardUid : defaults.nextCardUid,
     highestCardUid + 1,
   );
-  const used = new Set<number>();
-  // filterLiveCards already gave each pile its own array; only changed cards need copies.
-  const repaired = live;
-  for (const pile of piles) {
-    for (let index = 0; index < repaired[pile].length; index++) {
-      const card = repaired[pile][index]!;
-      if (isUsableUid(card.uid) && !used.has(card.uid)) {
-        used.add(card.uid);
-        continue;
-      }
-      // Undrawn cards may have no presentation identity yet; visible cards must.
-      if (card.uid === undefined && pile !== "hand" && pile !== "pendingHandCards") continue;
-      repaired[pile][index] = { ...card, uid: nextCardUid++ };
-    }
+  // Assign above every retained ID, in pile order. filterLiveCards owns the arrays.
+  for (const { cards, index } of repairs) cards[index] = { ...cards[index]!, uid: nextCardUid++ };
+  const unambiguousUid = (uid: number | null) => (uid !== null && seen.has(uid) && !duplicates?.has(uid) ? uid : null);
+  let pendingHandCards = live.pendingHandCards;
+  if (live.hand.length > MAX_HAND_SIZE) {
+    pendingHandCards = live.hand.splice(MAX_HAND_SIZE);
+    for (const card of live.pendingHandCards) pendingHandCards.push(card);
   }
-  const unambiguousUid = (uid: number | null) => (uid !== null && counts.get(uid) === 1 ? uid : null);
-  const pendingHandCards = repaired.hand.splice(MAX_HAND_SIZE);
-  for (const card of repaired.pendingHandCards) pendingHandCards.push(card);
   const returningFlightUids = new Set<number>();
   for (const uid of state.uniqueGear.returningFlightUids) {
     if (unambiguousUid(uid) !== null) returningFlightUids.add(uid);
   }
   return {
-    deck: repaired.deck,
-    discard: repaired.discard,
-    exhausted: repaired.exhausted,
+    deck: live.deck,
+    discard: live.discard,
+    exhausted: live.exhausted,
     uniqueGear: {
       ...state.uniqueGear,
       lastArcheryUid: unambiguousUid(state.uniqueGear.lastArcheryUid),
@@ -339,7 +341,7 @@ function normalizeCardPiles(state: BattleSnapshot, defaults: BattleSnapshot) {
     },
     cardsPlayedThisTurn: toSafeNonNegativeInt(state.cardsPlayedThisTurn) ?? 0,
     nextCardUid,
-    hand: repaired.hand,
+    hand: live.hand,
     pendingHandCards,
   };
 }

@@ -14,7 +14,7 @@ import {
   isCompanionSummonCard,
   mapEffectChildren,
   visitBattleCardEffects,
-  renderCardDescription,
+  renderCardDescriptionLines,
   type BattleCard,
   type BattleCardEffect,
   type DamageType,
@@ -208,7 +208,7 @@ function finishAlteration(
   return cloneBattleCard({
     ...result,
     description,
-    descriptionLines: renderCardDescription(effects, description).descriptionLines,
+    descriptionLines: renderCardDescriptionLines(effects, description),
   });
 }
 

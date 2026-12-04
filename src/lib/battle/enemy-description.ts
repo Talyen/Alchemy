@@ -1,7 +1,7 @@
 import {
   getCardDescription,
   getCardEffect,
-  renderCardDescription,
+  renderCardDescriptionLines,
   type BattleCard,
   type EnemyTrait,
   type EnemyAbilityEffect,
@@ -89,7 +89,7 @@ export function getEncounterEnemyAbility(card: EnemyAbilityCard, context: EnemyD
     ...card,
     effects,
     description,
-    descriptionLines: renderCardDescription(effects, description).descriptionLines,
+    descriptionLines: renderCardDescriptionLines(effects, description),
   };
 }
 

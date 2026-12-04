@@ -3,7 +3,7 @@ import {
   BATTLE_CARD_EFFECT_KINDS,
   CARD_MAGNITUDE_FORMATS,
   CARD_MAGNITUDE_FIELDS,
-  renderCardDescription,
+  renderCardDescriptionLines,
   type BattleCardEffect,
   type CardDescription,
 } from "@/lib/game-data";
@@ -39,13 +39,14 @@ const descriptionSchema = z
   .min(1);
 
 export function parseSavedCardDescription(raw: unknown, effects: readonly BattleCardEffect[]) {
+  if (!Array.isArray(raw) || raw.length === 0) return undefined;
   const parsed = descriptionSchema.safeParse(raw);
   if (!parsed.success) return undefined;
   // Structural validation cannot correlate the discriminator with a referenced
   // field. The renderer also checks every actual effect kind, field and shared value.
   const description = parsed.data as CardDescription;
   try {
-    return { description, rendered: renderCardDescription(effects, description) };
+    return { description, descriptionLines: renderCardDescriptionLines(effects, description) };
   } catch {
     return undefined;
   }
