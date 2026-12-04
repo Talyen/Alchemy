@@ -26,7 +26,7 @@ import { characters, type BattleCard } from "@/lib/game-data";
 import { offerBrewingChoices, type BrewingObservation } from "./brewing-offers";
 import { scoreCombatCards } from "./combat-policy";
 import { scoreStarterDraftCard } from "./draft-policy";
-import { brewCandidates } from "./brewing-policy";
+import { hasImprovingBrew } from "./brewing-policy";
 import { scoreArchetypeRemoval, scoreStrategyCard } from "./archetype-policy";
 import type { OfferChoice } from "./choice-catalog";
 import type { createPlaythroughController } from "./controller";
@@ -144,7 +144,7 @@ export function offerRunChoices(
             : config.brewing === "on" &&
                 destination === DESTINATIONS.ALCHEMIST_SHOP &&
                 profile.gold >= shop().alchemist.getMixPrice() &&
-                brewCandidates(run.runDeck).some((c) => c.improvement > 0)
+                hasImprovingBrew(run.runDeck)
               ? 3
               : 1,
           () => flow.handleDestinationChoice(destination),

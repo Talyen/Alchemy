@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { FlaskConical, Merge, Pipette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ShineBorder } from "@/components/ui/shine-border";
-import { type BattleCard, isPotionCard, potionBrewingArt } from "@/lib/game-data";
-import { strengthenPotion, type BrewOperation } from "@/lib/alchemist/brewing";
+import { type BattleCard, potionBrewingArt } from "@/lib/game-data";
+import { hasPotionPair, preparePotionDistillation, type BrewOperation } from "@/lib/alchemist/brewing";
 import { collectionTileWidthClass } from "../../shared/config";
 import { ChooserArtTile } from "../../shared/ui/chooser-art-tile";
 import { DisabledTooltip } from "../../shared/ui/tooltips/disabled-tooltip";
@@ -57,7 +57,7 @@ export function AlchemistShopScreen({
     },
     [],
   );
-  const potions = runDeck.filter(isPotionCard);
+  const canChooseService = page === "methods" && gold >= mixPrice;
   const services = [
     {
       kind: "new" as const,
@@ -77,7 +77,7 @@ export function AlchemistShopScreen({
       title: i18n.text("shop.brewing.mix-title", "Mix Potion"),
       icon: Merge,
       used: mixUsed,
-      eligible: potions.length >= 2,
+      eligible: canChooseService && !mixUsed && hasPotionPair(runDeck),
       color: "text-violet-300",
       border: "#c4b5fd",
     },
@@ -88,7 +88,7 @@ export function AlchemistShopScreen({
       title: i18n.text("shop.brewing.distill-title", "Distill Potion"),
       icon: Pipette,
       used: distillUsed,
-      eligible: potions.some((card) => strengthenPotion(card)),
+      eligible: canChooseService && !distillUsed && runDeck.some(preparePotionDistillation),
       color: "text-amber-300",
       border: "#fcd34d",
     },

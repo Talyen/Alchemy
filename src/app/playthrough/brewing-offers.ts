@@ -3,7 +3,7 @@ import { readActiveRun, readRunProfile, readRunSession } from "@/features/alchem
 import type { GameSession } from "@/features/alchemy/shared/stores/session/game-session-types";
 import { cardSlotKeyOf } from "@/features/alchemy/run-loop/shop/shop-commands-core";
 import { getCampfireBrewKind } from "@/lib/alchemist/brewing";
-import { brewCandidates, hasPotionRoom, potionPurchaseScore, potionUtility } from "./brewing-policy";
+import { brewCandidates, hasPotionRoom, potionMixes, potionPurchaseScore, potionUtility } from "./brewing-policy";
 import type { OfferChoice } from "./choice-catalog";
 import type { createPlaythroughController } from "./controller";
 import type { CareerConfig } from "./types";
@@ -32,7 +32,6 @@ export function offerBrewingChoices(
   if (activity.kind !== "alchemist" && activity.kind !== "campfire") return null;
   const run = readActiveRun(gameSession);
   const profile = readRunProfile(gameSession);
-  const candidates = brewCandidates(run.runDeck);
   const enabled = config.brewing === "on";
   const observation: BrewingObservation = { activity: activity.kind, room: run.roomsEncountered, opportunities: [] };
   const opportunities = observation.opportunities;
@@ -45,10 +44,11 @@ export function offerBrewingChoices(
     // Retain the old composite Rest + Continue identity for journal replay.
     offer("campfire", "rest", urgent ? 1000 : 1, controller.flow.handleCampfireContinue);
     const kind = getCampfireBrewKind(run.runDeck);
-    const combinations = candidates.filter((c) => c.kind === "mix");
+    const combinations = kind === "combine" ? Array.from(potionMixes(run.runDeck)) : [];
+    const newScores = kind === "new" ? activity.data.offers.map((card) => potionPurchaseScore(card, run.runDeck)) : [];
     const useful =
       kind === "new"
-        ? activity.data.offers.reduce((count, card) => count + Number(potionPurchaseScore(card, run.runDeck) > 0), 0)
+        ? newScores.reduce((count, score) => count + Number(score > 0), 0)
         : combinations.reduce((count, c) => count + Number(c.improvement > 0), 0);
     opportunities.push({
       kind: kind === "new" ? "campfire-new" : "campfire-mix",
@@ -63,7 +63,7 @@ export function offerBrewingChoices(
         offer(
           "campfire-new",
           card.id,
-          potionPurchaseScore(card, run.runDeck),
+          newScores[index]!,
           () => controller.alchemy.brewAtCampfire({ kind: "new", offerIndex: index }),
           index,
         );
@@ -78,6 +78,7 @@ export function offerBrewingChoices(
     return observation;
   }
 
+  const candidates = brewCandidates(run.runDeck);
   const actions = controller.shop().alchemist;
   const price = actions.getMixPrice();
   const isServiceOpen = (kind: "mix" | "distill") =>
@@ -134,13 +135,19 @@ export function offerBrewingChoices(
   let eligible = 0,
     affordable = 0,
     beneficial = 0;
+  let cheapest = Infinity;
+  let worthwhilePurchase = false;
   activity.data.potions.forEach((card, index) => {
     const key = cardSlotKeyOf(card, index);
+    const buyPrice = actions.getPotionBuyPrice(card);
+    cheapest = Math.min(cheapest, buyPrice);
     if (activity.data.purchasedSlotKeys.includes(key)) return;
     eligible++;
-    const buyPrice = actions.getPotionBuyPrice(card);
     const score = potionPurchaseScore(card, run.runDeck);
-    if (score > 0) beneficial++;
+    if (score > 0) {
+      beneficial++;
+      if (buyPrice + reserve <= profile.gold) worthwhilePurchase = true;
+    }
     if (buyPrice > profile.gold) return;
     affordable++;
     offer("buy-potion", card.id, buyPrice + reserve > profile.gold ? -1 : score, () => actions.buyPotion(key), index);
@@ -161,18 +168,10 @@ export function offerBrewingChoices(
   const refreshPrice = actions.getRefreshPrice();
   const canRefresh = activity.data.refreshesLeft > 0;
   const canAffordRefresh = profile.gold >= refreshPrice + reserve;
-  const usefulAvailable =
-    (usefulService && enabled && profile.gold >= price) ||
-    activity.data.potions.some(
-      (card, index) =>
-        !activity.data.purchasedSlotKeys.includes(cardSlotKeyOf(card, index)) &&
-        potionPurchaseScore(card, run.runDeck) > 0 &&
-        actions.getPotionBuyPrice(card) + reserve <= profile.gold,
-    );
+  const usefulAvailable = (usefulService && enabled && profile.gold >= price) || worthwhilePurchase;
   // A refresh also needs enough remaining Gold to buy the cheapest visible Potion.
   // This uses visible prices only; it never peeks at future shop RNG.
   const potionRoom = hasPotionRoom(run.runDeck);
-  const cheapest = Math.min(...activity.data.potions.map((card) => actions.getPotionBuyPrice(card)));
   const worthwhile =
     !usefulAvailable &&
     potionRoom &&

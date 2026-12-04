@@ -93,19 +93,8 @@ export function hasPotionRoom(deck: readonly BattleCard[]): boolean {
   return true;
 }
 
-export function brewCandidates(deck: readonly BattleCard[]): BrewCandidate[] {
+export function* potionMixes(deck: readonly BattleCard[]): Generator<Extract<BrewCandidate, { kind: "mix" }>> {
   const potions = deck.flatMap((card, index) => (isPotionCard(card) ? [{ card, index }] : []));
-  const candidates: BrewCandidate[] = [];
-  for (const { card, index } of potions) {
-    const result = strengthenPotion(card);
-    if (result)
-      candidates.push({
-        kind: "distill",
-        indices: [index],
-        result,
-        improvement: potionUtility(result) - potionUtility(card),
-      });
-  }
   for (let a = 0; a < potions.length; a++)
     for (let b = a + 1; b < potions.length; b++) {
       const left = potions[a]!;
@@ -115,15 +104,36 @@ export function brewCandidates(deck: readonly BattleCard[]): BrewCandidate[] {
       // One draw/Mana resolves both ingredients. Compare against the better input,
       // and give compression one point, without pretending it is a measured win delta.
       const improvement = potionUtility(result) - Math.max(potionUtility(left.card), potionUtility(right.card)) + 1;
-      candidates.push({ kind: "mix", indices: [left.index, right.index], result, improvement });
+      yield { kind: "mix", indices: [left.index, right.index], result, improvement };
     }
-  return candidates;
+}
+
+function* possibleBrews(deck: readonly BattleCard[]): Generator<BrewCandidate> {
+  for (let index = 0; index < deck.length; index++) {
+    const card = deck[index];
+    if (!card) continue;
+    const result = strengthenPotion(card);
+    if (result)
+      yield { kind: "distill", indices: [index], result, improvement: potionUtility(result) - potionUtility(card) };
+  }
+  yield* potionMixes(deck);
+}
+
+export function brewCandidates(deck: readonly BattleCard[]): BrewCandidate[] {
+  return Array.from(possibleBrews(deck));
+}
+
+export function hasImprovingBrew(deck: readonly BattleCard[]): boolean {
+  for (const candidate of possibleBrews(deck)) if (candidate.improvement > 0) return true;
+  return false;
 }
 
 export function potionPurchaseScore(card: BattleCard, deck: readonly BattleCard[]): number {
+  if (!hasPotionRoom(deck)) return -1;
   const value = potionUtility(card);
+  if (value <= 0) return -1;
   const inferiorCopy = deck.some((owned) => owned.id === card.id && potionUtility(owned) > value);
-  return !hasPotionRoom(deck) || value <= 0 || inferiorCopy ? -1 : 1 + value / 10;
+  return inferiorCopy ? -1 : 1 + value / 10;
 }
 
 export function shouldPreserveConsumable(card: BattleCard, state: BattleSnapshot): boolean {

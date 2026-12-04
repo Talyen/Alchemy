@@ -87,25 +87,28 @@ export function offerMetaChoices(
   const inventory = flattenGearInventories(gear.inventories);
   const loadout = gear.loadouts[config.hero];
   const gearScore = (item: GearInstance) => 1 + item.affixes.reduce((sum, affix) => sum + Math.max(0, affix.value), 0);
+  const scoreById = new Map<string, number>();
+  const bestByDefinition = new Map<string, number>();
+  for (const item of inventory) {
+    const score = gearScore(item);
+    if (!scoreById.has(item.instanceId)) scoreById.set(item.instanceId, score);
+    if (score > (bestByDefinition.get(item.definitionId) ?? -Infinity)) bestByDefinition.set(item.definitionId, score);
+  }
   const loadoutScore = (value: typeof loadout) =>
-    Object.values(value).reduce(
-      (sum, id) =>
-        sum +
-        (inventory.find((item) => item.instanceId === id)
-          ? gearScore(inventory.find((item) => item.instanceId === id)!)
-          : 0),
-      0,
-    );
+    Object.values(value).reduce((sum, id) => sum + (id === null ? 0 : (scoreById.get(id) ?? 0)), 0);
+  const currentScore = loadoutScore(loadout);
+  const heroEquipped = new Set(Object.values(loadout));
   for (const item of inventory) {
     const definition = gearDefinitions[item.definitionId];
     if (!definition) continue;
-    for (const slot of GEAR_SLOTS) {
-      if (
-        !Object.values(loadout).includes(item.instanceId) &&
-        isGearCompatibleWithLoadoutSlot(definition, slot, loadout, inventory) &&
-        loadoutScore(equipGear(gear.loadouts, config.hero, slot, item, inventory)[config.hero]) > loadoutScore(loadout)
-      )
-        offer("equip", `${slot}:${item.instanceId}`, 2, () => equipOwnedGear(config.hero, slot, item, gameSession));
+    if (!heroEquipped.has(item.instanceId)) {
+      for (const slot of GEAR_SLOTS) {
+        if (
+          isGearCompatibleWithLoadoutSlot(definition, slot, loadout, inventory) &&
+          loadoutScore(equipGear(gear.loadouts, config.hero, slot, item, inventory)[config.hero]) > currentScore
+        )
+          offer("equip", `${slot}:${item.instanceId}`, 2, () => equipOwnedGear(config.hero, slot, item, gameSession));
+      }
     }
     for (const currency of CRAFTING_CURRENCY_LIST)
       if (
@@ -118,11 +121,9 @@ export function offerMetaChoices(
           return applyCurrencyToGear(currency.id, item.instanceId, { rng: craftingRandom }, gameSession);
         });
   }
+  const equipped = new Set(Object.values(gear.loadouts).flatMap((slots) => Object.values(slots)));
   for (const item of gear.inventories[config.hero]) {
-    if (
-      !Object.values(gear.loadouts).some((slots) => Object.values(slots).includes(item.instanceId)) &&
-      inventory.some((other) => other.definitionId === item.definitionId && gearScore(other) > gearScore(item))
-    )
+    if (!equipped.has(item.instanceId) && (bestByDefinition.get(item.definitionId) ?? -Infinity) > gearScore(item))
       offer("salvage", item.instanceId, 1, () => salvageGear(item.instanceId, gameSession));
   }
   if (!gear.equippedTrinkets[config.hero])

@@ -148,11 +148,13 @@ export function unequipGear(
 }
 
 function removeGearFromLoadouts(loadouts: GearLoadouts, instanceId: string): GearLoadouts {
-  const next = createEmptyGearLoadouts();
+  const next = { ...loadouts };
   for (const characterId of GEAR_CHARACTER_IDS) {
+    const original = loadouts[characterId];
     for (const slot of GEAR_SLOTS) {
-      const equipped = loadouts[characterId][slot];
-      if (equipped !== instanceId) next[characterId][slot] = equipped;
+      if (original[slot] !== instanceId) continue;
+      if (next[characterId] === original) next[characterId] = { ...original };
+      next[characterId][slot] = null;
     }
   }
   return next;
