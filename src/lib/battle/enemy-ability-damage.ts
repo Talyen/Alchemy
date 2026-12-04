@@ -236,7 +236,7 @@ export function applyAbilityDamage(
     const before = nextState.enemyHealth;
     nextState = damageEnemyHealth(recordEnemyAbilityActivation(nextState, "self-sacrifice"), 1).state;
     emitDamageText(combatTexts, "enemy", "health", 1);
-    nextState = applyHitEpilogue(nextState, before, before > 0, combatTexts);
+    nextState = applyHitEpilogue(nextState, before, combatTexts);
   }
   return nextState;
 }

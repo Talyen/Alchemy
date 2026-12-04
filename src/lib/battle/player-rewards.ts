@@ -19,18 +19,12 @@ function applyBloodCountessHealingReaction(
   combatTexts?: CombatTextEvent[],
 ): BattleState {
   if (restoredHealth <= 0 || state.enemyHealth <= 0 || !hasEnemyTrait(state, "blood-countess")) return state;
-  const enemyWasAlive = state.enemyHealth > 0;
   const holyDamage = 3;
   if (combatTexts) emitDamageText(combatTexts, "enemy", "holy", holyDamage);
   const hit = damageEnemyHealth(state, holyDamage);
-  const damagedState = processEncounterTraitHealthThreshold(
+  return applyHitEpilogue(
+    recordEnemyAbilityActivation(decayEnemyArmor(hit.state), "blood-countess"),
     hit.previousHealth,
-    decayEnemyArmor(hit.state),
-    combatTexts ?? [],
-  );
-  return payKillPayouts(
-    recordEnemyAbilityActivation(damagedState, "blood-countess"),
-    enemyWasAlive,
     combatTexts ?? [],
     undefined,
     state.playerStatuses.forge,
@@ -43,32 +37,6 @@ function applyKillHeal(state: BattleState, amount: number, combatTexts: CombatTe
   // restart the full healing reaction chain while settling a kill.
   const healing = resolveHealingWithFeedback(state, paceCombatMagnitude(state, amount, "player"), combatTexts);
   return applyRestorativeCleanse(healing.state, healing.restored, combatTexts);
-}
-
-export function applyGearKillRewards(
-  state: BattleState,
-  enemyWasAlive: boolean,
-  combatTexts: CombatTextEvent[],
-  enemyStatusesOverride?: BattleState["enemyStatuses"],
-  forgeAtKill = state.playerStatuses.forge,
-): BattleState {
-  if (state.enemyHealth > 0 || !enemyWasAlive) return state;
-  let nextState = state;
-  const { healOnKill, goldOnKill, healOnBurnEnemyDefeated, goldOnKillWithForge } = state.gearEffects;
-  if (healOnKill > 0) {
-    nextState = applyKillHeal(nextState, healOnKill, combatTexts);
-  }
-  const statuses = enemyStatusesOverride ?? state.enemyStatuses;
-  if (healOnBurnEnemyDefeated > 0 && statuses.burn > 0) {
-    nextState = applyKillHeal(nextState, healOnBurnEnemyDefeated, combatTexts);
-  }
-  if (goldOnKill > 0) {
-    nextState = addGoldWithCombatText(nextState, goldOnKill, combatTexts);
-  }
-  if (forgeAtKill >= TITHEBOUND_FORGE_THRESHOLD && goldOnKillWithForge > 0) {
-    nextState = addGoldWithCombatText(nextState, goldOnKillWithForge, combatTexts);
-  }
-  return nextState;
 }
 
 export function payKillPayouts(
@@ -88,26 +56,34 @@ export function payKillPayouts(
   ) {
     state = addGoldWithCombatText(state, state.talentEffects.goldOnPoisonedKill, combatTexts, { theft: true });
   }
-  const afterBoneCharm = applyKillHeal(state, state.trinketEffects.boneCharmHealOnKill, combatTexts);
-  const rewarded = applyGearKillRewards(afterBoneCharm, enemyWasAlive, combatTexts, statuses, forgeAtKill);
-  return rewarded.dodgeChanceFromDamage > 0 ? { ...rewarded, dodgeChanceFromDamage: 0 } : rewarded;
+  let nextState = applyKillHeal(state, state.trinketEffects.boneCharmHealOnKill, combatTexts);
+  const { healOnKill, goldOnKill, healOnBurnEnemyDefeated, goldOnKillWithForge } = state.gearEffects;
+  if (healOnKill > 0) {
+    nextState = applyKillHeal(nextState, healOnKill, combatTexts);
+  }
+  if (healOnBurnEnemyDefeated > 0 && statuses.burn > 0) {
+    nextState = applyKillHeal(nextState, healOnBurnEnemyDefeated, combatTexts);
+  }
+  if (goldOnKill > 0) {
+    nextState = addGoldWithCombatText(nextState, goldOnKill, combatTexts);
+  }
+  if (forgeAtKill >= TITHEBOUND_FORGE_THRESHOLD && goldOnKillWithForge > 0) {
+    nextState = addGoldWithCombatText(nextState, goldOnKillWithForge, combatTexts);
+  }
+  return nextState.dodgeChanceFromDamage > 0 ? { ...nextState, dodgeChanceFromDamage: 0 } : nextState;
 }
 
-// Shared end-of-hit epilogue: encounter-trait health thresholds first, then kill
-// payouts. Status-conditional kill rewards evaluate against pre-hit statuses when an
-// override is supplied (defensive pattern from applyEnemyDotDamage).
-// Forge eligibility also precedes hit rewards, which can grant Forge after the kill.
+// Ticks and detonations qualify using the stacks they consumed. Forge eligibility precedes hit rewards.
 export function applyHitEpilogue(
   state: BattleState,
   preHitHealth: number,
-  enemyWasAlive: boolean,
   combatTexts: CombatTextEvent[],
   enemyStatusesOverride?: BattleState["enemyStatuses"],
   forgeAtKill = state.playerStatuses.forge,
 ): BattleState {
   return payKillPayouts(
     processEncounterTraitHealthThreshold(preHitHealth, state, combatTexts),
-    enemyWasAlive,
+    preHitHealth > 0,
     combatTexts,
     enemyStatusesOverride,
     forgeAtKill,

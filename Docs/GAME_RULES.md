@@ -176,9 +176,9 @@ separate cutoffs.
 - **Talent Health cutoffs** — “below” is strict: Kill Shot requires less than 20% enemy Health and Desperate Wish less than half player Health. Desperate Guard triggers once per combat on the first surviving crossing from at or above half Health to below it, including status ticks, typed self-damage, and Health costs; lethal damage grants no defensive reward. Evaluate the crossing after incoming buildup but before Block-break healing. Other below-half talents recheck their condition for each applicable event.
 - **Half-Health bonuses** — talents described as active below 50% Health require strictly less than half of the relevant maximum Health, including Armor, Forge, Physical/Bleed damage, and Leech bonuses. Exactly half Health does not qualify.
 - **Fatal action cutoffs** — hero defeat stops the remaining card effects, including nested chance outcomes and queued effects. A fatal enemy hit or status tick stops the turn before regeneration, drawing, or Companion actions. Further damage and ordinary healing leave a defeated hero at zero Health. Drain pending reactions from pre-card rewards before manual or automatic card effects begin. Fatal Cinder Skin during enemy status ticks stops the later ticks and the enemy ability, including when the enemy would otherwise skip its turn.
-- **Lethality payouts** — a kill via any damage source (main hits, follow-up typed hits, stun/freeze procs, wish triggers, DoT ticks, bleed/poison detonation, mana-crystal burn) pays the same rewards exactly once per health transition: Bone Charm heal + gear kill rewards via `payKillPayouts` (`src/lib/battle/player-rewards.ts`). Enemy status ticks and detonations share Armor decay and enemy Health-threshold reactions. Documented exceptions stay source-specific (e.g. Lucky Clover gold is off freeze-proc kills).
-- **Kill rewards** — Toxic Profit has a 10% chance to steal 4 Gold when defeating a Poisoned enemy through a hit, triggered damage, tick, or detonation, including a lethal hit that first inflicts Poison. The saved `killRewardsPaid` flag prevents nested damage reactions from paying the same enemy’s kill rewards twice. Kill healing uses the base
-  restore/cleanse path without restarting the full healing reaction chain.
+- **On-kill effects** resolve in combat. When a living enemy falls, `payKillPayouts` marks the kill paid before rolling Toxic Profit, applying Bone Charm healing, and awarding Gear healing and Gold. Nested hits cannot pay again or retry a failed roll. Kill healing can cleanse without triggering another chain of healing reactions.
+- **Kill eligibility** follows the killing hit. Toxic Profit has a 10% chance to steal 4 Gold from a Poisoned enemy, including one first Poisoned by the lethal hit. Ticks and detonations count the stacks they consume. Tithebound checks Forge before the hit’s rewards. Claim Bounty grants its card Gold only when its own hit kills.
+- **Victory rewards** settle after pending Wishes resolve. See [reward handoffs](./RUN_STATE.md#reward-handoffs) for when Gold, Materials, and the selected reward reach the run.
 
 #### Status ticks and detonation
 
@@ -473,10 +473,9 @@ Campaign boss rewards mark the current act cleared. Boss destination labels
 include the current act; ordinary destination headers say Choose Destination.
 Final victory and demo completion keep their existing endings.
 
-Wildwood boss victories use the same boss Gold and shared Material payout rules as
-Campaign and Labyrinth while retaining Wildwood's reward choices and next-boss
-flow. The existing Victory screen shows both currencies, and run-end summaries
-include collected Materials and crafting currencies.
+Wildwood uses the shared boss Gold and Material rewards with its own reward choices
+and next-boss flow. The run recap includes collected Materials and crafting currencies.
+See [reward handoffs](./RUN_STATE.md#reward-handoffs) for payout timing.
 
 ### Mystery visits
 

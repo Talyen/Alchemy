@@ -29,7 +29,12 @@ export { battleSnapshot } from "./battle-snapshot";
 // Internal callers import mechanics from their domain owners, never the type boundary.
 export { addEnemyStatus, addPlayerStatus } from "./status-state";
 export { applyPlayerCombatDamage } from "./health-state";
-export { getBattleOutcome, isPlayerDefeated, type BattleOutcome } from "./battle-outcome";
+export {
+  getBattleOutcome,
+  getBattleOutcomeForSettlement,
+  isPlayerDefeated,
+  type BattleOutcome,
+} from "./battle-outcome";
 export { resolveBattleAction, resolveBattleCard, resolveBattleWish, resolveBattleTurn } from "./battle-actions";
 export { restoreDiscardChoice } from "./wish";
 

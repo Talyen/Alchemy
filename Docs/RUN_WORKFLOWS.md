@@ -33,7 +33,7 @@ behavior, then run [the task gate](../CONTRIBUTING.md#what-to-run-when-you-chang
 
 Player-earned materials must flow through `awardMaterialsDuringRun()` (`run-session-write-port.ts`) so homestead inventory and `activeRun.runMaterialsEarned` stay aligned for the run-end summary.
 
-Campaign, Labyrinth, and Wildwood victories grant shared combat Materials through the same reward flow; Wildwood shows them beside Gold on its existing Victory screen and includes them in the run-end summary.
+Campaign, Labyrinth, and Wildwood share the same [victory and reward-claim timing](./RUN_STATE.md#reward-handoffs).
 
 1. Route combat payouts through `computeCombatMaterialReward()` and mystery grants through `computeMysteryMaterialReward()` (both in `@/lib/homestead/material-rewards`); they own shared encounter-type/band bundles, location modifiers, and final Homestead find bonuses. Direct Wish payouts use the same quantity helper before emitting feedback and pending rewards. Do not reimplement or repeat the sequence at the call site.
 2. Call `awardMaterialsDuringRun(transaction, materials)` inside the owning command (`run-loop/run/reward-commands.ts`, `run-loop/navigation/mystery-flow.ts`, or Armory salvage in `shared/stores/commands/gear-session-command.ts`). The `alchemy/no-run-earned-add-materials` lint rule prevents raw stockpile grants from consumers and tally mutations outside the write port.

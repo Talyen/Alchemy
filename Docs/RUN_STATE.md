@@ -359,11 +359,15 @@ Activity encoding follows the [persistence API](./RUN_STATE.md#persistence-api);
 
 ### Reward handoffs
 
+1. Battle actions commit in-combat Gold, including on-kill Gold, to the purse. A killing blow can leave a Wish to resolve before victory settles.
+2. Victory commits the room, victory Gold, post-combat Health, and any pending battle Materials before navigation to Rewards. It also saves the rolled reward choices and their Materials. Gold shown on Rewards has already reached the purse.
+3. Claiming the primary reward or taking an allowed Skip grants its Materials. A claim also grants the chosen card, Boon, Trinket, or Gear. A follow-up choice carries neither the primary Gold nor its Materials.
+
 The Alchemist encounter bonus grants one Potion after the final reward choice or skip, including encounters with a follow-up bonus card choice.
 
 Victory samples at most one follow-up offer. If several bonus-card traits apply, Fletched offers Archery first, followed in priority by Wishkeeper (Wish), Kindred Spoils (Nature), and Companion (summon cards). The saved `companionChoiceIds` field carries all four themes. Resume restores primary and follow-up card choices in saved order from the full catalog, dropping missing IDs without rerolling.
 
-An interrupted bonus handoff resumes only the bonus choices: the primary reward and its materials have already committed. Unclaimed rewards whose choices no longer resolve stay on Rewards with Skip available, retaining materials and routing metadata across repeated saves until finalized. Loading never awards materials.
+An interrupted bonus handoff resumes at the bonus choices. Unclaimed rewards whose choices no longer resolve stay on Rewards with Skip available, retaining materials and routing metadata across repeated saves until finalized. Loading never awards materials.
 
 Destination eligibility uses health and maximum health after victory bonuses and the upcoming location’s loot depth. Combat and Wildwood exclude exhausted Boon and permanent-Trinket pools before sampling through the [shared loot policy](./ARMORY.md#loot-tuning). Pass progression from `resolveDraftLootProgress()` when generating new loot; loading pending rewards or shop offers must not reapply progression eligibility.
 

@@ -169,6 +169,7 @@ describe("createRunFlow victory paths", () => {
         ...readBattle(defaultGameSession).battleState,
         enemyHealth: 0,
         wishOptions: [cardById.slash!],
+        pendingMaterials: { ...emptyInventory(), gems: 2 },
       }),
     );
     setRunProgress({
@@ -189,13 +190,20 @@ describe("createRunFlow victory paths", () => {
       },
     });
     const handlers = createVictoryHandlers(makeFlowHandlerDeps(), defaultGameSession);
-    handlers.commitVictoryResult();
+    const before = readRunProfile(defaultGameSession);
+    expect(handlers.commitVictoryResult()).toBe(false);
+    expect(readRunProfile(defaultGameSession)).toEqual(before);
     expect(readRunSession(defaultGameSession).activity.kind).toBe("battle");
     expect(readRunSession(defaultGameSession).wildwoodDraft?.phase).toBe("battle");
     mutateGameplayForTest((draft) =>
       setSyncedBattleState(draft, { ...readBattle(defaultGameSession).battleState, wishOptions: null }),
     );
-    handlers.commitVictoryResult();
+    expect(handlers.commitVictoryResult()).toBe(true);
+    const paid = readRunProfile(defaultGameSession);
+    expect(paid.gold - before.gold).toBe(readRunSession(defaultGameSession).rewardFlow.state.gold);
+    expect(paid.materialInventory.gems).toBe(before.materialInventory.gems + 2);
+    expect(handlers.commitVictoryResult()).toBe(false);
+    expect(readRunProfile(defaultGameSession)).toEqual(paid);
     expect(readRunSession(defaultGameSession).wildwoodDraft?.phase).toBe("reward");
     expect(readRunSession(defaultGameSession).activity.kind).toBe("rewards");
   });

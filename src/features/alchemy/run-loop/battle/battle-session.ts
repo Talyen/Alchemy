@@ -1,5 +1,10 @@
 import { clearBattleStageMarks, markBattleStage } from "@/lib/performance/marks";
-import { getBattleOutcome, type BattleOutcome, type BattleSnapshot, type ResolvedBattleTurn } from "@/lib/battle";
+import {
+  getBattleOutcomeForSettlement,
+  type BattleOutcome,
+  type BattleSnapshot,
+  type ResolvedBattleTurn,
+} from "@/lib/battle";
 import type { Screen } from "@/lib/routing";
 import { stopAllSfx } from "@/lib/audio";
 import type { BattleControllerContext } from "./battle-context";
@@ -60,8 +65,7 @@ export function createBattleSession(ctx: BattleControllerContext) {
 
   function checkBattleEnd(state: BattleSnapshot, session: number): boolean {
     if (!isCurrentBattleSession(session)) return false;
-    const outcome = getBattleOutcome(state);
-    if (outcome === "victory" && state.wishOptions) return false;
+    const outcome = getBattleOutcomeForSettlement(state);
     if (outcome !== null) {
       if (getPresentationStore().companionActionCue) {
         if (awaitingCompanionEnd !== session) {
