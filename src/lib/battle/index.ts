@@ -1,4 +1,5 @@
 export * from "./battle-setup";
+export { nominalCardValue } from "./autoplay-draft-policy";
 export { resolveBattleStart } from "./battle-start";
 export {
   getEffectiveDamageScore,

@@ -108,6 +108,7 @@ export function* isolatedCardGroups(options: ReportRunOptions, enemyId: string):
       };
       const baseDeck = buildRandomDeck(deckSeed, 10);
       const baseIds = new Set(baseDeck.map((card) => card.id));
+      const retainedCards = baseDeck.slice(0, 9);
       yield {
         reference: { ...shared, deck: baseDeck },
         variants: cardLibrary.map((card) => {
@@ -120,7 +121,7 @@ export function* isolatedCardGroups(options: ReportRunOptions, enemyId: string):
           }
           return {
             id: card.id,
-            scenario: { ...shared, deck: [...baseDeck.slice(0, 9), card] },
+            scenario: { ...shared, deck: [...retainedCards, card] },
             referenceSide: "baseline" as const,
           };
         }),
@@ -153,7 +154,7 @@ export function* inClassCardGroups(options: ReportRunOptions): Iterable<PairedSw
           const present = baseDeckIds.has(card.id);
           return {
             id: card.id,
-            deck: present ? removeCardIdFromDeck(baseDeck, card.id) : insertCardIntoDeck(baseDeck, card),
+            deck: present ? removeCardIdFromDeck(baseDeck, card.id) : [...baseDeck, card],
             referenceSide: present ? ("treatment" as const) : ("baseline" as const),
           };
         });
@@ -220,36 +221,33 @@ const TALENT_TREE_GAUNTLET = [
 // Full-tree sensitivity probes deliberately hold the talent-point HP budget fixed.
 // Trees without an affinity hero use a synthetic Wildcard deck with keyword cards.
 export function* talentTreeGroups(options: ReportRunOptions, measure: "tree" | "member"): Iterable<PairedSweepGroup> {
+  if (options.deckSeeds <= 0) return;
   const pool = getOfferableCardPoolView();
   for (const tier of REPORT_TIERS) {
     for (const keyword of getTalentTreeKeywordIds()) {
-      const talents = combatTalentsInPoolOrder(keyword);
       const allTalents = talentsInTreeOrder(keyword);
       const unlocked = { [keyword]: allTalents.map((talent) => talent.id) };
       const fullEffects = computeTalentEffects(unlocked);
-      const emptyEffects = computeTalentEffects({});
+      const variants =
+        measure === "tree"
+          ? [{ id: keyword, talentEffects: computeTalentEffects({}) }]
+          : combatTalentsInPoolOrder(keyword).map((talent) => ({
+              id: talent.id,
+              talentEffects: computeTalentEffects(withoutTalent(unlocked, talent)),
+            }));
       const heroes = reportCharacterIds().filter((id) => characters[id].keywords.includes(keyword));
       if (heroes.length === 0) heroes.push("wildcard");
       for (const characterId of heroes) {
+        const wildcardPool =
+          characterId === "wildcard" ? pool.filter((card) => getCardKeywordView(card).includes(keyword)) : undefined;
         for (let deckIndex = 0; deckIndex < options.deckSeeds; deckIndex += 1) {
           const deckSeed = balanceScenarioSeed("talent-tree-deck", tier.preset, keyword, characterId, deckIndex);
           let deck = buildClassSimDeck(characterId, tier.preset, deckSeed);
-          if (characterId === "wildcard") {
-            const keywordCards = sampleItems(
-              pool.filter((card) => getCardKeywordView(card).includes(keyword)),
-              5,
-              createRunStreamRng(deckSeed, "world"),
-            );
+          if (wildcardPool) {
+            const keywordCards = sampleItems(wildcardPool, 5, createRunStreamRng(deckSeed, "world"));
             const chosen = new Set(keywordCards.map((card) => card.id));
             deck = [...keywordCards, ...deck.filter((card) => !chosen.has(card.id))].slice(0, deck.length);
           }
-          const variants =
-            measure === "tree"
-              ? [{ id: keyword, talentEffects: emptyEffects }]
-              : talents.map((talent) => ({
-                  id: talent.id,
-                  talentEffects: computeTalentEffects(withoutTalent(unlocked, talent)),
-                }));
           for (const scenario of TALENT_TREE_GAUNTLET) {
             const depth = tier.depthOffset + scenario.depthDelta;
             const shared = {
