@@ -8,15 +8,34 @@ import { REPO_ROOT } from "./lib/repository-paths.mjs";
 import { defineScript, UsageError } from "./lib/script-run.mjs";
 import { parseKnownFlags } from "./lib/cli-args.mjs";
 
+function validateDestination(destination) {
+  if (!destination.startsWith(path.join(REPO_ROOT, "reports") + path.sep))
+    throw new UsageError("Storage JSON must be written inside reports/");
+  let current = REPO_ROOT;
+  for (const segment of path.relative(REPO_ROOT, destination).split(path.sep)) {
+    current = path.join(current, segment);
+    const stat = fs.lstatSync(current, { throwIfNoEntry: false });
+    if (!stat) return;
+    if (stat.isSymbolicLink()) throw new UsageError("Storage JSON must not traverse symlinks");
+    if (current === destination) {
+      if (!stat.isFile()) throw new UsageError(`Storage JSON destination must be a file: ${current}`);
+    } else if (!stat.isDirectory()) {
+      throw new UsageError(`Storage JSON parent must be a directory: ${current}`);
+    }
+  }
+}
+
 function main(argv = process.argv.slice(2)) {
   const { flags, values, rest } = parseKnownFlags(argv, { json: { takesValue: true }, help: { short: "h" } });
   if (rest.length) throw new UsageError(`Unexpected storage arguments: ${rest.join(", ")}`);
   if (flags.has("help")) {
     console.log(
-      "Usage: npm run storage:report -- [--json reports/storage/baseline.json]\nRead-only logical file sizes. Known shared roots are resolved; nested symlinks are ignored. Existing outputs are measured without rebuilding. Categories overlap; do not sum them.",
+      "Usage: npm run storage:report -- [--json reports/storage/baseline.json]\nOptional JSON output must be a file under reports/ with no symlinks in its path. Known shared roots are resolved; nested symlinks are ignored. Existing outputs are measured without rebuilding. Categories overlap; do not sum them.",
     );
     return;
   }
+  const destination = values.has("json") ? path.resolve(REPO_ROOT, values.get("json").at(-1)) : null;
+  if (destination) validateDestination(destination);
   const areas = [
     ".git",
     ".worktrees",
@@ -57,16 +76,9 @@ function main(argv = process.argv.slice(2)) {
       for (const [child, bytes] of Object.entries(sizes.children)) console.log(`  ${child}: ${formatBytes(bytes)}`);
     }
   }
-  if (values.has("json")) {
-    const destination = path.resolve(REPO_ROOT, values.get("json").at(-1));
-    if (!destination.startsWith(path.join(REPO_ROOT, "reports") + path.sep))
-      throw new UsageError("Storage JSON must be written inside reports/");
-    let ancestor = REPO_ROOT;
-    for (const segment of path.relative(REPO_ROOT, destination).split(path.sep)) {
-      ancestor = path.join(ancestor, segment);
-      if (fs.lstatSync(ancestor, { throwIfNoEntry: false })?.isSymbolicLink())
-        throw new UsageError("Storage JSON must not traverse symlinks");
-    }
+  if (destination) {
+    // Another process may have changed the output path during the scan.
+    validateDestination(destination);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.writeFileSync(destination, JSON.stringify(report, null, 2) + "\n");
     console.log(`[storage] Saved ${path.relative(REPO_ROOT, destination)}`);
