@@ -96,6 +96,8 @@ export interface PlayerTurnTransitionOptions {
 }
 
 function resetPlayerTurnState(state: BattleState, options?: PlayerTurnTransitionOptions): BattleState {
+  const flags = resetTurnFlags(state.flags);
+  if (!options?.hasteTurn) flags.keepBlock = false;
   return {
     ...state,
     turn: state.turn + 1,
@@ -117,20 +119,21 @@ function resetPlayerTurnState(state: BattleState, options?: PlayerTurnTransition
       ...state.uniqueGear,
       ...PER_TURN_UNIQUE_GEAR_RESET,
     },
-    flags: resetTurnFlags({ ...state.flags, keepBlock: options?.hasteTurn === true && state.flags.keepBlock }),
+    flags,
   };
 }
 
 export function resetEnemyTurnState(state: BattleState): BattleState {
   const traits = getEnemyTraitSet(state);
   const thornsMinimum = getLabyrinthThornsTrait(traits)?.minimum ?? 0;
+  const thorns = Math.max(state.enemyStatuses.thorns, thornsMinimum);
+  const block = traits.has("entrenched") ? state.enemyMitigation.block : decayHalvedStatus(state.enemyMitigation.block);
+  if (thorns === state.enemyStatuses.thorns && block === state.enemyMitigation.block) return state;
   return {
     ...state,
-    enemyStatuses: { ...state.enemyStatuses, thorns: Math.max(state.enemyStatuses.thorns, thornsMinimum) },
-    enemyMitigation: {
-      ...state.enemyMitigation,
-      block: traits.has("entrenched") ? state.enemyMitigation.block : decayHalvedStatus(state.enemyMitigation.block),
-    },
+    enemyStatuses: thorns === state.enemyStatuses.thorns ? state.enemyStatuses : { ...state.enemyStatuses, thorns },
+    enemyMitigation:
+      block === state.enemyMitigation.block ? state.enemyMitigation : { ...state.enemyMitigation, block },
   };
 }
 
