@@ -1,9 +1,22 @@
-import type { BattleCardEffect } from "./types";
+import { DAMAGE_TYPES, type DamageType, type BattleCardEffect } from "./types";
 
 export function isAttackEffect(effect: BattleCardEffect) {
   return (
     effect.kind === "damage" || effect.kind === "random-damage" || effect.kind === "cleanse-player-status-to-damage"
   );
+}
+
+// Returning true stops at the first matching type, just like visitBattleCardEffects.
+export function visitDamageTypes(
+  effect: BattleCardEffect,
+  visit: (type: DamageType) => boolean | void,
+): boolean | void {
+  if (!isAttackEffect(effect)) return;
+  if (effect.kind === "cleanse-player-status-to-damage") return visit(effect.damageType);
+  if (effect.kind === "damage" && effect.damageTypeIfTargetFrozen && visit(effect.damageTypeIfTargetFrozen))
+    return true;
+  if (effect.damageTypePool?.length) return effect.damageTypePool.some(visit);
+  return effect.kind === "damage" ? visit(effect.damageType) : DAMAGE_TYPES.some(visit);
 }
 
 /** Visit wrappers before their children in card order; returning true stops the entire walk. */

@@ -275,3 +275,26 @@ it("scores Smith's Kit against the pile it will search, excluding reserved cards
   expect(getEffectiveDamageScore(card, { ...state, deck: [makeTestCard()] })).toBe(0);
   expect(getEffectiveDamageScore(card, { ...state, queuedDiscardChoices: [[11]] })).toBe(0);
 });
+
+it("averages Roll the Dice outcomes after limiting each roll to the drawable pile", () => {
+  const dice = makeTestCard({ cost: 0, effects: [{ kind: "random-draw", minAmount: 1, maxAmount: 6 }] });
+  const state = makeTestBattleState({ deck: [makeTestCard(), makeTestCard()], discard: [] });
+  expect(getEffectiveDamageScore(dice, state)).toBeCloseTo((11 / 6) * AUTOPLAY_EFFECT_SCORE.draw);
+});
+
+it("recognizes when Feint adds no Dodge chance over the hero's gear", () => {
+  const feint = makeTestCard({ cost: 0, effects: [{ kind: "dodge-next-attack", probability: 0.5 }] });
+  const state = makeTestBattleState({ gearEffects: { dodgeChance: 55 } });
+  expect(getImmediateDefense(feint, state)).toBe(0);
+});
+
+it("counts the Block a card grants with Forge and gear when choosing a defense", () => {
+  const block = makeTestCard({ cost: 0, effects: [playerStatus("block", 3)] });
+  const state = makeTestBattleState({
+    playerStatuses: { forge: 4 },
+    talentEffects: { forgeBlockPercent: 50 },
+    gearEffects: { flatBlockGained: 2 },
+  });
+  expect(getImmediateDefense(block, state)).toBe(7);
+  expect(getEffectiveDamageScore(block, state)).toBe(7 * AUTOPLAY_EFFECT_SCORE.defense);
+});

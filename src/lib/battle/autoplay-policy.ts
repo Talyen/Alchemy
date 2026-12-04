@@ -17,7 +17,9 @@ import {
   type BattleCardEffect,
   type DamageType,
 } from "@/lib/game-data";
-import { getPlayerCleanseTargets } from "./status-state";
+import { getPlayerDodgeChance } from "./dodge";
+import { paceCombatMagnitude } from "./fight-pacing";
+import { blockAmountWithForge, playerStatusDelta, getPlayerCleanseTargets } from "./status-state";
 import { nextEnemyPurgeTarget } from "./enemy-purge";
 import { halveRounded } from "./amount-helpers";
 import { getAttackAmountWithForge, getForgeBonusForDamage } from "./player-damage-base";
@@ -88,12 +90,14 @@ function playerStatusDefense(
   state: BattleSnapshot,
 ): number {
   const amount = playerStatusAmount(effect, state);
-  if (!effect.statusPool) return effect.status === "block" || effect.status === "armor" ? amount : 0;
-  let defensive = 0;
-  for (const status of effect.statusPool) {
-    if (status === "block" || status === "armor") defensive += 1;
+  function defenseFor(status: typeof effect.status) {
+    if (status === "armor") return amount;
+    if (status !== "block" || amount <= 0) return 0;
+    const block = paceCombatMagnitude(state, blockAmountWithForge(state, amount), "player");
+    return playerStatusDelta(state, "block", block);
   }
-  return (amount * defensive) / effect.statusPool.length;
+  if (!effect.statusPool) return defenseFor(effect.status);
+  return effect.statusPool.reduce((sum, status) => sum + defenseFor(status), 0) / effect.statusPool.length;
 }
 
 function activeCompanionEffects(state: BattleSnapshot): BattleCardEffect[] {
@@ -125,11 +129,14 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaAfterP
       return effect.remainingTurns * scoreEffects(effect.effects, state, manaAfterPayment);
     case "draw-cards":
       return Math.min(effect.amount, state.deck.length + state.discard.length) * AUTOPLAY_EFFECT_SCORE.draw;
-    case "random-draw":
-      return (
-        Math.min((effect.minAmount + effect.maxAmount) / 2, state.deck.length + state.discard.length) *
-        AUTOPLAY_EFFECT_SCORE.draw
-      );
+    case "random-draw": {
+      const available = state.deck.length + state.discard.length;
+      if (available <= effect.minAmount) return available * AUTOPLAY_EFFECT_SCORE.draw;
+      const last = Math.min(effect.maxAmount, available);
+      const uncappedSum = ((last - effect.minAmount + 1) * (effect.minAmount + last)) / 2;
+      const cappedSum = (effect.maxAmount - last) * last;
+      return ((uncappedSum + cappedSum) / (effect.maxAmount - effect.minAmount + 1)) * AUTOPLAY_EFFECT_SCORE.draw;
+    }
     case "restore-mana":
       return (
         Math.min(effect.amount, effect.allowOverflow ? effect.amount : Math.max(0, state.maxMana - manaAfterPayment)) *
@@ -283,7 +290,11 @@ function accumulateDefense(total: number, effect: BattleCardEffect, state: Battl
     ? total +
         (state.flags.dodgeNextAttack
           ? 0
-          : Math.max(0, (effect.probability ?? 1) - state.flags.dodgeNextAttackChance / 100))
+          : Math.max(
+              0,
+              (effect.probability ?? 1) -
+                Math.max(getPlayerDodgeChance(state), state.flags.dodgeNextAttackChance) / 100,
+            ))
     : total;
 }
 

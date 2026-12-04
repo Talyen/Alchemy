@@ -12,10 +12,10 @@ import { isCcControlled } from "./crowd-control-policy";
 import { countConsumedCards } from "./card-classification";
 import { emitNoticeText } from "./combat-text-events";
 import { getBattleRng, rollPercent } from "@/lib/rng";
-import type { BattleState, CombatTextEvent } from "./types";
+import type { BattleSnapshot, BattleState, CombatTextEvent } from "./types";
 import { hasEncounterBenefit, hasEnemyTrait } from "./encounter-trait-state";
 
-function getPlayerDodgeChance(state: BattleState): number {
+export function getPlayerDodgeChance(state: BattleSnapshot): number {
   let chance =
     PLAYER_DODGE_CHANCE_PERCENT +
     state.gearEffects.dodgeChance +
