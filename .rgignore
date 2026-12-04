@@ -8,3 +8,10 @@ public/Music/
 *.generated.*
 .asset-hashes.json
 package-lock.json
+# Translated catalogs repeat every message-ID hit seven times; English lives in source and i18n packets own translation.
+src/lib/localization/locales/*.json
+!src/lib/localization/locales/glossary.json
+!src/lib/localization/locales/languages.json
+# Large records rarely relevant to code work; name them explicitly when needed.
+Docs/design/audio-review/*.json
+Docs/Plans/SteamOutreach*.md

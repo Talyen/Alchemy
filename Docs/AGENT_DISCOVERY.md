@@ -45,7 +45,9 @@ sed -n '<start>,<end>p' Docs/GAME_RULES.md # use the current range from context
 
 For a large guide, locate headings before reading prose:
 `rg -n '^#{1,3} ' Docs/UI.md`, then read the relevant range and linked contracts.
-Use `rg -l '<pattern>' <owner-directory>` when only filenames are needed;
+Always pass `rg` a path, using `.` for the repository root: with no path it
+searches stdin, which stays open in agent shells, so the command hangs until its
+timeout. Use `rg -l '<pattern>' <owner-directory>` when only filenames are needed;
 `rg -n` is for matching lines. Narrow a truncated search rather than repeating it
 with a larger dump.
 
@@ -58,9 +60,9 @@ run <command>` to omit npm banners from discovery, review and verification.
 ## Search and review
 
 `rg` respects `.rgignore`, keeping raw media, generated catalogs, asset hashes,
-and lockfiles out of ordinary discovery. Use `rg --no-ignore-dot <pattern>
-<explicit-path>` when those files are relevant. Git inventories and asset checks
-remain complete.
+lockfiles, translated locale catalogs and large plan/review records out of
+ordinary discovery. Use `rg --no-ignore-dot <pattern> <explicit-path>` when
+those files are relevant. Git inventories and asset checks remain complete.
 
 Start mixed checkouts with `npm --silent run review:status`: directory counts show
 other work without unrelated filenames. Add paths for task-owned status.

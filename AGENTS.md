@@ -20,6 +20,7 @@ Alchemy is a fantasy roguelite deckbuilder. Use plain language and player-facing
 - [UI](./Docs/UI.md), [audio](./Docs/AUDIO.md), [performance](./Docs/PERFORMANCE.md).
 - [Verification/tests](./CONTRIBUTING.md), [commands](./Docs/COMMANDS.md), [publishing](./Docs/RELEASE.md), [Steam demo](./Docs/STEAM_DEMO.md).
 - Otherwise, use `npm --silent run context`, [Agent discovery](./Docs/AGENT_DISCOVERY.md), or the [documentation map](./README.md#documentation).
+- Always give `rg` a path (`.` for the root); without one it waits on stdin in agent shells until timeout.
 
 ## High-risk invariants
 
