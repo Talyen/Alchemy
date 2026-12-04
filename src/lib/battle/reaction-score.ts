@@ -3,6 +3,8 @@ import {
   ENEMY_STATUS_DISPLAY_ORDER,
   PLAYER_STATUS_DISPLAY_ORDER,
   harmfulPlayerStatusIds,
+  isAttackEffect,
+  visitBattleCardEffects,
   type BattleCard,
   type BattleCardEffect,
 } from "@/lib/game-data";
@@ -358,6 +360,9 @@ function projectEffects(
 }
 
 export function scoreAvailableReactions(card: BattleCard, snapshot: BattleSnapshot, manaAtStart?: number): number {
+  // Only hits can earn a reaction payoff; utility keeps its separate nominal score.
+  if (!visitBattleCardEffects(card.effects, (effect) => isAttackEffect(effect) || effect.kind === "companion-action"))
+    return 0;
   const playTwice = snapshot.flags.playNextCardTwice;
   const initial = playTwice ? { ...snapshot, flags: { ...snapshot.flags, playNextCardTwice: false } } : snapshot;
   let paths = projectEffects(
