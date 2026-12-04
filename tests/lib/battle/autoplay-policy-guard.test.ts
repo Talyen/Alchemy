@@ -12,6 +12,25 @@ import { makeTestBattleState, type BattleStatePatch } from "../../fixtures/battl
 import { makeTestCard } from "../../fixtures/cards";
 
 describe("autoplay policy", () => {
+  it("values only recoverable Health when Stitch Up clears Bleed", () => {
+    const card = makeTestCard({ cost: 0, effects: [{ kind: "heal-from-cleansed-bleed", amount: 2 }] });
+    const state = makeTestBattleState({ playerHealth: 19, playerMaxHealth: 20, playerStatuses: { bleed: 5 } });
+    expect(getImmediateDefense(card, state)).toBe(6);
+  });
+
+  it("values the number of distinct benefits a Purge can remove", () => {
+    const card = makeTestCard({ cost: 0, effects: [{ kind: "purge-enemy", amount: 3 }] });
+    const state = makeTestBattleState({ enemyMitigation: { armor: 2 }, enemyStatuses: { thorns: 4 } });
+    expect(getEffectiveDamageScore(card, state)).toBe(2);
+  });
+
+  it("values the change in prepared healing when replacing Soothing Balm", () => {
+    const card = makeTestCard({ cost: 0, effects: [{ kind: "heal-after-damage", amount: 4 }] });
+    const state = makeTestBattleState({ flags: { balmHealing: 2 } });
+    expect(getEffectiveDamageScore(card, state)).toBeCloseTo(2 * 0.55);
+    expect(getEffectiveDamageScore(card, { ...state, flags: { ...state.flags, balmHealing: 6 } })).toBeLessThan(0);
+  });
+
   it.each([
     ["thorns", 1],
     ["burnBonus", 1],

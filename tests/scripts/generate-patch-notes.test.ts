@@ -77,6 +77,19 @@ describe("generate-patch-notes", () => {
     expect(lines).toEqual(["**armory:** Add currency drag-and-drop", "**armory:** Add apply-to-gear flows"]);
   });
 
+  it("excludes sign-off and review identities from player-facing notes", () => {
+    const body = [
+      "Doors reopen after the battle ends.",
+      "",
+      "Signed-off-by: Example Author <author@example.org>",
+      "Reviewed-by: Example Reviewer <reviewer@example.org>",
+      "User-Facing: yes",
+    ].join("\n");
+    expect(extractPlayerFacingLines({ subject: "fix: reopen doors", body })).toEqual([
+      "Doors reopen after the battle ends.",
+    ]);
+  });
+
   it("falls back to subject when body is empty", () => {
     const lines = extractPlayerFacingLines({
       subject: "fix(save): repair corrupt deck",

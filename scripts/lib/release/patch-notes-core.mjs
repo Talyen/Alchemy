@@ -85,8 +85,8 @@ export function parseConventionalCommit(subject) {
 
 export function cleanCommitBody(body) {
   return (body ?? "")
+    .replace(/^[ \t]*(?:Co-authored-by|Signed-off-by|Reviewed-by):[^\n]*(?:\n[ \t]+[^\n]*)*/gimu, "")
     .split("\n")
-    .filter((line) => !/^\s*Co-authored-by:/iu.test(line))
     .filter((line) => !USER_FACING_TRAILER.test(line.trim()))
     .join("\n")
     .trim();

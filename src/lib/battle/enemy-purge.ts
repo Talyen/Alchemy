@@ -26,13 +26,17 @@ export function applyWardbreakerPurge(state: BattleState, combatTexts: CombatTex
   return applyPurgeGearRewards(marked, purged.removed, combatTexts);
 }
 
-export function nextEnemyPurgeTarget(state: BattleSnapshot) {
-  if (state.enemyHealth <= 0) return undefined;
-  const mitigation = state.enemyMitigation;
-  if (mitigation.armor > 0) return "armor";
-  if (mitigation.block > 0) return "block";
-  if (mitigation.forge > 0) return "forge";
-  return beneficialEnemyStatusIds.find((candidate) => state.enemyStatuses[candidate] > 0);
+const purgeOrder = ["armor", "block", "forge", ...beneficialEnemyStatusIds] as const;
+
+export function getEnemyPurgeTargets(state: BattleSnapshot, count: number) {
+  if (state.enemyHealth <= 0 || count <= 0) return [];
+  return purgeOrder
+    .filter((target) =>
+      target === "armor" || target === "block" || target === "forge"
+        ? state.enemyMitigation[target] > 0
+        : state.enemyStatuses[target] > 0,
+    )
+    .slice(0, count);
 }
 
 function purgeEnemyBenefits(
@@ -41,10 +45,8 @@ function purgeEnemyBenefits(
   combatTexts: CombatTextEvent[],
 ): { state: BattleState; removed: number } {
   let nextState = state;
-  let removed = 0;
-  while (removed < count) {
-    const purged = nextEnemyPurgeTarget(nextState);
-    if (!purged) break;
+  const targets = getEnemyPurgeTargets(state, count);
+  for (const purged of targets) {
     nextState =
       purged === "armor" || purged === "block" || purged === "forge"
         ? { ...nextState, enemyMitigation: { ...nextState.enemyMitigation, [purged]: 0 } }
@@ -53,9 +55,8 @@ function purgeEnemyBenefits(
       nextState = { ...nextState, flags: { ...nextState.flags, legacyEnemyThornsReady: false } };
     }
     combatTexts.push({ target: "enemy", kind: "notice", stat: purged, text: "Purged", signal: "purge" });
-    removed += 1;
   }
-  return { state: nextState, removed };
+  return { state: nextState, removed: targets.length };
 }
 
 function applyPurgeGearRewards(state: BattleState, removed: number, combatTexts: CombatTextEvent[]): BattleState {

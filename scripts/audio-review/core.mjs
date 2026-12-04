@@ -9,7 +9,7 @@ export function parseCatalog(csv) {
   let row = [],
     field = "",
     quoted = false;
-  for (let i = 0; i < csv.length; i++) {
+  for (let i = csv.startsWith("\uFEFF") ? 1 : 0; i < csv.length; i++) {
     const ch = csv[i];
     if (ch === '"') {
       if (quoted && csv[i + 1] === '"') {
@@ -146,8 +146,9 @@ export function validateMappings(manifest, inventory, catalog) {
       throw new Error(`Invalid current state: ${entry.id}`);
     if (!entry.evidence?.length) throw new Error(`Missing action evidence: ${entry.id}`);
     if (entry.current) {
-      const [table, key] = entry.current.split(".");
-      if (!Object.hasOwn(inventory.registry[table] ?? {}, key)) throw new Error(`Stale current cue: ${entry.current}`);
+      const [table, key, extra] = entry.current.split(".");
+      if (extra !== undefined || !key || !Object.hasOwn(inventory.registry[table] ?? {}, key))
+        throw new Error(`Stale current cue: ${entry.current}`);
     } else if (entry.currentState !== "silent") throw new Error(`Current state requires a registration: ${entry.id}`);
   }
   for (const kind of ["cards", "companions"]) {

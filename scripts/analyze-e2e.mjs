@@ -38,6 +38,8 @@ function main(argv = process.argv.slice(2)) {
   let reportFailed;
   const existingReport = path.join(reportsDir, "e2e-results.json");
   if (reuseTimings && extraArgs.length) throw new Error("--reuse-timings cannot be combined with Playwright arguments");
+  const auditReportPath = path.join(reportsDir, "e2e-audit-report.md");
+  fs.rmSync(auditReportPath, { force: true });
   if (reuseTimings) {
     const age = Date.now() - (fs.statSync(existingReport, { throwIfNoEntry: false })?.mtimeMs ?? -Infinity);
     if (age < 0 || age >= 60 * 60 * 1000) {
@@ -97,8 +99,6 @@ function main(argv = process.argv.slice(2)) {
     return typeof result.status === "number" && result.status !== 0 ? result.status : 1;
   }
 
-  const auditReportPath = path.join(reportsDir, "e2e-audit-report.md");
-  fs.rmSync(auditReportPath, { force: true });
   console.log("\n📊 Processing test results and generating audit report...");
 
   try {

@@ -146,6 +146,40 @@ function fixture() {
   return { inventory, manifest, catalog };
 }
 
+it("loads a spreadsheet catalog with a UTF-8 byte order mark", () => {
+  expect(parseCatalog('\uFEFF"asset_id",path\r\na,master.wav')).toEqual([{ asset_id: "a", path: "master.wav" }]);
+});
+
+it("rejects an extra component in a current cue registration", () => {
+  const { inventory, manifest, catalog } = fixture();
+  manifest.actions[0]!.current = "battleEventSounds.hit.missing";
+  expect(() => validateMappings(manifest, inventory, catalog)).toThrow(/Stale current cue/);
+});
+
+it("reports failed cues when an audition sequence finishes", async () => {
+  vi.useFakeTimers();
+  const status = vi.fn();
+  const player = createReviewPlayer({
+    createAudio: () => ({
+      play: () => Promise.reject(new Error("media unavailable")),
+      pause: vi.fn(),
+      removeAttribute: vi.fn(),
+      load: vi.fn(),
+      volume: 1,
+      onended: null,
+      onerror: null,
+    }),
+    schedule: (callback, ms) => setTimeout(callback, ms),
+    cancel: (timer) => clearTimeout(timer as ReturnType<typeof setTimeout>),
+    onStatus: status,
+    readVolume: () => 1,
+  });
+  const pending = player.sequence([{ at: 0, duration: 1, url: "missing.wav", title: "Missing" }]);
+  await vi.runAllTimersAsync();
+  await pending;
+  expect(status).toHaveBeenLastCalledWith(expect.stringContaining("1 cue failed"));
+});
+
 describe("whole-game audio review coverage", () => {
   it("rejects omitted content, omitted cue registrations, and relocated catalog candidates rather than publishing incomplete coverage", () => {
     const { inventory, manifest, catalog } = fixture();

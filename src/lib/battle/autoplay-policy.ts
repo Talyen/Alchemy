@@ -20,7 +20,7 @@ import {
 import { getPlayerDodgeChance } from "./dodge";
 import { paceCombatMagnitude } from "./fight-pacing";
 import { blockAmountWithForge, playerStatusDelta, getPlayerCleanseTargets } from "./status-state";
-import { nextEnemyPurgeTarget } from "./enemy-purge";
+import { getEnemyPurgeTargets } from "./enemy-purge";
 import { halveRounded } from "./amount-helpers";
 import { getAttackAmountWithForge, getForgeBonusForDamage } from "./player-damage-base";
 import { computeAdditionalCardPayment, computeCardPayment } from "./card-cost-rules";
@@ -203,10 +203,12 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaAfterP
       return state.flags.preserveEnemyPoison ? 0 : poisonStacksLostToDecay(state);
     case "transfer-burn":
       return state.playerStatuses.burn * 2;
-    case "heal-from-cleansed-bleed":
-      return state.playerStatuses.bleed * (effect.amount + 1);
+    case "heal-from-cleansed-bleed": {
+      const bleed = state.playerStatuses.bleed;
+      return bleed + Math.min(bleed * effect.amount, Math.max(0, state.playerMaxHealth - state.playerHealth));
+    }
     case "heal-after-damage":
-      return state.flags.balmHealing ? 0 : effect.amount * 0.55;
+      return (effect.amount - state.flags.balmHealing) * 0.55;
     case "reserve-mana":
       return (
         Math.max(0, Math.min(effect.amount, manaAfterPayment) - state.flags.reserveMana) *
@@ -218,7 +220,7 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaAfterP
     case "draw-keyword-card":
       return canDrawKeywordCard(state, effect.keyword) ? AUTOPLAY_EFFECT_SCORE.draw : 0;
     case "purge-enemy":
-      return Number(nextEnemyPurgeTarget(state) !== undefined);
+      return getEnemyPurgeTargets(state, effect.amount).length;
     case "spend-card-resource":
       return effect.resource === "crystal" ? -(effect.amount ?? 0) * AUTOPLAY_EFFECT_SCORE.mana : 0;
     case "lose-mana":

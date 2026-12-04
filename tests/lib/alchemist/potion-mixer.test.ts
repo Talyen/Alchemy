@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { expect, it } from "vitest";
-import { createMixedPotion, doublePotionPotency } from "@/lib/alchemist";
+import { createMixedPotion, doublePotionPotency, tryMixPotionDeck } from "@/lib/alchemist";
 import { cardById, cloneBattleCard, getCardDescription, type BattleCardEffect } from "@/lib/game-data";
 import { getStandardPotionPool } from "@/lib/game-data/cards/card-pools";
 import { validateCardDescriptionParity } from "@/lib/content-validation/card-parity";
@@ -28,6 +28,11 @@ it("carries both ingredients' improvement marks and tags through folding and res
     );
     expect(roundTrip(mixed)).toEqual(mixed);
   }
+});
+
+it("rejects invalid ingredients even when doubling would produce a valid amount", () => {
+  const ingredient = potion([{ kind: "heal", amount: 1.5 }]);
+  expect(tryMixPotionDeck([ingredient, ingredient], 0, 1)).toBeNull();
 });
 
 it("scales alternate magnitudes and delayed effects without extending their duration", () => {

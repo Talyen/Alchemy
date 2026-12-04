@@ -692,8 +692,10 @@ describe("E2E audit outcomes", () => {
         scripts: { "test:e2e:timings": "node -e \"require('node:fs').writeFileSync('tests-started', '')\"" },
       }),
     );
+    fs.mkdirSync(path.join(root, "reports"));
+    const markdown = path.join(root, "reports/e2e-audit-report.md");
+    fs.writeFileSync(markdown, "Earlier run passed");
     if (state !== "missing") {
-      fs.mkdirSync(path.join(root, "reports"));
       const report = path.join(root, "reports/e2e-results.json");
       fs.writeFileSync(report, JSON.stringify({ suites: [] }));
       const time = new Date(Date.now() + (state === "expired" ? -2 : 2) * 60 * 60 * 1000);
@@ -705,6 +707,7 @@ describe("E2E audit outcomes", () => {
     });
     expect(result.status, result.stderr).toBe(1);
     expect(result.stderr).toContain("no tests were executed");
+    expect(fs.existsSync(markdown)).toBe(false);
     expect(fs.existsSync(path.join(root, "tests-started"))).toBe(false);
     expect(JSON.parse(fs.readFileSync(path.join(root, "reports/current-run.json"), "utf8"))).toMatchObject({
       status: "failed",

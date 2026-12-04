@@ -29,7 +29,7 @@ export function createReviewPlayer({ createAudio, schedule, cancel, onStatus, re
     for (const audio of active) audio.volume = volume;
   }
 
-  function start(url, title, token) {
+  function start(url, title, token, onFailure) {
     if (token !== generation) return;
     let audio;
     try {
@@ -39,6 +39,7 @@ export function createReviewPlayer({ createAudio, schedule, cancel, onStatus, re
       const failed = () => {
         if (token !== generation || !active.has(audio)) return;
         dispose(audio);
+        onFailure?.();
         onStatus(`Could not play ${title}. Check the prepared media and replay.`);
       };
       audio.onerror = failed;
@@ -51,7 +52,10 @@ export function createReviewPlayer({ createAudio, schedule, cancel, onStatus, re
       Promise.resolve(audio.play()).catch(failed);
     } catch {
       if (audio) dispose(audio);
-      if (token === generation) onStatus(`Could not initialize ${title}.`);
+      if (token === generation) {
+        onFailure?.();
+        onStatus(`Could not initialize ${title}.`);
+      }
     }
   }
 
@@ -73,6 +77,10 @@ export function createReviewPlayer({ createAudio, schedule, cancel, onStatus, re
       onStatus("This sequence has no audible cues in this mode.");
       return;
     }
+    let failedCues = 0;
+    const recordFailure = () => {
+      failedCues++;
+    };
     const ordered = [...steps].sort((a, b) => a.at - b.at);
     const end = Math.max(...ordered.map((step) => step.at + step.duration));
     for (let iteration = 0; iteration < repetitions; iteration++) {
@@ -80,14 +88,16 @@ export function createReviewPlayer({ createAudio, schedule, cancel, onStatus, re
       for (const step of ordered) {
         await wait(Math.max(0, (step.at - previous) * 1000));
         if (token !== generation) return;
-        start(step.url, step.title, token);
+        start(step.url, step.title, token, recordFailure);
         previous = step.at;
       }
       await wait(Math.max(0, (end - previous) * 1000) + 500);
       if (token !== generation) return;
       for (const audio of [...active]) dispose(audio);
     }
-    onStatus("Sequence finished");
+    onStatus(
+      failedCues ? `Sequence finished: ${failedCues} cue${failedCues === 1 ? "" : "s"} failed.` : "Sequence finished",
+    );
   }
 
   return {

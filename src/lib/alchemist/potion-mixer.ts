@@ -25,6 +25,9 @@ function potionParts(card: BattleCard, effects = card.effects) {
 }
 
 function prepareMixedPotion(cardA: BattleCard, cardB: BattleCard): BattleCard | null {
+  // Folding can turn an invalid fractional amount into a valid integer.
+  if ([cardA, cardB].some((card) => card.effects.some((effect) => !BattleCardEffectSchema.safeParse(effect).success)))
+    return null;
   // Folding must represent both executions. Costs, durations and derived
   // magnitudes are deliberately unchanged by potency, so keep those packets.
   const sameCard =
@@ -37,13 +40,6 @@ function prepareMixedPotion(cardA: BattleCard, cardB: BattleCard): BattleCard | 
   // Folding is optional: two valid ingredients must still mix when their
   // doubled amounts exceed the saved-effect bounds. Keep both effect sets.
   const combinedEffects = doubled?.every((effect) => BattleCardEffectSchema.safeParse(effect).success) ? doubled : null;
-  // Reject before generating descriptions or spending either ingredient.
-  if (
-    !combinedEffects &&
-    (cardA.effects.some((effect) => !BattleCardEffectSchema.safeParse(effect).success) ||
-      cardB.effects.some((effect) => !BattleCardEffectSchema.safeParse(effect).success))
-  )
-    return null;
   const tagSet = new Set(cardA.tags);
   for (const tag of cardB.tags ?? []) tagSet.add(tag);
   const tags = [...tagSet];

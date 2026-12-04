@@ -22,6 +22,14 @@ class PhraseMatchingTests(unittest.TestCase):
         self.assertEqual(matches, [])
         self.assertEqual(unmatched, words)
 
+    def test_one_asr_word_cannot_supply_two_timed_phrases(self):
+        words = heard('light-fall')
+        matches, _ = match_phrases(['light', 'fall'], words)
+        self.assertLessEqual(len(matches), 1)
+        matches, unmatched = match_phrases(['light fall'], words)
+        self.assertEqual([m['text'] for m in matches], ['light fall'])
+        self.assertEqual(unmatched, [])
+
     def test_single_word_chants_keep_separate_windows_across_held_notes(self):
         words = heard('Forge')+heard('Forge', 5)+heard('Forge', 10)
         matches, unmatched = match_phrases(['Forge…'], words)

@@ -21,10 +21,16 @@ def match_phrases(phrases, words, threshold=.67):
             continue
         content = [token for token in target if token not in FUNCTION_WORDS]
         for start in range(len(stream)):
+            if start and stream[start-1][1] == stream[start][1]:
+                continue
             for length in range(max(min(2, len(target)), round(len(target)*.8)), int(len(target)*1.35)+2):
                 end = start+length
                 if end > len(stream):
                     break
+                # ASR timestamps belong to whole words, even when punctuation
+                # splits the spelling into several matching tokens.
+                if end < len(stream) and stream[end-1][1] == stream[end][1]:
+                    continue
                 selected = [words[stream[k][1]] for k in range(start, end)]
                 if any(b['start']-a['end'] > 2 for a, b in zip(selected, selected[1:])):
                     continue
