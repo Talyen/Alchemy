@@ -4,7 +4,8 @@ import { dealSelfDamage } from "@/lib/battle/status-helpers";
 import { tickPlayerStatuses } from "@/lib/battle/status-ticks";
 import type { CombatTextEvent } from "@/lib/battle/types";
 import { applyPlayerCombatDamage } from "@/lib/battle/health-state";
-import { makeTestBattleState } from "../../fixtures/battle";
+import { withBattleState, makeTestBattleState } from "../../fixtures/battle";
+import { damageText } from "../../fixtures/combat-text";
 
 function protectedState() {
   return makeTestBattleState({ playerHealth: 1, deathsDoorActive: true, deathsDoorUsed: true });
@@ -25,7 +26,7 @@ describe("Death's Door feedback", () => {
   it.each(["burn", "poison", "bleed"] as const)("shows a skull for protected %s damage", (status) => {
     const state = protectedState();
     const texts: CombatTextEvent[] = [];
-    const result = tickPlayerStatuses({ ...state, playerStatuses: { ...state.playerStatuses, [status]: 5 } }, texts);
+    const result = tickPlayerStatuses(withBattleState(state, { playerStatuses: { [status]: 5 } }), texts);
     expect(result.playerHealth).toBe(1);
     expect(texts).toEqual([skull]);
   });
@@ -47,14 +48,14 @@ describe("Death's Door feedback", () => {
   it.each(["block", "armor"] as const)("does not show a skull when %s absorbs the hit", (status) => {
     const state = protectedState();
     const texts: CombatTextEvent[] = [];
-    processEnemyDamageEffect({ ...state, playerStatuses: { ...state.playerStatuses, [status]: 10 } }, attack, texts);
+    processEnemyDamageEffect(withBattleState(state, { playerStatuses: { [status]: 10 } }), attack, texts);
     expect(texts.some((event) => event.stat === "deathsDoor")).toBe(false);
   });
 
   it("does not show a skull when damage reduction prevents health loss", () => {
     const state = protectedState();
     const texts: CombatTextEvent[] = [];
-    dealSelfDamage({ ...state, talentEffects: { ...state.talentEffects, burnDamageReduction: 10 } }, 5, "burn", texts);
+    dealSelfDamage(withBattleState(state, { talentEffects: { burnDamageReduction: 10 } }), 5, "burn", texts);
     expect(texts).toEqual([]);
   });
 
@@ -66,8 +67,6 @@ describe("Death's Door feedback", () => {
   ])("preserves health-loss feedback for $playerHealth health and active=$deathsDoorActive", (overrides) => {
     const texts: CombatTextEvent[] = [];
     const result = processEnemyDamageEffect(makeTestBattleState(overrides), attack, texts);
-    expect(texts).toEqual([
-      { target: "player", kind: "damage", stat: "health", amount: overrides.playerHealth - result.playerHealth },
-    ]);
+    expect(texts).toEqual([damageText("player", "health", overrides.playerHealth - result.playerHealth)]);
   });
 });

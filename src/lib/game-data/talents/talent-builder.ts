@@ -1,3 +1,4 @@
+import { titleFromSlug } from "../catalog-title";
 import type { KeywordId } from "../types";
 
 export interface HealthThresholdBonus {
@@ -27,15 +28,15 @@ export function isAdditiveBonus(value: TalentBonus): value is AdditiveTalentBonu
   return typeof value === "object" && value !== null && "kind" in value && value.kind === "add";
 }
 
-// Fix the keyword and saved identity before inferring each row's bonus fields.
+// Slugs are stable save identifiers. Supply a separate name when the display title differs.
 export function talentFor(keywordId: KeywordId) {
-  return (id: string, name: string) =>
-    <Effects extends Record<string, TalentBonus>>(icon: string, description: string, effects: Effects) => ({
-      id,
-      keywordId,
-      name,
-      icon,
-      description,
-      effects,
-    });
+  return <Effects extends Record<string, TalentBonus>>(
+    identity: string | readonly [slug: string, name: string],
+    icon: string,
+    description: string,
+    effects: Effects,
+  ) => {
+    const [slug, name] = typeof identity === "string" ? [identity, titleFromSlug(identity)] : identity;
+    return { id: `${keywordId}-${slug}`, keywordId, name, icon, description, effects };
+  };
 }

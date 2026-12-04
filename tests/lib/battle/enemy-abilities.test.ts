@@ -1,4 +1,5 @@
-import { makeDamageCard } from "../../fixtures/cards";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { makeEffectCard, makeDamageCard } from "../../fixtures/cards";
 import { enemyState } from "../../fixtures/enemy-battle";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -18,9 +19,13 @@ import { normalizePersistedBattleState } from "@/lib/validation/normalize-persis
 import { resolveStunTrigger } from "@/lib/battle/stun-leech-resolution";
 import { tickPlayerStatuses } from "@/lib/battle/status-ticks";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
-import { makeTestCard, seededRng } from "../../fixtures/battle";
+import { withBattleState, makeTestCard, seededRng } from "../../fixtures/battle";
 import { defaultPlayerStatusValues } from "../../fixtures/default-battle-state";
 import type { BattleState, CombatTextEvent } from "@/lib/battle";
+import { sequenceRng } from "../../fixtures/rng";
+import { statusText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { manaPool } from "../../fixtures/battle-resources";
 
 function useAbility(state: BattleState, id: string, texts: CombatTextEvent[] = []) {
   return applyEnemyAbility(state, getEnemyAbilityCard(id), texts);
@@ -71,8 +76,7 @@ describe("enemy repertoire", () => {
     state.gearEffects = { ...state.gearEffects, stunOnArmorLostToAttack: 4 };
     const texts: CombatTextEvent[] = [];
     const result = useAbility(state, "slash", texts);
-    expect(result.enemyHealth).toBe(0);
-    expect(result.enemyMitigation.forge).toBe(3);
+    expectBattleState(result, { enemyHealth: 0, enemyMitigation: { forge: 3 } });
     const enemyDamage = texts.filter((text) => text.target === "enemy" && text.kind === "damage");
     expect(enemyDamage.map((text) => text.stat)).toEqual(["stun"]);
   });
@@ -83,7 +87,7 @@ describe("enemy repertoire", () => {
     for (let turn = 1; turn <= 6; turn++) {
       const result = endPlayerTurn(state);
       const forgeTexts = result.combatTexts.filter((text) => text.target === "enemy" && text.stat === "forge");
-      expect(forgeTexts).toEqual(turn % 2 === 0 ? [{ target: "enemy", kind: "status", stat: "forge", amount: 1 }] : []);
+      expect(forgeTexts).toEqual(turn % 2 === 0 ? [statusText("enemy", "forge", 1)] : []);
       state = result.state;
       observed.push(state.enemyMitigation.forge);
     }
@@ -123,15 +127,11 @@ describe("enemy repertoire", () => {
       expect(isEnemyAbilityCard(cardById[id])).toBe(false);
       expect(() => useAbility(enemyState(), id)).toThrow("Unsupported enemy ability");
     }
-    const card = makeTestCard({
-      effects: [
-        {
-          kind: "chance",
-          probability: 0.5,
-          successEffects: [{ kind: "damage", damageType: "physical", amount: 3 }],
-          failureEffects: [{ kind: "gain-gold", amount: 3 }],
-        },
-      ],
+    const card = makeEffectCard({
+      kind: "chance",
+      probability: 0.5,
+      successEffects: [cardEffect.damage("physical", 3)],
+      failureEffects: [cardEffect.gainGold(3)],
     });
     expect(() => applyEnemyAbility(enemyState(), card, [])).toThrow("Unsupported enemy ability");
     expect(enemyAbilityDealsDamage(cardById.maul)).toBe(true);
@@ -139,35 +139,20 @@ describe("enemy repertoire", () => {
   });
 
   it("triages hero damage fields for enemies and names the offender", () => {
-    const supported = makeTestCard({
-      effects: [{ kind: "damage", damageType: "physical", amount: 3, lifesteal: true } as never],
-    });
+    const supported = makeEffectCard(cardEffect.damage("physical", 3, { lifesteal: true }) as never);
     expect(isEnemyAbilityCard(supported as never)).toBe(true);
     for (const extra of [{ equalToArmor: true }, { tripleIfEnemyNotBurning: true }]) {
-      const card = makeTestCard({
-        effects: [{ kind: "damage", damageType: "physical", amount: 3, ...extra } as never],
-      });
+      const card = makeEffectCard({ kind: "damage", damageType: "physical", amount: 3, ...extra } as never);
       expect(isEnemyAbilityCard(card as never)).toBe(false);
     }
     expect(
       isEnemyAbilityCard(
-        makeTestCard({
-          effects: [
-            {
-              kind: "damage",
-              damageType: "stun",
-              amount: 0,
-              equalToBlock: true,
-              equalToBlockPercent: 50,
-              ignoreBlock: true,
-            } as never,
-          ],
-        }) as never,
+        makeEffectCard(
+          cardEffect.damage("stun", 0, { equalToBlock: true, equalToBlockPercent: 50, ignoreBlock: true }) as never,
+        ) as never,
       ),
     ).toBe(true);
-    const pooled = makeTestCard({
-      effects: [{ kind: "damage", damageType: "burn", damageTypePool: ["burn", "nature"], amount: 2 } as never],
-    });
+    const pooled = makeEffectCard(cardEffect.damage("burn", 2, { damageTypePool: ["burn", "nature"] }) as never);
     expect(isEnemyAbilityCard(pooled as never)).toBe(true);
     expect(() => getEnemyAbilityCard("wish")).toThrow(/Unsupported enemy ability.*wish/);
   });
@@ -207,9 +192,9 @@ describe("enemy repertoire", () => {
   it("does not advance ability history or world randomness during crowd control or Haste", () => {
     const base = enemyState("skeleton", { lastEnemyAbilityId: "slash", deck: [makeTestCard()] });
     for (const state of [
-      { ...base, enemyCC: { ...base.enemyCC, stunSkipTurns: 1 } },
-      { ...base, enemyCC: { ...base.enemyCC, freezeSkipTurns: 1 } },
-      { ...base, playerStatuses: { ...base.playerStatuses, haste: 1 } },
+      withBattleState(base, { enemyCC: { stunSkipTurns: 1 } }),
+      withBattleState(base, { enemyCC: { freezeSkipTurns: 1 } }),
+      withBattleState(base, { playerStatuses: { haste: 1 } }),
     ]) {
       const rng = vi.fn(() => 0.9);
       const result = endPlayerTurn({ ...state, rng });
@@ -224,11 +209,12 @@ describe("enemy repertoire", () => {
     const restored = normalizePersistedBattleState(JSON.parse(JSON.stringify(current)));
     expect(restored.lastEnemyAbilityId).toBe("slash");
     expect(processEnemyAbility({ ...restored, rng: () => 0.1 }, []).lastEnemyAbilityId).toBe("bash");
-    const repaired = normalizePersistedBattleState({
-      ...current,
-      lastEnemyAbilityId: "wish",
-      currentEnemy: { ...current.currentEnemy, abilityIds: ["wish", "slash", "block"] },
-    });
+    const repaired = normalizePersistedBattleState(
+      withBattleState(current, {
+        lastEnemyAbilityId: "wish",
+        currentEnemy: { abilityIds: ["wish", "slash", "block"] },
+      }),
+    );
     expect(repaired.currentEnemy.abilityIds).toEqual(enemyById.skeleton.abilityIds);
     expect(repaired.lastEnemyAbilityId).toBeNull();
   });
@@ -250,11 +236,9 @@ describe("enemy repertoire", () => {
     const state = enemyState();
     for (const id of ["constructor", "__proto__"]) {
       expect(() => getEnemyAbilityCard(id)).toThrow("Unsupported enemy ability");
-      const restored = normalizePersistedBattleState({
-        ...state,
-        currentEnemy: { ...state.currentEnemy, abilityIds: [id, "slash", "block"] },
-        lastEnemyAbilityId: id,
-      });
+      const restored = normalizePersistedBattleState(
+        withBattleState(state, { currentEnemy: { abilityIds: [id, "slash", "block"] }, lastEnemyAbilityId: id }),
+      );
       expect(restored.currentEnemy.abilityIds).toEqual(enemyById.skeleton.abilityIds);
       expect(restored.lastEnemyAbilityId).toBeNull();
       expect(restored.playerHealth).toBe(state.playerHealth);
@@ -265,18 +249,18 @@ describe("enemy repertoire", () => {
 describe("enemy card effects", () => {
   it("resolves mixed offense and self-defense without borrowing hero talents or resources", () => {
     const base = enemyState();
-    const state = {
-      ...base,
-      talentEffects: { ...base.talentEffects, flatPhysicalDamage: 100, armorDoubleChance: 100, forgeBlockPercent: 100 },
-      gearEffects: { ...base.gearEffects, flatBlockGained: 100, flatArmorGained: 100 },
-      playerStatuses: { ...base.playerStatuses, forge: 100 },
-    };
+    const state = withBattleState(base, {
+      talentEffects: { flatPhysicalDamage: 100, armorDoubleChance: 100, forgeBlockPercent: 100 },
+      gearEffects: { flatBlockGained: 100, flatArmorGained: 100 },
+      playerStatuses: { forge: 100 },
+    });
     const cardBefore = JSON.stringify(cardById["shield-bash"]);
     const result = useAbility(state, "shield-bash");
-    expect(result.playerHealth).toBe(99);
-    expect(result.playerStatuses.stun).toBe(1);
-    expect(result.enemyMitigation.block).toBe(1);
-    expect(result.playerStatuses.block).toBe(0);
+    expectBattleState(result, {
+      playerHealth: 99,
+      playerStatuses: { stun: 1, block: 0 },
+      enemyMitigation: { block: 1 },
+    });
     expect(result.mana).toBe(state.mana);
     expect(result.gold).toBe(state.gold);
     expect(result.hand).toBe(state.hand);
@@ -288,16 +272,16 @@ describe("enemy card effects", () => {
 
   it("halves hero Armor, then resolves damage and status effects from the enemy perspective", () => {
     const base = enemyState();
-    const state = { ...base, playerStatuses: { ...base.playerStatuses, armor: 5, bleed: 1 } };
+    const state = withBattleState(base, { playerStatuses: { armor: 5, bleed: 1 } });
     const sunder = useAbility(state, "sunder");
-    expect(sunder.playerStatuses.armor).toBe(3);
-    expect(sunder.playerHealth).toBe(100);
-    expect(sunder.enemyMitigation.armor).toBe(0);
+    expectBattleState(sunder, { playerStatuses: { armor: 3 }, playerHealth: 100, enemyMitigation: { armor: 0 } });
     expect(useAbility(state, "rend").playerHealth).toBe(96);
-    const frozen = useAbility({ ...base, playerStatuses: { ...base.playerStatuses, freeze: 25 } }, "cold-snap");
-    expect(frozen.playerCC.freezeSkipTurns).toBe(1);
-    expect(frozen.playerStatuses.freeze).toBe(0);
-    expect(frozen.enemyStatuses.freeze).toBe(0);
+    const frozen = useAbility(withBattleState(base, { playerStatuses: { freeze: 25 } }), "cold-snap");
+    expectBattleState(frozen, {
+      playerCC: { freezeSkipTurns: 1 },
+      playerStatuses: { freeze: 0 },
+      enemyStatuses: { freeze: 0 },
+    });
   });
 
   it("resolves both random Maul damage types for enemy abilities", () => {
@@ -305,9 +289,8 @@ describe("enemy card effects", () => {
       [0, "bleed"],
       [0.99, "stun"],
     ] as const) {
-      let calls = 0;
-      const base = enemyState("skeleton", { rng: () => (calls++ === 0 ? roll : 0.99) });
-      const result = useAbility({ ...base, playerStatuses: { ...base.playerStatuses, block: 1 } }, "maul");
+      const base = enemyState("skeleton", { rng: sequenceRng(roll) });
+      const result = useAbility(withBattleState(base, { playerStatuses: { block: 1 } }), "maul");
       expect(result.playerHealth).toBe(98);
       expect(result.playerStatuses[status]).toBeGreaterThan(0);
     }
@@ -318,9 +301,8 @@ describe("enemy card effects", () => {
       [0, "physical"],
       [0.99, "stun"],
     ] as const) {
-      let calls = 0;
-      const base = enemyState("skeleton", { rng: () => (calls++ === 0 ? roll : 0.99) });
-      const result = useAbility({ ...base, playerStatuses: { ...base.playerStatuses, block: 0 } }, "pounce");
+      const base = enemyState("skeleton", { rng: sequenceRng(roll) });
+      const result = useAbility(withBattleState(base, { playerStatuses: { block: 0 } }), "pounce");
       expect(result.playerHealth).toBe(98);
       expect(result.playerStatuses.stun).toBe(status === "stun" ? 2 : 0);
     }
@@ -329,9 +311,7 @@ describe("enemy card effects", () => {
   it("enemy Fangs deals Bleed damage and Leeches its deferred tick", () => {
     const state = enemyState("vampire", { enemyHealth: 10, playerHealth: 49 });
     const hit = useAbility(state, "fangs");
-    expect(hit.pendingEnemyBleedLeechHealing).toBe(2);
-    expect(hit.playerStatuses.bleed).toBe(3);
-    expect(hit.enemyHealth).toBe(11);
+    expectBattleState(hit, { pendingEnemyBleedLeechHealing: 2, playerStatuses: { bleed: 3 }, enemyHealth: 11 });
     const tick = tickPlayerStatuses(hit, []);
     expect(tick.enemyHealth).toBe(12);
     expect(tick.playerHealth).toBe(hit.playerHealth - 3);
@@ -343,21 +323,16 @@ describe("enemy card effects", () => {
     for (const legacy of [false, true]) {
       const base = enemyState("blight-treant");
       const prepared = useAbility(
-        {
-          ...base,
-          currentEnemy: {
-            ...base.currentEnemy,
-            traits: legacy ? [{ id: "thorns", title: "Thorns", description: "" }] : [],
-          },
-          enemyStatuses: { ...base.enemyStatuses, thorns: legacy ? 1 : 0 },
-          flags: { ...base.flags, legacyEnemyThornsReady: legacy },
-        },
+        withBattleState(base, {
+          currentEnemy: { traits: legacy ? [{ id: "thorns", title: "Thorns", description: "" }] : [] },
+          enemyStatuses: { thorns: legacy ? 1 : 0 },
+          flags: { legacyEnemyThornsReady: legacy },
+        }),
         "briar-shield",
       );
       const hit = playBattleCardResolved({ ...prepared, hand: [slash], mana: 1 }, slash.id, 0).state;
       expect(hit.playerHealth).toBe(legacy ? 95 : 96);
-      expect(hit.enemyStatuses.thorns).toBe(0);
-      expect(hit.flags.legacyEnemyThornsReady).toBe(false);
+      expectBattleState(hit, { enemyStatuses: { thorns: 0 }, flags: { legacyEnemyThornsReady: false } });
     }
   });
 
@@ -391,57 +366,47 @@ describe("enemy card effects", () => {
 
   it("stops the ability when retaliation defeats the enemy", () => {
     const base = enemyState();
-    const state = {
-      ...base,
+    const state = withBattleState(base, {
       enemyHealth: 1,
-      playerStatuses: { ...base.playerStatuses, block: 2 },
-      talentEffects: { ...base.talentEffects, holyReflectionBlockLostPercent: 100 },
-    };
-    const card = makeTestCard({
-      effects: [
-        { kind: "damage", damageType: "physical", amount: 2 },
-        { kind: "player-status", status: "block", amount: 5 },
-        { kind: "damage", damageType: "physical", amount: 20 },
-      ],
+      playerStatuses: { block: 2 },
+      talentEffects: { holyReflectionBlockLostPercent: 100 },
     });
+    const card = makeEffectCard(
+      cardEffect.damage("physical", 2),
+      cardEffect.playerStatus("block", 5),
+      cardEffect.damage("physical", 20),
+    );
     const result = applyEnemyAbility(state, card, []);
-    expect(result.enemyHealth).toBe(0);
-    expect(result.enemyMitigation.block).toBe(0);
-    expect(result.playerHealth).toBe(100);
-    expect(result.playerStatuses.block).toBe(0);
+    expectBattleState(result, {
+      enemyHealth: 0,
+      enemyMitigation: { block: 0 },
+      playerHealth: 100,
+      playerStatuses: { block: 0 },
+    });
   });
 });
 
 describe("ability trait boundaries", () => {
   it.each(["bandit", "banshee"])("Aetherward preserves landed-hit reactions for %s", (enemy) => {
     const initial = enemyState(enemy, {
-      mana: 8,
-      maxMana: 8,
+      ...manaPool(8),
       enemyHealth: 50,
       playerStatuses: defaultPlayerStatusValues({ thorns: 3, armor: 4 }),
       difficultyModifiers: [{ kind: "enemy-attacks-gain-leech" }],
     });
     const texts: CombatTextEvent[] = [];
-    const result = useAbility(
-      { ...initial, gearEffects: { ...initial.gearEffects, damageReductionPerMana: 1 } },
-      "slash",
-      texts,
-    );
-    expect(result.playerHealth).toBe(100);
-    expect(result.playerStatuses.thorns).toBe(0);
+    const result = useAbility(withBattleState(initial, { gearEffects: { damageReductionPerMana: 1 } }), "slash", texts);
+    expectBattleState(result, { playerHealth: 100, playerStatuses: { thorns: 0 } });
     if (enemy === "bandit") {
-      expect(result.flags.enemyFirstHitDoubleUsed).toBe(true);
-      expect(result.enemyHealth).toBe(47);
+      expectBattleState(result, { flags: { enemyFirstHitDoubleUsed: true }, enemyHealth: 47 });
       return;
     }
     const purgeNotice = texts.find((text) => text.kind === "notice" && text.text === "Purged");
     expect(purgeNotice?.stat === "armor" || purgeNotice?.stat === "thorns").toBe(true);
     if (purgeNotice?.stat === "armor") {
-      expect(result.playerStatuses.armor).toBe(0);
-      expect(result.enemyHealth).toBe(47);
+      expectBattleState(result, { playerStatuses: { armor: 0 }, enemyHealth: 47 });
     } else {
-      expect(result.playerStatuses.armor).toBe(4);
-      expect(result.enemyHealth).toBe(50);
+      expectBattleState(result, { playerStatuses: { armor: 4 }, enemyHealth: 50 });
     }
   });
 
@@ -451,11 +416,13 @@ describe("ability trait boundaries", () => {
       playerStatuses: defaultPlayerStatusValues({ thorns: 3 }),
       difficultyModifiers: [{ kind: "enemy-attacks-gain-leech" }],
     });
-    const result = useAbility({ ...initial, gearEffects: { ...initial.gearEffects, resistPhysical: 100 } }, "slash");
-    expect(result.playerHealth).toBe(100);
-    expect(result.flags.enemyFirstHitDoubleUsed).toBe(true);
-    expect(result.playerStatuses.thorns).toBe(0);
-    expect(result.enemyHealth).toBe(47);
+    const result = useAbility(withBattleState(initial, { gearEffects: { resistPhysical: 100 } }), "slash");
+    expectBattleState(result, {
+      playerHealth: 100,
+      flags: { enemyFirstHitDoubleUsed: true },
+      playerStatuses: { thorns: 0 },
+      enemyHealth: 47,
+    });
   });
 
   it("consumes Ambush and triggers Thorns on an Armor-absorbed hit without granting Leech", () => {
@@ -467,11 +434,12 @@ describe("ability trait boundaries", () => {
       }),
       "slash",
     );
-    expect(result.playerHealth).toBe(100);
-    expect(result.playerStatuses.armor).toBe(20);
-    expect(result.flags.enemyFirstHitDoubleUsed).toBe(true);
-    expect(result.playerStatuses.thorns).toBe(0);
-    expect(result.enemyHealth).toBe(47);
+    expectBattleState(result, {
+      playerHealth: 100,
+      playerStatuses: { armor: 20, thorns: 0 },
+      flags: { enemyFirstHitDoubleUsed: true },
+      enemyHealth: 47,
+    });
   });
 
   it("lets Banshee Purge one beneficial effect that completely absorbed its hit", () => {
@@ -479,8 +447,7 @@ describe("ability trait boundaries", () => {
       enemyState("banshee", { playerStatuses: defaultPlayerStatusValues({ armor: 20, forge: 2 }) }),
       "bash",
     );
-    expect(result.playerHealth).toBe(100);
-    expect(result.playerStatuses.stun).toBe(0);
+    expectBattleState(result, { playerHealth: 100, playerStatuses: { stun: 0 } });
     const purgedCount = (["armor", "forge"] as const).filter((stat) => result.playerStatuses[stat] === 0);
     expect(purgedCount).toHaveLength(1);
   });
@@ -489,22 +456,20 @@ describe("ability trait boundaries", () => {
     const blockedBandit = useAbility(enemyState("bandit"), "block");
     expect(blockedBandit.flags.enemyFirstHitDoubleUsed).toBe(false);
     const first = useAbility(blockedBandit, "serrated-edge");
-    expect(first.playerHealth).toBe(96);
-    expect(first.flags.enemyFirstHitDoubleUsed).toBe(true);
+    expectBattleState(first, { playerHealth: 96, flags: { enemyFirstHitDoubleUsed: true } });
     const base = enemyState("brawler");
-    const stunned = resolveStunTrigger({ ...base, enemyStatuses: { ...base.enemyStatuses, stun: 60 } }, []);
+    const stunned = resolveStunTrigger(withBattleState(base, { enemyStatuses: { stun: 60 } }), []);
     const defended = useAbility(stunned, "block");
     expect(defended.flags.enemyBrawlerDamagePenalty).toBe(true);
     const attacked = useAbility(defended, "pounce");
-    expect(attacked.playerHealth).toBe(99);
-    expect(attacked.flags.enemyBrawlerDamagePenalty).toBe(false);
+    expectBattleState(attacked, { playerHealth: 99, flags: { enemyBrawlerDamagePenalty: false } });
   });
 
   it("rewards established Bleed with Blood Frenzy while retaining only native Leech", () => {
     const state = enemyState("blood-cultist", { enemyHealth: 10 });
     expect(useAbility(state, "serrated-edge").enemyHealth).toBe(9);
     expect(useAbility(state, "rend").playerHealth).toBe(99);
-    const bleeding = { ...state, playerStatuses: { ...state.playerStatuses, bleed: 1 } };
+    const bleeding = withBattleState(state, { playerStatuses: { bleed: 1 } });
     expect(useAbility(bleeding, "rend").playerHealth).toBe(95);
     expect(useAbility(bleeding, "rend").enemyHealth).toBe(9);
     expect(useAbility(state, "fangs").enemyHealth).toBe(
@@ -522,18 +487,15 @@ describe("ability trait boundaries", () => {
     expect(lowResult.playerHealth).toBe(46);
     expect(lowResult.enemyHealth).toBe(normalResult.enemyHealth);
     const block = useAbility(low, "block");
-    expect(block.playerHealth).toBe(49);
-    expect(block.playerStatuses.bleed).toBe(0);
+    expectBattleState(block, { playerHealth: 49, playerStatuses: { bleed: 0 } });
   });
 
   it("rewards each matching hit even when defenses prevent Health loss", () => {
-    const card = makeTestCard({
-      effects: [
-        { kind: "damage", damageType: "stun", amount: 2 },
-        { kind: "damage", damageType: "holy", amount: 2 },
-        { kind: "damage", damageType: "holy", amount: 2 },
-      ],
-    });
+    const card = makeEffectCard(
+      cardEffect.damage("stun", 2),
+      cardEffect.damage("holy", 2),
+      cardEffect.damage("holy", 2),
+    );
     for (const [id, reward] of [
       ["zealot", "forge"],
       ["paladin", "block"],
@@ -556,8 +518,7 @@ describe("ability trait boundaries", () => {
       enemyState("stone-titan", { playerStatuses: defaultPlayerStatusValues({ armor: 20 }) }),
       "bash",
     );
-    expect(armored.playerHealth).toBe(100);
-    expect(armored.enemyMitigation.armor).toBe(1);
+    expectBattleState(armored, { playerHealth: 100, enemyMitigation: { armor: 1 } });
     const holy = useAbility(
       enemyState("inquisitor", { playerStatuses: defaultPlayerStatusValues({ burn: 1 }) }),
       "judgment",
@@ -582,8 +543,7 @@ describe("native trait pairs", () => {
     if (id === "fire-imp") expect(result.playerStatuses.burn).toBe(2);
     if (id === "giant-spider") expect(result.playerStatuses.poison).toBe(2);
     if (id === "winter-wolf") {
-      expect(result.playerStatuses.freeze).toBe(0);
-      expect(result.playerStatuses.block).toBe(94);
+      expectBattleState(result, { playerStatuses: { freeze: 0, block: 94 } });
     }
   });
 
@@ -591,8 +551,7 @@ describe("native trait pairs", () => {
     const state = enemyState("zealot", { enemyHealth: 1 });
     const card = makeDamageCard("physical", [2, 2]);
     const result = applyEnemyAbility(state, card, []);
-    expect(result.enemyHealth).toBe(0);
-    expect(result.playerHealth).toBe(98);
+    expectBattleState(result, { enemyHealth: 0, playerHealth: 98 });
   });
 
   it("Flickering reserves one attack reduction across utility and multiple incoming hits", () => {
@@ -601,15 +560,14 @@ describe("native trait pairs", () => {
     expect(guarded.flags.enemyAttackDamageReduction).toBe(1);
     const attack = makeDamageCard("physical", [2, 2]);
     const result = applyEnemyAbility(guarded, attack, []);
-    expect(result.playerHealth).toBe(97);
-    expect(result.flags.enemyAttackDamageReduction).toBe(0);
+    expectBattleState(result, { playerHealth: 97, flags: { enemyAttackDamageReduction: 0 } });
   });
 
   it("Concussion preserves utility cards and reduces every hit of the next attacking card", () => {
     const utility = makeTestCard({
       id: "guard",
       cost: 0,
-      effects: [{ kind: "player-status", status: "block", amount: 1 }],
+      effects: [cardEffect.playerStatus("block", 1)],
     });
     const attack = makeDamageCard("physical", [4, 4], { id: "double", cost: 0 });
     let state = enemyState("brawler", {
@@ -619,7 +577,6 @@ describe("native trait pairs", () => {
     state = playBattleCardResolved(state, utility.id, 0).state;
     expect(state.flags.concussionReady).toBe(true);
     const result = playBattleCardResolved(state, attack.id, 0).state;
-    expect(result.enemyHealth).toBe(94);
-    expect(result.flags.concussionReady).toBe(false);
+    expectBattleState(result, { enemyHealth: 94, flags: { concussionReady: false } });
   });
 });

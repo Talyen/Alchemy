@@ -11,10 +11,12 @@ import { hydrateAlchemyVisit } from "@/lib/active-run-session/alchemy-visits";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
 import { createSeededRng } from "@/lib/rng";
 import { getPlayerStatusChips } from "@/features/alchemy/shared/utils/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { patchBattleState } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 const elusive = getTransmutationVariants(cardById.heal!, "dodge", [cardById.heal!])[0]!.result;
-const hit = { kind: "damage" as const, damageType: "physical" as const, amount: 4 };
+const hit = cardEffect.damage("physical", 4);
 const attack = (state: ReturnType<typeof patchBattleState>, canDodge = true) =>
   resolveEnemyAttackHit(state, hit, [], { canDodge });
 
@@ -29,9 +31,7 @@ describe("Elusive's next attack chance", () => {
     const state = patchBattleState({ hand: [elusive], mana: 3, rng });
     const played = playBattleCardResolved(state, elusive.id, 0).state;
     expect(elusive.descriptionLines).toContain("50% chance to Dodge the next attack");
-    expect(played.mana).toBe(2);
-    expect(played.flags.dodgeNextAttack).toBe(false);
-    expect(played.flags.dodgeNextAttackChance).toBe(50);
+    expectBattleState(played, { mana: 2, flags: { dodgeNextAttack: false, dodgeNextAttackChance: 50 } });
     expect(getPlayerStatusChips(played)).toContainEqual(expect.objectContaining({ id: "dodgeNextAttackChance" }));
     expect(rng).not.toHaveBeenCalled();
     expect(cardById.feint!.descriptionLines).toContain("50% chance to Dodge the next attack");

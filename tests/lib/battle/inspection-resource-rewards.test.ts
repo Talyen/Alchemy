@@ -3,9 +3,12 @@ import { cardById, companionLibrary, type BattleCard, type BattleCardEffect, typ
 import { createMixedPotion } from "@/lib/alchemist";
 import { getTransmutationVariants } from "@/lib/alchemist/transmutation";
 import { inspectBattleCardOutcomes } from "@/lib/battle/card-damage-inspection";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { inspectedDamage } from "../../fixtures/inspection";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { makeTestCard, patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { playerHealth, enemyHealth, manaPool } from "../../fixtures/battle-resources";
+import { makeEffectCard } from "../../fixtures/cards";
 
 function acid(keyword: KeywordId): BattleCard {
   const card = cardById["acid-potion"]!;
@@ -17,13 +20,10 @@ function compare(card: BattleCard, patch: BattleStatePatch, expected: Array<numb
   const state = patchBattleState({
     hand: [card],
     rng,
-    mana: 3,
-    maxMana: 10,
+    ...manaPool(3, 10),
     gold: 0,
-    playerHealth: 19,
-    playerMaxHealth: 40,
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
+    ...playerHealth(19, 40),
+    ...enemyHealth(100),
     ...patch,
   });
   const before = JSON.stringify({ card, state });
@@ -137,55 +137,37 @@ describe("inspection follows guaranteed hit rewards", () => {
   }>([
     {
       name: "Thornskin Armor before an Armor-scaled attack",
-      effects: [
-        { kind: "damage", damageType: "nature", amount: 4 },
-        { kind: "damage", damageType: "physical", amount: 0, equalToArmor: true },
-      ],
+      effects: [cardEffect.damage("nature", 4), cardEffect.damage("physical", 0, { equalToArmor: true })],
       patch: { talentEffects: { armorOnNatureDamageChance: 100 } },
       expected: [4, 4],
     },
     {
       name: "Photosynthesis before a low-Health Physical attack",
-      effects: [
-        { kind: "damage", damageType: "nature", amount: 4 },
-        { kind: "damage", damageType: "physical", amount: 3 },
-      ],
+      effects: [cardEffect.damage("nature", 4), cardEffect.damage("physical", 3)],
       patch: { talentEffects: { healOnNatureDamageChance: 100, physicalDamageBelowHalfHealthPercent: 100 } },
       expected: [4, 3],
     },
     {
       name: "Verdant Cycle before a low-Health Physical attack",
-      effects: [
-        { kind: "damage", damageType: "nature", amount: 4 },
-        { kind: "damage", damageType: "physical", amount: 3 },
-      ],
+      effects: [cardEffect.damage("nature", 4), cardEffect.damage("physical", 3)],
       patch: { talentEffects: { natureLeechChance: 100, physicalDamageBelowHalfHealthPercent: 100 } },
       expected: [4, 3],
     },
     {
       name: "Virulent Leech before a low-Health Physical attack",
-      effects: [
-        { kind: "damage", damageType: "poison", amount: 4 },
-        { kind: "damage", damageType: "physical", amount: 3 },
-      ],
+      effects: [cardEffect.damage("poison", 4), cardEffect.damage("physical", 3)],
       patch: { talentEffects: { poisonLeechChance: 100, physicalDamageBelowHalfHealthPercent: 100 } },
       expected: [4, 3],
     },
     {
       name: "Faith Barrier before Block-scaled Physical damage",
-      effects: [
-        { kind: "damage", damageType: "holy", amount: 4 },
-        { kind: "damage", damageType: "physical", amount: 0, equalToBlock: true },
-      ],
+      effects: [cardEffect.damage("holy", 4), cardEffect.damage("physical", 0, { equalToBlock: true })],
       patch: { talentEffects: { holyBlockChance: 100 } },
       expected: [4, 4],
     },
     {
       name: "Tithe healing before a low-Health Physical attack",
-      effects: [
-        { kind: "damage", damageType: "holy", amount: 4 },
-        { kind: "damage", damageType: "physical", amount: 3 },
-      ],
+      effects: [cardEffect.damage("holy", 4), cardEffect.damage("physical", 3)],
       patch: {
         talentEffects: { holyGoldChance: 100, physicalDamageBelowHalfHealthPercent: 100 },
         gearEffects: { healOnCombatGoldGain: 2 },
@@ -194,10 +176,7 @@ describe("inspection follows guaranteed hit rewards", () => {
     },
     {
       name: "Flay before Kingbreaker damage",
-      effects: [
-        { kind: "damage", damageType: "bleed", amount: 2 },
-        { kind: "damage", damageType: "stun", amount: 2 },
-      ],
+      effects: [cardEffect.damage("bleed", 2), cardEffect.damage("stun", 2)],
       patch: {
         enemyMitigation: { armor: 7 },
         talentEffects: { bleedHalveArmorChance: 100 },
@@ -210,12 +189,10 @@ describe("inspection follows guaranteed hit rewards", () => {
   it("retains resources shared by both chance branches before the next attack", () => {
     const grant: BattleCardEffect = { kind: "player-status", status: "block", amount: 4 };
     compare(
-      makeTestCard({
-        effects: [
-          { kind: "chance", probability: 0.5, successEffects: [grant], failureEffects: [{ ...grant }] },
-          { kind: "damage", damageType: "physical", amount: 0, equalToBlock: true },
-        ],
-      }),
+      makeEffectCard(
+        { kind: "chance", probability: 0.5, successEffects: [grant], failureEffects: [{ ...grant }] },
+        cardEffect.damage("physical", 0, { equalToBlock: true }),
+      ),
       {},
       [4],
     );
@@ -224,17 +201,15 @@ describe("inspection follows guaranteed hit rewards", () => {
   it("retains shared Block when chance branches grant different Thorns", () => {
     const block: BattleCardEffect = { kind: "player-status", status: "block", amount: 4 };
     compare(
-      makeTestCard({
-        effects: [
-          {
-            kind: "chance",
-            probability: 0.5,
-            successEffects: [block, { kind: "player-status", status: "thorns", amount: 1 }],
-            failureEffects: [block, { kind: "player-status", status: "thorns", amount: 2 }],
-          },
-          { kind: "damage", damageType: "physical", amount: 0, equalToBlock: true },
-        ],
-      }),
+      makeEffectCard(
+        {
+          kind: "chance",
+          probability: 0.5,
+          successEffects: [block, cardEffect.playerStatus("thorns", 1)],
+          failureEffects: [block, cardEffect.playerStatus("thorns", 2)],
+        },
+        cardEffect.damage("physical", 0, { equalToBlock: true }),
+      ),
       {},
       [4],
     );
@@ -243,12 +218,10 @@ describe("inspection follows guaranteed hit rewards", () => {
   it("retains Mana Crystals granted by both chance branches before Burn scaling", () => {
     const crystal: BattleCardEffect = { kind: "gain-max-mana", amount: 1 };
     compare(
-      makeTestCard({
-        effects: [
-          { kind: "chance", probability: 0.5, successEffects: [crystal], failureEffects: [{ ...crystal }] },
-          { kind: "damage", damageType: "burn", amount: 4 },
-        ],
-      }),
+      makeEffectCard(
+        { kind: "chance", probability: 0.5, successEffects: [crystal], failureEffects: [{ ...crystal }] },
+        cardEffect.damage("burn", 4),
+      ),
       { gearEffects: { burnDamagePerManaPercent: 100 } },
       [48],
     );
@@ -257,12 +230,7 @@ describe("inspection follows guaranteed hit rewards", () => {
 
 it("Rimeheart does not pace its already-paced Block a second time", () => {
   compare(
-    makeTestCard({
-      effects: [
-        { kind: "damage", damageType: "freeze", amount: 4 },
-        { kind: "damage", damageType: "physical", amount: 0, equalToBlock: true },
-      ],
-    }),
+    makeEffectCard(cardEffect.damage("freeze", 4), cardEffect.damage("physical", 0, { equalToBlock: true })),
     { appliesFightPacing: true, turn: 13, playerHealth: 40, gearEffects: { freezeGrantsBlockAndMana: 1 } },
     [15, 54],
   );
@@ -270,12 +238,7 @@ it("Rimeheart does not pace its already-paced Block a second time", () => {
 
 it("Lizard Scout's Caustic damage strips Armor before Kingbreaker damage", () => {
   compare(
-    makeTestCard({
-      effects: [
-        { kind: "companion-action", amount: 1 },
-        { kind: "damage", damageType: "stun", amount: 2 },
-      ],
-    }),
+    makeEffectCard({ kind: "companion-action", amount: 1 }, cardEffect.damage("stun", 2)),
     {
       activeCompanion: companionLibrary["lizard-scout"],
       enemyMitigation: { armor: 7 },

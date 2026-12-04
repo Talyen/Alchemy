@@ -5,7 +5,10 @@ import { getEnemyDamageMultiplier } from "@/lib/battle/status-helpers";
 import { detonateEnemyStatuses } from "@/lib/battle/dot-resolve";
 import { CRIT_MULTIPLIER } from "@/lib/game-constants";
 import type { BattleCardEffect } from "@/lib/game-data";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import {
+  withBattleState,
+  regressionBattle,
   dealDamage,
   makeCombatTexts,
   makeEffect,
@@ -13,13 +16,12 @@ import {
   patchBattleState,
   type BattleStatePatch,
 } from "../../fixtures/battle";
+import { damageText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { makeEffectCard, makeDamageCard } from "../../fixtures/cards";
 
 describe("computeCardDamageToEnemy", () => {
-  const physicalEffect: Extract<BattleCardEffect, { kind: "damage" }> = {
-    kind: "damage",
-    damageType: "physical",
-    amount: 6,
-  };
+  const physicalEffect: Extract<BattleCardEffect, { kind: "damage" }> = cardEffect.damage("physical", 6);
 
   it.each(["rolled", "next-hit", "physical", "guaranteed"] as const)(
     "%s critical hits share the bonus formula and preserve RNG consumption",
@@ -50,7 +52,7 @@ describe("computeCardDamageToEnemy", () => {
   );
 
   it("stacks resource and flat bonuses once before Block and Armor, preserving input state", () => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       playerStatuses: { forge: 3, armor: 5, block: 10 },
       enemyMitigation: { block: 4, armor: 3 },
       enemyStatuses: { poison: 1, bleed: 1 },
@@ -61,27 +63,21 @@ describe("computeCardDamageToEnemy", () => {
         flatPhysicalDamage: 2,
       },
       gearEffects: { flatPhysicalDamage: 3 },
-      rng: () => 0.99,
     });
     const texts = makeCombatTexts();
-    const result = dealDamage(state, makeTestCard({ effects: [physicalEffect] }), texts);
+    const result = dealDamage(state, makeEffectCard(physicalEffect), texts);
     expect(result.enemyHealth).toBe(12);
     expect(result.enemyMitigation).toEqual({ block: 0, armor: 2, forge: 0 });
-    expect(texts).toContainEqual({ target: "enemy", kind: "damage", stat: "physical", amount: 18 });
+    expect(texts).toContainEqual(damageText("enemy", "physical", 18));
     expect(state.enemyHealth).toBe(30);
     expect(state.playerStatuses).toMatchObject({ forge: 3, armor: 5, block: 10 });
   });
 
   it("applies consumeDamageBonusPercent to non-burn consume damage", () => {
-    const holyEffect: Extract<BattleCardEffect, { kind: "damage" }> = {
-      kind: "damage",
-      damageType: "holy",
-      amount: 10,
-    };
-    const state = patchBattleState({
+    const holyEffect: Extract<BattleCardEffect, { kind: "damage" }> = cardEffect.damage("holy", 10);
+    const state = regressionBattle({
       enemyMitigation: { block: 0, armor: 0 },
       talentEffects: { consumeDamageBonusPercent: 20 },
-      rng: () => 0.99,
     });
     const { modifiedDamage } = computeCardDamageToEnemy(
       state,
@@ -94,130 +90,110 @@ describe("computeCardDamageToEnemy", () => {
 
 it.each([14, 15, 16])("low-health damage bonuses requires strictly below half Health at %s/30", (playerHealth) => {
   const base = patchBattleState();
-  const state = patchBattleState({
+  const state = regressionBattle({
     playerHealth,
     playerMaxHealth: 30,
-    rng: () => 0.99,
     talentEffects: { ...base.talentEffects, physicalDamageBelowHalfHealthPercent: 100, bleedDesperateMultiplier: 1.5 },
   });
-  expect(computeCardDamageToEnemy(state, { kind: "damage", damageType: "physical", amount: 10 }).modifiedDamage).toBe(
+  expect(computeCardDamageToEnemy(state, cardEffect.damage("physical", 10)).modifiedDamage).toBe(
     playerHealth < 15 ? 20 : 10,
   );
-  expect(computeCardDamageToEnemy(state, { kind: "damage", damageType: "bleed", amount: 10 }).modifiedDamage).toBe(
+  expect(computeCardDamageToEnemy(state, cardEffect.damage("bleed", 10)).modifiedDamage).toBe(
     playerHealth < 15 ? 15 : 10,
   );
 });
 
 describe("resolved card damage", () => {
   it("resolves Block before Armor, decays Armor, and reports only damage reaching Health without mutating input", () => {
-    const state = patchBattleState({ enemyMitigation: { block: 4, armor: 3 }, rng: () => 0.99 });
-    const card = makeTestCard({ effects: [makeEffect("physical", 10)] });
+    const state = regressionBattle({ enemyMitigation: { block: 4, armor: 3 } });
+    const card = makeDamageCard("physical", 10);
     const texts = makeCombatTexts();
     const result = dealDamage(state, card, texts);
     expect(result.enemyHealth).toBe(27);
     expect(result.enemyMitigation).toEqual({ block: 0, armor: 2, forge: 0 });
-    expect(texts).toContainEqual({ target: "enemy", kind: "damage", stat: "physical", amount: 3 });
+    expect(texts).toContainEqual(damageText("enemy", "physical", 3));
     expect(state.enemyHealth).toBe(30);
     expect(state.enemyMitigation).toEqual({ block: 4, armor: 3, forge: 0 });
   });
 
   it("combines Gear and Talent damage once before mitigation", () => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       gearEffects: { flatPhysicalDamage: 3 },
       talentEffects: { flatPhysicalDamage: 2 },
-      rng: () => 0.99,
     });
-    expect(dealDamage(state, makeTestCard({ effects: [makeEffect("physical", 5)] })).enemyHealth).toBe(20);
+    expect(dealDamage(state, makeDamageCard("physical", 5)).enemyHealth).toBe(20);
   });
 
   it.each(["block", "armor"] as const)("uses live %s plus Forge and preserves Forge", (resource) => {
-    const state = patchBattleState({ playerStatuses: { [resource]: 7, forge: 3 }, rng: () => 0.99 });
+    const state = regressionBattle({ playerStatuses: { [resource]: 7, forge: 3 } });
     const effect = makeEffect("physical", 0, resource === "block" ? { equalToBlock: true } : { equalToArmor: true });
-    const result = dealDamage(state, makeTestCard({ effects: [effect] }));
-    expect(result.enemyHealth).toBe(20);
-    expect(result.playerStatuses.forge).toBe(3);
+    const result = dealDamage(state, makeEffectCard(effect));
+    expectBattleState(result, { enemyHealth: 20, playerStatuses: { forge: 3 } });
     expect(result.playerStatuses[resource]).toBe(7);
   });
 
   it("caps lethal hits at zero and leaves Forge untouched for zero damage", () => {
-    expect(
-      dealDamage(patchBattleState({ enemyHealth: 3 }), makeTestCard({ effects: [makeEffect("physical", 100)] }))
-        .enemyHealth,
-    ).toBe(0);
-    const state = patchBattleState({ rng: () => 0.99 });
+    expect(dealDamage(patchBattleState({ enemyHealth: 3 }), makeDamageCard("physical", 100)).enemyHealth).toBe(0);
+    const state = regressionBattle();
     const texts = makeCombatTexts();
-    const result = dealDamage(state, makeTestCard({ effects: [makeEffect("physical", 0)] }), texts);
-    expect(result.enemyHealth).toBe(30);
-    expect(result.playerStatuses.forge).toBe(0);
+    const result = dealDamage(state, makeDamageCard("physical", 0), texts);
+    expectBattleState(result, { enemyHealth: 30, playerStatuses: { forge: 0 } });
     expect(texts).toEqual([]);
   });
 
   it("spends the first-Burn Boon opportunity once", () => {
-    const card = makeTestCard({ effects: [makeEffect("burn", 5)] });
-    const state = patchBattleState({
-      rng: () => 0.99,
-      trinketEffects: { firstBurnDoubled: true },
-    });
+    const card = makeDamageCard("burn", 5);
+    const state = regressionBattle({ trinketEffects: { firstBurnDoubled: true } });
     const first = dealDamage(state, card);
-    expect(first.enemyHealth).toBe(20);
-    expect(first.flags.firstBurnTrinketDoubledUsed).toBe(true);
+    expectBattleState(first, { enemyHealth: 20, flags: { firstBurnTrinketDoubledUsed: true } });
     const second = dealDamage(first, card);
     expect(second.enemyHealth).toBe(15);
-    const ordinary = dealDamage(patchBattleState({ rng: () => 0.99 }), card);
+    const ordinary = dealDamage(regressionBattle(), card);
     expect(ordinary.enemyHealth).toBe(25);
   });
 
   it("does not spend Meteorite on a Bleed hit shared by Bloodember Pendant", () => {
-    const card = makeTestCard({ effects: [makeEffect("bleed", 5)] });
-    const state = patchBattleState({
-      rng: () => 0.99,
+    const card = makeDamageCard("bleed", 5);
+    const state = regressionBattle({
       trinketEffects: { firstBurnDoubled: true },
       gearEffects: { sharedBurnBleedBonuses: 1 },
     });
     const result = dealDamage(state, card);
-    expect(result.enemyHealth).toBe(25);
-    expect(result.flags.firstBurnTrinketDoubledUsed).toBe(false);
+    expectBattleState(result, { enemyHealth: 25, flags: { firstBurnTrinketDoubledUsed: false } });
   });
 
   it.each(["burn", "poison", "bleed", "freeze", "stun"] as const)(
     "reports exact %s damage and builds only its matching status",
     (damageType) => {
-      const state = patchBattleState({ rng: () => 0.99 });
+      const state = regressionBattle();
       const texts = makeCombatTexts();
-      const result = dealDamage(state, makeTestCard({ effects: [makeEffect(damageType, 5)] }), texts);
+      const result = dealDamage(state, makeEffectCard(makeEffect(damageType, 5)), texts);
       expect(result.enemyHealth).toBe(25);
       expect(result.enemyStatuses).toEqual({ ...state.enemyStatuses, [damageType]: 5 });
-      expect(texts).toContainEqual({ target: "enemy", kind: "damage", stat: damageType, amount: 5 });
+      expect(texts).toContainEqual(damageText("enemy", damageType, 5));
     },
   );
 
   it("pays queued Bleed Leech once when its stacks detonate", () => {
-    const state = patchBattleState({ playerHealth: 20, rng: () => 0.99 });
-    const afterHit = dealDamage(state, makeTestCard({ effects: [makeEffect("bleed", 5, { lifesteal: true })] }));
-    expect(afterHit.pendingBleedLeechHealing).toBe(5);
-    expect(afterHit.playerHealth).toBe(23);
+    const state = regressionBattle({ playerHealth: 20 });
+    const afterHit = dealDamage(state, makeEffectCard(makeEffect("bleed", 5, { lifesteal: true })));
+    expectBattleState(afterHit, { pendingBleedLeechHealing: 5, playerHealth: 23 });
     const afterDetonate = detonateEnemyStatuses(afterHit, ["bleed"], []);
-    expect(afterDetonate.pendingBleedLeechHealing).toBe(0);
-    expect(afterDetonate.playerHealth).toBe(26);
+    expectBattleState(afterDetonate, { pendingBleedLeechHealing: 0, playerHealth: 26 });
     expect(detonateEnemyStatuses(afterDetonate, ["bleed"], []).playerHealth).toBe(26);
   });
 
   it("removes Armor with Archery and Sundering, and lets Burn bypass Armor", () => {
-    const state = patchBattleState({ enemyMitigation: { armor: 5 }, rng: () => 0.99 });
-    const card = makeTestCard({ tags: ["archery"], effects: [makeEffect("physical", 10)] });
+    const state = regressionBattle({ enemyMitigation: { armor: 5 } });
+    const card = makeDamageCard("physical", 10, { tags: ["archery"] });
     const pierced = dealDamage(
-      { ...state, talentEffects: { ...state.talentEffects, archeryArmorRemoval: 1, archeryDamageBonus: 1 } },
+      withBattleState(state, { talentEffects: { archeryArmorRemoval: 1, archeryDamageBonus: 1 } }),
       card,
     );
-    expect(pierced.enemyHealth).toBe(23);
-    expect(pierced.enemyMitigation.armor).toBe(3);
-    const sundered = dealDamage(
-      { ...state, trinketEffects: { ...state.trinketEffects, sunderingArmorPiercing: 2 } },
-      card,
-    );
-    expect(sundered.enemyHealth).toBe(23);
-    expect(sundered.enemyMitigation.armor).toBe(2);
-    expect(dealDamage(state, makeTestCard({ effects: [makeEffect("burn", 10)] })).enemyHealth).toBe(20);
+    expectBattleState(pierced, { enemyHealth: 23, enemyMitigation: { armor: 3 } });
+    const sundered = dealDamage(withBattleState(state, { trinketEffects: { sunderingArmorPiercing: 2 } }), card);
+    expectBattleState(sundered, { enemyHealth: 23, enemyMitigation: { armor: 2 } });
+    expect(dealDamage(state, makeDamageCard("burn", 10)).enemyHealth).toBe(20);
   });
 
   it.each<[string, BattleStatePatch]>([
@@ -242,21 +218,17 @@ describe("resolved card damage", () => {
       talentEffects: { stunDoubleDamage: true, freezeDamageBonusVsFrozen: 1 },
     });
     expect(getEnemyDamageMultiplier(state, "burn")).toBe(status === "stun" ? 1 : 0.5);
-    const result = dealDamage(state, makeTestCard({ effects: [{ kind: "damage", damageType: "burn", amount: 6 }] }));
+    const result = dealDamage(state, makeDamageCard("burn", 6));
     expect(result.enemyHealth).toBe(state.enemyHealth - (status === "stun" ? 6 : 4));
   });
 
   it.each([{ equalToBlock: true }, { equalToArmor: true }])("adds Opening to resource-based attacks: %j", (scaling) => {
-    const state = patchBattleState({
-      rng: () => 0.99,
+    const state = regressionBattle({
       playerStatuses: { block: 6, armor: 6 },
       gold: 12,
       flags: { nextHitPhysicalBonus: 4 },
     });
-    const result = dealDamage(
-      state,
-      makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 0, ...scaling }] }),
-    );
+    const result = dealDamage(state, makeEffectCard({ kind: "damage", damageType: "physical", amount: 0, ...scaling }));
     expect(result.enemyHealth).toBe(state.enemyHealth - 10);
     expect(result.flags.nextHitPhysicalBonus).toBe(0);
   });

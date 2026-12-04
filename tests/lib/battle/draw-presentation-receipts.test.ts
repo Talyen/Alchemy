@@ -13,6 +13,7 @@ import { MAX_HAND_SIZE } from "@/lib/game-constants";
 import { makeTestCardWithId, patchBattleState } from "../../fixtures/battle";
 import { runHandDrawSequence } from "@/features/alchemy/run-loop/battle/draw-sequence";
 import { makeDrawSequenceDeps } from "../../features/alchemy/run-loop/battle/turn-orchestration-fixture";
+import { enemyHealth, playerHealth } from "../../fixtures/battle-resources";
 
 describe("resolved draw presentation receipts", () => {
   it("keeps actual repeated Owl draws separate from gameplay and preserves RNG, order, UIDs and overflow", () => {
@@ -53,10 +54,8 @@ describe("resolved draw presentation receipts", () => {
   it("records turn draws before the Owl's additional draw, independently on successive turns", () => {
     const rng = vi.fn(() => 0.99);
     const state = patchBattleState({
-      playerHealth: 1000,
-      playerMaxHealth: 1000,
-      enemyHealth: 1000,
-      enemyMaxHealth: 1000,
+      ...playerHealth(1000),
+      ...enemyHealth(1000),
       hand: [],
       deck: Array.from({ length: 20 }, (_, index) => makeTestCardWithId(`deck-${index}`)),
       nextCardUid: 10,
@@ -130,8 +129,7 @@ describe("resolved draw presentation receipts", () => {
         deck: [received],
         discard: [],
         nextCardUid: 20,
-        enemyHealth: 1000,
-        enemyMaxHealth: 1000,
+        ...enemyHealth(1000),
         wishOptions: source === "wish" ? [received] : null,
       });
       const queued =

@@ -3,21 +3,20 @@ import { cardById } from "@/lib/game-data";
 import { resolveEnemyAttackHit } from "@/lib/battle/enemy-attack-hit";
 import { createMixedPotion } from "@/lib/alchemist";
 import { applyCardEffects } from "@/lib/battle/effect-handlers";
-import { patchBattleState } from "../../fixtures/battle";
+import { regressionBattle, patchBattleState } from "../../fixtures/battle";
+import { enemyHealth } from "../../fixtures/battle-resources";
 
 describe("combat and brewing reactions", () => {
   it.each([true, false])(
     "Block-depletion retaliation settles before Saintfall (Death's Door used: %s)",
     (deathsDoorUsed) => {
-      const state = patchBattleState({
+      const state = regressionBattle({
         playerHealth: 1,
         deathsDoorUsed,
         playerStatuses: { block: 1 },
-        enemyHealth: 50,
-        enemyMaxHealth: 50,
+        ...enemyHealth(50),
         currentEnemy: { traits: [{ id: "cinder-skin", title: "Cinder Skin", description: "" }] },
         gearEffects: { stunOnBlockDepleted: 2, saintfallRetribution: 4 },
-        rng: () => 0.99,
       });
       const result = resolveEnemyAttackHit(state, { kind: "damage", damageType: "physical", amount: 1 }, [], {
         canDodge: false,
@@ -28,18 +27,16 @@ describe("combat and brewing reactions", () => {
   );
 
   it.each([true, false])("Smoke Screen settles before Clean Getaway (Death's Door used: %s)", (deathsDoorUsed) => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       playerHealth: 1,
       deathsDoorUsed,
       playerStatuses: { poison: 1 },
-      enemyHealth: 50,
-      enemyMaxHealth: 50,
+      ...enemyHealth(50),
       enemyStatuses: { burn: 1 },
       currentEnemy: { traits: [{ id: "cinder-skin", title: "Cinder Skin", description: "" }] },
       flags: { dodgeNextAttack: true },
       talentEffects: { burnOnDodgeBurning: 2, cleanseStacksOnDodge: 1 },
       trinketEffects: { sinEaterHealOnHarmfulStatusRemove: 6 },
-      rng: () => 0.99,
     });
     const result = resolveEnemyAttackHit(state, { kind: "damage", damageType: "physical", amount: 4 }, [], {
       canDodge: true,
@@ -51,8 +48,7 @@ describe("combat and brewing reactions", () => {
     const state = patchBattleState({
       playerHealth,
       deathsDoorUsed: true,
-      enemyHealth: 50,
-      enemyMaxHealth: 50,
+      ...enemyHealth(50),
       enemyStatuses: { bleed: 1 },
       currentEnemy: { traits: [{ id: "cinder-skin", title: "Cinder Skin", description: "" }] },
       flags: { dodgeNextAttack: true },
@@ -69,7 +65,7 @@ describe("combat and brewing reactions", () => {
   it("mixing two Acid Potions preserves both Armor-halving effects", () => {
     const acid = cardById["acid-potion"]!;
     const mixed = createMixedPotion(acid, acid);
-    const state = patchBattleState({ enemyMitigation: { armor: 8 }, rng: () => 0.99 });
+    const state = regressionBattle({ enemyMitigation: { armor: 8 } });
     const separate = applyCardEffects(applyCardEffects(state, acid, []), acid, []);
     expect(separate.enemyMitigation.armor).toBe(1);
     expect(applyCardEffects(state, mixed, []).enemyMitigation.armor).toBe(separate.enemyMitigation.armor);

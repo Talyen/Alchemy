@@ -8,7 +8,7 @@ import {
 } from "@/lib/balance";
 import { MAX_PLAYER_HEALTH } from "@/lib/game-constants";
 import { characters, createEmptyTalentEffectManifest } from "@/lib/game-data";
-import { makeTestCard } from "../../fixtures/cards";
+import { makeDamageCard, makeTestCard } from "../../fixtures/cards";
 import { defaultGearEffects } from "@/lib/gear/gear-effect-manifest";
 import { createSeededRng } from "@/lib/rng";
 
@@ -97,7 +97,7 @@ describe("simulateBattle loadout", () => {
       maxTurns: 1,
       appliesFightPacing: false,
       talentEffects: { ...createEmptyTalentEffectManifest(), holyGoldPercent: 100 },
-      deck: [makeTestCard({ cost: 0, effects: [{ kind: "damage", damageType: "holy", amount: 1 }] })],
+      deck: [makeDamageCard("holy", 1, { cost: 0 })],
     };
     const defaultPurse = simulateBattle(options);
     const emptyPurse = simulateBattle({ ...options, gold: 0 });

@@ -1,4 +1,4 @@
-import { chance, damage, playerStatus, repeatOverTurns } from "../card-effects";
+import { heal, wish, gainGold, restoreMana, chance, damage, playerStatus, repeatOverTurns } from "../card-effects";
 import type { BattleCard } from "../../types";
 import { CONSUME_DESCRIPTION_LINE } from "@/lib/game-constants";
 import * as assetRefs from "../../assets";
@@ -8,11 +8,8 @@ import { REND_FIXED_BLEED_VERSION, SHIELD_BASH_SPEND_VERSION } from "../card-def
 export const coreCards: BattleCard[] = [
   effectsCard("slash", [damage("physical", 4)]),
   effectsCard("stab", [damage("physical", 3, { ignoreArmor: true, ignoreBlock: true })]),
-  effectsCard("cleanse", [
-    { kind: "remove-harmful-status", amount: 1 },
-    { kind: "heal", amount: 2 },
-  ]),
-  effectsCard("heal", [{ kind: "heal", amount: 4 }]),
+  effectsCard("cleanse", [{ kind: "remove-harmful-status", amount: 1 }, heal(2)]),
+  effectsCard("heal", [heal(4)]),
   effectsCard("haste", [playerStatus("haste", 1)], { consume: true }),
   effectsCard("poison-dagger", [damage("poison", 1), { kind: "next-hit-poison" }]),
   effectsCard("fireball", [damage("burn", 2)]),
@@ -25,7 +22,7 @@ export const coreCards: BattleCard[] = [
     playerStatus("block", 2),
     damage("holy", 0, { equalToBlock: true, equalToBlockPercent: 50 }),
   ]),
-  effectsCard("wish", [{ kind: "wish", amount: 1 }]),
+  effectsCard("wish", [wish(1)]),
   effectsCard("meteor", [damage("burn", 7), { kind: "lose-mana", amount: 1 }], { consume: true }),
   {
     id: "mixed-potion",
@@ -42,7 +39,7 @@ export const coreCards: BattleCard[] = [
     excludeFromOfferPool: true,
   },
   effectsCard("ray-of-frost", [damage("freeze", 1), damage("freeze", 1)], { title: "Ray of Frost" }),
-  effectsCard("tithe", [damage("holy", 2), { kind: "gain-gold", amount: 1 }]),
+  effectsCard("tithe", [damage("holy", 2), gainGold(1)]),
   effectsCard("exorcism", [
     { kind: "self-damage", damageType: "burn", amount: 1 },
     { kind: "cleanse-player-status-to-damage", status: "burn", damageType: "holy" },
@@ -53,7 +50,7 @@ export const coreCards: BattleCard[] = [
     consume: true,
   }),
   effectsCard("lightning-bolt", [damage("nature", 4)]),
-  effectsCard("wishing-well", [chance(0.5, [{ kind: "wish", amount: 1 }], [{ kind: "gain-gold", amount: 1 }])]),
+  effectsCard("wishing-well", [chance(0.5, [wish(1)], [gainGold(1)])]),
   effectsCard("hemorrhage", [damage("bleed", 2, { detonateAllBleed: true })]),
   effectsCard("phoenix-feather", [damage("burn", 1), playerStatus("phoenixFeather", 1)], { consume: true }),
   effectsCard("plate-mail", [playerStatus("armor", 2)]),
@@ -63,12 +60,12 @@ export const coreCards: BattleCard[] = [
     [playerStatus("block", 2), damage("stun", 0, { equalToBlock: true, equalToBlockPercent: 50, spendBlock: true })],
     { definitionVersion: SHIELD_BASH_SPEND_VERSION },
   ),
-  effectsCard("steal", [damage("stun", 2), { kind: "gain-gold", amount: 1 }]),
+  effectsCard("steal", [damage("stun", 2), gainGold(1)]),
   effectsCard("burning-blade", [damage("burn", 1, { forgeBonusPercent: 50 })]),
   effectsCard("cauterize", [{ kind: "remove-harmful-status", amount: 1 }, damage("burn", 1)]),
   effectsCard("blackjack", [damage("stun", 2), { kind: "gain-gold", amount: 2, ifEnemyStunned: true }]),
-  effectsCard("sunburst", [{ kind: "heal", amount: 2 }, damage("burn", 1)]),
-  effectsCard("holy-radiance", [{ kind: "heal", amount: 2 }, damage("holy", 2)]),
+  effectsCard("sunburst", [heal(2), damage("burn", 1)]),
+  effectsCard("holy-radiance", [heal(2), damage("holy", 2)]),
   effectsCard("venom-fangs", [damage("poison", 1, { lifesteal: true })]),
   effectsCard("bloodthorn", [damage("nature", 2, { lifesteal: true })]),
   effectsCard("cinderbloom", [damage("burn", 2, { damageTypePool: ["burn", "nature"] })]),
@@ -88,8 +85,8 @@ export const coreCards: BattleCard[] = [
   }),
   effectsCard("pounce", [damage("physical", 2, { damageTypePool: ["physical", "stun"] })]),
   effectsCard("earthquake", [damage("stun", 2), repeatOverTurns(1, [damage("stun", 2)])]),
-  effectsCard("stargaze", [damage("freeze", 1), { kind: "wish", amount: 1 }]),
-  effectsCard("pixie-dust", [damage("burn", 1), { kind: "restore-mana", amount: 1 }]),
+  effectsCard("stargaze", [damage("freeze", 1), wish(1)]),
+  effectsCard("pixie-dust", [damage("burn", 1), restoreMana(1)]),
   effectsCard("maul", [damage("bleed", 3, { damageTypePool: ["bleed", "stun"] })]),
   effectsCard("sniff-out", [damage("bleed", 1), { kind: "next-archery-free" }], { tags: ["archery"] }),
   effectsCard("predators-focus", [damage("bleed", 1), { kind: "next-hit-leech" }], { title: "Predator's Focus" }),

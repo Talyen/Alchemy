@@ -3,6 +3,9 @@ import { applyEffectByKind } from "@/lib/battle/effect-handlers/registry";
 import type { CombatTextEvent } from "@/lib/battle/types";
 import { MIN_MAX_MANA_FLOOR } from "@/lib/game-constants";
 import { makeCombatTexts as makeTexts, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { statusText, healText, damageText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, manaPool } from "../../fixtures/battle-resources";
 
 const manaCard = makeTestCard({ id: "mana-test", effects: [] });
 
@@ -17,15 +20,11 @@ function applyManaEffect(
 
 describe("applyEffectByKind (mana effects)", () => {
   it("scales and caps potion Mana before paying healing for the actual gain", () => {
-    const state = patchBattleState({ mana: 0, maxMana: 4, playerHealth: 10, talentEffects: { healthPerMana: 2 } });
+    const state = patchBattleState({ ...manaPool(0, 4), playerHealth: 10, talentEffects: { healthPerMana: 2 } });
     const texts = makeTexts();
     const result = applyManaEffect(state, { kind: "restore-mana", amount: 3 }, 1.5, texts);
-    expect(result.mana).toBe(4);
-    expect(result.playerHealth).toBe(18);
-    expect(texts).toEqual([
-      { target: "player", kind: "status", stat: "mana", amount: 4 },
-      { target: "player", kind: "heal", stat: "health", amount: 8 },
-    ]);
+    expectBattleState(result, { mana: 4, playerHealth: 18 });
+    expect(texts).toEqual([statusText("player", "mana", 4), healText("player", "health", 8)]);
     const cappedTexts = makeTexts();
     const capped = applyManaEffect(result, { kind: "restore-mana", amount: 3 }, 1.5, cappedTexts);
     expect(capped.playerHealth).toBe(18);
@@ -34,12 +33,12 @@ describe("applyEffectByKind (mana effects)", () => {
   });
 
   it("loses mana without going below zero", () => {
-    const state = patchBattleState({ mana: 1, maxMana: 4 });
+    const state = patchBattleState({ ...manaPool(1, 4) });
     const texts = makeTexts();
     const effect = { kind: "lose-mana" as const, amount: 3 };
     const result = applyManaEffect(state, effect, 1, texts);
     expect(result.mana).toBe(0);
-    expect(texts).toContainEqual({ target: "player", kind: "damage", stat: "mana", amount: 1, impact: false });
+    expect(texts).toContainEqual(damageText("player", "mana", 1, { impact: false }));
   });
 
   it("does not report Mana loss when already empty", () => {
@@ -49,23 +48,20 @@ describe("applyEffectByKind (mana effects)", () => {
   });
 
   it("gains max mana and current mana together", () => {
-    const state = patchBattleState({ mana: 2, maxMana: 4 });
+    const state = patchBattleState({ ...manaPool(2, 4) });
     const texts = makeTexts();
     const effect = { kind: "gain-max-mana" as const, amount: 2 };
     const result = applyManaEffect(state, effect, 1, texts);
-    expect(result.maxMana).toBe(6);
-    expect(result.mana).toBe(4);
+    expectBattleState(result, { maxMana: 6, mana: 4 });
   });
 
   it("clamps Mana Crystals at the floor and emits only actual loss, then stays inert", () => {
     const texts = makeTexts();
-    const state = patchBattleState({ mana: 4, maxMana: 4 });
+    const state = patchBattleState({ ...manaPool(4) });
     const result = applyManaEffect(state, { kind: "lose-max-mana", amount: 5 }, 1, texts);
     expect(result.maxMana).toBe(MIN_MAX_MANA_FLOOR);
     expect(result.mana).toBe(MIN_MAX_MANA_FLOOR);
-    expect(texts).toEqual([
-      { target: "player", kind: "damage", stat: "mana", amount: 4 - MIN_MAX_MANA_FLOOR, impact: false },
-    ]);
+    expect(texts).toEqual([damageText("player", "mana", 4 - MIN_MAX_MANA_FLOOR, { impact: false })]);
     const emptyTexts = makeTexts();
     expect(applyManaEffect(result, { kind: "lose-max-mana", amount: 1 }, 1, emptyTexts)).toBe(result);
     expect(emptyTexts).toEqual([]);
@@ -74,8 +70,7 @@ describe("applyEffectByKind (mana effects)", () => {
 
   it("burns enemy when losing max mana with burnDamageOnManaCrystalLoss talent", () => {
     const state = patchBattleState({
-      mana: 4,
-      maxMana: 4,
+      ...manaPool(4),
       enemyHealth: 20,
       talentEffects: { burnDamageOnManaCrystalLoss: 3 },
     });
@@ -83,15 +78,13 @@ describe("applyEffectByKind (mana effects)", () => {
     const effect = { kind: "lose-max-mana" as const, amount: 1 };
     const result = applyManaEffect(state, effect, 1, texts);
     expect(result.enemyHealth).toBe(17);
-    expect(texts).toContainEqual({ target: "enemy", kind: "damage", stat: "burn", amount: 3 });
+    expect(texts).toContainEqual(damageText("enemy", "burn", 3));
   });
 
   it("a lethal mana-crystal burn pays lethality payouts", () => {
     const state = patchBattleState({
-      mana: 4,
-      maxMana: 4,
-      playerHealth: 20,
-      playerMaxHealth: 30,
+      ...manaPool(4),
+      ...playerHealth(20, 30),
       enemyHealth: 2,
       talentEffects: { burnDamageOnManaCrystalLoss: 3 },
       gearEffects: { goldOnKill: 4 },
@@ -100,9 +93,7 @@ describe("applyEffectByKind (mana effects)", () => {
     const texts = makeTexts();
     const effect = { kind: "lose-max-mana" as const, amount: 1 };
     const result = applyManaEffect(state, effect, 1, texts);
-    expect(result.enemyHealth).toBe(0);
-    expect(result.playerHealth).toBe(22);
-    expect(result.gold).toBe(4);
+    expectBattleState(result, { enemyHealth: 0, playerHealth: 22, gold: 4 });
   });
 });
 
@@ -114,7 +105,7 @@ describe("temporary Mana overflow", () => {
     expect(next.maxMana).toBe(4);
   });
   it("ordinary restoration preserves existing overflow without adding more", () => {
-    const state = patchBattleState({ mana: 5, maxMana: 4 });
+    const state = patchBattleState({ ...manaPool(5, 4) });
     const next = applyManaEffect(state, { kind: "restore-mana", amount: 1 }, 1, []);
     expect(next.mana).toBe(5);
   });

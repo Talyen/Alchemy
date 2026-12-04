@@ -1,4 +1,4 @@
-import { chance, damage, playerStatus } from "./cards/card-effects";
+import { heal, gainGold, drawCards, chance, damage, playerStatus } from "./cards/card-effects";
 import { getCatalogArt, risenSkeletonCompanion } from "./assets";
 import { titleFromSlug } from "./catalog-title";
 import type { BattleCardEffect, CompanionDefinition, CompanionId } from "./types";
@@ -21,12 +21,12 @@ export const companionLibrary: Record<CompanionId, CompanionDefinition> = {
   panther: companion("panther", damage("bleed", 1)),
   phoenix: companion("phoenix", damage("burn", 1)),
   skeleton: companion("skeleton", damage("physical", 1), "Risen Skeleton", risenSkeletonCompanion),
-  pixie: companion("pixie", { kind: "heal", amount: 1 }),
+  pixie: companion("pixie", heal(1)),
   "mana-moth": companion("mana-moth", { kind: "restore-mana", amount: 1, allowOverflow: true }),
   "will-o-wisp": companion("will-o-wisp", { kind: "remove-harmful-status", amount: 1 }, "Will-o'-Wisp"),
-  "golden-retriever": companion("golden-retriever", { kind: "gain-gold", amount: 1 }),
+  "golden-retriever": companion("golden-retriever", gainGold(1)),
   "shield-scarab": companion("shield-scarab", playerStatus("block", 2)),
-  "library-owl": companion("library-owl", { kind: "draw-cards", amount: 1 }),
+  "library-owl": companion("library-owl", drawCards(1)),
   hedgehog: companion("hedgehog", playerStatus("thorns", 1)),
   fox: companion("fox", damage("stun", 1, { damageTypePool: ["stun", "bleed"] })),
 };
@@ -71,7 +71,7 @@ export function getModifiedCompanionEffects(
     if (bonusTrigger) {
       effects.push(chance(bondLevel / 4, companion.turnStartEffects.map(scale)));
     } else if (bonusHeal) {
-      effects.push({ kind: "heal", amount: bondLevel });
+      effects.push(heal(bondLevel));
     }
   }
   // Utility leaves and nested type pools can still belong to the catalog.

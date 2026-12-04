@@ -11,8 +11,11 @@ import { cardById, computeTalentEffects, enemyById } from "@/lib/game-data";
 import { addAffixRollEffects, effectsForAffixRolls } from "@/lib/gear";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
 import { createRunRngState, createRunStateRng } from "@/lib/rng";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { battle, attack, play } from "../../fixtures/unique-gear-battle";
 import type { CombatTextEvent } from "@/lib/battle/types";
+import { statusText, damageText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("persistent Forge", () => {
   it("combines bonus Forge once and pays Smithguard once without pacing or recursion", () => {
@@ -28,11 +31,8 @@ describe("persistent Forge", () => {
     });
     const texts: CombatTextEvent[] = [];
     const next = addForgeToPlayer(state, 2, texts);
-    expect(next.playerStatuses.forge).toBe(5);
-    expect(next.uniqueGear.everkeenReady).toBe(true);
-    expect(texts.filter((text) => text.stat === "forge")).toEqual([
-      { target: "player", kind: "status", stat: "forge", amount: 5 },
-    ]);
+    expectBattleState(next, { playerStatuses: { forge: 5 }, uniqueGear: { everkeenReady: true } });
+    expect(texts.filter((text) => text.stat === "forge")).toEqual([statusText("player", "forge", 5)]);
     expect(rng).toHaveBeenCalledTimes(3);
     expect(state.playerStatuses.forge).toBe(0);
   });
@@ -76,10 +76,7 @@ describe("persistent Forge", () => {
   it("Icebreaker rolls once per attack action while repeated attacks can earn more", () => {
     const talents = computeTalentEffects({ physical: ["physical-shatter"] });
     const card = attack("physical", {
-      effects: [
-        { kind: "damage", damageType: "physical", amount: 1 },
-        { kind: "damage", damageType: "physical", amount: 1 },
-      ],
+      effects: [cardEffect.damage("physical", 1), cardEffect.damage("physical", 1)],
     });
     const state = battle({ rng: () => 0.1, talentEffects: talents, enemyCC: { freezeSkipTurns: 2 } });
     const first = applyCardEffects(state, card, []);
@@ -94,10 +91,7 @@ describe("persistent Forge", () => {
       talentEffects: { physicalStripArmorByForge: true },
     });
     const card = attack("physical", {
-      effects: [
-        { kind: "damage", damageType: "physical", amount: 30 },
-        { kind: "damage", damageType: "physical", amount: 30 },
-      ],
+      effects: [cardEffect.damage("physical", 30), cardEffect.damage("physical", 30)],
     });
     const texts: CombatTextEvent[] = [];
     applyCardEffects(state, card, texts);
@@ -105,7 +99,7 @@ describe("persistent Forge", () => {
       texts.filter(
         (text) => text.stat === "armor" && text.target === "enemy" && text.kind === "damage" && text.impact === false,
       ),
-    ).toContainEqual({ target: "enemy", kind: "damage", stat: "armor", amount: 2, impact: false });
+    ).toContainEqual(damageText("enemy", "armor", 2, { impact: false }));
     expect(texts.filter((text) => text.stat === "armor" && "impact" in text && text.impact === false)).toHaveLength(1);
   });
 
@@ -116,10 +110,7 @@ describe("persistent Forge", () => {
       talentEffects: { forgeHolyDamagePercent: 25 },
     });
     const card = attack("holy", {
-      effects: [
-        { kind: "damage", damageType: "holy", amount: 1 },
-        { kind: "damage", damageType: "holy", amount: 1 },
-      ],
+      effects: [cardEffect.damage("holy", 1), cardEffect.damage("holy", 1)],
     });
     const next = applyCardEffects(state, card, []);
     expect(next.enemyHealth).toBe(994);
@@ -225,7 +216,7 @@ describe("persistent Forge", () => {
   it("damage ramp retains the 3x cap while Forge grants stay authored", () => {
     const state = battle({ appliesFightPacing: true, turn: 1000 });
     expect(addForgeToPlayer(state, 2).playerStatuses.forge).toBe(2);
-    const effect = { kind: "damage" as const, damageType: "physical" as const, amount: 10 };
+    const effect = cardEffect.damage("physical", 10);
     expect(computeCardDamageToEnemy(state, effect).modifiedDamage).toBe(
       computeCardDamageToEnemy({ ...state, turn: 100 }, effect).modifiedDamage,
     );

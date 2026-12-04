@@ -9,11 +9,14 @@ import {
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { chooseWishCard } from "@/lib/battle/wish";
 import { createSeededRng } from "@/lib/rng";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { makeTestBattleState, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
+import { makeEffectCard } from "../../fixtures/cards";
 
 describe("player action host boundary", () => {
   it("replays random Card and Wish rewards from a cloned snapshot without retaining execution capabilities", () => {
-    const card = makeTestCard({ effects: [{ kind: "wish", amount: 1 }] });
+    const card = makeEffectCard(cardEffect.wish(1));
     const snapshot = battleSnapshot(makeTestBattleState({ hand: [card], mana: 10 }));
     snapshot.talentEffects = { ...snapshot.talentEffects, declinedWishCardChance: 100 };
     const before = structuredClone(snapshot);
@@ -62,15 +65,13 @@ describe("player action host boundary", () => {
     const snapshot = battleSnapshot(
       patchBattleState({
         deck: [makeTestCard()],
-        playerHealth: 1000,
-        playerMaxHealth: 1000,
-        enemyHealth: 1000,
-        enemyMaxHealth: 1000,
+        ...playerHealth(1000),
+        ...enemyHealth(1000),
         currentEnemy: { traits: [] },
         playerCC: { freezeSkipTurns: 2 },
         talentEffects: { holyWishChance: 100 },
         // Transmuting Blizzard to Holy retains its delayed hit.
-        pendingTurnStartEffects: [{ remainingTurns: 1, effects: [{ kind: "damage", damageType: "holy", amount: 2 }] }],
+        pendingTurnStartEffects: [{ remainingTurns: 1, effects: [cardEffect.damage("holy", 2)] }],
       }),
     );
     const context = { rng: () => 0.05 };
@@ -97,7 +98,7 @@ describe("player action host boundary", () => {
   });
 
   it("keeps finishing actions explicit without reopening a completed turn", () => {
-    const card = makeTestCard({ effects: [{ kind: "gain-gold", amount: 3 }] });
+    const card = makeEffectCard(cardEffect.gainGold(3));
     const snapshot = battleSnapshot(makeTestBattleState({ enemyHealth: 0, hand: [card] }));
     const rng = vi.fn(() => 0.5);
     expect(resolveBattleAction(snapshot, { kind: "card", cardId: card.id, index: 0 }, { rng }).kind).toBe("rejected");

@@ -1,17 +1,16 @@
 import { expect, it } from "vitest";
 import { cardById } from "@/lib/game-data";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
-import { patchBattleState } from "../../fixtures/battle";
+import { regressionBattle, type BattleStatePatch } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, playerHealth } from "../../fixtures/battle-resources";
 
-function strike(id: string, patch: NonNullable<Parameters<typeof patchBattleState>[0]>) {
+function strike(id: string, patch: BattleStatePatch) {
   const card = cardById[id]!;
-  const state = patchBattleState({
-    playerHealth: 20,
-    playerMaxHealth: 40,
-    enemyHealth: 80,
-    enemyMaxHealth: 80,
+  const state = regressionBattle({
+    ...playerHealth(20, 40),
+    ...enemyHealth(80),
     enemyMitigation: { armor: 1 },
-    rng: () => 0.99,
     ...patch,
     gearEffects: { attackPurgeOncePerTurn: 1, ...patch.gearEffects },
     hand: [card],
@@ -39,8 +38,7 @@ it("The Pilgrim's Vow cleanses a Holy hit begun at full Health", () => {
     playerStatuses: { burn: 3 },
     gearEffects: { holyOnPurge: 1, holyHitCleanseAtFullHealth: 1 },
   });
-  expect(result.playerHealth).toBe(39);
-  expect(result.playerStatuses.burn).toBe(0);
+  expectBattleState(result, { playerHealth: 39, playerStatuses: { burn: 0 } });
 });
 
 it("Scarfeast checks low Health before Purge retaliation", () => {

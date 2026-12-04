@@ -8,6 +8,7 @@ import { setScreen } from "@/features/alchemy/shared/stores/commands/run-session
 import type { BattleRefs, CombatTextBurst } from "@/features/alchemy/shared/types";
 import { secondaryStatusFeedbackKey } from "@/features/alchemy/run-loop/battle/presentation/combat-status-feedback";
 import { combatTextLane } from "@/features/alchemy/run-loop/battle/combat-feedback-motion";
+import { damageText, statusText, healText } from "../../../../../fixtures/combat-text";
 
 vi.mock("@/features/alchemy/run-loop/battle/presentation/ui/combat-text", () => ({
   CombatTextRail: ({ bursts }: { bursts: CombatTextBurst[] }) => (
@@ -66,10 +67,9 @@ describe("CombatTextLayer geometry", () => {
       setBattleActiveForTest(draft, true);
       setScreen(draft, "battle");
     });
-    battlePresentation.getState().showCombatTexts([
-      { target: "player", kind: "damage", stat: "physical", amount: 1 },
-      { target: "enemy", kind: "damage", stat: "physical", amount: 1 },
-    ]);
+    battlePresentation
+      .getState()
+      .showCombatTexts([damageText("player", "physical", 1), damageText("enemy", "physical", 1)]);
   });
 
   afterEach(() => {
@@ -109,13 +109,15 @@ describe("CombatTextLayer geometry", () => {
   it("deduplicates only visible same-recipient secondary gains and restores their fallback as the row changes", () => {
     const row = statusRow("player", ["block", "thorns"]);
     battlePresentation.getState().clearFloatingCombatTexts();
-    battlePresentation.getState().showCombatTexts([
-      { target: "player", kind: "status", stat: "block", amount: 6, feedback: "primary" },
-      { target: "player", kind: "status", stat: "thorns", amount: 2, feedback: "secondary" },
-      { target: "enemy", kind: "status", stat: "thorns", amount: 2, feedback: "secondary" },
-      { target: "player", kind: "heal", stat: "health", amount: 3, feedback: "secondary" },
-      { target: "player", kind: "damage", stat: "block", amount: 2, feedback: "secondary" },
-    ]);
+    battlePresentation
+      .getState()
+      .showCombatTexts([
+        statusText("player", "block", 6, { feedback: "primary" }),
+        statusText("player", "thorns", 2, { feedback: "secondary" }),
+        statusText("enemy", "thorns", 2, { feedback: "secondary" }),
+        healText("player", "health", 3, { feedback: "secondary" }),
+        damageText("player", "block", 2, { feedback: "secondary" }),
+      ]);
     const { container } = render(<CombatTextLayer presentation={battlePresentation} refs={refs} />);
     const own = container.querySelector<HTMLElement>('[data-secondary-status-feedback="player:thorns"]')!;
     const other = container.querySelector<HTMLElement>('[data-secondary-status-feedback="enemy:thorns"]')!;
@@ -148,9 +150,7 @@ describe("CombatTextLayer geometry", () => {
     row.style.overflow = "hidden";
     const clip = vi.spyOn(row, "getBoundingClientRect").mockReturnValue(new DOMRect(130, 410, 35, 50));
     battlePresentation.getState().clearFloatingCombatTexts();
-    battlePresentation
-      .getState()
-      .showCombatTexts([{ target: "player", kind: "status", stat: "thorns", amount: 2, feedback: "secondary" }]);
+    battlePresentation.getState().showCombatTexts([statusText("player", "thorns", 2, { feedback: "secondary" })]);
     const { container } = render(<CombatTextLayer presentation={battlePresentation} refs={refs} />);
     const feedback = container.querySelector<HTMLElement>("[data-secondary-status-feedback]")!;
     expect(feedback.style.visibility).toBe("");
@@ -277,7 +277,7 @@ describe("CombatTextLayer geometry", () => {
   it("keeps an unmeasurable portrait hidden and begins tracking when its ref becomes available", () => {
     refs.playerPanelRef.current = null;
     battlePresentation.getState().clearFloatingCombatTexts();
-    battlePresentation.getState().showCombatTexts([{ target: "player", kind: "damage", stat: "physical", amount: 1 }]);
+    battlePresentation.getState().showCombatTexts([damageText("player", "physical", 1)]);
     const { container, unmount } = render(<CombatTextLayer presentation={battlePresentation} refs={refs} />);
     const layer = container.querySelector<HTMLDivElement>('[data-testid="combat-text-layer"]')!;
     expect(layer.style.visibility).toBe("hidden");

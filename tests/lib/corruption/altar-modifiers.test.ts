@@ -3,7 +3,7 @@ import { corruptCard, corruptDeckCard } from "@/lib/corruption";
 import { applyAltarModifiers } from "@/lib/corruption/altar-modifiers";
 import { getCorruptionMutationGroups } from "@/lib/corruption/mutations";
 import { cardById, createEffectDescription, withCardDescription } from "@/lib/game-data";
-import { makeTestCard } from "../../fixtures/cards";
+import { makeEffectCard, makeTestCard } from "../../fixtures/cards";
 
 it("tries a replacement without a chance roll when no local mutation exists, except at a Pure Altar", () => {
   const effects = [
@@ -34,14 +34,12 @@ it("tries a replacement without a chance roll when no local mutation exists, exc
 });
 
 it("keeps the first Twin Offering gift when the remaining families repeat or undo it", () => {
-  const card = makeTestCard({
-    effects: [
-      { kind: "heal", amount: 2 },
-      { kind: "player-status", status: "block", amount: 2 },
-      { kind: "damage", damageType: "poison", amount: 1 },
-      { kind: "damage", damageType: "burn", amount: 1 },
-    ],
-  });
+  const card = makeEffectCard(
+    { kind: "heal", amount: 2 },
+    { kind: "player-status", status: "block", amount: 2 },
+    { kind: "damage", damageType: "poison", amount: 1 },
+    { kind: "damage", damageType: "burn", amount: 1 },
+  );
   const source = withCardDescription(card, createEffectDescription(card.effects));
   const first = corruptCard(source, [], () => 0);
   const rng = vi.fn(() => 0);

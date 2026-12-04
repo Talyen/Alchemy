@@ -1,3 +1,4 @@
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { makeDamageCard } from "../../fixtures/cards";
 import { describe, expect, it } from "vitest";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
@@ -7,62 +8,54 @@ import { resolvePlayerHit } from "@/lib/battle/hit-resolution";
 import { resolveFollowUpHit } from "@/lib/battle/follow-up-hit-resolution";
 import { computeCardDamageToEnemy } from "@/lib/battle/damage-calc";
 import { computeTalentEffects, enemyBestiary } from "@/lib/game-data";
-import { dealDamage, incomingPhysical, makeEffect, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { regressionBattle, dealDamage, incomingPhysical, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, playerHealth } from "../../fixtures/battle-resources";
 
 describe("Nature and Physical Talent reworks", () => {
   it("Rupture recognizes critical Physical counterattacks", () => {
     const state = patchBattleState({
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       enemyStatuses: { bleed: 3 },
       talentEffects: { physicalDetonatesBleed: true },
       rng: () => 0.01,
     });
     const next = resolveFollowUpHit(state, { source: "player-follow-up", damageType: "physical", amount: 4 }, []);
-    expect(next.enemyHealth).toBe(89);
-    expect(next.enemyStatuses.bleed).toBe(0);
+    expectBattleState(next, { enemyHealth: 89, enemyStatuses: { bleed: 0 } });
   });
 
   it("Sunder removes Armor using the Forge that powered the attack", () => {
-    const card = makeTestCard({ effects: [makeEffect("physical", 10)] });
-    const state = patchBattleState({
+    const card = makeDamageCard("physical", 10);
+    const state = regressionBattle({
       hand: [card],
       enemyMitigation: { armor: 8 },
       playerStatuses: { forge: 3 },
       talentEffects: { physicalStripArmorByForge: true },
-      rng: () => 0.99,
     });
     const next = playBattleCardResolved(state, card.id, 0).state;
-    expect(next.playerStatuses.forge).toBe(3);
-    expect(next.enemyMitigation.armor).toBe(5);
+    expectBattleState(next, { playerStatuses: { forge: 3 }, enemyMitigation: { armor: 5 } });
   });
 
   it("repeats a Nature card's effects once while paying and consuming once", () => {
     const card = makeDamageCard("nature", 2, { id: "nature-repeat", tags: ["nature"], cost: 1, consume: true });
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card],
       mana: 1,
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
-      rng: () => 0.99,
+      ...enemyHealth(100),
       talentEffects: { natureCardPlayTwiceChance: 100 },
     });
 
     const result = playBattleCardResolved(state, card.id, 0).state;
 
-    expect(result.enemyHealth).toBe(96);
-    expect(result.mana).toBe(0);
+    expectBattleState(result, { enemyHealth: 96, mana: 0 });
     expect(result.exhausted).toHaveLength(1);
   });
 
   it("applies Nature reward riders from resolved packet damage before Health overkill capping", () => {
     const card = makeTestCard({ tags: ["nature"] });
-    const state = patchBattleState({
-      playerHealth: 5,
-      playerMaxHealth: 30,
-      enemyHealth: 2,
-      enemyMaxHealth: 30,
-      rng: () => 0.99,
+    const state = regressionBattle({
+      ...playerHealth(5, 30),
+      ...enemyHealth(2, 30),
       talentEffects: {
         armorOnNatureDamageChance: 100,
         thornsOnNatureDamageChance: 100,
@@ -71,7 +64,7 @@ describe("Nature and Physical Talent reworks", () => {
         naturePoisonChance: 100,
       },
     });
-    const effect = { kind: "damage" as const, damageType: "nature" as const, amount: 5 };
+    const effect = cardEffect.damage("nature", 5);
 
     const result = resolvePlayerHit(state, { source: "card-attack", card, effect, resolvedDamage: 5 }, []);
 
@@ -93,7 +86,7 @@ describe("Nature and Physical Talent reworks", () => {
       },
     });
     const card = makeTestCard({ tags: ["nature"] });
-    const effect = { kind: "damage" as const, damageType: "nature" as const, amount: 5 };
+    const effect = cardEffect.damage("nature", 5);
 
     const result = resolvePlayerHit(state, { source: "card-attack", card, effect, resolvedDamage: 0 }, []);
 
@@ -102,15 +95,13 @@ describe("Nature and Physical Talent reworks", () => {
 
   it("uses half Block and half Armor for Physical damage", () => {
     const effect = { kind: "damage", damageType: "physical", amount: 4 } as const;
-    const blockState = patchBattleState({
+    const blockState = regressionBattle({
       playerStatuses: { block: 5 },
       talentEffects: computeTalentEffects({ physical: ["physical-shield-bash"] }),
-      rng: () => 0.99,
     });
-    const armorState = patchBattleState({
+    const armorState = regressionBattle({
       playerStatuses: { armor: 5 },
       talentEffects: computeTalentEffects({ physical: ["physical-armored-fists"] }),
-      rng: () => 0.99,
     });
 
     expect(computeCardDamageToEnemy(blockState, effect).modifiedDamage).toBe(7);
@@ -130,7 +121,7 @@ describe("Nature and Physical Talent reworks", () => {
 
   it("requires a Critical positive Physical hit for Rupture", () => {
     const card = makeTestCard();
-    const effect = { kind: "damage" as const, damageType: "physical" as const, amount: 5 };
+    const effect = cardEffect.damage("physical", 5);
     const talentEffects = computeTalentEffects({ physical: ["physical-hemorrhage"] });
     const bleeding = { bleed: 6 };
 
@@ -160,17 +151,15 @@ describe("Nature and Physical Talent reworks", () => {
     const state = incomingPhysical({
       rng: () => (rolls++ === 0 ? 0.01 : 0.99),
       talentEffects: computeTalentEffects({ physical: ["physical-brute-force"] }),
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
     });
     const dodged = applyEnemyAbility(state, makeDamageCard("physical", 8), []);
-    const holy = dealDamage(dodged, makeTestCard({ effects: [makeEffect("holy", 2)] }));
-    const physical = dealDamage(holy, makeTestCard({ effects: [makeEffect("physical", 5)] }));
+    const holy = dealDamage(dodged, makeDamageCard("holy", 2));
+    const physical = dealDamage(holy, makeDamageCard("physical", 5));
 
     expect(dodged.flags.nextPhysicalCrit).toBe(true);
     expect(holy.flags.nextPhysicalCrit).toBe(true);
-    expect(physical.flags.nextPhysicalCrit).toBe(false);
-    expect(physical.enemyHealth).toBe(88);
+    expectBattleState(physical, { flags: { nextPhysicalCrit: false }, enemyHealth: 88 });
   });
 
   it("uses strict enemy and player Health cutoffs for Finish Him and Unrelenting", () => {
@@ -179,28 +168,20 @@ describe("Nature and Physical Talent reworks", () => {
     const unrelenting = computeTalentEffects({ physical: ["physical-unrelenting"] });
 
     expect(
-      computeCardDamageToEnemy(
-        patchBattleState({ enemyHealth: 24, enemyMaxHealth: 100, talentEffects: finish }),
-        physical,
-      ).modifiedDamage,
+      computeCardDamageToEnemy(patchBattleState({ ...enemyHealth(24, 100), talentEffects: finish }), physical)
+        .modifiedDamage,
     ).toBe(8);
     expect(
-      computeCardDamageToEnemy(
-        patchBattleState({ enemyHealth: 25, enemyMaxHealth: 100, talentEffects: finish }),
-        physical,
-      ).modifiedDamage,
+      computeCardDamageToEnemy(patchBattleState({ ...enemyHealth(25, 100), talentEffects: finish }), physical)
+        .modifiedDamage,
     ).toBe(4);
     expect(
-      computeCardDamageToEnemy(
-        patchBattleState({ playerHealth: 19, playerMaxHealth: 40, talentEffects: unrelenting }),
-        physical,
-      ).modifiedDamage,
+      computeCardDamageToEnemy(patchBattleState({ ...playerHealth(19, 40), talentEffects: unrelenting }), physical)
+        .modifiedDamage,
     ).toBe(6);
     expect(
-      computeCardDamageToEnemy(
-        patchBattleState({ playerHealth: 20, playerMaxHealth: 40, talentEffects: unrelenting }),
-        physical,
-      ).modifiedDamage,
+      computeCardDamageToEnemy(patchBattleState({ ...playerHealth(20, 40), talentEffects: unrelenting }), physical)
+        .modifiedDamage,
     ).toBe(4);
   });
 

@@ -3,6 +3,8 @@ import { patchBattleState } from "../../fixtures/battle";
 import { applyPlayerCombatDamage, playerHealthLostToDamage } from "@/lib/battle/health-state";
 import type { CombatTextEvent } from "@/lib/battle/types";
 import { DEATHS_DOOR_GRACE_TURNS } from "@/lib/game-constants";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth } from "../../fixtures/battle-resources";
 
 describe("applyPlayerCombatDamage", () => {
   it("combines flat reduction, resistance, and Block's DoT protection once", () => {
@@ -31,10 +33,12 @@ describe("applyPlayerCombatDamage", () => {
   it("activates deaths door on lethal hit if not used", () => {
     const state = patchBattleState({ playerHealth: 5, deathsDoorUsed: false, turn: 3 });
     const result = applyPlayerCombatDamage(state, 20, "hostile");
-    expect(result.playerHealth).toBe(1);
-    expect(result.deathsDoorUsed).toBe(true);
-    expect(result.deathsDoorActive).toBe(true);
-    expect(result.deathsDoorTriggeredTurn).toBe(3);
+    expectBattleState(result, {
+      playerHealth: 1,
+      deathsDoorUsed: true,
+      deathsDoorActive: true,
+      deathsDoorTriggeredTurn: 3,
+    });
     expect(result.deathsDoorGraceTurnsRemaining).toBe(DEATHS_DOOR_GRACE_TURNS);
     expect(playerHealthLostToDamage(state, result)).toBe(4);
   });
@@ -42,17 +46,14 @@ describe("applyPlayerCombatDamage", () => {
   it("does not reactivate deaths door if already used", () => {
     const state = patchBattleState({ playerHealth: 5, deathsDoorUsed: true, deathsDoorActive: true });
     const result = applyPlayerCombatDamage(state, 20, "hostile");
-    expect(result.playerHealth).toBe(1);
-    expect(result.deathsDoorActive).toBe(true);
-    expect(result.deathsDoorUsed).toBe(true);
+    expectBattleState(result, { playerHealth: 1, deathsDoorActive: true, deathsDoorUsed: true });
     expect(playerHealthLostToDamage(state, result)).toBe(4);
   });
 
   it("lethal hit after grace expires kills the player", () => {
     const state = patchBattleState({ playerHealth: 1, deathsDoorUsed: true, deathsDoorActive: false });
     const result = applyPlayerCombatDamage(state, 20, "hostile");
-    expect(result.playerHealth).toBe(0);
-    expect(result.deathsDoorActive).toBe(false);
+    expectBattleState(result, { playerHealth: 0, deathsDoorActive: false });
     expect(playerHealthLostToDamage(state, result)).toBe(1);
   });
 
@@ -69,8 +70,7 @@ describe("applyPlayerCombatDamage", () => {
 
   it("spends a Feather during grace and leaves the next lethal hit unprotected", () => {
     const state = patchBattleState({
-      playerHealth: 1,
-      playerMaxHealth: 5,
+      ...playerHealth(1, 5),
       playerStatuses: { phoenixFeather: 1 },
       deathsDoorUsed: true,
       deathsDoorActive: true,
@@ -91,15 +91,12 @@ describe("applyPlayerCombatDamage", () => {
 
   it("phoenix feather restores 30% max health and clears the feather instead of dying", () => {
     const state = patchBattleState({
-      playerHealth: 5,
-      playerMaxHealth: 30,
+      ...playerHealth(5, 30),
       playerStatuses: { phoenixFeather: 1 },
     });
     const result = applyPlayerCombatDamage(state, 20, "hostile");
-    expect(result.playerHealth).toBe(9);
-    expect(result.playerStatuses.phoenixFeather).toBe(0);
+    expectBattleState(result, { playerHealth: 9, playerStatuses: { phoenixFeather: 0 } });
     expect(playerHealthLostToDamage(state, result)).toBe(5);
-    expect(result.deathsDoorUsed).toBe(false);
-    expect(result.deathsDoorActive).toBe(false);
+    expectBattleState(result, { deathsDoorUsed: false, deathsDoorActive: false });
   });
 });

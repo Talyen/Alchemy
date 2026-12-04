@@ -1,4 +1,4 @@
-import { makeTestCard } from "../../../../fixtures/cards";
+import { makeDamageCard } from "../../../../fixtures/cards";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,20 +7,18 @@ import type { BattleCard } from "@/lib/game-data";
 import type { CorruptionResult } from "@/lib/corruption";
 import { installDisabledAnimationsForTests } from "../../../../helpers/animation-test";
 
-const testSlash: BattleCard = makeTestCard({
+const testSlash: BattleCard = makeDamageCard("physical", 6, {
   id: "slash",
   title: "Slash",
   descriptionLines: ["Deal 6 Physical damage"],
   art: "slash",
-  effects: [{ kind: "damage", damageType: "physical", amount: 6 }],
 });
 
-const testStab: BattleCard = makeTestCard({
+const testStab: BattleCard = makeDamageCard("physical", 4, {
   id: "stab",
   title: "Stab",
   descriptionLines: ["Deal 4 Physical damage"],
   art: "stab",
-  effects: [{ kind: "damage", damageType: "physical", amount: 4 }],
 });
 
 const testCorruptedCard: BattleCard = {

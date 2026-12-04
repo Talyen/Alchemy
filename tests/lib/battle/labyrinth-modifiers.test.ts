@@ -1,9 +1,9 @@
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { makeDamageCard, makeTestCard as makeEnemyTestCard } from "../../fixtures/cards";
 import { describe, expect, it } from "vitest";
 import { createBattleState, processCompanionTurnStart, tickEnemyStatuses, tickPlayerStatuses } from "@/lib/battle";
 import { createBattleStartState } from "@/lib/battle/battle-setup";
 import { endPlayerTurn } from "@/lib/battle/enemy-turn";
-import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { applyGearCcPhysicalDamage } from "@/lib/battle/scaled-damage";
 import { computeEffectiveCost } from "@/lib/battle/card-cost-rules";
 import { addEnemyStatus } from "@/lib/battle/status-state";
@@ -15,14 +15,16 @@ import { tryDodgeEnemyAttackPacket, tryDodgePlayerAttackPacket } from "@/lib/bat
 import { normalizePersistedBattleState } from "@/lib/validation/normalize-persisted-battle-state";
 import { ENCOUNTER_TRAITS, type EncounterCombatTraitId } from "@/lib/content-systems/encounter-traits";
 import { cardById, enemyById, type BattleCard, type DamageType } from "@/lib/game-data";
-import { patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { withBattleState, patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { playFromHand } from "../../fixtures/play-from-hand";
+import { enemyHealth } from "../../fixtures/battle-resources";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 function state(overrides: BattleStatePatch = {}) {
   return patchBattleState(
     {
       contentSystemType: "labyrinth",
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       currentEnemy: { id: "modifier-test-enemy", traits: [] },
       rng: () => 0.99,
       ...overrides,
@@ -38,7 +40,7 @@ function attack(type: DamageType = "physical", amount = 4, overrides: Partial<Ba
     title: "Attack",
     descriptionLines: [],
     cost: 0,
-    effects: [{ kind: "damage", damageType: type, amount }],
+    effects: [cardEffect.damage(type, amount)],
     ...overrides,
   });
 }
@@ -48,7 +50,7 @@ function enemy(...ids: EncounterCombatTraitId[]) {
 }
 
 function play(current: ReturnType<typeof state>, card: BattleCard) {
-  return playBattleCardResolved({ ...current, hand: [card] }, card.id, 0).state;
+  return playFromHand(current, card).state;
 }
 
 describe("Labyrinth player benefits", () => {
@@ -65,8 +67,7 @@ describe("Labyrinth player benefits", () => {
     expect(second.enemyHealth).toBe(88);
     expect(
       play(
-        endPlayerTurn({ ...second, currentEnemy: { ...second.currentEnemy, abilityIds: ["block", "bash", "slash"] } })
-          .state,
+        endPlayerTurn(withBattleState(second, { currentEnemy: { abilityIds: ["block", "bash", "slash"] } })).state,
         card,
       ).enemyHealth,
     ).toBe(80);
@@ -91,8 +92,7 @@ describe("Labyrinth player benefits", () => {
       }),
       attack(),
     );
-    expect(next.playerStatuses.forge).toBe(3);
-    expect(next.enemyHealth).toBe(93);
+    expectBattleState(next, { playerStatuses: { forge: 3 }, enemyHealth: 93 });
   });
 
   it("Ironclad prevents Armor decay from attacks and harmful statuses", () => {
@@ -107,9 +107,7 @@ describe("Labyrinth player benefits", () => {
   it("Eternal Flame preserves Burn; Venomous slows Poison with minimum decay", () => {
     const current = state({ encounterBenefits: ["eternal-flame", "venomous"], enemyStatuses: { burn: 8, poison: 10 } });
     const next = tickEnemyStatuses(current, []);
-    expect(next.enemyHealth).toBe(82);
-    expect(next.enemyStatuses.burn).toBe(8);
-    expect(next.enemyStatuses.poison).toBe(9);
+    expectBattleState(next, { enemyHealth: 82, enemyStatuses: { burn: 8, poison: 9 } });
     expect(
       tickEnemyStatuses(state({ encounterBenefits: ["venomous"], enemyStatuses: { poison: 1 } }), []).enemyStatuses
         .poison,
@@ -124,8 +122,7 @@ describe("Labyrinth player benefits", () => {
       [],
       "remaining-ticks",
     );
-    expect(next.enemyHealth).toBe(45);
-    expect(next.enemyStatuses.poison).toBe(0);
+    expectBattleState(next, { enemyHealth: 45, enemyStatuses: { poison: 0 } });
   });
 
   it.each([
@@ -188,12 +185,9 @@ describe("Labyrinth player benefits", () => {
       encounterBenefits: [...options.encounterBenefits],
       contentSystemType: "labyrinth",
     });
-    expect(next.playerStatuses.phoenixFeather).toBe(1);
-    expect(next.playerStatuses.thorns).toBe(3);
+    expectBattleState(next, { playerStatuses: { phoenixFeather: 1, thorns: 3 } });
     expect(next.mana).toBe(next.maxMana + 1);
-    expect(
-      endPlayerTurn({ ...next, playerStatuses: { ...next.playerStatuses, thorns: 0 } }).state.playerStatuses.thorns,
-    ).toBe(3);
+    expect(endPlayerTurn(withBattleState(next, { playerStatuses: { thorns: 0 } })).state.playerStatuses.thorns).toBe(3);
     const ordinary = createBattleState({
       ...options,
       encounterBenefits: [...options.encounterBenefits],
@@ -220,7 +214,7 @@ describe("Labyrinth player benefits", () => {
     expect(tryDodgePlayerAttackPacket(current, [])).toBeNull();
     expect(
       tryDodgeEnemyAttackPacket(
-        { ...current, rng: () => 0.8, gearEffects: { ...current.gearEffects, dodgeChance: 100 } },
+        withBattleState(current, { rng: () => 0.8, gearEffects: { dodgeChance: 100 } }),
         [],
         true,
       ).dodged,
@@ -311,7 +305,7 @@ describe("Labyrinth enemy modifiers", () => {
     expect(next.enemyHealth).toBe(52);
     expect(tickPlayerStatuses(next, []).enemyHealth).toBe(54);
     const blocked = applyEnemyAbility(
-      { ...current, playerStatuses: { ...current.playerStatuses, block: 10 } },
+      withBattleState(current, { playerStatuses: { block: 10 } }),
       makeDamageCard("bleed", 4),
       [],
     );
@@ -358,7 +352,7 @@ describe("Labyrinth enemy modifiers", () => {
       expect(resumed.enemyMitigation.forge).toBe(1);
       expect(resumed.currentEnemy.traits).toContainEqual(ENCOUNTER_TRAITS.whitehot.enemyTrait);
       const purged = normalizePersistedBattleState(
-        JSON.parse(JSON.stringify({ ...hit, enemyMitigation: { ...hit.enemyMitigation, forge: 0 } })),
+        JSON.parse(JSON.stringify(withBattleState(hit, { enemyMitigation: { forge: 0 } }))),
       );
       expect(purged.enemyMitigation.forge).toBe(0);
     },
@@ -416,16 +410,14 @@ describe("Labyrinth enemy modifiers", () => {
       talentEffects: { blockDepletedHeal: 3 },
     });
     const next = applyEnemyAbility(current, makeDamageCard("physical", 2), []);
-    expect(next.playerStatuses.block).toBe(0);
-    expect(next.playerHealth).toBe(21);
+    expectBattleState(next, { playerStatuses: { block: 0 }, playerHealth: 21 });
   });
 
   it("Unbinding Strike Purges a buff on each landed attack", () => {
     const current = state({ currentEnemy: enemy("unbinding-strike"), playerStatuses: { block: 10, forge: 2 } });
     const texts: Parameters<typeof applyEnemyAbility>[2] = [];
     const next = applyEnemyAbility(current, makeDamageCard("physical", [2, 2]), texts);
-    expect(next.playerStatuses.block).toBe(0);
-    expect(next.playerStatuses.forge).toBe(0);
+    expectBattleState(next, { playerStatuses: { block: 0, forge: 0 } });
     expect(texts.filter((text) => text.kind === "notice" && text.signal === "purge")).toHaveLength(2);
   });
 
@@ -443,8 +435,7 @@ describe("enemy reactions to crowd-control gear damage", () => {
   it("triggers Second Wind once on a surviving half-Health crossing", () => {
     const current = state({ currentEnemy: enemy("second-wind"), enemyHealth: 60 });
     const next = applyGearCcPhysicalDamage(current, 15, []);
-    expect(next.enemyHealth).toBe(65);
-    expect(next.flags.secondWindTriggered).toBe(true);
+    expectBattleState(next, { enemyHealth: 65, flags: { secondWindTriggered: true } });
     expect(applyGearCcPhysicalDamage(next, 20, []).enemyHealth).toBe(45);
     expect(applyGearCcPhysicalDamage(current, 70, []).enemyHealth).toBe(0);
   });

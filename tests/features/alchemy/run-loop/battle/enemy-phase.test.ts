@@ -1,4 +1,5 @@
 import { createCleanup } from "@/lib/cleanup";
+import { statusText, damageText } from "../../../../fixtures/combat-text";
 import "../../../../helpers/mock-audio";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { battleSnapshot } from "@/lib/battle";
@@ -53,7 +54,7 @@ describe("playTurnFrames", () => {
 
     expect(turn.state.mana).toBe(turn.state.maxMana + 1);
     expect(presentation.showCombatTexts).toHaveBeenCalledWith(
-      expect.arrayContaining([{ target: "player", kind: "status", stat: "mana", amount: 1 }]),
+      expect.arrayContaining([statusText("player", "mana", 1)]),
     );
   });
 
@@ -138,7 +139,7 @@ describe("playTurnFrames", () => {
     using _scopeCleanup = createCleanup(() => vi.useRealTimers());
 
     const frame = makeHasteFrame();
-    const companionTexts = [{ target: "enemy", kind: "damage", stat: "health", amount: 6 }] as const;
+    const companionTexts = [damageText("enemy", "health", 6)] as const;
     const turn = {
       ...frame.turn,
       state: battleSnapshot(patchBattleState({ ...frame.turn.state, activeCompanion: companionLibrary.wolf })),
@@ -180,7 +181,7 @@ describe("playTurnFrames", () => {
     using _scopeCleanup = createCleanup(() => vi.useRealTimers());
 
     const frame = makeHasteFrame();
-    const companionTexts = [{ target: "enemy", kind: "damage", stat: "health", amount: 6 }] as const;
+    const companionTexts = [damageText("enemy", "health", 6)] as const;
     const turn = {
       ...frame.turn,
       state: battleSnapshot(patchBattleState({ ...frame.turn.state, activeCompanion: companionLibrary.wolf })),

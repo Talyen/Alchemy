@@ -2,13 +2,17 @@ import { describe, expect, it } from "vitest";
 import { canPlayCard } from "@/lib/battle/card-play";
 import { applyCardEffects } from "@/lib/battle/effect-handlers";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
-import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { regressionBattle, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, playerHealth } from "../../fixtures/battle-resources";
+import { makeEffectCard } from "../../fixtures/cards";
 
 describe("effect resolution boundaries", () => {
   it.each(["stun", "freeze"] as const)("activates self-inflicted %s before accepting another card", (damageType) => {
     const followUp = makeTestCard({ id: "follow-up", cost: 0 });
-    const state = patchBattleState({ playerHealth: 30, playerMaxHealth: 30, hand: [followUp] });
-    const card = makeTestCard({ effects: [{ kind: "self-damage", damageType, amount: 15 }] });
+    const state = patchBattleState({ ...playerHealth(30), hand: [followUp] });
+    const card = makeEffectCard({ kind: "self-damage", damageType, amount: 15 });
     const next = applyCardEffects(state, card, []);
     expect(next.playerHealth).toBe(15);
     expect(next.playerCC[damageType === "stun" ? "stunSkipTurns" : "freezeSkipTurns"]).toBe(1);
@@ -17,8 +21,8 @@ describe("effect resolution boundaries", () => {
   });
 
   it("does not grant Thorns when taking Thorns self-damage", () => {
-    const state = patchBattleState({ playerHealth: 30, playerMaxHealth: 30 });
-    const card = makeTestCard({ effects: [{ kind: "self-damage", damageType: "thorns", amount: 5 }] });
+    const state = patchBattleState({ ...playerHealth(30) });
+    const card = makeEffectCard({ kind: "self-damage", damageType: "thorns", amount: 5 });
     const next = applyCardEffects(state, card, []);
     expect(next.playerHealth).toBe(25);
     expect(next.playerStatuses).toEqual(state.playerStatuses);
@@ -28,7 +32,7 @@ describe("effect resolution boundaries", () => {
     const card = makeTestCard({
       id: "mixed-potion-duration",
       consume: true,
-      effects: [{ kind: "player-status", status, amount: 1 }],
+      effects: [cardEffect.playerStatus(status, 1)],
     });
     const next = applyCardEffects(patchBattleState({ talentEffects: { potionPotency: 2 } }), card, []);
     expect(next.playerStatuses[status]).toBe(1);
@@ -49,33 +53,22 @@ describe("effect resolution boundaries", () => {
   });
 
   it("settles fatal Counterplate retaliation before the next effect inside an enemy Chance branch", () => {
-    const state = patchBattleState({
-      playerHealth: 3,
-      playerMaxHealth: 30,
+    const state = regressionBattle({
+      ...playerHealth(3, 30),
       playerStatuses: { armor: 1 },
       deathsDoorUsed: true,
-      enemyHealth: 90,
-      enemyMaxHealth: 100,
+      ...enemyHealth(90, 100),
       roomScalingMultiplier: 4,
       currentEnemy: { traits: [{ id: "cinder-skin", title: "Cinder Skin", description: "" }] },
       gearEffects: { stunOnArmorLostToAttack: 2 },
-      rng: () => 0.99,
     });
-    const card = makeTestCard({
-      effects: [
-        {
-          kind: "chance",
-          probability: 1,
-          successEffects: [
-            { kind: "remove-enemy-armor", removeAll: true },
-            { kind: "heal", amount: 20 },
-          ],
-          failureEffects: [],
-        },
-      ],
+    const card = makeEffectCard({
+      kind: "chance",
+      probability: 1,
+      successEffects: [{ kind: "remove-enemy-armor", removeAll: true }, cardEffect.heal(20)],
+      failureEffects: [],
     });
     const next = applyEnemyAbility(state, card, []);
-    expect(next.playerHealth).toBe(0);
-    expect(next.enemyHealth).toBe(88);
+    expectBattleState(next, { playerHealth: 0, enemyHealth: 88 });
   });
 });

@@ -4,7 +4,10 @@ import { computeCardPayment } from "@/lib/battle/card-cost-rules";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
-import { patchBattleState } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { regressionBattle, patchBattleState } from "../../fixtures/battle";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("card context regressions", () => {
   it("grants the Burn card Talent discount to Cauterize's utility effects", () => {
@@ -17,19 +20,15 @@ describe("card context regressions", () => {
     });
     expect(computeCardPayment(state, card)).toMatchObject({ effectiveCost: 0, affordable: true });
     const played = playBattleCardResolved(state, card.id, 0).state;
-    expect(played.playerStatuses.poison).toBe(0);
-    expect(played.flags.firstBurnCardFreeUsed).toBe(true);
+    expectBattleState(played, { playerStatuses: { poison: 0 }, flags: { firstBurnCardFreeUsed: true } });
   });
 
   it.each(["venom-arrow"])("%s retains its pooled Archery hit after saving", (id) => {
     const card = cardById[id]!;
-    const state = patchBattleState({
-      rng: () => 0.99,
+    const state = regressionBattle({
       hand: [card],
-      playerHealth: 5,
-      playerMaxHealth: 100,
-      enemyHealth: 200,
-      enemyMaxHealth: 200,
+      ...playerHealth(5, 100),
+      ...enemyHealth(200),
       talentEffects: { consumeHealMultiplier: 0.2, consumeDamageBonusPercent: 20, flatArrowDamage: 2 },
     });
     const played = playBattleCardResolved(state, card.id, 0).state;
@@ -43,7 +42,7 @@ describe("card context regressions", () => {
     const state = patchBattleState({
       playerHealth: 5,
       talentEffects: { consumeHealMultiplier: 0.2 },
-      pendingTurnStartEffects: [{ remainingTurns: 1, effects: [{ kind: "heal", amount: 4 }] }],
+      pendingTurnStartEffects: [{ remainingTurns: 1, effects: [cardEffect.heal(4)] }],
     });
     const resumed = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(state)));
     expect(advanceToPlayerTurn({ ...resumed, rng: () => 0.99 }).playerHealth).toBe(9);
@@ -57,20 +56,15 @@ describe("card context regressions", () => {
         {
           kind: "repeat-over-turns",
           remainingTurns: 1,
-          effects: [
-            { kind: "heal", amount: 4 },
-            { kind: "damage", damageType: "physical", amount: 2 },
-          ],
+          effects: [cardEffect.heal(4), cardEffect.damage("physical", 2)],
         },
       ],
     };
     const played = playBattleCardResolved(
       patchBattleState({
         hand: [card],
-        playerHealth: 5,
-        playerMaxHealth: 100,
-        enemyHealth: 200,
-        enemyMaxHealth: 200,
+        ...playerHealth(5, 100),
+        ...enemyHealth(200),
         talentEffects: { consumeHealMultiplier: 0.2, consumeDamageBonusPercent: 20, flatArrowDamage: 2 },
       }),
       card.id,

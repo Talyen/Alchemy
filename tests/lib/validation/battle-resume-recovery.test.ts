@@ -12,12 +12,12 @@ import { MAX_HAND_SIZE } from "@/lib/game-constants";
 import type { BattleState } from "@/lib/battle";
 import { patchBattleState } from "../../fixtures/battle";
 import { parseActiveRunData } from "../../fixtures/active-run";
+import { enemyHealth } from "../../fixtures/battle-resources";
 
 function resume(overrides: Record<string, unknown> = {}) {
   const saved = {
     ...patchBattleState({
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       currentEnemy: { traits: [] },
       deck: [cardById.slash!],
     }),

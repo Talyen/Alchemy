@@ -10,14 +10,17 @@ import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
 import { resolvePendingBattleReactions } from "@/lib/battle/enemy-attack-damage";
 import { applyEmergencyWishForEmptyDraw } from "@/lib/battle/wish";
 import { applyScaledLeechHealing } from "@/lib/battle/stun-leech-resolution";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { makeTestCard, regressionBattle, type BattleStatePatch } from "../../fixtures/battle";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
+import { damageText } from "../../fixtures/combat-text";
+import { expectCombatText, expectBattleState } from "../../helpers/battle-assertions";
+import { makeDamageCard, makeEffectCard } from "../../fixtures/cards";
 
 function fragileBattle(patch: BattleStatePatch = {}) {
   return regressionBattle({
-    playerHealth: 1,
-    playerMaxHealth: 30,
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
+    ...playerHealth(1, 30),
+    ...enemyHealth(100),
     deathsDoorUsed: true,
     roomScalingMultiplier: 10,
     currentEnemy: { traits: [{ id: "cinder-skin", title: "Cinder Skin", description: "" }] },
@@ -29,19 +32,16 @@ function fragileBattle(patch: BattleStatePatch = {}) {
 
 describe("combat admission, reward, and autoplay regressions", () => {
   it("stops Stun rewards when Stun Insight's Emergency Wish settles fatal retaliation", () => {
-    const card = makeTestCard({ cost: 0, effects: [{ kind: "damage", damageType: "stun", amount: 1 }] });
+    const card = makeDamageCard("stun", 1, { cost: 0 });
     const state = fragileBattle({
       hand: [card],
       enemyStatuses: { stun: 49 },
       talentEffects: { drawOnStun: 1, blockOnStun: 4, nextCardFreeOnStun: true },
     });
     const next = playBattleCardResolved(state, card.id, 0).state;
-    expect(next.playerHealth).toBe(0);
-    expect(next.playerStatuses.block).toBe(0);
-    expect(next.flags.nextCardCostReduction).toBe(0);
+    expectBattleState(next, { playerHealth: 0, playerStatuses: { block: 0 }, flags: { nextCardCostReduction: 0 } });
     const survived = playBattleCardResolved({ ...state, deathsDoorUsed: false }, card.id, 0).state;
-    expect(survived.deathsDoorActive).toBe(true);
-    expect(survived.playerStatuses.block).toBe(4);
+    expectBattleState(survived, { deathsDoorActive: true, playerStatuses: { block: 4 } });
     expect(survived.flags.nextCardCostReduction).toBeGreaterThan(0);
   });
 
@@ -57,9 +57,7 @@ describe("combat admission, reward, and autoplay regressions", () => {
       const next = mode === "tick" ? tickEnemyStatuses(state, texts) : detonateEnemyStatuses(state, ["bleed"], texts);
       expect(next.playerHealth).toBe(0);
       expect(next.gold).toBe(state.gold);
-      expect(texts).toContainEqual(
-        expect.objectContaining({ target: "enemy", kind: "damage", stat: "bleed", amount: 2 }),
-      );
+      expectCombatText(texts, damageText("enemy", "bleed", 2));
     },
   );
 
@@ -76,30 +74,22 @@ describe("combat admission, reward, and autoplay regressions", () => {
       talentEffects: { drawOnStun: 1, leechGoldChance: 100 },
     });
     const next = applyScaledLeechHealing(state, 1, []);
-    expect(next.playerHealth).toBe(0);
-    expect(next.playerStatuses.block).toBe(0);
+    expectBattleState(next, { playerHealth: 0, playerStatuses: { block: 0 } });
     expect(next.gold).toBe(state.gold);
   });
   it("validates the actual hand card when a caller carries a stale effect wrapper", () => {
     const card = makeTestCard({ cost: 0, effects: [{ kind: "remove-harmful-status", amount: 1 }] });
     const state = regressionBattle({ hand: [card] });
-    const stale = { ...card, effects: [{ kind: "heal" as const, amount: 1 }] };
+    const stale = { ...card, effects: [cardEffect.heal(1)] };
     expect(playBattleCardResolved(state, card.id, 0).state).toBe(state);
     expect(canPlayCard(state, stale, 0)).toBe(false);
   });
 
   it("does not count next-turn packets as immediate damage or protection", () => {
-    const delayed = makeTestCard({
-      effects: [
-        {
-          kind: "repeat-over-turns",
-          remainingTurns: 1,
-          effects: [
-            { kind: "damage", damageType: "stun", amount: 2 },
-            { kind: "player-status", status: "block", amount: 4 },
-          ],
-        },
-      ],
+    const delayed = makeEffectCard({
+      kind: "repeat-over-turns",
+      remainingTurns: 1,
+      effects: [cardEffect.damage("stun", 2), cardEffect.playerStatus("block", 4)],
     });
     const state = regressionBattle();
     expect(getImmediateDamage(delayed, state)).toBe(0);
@@ -112,8 +102,7 @@ describe("combat admission, reward, and autoplay regressions", () => {
     const attack = cardById["slash"]!;
     const state = regressionBattle({
       hand: [attack, command],
-      playerHealth: 10,
-      playerMaxHealth: 30,
+      ...playerHealth(10, 30),
       activeCompanion: companionLibrary.pixie,
     });
     expect(getImmediateDefense(command, state)).toBeGreaterThan(0);

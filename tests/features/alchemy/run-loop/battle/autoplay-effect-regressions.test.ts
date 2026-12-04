@@ -4,15 +4,14 @@ import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { cardById, companionLibrary, defaultCompanionBondLevels } from "@/lib/game-data";
 import { findBestPlayableHandCard } from "@/features/alchemy/run-loop/battle/playable-hand";
 import { makeTestCard, patchBattleState } from "../../../../fixtures/battle";
+import { makeDamageCard } from "../../../../fixtures/cards";
+import { playerHealth, enemyHealth, manaPool } from "../../../../fixtures/battle-resources";
 
 function readyBattle(patch: Parameters<typeof patchBattleState>[0]) {
   return patchBattleState({
-    playerHealth: 30,
-    playerMaxHealth: 30,
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
-    mana: 3,
-    maxMana: 3,
+    ...playerHealth(30),
+    ...enemyHealth(100),
+    ...manaPool(3),
     rng: () => 0.99,
     ...patch,
   });
@@ -50,7 +49,7 @@ describe("autoplay effect regressions", () => {
   });
 
   it("recognizes Shadowstep's guaranteed Dodge as defense at low Health", () => {
-    const attack = makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 9 }] });
+    const attack = makeDamageCard("physical", 9);
     const state = readyBattle({ playerHealth: 10, hand: [attack, cardById.shadowstep!] });
     const pick = findBestPlayableHandCard(state)!;
     expect(pick.card.id).toBe("shadowstep");
@@ -72,10 +71,7 @@ describe("autoplay effect regressions", () => {
       activeCompanion: companionLibrary.skeleton,
       talentEffects: { companionBondLevels: { ...defaultCompanionBondLevels, skeleton: 3 } },
       trinketEffects: { companionDamageBonus: 1 },
-      hand: [
-        makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 7 }] }),
-        cardById["pack-tactics"]!,
-      ],
+      hand: [makeDamageCard("physical", 7), cardById["pack-tactics"]!],
     });
     const pick = findBestPlayableHandCard(state)!;
     expect(pick.card.id).toBe("pack-tactics");
@@ -85,7 +81,7 @@ describe("autoplay effect regressions", () => {
   });
 
   it("values Mana Crystals' immediate Mana so a weakened attack does not strand the Crystal", () => {
-    const weak = makeTestCard({ id: "slash", effects: [{ kind: "damage", damageType: "physical", amount: 1 }] });
+    const weak = makeDamageCard("physical", 1, { id: "slash" });
     const state = readyBattle({ mana: 1, hand: [weak, cardById["mana-crystals"]!] });
     const pick = findBestPlayableHandCard(state)!;
     expect(pick.card.id).toBe("mana-crystals");
@@ -95,7 +91,7 @@ describe("autoplay effect regressions", () => {
   });
 
   it("does not spend Mana refreshing Shadowstep when both preparations are already armed", () => {
-    const weak = makeTestCard({ id: "slash", effects: [{ kind: "damage", damageType: "physical", amount: 2 }] });
+    const weak = makeDamageCard("physical", 2, { id: "slash" });
     const state = readyBattle({
       hand: [cardById.shadowstep!, weak],
       flags: { playNextCardTwice: true, dodgeNextAttack: true },

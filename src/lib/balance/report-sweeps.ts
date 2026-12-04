@@ -9,6 +9,7 @@ import {
   getTalentTreeKeywordIds,
   trinketLibrary,
   type BattleCard,
+  type CharacterId,
 } from "@/lib/game-data";
 import { effectsForInstance, generateLootGearChoices, gearBaseItemList } from "@/lib/gear";
 import { gearAffixList } from "@/lib/gear/affix-catalog";
@@ -25,6 +26,7 @@ import {
   IN_CLASS_CARD_GAUNTLET,
   reportCharacterIds,
   REPORT_TIERS,
+  type ReportTier,
 } from "./report-catalog";
 import type { PairedTierRow } from "./report-model";
 import type { ReportRunOptions } from "./report-options";
@@ -44,22 +46,28 @@ function buildRandomDeck(seed: number, size = 10): BattleCard[] {
   return sampleItems(getOfferableCardPoolView(), size, createRunStreamRng(seed, "world"));
 }
 
+// Deck generation can have a different seed namespace. Only the fight identity
+// is shared between the baseline and every variant at a gauntlet stop.
+function* gauntletFights(
+  tier: ReportTier,
+  characterId: CharacterId,
+  namespace: string,
+  gauntlet: ReadonlyArray<{ enemyId: string; depthDelta: number }> = BOON_GAUNTLET,
+  ...seedSuffix: number[]
+) {
+  for (const { enemyId, depthDelta } of gauntlet) {
+    const depth = tier.depthOffset + depthDelta;
+    const seed = balanceScenarioSeed(namespace, tier.preset, characterId, enemyId, depth, ...seedSuffix);
+    yield { characterId, enemyId, depth, preset: tier.preset, seed };
+  }
+}
+
 export function* trinketGroups(options: ReportRunOptions): Iterable<PairedSweepGroup> {
   for (const tier of REPORT_TIERS) {
     for (const characterId of reportCharacterIds()) {
-      for (const scenario of BOON_GAUNTLET) {
-        const depth = tier.depthOffset + scenario.depthDelta;
-        const deckSeed = balanceScenarioSeed("boon-deck", tier.preset, characterId, scenario.enemyId, depth);
-        const fightSeed = balanceScenarioSeed("boon-fight", tier.preset, characterId, scenario.enemyId, depth);
-        const shared = {
-          characterId,
-          enemyId: scenario.enemyId,
-          depth,
-          preset: tier.preset,
-          seed: fightSeed,
-          deck: buildRandomDeck(deckSeed),
-          iterations: options.pairedIterations,
-        };
+      for (const fight of gauntletFights(tier, characterId, "boon-fight")) {
+        const deckSeed = balanceScenarioSeed("boon-deck", tier.preset, characterId, fight.enemyId, fight.depth);
+        const shared = { ...fight, deck: buildRandomDeck(deckSeed), iterations: options.pairedIterations };
         yield {
           reference: { ...shared, trinketIds: [] },
           variants: trinketLibrary.map((trinket) => ({
@@ -149,18 +157,8 @@ export function* inClassCardGroups(options: ReportRunOptions): Iterable<PairedSw
             referenceSide: present ? ("treatment" as const) : ("baseline" as const),
           };
         });
-      for (const scenario of IN_CLASS_CARD_GAUNTLET) {
-        const depth = tier.depthOffset + scenario.depthDelta;
-        const fightSeed = balanceScenarioSeed("card-in-class-fight", tier.preset, characterId, scenario.enemyId, depth);
-        const shared = {
-          characterId,
-          enemyId: scenario.enemyId,
-          depth,
-          preset: tier.preset,
-          seed: fightSeed,
-          trinketIds: [],
-          iterations,
-        };
+      for (const fight of gauntletFights(tier, characterId, "card-in-class-fight", IN_CLASS_CARD_GAUNTLET)) {
+        const shared = { ...fight, trinketIds: [], iterations };
         yield {
           reference: { ...shared, deck: baseDeck },
           variants: variants.map(({ id, deck, referenceSide }) => ({
@@ -194,17 +192,8 @@ export function* talentGroups(options: ReportRunOptions): Iterable<PairedSweepGr
         );
         return { talent, isUnlocked, variantEffects };
       });
-      for (const scenario of BOON_GAUNTLET) {
-        const depth = tier.depthOffset + scenario.depthDelta;
-        const shared = {
-          characterId,
-          enemyId: scenario.enemyId,
-          depth,
-          preset: tier.preset,
-          seed: balanceScenarioSeed("talent-fight", tier.preset, characterId, scenario.enemyId, depth),
-          deck,
-          iterations: options.pairedIterations,
-        };
+      for (const fight of gauntletFights(tier, characterId, "talent-fight")) {
+        const shared = { ...fight, deck, iterations: options.pairedIterations };
         yield {
           reference: { ...shared, talentEffects: baseEffects },
           variants: talentSpecs.map(({ talent, isUnlocked, variantEffects }) => ({
@@ -325,16 +314,8 @@ export function* companionGroups(options: ReportRunOptions): Iterable<PairedSwee
       const absent: typeof specs = [];
       const present: typeof specs = [];
       for (const spec of specs) (spec.alreadyInDeck ? present : absent).push(spec);
-      for (const scenario of BOON_GAUNTLET) {
-        const depth = tier.depthOffset + scenario.depthDelta;
-        const shared = {
-          characterId,
-          enemyId: scenario.enemyId,
-          depth,
-          preset: tier.preset,
-          seed: balanceScenarioSeed("companion-fight", tier.preset, characterId, scenario.enemyId, depth),
-          iterations: options.pairedIterations,
-        };
+      for (const fight of gauntletFights(tier, characterId, "companion-fight")) {
+        const shared = { ...fight, iterations: options.pairedIterations };
         if (absent.length > 0) {
           yield {
             reference: { ...shared, deck },
@@ -371,25 +352,15 @@ export function* gearGroups(options: ReportRunOptions): Iterable<PairedSweepGrou
       const keywords = characters[characterId].keywords;
       const deckSeed = balanceScenarioSeed("gear-deck", tier.preset, characterId);
       const deck = buildClassSimDeck(characterId, tier.preset, deckSeed);
-      for (const scenario of BOON_GAUNTLET) {
-        const depth = tier.depthOffset + scenario.depthDelta;
-        const seed = balanceScenarioSeed("gear-fight", tier.preset, characterId, scenario.enemyId, depth);
-        const shared = {
-          characterId,
-          enemyId: scenario.enemyId,
-          depth,
-          preset: tier.preset,
-          seed,
-          deck,
-          iterations: options.pairedIterations,
-        };
+      for (const fight of gauntletFights(tier, characterId, "gear-fight")) {
+        const shared = { ...fight, deck, iterations: options.pairedIterations };
         const variants = gearBaseItemList.flatMap((item) => {
           const matches =
             keywords.length === 0 ||
             item.affinityKeywords.length === 0 ||
             item.affinityKeywords.some((keyword) => keywords.includes(keyword));
           if (!matches) return [];
-          const rng = createRunStreamRng(seed, "rewards");
+          const rng = createRunStreamRng(fight.seed, "rewards");
           const instance = generateLootGearChoices(
             1,
             rng,
@@ -435,17 +406,8 @@ export function* affixGroups(options: ReportRunOptions): Iterable<PairedSweepGro
           tier.preset,
           balanceScenarioSeed("affix-deck", tier.preset, characterId, deckIndex),
         );
-        for (const scenario of BOON_GAUNTLET) {
-          const depth = tier.depthOffset + scenario.depthDelta;
-          const shared = {
-            characterId,
-            enemyId: scenario.enemyId,
-            depth,
-            preset: tier.preset,
-            deck,
-            seed: balanceScenarioSeed("affix-fight", tier.preset, characterId, scenario.enemyId, depth, deckIndex),
-            iterations: options.pairedIterations,
-          };
+        for (const fight of gauntletFights(tier, characterId, "affix-fight", BOON_GAUNTLET, deckIndex)) {
+          const shared = { ...fight, deck, iterations: options.pairedIterations };
           yield {
             reference: { ...shared, gearEffects: createEmptyGearEffectManifest() },
             variants: tierAffixes.map(({ id, gearEffects }) => ({ id, scenario: { ...shared, gearEffects } })),

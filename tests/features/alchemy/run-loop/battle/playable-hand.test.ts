@@ -8,21 +8,19 @@ import {
   handHasHiddenCard,
 } from "@/features/alchemy/run-loop/battle/playable-hand";
 import { makeTestBattleState, type BattleStatePatch } from "../../../../fixtures/battle";
-import { makeTestCard } from "../../../../fixtures/cards";
+import { makeDamageCard, makeEffectCard, makeTestCard } from "../../../../fixtures/cards";
 import { cardById, type BattleCard, type BattleCardEffect } from "@/lib/game-data";
+import { playerHealth, manaPool } from "../../../../fixtures/battle-resources";
 
-const attack = (id: string, amount: number, cost = 1) =>
-  makeTestCard({ id, cost, effects: [{ kind: "damage", damageType: "physical", amount }] });
+const attack = (id: string, amount: number, cost = 1) => makeDamageCard("physical", amount, { id, cost });
 const weak = attack("weak", 2);
 const strong = attack("strong", 9);
 const guard = makeTestCard({ id: "guard", effects: [{ kind: "player-status", status: "block", amount: 5 }] });
 function battle(hand: BattleCard[], patch: BattleStatePatch = {}) {
   return makeTestBattleState({
     hand,
-    mana: 3,
-    maxMana: 3,
-    playerHealth: 100,
-    playerMaxHealth: 100,
+    ...manaPool(3),
+    ...playerHealth(100),
     enemyHealth: 30,
     ...patch,
   });
@@ -77,7 +75,7 @@ describe("autoplay selection", () => {
 
   it.each(["mana-shield", "crystal-bulwark"])("recognizes %s as Crystal-based defense", (id) => {
     const resourceGuard = cardById[id]!;
-    const state = battle([strong, guard, resourceGuard], { playerHealth: 10, mana: 4, maxMana: 8 });
+    const state = battle([strong, guard, resourceGuard], { playerHealth: 10, ...manaPool(4, 8) });
     expect(findBestPlayableHandCard(state)?.card).toBe(resourceGuard);
   });
 
@@ -109,7 +107,7 @@ describe("autoplay selection", () => {
         successEffects: probability === 0 ? lethal : safe,
         failureEffects: probability === 0 ? safe : lethal,
       };
-      const card = makeTestCard({ effects: [effect] });
+      const card = makeEffectCard(effect);
       const state = battle([card], { playerHealth: 2, deathsDoorUsed: true });
       expect(playBattleCardResolved(state, card.id, 0).state.playerHealth).toBe(2);
       expect(findBestPlayableHandCard(state)?.card).toBe(card);
@@ -133,8 +131,7 @@ describe("autoplay selection", () => {
       for (const repeat of [false, true]) {
         const card = makeTestCard({ effects: repeat ? [cost] : [cost, cost] });
         const state = battle([card], {
-          playerHealth: 1,
-          playerMaxHealth: 30,
+          ...playerHealth(1, 30),
           deathsDoorUsed: true,
           deathsDoorActive,
           playerStatuses: { phoenixFeather: 1 },

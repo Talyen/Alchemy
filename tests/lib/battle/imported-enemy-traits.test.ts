@@ -1,3 +1,4 @@
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { enemyState as stateForEnemy } from "../../fixtures/enemy-battle";
 import { makeDamageCard, makeTestCard as makeEnemyTestCard } from "../../fixtures/cards";
 import { cardById } from "@/lib/game-data";
@@ -16,6 +17,9 @@ import {
   defaultEnemyStatusValues,
   defaultPlayerStatusValues,
 } from "../../fixtures/default-battle-state";
+import { withBattleState } from "../../fixtures/battle";
+import { sequenceRng } from "../../fixtures/rng";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("imported enemy trait damage rules", () => {
   it.each([
@@ -33,10 +37,7 @@ describe("imported enemy trait damage rules", () => {
     ["earth-elemental", "burn"],
   ] as const)("keeps %s's %s defense exclusively on its separate Trait", (id, damageType) => {
     const state = stateForEnemy(id);
-    const withoutDefense = {
-      ...state,
-      currentEnemy: { ...state.currentEnemy, traits: state.currentEnemy.traits.slice(0, 1) },
-    };
+    const withoutDefense = withBattleState(state, { currentEnemy: { traits: state.currentEnemy.traits.slice(0, 1) } });
     expect(getEnemyDamageMultiplier(withoutDefense, damageType)).toBe(1);
   });
 
@@ -85,12 +86,9 @@ describe("imported enemy attack reactions", () => {
   it("adds room-scaled Pyromancy only to Burn hits within the original damage packet", () => {
     const state = stateForEnemy("pyromancer", { roomScalingMultiplier: 2 });
     const card = makeEnemyTestCard({
-      effects: [
-        { kind: "damage", damageType: "burn", amount: 3 },
-        { kind: "damage", damageType: "holy", amount: 3 },
-      ],
+      effects: [cardEffect.damage("burn", 3), cardEffect.damage("holy", 3)],
     });
-    const baseline = applyEnemyAbility({ ...state, currentEnemy: { ...state.currentEnemy, traits: [] } }, card, []);
+    const baseline = applyEnemyAbility(withBattleState(state, { currentEnemy: { traits: [] } }), card, []);
     const result = applyEnemyAbility(state, card, []);
     expect(result.playerHealth).toBe(baseline.playerHealth - 2);
     expect(result.playerStatuses.burn).toBe(baseline.playerStatuses.burn + 2);
@@ -101,7 +99,7 @@ describe("imported enemy attack reactions", () => {
     const hit = makeDamageCard("burn", 1);
     const first = applyEnemyAbility(state, hit, []);
     const repeated = applyEnemyAbility(state, { ...hit, effects: [...hit.effects, ...hit.effects] }, []);
-    const withoutTrait = applyEnemyAbility({ ...first, currentEnemy: { ...first.currentEnemy, traits: [] } }, hit, []);
+    const withoutTrait = applyEnemyAbility(withBattleState(first, { currentEnemy: { traits: [] } }), hit, []);
     const second = applyEnemyAbility(first, hit, []);
     expect(first.playerStatuses.burn).toBeGreaterThan(0);
     expect(second.playerHealth).toBe(withoutTrait.playerHealth);
@@ -117,19 +115,16 @@ describe("imported enemy attack reactions", () => {
     const first = applyEnemyAbility(state, makeDamageCard(damageType, 4), []);
     const second = applyEnemyAbility(first, makeDamageCard(damageType, 4), []);
     expect(first.playerHealth).toBe(92);
-    expect(second.playerHealth).toBe(88);
-    expect(second.flags.enemyFirstHitDoubleUsed).toBe(true);
+    expectBattleState(second, { playerHealth: 88, flags: { enemyFirstHitDoubleUsed: true } });
   });
 
   it("does not consume Bandit's first-hit modifier on a dodged packet", () => {
-    let calls = 0;
     const state = stateForEnemy("bandit", {
-      rng: () => (calls++ === 0 ? 0 : 0.99),
+      rng: sequenceRng(0),
     });
     const dodged = applyEnemyAbility(state, makeDamageCard("physical", 4), []);
     const landed = applyEnemyAbility(dodged, makeDamageCard("physical", 4), []);
-    expect(dodged.playerHealth).toBe(100);
-    expect(dodged.flags.enemyFirstHitDoubleUsed).toBe(false);
+    expectBattleState(dodged, { playerHealth: 100, flags: { enemyFirstHitDoubleUsed: false } });
     expect(landed.playerHealth).toBe(92);
   });
 
@@ -138,12 +133,13 @@ describe("imported enemy attack reactions", () => {
       playerStatuses: defaultPlayerStatusValues({ block: 10 }),
     });
     const result = applyEnemyAbility(state, makeDamageCard("physical", 4), []);
-    expect(result.playerStatuses.block).toBe(2);
-    expect(result.playerHealth).toBe(100);
-    expect(result.flags.enemyFirstHitDoubleUsed).toBe(true);
+    expectBattleState(result, {
+      playerStatuses: { block: 2 },
+      playerHealth: 100,
+      flags: { enemyFirstHitDoubleUsed: true },
+    });
     const second = applyEnemyAbility(result, makeDamageCard("physical", 4), []);
-    expect(second.playerHealth).toBe(98);
-    expect(second.playerStatuses.block).toBe(0);
+    expectBattleState(second, { playerHealth: 98, playerStatuses: { block: 0 } });
   });
 
   it("doubles Ogre Block removal and gives Giant Snake's poison an extra strip", () => {
@@ -161,18 +157,15 @@ describe("imported enemy attack reactions", () => {
       makeDamageCard("poison", 3),
       [],
     );
-    expect(ogre.playerStatuses.block).toBe(2);
-    expect(ogre.playerHealth).toBe(100);
-    expect(snake.playerStatuses.block).toBe(1);
-    expect(snake.playerHealth).toBe(100);
+    expectBattleState(ogre, { playerStatuses: { block: 2 }, playerHealth: 100 });
+    expectBattleState(snake, { playerStatuses: { block: 1 }, playerHealth: 100 });
   });
 
   it("keeps Block when Gut Punch neutralizes Giant Snake's Venom Fangs", () => {
     const state = stateForEnemy("giant-snake", { playerStatuses: defaultPlayerStatusValues({ block: 5 }) });
     state.flags.gutPunchReduction = 2;
     const result = applyEnemyAbility(state, cardById["venom-fangs"]!, []);
-    expect(result.flags.gutPunchReduction).toBe(0);
-    expect(result.playerStatuses.block).toBe(5);
+    expectBattleState(result, { flags: { gutPunchReduction: 0 }, playerStatuses: { block: 5 } });
     expect(result.playerHealth).toBe(state.playerHealth);
   });
 
@@ -182,8 +175,7 @@ describe("imported enemy attack reactions", () => {
       talentEffects: { ...stateForEnemy("pyromancer").talentEffects, burnDamageReduction: 4 },
     });
     const result = applyEnemyAbility(state, makeDamageCard("burn", 3), []);
-    expect(result.playerHealth).toBe(100);
-    expect(result.playerStatuses.block).toBe(1);
+    expectBattleState(result, { playerHealth: 100, playerStatuses: { block: 1 } });
   });
 
   it("applies Burn resistance to unblocked Pyromancer attacks", () => {
@@ -260,8 +252,7 @@ describe("imported enemy attack reactions", () => {
       gearEffects: { ...base.gearEffects, goldOnKill: 3 },
     });
     const playerHealResult = applyHealingWithCombatText(playerHealState, 1, []);
-    expect(playerHealResult.enemyHealth).toBe(0);
-    expect(playerHealResult.gold).toBe(3);
+    expectBattleState(playerHealResult, { enemyHealth: 0, gold: 3 });
 
     const enemyHealResult = processEnemyRegeneration(
       stateForEnemy("blood-countess", { enemyHealth: 90, enemyRegeneration: 3 }),
@@ -285,8 +276,7 @@ describe("imported enemy attack reactions", () => {
       makeDamageCard("physical", 10),
       [],
     );
-    expect(result.flags.enemyBrawlerDamagePenalty).toBe(false);
-    expect(result.playerHealth).toBe(95);
+    expectBattleState(result, { flags: { enemyBrawlerDamagePenalty: false }, playerHealth: 95 });
   });
 
   it("Crimson Pulse strikes every third turn without selecting an ability", () => {
@@ -303,18 +293,15 @@ describe("native enemy identities", () => {
 
   it("Hollow Frame blocks direct and delayed Leech, including Leech rewards, while preserving damage", () => {
     const state = stateForEnemy("skeleton", { playerHealth: 50 });
-    const withRewards = {
-      ...state,
-      talentEffects: { ...state.talentEffects, leechHealingBonus: 10 },
-      gearEffects: { ...state.gearEffects, leechBlockChance: 100 },
-    };
+    const withRewards = withBattleState(state, {
+      talentEffects: { leechHealingBonus: 10 },
+      gearEffects: { leechBlockChance: 100 },
+    });
     const effect = { kind: "damage", damageType: "bleed", amount: 8, lifesteal: true } as const;
     const card = makeEnemyTestCard({ effects: [effect] });
     const texts: Parameters<typeof applyEnemyAbility>[2] = [];
     const hit = dealDamageToEnemy(withRewards, card, effect, texts);
-    expect(hit.enemyHealth).toBe(92);
-    expect(hit.playerHealth).toBe(50);
-    expect(hit.playerStatuses.block).toBe(0);
+    expectBattleState(hit, { enemyHealth: 92, playerHealth: 50, playerStatuses: { block: 0 } });
     const ticked = tickEnemyStatuses(hit, texts);
     expect(ticked.enemyHealth).toBeLessThan(hit.enemyHealth);
     expect(ticked.playerHealth).toBe(50);
@@ -325,8 +312,7 @@ describe("native enemy identities", () => {
     const effect = { kind: "damage", damageType: "physical", amount: 8, lifesteal: true } as const;
     const card = makeEnemyTestCard({ effects: [effect] });
     const result = dealDamageToEnemy(stateForEnemy("skeleton", { playerHealth: 50, enemyHealth: 1 }), card, effect, []);
-    expect(result.enemyHealth).toBe(0);
-    expect(result.playerHealth).toBe(50);
+    expectBattleState(result, { enemyHealth: 0, playerHealth: 50 });
   });
 
   it("Pilfer transfers one Block before the attack and pays depletion rewards", () => {
@@ -334,14 +320,8 @@ describe("native enemy identities", () => {
       playerHealth: 50,
       playerStatuses: defaultPlayerStatusValues({ block: 1 }),
     });
-    const result = applyEnemyAbility(
-      { ...state, talentEffects: { ...state.talentEffects, blockDepletedHeal: 2 } },
-      attack,
-      [],
-    );
-    expect(result.enemyMitigation.block).toBe(1);
-    expect(result.playerStatuses.block).toBe(0);
-    expect(result.playerHealth).toBe(44);
+    const result = applyEnemyAbility(withBattleState(state, { talentEffects: { blockDepletedHeal: 2 } }), attack, []);
+    expectBattleState(result, { enemyMitigation: { block: 1 }, playerStatuses: { block: 0 }, playerHealth: 44 });
   });
 
   it("Pilfer cannot create Block from nothing or steal on a defensive ability", () => {
@@ -349,7 +329,7 @@ describe("native enemy identities", () => {
     const state = stateForEnemy("goblin", { playerStatuses: defaultPlayerStatusValues({ block: 5 }) });
     const defensive = applyEnemyAbility(state, cardById.block, []);
     const withoutTrait = applyEnemyAbility(
-      { ...state, currentEnemy: { ...state.currentEnemy, traits: [] } },
+      withBattleState(state, { currentEnemy: { traits: [] } }),
       cardById.block,
       [],
     );
@@ -360,11 +340,9 @@ describe("native enemy identities", () => {
   it("Pilfer steals before every hit, including Dodged hits", () => {
     const state = stateForEnemy("goblin", { playerStatuses: defaultPlayerStatusValues({ block: 20 }) });
     const result = applyEnemyAbility(state, { ...attack, effects: [...attack.effects, ...attack.effects] }, []);
-    expect(result.enemyMitigation.block).toBe(2);
-    expect(result.playerStatuses.block).toBe(2);
+    expectBattleState(result, { enemyMitigation: { block: 2 }, playerStatuses: { block: 2 } });
     const dodged = applyEnemyAbility({ ...state, rng: () => 0 }, attack, []);
-    expect(dodged.playerStatuses.block).toBe(19);
-    expect(dodged.enemyMitigation.block).toBe(1);
+    expectBattleState(dodged, { playerStatuses: { block: 19 }, enemyMitigation: { block: 1 } });
   });
 
   it("Snap Shut grants Block on landed hits and never after misses or utility", () => {
@@ -372,11 +350,7 @@ describe("native enemy identities", () => {
     expect(applyEnemyAbility(state, attack, []).enemyMitigation.block).toBe(1);
     expect(applyEnemyAbility({ ...state, rng: () => 0 }, attack, []).enemyMitigation.block).toBe(0);
     const defensive = applyEnemyAbility(state, cardById.block, []);
-    const baseline = applyEnemyAbility(
-      { ...state, currentEnemy: { ...state.currentEnemy, traits: [] } },
-      cardById.block,
-      [],
-    );
+    const baseline = applyEnemyAbility(withBattleState(state, { currentEnemy: { traits: [] } }), cardById.block, []);
     expect(defensive.enemyMitigation.block).toBe(baseline.enemyMitigation.block);
   });
 
@@ -408,7 +382,7 @@ describe("native enemy identities", () => {
     );
     expect(resisted.enemyHealth).toBe(51);
     const selfResisted = dealSelfDamage(
-      { ...state, talentEffects: { ...state.talentEffects, poisonDamageReduction: 100 } },
+      withBattleState(state, { talentEffects: { poisonDamageReduction: 100 } }),
       3,
       "poison",
       [],
@@ -417,8 +391,7 @@ describe("native enemy identities", () => {
     expect(selfResisted.state.enemyHealth).toBe(51);
     expect(applyEnemyAbility(state, attack, []).enemyHealth).toBe(50);
     const lethal = applyEnemyAbility({ ...state, playerHealth: 1, deathsDoorUsed: true }, poison, []);
-    expect(lethal.playerHealth).toBe(0);
-    expect(lethal.enemyHealth).toBe(50);
+    expectBattleState(lethal, { playerHealth: 0, enemyHealth: 50 });
   });
 
   it("Cold Embrace heals 3 only on becoming Frozen, respecting the Health cap", () => {
@@ -465,9 +438,7 @@ describe("native enemy identities", () => {
       attack,
       [],
     );
-    expect(result.enemyHealth).toBe(53);
-    expect(result.playerHealth).toBe(92);
-    expect(result.playerStatuses.forge).toBe(2);
+    expectBattleState(result, { enemyHealth: 53, playerHealth: 92, playerStatuses: { forge: 2 } });
   });
 
   it("Soul Harvest chooses and resolves Purge for each landed hit without Leech", () => {
@@ -496,8 +467,7 @@ describe("native enemy identities", () => {
       attack,
       [],
     );
-    expect(result.playerStatuses.forge).toBe(2);
-    expect(result.enemyHealth).toBe(49);
+    expectBattleState(result, { playerStatuses: { forge: 2 }, enemyHealth: 49 });
   });
 
   it("Mud Elemental starts with the existing one-Health regeneration", () => {

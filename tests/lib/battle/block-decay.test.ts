@@ -3,22 +3,20 @@ import { endPlayerTurn } from "@/lib/battle/enemy-turn";
 import type { BattleState } from "@/lib/battle/types";
 import { defaultTalentEffects } from "@/lib/battle";
 import { ENCOUNTER_TRAITS } from "@/lib/content-systems/encounter-traits";
-import { patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { regressionBattle, type BattleStatePatch } from "../../fixtures/battle";
 import { defaultTrinketManifest } from "../../fixtures/default-battle-state";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, enemyHealth, manaPool } from "../../fixtures/battle-resources";
 
 function makeState(overrides: BattleStatePatch = {}): BattleState {
-  return patchBattleState({
+  return regressionBattle({
     currentEnemy: { abilityIds: ["slash", "bash", "sunder"] },
-    rng: () => 0.99,
-    playerHealth: 30,
-    playerMaxHealth: 30,
+    ...playerHealth(30),
     playerStatuses: { block: 10 },
-    enemyHealth: 30,
-    enemyMaxHealth: 30,
+    ...enemyHealth(30),
     enemyStatuses: {},
     deck: [],
-    mana: 4,
-    maxMana: 4,
+    ...manaPool(4),
     talentEffects: defaultTalentEffects,
     ...overrides,
   });
@@ -29,24 +27,21 @@ describe("block decay timing", () => {
     const state = makeState({ playerStatuses: { block: 10 } });
     const result = endPlayerTurn(state);
 
-    expect(result.state.playerHealth).toBe(30);
-    expect(result.state.playerStatuses.block).toBe(4);
+    expectBattleState(result.state, { playerHealth: 30, playerStatuses: { block: 4 } });
   });
 
   it("block decays when no damage is taken", () => {
     const state = makeState({ enemyCC: { stunSkipTurns: 1, freezeSkipTurns: 0, cooldown: 0 } });
     const result = endPlayerTurn(state);
 
-    expect(result.state.playerHealth).toBe(30);
-    expect(result.state.playerStatuses.block).toBe(5);
+    expectBattleState(result.state, { playerHealth: 30, playerStatuses: { block: 5 } });
   });
 
   it("block absorbs partial damage then decays remainder", () => {
     const state = makeState({ playerStatuses: { block: 3 } });
     const result = endPlayerTurn(state);
 
-    expect(result.state.playerHealth).toBe(30);
-    expect(result.state.playerStatuses.block).toBe(0);
+    expectBattleState(result.state, { playerHealth: 30, playerStatuses: { block: 0 } });
   });
 
   it("block decays during turn transition after enemy phase completes", () => {
@@ -55,8 +50,7 @@ describe("block decay timing", () => {
     });
     const result = endPlayerTurn(state);
 
-    expect(result.state.playerHealth).toBe(30);
-    expect(result.state.playerStatuses.block).toBe(3);
+    expectBattleState(result.state, { playerHealth: 30, playerStatuses: { block: 3 } });
   });
 
   it("does not trigger Ironwood Buckler when Block is decayed or preserved", () => {
@@ -74,8 +68,7 @@ describe("block decay timing", () => {
     );
 
     expect(decayed.state.playerStatuses.thorns).toBe(0);
-    expect(preserved.state.playerStatuses.block).toBe(10);
-    expect(preserved.state.playerStatuses.thorns).toBe(0);
+    expectBattleState(preserved.state, { playerStatuses: { block: 10, thorns: 0 } });
   });
 
   it("enemy block decays at the start of the enemy phase after the player had an attack window", () => {

@@ -1,18 +1,20 @@
-import { makeDamageCard } from "../../fixtures/cards";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { makeEffectCard, makeDamageCard } from "../../fixtures/cards";
 import { describe, expect, it } from "vitest";
-import { dealDamage, makeTestCard, patchBattleState, regressionBattle } from "../../fixtures/battle";
+import { withBattleState, dealDamage, patchBattleState, regressionBattle } from "../../fixtures/battle";
 import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
 import { applyCardEffects } from "@/lib/battle/effect-handlers";
 import { processCompanionTurnStart } from "@/lib/battle/companion";
 import { repeatUniqueCardDamage } from "@/lib/battle/unique-card-effects";
 import { applyHealingWithCombatText } from "@/lib/battle/player-rewards";
 import { companionLibrary } from "@/lib/game-data";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, manaPool, enemyHealth } from "../../fixtures/battle-resources";
 
 describe("combat reward sources", () => {
   it("Blood Debt grants Gold for Health restored by queued Bleed Leech", () => {
     const state = patchBattleState({
-      playerHealth: 10,
-      playerMaxHealth: 26,
+      ...playerHealth(10, 26),
       enemyStatuses: { bleed: 4 },
       pendingBleedLeechHealing: 4,
       talentEffects: { leechGoldChance: 100 },
@@ -25,8 +27,7 @@ describe("combat reward sources", () => {
   it("Mana Siphon and Siphoning gear reward Poison Leech", () => {
     const state = patchBattleState({
       rng: () => 0,
-      mana: 0,
-      maxMana: 5,
+      ...manaPool(0, 5),
       playerHealth: 10,
       enemyStatuses: { poison: 4 },
       talentEffects: { poisonLeechChance: 100, manaOnLeechChance: 100 },
@@ -37,12 +38,11 @@ describe("combat reward sources", () => {
 
   it("direct Leech grants each Mana reward once even at full Health", () => {
     const state = regressionBattle({
-      mana: 0,
-      maxMana: 5,
+      ...manaPool(0, 5),
       talentEffects: { manaOnLeechChance: 100 },
       gearEffects: { manaOnLeechChance: 100 },
     });
-    const card = makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 4, lifesteal: true }] });
+    const card = makeEffectCard(cardEffect.damage("physical", 4, { lifesteal: true }));
     expect(dealDamage(state, card).mana).toBe(2);
   });
 
@@ -55,7 +55,7 @@ describe("combat reward sources", () => {
       talentEffects: { forgeBurningBonusChance: 100, forgeBonusChance: 100, forgeLowHealthBonusChance: 100 },
       gearEffects: { goldGrantsForgeAndHoly: 1 },
     });
-    const result = applyCardEffects(state, makeTestCard({ effects: [{ kind: "gain-gold", amount: 5 }] }), []);
+    const result = applyCardEffects(state, makeEffectCard(cardEffect.gainGold(5)), []);
     expect(result.playerStatuses.forge).toBe(4);
     expect(result.gold).toBe(state.gold + 5);
     expect(result.enemyHealth).toBe(state.enemyHealth);
@@ -64,23 +64,18 @@ describe("combat reward sources", () => {
 
   it("Second Wind cannot cancel Companion attack healing", () => {
     const state = regressionBattle({
-      enemyHealth: 51,
-      enemyMaxHealth: 100,
+      ...enemyHealth(51, 100),
       currentEnemy: { traits: [{ id: "second-wind", title: "Second Wind", description: "" }] },
       activeCompanion: companionLibrary.bear,
       talentEffects: { companionDamage: 2 },
       gearEffects: { healOnCompanionAttack: 2 },
-      playerHealth: 4,
-      playerMaxHealth: 30,
+      ...playerHealth(4, 30),
     });
     const result = processCompanionTurnStart(state, []);
     expect(result.flags.secondWindTriggered).toBe(true);
     expect(result.enemyHealth).toBeGreaterThan(state.enemyHealth);
     expect(result.playerHealth).toBe(6);
-    const blocked = processCompanionTurnStart(
-      { ...state, enemyMitigation: { ...state.enemyMitigation, block: 100 } },
-      [],
-    );
+    const blocked = processCompanionTurnStart(withBattleState(state, { enemyMitigation: { block: 100 } }), []);
     expect(blocked.playerHealth).toBe(4);
   });
 });
@@ -102,24 +97,18 @@ describe("combat healing regressions", () => {
 
   it("gear-repeated explicit card Leech triggers Clean Slate", () => {
     const state = regressionBattle({
-      playerHealth: 29,
-      playerMaxHealth: 30,
+      ...playerHealth(29, 30),
       playerStatuses: { poison: 3 },
       talentEffects: { cleanseOnCardOverheal: true, nextHolyFreeOnCleanse: true },
     });
-    const card = makeTestCard({
-      effects: [{ kind: "damage", damageType: "physical", amount: 6, lifesteal: true }],
-    });
+    const card = makeEffectCard(cardEffect.damage("physical", 6, { lifesteal: true }));
     const result = repeatUniqueCardDamage(state, card, []);
-    expect(result.playerHealth).toBe(30);
-    expect(result.playerStatuses.poison).toBe(0);
-    expect(result.flags.nextHolyCardFree).toBe(true);
+    expectBattleState(result, { playerHealth: 30, playerStatuses: { poison: 0 }, flags: { nextHolyCardFree: true } });
   });
 
   it("Profane Blood triggers Second Wind on a surviving half-Health crossing", () => {
     const state = patchBattleState({
-      enemyHealth: 51,
-      enemyMaxHealth: 100,
+      ...enemyHealth(51, 100),
       playerHealth: 10,
       currentEnemy: {
         traits: [

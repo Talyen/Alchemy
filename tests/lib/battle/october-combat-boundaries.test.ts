@@ -3,16 +3,15 @@ import { cardById, computeTalentEffects } from "@/lib/game-data";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { tickPlayerStatuses } from "@/lib/battle/status-ticks";
 import { dealSelfDamage } from "@/lib/battle/status-helpers";
-import { patchBattleState } from "../../fixtures/battle";
+import { regressionBattle, patchBattleState } from "../../fixtures/battle";
+import { enemyHealth, playerHealth } from "../../fixtures/battle-resources";
 
 describe("current combat boundaries", () => {
   it("Sniff Out receives Archery damage bonuses and Trophy Shot's kill reward", () => {
     const card = cardById["sniff-out"]!;
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card],
-      enemyHealth: 4,
-      enemyMaxHealth: 40,
-      rng: () => 0.99,
+      ...enemyHealth(4, 40),
       gearEffects: { flatArrowDamage: 2 },
       talentEffects: computeTalentEffects({ archery: ["archery-hail", "archery-trophy-shot"] }),
       flags: { archeryCardsPlayedThisTurn: 1 },
@@ -27,8 +26,7 @@ describe("current combat boundaries", () => {
     "%s ticks and typed self-damage apply resistance before elemental Armor",
     (status) => {
       const state = patchBattleState({
-        playerHealth: 30,
-        playerMaxHealth: 30,
+        ...playerHealth(30),
         playerStatuses: { [status]: 10, armor: 5 },
         talentEffects: { armorMitigatesBurn: true, armorMitigatesBleed: true },
         gearEffects: { resistBurn: 50, resistBleed: 50 },

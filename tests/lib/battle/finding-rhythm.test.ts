@@ -8,7 +8,8 @@ import { processEnemyDamageEffect } from "@/lib/battle/enemy-attack-damage";
 import { tickPlayerStatuses } from "@/lib/battle/status-ticks";
 import { EFFECT_APPLY_BY_KIND } from "@/lib/battle/effect-handlers/registry";
 import { dealSelfDamage } from "@/lib/battle/status-helpers";
-import { dealDamage, incomingPhysical, makeTestCard } from "../../fixtures/battle";
+import { withBattleState, dealDamage, incomingPhysical, makeTestCard } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 function rhythmState() {
   return incomingPhysical({ rng: () => 0.99, talentEffects: { dodgeChanceOnHostileDamage: 5 } });
@@ -21,10 +22,9 @@ describe("Finding Rhythm", () => {
     const second = applyEnemyAbility(first, makeDamageCard("physical", 8), []);
     expect(first.dodgeChanceFromDamage).toBe(5);
     expect(second.dodgeChanceFromDamage).toBe(10);
-    const nextTurn = endPlayerTurn({
-      ...second,
-      currentEnemy: { ...second.currentEnemy, abilityIds: ["block", "bash", "slash"] },
-    }).state;
+    const nextTurn = endPlayerTurn(
+      withBattleState(second, { currentEnemy: { abilityIds: ["block", "bash", "slash"] } }),
+    ).state;
     expect(nextTurn.dodgeChanceFromDamage).toBe(15);
     expect(state.dodgeChanceFromDamage).toBe(0);
   });
@@ -39,75 +39,61 @@ describe("Finding Rhythm", () => {
       makeDamageCard("physical", [1, 1, 1]),
       [],
     );
-    expect(result.playerDodgeCount).toBe(1);
-    expect(result.dodgeChanceFromDamage).toBe(5);
-    expect(result.playerHealth).toBe(98);
+    expectBattleState(result, { playerDodgeCount: 1, dodgeChanceFromDamage: 5, playerHealth: 98 });
   });
 
   it("counts separate harmful status ticks and enemy pulses even though neither can be Dodged", () => {
     const state = rhythmState();
-    const dotted = tickPlayerStatuses(
-      { ...state, playerStatuses: { ...state.playerStatuses, burn: 2, poison: 2, bleed: 2 } },
-      [],
-    );
-    expect(dotted.dodgeChanceFromDamage).toBe(15);
-    expect(dotted.playerDodgeCount).toBe(0);
+    const dotted = tickPlayerStatuses(withBattleState(state, { playerStatuses: { burn: 2, poison: 2, bleed: 2 } }), []);
+    expectBattleState(dotted, { dodgeChanceFromDamage: 15, playerDodgeCount: 0 });
     const pulse = processEnemyDamageEffect(
       { ...dotted, rng: () => 0 },
       { kind: "damage", damageType: "holy", amount: 1 },
       [],
     );
-    expect(pulse.dodgeChanceFromDamage).toBe(20);
-    expect(pulse.playerDodgeCount).toBe(0);
+    expectBattleState(pulse, { dodgeChanceFromDamage: 20, playerDodgeCount: 0 });
   });
 
   it("does not count Block, Armor, resistance, or flat reduction that fully prevents Health damage", () => {
     const state = rhythmState();
     for (const protectedState of [
-      { ...state, playerStatuses: { ...state.playerStatuses, block: 100 } },
-      { ...state, playerStatuses: { ...state.playerStatuses, armor: 100 } },
-      { ...state, gearEffects: { ...state.gearEffects, resistPhysical: 100 } },
-      { ...state, talentEffects: { ...state.talentEffects, physicalDamageReduction: 100 } },
+      withBattleState(state, { playerStatuses: { block: 100 } }),
+      withBattleState(state, { playerStatuses: { armor: 100 } }),
+      withBattleState(state, { gearEffects: { resistPhysical: 100 } }),
+      withBattleState(state, { talentEffects: { physicalDamageReduction: 100 } }),
     ]) {
       const result = applyEnemyAbility(protectedState, makeDamageCard("physical", 8), []);
-      expect(result.playerHealth).toBe(100);
-      expect(result.dodgeChanceFromDamage).toBe(0);
+      expectBattleState(result, { playerHealth: 100, dodgeChanceFromDamage: 0 });
     }
   });
 
   it("excludes self-damage", () => {
     const state = rhythmState();
     const damaged = dealSelfDamage(state, 5, "health", []).state;
-    expect(damaged.playerHealth).toBe(95);
-    expect(damaged.dodgeChanceFromDamage).toBe(0);
+    expectBattleState(damaged, { playerHealth: 95, dodgeChanceFromDamage: 0 });
     expect(applyPlayerCombatDamage(state, 5, "self").dodgeChanceFromDamage).toBe(0);
     const paid = EFFECT_APPLY_BY_KIND["lose-health"](state, makeTestCard(), { kind: "lose-health", amount: 5 }, 1, []);
-    expect(paid.playerHealth).toBe(95);
-    expect(paid.dodgeChanceFromDamage).toBe(0);
+    expectBattleState(paid, { playerHealth: 95, dodgeChanceFromDamage: 0 });
   });
 
   it("counts damage before Phoenix Feather recovery and Death's Door protection", () => {
     const state = rhythmState();
     const feather = applyPlayerCombatDamage(
-      { ...state, playerHealth: 5, playerStatuses: { ...state.playerStatuses, phoenixFeather: 1 } },
+      withBattleState(state, { playerHealth: 5, playerStatuses: { phoenixFeather: 1 } }),
       10,
       "hostile",
     );
-    expect(feather.playerHealth).toBe(30);
-    expect(feather.dodgeChanceFromDamage).toBe(5);
+    expectBattleState(feather, { playerHealth: 30, dodgeChanceFromDamage: 5 });
     const door = applyPlayerCombatDamage({ ...state, playerHealth: 1 }, 10, "hostile");
-    expect(door.playerHealth).toBe(1);
-    expect(door.dodgeChanceFromDamage).toBe(5);
+    expectBattleState(door, { playerHealth: 1, dodgeChanceFromDamage: 5 });
   });
 
   it("clears on victory or defeat", () => {
     const state = { ...rhythmState(), dodgeChanceFromDamage: 20, enemyHealth: 1 };
     const victory = dealDamage(state, makeDamageCard("physical", 5));
-    expect(victory.enemyHealth).toBe(0);
-    expect(victory.dodgeChanceFromDamage).toBe(0);
+    expectBattleState(victory, { enemyHealth: 0, dodgeChanceFromDamage: 0 });
     const defeat = applyPlayerCombatDamage({ ...state, playerHealth: 1, deathsDoorUsed: true }, 10, "hostile");
-    expect(defeat.playerHealth).toBe(0);
-    expect(defeat.dodgeChanceFromDamage).toBe(0);
+    expectBattleState(defeat, { playerHealth: 0, dodgeChanceFromDamage: 0 });
   });
 
   it("has no separate stack cap, clears on Dodge, and starts each battle empty", () => {

@@ -10,17 +10,20 @@ import { endPlayerTurn } from "@/lib/battle/enemy-turn";
 import type { CombatTextEvent } from "@/lib/battle/types";
 import { cardById, computeTalentEffects } from "@/lib/game-data";
 import { MAX_HAND_SIZE } from "@/lib/game-constants";
-import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { regressionBattle, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { enemyHealth } from "../../fixtures/battle-resources";
+import { expectCombatText } from "../../helpers/battle-assertions";
+import { statusText } from "../../fixtures/combat-text";
+import { makeDamageCard } from "../../fixtures/cards";
 
 const drawnCard = cardById["tithe"]!;
-const drawText = (amount: number) => ({ target: "player", kind: "status", stat: "draw", amount });
+const drawText = (amount: number) => statusText("player", "draw", amount);
 
 describe("triggered card draw feedback", () => {
   it("reports Thaw Dividend when the enemy's last Frozen turn expires", () => {
     const state = patchBattleState({
       deck: [cardById.slash!],
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       enemyCC: { freezeSkipTurns: 1 },
       talentEffects: { drawOnThaw: 1 },
     });
@@ -32,18 +35,16 @@ describe("triggered card draw feedback", () => {
 
   it("reports the Companion drawn by a critical Archery hit", () => {
     const card = cardById["bounty-shot"]!;
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card],
       deck: [cardById["wolf-companion"]!],
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       flags: { nextHitCrit: true },
       gearEffects: { archeryCritDrawsCompanion: 1 },
-      rng: () => 0.99,
     });
     const result = playBattleCardResolved(state, card.id, 0);
     expect(result.state.hand).toEqual([expect.objectContaining({ id: "wolf-companion" })]);
-    expect(result.combatTexts).toContainEqual(expect.objectContaining(drawText(1)));
+    expectCombatText(result.combatTexts, drawText(1));
   });
 
   it("reports the Archery card drawn on Dodge", () => {
@@ -53,19 +54,15 @@ describe("triggered card draw feedback", () => {
       rng: () => 0,
     });
     const texts: CombatTextEvent[] = [];
-    const next = applyEnemyAbility(
-      state,
-      makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 2 }] }),
-      texts,
-    );
+    const next = applyEnemyAbility(state, makeDamageCard("physical", 2), texts);
     expect(next.hand).toEqual([expect.objectContaining({ id: "bounty-shot" })]);
-    expect(texts).toContainEqual(expect.objectContaining(drawText(1)));
+    expectCombatText(texts, drawText(1));
   });
 
   it.each(["eagle-eye", "hunters-bond", "archery-gear"])("reports %s card-play draws", (source) => {
     const companion = source === "hunters-bond";
     const card = cardById[companion ? "wolf-companion" : "bounty-shot"]!;
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card],
       deck: [drawnCard],
       enemyCC: { stunSkipTurns: 1 },
@@ -77,11 +74,10 @@ describe("triggered card draw feedback", () => {
             : {},
       ),
       gearEffects: { archeryDrawChance: source === "archery-gear" ? 100 : 0 },
-      rng: () => 0.99,
     });
     const result = playBattleCardResolved(state, card.id, 0);
     expect(result.state.hand).toEqual([expect.objectContaining({ id: drawnCard.id })]);
-    expect(result.combatTexts).toContainEqual(expect.objectContaining(drawText(1)));
+    expectCombatText(result.combatTexts, drawText(1));
   });
 
   it.each([0, MAX_HAND_SIZE])("reports Wish draws with %i cards in hand", (handSize) => {
@@ -95,20 +91,18 @@ describe("triggered card draw feedback", () => {
     const texts: CombatTextEvent[] = [];
     const next = applyWishEffect(state, undefined, 1, texts);
     expect(next.hand.length + next.pendingHandCards.length).toBe(handSize + 2);
-    expect(texts).toContainEqual(expect.objectContaining(drawText(2)));
+    expectCombatText(texts, drawText(2));
   });
 
   it.each(["attack", "follow-up", "tick", "detonation"])("reports Bloodrush draws from a Bleed %s", (source) => {
     const card = cardById["serrated-arrowhead"]!;
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: source === "attack" ? [card] : [],
       deck: [drawnCard],
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       enemyCC: { stunSkipTurns: source === "attack" ? 1 : 0 },
       enemyStatuses: { bleed: source === "attack" ? 0 : 2 },
       talentEffects: { drawOnBleedDamageChance: 100 },
-      rng: () => 0.99,
     });
     const texts: CombatTextEvent[] = [];
     const result = source === "attack" ? playBattleCardResolved(state, card.id, 0) : null;
@@ -120,7 +114,7 @@ describe("triggered card draw feedback", () => {
           ? tickEnemyStatuses(state, texts)
           : detonateEnemyStatuses(state, ["bleed"], texts));
     expect(next.hand).toEqual([expect.objectContaining({ id: drawnCard.id })]);
-    expect(result?.combatTexts ?? texts).toContainEqual(expect.objectContaining(drawText(1)));
+    expectCombatText(result?.combatTexts ?? texts, drawText(1));
   });
 
   it.each([0, MAX_HAND_SIZE])("reports Radiant Guard's Holy draw with %i cards in hand", (handSize) => {
@@ -132,32 +126,30 @@ describe("triggered card draw feedback", () => {
     const texts: CombatTextEvent[] = [];
     const next = addPlayerStatusWithCombatText(state, "block", 2, texts);
     expect(next.hand.length + next.pendingHandCards.length).toBe(handSize + 1);
-    expect(texts).toContainEqual(expect.objectContaining(drawText(1)));
+    expectCombatText(texts, drawText(1));
   });
 
   it("reports Twin Casting's draw into a full hand queue", () => {
     const card = cardById["fireball"]!;
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card, ...Array.from({ length: MAX_HAND_SIZE - 1 }, () => makeTestCard())],
       pendingHandCards: [makeTestCard()],
       deck: [cardById["frostbolt"]!],
       gearEffects: { elementalTwinCasting: 1 },
-      rng: () => 0.99,
     });
     const result = playBattleCardResolved(state, card.id, 0);
     expect(result.state.hand).toHaveLength(MAX_HAND_SIZE);
     expect(result.state.pendingHandCards).toEqual([expect.objectContaining({ id: "frostbolt" })]);
-    expect(result.combatTexts).toContainEqual(expect.objectContaining(drawText(1)));
+    expectCombatText(result.combatTexts, drawText(1));
   });
 
   it("does not report a Twin Casting draw when only discard contains a matching card", () => {
     const card = cardById["fireball"]!;
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card],
       deck: [],
       discard: [cardById["frostbolt"]!],
       gearEffects: { elementalTwinCasting: 1 },
-      rng: () => 0.99,
     });
     const result = playBattleCardResolved(state, card.id, 0);
     expect(result.state.hand).toEqual([]);

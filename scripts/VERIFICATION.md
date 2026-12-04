@@ -99,8 +99,9 @@ units, both renderer builds, and all path-gated CI checks. Bundle-budget code an
 tuning select both renderer builds and desktop-family CI checks. The headless playthrough workflow reuses the shared dependency
 setup action and cancels superseded runs on the same ref.
 
-The documentation gate reads Markdown and MDX from the working tree on each run.
-Edits to the documentation checker or its Markdown, catalog and plan rules also select this gate.
+The documentation gate reads tracked and new Markdown and MDX from the working tree.
+Git ignore rules keep local caches and scratch output outside the scan.
+Edits to ignore files, the documentation checker, or its Markdown, catalog and plan rules also select this gate.
 It skips isolated worktrees, installed dependencies, build outputs, reports and
 generated release notes. Broken local links, heading anchors, documented npm
 scripts and discovery pointers fail the gate. A link failure includes the source

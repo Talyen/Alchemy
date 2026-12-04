@@ -7,7 +7,11 @@ import { resolveStunTrigger } from "@/lib/battle/stun-leech-resolution";
 import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
 import { validateCardDescriptionParity } from "@/lib/content-validation/card-parity";
 import { resolvePlayerHit } from "@/lib/battle/hit-resolution";
-import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { regressionBattle, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { makeDamageCard, makeEffectCard } from "../../fixtures/cards";
 
 const drawingPotion = {
   ...cardById["health-potion"]!,
@@ -17,24 +21,21 @@ const drawingPotion = {
     "Draw a card",
     "Consume",
   ],
-  effects: [...cardById["health-potion"]!.effects, { kind: "draw-cards" as const, amount: 1 }],
+  effects: [...cardById["health-potion"]!.effects, cardEffect.drawCards(1)],
 };
 
 describe("player-facing card and trinket regressions", () => {
   it.each(["card", "talent-fixed", "talent-derived", "reflection", "player-follow-up"] as const)(
     "caps Holy rewards at Health lost through the %s hit path while retaining lethal rewards",
     (source) => {
-      const card = makeTestCard({ effects: [{ kind: "damage", damageType: "holy", amount: 20 }] });
-      const state = patchBattleState({
+      const card = makeDamageCard("holy", 20);
+      const state = regressionBattle({
         hand: [card],
-        enemyHealth: 3,
-        enemyMaxHealth: 100,
+        ...enemyHealth(3, 100),
         enemyMitigation: { block: 4 },
-        playerHealth: 20,
-        playerMaxHealth: 40,
+        ...playerHealth(20, 40),
         talentEffects: { holyBlockChance: 100, holyGoldChance: 100, holyReflectionBlockLostPercent: 100 },
         gearEffects: { flatBlockGained: 2 },
-        rng: () => 0.99,
       });
       const result =
         source === "card"
@@ -51,15 +52,13 @@ describe("player-facing card and trinket regressions", () => {
   it.each(["card", "talent-fixed", "player-follow-up", "thunderstone"] as const)(
     "Lucky Clover excludes overkill through the %s hit path",
     (source) => {
-      const card = makeTestCard({ effects: [{ kind: "damage", damageType: "nature", amount: 20 }] });
-      const state = patchBattleState({
+      const card = makeDamageCard("nature", 20);
+      const state = regressionBattle({
         hand: [card],
-        enemyHealth: 3,
-        enemyMaxHealth: 100,
+        ...enemyHealth(3, 100),
         enemyMitigation: { block: 4 },
         enemyStatuses: { stun: 100 },
         trinketEffects: { luckyCloverGoldChance: 100, thunderstoneDamageOnStun: source === "thunderstone" ? 20 : 0 },
-        rng: () => 0.99,
       });
       const result =
         source === "card"
@@ -73,8 +72,7 @@ describe("player-facing card and trinket regressions", () => {
                   : { source: "talent-fixed", damageType: "nature", amount: 20 },
                 [],
               );
-      expect(result.enemyHealth).toBe(0);
-      expect(result.gold).toBe(3);
+      expectBattleState(result, { enemyHealth: 0, gold: 3 });
     },
   );
 
@@ -85,14 +83,13 @@ describe("player-facing card and trinket regressions", () => {
   ])(
     "preserves ordinary Holy reward chances and mitigation: $health/$block/$chance",
     ({ health, block, chance, reward }) => {
-      const card = makeTestCard({ effects: [{ kind: "damage", damageType: "holy", amount: 20 }] });
-      const state = patchBattleState({
+      const card = makeDamageCard("holy", 20);
+      const state = regressionBattle({
         hand: [card],
         enemyHealth: health,
         enemyMaxHealth: 100,
         enemyMitigation: { block },
         talentEffects: { holyBlockChance: chance, holyGoldChance: chance },
-        rng: () => 0.99,
       });
       const result = playBattleCardResolved(state, card.id, 0).state;
       expect(result.gold).toBe(reward);
@@ -101,19 +98,14 @@ describe("player-facing card and trinket regressions", () => {
   );
 
   it("Rooted reacts once to a repeated Nature card whose damage is inside a chance branch", () => {
-    const card = makeTestCard({
-      effects: [
-        {
-          kind: "chance",
-          probability: 0.5,
-          successEffects: [{ kind: "damage", damageType: "nature", amount: 2 }],
-          failureEffects: [{ kind: "heal", amount: 2 }],
-        },
-      ],
+    const card = makeEffectCard({
+      kind: "chance",
+      probability: 0.5,
+      successEffects: [cardEffect.damage("nature", 2)],
+      failureEffects: [cardEffect.heal(2)],
     });
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card],
-      rng: () => 0.99,
       flags: { playNextCardTwice: true },
       currentEnemy: { traits: [{ id: "rooted", title: "Rooted", description: "" }] },
     });
@@ -121,11 +113,9 @@ describe("player-facing card and trinket regressions", () => {
   });
 
   it("Lucky Clover rewards Nature retaliation but not Physical Stun gear damage", () => {
-    const base = patchBattleState({
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+    const base = regressionBattle({
+      ...enemyHealth(100),
       trinketEffects: { luckyCloverGoldChance: 100 },
-      rng: () => 0.99,
     });
     expect(resolveFollowUpHit(base, { source: "player-follow-up", damageType: "nature", amount: 4 }, []).gold).toBe(4);
     const stunned = patchBattleState({
@@ -138,15 +128,12 @@ describe("player-facing card and trinket regressions", () => {
 
   it.each(["hit", "tick"])("Parasitic Bloom leeches once from actual Poison %s damage", (source) => {
     const card = cardById["acid-potion"]!;
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card],
-      playerHealth: 10,
-      playerMaxHealth: 40,
-      enemyHealth: 2,
-      enemyMaxHealth: 100,
+      ...playerHealth(10, 40),
+      ...enemyHealth(2, 100),
       enemyStatuses: { poison: source === "tick" ? 3 : 0 },
       trinketEffects: { parasiticBloomLeechChance: 100 },
-      rng: () => 0.99,
     });
     const result = source === "hit" ? playBattleCardResolved(state, card.id, 0).state : tickEnemyStatuses(state, []);
     expect(result.playerHealth).toBe(11);
@@ -164,26 +151,22 @@ describe("player-facing card and trinket regressions", () => {
   it("Distillation and Brewmaster increase draw after Strong Spirits and mixing", () => {
     const strong = doublePotionPotency(drawingPotion);
     const potion = createMixedPotion(strong, strong);
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [potion],
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       deck: Array.from({ length: 6 }, (_, index) => makeTestCard({ id: `draw-${index}` })),
       talentEffects: computeTalentEffects({ consume: ["consume-distillation", "consume-brewmaster"] }),
-      rng: () => 0.99,
     });
     expect(playBattleCardResolved(state, potion.id, 0).state.hand).toHaveLength(5);
   });
 
   it("reflectBlockedAttackAsHoly triggers enemy threshold reactions before paying kill rewards", () => {
     const state = patchBattleState({
-      enemyHealth: 6,
-      enemyMaxHealth: 10,
+      ...enemyHealth(6, 10),
       currentEnemy: { traits: [{ id: "second-wind", title: "Second Wind", description: "" }] },
       talentEffects: { holyReflectionBlockLostPercent: 100 },
       gearEffects: { healOnKill: 10 },
-      playerHealth: 20,
-      playerMaxHealth: 30,
+      ...playerHealth(20, 30),
     });
     // Enemy has 6 HP out of 10. Reflected holy damage of 4 drops enemy to 2 HP (crosses half-health 5 HP).
     // Second wind triggers and heals the enemy. Enemy should not be considered killed, so healOnKill shouldn't fire prematurely.

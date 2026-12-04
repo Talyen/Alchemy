@@ -10,23 +10,19 @@ import { applyNumericCorruption, getEditableCorruptionTargets } from "@/lib/corr
 import { validateCardDescriptionParity } from "@/lib/content-validation/card-parity";
 import { hydrateCard, cloneBattleCard } from "@/lib/game-data/cards/hydrate-card";
 import { BattleCardSchema } from "@/lib/validation/save-schemas/battle-card-schemas";
-import { patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { regressionBattle, type BattleStatePatch } from "../../fixtures/battle";
+import { sequenceRng } from "../../fixtures/rng";
+import { expectCombatText, expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
 
 const battle = (patch: BattleStatePatch = {}) =>
-  patchBattleState({
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
-    playerHealth: 100,
-    playerMaxHealth: 100,
+  regressionBattle({
+    ...enemyHealth(100),
+    ...playerHealth(100),
     appliesFightPacing: false,
-    rng: () => 0.99,
     ...patch,
   });
-
-function sequenceRng(values: number[]) {
-  let index = 0;
-  return () => values[index++] ?? 0.99;
-}
 
 function play(id: string, patch: BattleStatePatch = {}) {
   const card = cardById[id]!;
@@ -39,26 +35,22 @@ describe("strategic cards", () => {
     expect(validateCardDescriptionParity(cardById["shield-bash"]!)).toEqual([]);
     expect(result.state.enemyHealth).toBe(100 - Math.round((block + 2) / 2));
     expect(result.state.playerStatuses.block).toBe(block + 2 - Math.round((block + 2) / 2));
-    expect(result.combatTexts).toContainEqual(
-      expect.objectContaining({
-        kind: "damage",
-        stat: "block",
-        amount: Math.round((block + 2) / 2),
-        impact: false,
-        feedback: "secondary",
-      }),
-    );
+    expectCombatText(result.combatTexts, {
+      kind: "damage",
+      stat: "block",
+      amount: Math.round((block + 2) / 2),
+      impact: false,
+      feedback: "secondary",
+    });
   });
   it("a real second card resolution uses the newly gained Block again", () => {
     const result = play("shield-bash", { playerStatuses: { block: 3 }, flags: { playNextCardTwice: true } });
-    expect(result.state.enemyHealth).toBe(95);
-    expect(result.state.playerStatuses.block).toBe(2);
+    expectBattleState(result.state, { enemyHealth: 95, playerStatuses: { block: 2 } });
   });
 
   it("spends five of ten Block in the approved eight-Block example", () => {
     const result = play("shield-bash", { playerStatuses: { block: 8 } });
-    expect(result.state.playerStatuses.block).toBe(5);
-    expect(result.state.enemyHealth).toBe(95);
+    expectBattleState(result.state, { playerStatuses: { block: 5 }, enemyHealth: 95 });
   });
   it("applies the modified Block grant before spending and ordinary damage bonuses once", () => {
     const result = play("shield-bash", {
@@ -67,29 +59,26 @@ describe("strategic cards", () => {
       gearEffects: { flatBlockGained: 2, flatStunDamage: 3 },
     });
     // Gain9, spend11 of21, retain10;11+20Forge+3flat+1from retainedBlock.
-    expect(result.state.playerStatuses.block).toBe(10);
-    expect(result.state.enemyHealth).toBe(65);
+    expectBattleState(result.state, { playerStatuses: { block: 10 }, enemyHealth: 65 });
   });
   it("pays Block even when the hit is dodged or fully mitigated", () => {
     for (const patch of [{ rng: () => 0 }, { enemyMitigation: { block: 100, armor: 100 } }]) {
       const result = play("shield-bash", { playerStatuses: { block: 8 }, ...patch });
-      expect(result.state.playerStatuses.block).toBe(5);
-      expect(result.state.enemyHealth).toBe(100);
+      expectBattleState(result.state, { playerStatuses: { block: 5 }, enemyHealth: 100 });
     }
   });
   it("a critical changes the hit, never its Block cost", () => {
     const result = play("shield-bash", { playerStatuses: { block: 8 }, flags: { nextHitCrit: true } });
-    expect(result.state.playerStatuses.block).toBe(5);
-    expect(result.state.enemyHealth).toBe(90);
+    expectBattleState(result.state, { playerStatuses: { block: 5 }, enemyHealth: 90 });
   });
   it.each([0, 1, 5])("spends only actual available Block, including depletion (%i)", (block) => {
     const source = cardById["shield-bash"]!;
     const spendOnly = { ...source, effects: [source.effects[1]!] };
-    const texts: Array<import("@/lib/battle").CombatTextEvent> = [];
+
     const result = applyCardEffects(
       battle({ playerHealth: 50, playerStatuses: { block }, talentEffects: { blockDepletedHeal: 2 } }),
       spendOnly,
-      texts,
+      [],
     );
     expect(result.playerStatuses.block).toBe(block - Math.round(block / 2));
     expect(result.enemyHealth).toBe(100 - Math.round(block / 2));
@@ -99,11 +88,10 @@ describe("strategic cards", () => {
     const source = cardById["shield-bash"]!;
     const card = {
       ...source,
-      effects: [{ kind: "damage", damageType: "holy", amount: 0, equalToBlock: true, equalToBlockPercent: 50 }],
+      effects: [cardEffect.damage("holy", 0, { equalToBlock: true, equalToBlockPercent: 50 })],
     } as BattleCard;
     const result = applyCardEffects(battle({ playerStatuses: { block: 5 } }), card, []);
-    expect(result.playerStatuses.block).toBe(5);
-    expect(result.enemyHealth).toBe(97);
+    expectBattleState(result, { playerStatuses: { block: 5 }, enemyHealth: 97 });
     expect(
       BattleCardEffectSchema.safeParse({ kind: "damage", damageType: "stun", amount: 0, spendBlock: true }).success,
     ).toBe(false);
@@ -119,14 +107,12 @@ describe("strategic cards", () => {
     });
     expect(damageEffects).toEqual([{ kind: "damage", damageType: "stun", amount: 5 }]);
     const echoed = repeatUniqueCardDamage(first, { ...source, effects: damageEffects }, texts);
-    expect(echoed.playerStatuses.block).toBe(5);
-    expect(echoed.enemyHealth).toBe(90);
+    expectBattleState(echoed, { playerStatuses: { block: 5 }, enemyHealth: 90 });
   });
 
   it("rejected plays do not spend Block", () => {
     const result = play("shield-bash", { mana: 0, playerStatuses: { block: 5 } });
-    expect(result.state.playerStatuses.block).toBe(5);
-    expect(result.state.enemyHealth).toBe(100);
+    expectBattleState(result.state, { playerStatuses: { block: 5 }, enemyHealth: 100 });
   });
   it.each([
     [0, "bleed"],
@@ -136,12 +122,11 @@ describe("strategic cards", () => {
       enemyMitigation: { block: 0 },
       enemyStatuses: { poison: 1 },
       talentEffects: { poisonPreventsEnemyDodge: true },
-      rng: sequenceRng([roll, 0.99, 0.99]),
+      rng: sequenceRng(roll, 0.99, 0.99),
     });
     const hit = result.combatTexts.find((event) => event.kind === "damage" && event.stat !== "block");
     expect(hit?.stat).toBe(status);
-    expect(result.state.enemyHealth).toBe(97);
-    expect(result.state.enemyMitigation.block).toBe(0);
+    expectBattleState(result.state, { enemyHealth: 97, enemyMitigation: { block: 0 } });
   });
   it.each([false, true])("Ice Shot uses pre-hit Frozen without clearing it (%s)", (frozen) => {
     const result = play("ice-shot", {
@@ -160,9 +145,7 @@ describe("strategic cards", () => {
       enemyCC: { freezeSkipTurns: 1 },
       talentEffects: { flatPhysicalDamage: 2, flatFreezeDamage: 20 },
     });
-    expect(result.state.mana).toBe(1);
-    expect(result.state.flags.nextArcheryCardFree).toBe(false);
-    expect(result.state.enemyHealth).toBe(74);
+    expectBattleState(result.state, { mana: 1, flags: { nextArcheryCardFree: false }, enemyHealth: 74 });
   });
   it("state-aware autoplay quotes the selected base damage without spending resources", () => {
     const state = battle({ playerStatuses: { block: 2 }, enemyCC: { freezeSkipTurns: 1 } });
@@ -217,8 +200,8 @@ describe("strategic cards", () => {
         {
           kind: "chance",
           probability: 0.5,
-          successEffects: [{ kind: "damage", damageType: "stun", amount: 3 }],
-          failureEffects: [{ kind: "damage", damageType: "bleed", amount: 3 }],
+          successEffects: [cardEffect.damage("stun", 3)],
+          failureEffects: [cardEffect.damage("bleed", 3)],
         },
       ],
     };
@@ -236,16 +219,12 @@ describe("strategic cards", () => {
     const legacy: BattleCard = {
       ...cardById["shield-bash"]!,
       descriptionLines: ["Deal 2 Stun damage", "Gain 2 Block"],
-      effects: [
-        { kind: "damage", damageType: "stun", amount: 2 },
-        { kind: "player-status", status: "block", amount: 2 },
-      ],
+      effects: [cardEffect.damage("stun", 2), cardEffect.playerStatus("block", 2)],
     };
     const saved = hydrateCard(BattleCardSchema.parse(JSON.parse(JSON.stringify(legacy))));
     const result = applyCardEffects(battle(), saved, []);
     expect(saved.effects).toEqual(legacy.effects);
-    expect(result.playerStatuses.block).toBe(2);
-    expect(result.enemyHealth).toBe(98);
+    expectBattleState(result, { playerStatuses: { block: 2 }, enemyHealth: 98 });
     expect(
       BattleCardEffectSchema.safeParse({ kind: "damage", damageType: "stun", amount: 2, blockCost: 2 }).success,
     ).toBe(false);

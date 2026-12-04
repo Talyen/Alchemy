@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { cardById, companionLibrary, computeTalentEffects, type BattleCard } from "@/lib/game-data";
+import { cardById, companionLibrary, computeTalentEffects } from "@/lib/game-data";
 import type { CombatTextEvent } from "@/lib/battle";
-import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { addGoldWithCombatText, applyHealingWithCombatText, gainManaWithCombatText } from "@/lib/battle/player-rewards";
 import { applyDamageStatuses } from "@/lib/battle/damage-status-riders";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
@@ -10,26 +9,25 @@ import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { applyWishEffect } from "@/lib/battle/wish";
 import { resolveStunTrigger, applyLeechHealing } from "@/lib/battle/stun-leech-resolution";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
-import { patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
-import { makeTestCard } from "../../fixtures/cards";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { regressionBattle, type BattleStatePatch } from "../../fixtures/battle";
+import { makeDamageCard, makeTestCard } from "../../fixtures/cards";
+import { playFromHand as play } from "../../fixtures/play-from-hand";
+import { damageText, statusText } from "../../fixtures/combat-text";
+import { expectCombatText, expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, enemyHealth, manaPool } from "../../fixtures/battle-resources";
 
 function battle(patch: BattleStatePatch = {}) {
-  return patchBattleState({
-    playerHealth: 10,
-    playerMaxHealth: 40,
-    enemyHealth: 200,
-    enemyMaxHealth: 200,
-    mana: 10,
-    maxMana: 10,
+  return regressionBattle({
+    ...playerHealth(10, 40),
+    ...enemyHealth(200),
+    ...manaPool(10),
     gold: 0,
     currentEnemy: { traits: [] },
-    rng: () => 0.99,
     ...patch,
   });
 }
-function play(state: ReturnType<typeof battle>, card: BattleCard, remaining: BattleCard[] = []) {
-  return playBattleCardResolved({ ...state, hand: [card, ...remaining] }, card.id, 0);
-}
+
 function resume(state: ReturnType<typeof battle>) {
   return {
     ...PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(state))),
@@ -38,9 +36,9 @@ function resume(state: ReturnType<typeof battle>) {
     currentEnemy: state.currentEnemy,
   };
 }
-const attack = makeTestCard({ cost: 0, effects: [{ kind: "damage", damageType: "physical", amount: 2 }] });
+const attack = makeDamageCard("physical", 2, { cost: 0 });
 const arrow = makeTestCard({ cost: 0, tags: ["archery"], effects: attack.effects });
-const incoming = makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 8 }] });
+const incoming = makeDamageCard("physical", 8);
 
 describe("selective feedback rewards", () => {
   it.each([0, 1, 10])("Arcane Mending restores Health for Mana actually gained from %i", (mana) => {
@@ -54,7 +52,7 @@ describe("selective feedback rewards", () => {
   });
 
   it.each([19, 20, 39, 40])("Blessed Leech uses the strict below-half window at %i", (health) => {
-    const holy = makeTestCard({ cost: 0, effects: [{ kind: "damage", damageType: "holy", amount: 20 }] });
+    const holy = makeDamageCard("holy", 20, { cost: 0 });
     const result = play(
       battle({
         playerHealth: health,
@@ -67,24 +65,17 @@ describe("selective feedback rewards", () => {
   });
 
   it("tracks the first qualifying card hits through a save and refreshes them next turn", () => {
-    const card = makeTestCard({
-      cost: 0,
-      tags: ["archery"],
-      effects: [{ kind: "damage", damageType: "holy", amount: 4 }],
-    });
+    const card = makeDamageCard("holy", 4, { cost: 0, tags: ["archery"] });
     const state = battle({
       playerHealth: 1,
       talentEffects: computeTalentEffects({ holy: ["holy-lifesteal"], archery: ["archery-piercing-shot"] }),
     });
     const first = play(state, card).state;
-    expect(first.enemyHealth).toBe(195);
-    expect(first.playerHealth).toBe(4);
+    expectBattleState(first, { enemyHealth: 195, playerHealth: 4 });
     const second = play(resume(first), card).state;
-    expect(second.enemyHealth).toBe(191);
-    expect(second.playerHealth).toBe(4);
+    expectBattleState(second, { enemyHealth: 191, playerHealth: 4 });
     const third = play(advanceToPlayerTurn(second, []), card).state;
-    expect(third.enemyHealth).toBe(186);
-    expect(third.playerHealth).toBe(7);
+    expectBattleState(third, { enemyHealth: 186, playerHealth: 7 });
   });
 
   it.each([
@@ -98,7 +89,7 @@ describe("selective feedback rewards", () => {
 
   it("Overflow accepts card healing but not passive or explicit Leech healing", () => {
     const state = battle({ playerHealth: 39, talentEffects: { overhealToBlockRatio: 0.25 } });
-    const heal = makeTestCard({ cost: 0, effects: [{ kind: "heal", amount: 9 }] });
+    const heal = makeTestCard({ cost: 0, effects: [cardEffect.heal(9)] });
     expect(play(state, heal).state.playerStatuses.block).toBe(2);
     expect(applyHealingWithCombatText(state, 9, []).playerStatuses.block).toBe(0);
     expect(applyLeechHealing(state, 9, [], { cardHealing: true }).playerStatuses.block).toBe(0);
@@ -111,27 +102,26 @@ describe("selective feedback rewards", () => {
     expect(play({ ...state, playerHealth: 10 }, cardById["health-potion"]!).state.playerHealth).toBe(18);
     for (const card of [cardById.apple!, cardById.bread!]) {
       const result = play({ ...state, playerHealth: 38 }, card).state;
-      expect(result.playerHealth).toBe(40);
-      expect(result.playerStatuses.block).toBe(0);
+      expectBattleState(result, { playerHealth: 40, playerStatuses: { block: 0 } });
     }
   });
 
   it("Rotgut and Consuming strengthen existing packets without creating another hit", () => {
     const acid = cardById["acid-potion"]!;
     const result = play(battle({ talentEffects: computeTalentEffects({ consume: ["consume-rotgut"] }) }), acid);
-    expect(result.combatTexts).toMatchObject([{ target: "enemy", kind: "damage", stat: "poison", amount: 4 }]);
+    expect(result.combatTexts).toMatchObject([damageText("enemy", "poison", 4)]);
     expect(result.state.enemyStatuses.poison).toBe(4);
-    const burn = makeTestCard({ cost: 0, consume: true, effects: [{ kind: "damage", damageType: "burn", amount: 2 }] });
+    const burn = makeDamageCard("burn", 2, { cost: 0, consume: true });
     const gear = battle({ gearEffects: { burnOnConsume: 3 } });
-    expect(play(gear, burn).combatTexts).toMatchObject([{ target: "enemy", kind: "damage", stat: "burn", amount: 5 }]);
+    expect(play(gear, burn).combatTexts).toMatchObject([damageText("enemy", "burn", 5)]);
     expect(play(gear, { ...burn, consume: false }).state.enemyHealth).toBe(198);
     expect(play(gear, cardById["health-potion"]!).state.enemyHealth).toBe(200);
-    const nonPotion = makeTestCard({ cost: 0, effects: [{ kind: "damage", damageType: "poison", amount: 1 }] });
+    const nonPotion = makeDamageCard("poison", 1, { cost: 0 });
     expect(play(battle({ talentEffects: { poisonDamageOnConsume: 2 } }), nonPotion).state.enemyHealth).toBe(199);
   });
 
   it("Last Supper ignores hand size and pays only once for repeats", () => {
-    const consume = makeTestCard({ cost: 0, consume: true, effects: [{ kind: "draw-cards", amount: 1 }] });
+    const consume = makeTestCard({ cost: 0, consume: true, effects: [cardEffect.drawCards(1)] });
     const state = battle({
       deck: [attack, attack, attack],
       flags: { playNextCardTwice: true },
@@ -162,7 +152,7 @@ describe("selective feedback rewards", () => {
     const drawn = makeTestCard({
       cost: 0,
       consume: true,
-      effects: [{ kind: "player-status", status: "forge", amount: 1 }],
+      effects: [cardEffect.playerStatus("forge", 1)],
     });
     const state = battle({
       rng: () => roll,
@@ -186,9 +176,7 @@ describe("selective feedback rewards", () => {
     const texts: CombatTextEvent[] = [];
     const second = addGoldWithCombatText(first, 4, texts);
     expect(second.playerStatuses).toMatchObject({ block: 0, forge: 2 });
-    expect(texts).toContainEqual(
-      expect.objectContaining({ target: "player", kind: "status", stat: "forge", amount: 1 }),
-    );
+    expectCombatText(texts, statusText("player", "forge", 1));
   });
 
   it("Stun combines matching talent/affix rewards, without requiring empty Forge", () => {
@@ -205,9 +193,7 @@ describe("selective feedback rewards", () => {
     const second = resolveStunTrigger({ ...first, enemyCC: state.enemyCC, enemyStatuses: state.enemyStatuses }, texts);
     expect(second.playerStatuses).toMatchObject({ block: 7, forge: 4 });
     expect(second.mana).toBe(3);
-    expect(texts).toContainEqual(
-      expect.objectContaining({ target: "player", kind: "status", stat: "forge", amount: 2 }),
-    );
+    expectCombatText(texts, statusText("player", "forge", 2));
   });
 
   it.each([0.1, 0.6])("Dodge reward rolls succeed or fail independently of Dodge at %s", (roll) => {
@@ -240,11 +226,9 @@ describe("selective feedback rewards", () => {
       gearEffects: { armorOnDodge: 3, healOnDodge: 2, dodgeChance: 70 },
     });
     const first = applyEnemyAbility(state, incoming, []);
-    expect(first.playerStatuses.armor).toBe(5);
-    expect(first.playerHealth).toBe(21);
+    expectBattleState(first, { playerStatuses: { armor: 5 }, playerHealth: 21 });
     const second = applyEnemyAbility(first, incoming, []);
-    expect(second.playerStatuses.armor).toBe(5);
-    expect(second.playerHealth).toBe(21);
+    expectBattleState(second, { playerStatuses: { armor: 5 }, playerHealth: 21 });
   });
 
   it("Wish affixes use the pre-reward Health, Mana, and Burn conditions", () => {
@@ -255,24 +239,18 @@ describe("selective feedback rewards", () => {
       gearEffects: { healthOnWish: 3, manaOnWish: 1, burnOnWish: 4 },
     });
     const first = applyWishEffect(state, makeTestCard(), 1, []);
-    expect(first.playerHealth).toBe(24);
-    expect(first.mana).toBe(1);
-    expect(first.enemyHealth).toBe(199); // Talent Burn cannot enable Wishfire in the same Wish.
+    expectBattleState(first, { playerHealth: 24, mana: 1, enemyHealth: 199 }); // Talent Burn cannot enable Wishfire in the same Wish.
     const second = applyWishEffect(first, makeTestCard(), 1, []);
-    expect(second.playerHealth).toBe(26);
-    expect(second.mana).toBe(1);
-    expect(second.enemyHealth).toBe(194);
+    expectBattleState(second, { playerHealth: 26, mana: 1, enemyHealth: 194 });
   });
 
   it("Rimeheart cannot repeatedly grant Block or refill a nonempty Mana pool", () => {
     const state = battle({ mana: 0, gearEffects: { freezeGrantsBlockAndMana: 1 }, enemyHealth: 40 });
     const freeze = { kind: "damage" as const, damageType: "freeze" as const, amount: 20 };
     const first = applyDamageStatuses(state, freeze, 20, []);
-    expect(first.playerStatuses.block).toBe(20);
-    expect(first.mana).toBe(10);
+    expectBattleState(first, { playerStatuses: { block: 20 }, mana: 10 });
     const second = applyDamageStatuses({ ...first, mana: 1, enemyCC: state.enemyCC }, freeze, 20, []);
-    expect(second.playerStatuses.block).toBe(20);
-    expect(second.mana).toBe(1);
+    expectBattleState(second, { playerStatuses: { block: 20 }, mana: 1 });
   });
 
   it("Watchdog attacks when an enemy depletes Block below half Health", () => {
@@ -284,8 +262,7 @@ describe("selective feedback rewards", () => {
       gearEffects: { healOnCompanionAttack: 3 },
     });
     const first = applyEnemyAbility(state, incoming, []);
-    expect(first.playerHealth).toBe(19);
-    expect(first.playerStatuses.block).toBe(0);
+    expectBattleState(first, { playerHealth: 19, playerStatuses: { block: 0 } });
     expect(first.enemyHealth).toBeLessThan(200);
   });
 
@@ -316,9 +293,7 @@ describe("selective feedback rewards", () => {
     const result = processEnemyDamageEffect(state, { kind: "damage", damageType: "physical", amount: 12 }, [], {
       triggerBlockRetaliation: true,
     });
-    expect(result.playerHealth).toBe(19);
-    expect(result.playerStatuses.block).toBe(6);
-    expect(result.enemyHealth).toBe(197);
+    expectBattleState(result, { playerHealth: 19, playerStatuses: { block: 6 }, enemyHealth: 197 });
   });
 });
 
@@ -331,17 +306,8 @@ describe("saved reaction allowances", () => {
     const thawed = resume({ ...frozen, enemyCC: state.enemyCC });
     expect(play(thawed, cardById["mana-crystals"]!).state.flags.hawkEyeReady).toBe(true);
     const first = play(thawed, arrow);
-    expect(first.combatTexts).toContainEqual(
-      expect.objectContaining({
-        target: "enemy",
-        kind: "damage",
-        stat: "physical",
-        amount: 4,
-        critical: true,
-      }),
-    );
-    expect(first.state.enemyHealth).toBe(76);
-    expect(first.state.flags.hawkEyeReady).toBe(false);
+    expectCombatText(first.combatTexts, damageText("enemy", "physical", 4, { critical: true }));
+    expectBattleState(first.state, { enemyHealth: 76, flags: { hawkEyeReady: false } });
     expect(play(first.state, arrow).state.enemyHealth).toBe(74);
     const rearmed = applyDamageStatuses(first.state, freeze, 40, []);
     expect(rearmed.flags.hawkEyeReady).toBe(true);

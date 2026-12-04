@@ -3,8 +3,9 @@ import { tryTriggerEnemyCc, decrementCcSkipTurns, resolvePlayerCrowdControlTrigg
 import { addEnemyStatus, addPlayerStatus } from "@/lib/battle";
 import type { CombatTextEvent } from "@/lib/battle/types";
 import { BATTLE_CONFIG } from "@/lib/game-constants";
-import { makeTestBattleState } from "../../fixtures/battle";
+import { withBattleState, makeTestBattleState } from "../../fixtures/battle";
 import { defaultCcState } from "../../fixtures/default-battle-state";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("crowd-control thresholds", () => {
   it.each(["stun", "freeze"] as const)("banks %s below the threshold and triggers exactly at it", (stat) => {
@@ -13,7 +14,7 @@ describe("crowd-control thresholds", () => {
       playerStatuses: { [stat]: 14 },
     });
     expect(resolvePlayerCrowdControlTriggers(below, [])).toBe(below);
-    const state = { ...below, playerStatuses: { ...below.playerStatuses, [stat]: 15 } };
+    const state = withBattleState(below, { playerStatuses: { [stat]: 15 } });
     const texts: CombatTextEvent[] = [];
     const next = resolvePlayerCrowdControlTriggers(state, texts);
     expect(next.playerStatuses[stat]).toBe(0);
@@ -48,7 +49,7 @@ describe("crowd-control thresholds", () => {
       combatTexts: texts,
     };
     expect(
-      tryTriggerEnemyCc({ ...input, state: { ...state, enemyStatuses: { ...state.enemyStatuses, freeze: 14 } } }),
+      tryTriggerEnemyCc({ ...input, state: withBattleState(state, { enemyStatuses: { freeze: 14 } }) }),
     ).toBeNull();
     expect(tryTriggerEnemyCc({ ...input, state: { ...state, enemyHealth: 0 } })).toBeNull();
     expect(
@@ -122,10 +123,10 @@ describe("resolvePlayerCrowdControlTriggers", () => {
     });
     const texts: CombatTextEvent[] = [];
     const result = resolvePlayerCrowdControlTriggers(state, texts);
-    expect(result.playerCC.stunSkipTurns).toBe(1);
-    expect(result.playerCC.freezeSkipTurns).toBe(0);
-    expect(result.playerStatuses.stun).toBe(0);
-    expect(result.playerStatuses.freeze).toBe(20);
+    expectBattleState(result, {
+      playerCC: { stunSkipTurns: 1, freezeSkipTurns: 0 },
+      playerStatuses: { stun: 0, freeze: 20 },
+    });
     expect(texts).toEqual([{ target: "player", kind: "notice", stat: "stun", text: "Stunned" }]);
   });
 });

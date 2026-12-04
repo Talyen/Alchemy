@@ -8,7 +8,11 @@ import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { companionLibrary } from "@/lib/game-data";
 import { computeLeechHeal } from "@/lib/battle/stun-leech-resolution";
-import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { regressionBattle, patchBattleState } from "../../fixtures/battle";
+import { healText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
+import { makeDamageCard } from "../../fixtures/cards";
 
 describe("combat perk regressions", () => {
   it("Shock Absorber prevents Stun buildup when a hit breaks through Block", () => {
@@ -19,8 +23,7 @@ describe("combat perk regressions", () => {
       talentEffects: { blockPreventsStun: true },
     });
     const result = processEnemyDamageEffect(state, { kind: "damage", damageType, amount: 6 }, []);
-    expect(result.playerHealth).toBe(26);
-    expect(result.playerStatuses.block).toBe(0);
+    expectBattleState(result, { playerHealth: 26, playerStatuses: { block: 0 } });
     expect(result.playerStatuses[damageType]).toBe(0);
     expect(state.playerStatuses.block).toBe(2);
     const unprotected = processEnemyDamageEffect(
@@ -33,8 +36,7 @@ describe("combat perk regressions", () => {
 
   it.each(["poison", "bleed", "both"] as const)("reduces all enemy healing with %s", (status) => {
     const state = patchBattleState({
-      enemyHealth: 20,
-      enemyMaxHealth: 100,
+      ...enemyHealth(20, 100),
       enemyRegeneration: 8,
       roomScalingMultiplier: 8,
       enemyStatuses: { poison: status === "bleed" ? 0 : 1, bleed: status === "poison" ? 0 : 1 },
@@ -49,11 +51,11 @@ describe("combat perk regressions", () => {
   });
 
   it("reports only Health actually restored to an enemy", () => {
-    const state = patchBattleState({ enemyHealth: 98, enemyMaxHealth: 100 });
+    const state = patchBattleState({ ...enemyHealth(98, 100) });
     const combatTexts: Parameters<typeof applyEnemyHealingWithCombatText>[2] = [];
     const healed = applyEnemyHealingWithCombatText(state, 8, combatTexts, { skipFightPacing: true });
     expect(healed.enemyHealth).toBe(100);
-    expect(combatTexts).toMatchObject([{ target: "enemy", kind: "heal", stat: "health", amount: 2 }]);
+    expect(combatTexts).toMatchObject([healText("enemy", "health", 2)]);
 
     const fullHealthTexts: typeof combatTexts = [];
     expect(applyEnemyHealingWithCombatText(healed, 8, fullHealthTexts)).toBe(healed);
@@ -74,10 +76,9 @@ describe("combat perk regressions", () => {
   });
 
   it("Forge from Burn damage receives Forge gain bonuses", () => {
-    const card = makeTestCard({ effects: [{ kind: "damage", damageType: "burn", amount: 1 }] });
-    const state = patchBattleState({
+    const card = makeDamageCard("burn", 1);
+    const state = regressionBattle({
       hand: [card],
-      rng: () => 0.99,
       gearEffects: { forgeOnBurnVsUnburnedChances: [100] },
       playerStatuses: { burn: 1 },
       talentEffects: { forgeBurningBonusChance: 100 },
@@ -87,14 +88,12 @@ describe("combat perk regressions", () => {
   });
 
   it("Sanguine Gear increases Companion Leech", () => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       activeCompanion: {
         ...companionLibrary.wolf,
         turnStartEffects: [{ kind: "damage", damageType: "physical", amount: 8 }],
       },
-      rng: () => 0.99,
-      playerHealth: 10,
-      playerMaxHealth: 100,
+      ...playerHealth(10, 100),
       gearEffects: { leechHealBonusPercent: 50 },
       talentEffects: { companionLeechChance: 100 },
     });
@@ -106,8 +105,7 @@ describe("combat perk regressions", () => {
 
   it("Sanguine Gear increases Parasitic Bloom Leech", () => {
     const state = patchBattleState({
-      playerHealth: 10,
-      playerMaxHealth: 100,
+      ...playerHealth(10, 100),
       enemyStatuses: { poison: 8 },
       gearEffects: { leechHealBonusPercent: 50 },
       trinketEffects: { parasiticBloomLeechChance: 100 },
@@ -117,12 +115,10 @@ describe("combat perk regressions", () => {
   });
 
   it("Sanguine Gear increases Bloodfire Signet Leech", () => {
-    const card = makeTestCard({ effects: [{ kind: "damage", damageType: "burn", amount: 8 }] });
-    const state = patchBattleState({
+    const card = makeDamageCard("burn", 8);
+    const state = regressionBattle({
       hand: [card],
-      rng: () => 0.99,
-      playerHealth: 10,
-      playerMaxHealth: 100,
+      ...playerHealth(10, 100),
       enemyStatuses: { burn: 1, bleed: 1 },
       gearEffects: { leechHealBonusPercent: 50, burnBleedMirrorAndLeech: 1 },
     });

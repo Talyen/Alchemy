@@ -6,6 +6,7 @@ import { getTransmutationVariants } from "@/lib/alchemist/transmutation";
 import { getCorruptionMutationGroups } from "@/lib/corruption/mutations";
 import { cardById, companionLibrary, type BattleCard, type KeywordId } from "@/lib/game-data";
 import { patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { playerHealth, enemyHealth, manaPool } from "../../fixtures/battle-resources";
 
 function ray(keyword: KeywordId): BattleCard {
   const card = cardById["ray-of-frost"]!;
@@ -16,12 +17,9 @@ function inspect(card: BattleCard, patch: BattleStatePatch, expected: number[]) 
   const rng = vi.fn(() => 0.99);
   const state = patchBattleState({
     hand: [card],
-    mana: 10,
-    maxMana: 10,
-    enemyHealth: 999,
-    enemyMaxHealth: 999,
-    playerHealth: 30,
-    playerMaxHealth: 40,
+    ...manaPool(10),
+    ...enemyHealth(999),
+    ...playerHealth(30, 40),
     ...patch,
     rng,
   });

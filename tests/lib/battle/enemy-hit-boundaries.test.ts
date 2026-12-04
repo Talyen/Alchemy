@@ -2,22 +2,20 @@ import { describe, expect, it } from "vitest";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { processEnemyTraits } from "@/lib/battle/enemy-turn-traits";
 import { cardById, enemyById } from "@/lib/game-data";
-import { makeTestCard, regressionBattle } from "../../fixtures/battle";
+import { withBattleState, regressionBattle } from "../../fixtures/battle";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
+import { sequenceRng } from "../../fixtures/rng";
+import { makeDamageCard } from "../../fixtures/cards";
 
 describe("enemy hit boundaries", () => {
   it("keeps an ability's own Leech when Soul Harvest chooses Purge", () => {
     const state = regressionBattle({
       currentEnemy: enemyById.necromancer,
-      enemyHealth: 40,
-      enemyMaxHealth: 100,
-      playerHealth: 100,
-      playerMaxHealth: 100,
+      ...enemyHealth(40, 100),
+      ...playerHealth(100),
       playerStatuses: { forge: 1 },
       // Soul Harvest chooses Purge; the later Dodge roll fails.
-      rng: (() => {
-        let calls = 0;
-        return () => (calls++ === 0 ? 0 : 0.99);
-      })(),
+      rng: sequenceRng(0),
     });
     const next = applyEnemyAbility(state, cardById.fangs!, []);
     expect(next.playerStatuses.forge).toBe(0);
@@ -28,19 +26,14 @@ describe("enemy hit boundaries", () => {
   it("does not pay Self-Sacrifice for a Dodged hit, but pays for a Blocked hit", () => {
     const state = regressionBattle({
       currentEnemy: enemyById.zealot,
-      enemyHealth: 10,
-      enemyMaxHealth: 10,
+      ...enemyHealth(10),
       flags: { dodgeNextAttack: true },
     });
     const dodged = applyEnemyAbility(state, cardById.slash!, []);
     expect(dodged.playerDodgeCount).toBe(state.playerDodgeCount + 1);
     expect(dodged.enemyHealth).toBe(10);
     const blocked = applyEnemyAbility(
-      {
-        ...state,
-        flags: { ...state.flags, dodgeNextAttack: false },
-        playerStatuses: { ...state.playerStatuses, block: 100 },
-      },
+      withBattleState(state, { flags: { dodgeNextAttack: false }, playerStatuses: { block: 100 } }),
       cardById.slash!,
       [],
     );
@@ -58,15 +51,11 @@ describe("enemy hit boundaries", () => {
       },
       playerStatuses: { block: 20 },
     });
-    const card = makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 1 }] });
+    const card = makeDamageCard("physical", 1);
     const withoutBite = applyEnemyAbility(
-      {
-        ...state,
-        currentEnemy: {
-          ...state.currentEnemy,
-          traits: state.currentEnemy.traits.filter((trait) => trait.id !== "winter-wolf"),
-        },
-      },
+      withBattleState(state, {
+        currentEnemy: { traits: state.currentEnemy.traits.filter((trait) => trait.id !== "winter-wolf") },
+      }),
       card,
       [],
     );

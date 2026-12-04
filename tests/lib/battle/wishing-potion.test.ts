@@ -10,6 +10,8 @@ import { BattleCardSchema } from "@/lib/validation/save-schemas/battle-card-sche
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
 import { validateCardDescriptionParity } from "@/lib/content-validation/card-parity";
 import { patchBattleState } from "../../fixtures/battle";
+import { playerHealth } from "../../fixtures/battle-resources";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("Wishing Potion supplies", () => {
   it("Wishes twice from the ordinary pool, rewards both Wishes, and resumes choices and full-hand delivery without drawing", () => {
@@ -22,15 +24,13 @@ describe("Wishing Potion supplies", () => {
       exhausted: [],
       pendingHandCards: [],
       mana: 3,
-      playerHealth: 20,
-      playerMaxHealth: 30,
+      ...playerHealth(20, 30),
       talentEffects: { healthOnWish: 1, wishUndiscoveredCards: true },
       discoveredCardIds: ["health-potion"],
       rng: () => 0.4,
     });
     const played = playBattleCardResolved(initial, potion.id, 0).state;
-    expect(played.mana).toBe(2);
-    expect(played.playerHealth).toBe(22);
+    expectBattleState(played, { mana: 2, playerHealth: 22 });
     expect(played.hand).toHaveLength(6);
     expect(played.deck).toEqual([slash]);
     expect(played.exhausted.map((card) => card.id)).toEqual([potion.id]);

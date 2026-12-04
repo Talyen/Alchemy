@@ -9,16 +9,18 @@ import { processCompanionTurnStart } from "@/lib/battle/companion";
 import { tickPlayerStatuses } from "@/lib/battle/status-ticks";
 import { applyCardEffects } from "@/lib/battle/effect-handlers";
 import { removeHarmfulPlayerStatuses, applyCardHealing } from "@/lib/battle/status-player";
-import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { withBattleState, regressionBattle, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { enemyHealth, playerHealth } from "../../fixtures/battle-resources";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { makeEffectCard } from "../../fixtures/cards";
 
 describe("player benefit regressions", () => {
   it.each([false, true])("Free Follow-up survives the next turn, including Companion Stun: %s", (companion) => {
     const card = makeTestCard({ cost: 1, effects: [] });
-    const state = patchBattleState({
-      rng: () => 0.99,
+    const state = regressionBattle({
       deck: [card],
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       enemyStatuses: { stun: 100 },
       talentEffects: { nextCardFreeOnStun: true },
       activeCompanion: {
@@ -38,26 +40,22 @@ describe("player benefit regressions", () => {
     "Desperate Guard responds to a surviving half-Health crossing from %s",
     (source) => {
       const state = patchBattleState({
-        playerHealth: 50,
-        playerMaxHealth: 100,
+        ...playerHealth(50, 100),
         talentEffects: { healthThresholdBlockOnce: { threshold: 50, amount: 6 } },
       });
       const result =
         source === "health-cost" || source === "self-damage"
           ? applyCardEffects(
               state,
-              makeTestCard({
-                effects: [
-                  source === "health-cost"
-                    ? { kind: "lose-health", amount: 1 }
-                    : { kind: "self-damage", damageType: "burn", amount: 1 },
-                ],
-              }),
+              makeEffectCard(
+                source === "health-cost"
+                  ? cardEffect.loseHealth(1)
+                  : { kind: "self-damage", damageType: "burn", amount: 1 },
+              ),
               [],
             )
-          : tickPlayerStatuses({ ...state, playerStatuses: { ...state.playerStatuses, [source]: 1 } }, []);
-      expect(result.playerHealth).toBe(49);
-      expect(result.playerStatuses.block).toBe(6);
+          : tickPlayerStatuses(withBattleState(state, { playerStatuses: { [source]: 1 } }), []);
+      expectBattleState(result, { playerHealth: 49, playerStatuses: { block: 6 } });
     },
   );
 
@@ -65,10 +63,8 @@ describe("player benefit regressions", () => {
     { poison: 4, stun: 50, health: 92, skips: 0, consumed: false },
     { poison: 40, stun: 0, health: 0, skips: 1, consumed: true },
   ])("Paralytic Venom stops the upcoming action with $poison Poison", ({ poison, stun, health, skips, consumed }) => {
-    const state = patchBattleState({
-      rng: () => 0.99,
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+    const state = regressionBattle({
+      ...enemyHealth(100),
       enemyStatuses: { poison, stun },
       talentEffects: { poisonStunChance: 100 },
     });
@@ -84,30 +80,24 @@ describe("player benefit regressions", () => {
 
   it("Last Resort cleanses the harmful status inflicted by the triggering attack", () => {
     const state = patchBattleState({
-      playerHealth: 26,
-      playerMaxHealth: 100,
+      ...playerHealth(26, 100),
       playerStatuses: { burn: 1 },
       talentEffects: { cleanseBelowHealthPercent: 25 },
     });
     const result = processEnemyDamageEffect(state, { kind: "damage", damageType: "poison", amount: 2 }, []);
-    expect(result.playerHealth).toBe(24);
-    expect(result.playerStatuses.poison).toBe(0);
-    expect(result.playerStatuses.burn).toBe(0);
+    expectBattleState(result, { playerHealth: 24, playerStatuses: { poison: 0, burn: 0 } });
   });
 
   it("Mending boosts cleansing and incidental Leech as well as card healing, once each", () => {
     const state = patchBattleState({
-      playerHealth: 10,
-      playerMaxHealth: 100,
+      ...playerHealth(10, 100),
       playerStatuses: { poison: 1 },
       talentEffects: { healMultiplier: 1.1, healOnStatusCleanse: 10 },
     });
     expect(removeHarmfulPlayerStatuses(state, 1, []).playerHealth).toBe(21);
     expect(applyLeechHealing(state, 10, []).playerHealth).toBe(21);
-    expect(applyCardEffects(state, makeTestCard({ effects: [{ kind: "heal", amount: 10 }] }), []).playerHealth).toBe(
-      21,
-    );
-    const full = { ...state, playerHealth: 90, talentEffects: { ...state.talentEffects, cleanseOnCardOverheal: true } };
+    expect(applyCardEffects(state, makeEffectCard(cardEffect.heal(10)), []).playerHealth).toBe(21);
+    const full = withBattleState(state, { playerHealth: 90, talentEffects: { cleanseOnCardOverheal: true } });
     expect(applyCardHealing(full, 10, []).playerStatuses.poison).toBe(0);
   });
 });

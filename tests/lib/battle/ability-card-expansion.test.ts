@@ -18,16 +18,18 @@ import { extractKeywordIds } from "@/lib/keyword-text";
 import { expansionCards } from "@/lib/game-data/cards/library/expansion";
 import { companionTierItems } from "@/lib/homestead/companions";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
-import { makeTestCard, patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { withBattleState, makeTestCard, patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { playFromHand } from "../../fixtures/play-from-hand";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, playerHealth, manaPool } from "../../fixtures/battle-resources";
+import { makeEffectCard } from "../../fixtures/cards";
 
 const never = () => 0.99;
 const enemyHit = { kind: "damage", damageType: "physical", amount: 6 } as const;
 const baseline = (patch: BattleStatePatch = {}) =>
   patchBattleState({
-    playerHealth: 30,
-    playerMaxHealth: 40,
-    enemyHealth: 50,
-    enemyMaxHealth: 50,
+    ...playerHealth(30, 40),
+    ...enemyHealth(50),
     appliesFightPacing: false,
     rng: never,
     ...patch,
@@ -57,19 +59,15 @@ describe("general-pool ability cards", () => {
     const withoutGold = baseline({ gold: 1, mana: 2, hand: [cardById["coin-offering"]!] });
     expect(playBattleCardResolved(withoutGold, "coin-offering", 0).state).toBe(withoutGold);
     const offered = play("coin-offering", { gold: 2 });
-    expect(offered.gold).toBe(0);
-    expect(offered.flags.goldSpentOnCards).toBe(2);
+    expectBattleState(offered, { gold: 0, flags: { goldSpentOnCards: 2 } });
     expect(offered.wishOptions).not.toBeNull();
     expect(offered.wishQueue).toHaveLength(1);
     const volley = play("thorn-volley", { playerStatuses: { thorns: 5 }, flags: { playNextCardTwice: true } });
-    expect(volley.playerStatuses.thorns).toBe(2);
-    expect(volley.enemyHealth).toBe(38);
+    expectBattleState(volley, { playerStatuses: { thorns: 2 }, enemyHealth: 38 });
     const smallVolley = play("thorn-volley", { playerStatuses: { thorns: 1 } });
-    expect(smallVolley.playerStatuses.thorns).toBe(0);
-    expect(smallVolley.enemyHealth).toBe(48);
+    expectBattleState(smallVolley, { playerStatuses: { thorns: 0 }, enemyHealth: 48 });
     const crystal = play("crack-crystal", { maxMana: 2, mana: 2 });
-    expect(crystal.maxMana).toBe(1);
-    expect(crystal.mana).toBe(4);
+    expectBattleState(crystal, { maxMana: 1, mana: 4 });
     expect(crystal.exhausted.some((card) => card.id === "crack-crystal")).toBe(true);
   });
 
@@ -87,7 +85,7 @@ describe("general-pool ability cards", () => {
     expect(extraTurn.state.enemyHealth).toBe(46);
     expect(extraTurn.state.pendingTurnStartEffects).toEqual(trapped.pendingTurnStartEffects);
 
-    const attack = makeTestCard({ effects: [enemyHit, enemyHit] });
+    const attack = makeEffectCard(enemyHit, enemyHit);
     const sprung = applyEnemyAbility(extraTurn.state, attack, []);
     expect(sprung.enemyHealth).toBe(43);
     expect(sprung.pendingTurnStartEffects).toEqual([]);
@@ -96,10 +94,9 @@ describe("general-pool ability cards", () => {
   it("restores a lethal Poison Trap and expires a trap after a skipped enemy turn", () => {
     const armed = play("poison-trap", { enemyHealth: 3 });
     const restored = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(battleSnapshot(armed))));
-    const attack = makeTestCard({ effects: [enemyHit] });
+    const attack = makeEffectCard(enemyHit);
     const sprung = applyEnemyAbility({ ...restored, rng: never }, attack, []);
-    expect(sprung.enemyHealth).toBe(0);
-    expect(sprung.playerHealth).toBe(30);
+    expectBattleState(sprung, { enemyHealth: 0, playerHealth: 30 });
     expect(sprung.pendingTurnStartEffects).toEqual([]);
 
     const skipped = endPlayerTurn(play("poison-trap", { enemyCC: { stunSkipTurns: 1 } }));
@@ -118,15 +115,9 @@ describe("general-pool ability cards", () => {
     expect(natural.flags.preserveEnemyPoison).toBe(false);
 
     const punched = play("gut-punch");
-    const missed = resolveEnemyAttackHit(
-      {
-        ...punched,
-        flags: { ...punched.flags, dodgeNextAttack: true },
-      },
-      enemyHit,
-      [],
-      { canDodge: true },
-    );
+    const missed = resolveEnemyAttackHit(withBattleState(punched, { flags: { dodgeNextAttack: true } }), enemyHit, [], {
+      canDodge: true,
+    });
     expect(missed.state.flags.gutPunchReduction).toBe(2);
     const weakened = resolveEnemyAttackHit(missed.state, enemyHit, [], { canDodge: true });
     expect(weakened.healthDamage).toBe(4);
@@ -143,12 +134,11 @@ describe("general-pool ability cards", () => {
 
   it("saves Concussive Shot through a utility turn and halves every hit of one attack", () => {
     const shot = play("concussive-shot");
-    expect(shot.enemyHealth).toBe(49);
-    expect(shot.enemyStatuses.stun).toBe(1);
+    expectBattleState(shot, { enemyHealth: 49, enemyStatuses: { stun: 1 } });
     const saved = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(battleSnapshot(shot))));
     const waiting = applyEnemyAbility({ ...saved, rng: never }, cardById.block!, []);
     expect(waiting.reactions.weakenNextAttack).toBe(true);
-    const attack = makeTestCard({ effects: [enemyHit, enemyHit] });
+    const attack = makeEffectCard(enemyHit, enemyHit);
     const weakened = applyEnemyAbility(waiting, attack, []);
     const ordinary = applyEnemyAbility(weakened, attack, []);
     expect(waiting.playerHealth - weakened.playerHealth).toBe(6);
@@ -158,19 +148,18 @@ describe("general-pool ability cards", () => {
 
   it("arms the weakening even if the shot misses and refreshes an existing half-damage effect", () => {
     const first = play("concussive-shot", { rng: () => 0 });
-    expect(first.enemyHealth).toBe(50);
-    expect(first.reactions.weakenNextAttack).toBe(true);
+    expectBattleState(first, { enemyHealth: 50, reactions: { weakenNextAttack: true } });
     const shot = cardById["concussive-shot"]!;
     const second = playBattleCardResolved({ ...first, hand: [shot], rng: never }, shot.id, 0).state;
-    const hit = applyEnemyAbility(second, makeTestCard({ effects: [enemyHit] }), []);
+    const hit = applyEnemyAbility(second, makeEffectCard(enemyHit), []);
     expect(second.playerHealth - hit.playerHealth).toBe(3);
   });
 
   it("preserves the stronger flat reduction on saved versions of Concussive Shot after Gut Punch", () => {
     const legacy = makeTestCard({ id: "concussive-shot", effects: [{ kind: "weaken-next-hit", amount: 8 }] });
     const punched = play("gut-punch");
-    const armed = playBattleCardResolved({ ...punched, hand: [legacy] }, legacy.id, 0).state;
-    const dodged = resolveEnemyAttackHit({ ...armed, flags: { ...armed.flags, dodgeNextAttack: true } }, enemyHit, [], {
+    const armed = playFromHand(punched, legacy).state;
+    const dodged = resolveEnemyAttackHit(withBattleState(armed, { flags: { dodgeNextAttack: true } }), enemyHit, [], {
       canDodge: true,
     });
     expect(dodged.state.flags.gutPunchReduction).toBe(8);
@@ -195,8 +184,7 @@ describe("general-pool ability cards", () => {
     };
     const result = resolveEnemyAttackHit(state, enemyHit, [], { canDodge: true }).state;
     expect(result.deck).toEqual([offering]);
-    expect(result.gold).toBe(1);
-    expect(result.nextCardUid).toBe(20);
+    expectBattleState(result, { gold: 1, nextCardUid: 20 });
     expect(receipts).toEqual([]);
   });
 
@@ -229,8 +217,7 @@ describe("general-pool ability cards", () => {
     expect(purged.enemyMitigation).toMatchObject({ armor: 0, forge: 5 });
     expect(purged.enemyHealth).toBe(49);
     const hooked = play("hook-arrow", { enemyMitigation: { block: 4 } });
-    expect(hooked.enemyMitigation.block).toBe(0);
-    expect(hooked.enemyHealth).toBe(49);
+    expectBattleState(hooked, { enemyMitigation: { block: 0 }, enemyHealth: 49 });
     const smith = play("smiths-kit", { deck: [cardById.slash!, cardById.anvil!] });
     expect(smith.playerStatuses.armor).toBe(1);
     expect(smith.hand.map((card) => card.id)).toEqual(["anvil"]);
@@ -241,9 +228,7 @@ describe("general-pool ability cards", () => {
     expect(brambles.playerHealth).toBe(29);
     expect(brambles.playerStatuses).toMatchObject({ thorns: 8, block: 8 });
     const passed = play("pass-the-flame", { playerStatuses: { burn: 4 }, enemyStatuses: { burn: 3 } });
-    expect(passed.playerStatuses.burn).toBe(0);
-    expect(passed.enemyStatuses.burn).toBe(7);
-    expect(passed.enemyHealth).toBe(50);
+    expectBattleState(passed, { playerStatuses: { burn: 0 }, enemyStatuses: { burn: 7 }, enemyHealth: 50 });
   });
 
   it("lets Stitch Up cleanse Bleed from an enemy attack before its first tick", () => {
@@ -253,30 +238,27 @@ describe("general-pool ability cards", () => {
       currentEnemy: { abilityIds: ["fangs"] },
     });
     const hit = endPlayerTurn(state);
-    expect(hit.state.turnPhase).toBe("player");
-    expect(hit.state.playerStatuses.bleed).toBe(2);
-    expect(hit.state.pendingEnemyBleedLeechHealing).toBe(2);
-    expect(hit.state.playerHealth).toBe(28);
+    expectBattleState(hit.state, {
+      turnPhase: "player",
+      playerStatuses: { bleed: 2 },
+      pendingEnemyBleedLeechHealing: 2,
+      playerHealth: 28,
+    });
     expect(hit.combatTexts).not.toContainEqual(expect.objectContaining({ stat: "bleed", periodic: true }));
 
     const stitched = playBattleCardResolved(hit.state, stitchUp.id, 0).state;
-    expect(stitched.playerStatuses.bleed).toBe(0);
-    expect(stitched.pendingEnemyBleedLeechHealing).toBe(0);
-    expect(stitched.playerHealth).toBe(30);
+    expectBattleState(stitched, { playerStatuses: { bleed: 0 }, pendingEnemyBleedLeechHealing: 0, playerHealth: 30 });
   });
 
   it("carries Mana once and preserves Stand Firm’s Block through a Haste turn", () => {
     const retained = play("stand-firm", { playerStatuses: { block: 8 } });
     const haste = advanceToPlayerTurn(retained, [], { hasteTurn: true });
-    expect(haste.flags.keepBlock).toBe(true);
-    expect(haste.playerStatuses.armor).toBe(2);
+    expectBattleState(haste, { flags: { keepBlock: true }, playerStatuses: { armor: 2 } });
     const next = advanceToPlayerTurn(haste);
-    expect(next.playerStatuses.block).toBe(8);
-    expect(next.playerStatuses.armor).toBe(2);
-    expect(next.flags.keepBlock).toBe(false);
+    expectBattleState(next, { playerStatuses: { block: 8, armor: 2 }, flags: { keepBlock: false } });
     expect(advanceToPlayerTurn(next).playerStatuses.block).toBe(4);
 
-    const reserved = play("reserve", { mana: 4, maxMana: 3 });
+    const reserved = play("reserve", { ...manaPool(4, 3) });
     const spentDuringAttack = { ...reserved, mana: 0 };
     const refilled = advanceToPlayerTurn(spentDuringAttack, [], { manaAtTurnEnd: reserved.mana });
     expect(refilled.mana).toBe(5);
@@ -310,8 +292,7 @@ describe("general-pool ability cards", () => {
     const blocked = resolveEnemyAttackHit(balm, enemyHit, [], { canDodge: true });
     expect(blocked.state.flags.balmHealing).toBe(3);
     const wounded = resolveEnemyAttackHit(blocked.state, enemyHit, [], { canDodge: true });
-    expect(wounded.state.playerHealth).toBe(27);
-    expect(wounded.state.flags.balmHealing).toBe(0);
+    expectBattleState(wounded.state, { playerHealth: 27, flags: { balmHealing: 0 } });
   });
 
   it("resumes a Rekindle choice and returns the selected discard instance only", () => {

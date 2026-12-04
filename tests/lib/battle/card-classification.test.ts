@@ -1,3 +1,4 @@
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { chance, damage, playerStatus, repeatOverTurns } from "@/lib/game-data/cards/card-effects";
 import { describe, expect, it } from "vitest";
 import {
@@ -9,22 +10,20 @@ import {
   isNatureCard,
 } from "@/lib/battle/card-classification";
 import { cardLibrary, DAMAGE_TYPES, getCardKeywords, type BattleCardEffect } from "@/lib/game-data";
-import { makeTestCard } from "../../fixtures/cards";
+import { makeEffectCard, makeTestCard } from "../../fixtures/cards";
 
 describe("card classification", () => {
   it.each(["target", "damage"] as const)(
     "keeps targeting and later damage independent when queried by %s first",
     (first) => {
-      const card = makeTestCard({
-        effects: [
-          { kind: "heal", amount: 1 },
-          chance(
-            0.5,
-            [{ kind: "gain-gold", amount: 1 }],
-            [damage("physical", 2, { damageTypeIfTargetFrozen: "burn", amountIfTargetFrozen: 4 })],
-          ),
-        ],
-      });
+      const card = makeEffectCard(
+        cardEffect.heal(1),
+        chance(
+          0.5,
+          [cardEffect.gainGold(1)],
+          [damage("physical", 2, { damageTypeIfTargetFrozen: "burn", amountIfTargetFrozen: 4 })],
+        ),
+      );
       if (first === "target") expect(getBattleCardPlayTarget(card)).toBe("player");
       else expect(cardHasDamageType(card, "burn")).toBe(true);
       expect(isAttackCard(card)).toBe(true);
@@ -35,7 +34,7 @@ describe("card classification", () => {
   );
 
   it("refreshes classifications when effects change while cost-only variants retain their classifications", () => {
-    const card = makeTestCard({ effects: [{ kind: "heal", amount: 1 }] });
+    const card = makeEffectCard(cardEffect.heal(1));
     expect(isAttackCard(card)).toBe(false);
     expect(cardHasDamageType(card, "burn")).toBe(false);
     const costVariant = { ...card, cost: 0 };
@@ -47,8 +46,11 @@ describe("card classification", () => {
   });
 
   it("recognizes every type in a pooled random-damage effect", () => {
-    const card = makeTestCard({
-      effects: [{ kind: "random-damage", minAmount: 1, maxAmount: 4, damageTypePool: ["stun", "physical", "bleed"] }],
+    const card = makeEffectCard({
+      kind: "random-damage",
+      minAmount: 1,
+      maxAmount: 4,
+      damageTypePool: ["stun", "physical", "bleed"],
     });
     expect(cardHasDamageType(card, "stun")).toBe(true);
     expect(cardHasDamageType(card, "physical")).toBe(true);
@@ -57,14 +59,12 @@ describe("card classification", () => {
   });
 
   it("uses the listed types of a direct damage pool even when its base type differs", () => {
-    const card = makeTestCard({
-      effects: [damage("physical", 2, { damageTypePool: ["burn", "freeze"] })],
-    });
+    const card = makeEffectCard(damage("physical", 2, { damageTypePool: ["burn", "freeze"] }));
     expect(DAMAGE_TYPES.filter((type) => cardHasDamageType(card, type))).toEqual(["burn", "freeze"]);
   });
 
   it("unrestricted Random damage advertises every type the resolver can roll", () => {
-    const card = makeTestCard({ effects: [{ kind: "random-damage", minAmount: 1, maxAmount: 3 }] });
+    const card = makeEffectCard({ kind: "random-damage", minAmount: 1, maxAmount: 3 });
     for (const type of DAMAGE_TYPES) {
       expect(cardHasDamageType(card, type), type).toBe(true);
       expect(getCardKeywords(card), type).toContain(type);
@@ -79,7 +79,7 @@ describe("card classification", () => {
         [{ kind: "cleanse-player-status-to-damage", status: "burn", damageType: "nature" }],
       ),
     ]);
-    const card = makeTestCard({ effects: [effect] });
+    const card = makeEffectCard(effect);
     expect(hasDamageEffect(card.effects)).toBe(true);
     expect(cardHasDamageType(card, "nature")).toBe(true);
     expect(cardHasKeyword(card, "nature")).toBe(true);
@@ -92,7 +92,7 @@ describe("card classification", () => {
         { kind: "self-damage", damageType: "burn", amount: 1 },
         { kind: "remove-player-status", status: "poison" },
         playerStatus("block", 5),
-        repeatOverTurns(2, [chance(0.5, [{ kind: "heal", amount: 1 }])]),
+        repeatOverTurns(2, [chance(0.5, [cardEffect.heal(1)])]),
       ],
     });
     expect(isAttackCard(card)).toBe(false);
@@ -104,9 +104,7 @@ describe("card classification", () => {
 });
 
 it("keeps the first nested target and refreshes it when the effects are replaced", () => {
-  const card = makeTestCard({
-    effects: [repeatOverTurns(1, [chance(0.5, []), { kind: "heal", amount: 1 }]), damage("physical", 2)],
-  });
+  const card = makeEffectCard(repeatOverTurns(1, [chance(0.5, []), cardEffect.heal(1)]), damage("physical", 2));
   expect(getBattleCardPlayTarget(card)).toBe("player");
   const costVariant = { ...card, cost: 0 };
   card.effects = [damage("physical", 2)];
@@ -115,9 +113,7 @@ it("keeps the first nested target and refreshes it when the effects are replaced
 });
 
 it("aims chance-card VFX from the failure branch when success has no target", () => {
-  const card = makeTestCard({
-    effects: [chance(0.5, [], [damage("physical", 3)])],
-  });
+  const card = makeEffectCard(chance(0.5, [], [damage("physical", 3)]));
   expect(getBattleCardPlayTarget(card)).toBe("enemy");
 });
 
@@ -140,9 +136,7 @@ it("keeps mutable and frozen classifications equal across the card catalog", () 
 });
 
 it.each([false, true])("reclassifies nested edits when the outer effect array is frozen: %s", (freezeOuter) => {
-  const card = makeTestCard({
-    effects: [chance(0.5, [{ kind: "heal", amount: 1 }])],
-  });
+  const card = makeEffectCard(chance(0.5, [cardEffect.heal(1)]));
   if (freezeOuter) Object.freeze(card.effects);
   expect(isAttackCard(card)).toBe(false);
   expect(getBattleCardPlayTarget(card)).toBe("player");

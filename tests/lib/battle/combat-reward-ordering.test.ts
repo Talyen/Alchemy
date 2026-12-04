@@ -7,16 +7,23 @@ import { endPlayerTurn } from "@/lib/battle/enemy-turn";
 import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
 import { detonateEnemyStatuses } from "@/lib/battle/dot-resolve";
 import { applyArmorReward } from "@/lib/battle/status-player";
-import { makeCombatTexts, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import {
+  withBattleState,
+  regressionBattle,
+  makeCombatTexts,
+  makeTestCard,
+  patchBattleState,
+} from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, manaPool } from "../../fixtures/battle-resources";
 
 describe("combat reward ordering", () => {
   it("settles fatal Resonant Chime retaliation before Runic Quill can grant an Emergency Wish", () => {
     const card = makeTestCard({ id: "chimed-consume", consume: true, cost: 0, effects: [] });
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card],
       mana: 0,
-      playerHealth: 1,
-      playerMaxHealth: 30,
+      ...playerHealth(1, 30),
       deathsDoorUsed: true,
       enemyHealth: 4,
       enemyMaxHealth: 4,
@@ -29,29 +36,22 @@ describe("combat reward ordering", () => {
       },
       talentEffects: { healthPerMana: 1, burnOnWish: 1, healOnConsume: 5, goldOnConsume: 4, goldOnConsumeChance: 100 },
       trinketEffects: { resonantChimeCardsRequired: 1, resonantChimeMana: 1, runicQuillDrawOnConsume: 1 },
-      rng: () => 0.99,
     });
     const result = playBattleCardResolved(state, card.id, 0).state;
-    expect(result.playerHealth).toBe(0);
-    expect(result.enemyHealth).toBe(1);
+    expectBattleState(result, { playerHealth: 0, enemyHealth: 1 });
     expect(result.gold).toBe(state.gold);
     expect(result.wishOptions).toBeNull();
     expect(result.exhausted).toEqual([card]);
 
-    const safe = playBattleCardResolved(
-      { ...state, currentEnemy: { ...state.currentEnemy, traits: [] } },
-      card.id,
-      0,
-    ).state;
-    expect(safe.playerHealth).toBe(7);
-    expect(safe.enemyHealth).toBe(3);
+    const safe = playBattleCardResolved(withBattleState(state, { currentEnemy: { traits: [] } }), card.id, 0).state;
+    expectBattleState(safe, { playerHealth: 7, enemyHealth: 3 });
     expect(safe.gold).toBe(state.gold + 4);
     expect(safe.wishOptions?.length).toBeGreaterThan(0);
   });
 
   it("cancels a queued Disrupting Purge after fatal Cinder Skin retaliation", () => {
     const card = makeDamageCard("stun", 5, { cost: 0 });
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card],
       playerHealth: 1,
       deathsDoorUsed: true,
@@ -61,45 +61,40 @@ describe("combat reward ordering", () => {
       enemyMitigation: { forge: 2 },
       gearEffects: { purgeOnStunChance: 100, blockOnPurge: 3, holyOnPurge: 2 },
       currentEnemy: { traits: [{ id: "cinder-skin", title: "Cinder Skin", description: "" }] },
-      rng: () => 0.99,
     });
     const result = playBattleCardResolved(state, card.id, 0).state;
-    expect(result.playerHealth).toBe(0);
-    expect(result.enemyHealth).toBe(95);
-    expect(result.enemyMitigation.forge).toBe(2);
-    expect(result.playerStatuses.block).toBe(0);
-    expect(result.flags.pendingDisruptingPurge).toBe(false);
+    expectBattleState(result, {
+      playerHealth: 0,
+      enemyHealth: 95,
+      enemyMitigation: { forge: 2 },
+      playerStatuses: { block: 0 },
+      flags: { pendingDisruptingPurge: false },
+    });
 
     const survived = playBattleCardResolved({ ...state, playerHealth: 10 }, card.id, 0).state;
-    expect(survived.enemyMitigation.forge).toBe(0);
-    expect(survived.playerStatuses.block).toBe(3);
-    expect(survived.enemyHealth).toBe(93);
+    expectBattleState(survived, { enemyMitigation: { forge: 0 }, playerStatuses: { block: 3 }, enemyHealth: 93 });
   });
 
   it("Resonant Chime restores Mana before a Consumed card checks Lastlight", () => {
     const card = makeTestCard({ id: "chimed-consume", consume: true, cost: 0, effects: [] });
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card],
-      mana: 0,
-      maxMana: 3,
+      ...manaPool(0, 3),
       enemyHealth: 30,
       enemyMaxHealth: 30,
       gearEffects: { holyOnConsumeWithoutMana: 3 },
       trinketEffects: { resonantChimeCardsRequired: 1, resonantChimeMana: 1 },
-      rng: () => 0.99,
     });
 
     const result = playBattleCardResolved(state, card.id, 0).state;
-    expect(result.mana).toBe(1);
-    expect(result.enemyHealth).toBe(30);
+    expectBattleState(result, { mana: 1, enemyHealth: 30 });
     expect(result.exhausted).toContainEqual(card);
   });
 
   it("Footwork cannot trigger card-play Armored Surge", () => {
     const state = patchBattleState({
       rng: () => 0.01,
-      playerHealth: 10,
-      playerMaxHealth: 40,
+      ...playerHealth(10, 40),
       talentEffects: {
         dodgeBlockAmount: 2,
         armorOnBlockCardChance: 100,
@@ -109,8 +104,7 @@ describe("combat reward ordering", () => {
       },
     });
     const result = applyEnemyAbility(state, makeDamageCard("physical", 2), []);
-    expect(result.playerStatuses.armor).toBe(0);
-    expect(result.playerStatuses.block).toBe(2);
+    expectBattleState(result, { playerStatuses: { armor: 0, block: 2 } });
   });
 
   it.each([true, false])(
@@ -135,8 +129,7 @@ describe("combat reward ordering", () => {
   );
 
   it.each([0, 1])("fatal Cinder Skin stops later ticks and enemy abilities (Stun turns: %s)", (stunSkipTurns) => {
-    const state = patchBattleState({
-      rng: () => 0.99,
+    const state = regressionBattle({
       playerHealth: 1,
       deathsDoorUsed: true,
       enemyHealth: 50,
@@ -146,8 +139,7 @@ describe("combat reward ordering", () => {
       currentEnemy: { traits: [{ id: "cinder-skin", title: "Cinder Skin", description: "" }] },
     });
     const result = endPlayerTurn(state);
-    expect(result.state.playerHealth).toBe(0);
-    expect(result.state.enemyHealth).toBe(49);
+    expectBattleState(result.state, { playerHealth: 0, enemyHealth: 49 });
     expect(result.state.enemyStatuses).toMatchObject({ poison: 10, bleed: 10 });
     expect(result.enemyPerformedAbility).toBe(false);
   });
@@ -155,8 +147,7 @@ describe("combat reward ordering", () => {
   it.each(["tick", "detonate", "remaining"] as const)(
     "Venomtrail increases each Poison %s while the enemy is Bleeding",
     (mode) => {
-      const state = patchBattleState({
-        rng: () => 0.99,
+      const state = regressionBattle({
         enemyHealth: 50,
         enemyMaxHealth: 50,
         enemyStatuses: { poison: 2, bleed: 1 },
@@ -171,8 +162,7 @@ describe("combat reward ordering", () => {
   );
 
   it("Septic Shock applies its new percentage bonus to Poison damage", () => {
-    const state = patchBattleState({
-      rng: () => 0.99,
+    const state = regressionBattle({
       enemyHealth: 50,
       enemyMaxHealth: 50,
       enemyStatuses: { poison: 6, bleed: 1 },
@@ -183,11 +173,7 @@ describe("combat reward ordering", () => {
 
   it("Seed Money and Coinmail scale Gold from actual Nature damage and Armor gained", () => {
     const nature = makeDamageCard("nature", 3, { id: "nature-gold" });
-    const natureState = patchBattleState({
-      hand: [nature],
-      rng: () => 0.99,
-      talentEffects: { goldOnNatureDamageChance: 100 },
-    });
+    const natureState = regressionBattle({ hand: [nature], talentEffects: { goldOnNatureDamageChance: 100 } });
     const natureResult = playBattleCardResolved(natureState, nature.id, 0).state;
     expect(natureResult.gold).toBe(3);
 
@@ -241,8 +227,7 @@ describe("combat reward ordering", () => {
     "Trophy Shot pays once for $id defeating $enemyHealth Health, including secondary hits",
     ({ id, enemyHealth, gold }) => {
       const card = cardById[id]!;
-      const state = patchBattleState({
-        rng: () => 0.99,
+      const state = regressionBattle({
         hand: [card],
         gold: 0,
         enemyHealth,

@@ -3,15 +3,15 @@ import { expect, it } from "vitest";
 import { processEnemyTraits } from "@/lib/battle/enemy-turn-traits";
 import { resolveEnemyAttackHit } from "@/lib/battle/enemy-attack-hit";
 import { patchBattleState } from "../../fixtures/battle";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 function judgment(overrides: Parameters<typeof patchBattleState>[0]) {
   const state = patchBattleState({
     turn: 2,
     currentEnemy: enemyById.seraph!,
-    playerHealth: 10,
-    playerMaxHealth: 40,
-    enemyHealth: 40,
-    enemyMaxHealth: 40,
+    ...playerHealth(10, 40),
+    ...enemyHealth(40),
     playerStatuses: { block: 1 },
     ...overrides,
   });
@@ -24,8 +24,7 @@ function judgment(overrides: Parameters<typeof patchBattleState>[0]) {
 it("The Knight's Answer reserves its free Physical card for a blocked attack", () => {
   const { attack, pulse } = judgment({ gearEffects: { blockReadiesFreePhysical: 1 } });
   expect(attack.uniqueGear.knightsAnswerReady).toBe(true);
-  expect(pulse.playerStatuses.block).toBe(0);
-  expect(pulse.uniqueGear.knightsAnswerReady).toBe(false);
+  expectBattleState(pulse, { playerStatuses: { block: 0 }, uniqueGear: { knightsAnswerReady: false } });
 });
 
 it("Vanguard's Crest keeps its Forge charge through ambient damage", () => {

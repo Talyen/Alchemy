@@ -1,3 +1,4 @@
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { makeDamageCard } from "../../fixtures/cards";
 import { describe, expect, it } from "vitest";
 import { applyScaledLeechHealing, resolveStunTrigger } from "@/lib/battle/stun-leech-resolution";
@@ -5,6 +6,8 @@ import { applyCardEffects, defaultTalentEffects } from "@/lib/battle";
 import type { CombatTextEvent } from "@/lib/battle/types";
 import { addPlayerStatus } from "@/lib/battle/status-state";
 import {
+  withBattleState,
+  regressionBattle,
   makeCombatTexts as makeTexts,
   makeStateWithFailedRolls,
   makeTestCard,
@@ -12,6 +15,9 @@ import {
   type BattleStatePatch,
 } from "../../fixtures/battle";
 import { defaultEnemyStatusValues } from "../../fixtures/default-battle-state";
+import { statusText, damageText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, playerHealth, manaPool } from "../../fixtures/battle-resources";
 
 function stunnedEnemy(patch: BattleStatePatch = {}) {
   return patchBattleState({ enemyStatuses: { stun: 20 }, ...patch });
@@ -29,8 +35,7 @@ describe("resolveStunTrigger", () => {
   it("resets stun and skips turns when stun exceeds threshold", () => {
     const state = stunnedEnemy();
     const result = resolveStunTrigger(state);
-    expect(result.enemyStatuses.stun).toBe(0);
-    expect(result.enemyCC.stunSkipTurns).toBe(1);
+    expectBattleState(result, { enemyStatuses: { stun: 0 }, enemyCC: { stunSkipTurns: 1 } });
   });
 
   it("does nothing when enemy is dead", () => {
@@ -53,7 +58,7 @@ describe("resolveStunTrigger", () => {
     const card = makeTestCard({
       id: "strike",
       title: "Strike",
-      effects: [{ kind: "damage" as const, damageType: "physical" as const, amount: 4 }],
+      effects: [cardEffect.damage("physical", 4)],
     });
     const state = stunnedEnemy({
       deck: [card, card, card],
@@ -63,7 +68,7 @@ describe("resolveStunTrigger", () => {
     const result = resolveStunTrigger(state, texts);
     expect(result.hand).toHaveLength(2);
     expect(result.deck).toHaveLength(1);
-    expect(texts).toContainEqual({ target: "player", kind: "status", stat: "draw", amount: 2 });
+    expect(texts).toContainEqual(statusText("player", "draw", 2));
   });
 
   it("sets nextCardCostReduction with nextCardFreeOnStun", () => {
@@ -81,7 +86,7 @@ describe("resolveStunTrigger", () => {
     const texts = makeTexts();
     const result = resolveStunTrigger(state, texts);
     expect(result.enemyHealth).toBe(25);
-    expect(texts).toContainEqual({ target: "enemy", kind: "damage", stat: "nature", amount: 5 });
+    expect(texts).toContainEqual(damageText("enemy", "nature", 5));
   });
 
   it("applies lucky clover gold from thunderstone even when texts are omitted", () => {
@@ -105,7 +110,7 @@ describe("resolveStunTrigger", () => {
     });
     expect(resolveStunTrigger(belowFloor).enemyCC.stunSkipTurns).toBe(0);
 
-    const atFloor = { ...belowFloor, enemyStatuses: { ...belowFloor.enemyStatuses, stun: 3 } };
+    const atFloor = withBattleState(belowFloor, { enemyStatuses: { stun: 3 } });
     expect(resolveStunTrigger(atFloor).enemyCC.stunSkipTurns).toBe(1);
   });
 
@@ -121,8 +126,7 @@ describe("resolveStunTrigger", () => {
   it("CC immunity suppresses second stun trigger within cooldown", () => {
     const state = stunnedEnemy();
     const result = resolveStunTrigger(state);
-    expect(result.enemyCC.stunSkipTurns).toBe(1);
-    expect(result.enemyCC.cooldown).toBe(0);
+    expectBattleState(result, { enemyCC: { stunSkipTurns: 1, cooldown: 0 } });
 
     const state2 = {
       ...result,
@@ -130,8 +134,7 @@ describe("resolveStunTrigger", () => {
       enemyStatuses: defaultEnemyStatusValues({ ...result.enemyStatuses, stun: 20 }),
     };
     const result2 = resolveStunTrigger(state2);
-    expect(result2.enemyCC.stunSkipTurns).toBe(0);
-    expect(result2.enemyStatuses.stun).toBe(0);
+    expectBattleState(result2, { enemyCC: { stunSkipTurns: 0 }, enemyStatuses: { stun: 0 } });
   });
 
   it("withholds stun rewards when CC immunity clears the stack", () => {
@@ -142,11 +145,13 @@ describe("resolveStunTrigger", () => {
     });
     const texts = makeTexts();
     const result = resolveStunTrigger(state, texts);
-    expect(result.enemyStatuses.stun).toBe(0);
-    expect(result.enemyCC.stunSkipTurns).toBe(0);
-    expect(result.enemyHealth).toBe(30);
-    expect(result.playerStatuses.block).toBe(0);
-    expect(texts).not.toContainEqual({ target: "player", kind: "status", stat: "block", amount: 3 });
+    expectBattleState(result, {
+      enemyStatuses: { stun: 0 },
+      enemyCC: { stunSkipTurns: 0 },
+      enemyHealth: 30,
+      playerStatuses: { block: 0 },
+    });
+    expect(texts).not.toContainEqual(statusText("player", "block", 3));
   });
 
   it("strips enemy armor on stun with stunStripArmor talent", () => {
@@ -166,7 +171,7 @@ describe("resolveStunTrigger", () => {
     const texts = makeTexts();
     const result = resolveStunTrigger(state, texts);
     expect(result.mana).toBe(1);
-    expect(texts).toContainEqual({ target: "player", kind: "status", stat: "mana", amount: 1 });
+    expect(texts).toContainEqual(statusText("player", "mana", 1));
   });
 
   it("deals physical damage on stun with gear damageOnStunPhysical and produces combat text", () => {
@@ -176,7 +181,7 @@ describe("resolveStunTrigger", () => {
     const texts = makeTexts();
     const result = resolveStunTrigger(state, texts);
     expect(result.enemyHealth).toBe(23);
-    expect(texts).toContainEqual({ target: "enemy", kind: "damage", stat: "physical", amount: 7 });
+    expect(texts).toContainEqual(damageText("enemy", "physical", 7));
   });
 
   it("combines talent and gear Forge on Stun with combat text", () => {
@@ -187,7 +192,7 @@ describe("resolveStunTrigger", () => {
     const texts = makeTexts();
     const result = resolveStunTrigger(state, texts);
     expect(result.playerStatuses.forge).toBe(5);
-    expect(texts).toContainEqual({ target: "player", kind: "status", stat: "forge", amount: 5 });
+    expect(texts).toContainEqual(statusText("player", "forge", 5));
   });
 
   it("combines talent and gear Block on Stun with combat text", () => {
@@ -198,7 +203,7 @@ describe("resolveStunTrigger", () => {
     const texts = makeTexts();
     const result = resolveStunTrigger(state, texts);
     expect(result.playerStatuses.block).toBe(7);
-    expect(texts).toContainEqual({ target: "player", kind: "status", stat: "block", amount: 7 });
+    expect(texts).toContainEqual(statusText("player", "block", 7));
   });
 
   it("applies gear manaOnStun with combat text", () => {
@@ -211,7 +216,7 @@ describe("resolveStunTrigger", () => {
     const result = resolveStunTrigger(state, texts);
 
     expect(result.mana).toBe(2);
-    expect(texts).toContainEqual({ target: "player", kind: "status", stat: "mana", amount: 2 });
+    expect(texts).toContainEqual(statusText("player", "mana", 2));
   });
 });
 
@@ -227,10 +232,11 @@ describe("resolveStunTrigger via applyCardEffects", () => {
     });
     const texts: CombatTextEvent[] = [];
     const result = applyCardEffects(state, card, texts);
-    expect(result.enemyHealth).toBe(6);
-    expect(result.enemyStatuses.stun).toBe(0);
-    expect(result.enemyCC.stunSkipTurns).toBe(1);
-    expect(result.enemyCC.cooldown).toBe(0);
+    expectBattleState(result, {
+      enemyHealth: 6,
+      enemyStatuses: { stun: 0 },
+      enemyCC: { stunSkipTurns: 1, cooldown: 0 },
+    });
     expect(texts).toContainEqual({ target: "enemy", kind: "notice", stat: "stun", text: "Stunned" });
   });
 
@@ -241,15 +247,13 @@ describe("resolveStunTrigger via applyCardEffects", () => {
     });
     const state = makeStateWithFailedRolls({
       mana: 10,
-      enemyHealth: 20,
-      enemyMaxHealth: 20,
+      ...enemyHealth(20),
       enemyStatuses: { freeze: 6 },
       hand: [card],
     });
     const texts: CombatTextEvent[] = [];
     const result = applyCardEffects(state, card, texts);
-    expect(result.enemyStatuses.freeze).toBe(0);
-    expect(result.enemyCC.freezeSkipTurns).toBe(1);
+    expectBattleState(result, { enemyStatuses: { freeze: 0 }, enemyCC: { freezeSkipTurns: 1 } });
     expect(texts).toContainEqual({ target: "enemy", kind: "notice", stat: "freeze", text: "Frozen" });
   });
 });
@@ -285,16 +289,14 @@ describe("gear stun integration", () => {
     });
     const texts: Parameters<typeof resolveStunTrigger>[1] = [];
     const next = resolveStunTrigger(state, texts);
-    expect(next.enemyHealth).toBe(0);
-    expect(next.playerHealth).toBe(14);
+    expectBattleState(next, { enemyHealth: 0, playerHealth: 14 });
     expect(texts.some((t) => t.kind === "heal" && t.amount === 4)).toBe(true);
   });
 
   it("Lingering Bell cannot extend an active Stun or pay Stun rewards again after Health falls", () => {
     const stunned = resolveStunTrigger(
       patchBattleState({
-        enemyHealth: 40,
-        enemyMaxHealth: 40,
+        ...enemyHealth(40),
         enemyStatuses: { stun: 20 },
         gearEffects: { retainStunBuildup: 1 },
         talentEffects: { manaOnStun: 1 },
@@ -310,12 +312,9 @@ describe("gear stun integration", () => {
 
   it("Leech-triggered Stun pays Thunderstone's Rootmender healing and its Leech riders once", () => {
     const state = patchBattleState({
-      playerHealth: 10,
-      playerMaxHealth: 40,
-      enemyHealth: 40,
-      enemyMaxHealth: 40,
-      mana: 0,
-      maxMana: 3,
+      ...playerHealth(10, 40),
+      ...enemyHealth(40),
+      ...manaPool(0, 3),
       enemyStatuses: { stun: 20, poison: 1 },
       gearEffects: { natureLeechVsPoisoned: 25, stunOnLeechBelowHalfHealth: 2 },
       trinketEffects: { thunderstoneDamageOnStun: 6 },
@@ -323,30 +322,24 @@ describe("gear stun integration", () => {
       rng: () => 0.24,
     });
     const next = applyScaledLeechHealing(state, 2, []);
-    expect(next.enemyHealth).toBe(30);
-    expect(next.playerHealth).toBe(15);
-    expect(next.mana).toBe(2);
-    expect(next.enemyCC.stunSkipTurns).toBe(1);
+    expectBattleState(next, { enemyHealth: 30, playerHealth: 15, mana: 2, enemyCC: { stunSkipTurns: 1 } });
   });
 
   it("Rootmender grants Leech for Thunderstone damage against a Poisoned enemy", () => {
     const state = patchBattleState({
       playerHealth: 10,
-      enemyHealth: 30,
-      enemyMaxHealth: 30,
+      ...enemyHealth(30),
       enemyStatuses: { stun: 30, poison: 1 },
       trinketEffects: { thunderstoneDamageOnStun: 6 },
       gearEffects: { natureLeechVsPoisoned: 25 },
       rng: () => 0.24,
     });
     const next = resolveStunTrigger(state, []);
-    expect(next.enemyHealth).toBe(24);
-    expect(next.playerHealth).toBe(13);
+    expectBattleState(next, { enemyHealth: 24, playerHealth: 13 });
     expect(resolveStunTrigger({ ...state, rng: () => 0.25 }, []).playerHealth).toBe(10);
     const tinyHit = patchBattleState({
       playerHealth: 10,
-      enemyHealth: 30,
-      enemyMaxHealth: 30,
+      ...enemyHealth(30),
       enemyStatuses: { stun: 30, poison: 1 },
       trinketEffects: { thunderstoneDamageOnStun: 1 },
       gearEffects: { natureLeechVsPoisoned: 25 },
@@ -358,27 +351,23 @@ describe("gear stun integration", () => {
 
   it("Thunderstone cannot reward damage after Stun gear kills the enemy", () => {
     const state = patchBattleState({
-      enemyHealth: 5,
-      enemyMaxHealth: 100,
+      ...enemyHealth(5, 100),
       enemyStatuses: { stun: 100 },
       mana: 0,
       gearEffects: { damageOnStunPhysical: 5, manaOnNatureDamageChance: 100 },
       trinketEffects: { thunderstoneDamageOnStun: 6 },
     });
     const result = resolveStunTrigger(state, []);
-    expect(result.enemyHealth).toBe(0);
-    expect(result.mana).toBe(0);
+    expectBattleState(result, { enemyHealth: 0, mana: 0 });
   });
 
   it("Stunning proc damage spends enemy Block without granting rewards for absorbed damage and respects Armor", () => {
-    const state = patchBattleState({
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+    const state = regressionBattle({
+      ...enemyHealth(100),
       enemyMitigation: { block: 10, armor: 3 },
       enemyStatuses: { stun: 100 },
       gearEffects: { damageOnStunPhysical: 6 },
       talentEffects: { armorOnPhysicalDamageChance: 100 },
-      rng: () => 0.99,
     });
     const result = resolveStunTrigger(state, []);
     expect(result.enemyHealth).toBe(100);
@@ -386,8 +375,7 @@ describe("gear stun integration", () => {
     expect(result.playerStatuses.armor).toBe(0);
 
     const withLessBlock = patchBattleState({
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       enemyMitigation: { block: 1, armor: 3 },
       enemyStatuses: { stun: 100 },
       gearEffects: { damageOnStunPhysical: 6 },
@@ -398,16 +386,13 @@ describe("gear stun integration", () => {
   });
 
   it("Thunderstone decays Armor on positive damage without Armor mitigation", () => {
-    const state = patchBattleState({
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+    const state = regressionBattle({
+      ...enemyHealth(100),
       enemyMitigation: { armor: 3 },
       enemyStatuses: { stun: 100 },
       trinketEffects: { thunderstoneDamageOnStun: 6 },
-      rng: () => 0.99,
     });
     const result = resolveStunTrigger(state, []);
-    expect(result.enemyHealth).toBe(94);
-    expect(result.enemyMitigation.armor).toBe(2);
+    expectBattleState(result, { enemyHealth: 94, enemyMitigation: { armor: 2 } });
   });
 });

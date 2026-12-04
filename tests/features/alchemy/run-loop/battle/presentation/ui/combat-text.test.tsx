@@ -9,6 +9,7 @@ import {
   advanceCombatFeedback,
   scheduleCombatFeedback,
 } from "@/features/alchemy/run-loop/battle/combat-feedback-queue";
+import { damageText, statusText, healText } from "../../../../../../fixtures/combat-text";
 
 const protectedHit: CombatTextBurst = {
   id: "protected-hit",
@@ -19,14 +20,7 @@ const protectedHit: CombatTextBurst = {
 };
 
 it("deduplicates an untagged Stunned notice against the active chip without suppressing Bear's typed hit", () => {
-  const hit = {
-    target: "enemy",
-    kind: "damage",
-    stat: "stun",
-    amount: 6,
-    feedback: "secondary",
-    companionActionId: 1,
-  } as const;
+  const hit = damageText("enemy", "stun", 6, { feedback: "secondary", companionActionId: 1 });
   const notice = { target: "enemy", kind: "notice", stat: "stun", text: "Stunned" } as const;
   expect(combatTextLane(hit)).toBe("impact");
   expect(secondaryStatusFeedbackKey(hit, combatTextLane(hit))).toBeUndefined();
@@ -66,7 +60,7 @@ describe("CombatTextRail", () => {
 
   it("omits immunity flights for every intent without losing actual damage or control application", () => {
     const events = [
-      { target: "enemy", kind: "damage", stat: "stun", amount: 8, feedback: "primary" },
+      damageText("enemy", "stun", 8, { feedback: "primary" }),
       { target: "enemy", kind: "notice", stat: "stun", text: "Stunned" },
       { target: "enemy", kind: "notice", stat: "stun", text: "Immune to Stun", signal: "immune", feedback: "primary" },
       {
@@ -102,10 +96,10 @@ describe("CombatTextRail", () => {
   it("marks only secondary state gains and control applications for live status-row deduplication", () => {
     const prepared = prepareCombatFeedback(
       [
-        { target: "player", kind: "status", stat: "block", amount: 6, feedback: "primary" },
-        { target: "player", kind: "status", stat: "thorns", amount: 2, feedback: "secondary" },
-        { target: "player", kind: "status", stat: "armor", amount: 0, feedback: "secondary" },
-        { target: "player", kind: "damage", stat: "block", amount: 2, feedback: "secondary" },
+        statusText("player", "block", 6, { feedback: "primary" }),
+        statusText("player", "thorns", 2, { feedback: "secondary" }),
+        statusText("player", "armor", 0, { feedback: "secondary" }),
+        damageText("player", "block", 2, { feedback: "secondary" }),
         { target: "player", kind: "notice", stat: "burn", text: "Cleansed", signal: "cleanse" },
         { target: "enemy", kind: "notice", stat: "armor", text: "Purged", signal: "purge" },
         { target: "player", kind: "notice", stat: "nextHitCrit", text: "", signal: "prepared", feedback: "secondary" },
@@ -180,16 +174,8 @@ it("keeps the direct flight independent while pairing the reaction name and bonu
   const prepared = prepareCombatFeedback(
     [
       { target: "enemy", kind: "notice", stat: "physical", text: "Shatter", signal: "reaction", reactionId: "shatter" },
-      { target: "enemy", kind: "damage", stat: "physical", amount: 6, critical: true, feedback: "primary" },
-      {
-        target: "enemy",
-        kind: "damage",
-        stat: "physical",
-        amount: 8,
-        additive: false,
-        reactionId: "shatter",
-        feedback: "secondary",
-      },
+      damageText("enemy", "physical", 6, { critical: true, feedback: "primary" }),
+      damageText("enemy", "physical", 8, { additive: false, reactionId: "shatter", feedback: "secondary" }),
     ],
     1,
     0,
@@ -220,15 +206,7 @@ it("keeps the direct flight independent while pairing the reaction name and bonu
 });
 
 it("uses the center route when scheduled flights do not overlap", () => {
-  const prepared = prepareCombatFeedback(
-    [
-      { target: "enemy", kind: "damage", stat: "burn", amount: 8 },
-      { target: "enemy", kind: "heal", stat: "health", amount: 3 },
-    ],
-    7,
-    0,
-    100,
-  );
+  const prepared = prepareCombatFeedback([damageText("enemy", "burn", 8), healText("enemy", "health", 3)], 7, 0, 100);
   const entries = prepared.bursts[0]!.entries;
   entries[0]!.presentation = { lane: "impact", launchAt: 100, lifetimeMs: 10, phase: "waiting", spread: 0 };
   entries[1]!.presentation = { lane: "impact", launchAt: 110, lifetimeMs: 100, phase: "waiting" };
@@ -243,12 +221,12 @@ it("uses the center route when scheduled flights do not overlap", () => {
 it("fans direct hits independently and gives simultaneous reactions separate stable routes", () => {
   const prepared = prepareCombatFeedback(
     [
-      { target: "enemy", kind: "damage", stat: "burn", amount: 8, feedback: "primary" },
-      { target: "enemy", kind: "damage", stat: "nature", amount: 7 },
+      damageText("enemy", "burn", 8, { feedback: "primary" }),
+      damageText("enemy", "nature", 7),
       { target: "enemy", kind: "notice", stat: "burn", text: "", signal: "reaction", reactionId: "frostfire" },
-      { target: "enemy", kind: "damage", stat: "burn", amount: 6, reactionId: "frostfire" },
+      damageText("enemy", "burn", 6, { reactionId: "frostfire" }),
       { target: "enemy", kind: "notice", stat: "burn", text: "", signal: "reaction", reactionId: "venomflash" },
-      { target: "enemy", kind: "damage", stat: "burn", amount: 2, reactionId: "venomflash" },
+      damageText("enemy", "burn", 2, { reactionId: "venomflash" }),
     ],
     4,
     0,
@@ -280,12 +258,7 @@ it("fans direct hits independently and gives simultaneous reactions separate sta
 });
 
 it("does not mount queued text early and preserves the active flight when another entry arrives", () => {
-  const prepared = prepareCombatFeedback(
-    [{ target: "enemy", kind: "damage", stat: "physical", amount: 9 }],
-    1,
-    0,
-    1050,
-  );
+  const prepared = prepareCombatFeedback([damageText("enemy", "physical", 9)], 1, 0, 1050);
   const first = prepared.bursts[0]!;
   first.entries[0]!.presentation = { lane: "impact", launchAt: 0, lifetimeMs: 1050, phase: "visible", spread: 0 };
   const pending = {

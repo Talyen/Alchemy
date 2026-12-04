@@ -7,6 +7,7 @@ import {
   playCombatTextSounds,
   presentCombatTexts,
 } from "@/features/alchemy/run-loop/battle/controller-utils";
+import { damageText } from "../../../../fixtures/combat-text";
 
 const playedSrcs: string[] = [];
 
@@ -72,16 +73,16 @@ it("defaultMeasureVisualCardRect uses border-box layout size so borders do not o
 describe("presentCombatTexts", () => {
   it("forwards a prevented hit's zero feedback", () => {
     const presenter = { showCombatTexts: vi.fn() };
-    const events = [{ target: "enemy", kind: "damage", stat: "burn", amount: 0 }] as const;
+    const events = [damageText("enemy", "burn", 0)] as const;
     presentCombatTexts(presenter, [...events]);
     expect(presenter.showCombatTexts).toHaveBeenCalledExactlyOnceWith(events);
   });
   it("forwards mixed damage events to the impact owner", () => {
     const presenter = { showCombatTexts: vi.fn() };
     const events = [
-      { target: "enemy", kind: "damage", stat: "physical", amount: 5 },
-      { target: "enemy", kind: "damage", stat: "burn", amount: 2 },
-      { target: "player", kind: "damage", stat: "armor", amount: 1, impact: false },
+      damageText("enemy", "physical", 5),
+      damageText("enemy", "burn", 2),
+      damageText("player", "armor", 1, { impact: false }),
     ] as const;
     presentCombatTexts(presenter, [...events]);
     expect(presenter.showCombatTexts).toHaveBeenCalledExactlyOnceWith(events);

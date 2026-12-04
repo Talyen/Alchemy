@@ -2,14 +2,14 @@ import { expect, it } from "vitest";
 import { endPlayerTurn } from "@/lib/battle/enemy-turn";
 import { cardById } from "@/lib/game-data";
 import { patchBattleState } from "../../fixtures/battle";
+import { playerHealth } from "../../fixtures/battle-resources";
 
 function endWithSolace(mana: number, patch: NonNullable<Parameters<typeof patchBattleState>[0]>) {
   const state = patchBattleState({
     ...patch,
     mana,
     maxMana: 3,
-    playerHealth: 15,
-    playerMaxHealth: 30,
+    ...playerHealth(15, 30),
     encounterBenefits: ["restorative"],
     playerStatuses: { block: 10, burn: 1 },
     gearEffects: { healCleanseChance: 25, manaOnCleanse: 1, ...patch.gearEffects },

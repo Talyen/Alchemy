@@ -14,7 +14,6 @@ import {
   type RunTransaction,
   subscribeRunSessionCommits,
 } from "@/features/alchemy/shared/stores/commands/run-session-command";
-
 import { readGameplayState } from "@/features/alchemy/shared/stores/session/gameplay-state-reads";
 import {
   addGold,
@@ -32,7 +31,6 @@ import {
   releaseRewardClaim,
   setRunActivityData,
 } from "@/features/alchemy/shared/stores/commands/run-session-write-port";
-
 import {
   dispatchGearMutationWithRunHealthSync,
   mutateGearWithRunHealthSync,
@@ -45,6 +43,7 @@ import { getGoldMultiplier } from "@/lib/game-data";
 import { makeTestBattleState, makeTestCard } from "../../../../../fixtures/battle";
 import { resetAllTestStores, setRunProgress, setRunSession } from "../../../../../helpers/run-domain-store-test";
 import { defaultGameSession } from "@/app/application-session";
+import { makeDamageCard } from "../../../../../fixtures/cards";
 
 beforeEach(resetAllTestStores);
 
@@ -86,7 +85,7 @@ describe("feature transaction capabilities", () => {
   it.each(["accept", "reject", "throw"] as const)(
     "owns setter inputs without mutating or freezing caller data when commands %s",
     (ending) => {
-      const card = makeTestCard({ effects: [{ kind: "damage", amount: 5, damageType: "physical" }] });
+      const card = makeDamageCard("physical", 5);
       const cards = [card];
       const before = readGameplayState(defaultGameSession);
       const execute = () =>
@@ -212,7 +211,7 @@ describe("feature transaction capabilities", () => {
   });
 
   it("protects functional setter reads and detaches reused nested values before publication", () => {
-    const card = makeTestCard({ effects: [{ kind: "damage", amount: 5, damageType: "physical" }] });
+    const card = makeDamageCard("physical", 5);
     mutateRunForTest((transaction) => setRunDeck(transaction, [card]));
     const before = readGameplayState(defaultGameSession);
     expect(() =>
@@ -432,12 +431,7 @@ describe("reward claim gating", () => {
     mutateRunForTest((transaction) => operate(transaction));
 
   it("gates beginRewardClaim on one claim at a time so empty skips can finalize", () => {
-    const rewardCard = makeTestCard({
-      id: "fireball",
-      title: "Fireball",
-      cost: 3,
-      effects: [{ kind: "damage", damageType: "burn", amount: 8 }],
-    });
+    const rewardCard = makeDamageCard("burn", 8, { id: "fireball", title: "Fireball", cost: 3 });
 
     expect(transact(beginRewardClaim)).toBe(true);
     expect(readRunSession(defaultGameSession).rewardFlow.claim.kind).toBe("reward");

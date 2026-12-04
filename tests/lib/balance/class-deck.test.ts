@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildClassSimDeck, removeCompanionSummonFromDeck } from "@/lib/balance/class-deck";
 import { characters, getCardKeywords, getStartingDeck } from "@/lib/game-data";
-import { makeTestCard } from "../../fixtures/cards";
+import { makeDamageCard, makeTestCard } from "../../fixtures/cards";
 import {
   buildSimCompanionBondLevels,
   buildTypicalHomesteadEffects,
@@ -66,7 +66,7 @@ it("companion deck analysis finds nested summons in effect order and uses them f
     ],
   });
   const bear = makeTestCard({ id: "bear", effects: [{ kind: "summon-companion", companionId: "bear" }] });
-  const ordinary = makeTestCard({ id: "ordinary", effects: [{ kind: "damage", damageType: "physical", amount: 3 }] });
+  const ordinary = makeDamageCard("physical", 3, { id: "ordinary" });
   const deck = [wolf, repeatedWolf, bear, ordinary];
 
   expect(companionIdsFromDeck(deck)).toEqual(["wolf", "phoenix", "bear"]);

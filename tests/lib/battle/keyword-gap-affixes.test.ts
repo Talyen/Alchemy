@@ -1,4 +1,5 @@
-import { makeDamageCard } from "../../fixtures/cards";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { makeEffectCard, makeDamageCard } from "../../fixtures/cards";
 import { describe, expect, it } from "vitest";
 import { applyCardEffects, createBattleState, defaultTalentEffects } from "@/lib/battle";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
@@ -9,7 +10,9 @@ import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { applyWishEffect } from "@/lib/battle/wish";
 import { defaultGearEffects } from "@/lib/gear";
 import { enemyBestiary } from "@/lib/game-data";
-import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { withBattleState, regressionBattle, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, manaPool, playerHealth } from "../../fixtures/battle-resources";
 
 const enemy = enemyBestiary.find((candidate) => candidate.id === "skeleton")!;
 
@@ -42,17 +45,15 @@ describe("new ordinary affix interactions", () => {
   });
 
   it("turns a broken Block into stronger Thorns and regrows Armor after retaliation", () => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       playerStatuses: { block: 3 },
-      enemyHealth: 30,
-      enemyMaxHealth: 30,
+      ...enemyHealth(30),
       gearEffects: {
         thornsOnBlockDepleted: 2,
         flatThornsDamage: 2,
         armorOnThornsDamage: 1,
         flatArmorGained: 1,
       },
-      rng: () => 0.99,
     });
     const attack = makeDamageCard("physical", 3);
     const result = applyEnemyAbility(state, attack, []);
@@ -64,11 +65,9 @@ describe("new ordinary affix interactions", () => {
   it("ticks existing Poison on Consume without clearing the stack, then pays card rewards", () => {
     const consumed = makeDamageCard("burn", 1, { id: "consumed-burn", consume: true, cost: 1 });
     const drawn = makeTestCard({ id: "drawn-card" });
-    const state = patchBattleState({
-      mana: 1,
-      maxMana: 3,
-      enemyHealth: 30,
-      enemyMaxHealth: 30,
+    const state = regressionBattle({
+      ...manaPool(1, 3),
+      ...enemyHealth(30),
       enemyStatuses: { poison: 5 },
       deck: [drawn],
       gearEffects: {
@@ -77,14 +76,10 @@ describe("new ordinary affix interactions", () => {
         manaOnPaidConsume: 2,
         drawOnLastHandConsume: 1,
       },
-      rng: () => 0.99,
     });
     const result = handlePostPlayCardDestination(state, consumed, { lastCardInHand: true, manaSpent: 1 });
 
-    expect(result.enemyHealth).toBe(25);
-    expect(result.enemyStatuses.poison).toBe(4);
-    expect(result.playerStatuses.forge).toBe(2);
-    expect(result.mana).toBe(3);
+    expectBattleState(result, { enemyHealth: 25, enemyStatuses: { poison: 4 }, playerStatuses: { forge: 2 }, mana: 3 });
     expect(result.hand.map((card) => card.id)).toContain(drawn.id);
   });
 
@@ -98,22 +93,19 @@ describe("new ordinary affix interactions", () => {
     const consumed = makeDamageCard("freeze", 1, { id: "consumed-freeze", consume: true, cost: 2 });
     const state = patchBattleState({
       hand: [consumed],
-      mana: 0,
-      maxMana: 3,
+      ...manaPool(0, 3),
       playerStatuses: { block: 6 },
       gearEffects: { blockPaysFreezeMana: 1, manaOnPaidConsume: 2 },
     });
     const blockPaid = playBattleCardResolved(state, consumed.id, 0).state;
-    expect(blockPaid.playerStatuses.block).toBe(0);
-    expect(blockPaid.mana).toBe(0);
+    expectBattleState(blockPaid, { playerStatuses: { block: 0 }, mana: 0 });
 
     const partlyManaPaid = playBattleCardResolved(
-      { ...state, mana: 1, playerStatuses: { ...state.playerStatuses, block: 3 } },
+      withBattleState(state, { mana: 1, playerStatuses: { block: 3 } }),
       consumed.id,
       0,
     ).state;
-    expect(partlyManaPaid.playerStatuses.block).toBe(0);
-    expect(partlyManaPaid.mana).toBe(2);
+    expectBattleState(partlyManaPaid, { playerStatuses: { block: 0 }, mana: 2 });
   });
 
   it("guards a summon and gains Forge when its Companion damages a Burning enemy", () => {
@@ -121,13 +113,11 @@ describe("new ordinary affix interactions", () => {
       id: "summon-wolf",
       effects: [{ kind: "summon-companion", companionId: "wolf" }],
     });
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [summon],
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       enemyStatuses: { burn: 3 },
       gearEffects: { blockOnCompanionSummon: 3, forgeOnCompanionDamageVsBurningChances: [100, 100] },
-      rng: () => 0.99,
     });
     const summoned = playBattleCardResolved(state, summon.id, 0).state;
     expect(summoned.playerStatuses.block).toBe(3);
@@ -137,8 +127,7 @@ describe("new ordinary affix interactions", () => {
     expect(afterAttack.enemyHealth).toBeLessThan(summoned.enemyHealth);
     expect(afterAttack.playerStatuses.forge).toBe(2);
     expect(
-      processCompanionTurnStart({ ...summoned, enemyStatuses: { ...summoned.enemyStatuses, burn: 0 } }, [])
-        .playerStatuses.forge,
+      processCompanionTurnStart(withBattleState(summoned, { enemyStatuses: { burn: 0 } }), []).playerStatuses.forge,
     ).toBe(0);
   });
 
@@ -164,31 +153,24 @@ describe("new ordinary affix interactions", () => {
     expect(wished.playerStatuses.block).toBe(2);
 
     const leeching = patchBattleState({
-      playerHealth: 10,
-      playerMaxHealth: 20,
+      ...playerHealth(10, 20),
       gearEffects: { leechBlockChance: 15 },
       rng: () => 0.01,
     });
     const healed = applyScaledLeechHealing(leeching, 4, []);
-    expect(healed.playerHealth).toBe(14);
-    expect(healed.playerStatuses.block).toBe(4);
+    expectBattleState(healed, { playerHealth: 14, playerStatuses: { block: 4 } });
     expect(applyScaledLeechHealing({ ...leeching, rng: () => 0.99 }, 4, []).playerStatuses.block).toBe(0);
 
     const strike = makeDamageCard("physical", 2, { id: "spend-forge" });
-    const forgeState = patchBattleState({
+    const forgeState = regressionBattle({
       hand: [strike],
       playerStatuses: { forge: 1 },
       gearEffects: { blockOnForgeGain: 3 },
-      rng: () => 0.99,
     });
-    const spent = applyCardEffects(
-      forgeState,
-      makeTestCard({ effects: [{ kind: "player-status", status: "forge", amount: 1 }] }),
-      [],
-    );
+    const spent = applyCardEffects(forgeState, makeEffectCard(cardEffect.playerStatus("forge", 1)), []);
     expect(spent.playerStatuses).toMatchObject({ forge: 2, block: 3 });
     const stillForged = playBattleCardResolved(
-      { ...forgeState, playerStatuses: { ...forgeState.playerStatuses, forge: 2 } },
+      withBattleState(forgeState, { playerStatuses: { forge: 2 } }),
       strike.id,
       0,
     ).state;

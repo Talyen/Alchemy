@@ -3,20 +3,28 @@ import { processCompanionTurnStart } from "@/lib/battle/companion";
 import { projectEnemyDotDamage } from "@/lib/battle/dot-resolve";
 import { endPlayerTurn } from "@/lib/battle/enemy-turn";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
-import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { addGoldWithCombatText } from "@/lib/battle/player-rewards";
 import { tickEnemyPoison, tickEnemyStatuses, tickPlayerStatuses } from "@/lib/battle/status-ticks";
 import { applyWishEffect } from "@/lib/battle/wish";
 import { cardById, companionLibrary, enemyById, type BattleCard, type DamageType } from "@/lib/game-data";
 import { gearDefinitions, getGearLootAvailability, uniqueItemList } from "@/lib/gear";
-import { makeEffect, makeTestCard, regressionBattle, type BattleStatePatch } from "../../fixtures/battle";
+import {
+  withBattleState,
+  makeEffect,
+  makeTestCard,
+  regressionBattle,
+  type BattleStatePatch,
+} from "../../fixtures/battle";
+import { playFromHand } from "../../fixtures/play-from-hand";
+import { expectCombatText } from "../../helpers/battle-assertions";
+import { statusText, damageText } from "../../fixtures/combat-text";
+import { playerHealth, enemyHealth, manaPool } from "../../fixtures/battle-resources";
+import { makeDamageCard } from "../../fixtures/cards";
 
 function battle(patch: BattleStatePatch = {}) {
   return regressionBattle({
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
-    playerHealth: 30,
-    playerMaxHealth: 30,
+    ...enemyHealth(100),
+    ...playerHealth(30),
     currentEnemy: { ...enemyById.goblin, traits: [] },
     ...patch,
   });
@@ -27,7 +35,7 @@ function attack(damageType: DamageType, amount: number, patch: Partial<BattleCar
 }
 
 function play(state: ReturnType<typeof battle>, card: BattleCard) {
-  return playBattleCardResolved({ ...state, hand: [card] }, card.id, 0).state;
+  return playFromHand(state, card).state;
 }
 
 describe("Uniques for the twelve new bases", () => {
@@ -63,15 +71,9 @@ describe("Uniques for the twelve new bases", () => {
   it("The Second Salute applies Bleed on enemy Dodge without landing the original hit", () => {
     const state = battle({ rng: () => 0.01, gearEffects: { bleedOnEnemyDodge: 3 } });
     const card = attack("bleed", 10);
-    const result = playBattleCardResolved({ ...state, hand: [card] }, card.id, 0);
+    const result = playFromHand(state, card);
     expect(result.state).toMatchObject({ enemyHealth: 100, enemyStatuses: { bleed: 3 } });
-    expect(result.combatTexts).toContainEqual({
-      target: "enemy",
-      kind: "status",
-      stat: "bleed",
-      amount: 3,
-      feedback: "secondary",
-    });
+    expect(result.combatTexts).toContainEqual(statusText("enemy", "bleed", 3, { feedback: "secondary" }));
     expect(result.combatTexts).not.toContainEqual(expect.objectContaining({ kind: "damage", stat: "bleed" }));
     expect(play(state, attack("physical", 10)).enemyStatuses.bleed).toBe(0);
   });
@@ -136,7 +138,7 @@ describe("Uniques for the twelve new bases", () => {
     expect(tickEnemyPoison(state, [], true).enemyStatuses.poison).toBe(13);
     expect(tickEnemyPoison(state, []).enemyStatuses.poison).toBe(13);
     expect(projectEnemyDotDamage(state, "poison", "remaining-ticks")).toBe(94);
-    const preserved = { ...state, flags: { ...state.flags, preserveEnemyPoison: true } };
+    const preserved = withBattleState(state, { flags: { preserveEnemyPoison: true } });
     expect(tickEnemyPoison(preserved, [], true).enemyStatuses.poison).toBe(15);
   });
 
@@ -161,7 +163,7 @@ describe("Uniques for the twelve new bases", () => {
       playerHealth: baseline.playerHealth,
       playerStatuses: { armor: 1, forge: 3, block: 3 },
     });
-    const burn = { ...state, playerStatuses: { ...state.playerStatuses, burn: 4 } };
+    const burn = withBattleState(state, { playerStatuses: { burn: 4 } });
     expect(tickPlayerStatuses(burn, []).playerStatuses.block).toBe(0);
   });
 
@@ -170,10 +172,8 @@ describe("Uniques for the twelve new bases", () => {
     const open = endPlayerTurn(state);
     if (open.kind === "haste") throw new Error("Expected the enemy phase");
     expect(open.enemyTurnStartState).toMatchObject({ enemyHealth: 98, enemyStatuses: { freeze: 2 } });
-    expect(open.combatTexts).toContainEqual(
-      expect.objectContaining({ kind: "damage", target: "enemy", stat: "freeze", amount: 2 }),
-    );
-    const blocked = endPlayerTurn({ ...state, enemyMitigation: { ...state.enemyMitigation, block: 4 } });
+    expectCombatText(open.combatTexts, damageText("enemy", "freeze", 2));
+    const blocked = endPlayerTurn(withBattleState(state, { enemyMitigation: { block: 4 } }));
     if (blocked.kind === "haste") throw new Error("Expected the enemy phase");
     expect(blocked.enemyTurnStartState).toMatchObject({ enemyHealth: 100, enemyStatuses: { freeze: 0 } });
   });
@@ -183,21 +183,19 @@ describe("Uniques for the twelve new bases", () => {
     const holy = attack("holy", 6);
     expect(play(state, holy).playerStatuses.poison).toBe(0);
     expect(play({ ...state, playerHealth: 29 }, holy).playerStatuses.poison).toBe(4);
-    expect(
-      play({ ...state, enemyMitigation: { ...state.enemyMitigation, block: 10 } }, holy).playerStatuses.poison,
-    ).toBe(4);
+    expect(play(withBattleState(state, { enemyMitigation: { block: 10 } }), holy).playerStatuses.poison).toBe(4);
   });
 
   it("Emberkeeper gains Block from Burn on Consume and preserves the enemy’s stacks", () => {
     const state = battle({ enemyStatuses: { burn: 7 }, gearEffects: { blockFromEnemyBurnOnConsume: 1 } });
-    const card = makeTestCard({ cost: 0, effects: [makeEffect("physical", 1)], consume: true });
+    const card = makeDamageCard("physical", 1, { cost: 0, consume: true });
     const result = play(state, card);
     expect(result).toMatchObject({ playerStatuses: { block: 4 }, enemyStatuses: { burn: 7 } });
     expect(play(state, { ...card, consume: false }).playerStatuses.block).toBe(0);
   });
 
   it("Paid in Full restores Mana on an actual theft and respects the Mana cap", () => {
-    const state = battle({ mana: 0, maxMana: 1, gearEffects: { manaOnGoldTheft: 1 } });
+    const state = battle({ ...manaPool(0, 1), gearEffects: { manaOnGoldTheft: 1 } });
     expect(addGoldWithCombatText(state, 3, []).mana).toBe(0);
     expect(addGoldWithCombatText(state, 3, [], { theft: true }).mana).toBe(1);
     expect(addGoldWithCombatText({ ...state, mana: 1 }, 3, [], { theft: true }).mana).toBe(1);
@@ -212,6 +210,6 @@ describe("Uniques for the twelve new bases", () => {
     expect(original).toBeGreaterThan(0);
     expect(enhanced.enemyHealth).toBe(ordinary.enemyHealth - Math.round(original / 2));
     expect(enhanced.enemyStatuses.bleed).toBe(ordinary.enemyStatuses.bleed);
-    expect(texts).toContainEqual(expect.objectContaining({ kind: "damage", target: "enemy", stat: "nature" }));
+    expectCombatText(texts, { kind: "damage", target: "enemy", stat: "nature" });
   });
 });

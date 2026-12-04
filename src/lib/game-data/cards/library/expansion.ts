@@ -1,4 +1,4 @@
-import { damage, playerStatus, repeatOverTurns } from "../card-effects";
+import { loseHealth, drawCards, wish, damage, playerStatus, repeatOverTurns } from "../card-effects";
 import type { BattleCard } from "../../types";
 import { effectsCard } from "../card-builders";
 
@@ -19,7 +19,7 @@ export const expansionCards: BattleCard[] = [
     { kind: "spend-card-resource", resource: "thorns", amount: 3 },
     damage("nature", 0, { damageFromThornsPaid: 2 }),
   ]),
-  effectsCard("blood-brambles", [{ kind: "lose-health", amount: 1 }, playerStatus("thorns", 8)]),
+  effectsCard("blood-brambles", [loseHealth(1), playerStatus("thorns", 8)]),
   effectsCard("stitch-up", [{ kind: "heal-from-cleansed-bleed", amount: 1 }]),
   effectsCard("soothing-balm", [{ kind: "heal-after-damage", amount: 3 }]),
   effectsCard(
@@ -30,18 +30,12 @@ export const expansionCards: BattleCard[] = [
     ],
     { consume: true },
   ),
-  effectsCard("reserve", [
-    { kind: "reserve-mana", amount: 2 },
-    repeatOverTurns(1, [{ kind: "draw-cards", amount: 1 }]),
-  ]),
+  effectsCard("reserve", [{ kind: "reserve-mana", amount: 2 }, repeatOverTurns(1, [drawCards(1)])]),
   effectsCard("rekindle", [{ kind: "choose-discard-card", keyword: "burn" }]),
   effectsCard("smiths-kit", [playerStatus("armor", 1), { kind: "draw-keyword-card", keyword: "forge" }], {
     title: "Smith’s Kit",
   }),
-  effectsCard("coin-offering", [
-    { kind: "spend-card-resource", resource: "gold", amount: 2 },
-    { kind: "wish", amount: 2 },
-  ]),
+  effectsCard("coin-offering", [{ kind: "spend-card-resource", resource: "gold", amount: 2 }, wish(2)]),
   effectsCard("claim-bounty", [damage("physical", 3, { goldOnKill: 3 })]),
   effectsCard("pass-the-flame", [{ kind: "transfer-burn" }], { title: "Pass the Flame" }),
   effectsCard("hook-arrow", [{ kind: "remove-enemy-block", amount: 3 }, damage("physical", 2)], { tags: ["archery"] }),

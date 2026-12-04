@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { battleSnapshot } from "@/lib/battle";
-import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { inspectBattleCardOutcomes } from "@/lib/battle/card-damage-inspection";
 import { computeCardDamageToEnemy } from "@/lib/battle/damage-calc";
 import { tryDodgeEnemyAttackPacket } from "@/lib/battle/dodge";
@@ -24,27 +23,31 @@ import {
 import { MAX_PLAYER_DODGE_CHANCE_PERCENT } from "@/lib/game-constants";
 import { computeGearManifest, createEmptyGearLoadouts, equipGear, type GearSlot } from "@/lib/gear";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { inspectedDamage } from "../../fixtures/inspection";
-import { makeEffect, makeTestCard, patchBattleState, seededRng, type BattleStatePatch } from "../../fixtures/battle";
+import {
+  withBattleState,
+  regressionBattle,
+  makeEffect,
+  makeTestCard,
+  seededRng,
+  type BattleStatePatch,
+} from "../../fixtures/battle";
+import { playFromHand as play } from "../../fixtures/play-from-hand";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, enemyHealth, manaPool } from "../../fixtures/battle-resources";
 
 function battle(patch: BattleStatePatch = {}) {
-  return patchBattleState({
-    enemyHealth: 200,
-    enemyMaxHealth: 200,
-    playerHealth: 100,
-    playerMaxHealth: 100,
+  return regressionBattle({
+    ...enemyHealth(200),
+    ...playerHealth(100),
     currentEnemy: { ...enemyById.goblin, traits: [] },
-    rng: () => 0.99,
     ...patch,
   });
 }
 
 function attack(damageType: DamageType, amount: number, card?: Partial<BattleCard>) {
   return makeTestCard({ cost: 0, effects: [makeEffect(damageType, amount)], ...card });
-}
-
-function play(state: ReturnType<typeof battle>, card: BattleCard, otherCards: BattleCard[] = []) {
-  return playBattleCardResolved({ ...state, hand: [card, ...otherCards] }, card.id, 0);
 }
 
 function equippedGear(items: ReadonlyArray<readonly [GearSlot, string]>) {
@@ -63,8 +66,7 @@ describe("Unique Gear expansion", () => {
     const state = battle({ enemyStatuses: { bleed: 20 }, gearEffects: { physicalDamageFromEnemyBleedPercent: 25 } });
     const card = attack("physical", 0, { effects: [{ ...strike, detonateAllBleed: true }, strike] });
     const result = play(state, card);
-    expect(result.state.enemyHealth).toBe(155);
-    expect(result.state.enemyStatuses.bleed).toBe(0);
+    expectBattleState(result.state, { enemyHealth: 155, enemyStatuses: { bleed: 0 } });
   });
 
   it("Flashwick bypasses Block for the resolved Consume Burn and its Final Spark repeat", () => {
@@ -75,11 +77,9 @@ describe("Unique Gear expansion", () => {
     });
     const card = attack("burn", 8, { consume: true, cost: 1 });
     const result = play(state, card).state;
-    expect(result.enemyHealth).toBe(184);
-    expect(result.enemyMitigation.block).toBe(80);
+    expectBattleState(result, { enemyHealth: 184, enemyMitigation: { block: 80 } });
     const freeze = play(state, attack("freeze", 8, { consume: true })).state;
-    expect(freeze.enemyHealth).toBe(200);
-    expect(freeze.enemyMitigation.block).toBe(72);
+    expectBattleState(freeze, { enemyHealth: 200, enemyMitigation: { block: 72 } });
   });
 
   it("Flashwick checks the element Astral Arrow actually rolls", () => {
@@ -101,8 +101,7 @@ describe("Unique Gear expansion", () => {
     const card = attack("freeze", 35);
     const result = play(state, card);
     expect(result.state.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
-    expect(result.state.enemyStatuses.burn).toBe(0);
-    expect(result.state.enemyMitigation.armor).toBe(0);
+    expectBattleState(result.state, { enemyStatuses: { burn: 0 }, enemyMitigation: { armor: 0 } });
     expect(result.combatTexts.filter((event) => event.kind === "notice" && event.signal === "reaction")).toMatchObject([
       { reactionId: "frostfire" },
     ]);
@@ -113,7 +112,7 @@ describe("Unique Gear expansion", () => {
       gearEffects: state.gearEffects,
     });
     expect(play(partialBlock, attack("freeze", 12)).state.enemyStatuses.freeze).toBe(10);
-    const immune = { ...partialBlock, enemyCC: { ...partialBlock.enemyCC, cooldown: 1 } };
+    const immune = withBattleState(partialBlock, { enemyCC: { cooldown: 1 } });
     expect(play(immune, attack("freeze", 12)).state.enemyStatuses.freeze).toBe(0);
     const dodged = { ...partialBlock, rng: () => 0.01 };
     expect(play(dodged, attack("freeze", 12)).state.enemyMitigation.block).toBe(5);
@@ -201,14 +200,13 @@ describe("Unique Gear expansion", () => {
 
   it("Stillwater takes the strongest retention and activates ordinary retention riders without a Block gain", () => {
     const state = battle({
-      mana: 3,
-      maxMana: 3,
+      ...manaPool(3),
       playerStatuses: { block: 20 },
       gearEffects: { blockProtectedPerUnspentMana: 2, fullManaBlockRetentionPercent: 70, thornsOnRetainedBlock: 2 },
       trinketEffects: { ironwoodBucklerThornsOnBlock: 4 },
     });
     expect(advanceToPlayerTurn(state).playerStatuses).toMatchObject({ block: 14, thorns: 2 });
-    const kept = { ...state, flags: { ...state.flags, keepBlock: true } };
+    const kept = withBattleState(state, { flags: { keepBlock: true } });
     expect(advanceToPlayerTurn(kept).playerStatuses).toMatchObject({ block: 20, thorns: 2 });
   });
 
@@ -336,8 +334,7 @@ describe("Unique Gear expansion", () => {
     });
     const card = attack("poison", 10);
     const hit = play(state, card);
-    expect(hit.state.enemyHealth).toBe(185);
-    expect(hit.state.enemyStatuses.poison).toBe(19);
+    expectBattleState(hit.state, { enemyHealth: 185, enemyStatuses: { poison: 19 } });
     expect(projectEnemyDotDamage(state, "poison")).toBe(4);
   });
 
@@ -351,11 +348,7 @@ describe("Unique Gear expansion", () => {
     expect(resumed.flags.gildedSealReady).toBe(true);
     const clear = { ...armed, enemyMitigation: state.enemyMitigation };
     const hit = computeCardDamageToEnemy(
-      {
-        ...clear,
-        flags: { ...clear.flags, nextHitCrit: true },
-        enemyMitigation: { ...clear.enemyMitigation, block: 0 },
-      },
+      withBattleState(clear, { flags: { nextHitCrit: true }, enemyMitigation: { block: 0 } }),
       makeEffect("holy", 8),
       card,
       undefined,
@@ -367,7 +360,7 @@ describe("Unique Gear expansion", () => {
 
   it("The Gilded Seal can be armed, spent, and rearmed by ordered effects in one Holy card", () => {
     const card = attack("holy", 0, {
-      effects: [{ kind: "gain-gold", amount: 1 }, makeEffect("holy", 8), { kind: "gain-gold", amount: 1 }],
+      effects: [cardEffect.gainGold(1), makeEffect("holy", 8), cardEffect.gainGold(1)],
     });
     const state = battle({
       gearEffects: { goldPreparesHolyCrit: 1 },
@@ -388,8 +381,7 @@ describe("Unique Gear expansion", () => {
     const meteor = cardById.meteor!;
     const result = play(state, meteor).state;
     expect(result.enemyHealth).toBeLessThan(state.enemyHealth);
-    expect(result.enemyMitigation.block).toBe(100);
-    expect(result.flags.nextAttackBlockBypass).toBe(0);
+    expectBattleState(result, { enemyMitigation: { block: 100 }, flags: { nextAttackBlockBypass: 0 } });
     expect(play(result, attack("physical", 8)).state.enemyHealth).toBe(result.enemyHealth);
   });
 
@@ -404,8 +396,7 @@ describe("Unique Gear expansion", () => {
 
   it("overflow Mana doesn't make Deepwell lose to Stillwater on a larger Block pool", () => {
     const state = battle({
-      maxMana: 3,
-      mana: 4,
+      ...manaPool(4, 3),
       playerStatuses: { block: 30 },
       gearEffects: { blockProtectedPerUnspentMana: 2, fullManaBlockRetentionPercent: 70 },
     });
@@ -475,8 +466,7 @@ describe("Unique Gear expansion", () => {
   it("Book of Offerings applies to both Wishing Potion offers with the discounted real cost and one Consume", () => {
     const potion = { ...cardById["wishing-potion"]!, cost: 2, uid: 10 };
     const state = battle({
-      mana: 2,
-      maxMana: 3,
+      ...manaPool(2, 3),
       encounterBenefits: ["fleeting"],
       gearEffects: { wishGuaranteesConsume: 1 },
       talentEffects: { wishCardRefundsMana: true },
@@ -514,7 +504,7 @@ describe("Unique Gear expansion", () => {
     const result = tickPlayerStatuses(state, []);
     // Heartglass absorbs six Burn. Armor loses one point after that tick, so Thick Hide absorbs eleven Bleed.
     expect(result.playerHealth).toBe(93);
-    const onlyBleed = { ...state, playerStatuses: { ...state.playerStatuses, burn: 0 } };
+    const onlyBleed = withBattleState(state, { playerStatuses: { burn: 0 } });
     expect(tickPlayerStatuses(onlyBleed, []).playerHealth).toBe(100);
   });
 
@@ -546,12 +536,7 @@ describe("Unique Gear expansion", () => {
     expect(second.mana).toBe(second.maxMana + 1);
     expect(second.enemyCC.freezeSkipTurns).toBe(0);
     const lastMana = 1;
-    const doomed = {
-      ...frozen,
-      mana: lastMana,
-      enemyHealth: 1,
-      enemyStatuses: { ...frozen.enemyStatuses, poison: 10 },
-    };
+    const doomed = withBattleState(frozen, { mana: lastMana, enemyHealth: 1, enemyStatuses: { poison: 10 } });
     const defeated = endPlayerTurn(doomed).state;
     expect(defeated.enemyHealth).toBe(0);
     expect(defeated.mana).toBe(lastMana);
@@ -565,8 +550,7 @@ describe("Unique Gear expansion", () => {
       talentEffects: { poisonStripArmorByDamage: true },
     });
     const hit = play(state, attack("poison", 7)).state;
-    expect(hit.enemyStatuses.poison).toBe(12);
-    expect(hit.enemyMitigation.armor).toBe(17);
+    expectBattleState(hit, { enemyStatuses: { poison: 12 }, enemyMitigation: { armor: 17 } });
     const forecast = projectEnemyDotDamage(hit, "poison", "remaining-ticks");
     const detonation = detonateEnemyStatuses(hit, ["poison"], [], "remaining-ticks");
     expect(hit.enemyHealth - detonation.enemyHealth).toBe(forecast);
@@ -599,18 +583,17 @@ describe("Unique Gear expansion", () => {
     });
     const card = cardById.frostbolt!;
     const unprepared = play(state, card);
-    const quenched = play({ ...state, trinketEffects: { ...state.trinketEffects, ...quench } }, card);
+    const quenched = play(withBattleState(state, { trinketEffects: { ...quench } }), card);
     expect(quenched.state.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
     expect(quenched.state.enemyStatuses.burn).toBe(20);
     expect(quenched.state.enemyHealth).toBe(unprepared.state.enemyHealth - 40);
     expect(quenched.state.reactions.naturalBurnDamage).toBe(0);
 
-    const prepared = { ...state, reactions: { ...state.reactions, naturalBurnDamage: 25 } };
+    const prepared = withBattleState(state, { reactions: { naturalBurnDamage: 25 } });
     const native = play(prepared, card);
     const withTongs = play({ ...prepared, trinketEffects: { ...state.trinketEffects, ...quench } }, card);
     expect(withTongs.state.enemyHealth).toBe(native.state.enemyHealth);
-    expect(withTongs.state.enemyMitigation.armor).toBe(0);
-    expect(withTongs.state.enemyStatuses.burn).toBe(0);
+    expectBattleState(withTongs.state, { enemyMitigation: { armor: 0 }, enemyStatuses: { burn: 0 } });
     expect(
       withTongs.combatTexts.filter((event) => event.kind === "notice" && event.signal === "reaction"),
     ).toMatchObject([{ reactionId: "frostfire" }]);
@@ -649,7 +632,7 @@ describe("Unique Gear expansion", () => {
     expect(state.enemyHealth - resolved.enemyHealth).toBe(Number(expectedPower) - 5);
 
     const fletching = trinketById["packhunters-fletching"].effects;
-    const equipped = { ...state, trinketEffects: { ...state.trinketEffects, ...fletching } };
+    const equipped = withBattleState(state, { trinketEffects: { ...fletching } });
     const equippedPower = inspectedDamage(inspectBattleCardOutcomes(card, { ...equipped, hand: [card] }).get("0"));
     expect(equippedPower).toBeGreaterThan(Number(expectedPower));
     expect(state.enemyHealth - play(equipped, card).state.enemyHealth).toBe(Number(equippedPower) - 5);

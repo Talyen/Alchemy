@@ -5,6 +5,7 @@ import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
 import { applyElementalReactionDamage } from "@/lib/battle/elemental-reactions";
 import { dealDamage, makeTestCard, patchBattleState } from "../../fixtures/battle";
 import { makeDamageCard } from "../../fixtures/cards";
+import { enemyHealth } from "../../fixtures/battle-resources";
 
 const card = makeTestCard();
 const deck = () => Array.from({ length: 4 }, (_, index) => makeTestCard({ id: `draw-${index}` }));
@@ -13,8 +14,7 @@ const state = (rng: () => number) =>
     deck: deck(),
     hand: [],
     discard: [],
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
+    ...enemyHealth(100),
     trinketEffects: { tatteredPagesBurnDrawChance: 10 },
     rng,
   });

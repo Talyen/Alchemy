@@ -3,32 +3,33 @@ import type { CombatTextEvent } from "@/lib/battle/types";
 import { applyCardEffects, applyEffectByKind, EFFECT_APPLY_BY_KIND } from "@/lib/battle/effect-handlers/registry";
 import { effectsCard } from "@/lib/game-data/cards/card-builders";
 import { applyNumericCorruption, getEditableCorruptionTargets } from "@/lib/corruption/numeric";
-import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { regressionBattle, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { damageText, statusText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, manaPool } from "../../fixtures/battle-resources";
+import { makeEffectCard } from "../../fixtures/cards";
 
 it("applySelfDamageEffect does not grant rider status when Death's Door absorbs the full hit", () => {
   const state = patchBattleState({
-    playerHealth: 1,
-    playerMaxHealth: 30,
+    ...playerHealth(1, 30),
     playerStatuses: { burn: 0 },
   });
-  const texts: CombatTextEvent[] = [];
+
   const result = EFFECT_APPLY_BY_KIND["self-damage"](
     state,
     makeTestCard(),
     { kind: "self-damage", damageType: "burn", amount: 5 },
     1,
-    texts,
+    [],
   );
-  expect(result.playerHealth).toBe(1);
-  expect(result.playerStatuses.burn).toBe(0);
-  expect(result.deathsDoorActive).toBe(true);
+  expectBattleState(result, { playerHealth: 1, playerStatuses: { burn: 0 }, deathsDoorActive: true });
 });
 
 it("self-inflicted Burn retains buildup through Phoenix Feather recovery", () => {
-  const card = makeTestCard({ effects: [{ kind: "self-damage", damageType: "burn", amount: 1 }] });
+  const card = makeEffectCard({ kind: "self-damage", damageType: "burn", amount: 1 });
   const state = patchBattleState({
-    playerHealth: 1,
-    playerMaxHealth: 40,
+    ...playerHealth(1, 40),
     playerStatuses: { phoenixFeather: 1 },
   });
   const result = applyCardEffects(state, card, []);
@@ -54,14 +55,14 @@ describe("applyPlayerStatusEffectHandler", () => {
     (convertCurrentMana) => {
       const original = effectsCard(
         "test-mana-conversion",
-        [{ kind: "player-status", status: "block", amount: 0, convertCurrentMana: 3 }],
+        [cardEffect.playerStatus("block", 0, { convertCurrentMana: 3 })],
         { art: "" },
       );
       const target = getEditableCorruptionTargets(original).find((entry) => entry.field === "convertCurrentMana")!;
       const card = applyNumericCorruption(original, target, convertCurrentMana - target.value);
       const effect = card.effects[0]!;
       if (effect.kind !== "player-status") throw new Error("Expected Mana conversion's status effect");
-      const state = patchBattleState({ mana: 4, maxMana: 5 });
+      const state = patchBattleState({ ...manaPool(4, 5) });
       const texts: CombatTextEvent[] = [];
       const result = EFFECT_APPLY_BY_KIND["player-status"](state, card, effect, 2, texts, {
         manaAtStart: 6,
@@ -69,10 +70,8 @@ describe("applyPlayerStatusEffectHandler", () => {
       expect(result.playerStatuses.block).toBe(12 * convertCurrentMana);
       expect(result.mana).toBe(0);
       expect(texts).toEqual([
-        { target: "player", kind: "damage", stat: "mana", amount: 4, impact: false },
-        ...(convertCurrentMana > 0
-          ? [{ target: "player", kind: "status", stat: "block", amount: 12 * convertCurrentMana }]
-          : []),
+        damageText("player", "mana", 4, { impact: false }),
+        ...(convertCurrentMana > 0 ? [statusText("player", "block", 12 * convertCurrentMana)] : []),
       ]);
       expect(state.mana).toBe(4);
     },
@@ -81,8 +80,7 @@ describe("applyPlayerStatusEffectHandler", () => {
 
 it.each([0, 5])("applyRemovePlayerStatusEffect grants Cleanse healing only when removing %i Burn stacks", (burn) => {
   const state = patchBattleState({
-    playerHealth: 10,
-    playerMaxHealth: 30,
+    ...playerHealth(10, 30),
     playerStatuses: { burn },
     trinketEffects: { sinEaterHealOnHarmfulStatusRemove: 3 },
     talentEffects: { healOnStatusCleanse: 2 },
@@ -101,7 +99,7 @@ it.each([0, 5])("applyRemovePlayerStatusEffect grants Cleanse healing only when 
 
 describe("conditional effect handlers", () => {
   it.each([0, 5])("converts %i Burn stacks to damage and preserves an empty state", (burn) => {
-    const state = patchBattleState({ playerStatuses: { burn }, enemyHealth: 30, rng: () => 0.99 });
+    const state = regressionBattle({ playerStatuses: { burn }, enemyHealth: 30 });
     const result = EFFECT_APPLY_BY_KIND["cleanse-player-status-to-damage"](
       state,
       makeTestCard(),
@@ -129,7 +127,7 @@ describe("conditional effect handlers", () => {
       texts,
     );
     expect(result.gold).toBe(gold);
-    expect(texts).toEqual(turns ? [{ target: "player", kind: "status", stat: "gold", amount: 2 }] : []);
+    expect(texts).toEqual(turns ? [statusText("player", "gold", 2)] : []);
     if (turns === 0) expect(result).toBe(state);
   });
 });
@@ -152,9 +150,7 @@ it("range bounds errors share one message random-draw and random-damage throw th
     { kind: "random-draw", minAmount: 6, maxAmount: 1 },
     { kind: "random-damage", minAmount: 6, maxAmount: 1 },
   ] as const) {
-    expect(() => applyCardEffects(state, makeTestCard({ effects: [effect] }), [])).toThrow(
-      "maxAmount must be >= minAmount",
-    );
+    expect(() => applyCardEffects(state, makeEffectCard(effect), [])).toThrow("maxAmount must be >= minAmount");
   }
 });
 
@@ -164,7 +160,7 @@ describe("recursive effects", () => {
     const effect = {
       kind: "repeat-over-turns" as const,
       remainingTurns: 2,
-      effects: [{ kind: "heal" as const, amount: 4 }],
+      effects: [cardEffect.heal(4)],
     };
     const card = makeTestCard({ id: "bread", consume: true, tags: ["holy"], effects: [effect] });
     const result = applyCardEffects(state, card, []);
@@ -182,10 +178,9 @@ describe("recursive effects", () => {
 });
 
 it("repeat action scope suppresses potion scaling ignores potionPotency during unique repeats", () => {
-  const card = makeTestCard({ id: "health-potion", consume: true, effects: [{ kind: "heal", amount: 4 }] });
+  const card = makeTestCard({ id: "health-potion", consume: true, effects: [cardEffect.heal(4)] });
   const base = patchBattleState({
-    playerHealth: 10,
-    playerMaxHealth: 30,
+    ...playerHealth(10, 30),
     talentEffects: { potionPotency: 2 },
   });
   const scaled = applyCardEffects(base, card, []);
@@ -209,22 +204,18 @@ describe("effect selection", () => {
   ])("resolves only the selected chance branch (%s)", (roll, enemyHealth, gold) => {
     const rng = vi.fn(() => 0.99).mockReturnValueOnce(roll);
     const state = patchBattleState({ gold: 10, rng });
-    const card = makeTestCard({
-      effects: [
-        {
-          kind: "chance",
-          probability: 0.5,
-          successEffects: [{ kind: "random-damage", minAmount: 3, maxAmount: 3 }],
-          failureEffects: [{ kind: "gain-gold", amount: 3 }],
-        },
-      ],
+    const card = makeEffectCard({
+      kind: "chance",
+      probability: 0.5,
+      successEffects: [{ kind: "random-damage", minAmount: 3, maxAmount: 3 }],
+      failureEffects: [cardEffect.gainGold(3)],
     });
     const texts: CombatTextEvent[] = [];
     const result = applyCardEffects(state, card, texts);
     expect(result.enemyHealth).toBe(enemyHealth);
     expect(result.gold).toBe(gold);
-    if (roll < 0.5) expect(texts).toContainEqual({ target: "enemy", kind: "damage", stat: "nature", amount: 3 });
-    else expect(texts).toEqual([{ target: "player", kind: "status", stat: "gold", amount: 3 }]);
+    if (roll < 0.5) expect(texts).toContainEqual(damageText("enemy", "nature", 3));
+    else expect(texts).toEqual([statusText("player", "gold", 3)]);
   });
 
   it.each([
@@ -236,12 +227,15 @@ describe("effect selection", () => {
       .mockReturnValueOnce(typeRoll)
       .mockReturnValueOnce(amountRoll);
     const state = patchBattleState({ rng });
-    const card = makeTestCard({
-      effects: [{ kind: "random-damage", minAmount: 1, maxAmount: 4, damageTypePool: ["stun", "physical", "bleed"] }],
+    const card = makeEffectCard({
+      kind: "random-damage",
+      minAmount: 1,
+      maxAmount: 4,
+      damageTypePool: ["stun", "physical", "bleed"],
     });
     const texts: CombatTextEvent[] = [];
     const result = applyCardEffects(state, card, texts);
     expect(result.enemyHealth).toBe(30 - amount);
-    expect(texts).toContainEqual({ target: "enemy", kind: "damage", stat, amount });
+    expect(texts).toContainEqual(damageText("enemy", stat, amount));
   });
 });

@@ -3,15 +3,17 @@ import { cardById, companionLibrary } from "@/lib/game-data";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { processCompanionTurnStart } from "@/lib/battle/companion";
 import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import * as uniqueGearBattle from "../../fixtures/unique-gear-battle";
+import { withBattleState } from "../../fixtures/battle";
+import { manaPool, enemyHealth } from "../../fixtures/battle-resources";
 
 const { attack, battle, play } = uniqueGearBattle;
 
 describe("reworked Gear triggers", () => {
   it("Emberforged gains Forge when a Mana Crystal loss ignites an enemy", () => {
     const initial = battle({
-      mana: 5,
-      maxMana: 5,
+      ...manaPool(5),
       talentEffects: { burnDamageOnManaCrystalLoss: 5 },
       gearEffects: { forgeOnBurnVsUnburnedChances: [100, 100] },
     });
@@ -31,11 +33,8 @@ describe("reworked Gear triggers", () => {
       flags: { nextHitCrit: true },
     });
     const critical = play(initial, attack("physical"));
-    const ordinary = play({ ...initial, flags: { ...initial.flags, nextHitCrit: false } }, attack("physical"));
-    const blocked = play(
-      { ...initial, enemyMitigation: { ...initial.enemyMitigation, block: 100 } },
-      attack("physical"),
-    );
+    const ordinary = play(withBattleState(initial, { flags: { nextHitCrit: false } }), attack("physical"));
+    const blocked = play(withBattleState(initial, { enemyMitigation: { block: 100 } }), attack("physical"));
 
     expect(critical.enemyStatuses.bleed).toBe(0);
     expect(ordinary.enemyStatuses.bleed).toBe(8);
@@ -45,8 +44,7 @@ describe("reworked Gear triggers", () => {
 
   it("Golden Verdict steals Gold only when Holy damage completes a Stun", () => {
     const initial = battle({
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       enemyStatuses: { stun: 120 },
       gearEffects: { holyStunBuildupGold: 1 },
     });
@@ -69,17 +67,13 @@ describe("reworked Gear triggers", () => {
     });
     const arrow = attack("physical", { tags: ["archery"] });
     const critical = play(initial, arrow);
-    const ordinary = play({ ...initial, flags: { ...initial.flags, nextHitCrit: false } }, arrow);
+    const ordinary = play(withBattleState(initial, { flags: { nextHitCrit: false } }), arrow);
 
     expect(critical.hand).toHaveLength(1);
     expect(critical.deck).toHaveLength(1);
     const secondArrow = { ...arrow, uid: 2 };
     const repeated = playBattleCardResolved(
-      {
-        ...critical,
-        hand: [...critical.hand, secondArrow],
-        flags: { ...critical.flags, nextHitCrit: true },
-      },
+      withBattleState(critical, { hand: [...critical.hand, secondArrow], flags: { nextHitCrit: true } }),
       secondArrow.id,
       1,
     ).state;
@@ -94,10 +88,7 @@ describe("reworked Gear triggers", () => {
     const initial = battle({ mana: 0, gearEffects: { elementalDamageManaChance: 10 }, rng: () => 0.08 });
     const twoHits = attack("burn", {
       cost: 0,
-      effects: [
-        { kind: "damage", damageType: "burn", amount: 10 },
-        { kind: "damage", damageType: "holy", amount: 10 },
-      ],
+      effects: [cardEffect.damage("burn", 10), cardEffect.damage("holy", 10)],
     });
     const doubled = play(initial, twoHits);
     expect(doubled.enemyHealth).toBeLessThan(initial.enemyHealth);
@@ -106,7 +97,7 @@ describe("reworked Gear triggers", () => {
     expect(play({ ...initial, rng: () => 0.99 }, twoHits).mana).toBe(0);
     expect(play({ ...initial, appliesFightPacing: true, turn: 20 }, attack("burn", { cost: 0 })).mana).toBe(1);
 
-    const ticked = tickEnemyStatuses({ ...initial, enemyStatuses: { ...initial.enemyStatuses, burn: 5 } }, []);
+    const ticked = tickEnemyStatuses(withBattleState(initial, { enemyStatuses: { burn: 5 } }), []);
     expect(ticked.mana).toBe(1);
     const companion = processCompanionTurnStart({ ...initial, activeCompanion: companionLibrary["frost-whelp"] }, []);
     expect(companion.mana).toBe(1);
