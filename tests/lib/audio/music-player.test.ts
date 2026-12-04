@@ -500,3 +500,16 @@ it("revokes playback and releases all cached sources even if one pause fails dur
   player.playMusicImmediate(MUSIC_KEYS.BATTLE);
   expect(elements[2]?.paused).toBe(false);
 });
+
+it("retries a boss preview after its crossfade failed to initialize the requested track", () => {
+  player.playMusicImmediate(MUSIC_KEYS.MENU);
+  deps.createElement.mockImplementationOnce(() => {
+    throw new Error("Audio initialization failed");
+  });
+  player.previewBossMusic(MUSIC_KEYS.BOSS_IRON_BEAR);
+  vi.advanceTimersByTime(5000);
+  expect(player.readMusicPlayback()?.key).toBe(MUSIC_KEYS.MENU);
+  player.previewBossMusic(MUSIC_KEYS.BOSS_IRON_BEAR);
+  vi.advanceTimersByTime(5000);
+  expect(player.readMusicPlayback()?.key).toBe(MUSIC_KEYS.BOSS_IRON_BEAR);
+});
