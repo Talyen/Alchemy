@@ -196,7 +196,8 @@ outcome is uncertain.
 
 `npm run storage:report -- --json reports/storage/baseline.json` records logical
 file sizes for shared Git/dependencies, checkout assets, reports and existing build
-outputs. It never builds or deletes anything. Shared roots are resolved explicitly;
+outputs without building or deleting anything. The optional JSON destination must
+be a file under `reports/` with no symlinks in its path. Shared roots are resolved explicitly;
 nested links are excluded. Areas overlap and APFS clones/compression can change
 physical disk use, so do not sum the rows or call them measured free space.
 `check:bundle` enforces shipping media and complete renderer budgets as well as

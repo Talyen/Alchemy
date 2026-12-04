@@ -1,4 +1,4 @@
-import { runNode } from "../helpers/script-fixtures";
+import { runNode, copyFixtureScripts } from "../helpers/script-fixtures";
 import fs, { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -19,7 +19,7 @@ describe("e2e routes", () => {
       const lane = await acquireLocalTestLane(0);
       const root = fs.mkdtempSync(path.join(os.tmpdir(), "alchemy-e2e-lane-"));
       try {
-        fs.cpSync(path.join(repoRoot, "scripts"), path.join(root, "scripts"), { recursive: true });
+        copyFixtureScripts(root);
         const laneModule = path.join(root, "scripts/lib/verification/local-test-lane.mjs");
         fs.writeFileSync(laneModule, fs.readFileSync(laneModule, "utf8").replace("48157", String(lane.port)));
         const spec = path.join(root, "tests/e2e/specs/battle-end-turn-canary.spec.ts");

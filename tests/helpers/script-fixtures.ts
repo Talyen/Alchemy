@@ -1,7 +1,7 @@
 import { spawnSync, type SpawnSyncOptionsWithStringEncoding } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { afterEach } from "vitest";
 
 /** Register once per suite; every directory is removed even when a test fails. */
@@ -29,6 +29,14 @@ export function copyFixtureFiles(root: string, files: string[]) {
     mkdirSync(dirname(target), { recursive: true });
     copyFileSync(join(process.cwd(), file), target);
   }
+}
+
+/** Fixtures exercise checkout scripts and supply their own dependencies. */
+export function copyFixtureScripts(root: string) {
+  cpSync(join(import.meta.dirname, "../../scripts"), join(root, "scripts"), {
+    recursive: true,
+    filter: (source) => basename(source) !== "node_modules",
+  });
 }
 
 /** One-spec reports still use the real Playwright JSON nesting. */

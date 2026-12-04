@@ -1,8 +1,8 @@
-import { temporaryDirectories, runNode, copyFixtureFiles } from "../helpers/script-fixtures";
+import { temporaryDirectories, runNode, copyFixtureScripts, copyFixtureFiles } from "../helpers/script-fixtures";
 import { packCatalogs } from "../../src/lib/localization/catalog-format.mjs";
 import languages from "../../src/lib/localization/locales/languages.json";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { validateDesktopBuildConfig } from "../../scripts/lib/release/desktop-build-config.mjs";
@@ -111,7 +111,7 @@ function packagingFixture(edition: "full" | "demo", html = '<script type="module
 
   const repo = new URL("../..", import.meta.url);
   // Keep all packaging writes in a temporary project, including generated config.
-  cpSync(new URL("scripts", repo), join(root, "scripts"), { recursive: true });
+  copyFixtureScripts(root);
   copyFixtureFiles(root, [
     "package.json",
     "game-edition.mjs",
