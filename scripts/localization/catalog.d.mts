@@ -36,11 +36,10 @@ export function resolveAliases(
 
 export function validatePluralForms(message: Message, result: Translation, locale: string): void;
 
-export function relatedTerms(
-  text: string,
+export function createTermMatcher(
   terms: readonly string[],
   aliases?: ReadonlyArray<{ match: string; keywordId: string }>,
-): string[];
+): (text: string) => string[];
 
 interface WorkflowInput {
   messages: Record<string, Message>;

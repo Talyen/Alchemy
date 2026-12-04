@@ -5,7 +5,7 @@ import {
   pruneLiteralAliases,
   validateResults,
   resolveAliases,
-  relatedTerms,
+  createTermMatcher,
   TARGETS,
   translationPackets,
   editableTranslationPackets,
@@ -177,14 +177,14 @@ it("repairs plural metadata without approving incomplete or conflicting drafts",
 
 describe("localization ingestion", () => {
   it("tracks terminology through plurals and keyword word forms", () => {
-    const terms = relatedTerms(
-      "Trinkets keep Frozen enemies from making Wishes",
+    const findTerms = createTermMatcher(
       ["Trinket", "Freeze", "Wish", "Mana"],
       [
         { match: "Freeze", keywordId: "freeze" },
         { match: "Frozen", keywordId: "freeze" },
       ],
     );
+    const terms = findTerms("Trinkets keep Frozen enemies from making Wishes");
     expect(terms).toEqual(["Freeze", "Trinket", "Wish"]);
     const entry = { text: "Trinkets", context: "Inventory", terms };
     expect(sourceHash(entry, { Trinket: "Schmuckstück" }, "de")).not.toBe(

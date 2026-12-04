@@ -12,8 +12,7 @@ import {
 import { MenuPage } from "../../pages/menu-page";
 import { slow } from "../../playwright-tags";
 import { CONTENT_REFERENCE_VIEWPORT } from "../../../src/lib/game-constants/ui-layout";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import packed from "../../../src/lib/localization/locales/runtime.json" with { type: "json" };
 
 // Representative CSS viewports cover narrow, standard, ultrawide, and 4K layouts.
 const VIEWPORTS = [
@@ -214,15 +213,13 @@ test.describe("Responsive display sizes", slow, () => {
 
   test("collection keeps page capacity and position across proportional resizes and tab changes", async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
-    // Read the generated catalog keys without importing image assets into Playwright’s Node process.
-    const english = JSON.parse(readFileSync(resolve("src/lib/localization/locales/en.json"), "utf8")) as Record<
-      string,
-      unknown
-    >;
-    const discoveredCardIds = Object.keys(english).flatMap((key) => {
-      const match = /^catalog\.cardLibrary\.([^.]+)\.title$/u.exec(key);
-      return match?.[1] ? [match[1]] : [];
-    });
+    // The shipped catalog includes aliased titles and can be read without loading game art in Node.
+    const discoveredCardIds = [...Object.keys(packed.messages), ...Object.keys(packed.aliases)]
+      .flatMap((key) => {
+        const match = /^catalog\.cardLibrary\.([^.]+)\.title$/u.exec(key);
+        return match?.[1] ? [match[1]] : [];
+      })
+      .sort();
     await new MenuPage(page).gotoCollection({ discoveredCardIds });
     await page.getByRole("button", { name: "Cards", exact: true }).click();
     const cards = page.getByRole("button", { name: /Inspect/ });

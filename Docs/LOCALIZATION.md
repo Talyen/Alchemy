@@ -60,14 +60,15 @@ tags carry IDs independently of translated words. Reordering a translated slot
 preserves corruption/distillation marks. Unrecognized legacy wording falls back
 to English without replacing modified effects or discarding the run.
 
-Catalog metadata stays in the repository. A generated runtime JSON asset contains
+A generated runtime JSON asset contains
 only display strings and is packaged beside the renderer. Both editions load it
 locally before mounting React. The packaged CSP permits same-origin `alchemy://app`
 requests for these assets and continues to block external connections. English defaults remain usable if that asset fails
 to load. No translation server is contacted.
 
-English metadata and canonical translations use one JSON message record per line,
-formatted by `i18n:extract` and checked by `i18n:check`. Translation files store only
+Localization commands extract English metadata directly from source. Review packets carry
+the English context needed for translation. The target catalogs use one JSON record per line,
+formatted by `i18n:extract` and checked by `i18n:check`. They store only
 canonical entries with their source hashes, review status and plural forms.
 Identical-message and numeric aliases are expanded during compilation and validation;
 they never duplicate translations or review metadata in the authored locale files.

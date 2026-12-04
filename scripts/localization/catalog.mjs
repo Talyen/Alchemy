@@ -39,8 +39,8 @@ export function tags(value) {
   if (value.replace(/<[^>]+>/g, "").includes("<")) throw new Error("Invalid semantic tag");
   return result.sort();
 }
-export function relatedTerms(text, terms, aliases = []) {
-  return [...terms].sort().filter((term) => {
+export function createTermMatcher(terms, aliases = []) {
+  const matchers = [...terms].sort().map((term) => {
     const keyword = aliases.find((alias) => alias.match.toLowerCase() === term.toLowerCase())?.keywordId;
     const plural = /[sxz]$|[cs]h$/i.test(term) ? `${term}es` : `${term}s`;
     const words = [
@@ -49,8 +49,10 @@ export function relatedTerms(text, terms, aliases = []) {
       ...(term.endsWith("s") ? [term.slice(0, -1)] : []),
       ...(keyword ? aliases.filter((alias) => alias.keywordId === keyword).map((alias) => alias.match) : []),
     ];
-    return words.some((word) => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(text));
+    const alternatives = [...new Set(words)].map((word) => RegExp.escape(word)).join("|");
+    return { term, pattern: new RegExp(`\\b(?:${alternatives})\\b`, "i") };
   });
+  return (text) => matchers.filter(({ pattern }) => pattern.test(text)).map(({ term }) => term);
 }
 
 export function sourceHash(message, glossary, locale) {

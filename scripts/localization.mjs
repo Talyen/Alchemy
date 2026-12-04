@@ -1,7 +1,7 @@
 import { packCatalogs, unpackCatalogs } from "../src/lib/localization/catalog-format.mjs";
 import { isDeepStrictEqual } from "node:util";
+import { randomUUID } from "node:crypto";
 import { missingGlyphs, FONT_REQUIREMENTS, requiredFontText } from "./localization/font.mjs";
-import { format } from "prettier";
 import fs from "node:fs";
 import path from "node:path";
 import languages from "../src/lib/localization/locales/languages.json" with { type: "json" };
@@ -35,55 +35,44 @@ const serializeRecords = (value) =>
   "\n}\n";
 const serializeRuntime = (value) =>
   `{
-  "version": 1,
+  "version": ${value.version},
   "languages": ${JSON.stringify(value.languages)},
   "messages": ${serializeRecords(value.messages).trimEnd()},
   "aliases": ${serializeRecords(value.aliases).trimEnd()}
 }
 `;
-const write = async (file, value) => {
-  const destination = path.join(directory, file + ".json");
-  const temporary = `${destination}.${process.pid}.tmp`;
+function writeAtomically(destination, contents) {
+  const temporary = `${destination}.${randomUUID()}.tmp`;
   try {
-    fs.writeFileSync(
-      temporary,
-      file === "runtime"
-        ? serializeRuntime(value)
-        : file === "en" || TARGETS.includes(file)
-          ? serializeRecords(value)
-          : await format(serialize(value), { parser: "json" }),
-    );
+    fs.writeFileSync(temporary, contents, { flag: "wx" });
     fs.renameSync(temporary, destination);
   } finally {
-    if (fs.existsSync(temporary)) fs.unlinkSync(temporary);
+    fs.rmSync(temporary, { force: true });
   }
-};
-const command = process.argv[2];
-function compiled(messages, glossary) {
-  const locales = { en: Object.fromEntries(Object.entries(messages).map(([id, message]) => [id, message.text])) };
-  for (const [id, message] of Object.entries(messages)) {
-    if (message.plural)
-      for (const [category, value] of Object.entries(message.forms)) locales.en[`${id}_${category}`] = value;
-  }
+}
+
+function reviewedEntries({ messages, glossary, catalogs }) {
+  const entries = { en: messages };
   for (const locale of TARGETS) {
-    const translations = read(locale);
-    const entries = resolveAliases(messages, translations, glossary[locale], locale);
-    const current = (id, entry) =>
-      messages[id] &&
-      entry.reviewed === true &&
-      entry.sourceHash === sourceHash(messages[id], glossary[locale], locale);
-    locales[locale] = Object.fromEntries(
-      Object.entries(entries)
-        .filter(([id, entry]) => current(id, entry))
-        .map(([id, entry]) => [id, entry.text]),
+    const resolved = resolveAliases(messages, catalogs[locale], glossary[locale], locale);
+    entries[locale] = Object.fromEntries(
+      Object.entries(resolved).filter(
+        ([id, entry]) =>
+          Object.hasOwn(messages, id) &&
+          entry.reviewed === true &&
+          entry.sourceHash === sourceHash(messages[id], glossary[locale], locale),
+      ),
     );
-    // Stored plural forms follow the base messages; aliases derive text only.
-    for (const [id, entry] of Object.entries(translations)) {
-      if (current(id, entry) && entry.forms)
-        for (const [category, value] of Object.entries(entry.forms)) locales[locale][`${id}_${category}`] = value;
-    }
   }
-  return locales;
+  return entries;
+}
+
+function displayStrings(catalog) {
+  const entries = Object.entries(catalog);
+  const strings = Object.fromEntries(entries.map(([id, entry]) => [id, entry.text]));
+  for (const [id, entry] of entries)
+    for (const [category, text] of Object.entries(entry.forms ?? {})) strings[`${id}_${category}`] = text;
+  return strings;
 }
 
 function steamExports(messages, locales) {
@@ -106,13 +95,75 @@ function steamExports(messages, locales) {
   }
   return { store: serialize(store), presence: `"lang"\n{\n${presence.join("\n")}\n}\n` };
 }
-function writeSteamExports(messages, catalogs) {
-  const output = steamExports(messages, catalogs);
-  fs.writeFileSync(path.join(ROOT, "steam/localized-store-copy.json"), output.store);
-  fs.writeFileSync(path.join(ROOT, "steam/rich-presence.vdf"), output.presence);
+function compileOutputs(context) {
+  const entries = reviewedEntries(context);
+  const catalogs = Object.fromEntries(
+    Object.entries(entries).map(([locale, catalog]) => [locale, displayStrings(catalog)]),
+  );
+  const { messages } = context;
+  const packed = packCatalogs(catalogs, messages);
+  const steam = steamExports(messages, catalogs);
+  return {
+    entries,
+    catalogs,
+    packed,
+    files: {
+      "src/lib/localization/locales/runtime.json": serializeRuntime(packed),
+      "steam/localized-store-copy.json": steam.store,
+      "steam/rich-presence.vdf": steam.presence,
+    },
+  };
 }
 
-try {
+function reportPacketStatus(packetFile, context, issues) {
+  const relativePacket = path.relative(ROOT, packetFile);
+  const outsideCheckout =
+    relativePacket === ".." || relativePacket.startsWith(`..${path.sep}`) || path.isAbsolute(relativePacket);
+  if (!fs.existsSync(packetFile)) {
+    const pending = translationPackets(context).reduce(
+      (count, packet) => count + Object.keys(packet.messages).length,
+      0,
+    );
+    console.log(
+      `No packet at ${packetFile}; ${pending} pending translations. Run npm run i18n:prepare after wording settles.`,
+    );
+  } else {
+    const result = inspectTranslationPacket(JSON.parse(fs.readFileSync(packetFile, "utf8")), context);
+    console.log(
+      `Packet: ${packetFile}\nStatus: ${result.state}; ${result.pending} pending translations.\n${result.detail}`,
+    );
+    if (outsideCheckout)
+      console.log(
+        "Next: copy this packet into the task checkout before preparing or finishing it; preserve the original evidence.",
+      );
+    else if (result.state === "stale") console.log(`Next: npm run i18n:prepare -- ${shellQuote(packetFile)}`);
+    else if (result.state === "incomplete")
+      console.log("Next: complete or repair packet results, then review their meaning.");
+    else console.log(`Next: review meaning, then npm run i18n:finish -- ${shellQuote(packetFile)} --reviewed`);
+  }
+  if (issues.length)
+    console.log(`English extraction reported ${issues.length} issue(s); run npm run i18n:check for details.`);
+}
+
+function savePacket(packetFile, packets, savedPacket) {
+  const contents = serialize(packets);
+  fs.mkdirSync(path.dirname(packetFile), { recursive: true });
+  if (savedPacket !== null && savedPacket !== contents) {
+    const backup = `${packetFile}.${Date.now()}.bak`;
+    fs.writeFileSync(backup, savedPacket, { flag: "wx" });
+    console.log(`Previous packet preserved: ${backup}`);
+  }
+  writeAtomically(packetFile, contents);
+  console.log(
+    `${packets.reduce((total, packet) => total + Object.keys(packet.results).length, 0)} pending translations across ${packets.length} locales: ${packetFile}`,
+  );
+  console.log(
+    `Edit only result strings/forms, then review them against the prepared English and glossary. After semantic review run npm run i18n:finish -- ${packetFile} --reviewed`,
+  );
+}
+
+async function main() {
+  const command = process.argv[2];
   if (!["extract", "tasks", "apply", "check", "prepare", "finish", "status"].includes(command))
     throw new Error(
       "Usage: localization.mjs prepare [tasks.json]|status [tasks.json]|finish <tasks.json>|extract|tasks|apply <results.json>|check",
@@ -134,115 +185,45 @@ try {
   const drafts = savedPacket === null ? [] : JSON.parse(savedPacket);
   const { messages, issues } = await extractMessages();
   const glossary = read("glossary");
-  if (command === "status") {
-    const context = {
-      messages,
-      glossary,
-      catalogs: Object.fromEntries(TARGETS.map((locale) => [locale, read(locale)])),
-    };
-    const pending = translationPackets(context).reduce(
-      (count, packet) => count + Object.keys(packet.messages).length,
-      0,
-    );
-    const relativePacket = path.relative(ROOT, packetFile);
-    const outsideCheckout =
-      relativePacket === ".." || relativePacket.startsWith(`..${path.sep}`) || path.isAbsolute(relativePacket);
-    if (!fs.existsSync(packetFile)) {
-      console.log(
-        `No packet at ${packetFile}; ${pending} pending translations. Run npm run i18n:prepare after wording settles.`,
-      );
-    } else {
-      const result = inspectTranslationPacket(JSON.parse(fs.readFileSync(packetFile, "utf8")), context);
-      console.log(
-        `Packet: ${packetFile}\nStatus: ${result.state}; ${result.pending} pending translations.\n${result.detail}`,
-      );
-      if (outsideCheckout)
-        console.log(
-          "Next: copy this packet into the task checkout before preparing or finishing it; preserve the original evidence.",
-        );
-      else if (result.state === "stale") console.log(`Next: npm run i18n:prepare -- ${shellQuote(packetFile)}`);
-      else if (result.state === "incomplete")
-        console.log("Next: complete or repair packet results, then review their meaning.");
-      else console.log(`Next: review meaning, then npm run i18n:finish -- ${shellQuote(packetFile)} --reviewed`);
-    }
-    if (issues.length)
-      console.log(`English extraction reported ${issues.length} issue(s); run npm run i18n:check for details.`);
+  const catalogs = Object.fromEntries(TARGETS.map((locale) => [locale, read(locale)]));
+  const context = { messages, glossary, catalogs };
+  if (command === "status") return reportPacketStatus(packetFile, context, issues);
+  if (command === "tasks") {
+    process.stdout.write(serialize(translationPackets(context)));
+    return;
   }
-  // Refresh drafts before writing derived catalogs, so malformed packets leave
-  // both the working file and catalogs untouched.
-  let packets =
-    command === "prepare" || command === "tasks"
-      ? translationPackets(
-          {
-            messages,
-            glossary,
-            catalogs: Object.fromEntries(TARGETS.map((locale) => [locale, read(locale)])),
-          },
-          drafts,
-        )
-      : null;
-  if (command === "prepare") packets = editableTranslationPackets(packets);
-  if (command === "extract" || command === "prepare") {
-    await write("en", messages);
-    for (const locale of TARGETS)
-      await write(
+  // Parse drafts and validate the entire batch before replacing any catalog.
+  const preparing = command === "prepare";
+  const packets = preparing ? editableTranslationPackets(translationPackets(context, drafts)) : null;
+  let updated = {};
+  if (preparing || command === "extract") {
+    for (const locale of TARGETS) {
+      updated[locale] = validateResults({
+        messages,
+        glossary: glossary[locale],
         locale,
-        validateResults({ messages, glossary: glossary[locale], locale, results: {}, previous: read(locale) }),
-      );
-    const catalogs = compiled(messages, glossary);
-    await write("runtime", packCatalogs(catalogs, messages));
-    writeSteamExports(messages, catalogs);
-    console.log(`Extracted ${Object.keys(messages).length} English messages`);
-    if (command === "prepare") {
-      fs.mkdirSync(path.dirname(packetFile), { recursive: true });
-      if (savedPacket !== null && savedPacket !== serialize(packets)) {
-        const backup = `${packetFile}.${Date.now()}.bak`;
-        fs.writeFileSync(backup, savedPacket, { flag: "wx" });
-        console.log(`Previous packet preserved: ${backup}`);
-      }
-      const temporary = `${packetFile}.${process.pid}.tmp`;
-      try {
-        fs.writeFileSync(temporary, serialize(packets), { flag: "wx" });
-        fs.renameSync(temporary, packetFile);
-      } finally {
-        if (fs.existsSync(temporary)) fs.unlinkSync(temporary);
-      }
-      console.log(
-        `${packets.reduce((total, packet) => total + Object.keys(packet.results).length, 0)} pending translations across ${packets.length} locales: ${packetFile}`,
-      );
-      console.log(
-        `Edit only result strings/forms, then review them against the prepared English and glossary. After semantic review run npm run i18n:finish -- ${packetFile} --reviewed`,
-      );
+        results: {},
+        previous: catalogs[locale],
+      });
     }
-  } else if (command === "tasks") {
-    process.stdout.write(serialize(packets));
   } else if (command === "apply" || command === "finish") {
     const input = JSON.parse(fs.readFileSync(packetFile, "utf8"));
-    const next = validateBatch(
-      input,
-      {
-        messages,
-        glossary,
-        catalogs: Object.fromEntries(TARGETS.map((locale) => [locale, read(locale)])),
-      },
-      { reviewed: reviewComplete },
-    );
-    // Validate every locale before replacing any catalog.
-    for (const [locale, entries] of Object.entries(next)) await write(locale, entries);
-    const catalogs = compiled(messages, glossary);
-    await write("runtime", packCatalogs(catalogs, messages));
-    writeSteamExports(messages, catalogs);
-    console.log(`Applied reviewed translations for ${Object.keys(next).join(", ") || "no pending locales"}`);
-    if (command === "finish") checkCatalogs(messages, glossary, issues, catalogs);
-  } else if (command === "check") {
-    checkCatalogs(messages, glossary, issues);
+    updated = validateBatch(input, context, { reviewed: reviewComplete });
   }
-} catch (error) {
-  console.error(error.message);
-  process.exitCode = 1;
+  Object.assign(catalogs, updated);
+  const outputs = compileOutputs(context);
+  if (command !== "check") {
+    for (const [locale, entries] of Object.entries(updated))
+      writeAtomically(path.join(directory, locale + ".json"), serializeRecords(entries));
+    for (const [file, contents] of Object.entries(outputs.files)) writeAtomically(path.join(ROOT, file), contents);
+    if (preparing || command === "extract") console.log(`Extracted ${Object.keys(messages).length} English messages`);
+    else console.log(`Applied reviewed translations for ${Object.keys(updated).join(", ") || "no pending locales"}`);
+  }
+  if (packets) savePacket(packetFile, packets, savedPacket);
+  if (command === "finish" || command === "check") checkCatalogs(context, issues, outputs);
 }
 
-function checkCatalogs(messages, glossary, issues, catalogs = compiled(messages, glossary)) {
+function checkCatalogs({ messages, catalogs: translationsByLocale }, issues, { entries, catalogs, packed, files }) {
   const failures = [...issues];
   // These captions are baked into reviewed artwork, so text changes need new art.
   if (!isDeepStrictEqual(Object.keys(promoCopy).sort(), Object.keys(languages).sort()))
@@ -260,45 +241,29 @@ function checkCatalogs(messages, glossary, issues, catalogs = compiled(messages,
     );
     if (glyphs.length) failures.push(`${requirement.locale} font lacks: ${glyphs.join("")}; run npm run i18n:fonts`);
   }
-  const steam = steamExports(messages, catalogs);
-  if (
-    fs.readFileSync(path.join(ROOT, "steam/localized-store-copy.json"), "utf8") !== steam.store ||
-    fs.readFileSync(path.join(ROOT, "steam/rich-presence.vdf"), "utf8") !== steam.presence
-  )
-    failures.push("Steam localization exports are stale; run npm run i18n:extract");
-  const packed = packCatalogs(catalogs, messages);
-  if (fs.readFileSync(path.join(directory, "runtime.json"), "utf8") !== serializeRuntime(packed))
-    failures.push("Runtime catalogs are stale; run npm run i18n:extract");
+  for (const [file, contents] of Object.entries(files)) {
+    if (fs.readFileSync(path.join(ROOT, file), "utf8") !== contents)
+      failures.push(`${file} is stale; run npm run i18n:extract`);
+  }
   if (!isDeepStrictEqual(unpackCatalogs(packed), catalogs))
     failures.push("Packed runtime catalogs differ from expanded messages");
-  if (fs.readFileSync(path.join(directory, "en.json"), "utf8") !== serializeRecords(messages))
-    failures.push("English catalog differs from source; run npm run i18n:extract");
-  for (const [id, message] of Object.entries(messages)) {
-    try {
-      validateTranslation(message, message.text);
-      if (message.plural) validatePluralForms(message, { text: message.text, forms: message.forms }, "en");
-    } catch (error) {
-      failures.push(`English: ${id}: ${error.message}`);
-    }
-  }
-  for (const locale of TARGETS) {
-    const translations = read(locale);
-    const resolved = resolveAliases(messages, translations, glossary[locale], locale);
-    if (fs.readFileSync(path.join(directory, `${locale}.json`), "utf8") !== serializeRecords(translations))
-      failures.push(`${locale}: catalog record formatting differs; run npm run i18n:extract`);
+  for (const [locale, catalog] of Object.entries(entries)) {
     for (const [id, message] of Object.entries(messages)) {
-      const entry = resolved[id];
-      if (!entry || entry.sourceHash !== sourceHash(message, glossary[locale], locale) || entry.reviewed !== true) {
+      if (!Object.hasOwn(catalog, id)) {
         failures.push(`${locale}: missing/stale/unreviewed ${id}`);
         continue;
       }
       try {
-        validateTranslation(message, entry.text);
-        validatePluralForms(message, entry, locale);
+        validateTranslation(message, catalog[id].text);
+        validatePluralForms(message, catalog[id], locale);
       } catch (error) {
         failures.push(`${locale}: ${id}: ${error.message}`);
       }
     }
+  }
+  for (const [locale, translations] of Object.entries(translationsByLocale)) {
+    if (fs.readFileSync(path.join(directory, `${locale}.json`), "utf8") !== serializeRecords(translations))
+      failures.push(`${locale}: catalog record formatting differs; run npm run i18n:extract`);
     for (const id of Object.keys(translations))
       if (!Object.hasOwn(messages, id)) failures.push(`${locale}: orphan ${id}`);
       else if (messages[id].aliasOf)
@@ -310,3 +275,8 @@ function checkCatalogs(messages, glossary, issues, catalogs = compiled(messages,
     );
   console.log(`Localization: ${Object.keys(messages).length} English messages and ${TARGETS.join(", ")} are current`);
 }
+
+main().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

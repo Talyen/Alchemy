@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import babel from "@babel/core";
 import { withReportServer } from "../lib/vite-report-server.mjs";
-import { ordered, digest, tags, relatedTerms, pruneLiteralAliases } from "./catalog.mjs";
+import { ordered, digest, tags, createTermMatcher, pruneLiteralAliases } from "./catalog.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 function walk(node, callback, parent) {
@@ -262,12 +262,6 @@ export async function extractMessages() {
       for (const line of model.renderCardDescription(effects, data.createEffectDescription(effects)).localizedLines)
         addDescription(line, "Battle card known-modifier preview");
     }
-    for (const card of data.cardLibrary) {
-      if (!card.description) continue;
-      for (const line of model.renderCardDescription(card.effects, card.description).localizedLines) {
-        addDescription(line, "Card effect description");
-      }
-    }
     // Runtime inspection can split shared literals or show finite ranges. Extract
     // those native templates too, including all existing cards as Mixed Potions.
     const previews = await server.ssrLoadModule("/src/lib/battle/card-damage-inspection.ts");
@@ -420,7 +414,8 @@ export async function extractMessages() {
   }
   const glossary = JSON.parse(fs.readFileSync(path.join(ROOT, "src/lib/localization/locales/glossary.json"), "utf8"));
   const terms = [...new Set(Object.values(glossary).flatMap((entries) => Object.keys(entries)))];
-  for (const message of Object.values(messages)) message.terms = relatedTerms(message.text, terms, keywordAliases);
+  const findTerms = createTermMatcher(terms, keywordAliases);
+  for (const message of Object.values(messages)) message.terms = findTerms(message.text);
   const canonical = new Map();
   const sorted = ordered(messages);
   for (const [id, message] of Object.entries(sorted)) {
