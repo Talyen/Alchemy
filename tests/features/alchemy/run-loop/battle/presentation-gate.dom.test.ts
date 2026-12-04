@@ -8,7 +8,7 @@ import {
   useHandPresentation,
 } from "@/features/alchemy/run-loop/battle/presentation/use-hand-presentation";
 import { battlePresentation } from "@/app/battle-presentation";
-import { makeTestBattleState, makeTestCard } from "../../../../fixtures/battle";
+import { patchBattleState, makeTestCard } from "../../../../fixtures/battle";
 import { resetBattlePresentationAndRun } from "./battle-test-reset";
 
 describe("useBattlePresentationGateRef", () => {
@@ -120,7 +120,7 @@ describe("useHandPresentation", () => {
   beforeEach(resetBattlePresentationAndRun);
 
   it("keeps visual legality while a drawn card is hidden and reveals its interaction on completion", () => {
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       hand: [makeTestCard({ id: "slash", uid: 1 }), makeTestCard({ id: "block", uid: 2 })],
     });
     const { result } = renderHook(() => useHandPresentation(battlePresentation, state));
@@ -137,7 +137,7 @@ describe("useHandPresentation", () => {
   });
 
   it("rechecks engine legality when a cost trigger changes without changing the hand or mana", () => {
-    const state = makeTestBattleState({ hand: [makeTestCard({ id: "slash", uid: 1 })], mana: 0 });
+    const state = patchBattleState({ hand: [makeTestCard({ id: "slash", uid: 1 })], mana: 0 });
     const { result, rerender } = renderHook((battle) => useHandPresentation(battlePresentation, battle), {
       initialProps: state,
     });

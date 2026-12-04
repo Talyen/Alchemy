@@ -9,7 +9,7 @@ import { beforeEach, expect, it } from "vitest";
 import { deductGold, setGold } from "@/features/alchemy/shared/stores/commands/run-session-write-port";
 import { commitResolvedBattle } from "@/features/alchemy/shared/stores/commands/write/run-battle";
 import { readActiveRun, readBattle, readRunProfile } from "@/features/alchemy/shared/stores/session/run-reads";
-import { makeTestBattleState } from "../../../../../fixtures/battle";
+import { patchBattleState } from "../../../../../fixtures/battle";
 import { defaultGameSession } from "@/app/application-session";
 import { commitCardPlay } from "@/features/alchemy/shared/stores/commands/battle-commands";
 import { computeVictoryGold } from "@/features/alchemy/run-loop/navigation/reward-math";
@@ -32,7 +32,7 @@ it("settles a committed Coin Offering without turning its cost into multiplied v
   setRunProgress({ gold: 10 });
   setRunSession({ hasActiveRun: true });
   mutateGameplayForTest((draft) =>
-    initializeActiveBattle(draft, makeTestBattleState({ gold: 10, mana: 3, hand: [offering] })),
+    initializeActiveBattle(draft, patchBattleState({ gold: 10, mana: 3, hand: [offering] })),
   );
   const before = readBattle(defaultGameSession).battleState;
   expect(commitCardPlay(before, 0, offering.id, defaultGameSession)).not.toBeNull();
@@ -61,7 +61,7 @@ it.each([
 ])("commits a battle Gold change onto the live purse ($purse)", ({ purse, expected, earned }) => {
   setRunProgress({ gold: 100 });
   setRunSession({ hasActiveRun: true });
-  mutateGameplayForTest((draft) => initializeActiveBattle(draft, makeTestBattleState({ gold: 100 })));
+  mutateGameplayForTest((draft) => initializeActiveBattle(draft, patchBattleState({ gold: 100 })));
   const before = readBattle(defaultGameSession).battleState;
   mutateGameplayForTest((draft) => {
     setGold(draft, purse);
@@ -76,7 +76,7 @@ it.each([
 it("records Gold gained during an action even if that action also spent Gold", () => {
   setRunProgress({ gold: 10 });
   setRunSession({ hasActiveRun: true });
-  mutateGameplayForTest((draft) => initializeActiveBattle(draft, makeTestBattleState({ gold: 10 })));
+  mutateGameplayForTest((draft) => initializeActiveBattle(draft, patchBattleState({ gold: 10 })));
   const before = readBattle(defaultGameSession).battleState;
   mutateGameplayForTest((draft) =>
     commitResolvedBattle(draft, before, {

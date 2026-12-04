@@ -11,7 +11,7 @@ import { battlePresentation } from "@/app/battle-presentation";
 import { useUiStore } from "@/features/alchemy/shared/stores/react/ui-store";
 import { resetEscapeStackForTests } from "@/app/escape-stack";
 import { installReadyArtworkForTests } from "../../../../../helpers/artwork-test";
-import { makeTestBattleState, makeTestCard } from "../../../../../fixtures/battle";
+import { patchBattleState, makeTestCard } from "../../../../../fixtures/battle";
 
 const scrollIntoViewDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollIntoView");
 installReadyArtworkForTests();
@@ -39,7 +39,7 @@ afterEach(() => {
 
 function setup(overrides: Partial<BattleEndTurnButtonProps> = {}) {
   const props: BattleEndTurnButtonProps = {
-    battleState: makeTestBattleState({ hand: [makeTestCard({ cost: 1 })], mana: 2 }),
+    battleState: patchBattleState({ hand: [makeTestCard({ cost: 1 })], mana: 2 }),
     hasActiveBattle: true,
     screen: "battle",
     blocked: false,
@@ -73,7 +73,7 @@ describe("corner End Turn", () => {
   });
 
   it.each([true, false])("ends immediately with playable cards = %s", (playable) => {
-    const { props, button } = setup(playable ? {} : { battleState: makeTestBattleState({ hand: [], mana: 0 }) });
+    const { props, button } = setup(playable ? {} : { battleState: patchBattleState({ hand: [], mana: 0 }) });
     fireEvent.click(button);
     expect(props.onEndTurn).toHaveBeenCalledExactlyOnceWith(props.battleState);
     expect(button.textContent).toBe("End Turn");
@@ -84,7 +84,7 @@ describe("corner End Turn", () => {
     "blocks direct turn ending during %s",
     (reason) => {
       if (reason === "transfer") battlePresentation.getState().setCardTransferInProgress(true);
-      const state = makeTestBattleState();
+      const state = patchBattleState();
       if (reason === "hidden") {
         state.hand = [makeTestCard({ uid: 1, id: "slash" })];
         battlePresentation.getState().setHiddenHandCardKeys(() => ["slash-1"]);

@@ -2,7 +2,7 @@ import type { KeywordId } from "@/lib/game-data";
 import { rollLootGearRarity, type LootAvailability, type LootWeights } from "@/lib/loot";
 import { pickRandom, sampleItems } from "@/lib/rng";
 import { createInstanceId } from "@/lib/utils";
-import { gearBaseItemList } from "./base-items";
+import { gearBaseItemList, type GearBaseItemDefinition } from "./base-items";
 import { gearDefinitionId, gearDefinitions } from "./definitions";
 import { createRolledGearInstance, generateUniqueGearInstance } from "./instances";
 import type { GearInstance, GearRarity } from "./types";
@@ -102,7 +102,7 @@ function generateGearOfferings({
       break;
     }
 
-    let base = sampledBase;
+    let base: GearBaseItemDefinition | undefined = sampledBase;
     if (!base) {
       repeatableBases ??=
         repeatableCount === basePool.length

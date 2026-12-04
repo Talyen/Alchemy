@@ -10,14 +10,14 @@ import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { chooseWishCard } from "@/lib/battle/wish";
 import { createSeededRng } from "@/lib/rng";
 import * as cardEffect from "@/lib/game-data/cards/card-effects";
-import { makeTestBattleState, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { patchBattleState, makeTestCard } from "../../fixtures/battle";
 import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
 import { makeEffectCard } from "../../fixtures/cards";
 
 describe("player action host boundary", () => {
   it("replays random Card and Wish rewards from a cloned snapshot without retaining execution capabilities", () => {
     const card = makeEffectCard(cardEffect.wish(1));
-    const snapshot = battleSnapshot(makeTestBattleState({ hand: [card], mana: 10 }));
+    const snapshot = battleSnapshot(patchBattleState({ hand: [card], mana: 10 }));
     snapshot.talentEffects = { ...snapshot.talentEffects, declinedWishCardChance: 100 };
     const before = structuredClone(snapshot);
     const run = (seed: number) => {
@@ -49,7 +49,7 @@ describe("player action host boundary", () => {
     { name: "pending Wish", patch: { wishOptions: [makeTestCard()] } },
     { name: "enemy phase", patch: { turnPhase: "enemy" as const } },
   ])("rejects turn completion during $name before any combat or RNG", ({ patch }) => {
-    const snapshot = battleSnapshot(makeTestBattleState(patch));
+    const snapshot = battleSnapshot(patchBattleState(patch));
     const before = structuredClone(snapshot);
     const rng = vi.fn(() => 0.5);
     expect(resolveBattleTurn(snapshot, { rng })).toEqual({ state: snapshot, frames: [] });
@@ -87,7 +87,7 @@ describe("player action host boundary", () => {
     { name: "defeat", patch: { playerHealth: 0, deathsDoorUsed: true } },
   ])("rejects an offered Wish during $name", ({ patch }) => {
     const choice = makeTestCard();
-    const snapshot = battleSnapshot(makeTestBattleState({ ...patch, wishOptions: [choice] }));
+    const snapshot = battleSnapshot(patchBattleState({ ...patch, wishOptions: [choice] }));
     const rng = vi.fn(() => 0.5);
     expect(resolveBattleWish(snapshot, choice.id, { rng }).state).toBe(snapshot);
     expect(resolveBattleAction(snapshot, { kind: "wish", cardId: choice.id }, { rng })).toMatchObject({
@@ -99,7 +99,7 @@ describe("player action host boundary", () => {
 
   it("keeps finishing actions explicit without reopening a completed turn", () => {
     const card = makeEffectCard(cardEffect.gainGold(3));
-    const snapshot = battleSnapshot(makeTestBattleState({ enemyHealth: 0, hand: [card] }));
+    const snapshot = battleSnapshot(patchBattleState({ enemyHealth: 0, hand: [card] }));
     const rng = vi.fn(() => 0.5);
     expect(resolveBattleAction(snapshot, { kind: "card", cardId: card.id, index: 0 }, { rng }).kind).toBe("rejected");
     const played = resolveBattleAction(
@@ -123,7 +123,7 @@ describe("player action host boundary", () => {
   it.each([0, -1, 0.5, NaN, Infinity])(
     "rejects invalid turn budget %s without resolving a partial action",
     (maxTurns) => {
-      const snapshot = battleSnapshot(makeTestBattleState());
+      const snapshot = battleSnapshot(patchBattleState());
       const rng = vi.fn(() => 0.5);
       expect(resolveBattleAction(snapshot, { kind: "end-turn", maxTurns }, { rng })).toMatchObject({
         kind: "rejected",
@@ -134,7 +134,7 @@ describe("player action host boundary", () => {
   );
 
   it("rejects stale choices without consuming RNG or changing snapshot identity", () => {
-    const snapshot = battleSnapshot(makeTestBattleState());
+    const snapshot = battleSnapshot(patchBattleState());
     const rng = vi.fn(() => 0.5);
     expect(resolveBattleCard(snapshot, "missing", 0, { rng }).state).toBe(snapshot);
     expect(resolveBattleWish(snapshot, "missing", { rng }).state).toBe(snapshot);

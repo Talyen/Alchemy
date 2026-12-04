@@ -18,13 +18,7 @@ import { computeEffectiveCost } from "@/lib/battle/card-cost-rules";
 import { cardById } from "@/lib/game-data";
 import { CARDS_PER_TURN, MAX_HAND_SIZE } from "@/lib/game-constants";
 import * as cardEffect from "@/lib/game-data/cards/card-effects";
-import {
-  makeTestBattleState,
-  makeTestCardWithId,
-  patchBattleState,
-  regressionBattle,
-  seededRng,
-} from "../../fixtures/battle";
+import { patchBattleState, makeTestCardWithId, regressionBattle, seededRng } from "../../fixtures/battle";
 import { expectBattleState } from "../../helpers/battle-assertions";
 import { manaPool } from "../../fixtures/battle-resources";
 
@@ -70,7 +64,7 @@ describe("drawCards — edge cases", () => {
       const waiting = [makeCard("waiting", { uid: 4 })];
       const hand = Array.from({ length: MAX_HAND_SIZE }, (_, uid) => makeCard(`held-${uid}`, { uid: 10 + uid }));
       const rng = vi.fn(() => 0);
-      const state = makeTestBattleState({ deck: [finalCard], discard, hand, pendingHandCards: waiting, rng });
+      const state = patchBattleState({ deck: [finalCard], discard, hand, pendingHandCards: waiting, rng });
       const before = structuredClone({ deck: state.deck, discard, hand, waiting });
       Object.freeze(state.deck);
       Object.freeze(discard);
@@ -122,7 +116,7 @@ describe("drawCards — edge cases", () => {
 
   it("refills an empty draw pile when a played card enters discard", () => {
     const queued = makeCard("waiting", { uid: 20 });
-    const state = makeTestBattleState({ pendingHandCards: [queued], deck: [], discard: [] });
+    const state = patchBattleState({ pendingHandCards: [queued], deck: [], discard: [] });
     const played = makeCard("played", { uid: 30, consume: false });
     const next = handlePostPlayCardDestination(state, played);
     expect(next.deck).toEqual([played]);
@@ -134,7 +128,7 @@ describe("drawCards — edge cases", () => {
 
   it("refills from the discarded hand before the enemy phase", () => {
     const hand = [makeCard("held-a"), makeCard("held-b"), makeCard("held-c")];
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       deck: [],
       hand,
       discard: [],
@@ -199,7 +193,7 @@ describe("drawCards — edge cases", () => {
   });
 
   it("delivers older reserved cards before both new draws and granted cards", () => {
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       hand: Array.from({ length: MAX_HAND_SIZE - 1 }, (_, i) => makeCard(`h${i}`)),
       pendingHandCards: [makeCard("older", { uid: 10 }), makeCard("newer", { uid: 11 })],
       nextCardUid: 20,
@@ -230,7 +224,7 @@ describe("drawCards — edge cases", () => {
       effects: [cardEffect.damage("physical", 2)],
     });
     const hand = [played, ...Array.from({ length: 6 }, (_, i) => makeTestCardWithId(`h${i}`))];
-    const reserved = drawKeywordCard(makeTestBattleState({ hand, deck: [makeCard("later"), physical] }), "physical");
+    const reserved = drawKeywordCard(patchBattleState({ hand, deck: [makeCard("later"), physical] }), "physical");
     expect(reserved.pendingHandCards.map((card) => card.id)).toEqual(["physical"]);
     expect(reserved.deck.map((card) => card.id)).toEqual(["later"]);
 
@@ -243,7 +237,7 @@ describe("drawCards — edge cases", () => {
     const burnCard = makeTestCardWithId("burn", {
       effects: [cardEffect.damage("burn", 3)],
     });
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       deck: [],
       discard: [burnCard],
     });
@@ -320,7 +314,7 @@ it("remaps every drawn card benefit while preserving untouched UIDs and input st
 
 describe("player turn transition", () => {
   it("draws the next hand and restores player mana", () => {
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       turnPhase: "enemy",
       deck: Array.from({ length: 5 }, (_, index) => makeTestCardWithId(`draw-${index}`)),
       hand: [],
@@ -333,7 +327,7 @@ describe("player turn transition", () => {
   });
 
   it("triggers an Emergency Wish when every draw pile is empty", () => {
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       turnPhase: "enemy",
       deck: [],
       discard: [],

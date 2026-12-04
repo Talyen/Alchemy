@@ -1,4 +1,5 @@
-import { parseLibraryFilename, type ReviewCandidate, type ReviewManifest } from "./core.mjs";
+import type { ReviewCandidate, ReviewManifest } from "./core.mjs";
+import { parseLibraryFilename } from "./library-filename.mts";
 
 type Excerpt = Omit<ReviewCandidate, "path" | "assetId">;
 

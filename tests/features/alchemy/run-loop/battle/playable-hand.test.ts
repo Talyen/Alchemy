@@ -7,7 +7,7 @@ import {
   handHasPlayableCard,
   handHasHiddenCard,
 } from "@/features/alchemy/run-loop/battle/playable-hand";
-import { makeTestBattleState, type BattleStatePatch } from "../../../../fixtures/battle";
+import { patchBattleState, type BattleStatePatch } from "../../../../fixtures/battle";
 import { makeDamageCard, makeEffectCard, makeTestCard } from "../../../../fixtures/cards";
 import { cardById, type BattleCard, type BattleCardEffect } from "@/lib/game-data";
 import { playerHealth, manaPool } from "../../../../fixtures/battle-resources";
@@ -17,7 +17,7 @@ const weak = attack("weak", 2);
 const strong = attack("strong", 9);
 const guard = makeTestCard({ id: "guard", effects: [{ kind: "player-status", status: "block", amount: 5 }] });
 function battle(hand: BattleCard[], patch: BattleStatePatch = {}) {
-  return makeTestBattleState({
+  return patchBattleState({
     hand,
     ...manaPool(3),
     ...playerHealth(100),

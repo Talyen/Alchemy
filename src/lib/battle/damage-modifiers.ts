@@ -73,7 +73,7 @@ export function flatDamageBonus(
   );
 }
 
-export function flatDamageReduction(talents: TalentEffectManifest, type: string | undefined): number {
+function flatDamageReduction(talents: TalentEffectManifest, type: string | undefined): number {
   const key = sources(type)?.talentReduction;
   return key ? (talents[key] ?? 0) : 0;
 }
@@ -98,11 +98,7 @@ export function applyPersistentDamageReduction(
   return applyGearDamageResistance(reduced, type, state.gearEffects);
 }
 
-export function applyGearDamageResistance(
-  damage: number,
-  damageType: string | undefined,
-  gear: GearEffectManifest,
-): number {
+function applyGearDamageResistance(damage: number, damageType: string | undefined, gear: GearEffectManifest): number {
   const key = sources(damageType)?.gearResistance;
   return applyPercentReduction(damage, key ? gear[key] : 0, PERCENT_DENOMINATOR);
 }

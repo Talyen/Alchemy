@@ -25,7 +25,7 @@ import { readProfileStore } from "@/features/alchemy/shared/stores/session/profi
 import { DESTINATIONS, ROUTE_SCREENS } from "@/lib/routing";
 import { CONTENT_SYSTEMS } from "@/lib/content-systems/types";
 import { getStartingDeck } from "@/lib/game-data";
-import { makeTestBattleState } from "../../../../fixtures/battle";
+import { patchBattleState } from "../../../../fixtures/battle";
 import { canEnterLabyrinthNode } from "@/lib/content-systems/labyrinth/map-state";
 import { logError } from "@/lib/error-logger";
 import { createPlaythroughController } from "@/app/playthrough/controller";
@@ -105,7 +105,7 @@ describe("createContentSystemNavigation", () => {
     setRunProgress({ characterId: "wildcard", runDeck: getStartingDeck("knight") });
     mutateGameplayForTest((draft) => {
       setBattleActiveForTest(draft, true);
-      getBattleForTest(draft).battleState = battleSnapshot(makeTestBattleState({ turn: 4 }));
+      getBattleForTest(draft).battleState = battleSnapshot(patchBattleState({ turn: 4 }));
       setScreen(draft, ROUTE_SCREENS.BATTLE);
     });
     const before = snapshotSessionSave(defaultGameSession);
@@ -259,7 +259,7 @@ describe("createContentSystemNavigation", () => {
       setRunSession({ hasActiveRun: true });
       mutateGameplayForTest((draft) => {
         setBattleActiveForTest(draft, true);
-        getBattleForTest(draft).battleState = battleSnapshot(makeTestBattleState({ turn: 4 }));
+        getBattleForTest(draft).battleState = battleSnapshot(patchBattleState({ turn: 4 }));
         setScreen(draft, ROUTE_SCREENS.BATTLE);
       });
       mutateGameplayForTest((draft) => setScreen(draft, ROUTE_SCREENS.MENU));

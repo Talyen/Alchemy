@@ -325,7 +325,8 @@ export async function extractMessages() {
       );
     const seen = new WeakSet();
     function enumerate(value, key) {
-      if (!value || typeof value !== "object" || seen.has(value)) return;
+      // React icons carry environment-specific component names, outside the game catalog.
+      if (!value || typeof value !== "object" || Object.hasOwn(value, "$$typeof") || seen.has(value)) return;
       seen.add(value);
       for (const [field, entry] of Object.entries(value)) {
         if (

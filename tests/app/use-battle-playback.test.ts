@@ -6,7 +6,7 @@ import { useSettingsStore } from "@/features/alchemy/shared/stores/react/setting
 import { useUiStore } from "@/features/alchemy/shared/stores/react/ui-store";
 import { resetBattlePresentationAndRun } from "../features/alchemy/run-loop/battle/battle-test-reset";
 import { AUTO_END_TURN_DELAY_MS } from "@/lib/game-constants";
-import { makeTestBattleState } from "../fixtures/battle";
+import { patchBattleState } from "../fixtures/battle";
 import { cardById } from "@/lib/game-data";
 import { makeEmptyHandBattle } from "../features/alchemy/run-loop/battle/open-battle-fixture";
 
@@ -16,7 +16,7 @@ function renderPlayback(overrides: Partial<Parameters<typeof useBattlePlayback>[
       useBattlePlayback({
         presentation: battlePresentation,
         screen: "battle",
-        battleState: makeTestBattleState(),
+        battleState: patchBattleState(),
         hasActiveBattle: true,
         gameMenuOpen: false,
         isAutoplayEnabled: false,
@@ -80,7 +80,7 @@ describe("useBattlePlayback", () => {
     const { rerender, unmount } = renderPlayback({
       handleEndTurn,
       handleAutoplayCard,
-      battleState: makeTestBattleState({
+      battleState: patchBattleState({
         hand: [cardById["blood-offering"]!],
         playerHealth: 1,
         deathsDoorUsed: true,
@@ -181,7 +181,7 @@ describe("useBattlePlayback", () => {
       const handleAutoplayCard = vi.fn(() => false);
       if (overlay === "enemy inspection") useUiStore.getState().setEnemyInspectionOpen(true);
       const { rerender, unmount } = renderPlayback({
-        battleState: makeTestBattleState({ hand: [cardById["slash"]!], mana: 3 }),
+        battleState: patchBattleState({ hand: [cardById["slash"]!], mana: 3 }),
         gameMenuOpen: overlay === "menu",
         isAutoplayEnabled: true,
         handleAutoplayCard,

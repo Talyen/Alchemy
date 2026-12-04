@@ -45,12 +45,10 @@ export function writeFailureDiagnostic(
   diagnostic: PlaywrightDiagnostic,
 ): { digestPath: string; recordPath: string };
 
-export function writeFailureIndex(
+export function reportFailureIndex(
   rootDir: string,
-  runId?: string,
+  reportRunId?: string | null,
 ): {
   indexPath: string;
   failures: Array<{ id: string; runId: string; digestPath: string; bytes: number }>;
 };
-
-export function reportFailureIndex(rootDir: string, reportRunId?: string | null): ReturnType<typeof writeFailureIndex>;

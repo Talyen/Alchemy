@@ -9,26 +9,26 @@ import {
   pickHighestScoring,
 } from "@/lib/battle/autoplay-policy";
 import type { BattleCardEffect } from "@/lib/game-data";
-import { makeTestBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
 import { makeDamageCard, makeEffectCard, makeTestCard } from "../../fixtures/cards";
 import { playerHealth, manaPool } from "../../fixtures/battle-resources";
 
 describe("autoplay policy", () => {
   it("values only recoverable Health when Stitch Up clears Bleed", () => {
     const card = makeTestCard({ cost: 0, effects: [{ kind: "heal-from-cleansed-bleed", amount: 2 }] });
-    const state = makeTestBattleState({ playerHealth: 19, playerMaxHealth: 20, playerStatuses: { bleed: 5 } });
+    const state = patchBattleState({ playerHealth: 19, playerMaxHealth: 20, playerStatuses: { bleed: 5 } });
     expect(getImmediateDefense(card, state)).toBe(6);
   });
 
   it("values the number of distinct benefits a Purge can remove", () => {
     const card = makeTestCard({ cost: 0, effects: [{ kind: "purge-enemy", amount: 3 }] });
-    const state = makeTestBattleState({ enemyMitigation: { armor: 2 }, enemyStatuses: { thorns: 4 } });
+    const state = patchBattleState({ enemyMitigation: { armor: 2 }, enemyStatuses: { thorns: 4 } });
     expect(getEffectiveDamageScore(card, state)).toBe(2);
   });
 
   it("values the change in prepared healing when replacing Soothing Balm", () => {
     const card = makeTestCard({ cost: 0, effects: [{ kind: "heal-after-damage", amount: 4 }] });
-    const state = makeTestBattleState({ flags: { balmHealing: 2 } });
+    const state = patchBattleState({ flags: { balmHealing: 2 } });
     expect(getEffectiveDamageScore(card, state)).toBeCloseTo(2 * 0.55);
     expect(getEffectiveDamageScore(card, { ...state, flags: { ...state.flags, balmHealing: 6 } })).toBeLessThan(0);
   });
@@ -41,7 +41,7 @@ describe("autoplay policy", () => {
     ["onAttackBleed", 0],
   ] as const)("scores Purge against an enemy with only %s", (status, score) => {
     const card = makeTestCard({ cost: 0, effects: [{ kind: "purge-enemy", amount: 1 }] });
-    const state = makeTestBattleState({ enemyStatuses: { [status]: 3 } });
+    const state = patchBattleState({ enemyStatuses: { [status]: 3 } });
     expect(getEffectiveDamageScore(card, state)).toBe(score);
   });
 
@@ -54,7 +54,7 @@ describe("autoplay policy", () => {
       cost: 0,
       effects: [damage("physical", 0, { equalToArmor: true })],
     });
-    const state = makeTestBattleState({ playerStatuses: { block: 7, armor: 5, forge: 3 } });
+    const state = patchBattleState({ playerStatuses: { block: 7, armor: 5, forge: 3 } });
     // Live base is resource + Forge (physical converts Forge at full value).
     expect(getEffectiveDamageScore(blockCard, state)).toBe(10);
     expect(getEffectiveDamageScore(armorCard, state)).toBe(8);
@@ -68,9 +68,9 @@ describe("autoplay policy", () => {
     // Draft and archetype heuristics have no snapshot: a zero-amount
     // equal-resource attack must still count as an attack.
     expect(getImmediateDamage(blockCard)).toBeGreaterThan(0);
-    const state = makeTestBattleState({ playerStatuses: { block: 6, forge: 0 } });
+    const state = patchBattleState({ playerStatuses: { block: 6, forge: 0 } });
     expect(getImmediateDamage(blockCard, state)).toBe(3);
-    const forged = makeTestBattleState({ playerStatuses: { block: 6, forge: 4 } });
+    const forged = patchBattleState({ playerStatuses: { block: 6, forge: 4 } });
     expect(getImmediateDamage(blockCard, forged)).toBeGreaterThan(3);
   });
 
@@ -86,7 +86,7 @@ describe("autoplay policy", () => {
       [2, 3],
       [3, 5],
     ]) {
-      const state = makeTestBattleState({ mana, maxMana: 3, deck: [makeTestCard()] });
+      const state = patchBattleState({ mana, maxMana: 3, deck: [makeTestCard()] });
       expect(pickHighestScoring(playable, (card) => getEffectiveDamageScore(card, state))?.index).toBe(chosen);
     }
   });
@@ -95,7 +95,7 @@ describe("autoplay policy", () => {
     const draw = makeTestCard({ id: "draw", cost: 1, effects: [cardEffect.drawCards(3)] });
     const refill = makeTestCard({ id: "refill", cost: 1, effects: [cardEffect.restoreMana(2)] });
     const hand = [draw, refill, ...Array.from({ length: 5 }, (_, index) => makeTestCard({ id: `filler-${index}` }))];
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       hand,
       ...manaPool(3),
       deck: Array.from({ length: 3 }, (_, index) => makeTestCard({ id: `next-${index}` })),
@@ -106,7 +106,7 @@ describe("autoplay policy", () => {
 
   it("keeps prepared Dodge effects from poisoning card and Wish selection with a nonnumeric score", () => {
     const card = makeTestCard({ cost: 0, effects: [{ kind: "dodge-next-attack" }, cardEffect.drawCards(1)] });
-    const state = makeTestBattleState({ deck: [makeTestCard()] });
+    const state = patchBattleState({ deck: [makeTestCard()] });
     expect(getEffectiveDamageScore(card, state)).toBe(AUTOPLAY_EFFECT_SCORE.draw);
     const attack = makeDamageCard("physical", 1, { cost: 0 });
     expect(
@@ -132,7 +132,7 @@ describe("autoplay policy", () => {
         [cardEffect.heal(5)],
       ),
     );
-    const state = makeTestBattleState({ mana: 3, ...playerHealth(99, 100) });
+    const state = patchBattleState({ mana: 3, ...playerHealth(99, 100) });
     expect(getImmediateDefense(card, state)).toBe(7.125);
     expect(getImmediateDefense(card)).toBe(9.5);
   });
@@ -201,7 +201,7 @@ describe("autoplay policy", () => {
     ["empty Forge scaling", damage("physical", 0, { forgeBonusPercent: 50 }), {}, 1, 0],
   ])("preserves %s damage in drafting, immediate estimates and autoplay", (_name, effect, patch, nominal, live) => {
     const card = makeTestCard({ cost: 0, effects: [effect] });
-    const state = makeTestBattleState(patch);
+    const state = patchBattleState(patch);
     expect(getImmediateDamage(card)).toBe(nominal);
     expect(getImmediateDamage(card, state)).toBe(live);
     expect(getEffectiveDamageScore(card, state)).toBe(live);
@@ -250,7 +250,7 @@ describe("autoplay policy", () => {
     "preserves %s defense without confusing it with the autoplay score",
     (_name, effect, patch, nominal, live, score) => {
       const card = makeTestCard({ cost: 0, effects: [effect] });
-      const state = makeTestBattleState(patch);
+      const state = patchBattleState(patch);
       expect(getImmediateDefense(card)).toBe(nominal);
       expect(getImmediateDefense(card, state)).toBe(live);
       expect(getEffectiveDamageScore(card, state)).toBe(score);
@@ -261,17 +261,17 @@ describe("autoplay policy", () => {
     const card = makeEffectCard(repeatOverTurns(3, [damage("physical", 6), playerStatus("block", 4)]));
     expect(getImmediateDamage(card)).toBe(18);
     expect(getImmediateDefense(card)).toBe(12);
-    expect(getImmediateDamage(card, makeTestBattleState())).toBe(0);
-    expect(getImmediateDefense(card, makeTestBattleState())).toBe(0);
+    expect(getImmediateDamage(card, patchBattleState())).toBe(0);
+    expect(getImmediateDefense(card, patchBattleState())).toBe(0);
     const chanceCard = makeEffectCard(chance(0.5, [damage("physical", 6)], [damage("physical", 2)]));
     expect(getImmediateDamage(chanceCard)).toBe(4);
-    expect(getImmediateDamage(chanceCard, makeTestBattleState())).toBe(4);
+    expect(getImmediateDamage(chanceCard, patchBattleState())).toBe(4);
   });
 });
 
 it("scores Stand Firm only for Block that would decay after payment", () => {
   const card = makeTestCard({ cost: 0, effects: [{ kind: "keep-block" }] });
-  const state = makeTestBattleState({
+  const state = patchBattleState({
     ...manaPool(3),
     playerStatuses: { block: 6 },
     gearEffects: { blockProtectedPerUnspentMana: 2 },
@@ -283,7 +283,7 @@ it("scores Stand Firm only for Block that would decay after payment", () => {
 it("scores Smith's Kit against the pile it will search, excluding reserved cards", () => {
   const card = makeTestCard({ cost: 0, effects: [{ kind: "draw-keyword-card", keyword: "forge" }] });
   const forge = makeTestCard({ uid: 11, tags: ["forge"] });
-  const state = makeTestBattleState({ deck: [], discard: [forge] });
+  const state = patchBattleState({ deck: [], discard: [forge] });
   expect(getEffectiveDamageScore(card, state)).toBe(AUTOPLAY_EFFECT_SCORE.draw);
   expect(getEffectiveDamageScore(card, { ...state, deck: [makeTestCard()] })).toBe(0);
   expect(getEffectiveDamageScore(card, { ...state, queuedDiscardChoices: [[11]] })).toBe(0);
@@ -291,19 +291,19 @@ it("scores Smith's Kit against the pile it will search, excluding reserved cards
 
 it("averages Roll the Dice outcomes after limiting each roll to the drawable pile", () => {
   const dice = makeTestCard({ cost: 0, effects: [{ kind: "random-draw", minAmount: 1, maxAmount: 6 }] });
-  const state = makeTestBattleState({ deck: [makeTestCard(), makeTestCard()], discard: [] });
+  const state = patchBattleState({ deck: [makeTestCard(), makeTestCard()], discard: [] });
   expect(getEffectiveDamageScore(dice, state)).toBeCloseTo((11 / 6) * AUTOPLAY_EFFECT_SCORE.draw);
 });
 
 it("recognizes when Feint adds no Dodge chance over the hero's gear", () => {
   const feint = makeTestCard({ cost: 0, effects: [{ kind: "dodge-next-attack", probability: 0.5 }] });
-  const state = makeTestBattleState({ gearEffects: { dodgeChance: 55 } });
+  const state = patchBattleState({ gearEffects: { dodgeChance: 55 } });
   expect(getImmediateDefense(feint, state)).toBe(0);
 });
 
 it("counts the Block a card grants with Forge and gear when choosing a defense", () => {
   const block = makeTestCard({ cost: 0, effects: [playerStatus("block", 3)] });
-  const state = makeTestBattleState({
+  const state = patchBattleState({
     playerStatuses: { forge: 4 },
     talentEffects: { forgeBlockPercent: 50 },
     gearEffects: { flatBlockGained: 2 },

@@ -1,3 +1,4 @@
+import { parseLibraryFilename } from "./library-filename.mts";
 import { createHash } from "node:crypto";
 import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
@@ -51,12 +52,6 @@ export async function hashFile(file) {
   return createHash("sha256")
     .update(await readFile(file))
     .digest("hex");
-}
-
-export function parseLibraryFilename(file) {
-  const [originalName, pack, assetId] = path.basename(file, path.extname(file)).split("__");
-  if (!pack || !assetId) throw new Error(`Candidate filename identity mismatch: ${file}`);
-  return { originalName, pack, assetId };
 }
 
 /** A relocated library can retain the masters without its optional catalog. */

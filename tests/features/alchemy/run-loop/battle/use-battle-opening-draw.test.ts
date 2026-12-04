@@ -10,7 +10,7 @@ import {
   dispatchRunSessionCommand,
 } from "@/features/alchemy/shared/stores/commands/run-session-command";
 import { battlePresentation } from "@/app/battle-presentation";
-import { makeTestBattleState, makeTestCardWithId } from "../../../../fixtures/battle";
+import { patchBattleState, makeTestCardWithId } from "../../../../fixtures/battle";
 import { initializeBattleForTest } from "../../../../helpers/run-domain-store-test";
 import { makeDrawSequenceDeps } from "./turn-orchestration-fixture";
 import { installImmediateRafForTests } from "./battle-test-reset";
@@ -20,7 +20,7 @@ installImmediateRafForTests();
 it("starts opening playback when its injected store becomes ready, even with the application store unarmed", async () => {
   await using session = createGameSession();
   const presentation = createBattlePresentationStore(session);
-  const state = makeTestBattleState({
+  const state = patchBattleState({
     hand: Array.from({ length: 4 }, (_, uid) => makeTestCardWithId(`card-${uid}`, { uid })),
   });
   dispatchRunSessionCommand(

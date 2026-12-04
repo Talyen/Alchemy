@@ -67,7 +67,6 @@ export interface ReviewMapping extends Omit<ReviewAction, "current"> {
   >;
   silenceReason: string | null;
 }
-export function parseLibraryFilename(file: string): { originalName: string; pack: string; assetId: string };
 export function parseCatalog(csv: string): CatalogAsset[];
 export function readLibraryCatalog(
   libraryRoot: string,

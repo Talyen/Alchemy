@@ -94,7 +94,8 @@ export function resolveBattleAction(
         action.maxTurns,
         frames,
       );
-      return { kind: "accepted", action: "end-turn", resolution: frames ? { state: summary.state, frames } : summary };
+      if (frames) return { kind: "accepted", action: "end-turn", resolution: { state: summary.state, frames } };
+      return { kind: "accepted", action: "end-turn", resolution: summary };
     }
   }
 }

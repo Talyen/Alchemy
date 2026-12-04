@@ -22,7 +22,7 @@ import { cardById, trinketLibrary, cardMagnitude, withCardDescription, getCardKe
 import { CURRENT_SAVE_SCHEMA_VERSION } from "@/lib/validation";
 import { evaluateSaveCandidates } from "@/features/alchemy/shared/storage/save-candidates";
 import { makeMinimalActiveRunInput } from "../../../../../fixtures/active-run";
-import { makeTestBattleState } from "../../../../../fixtures/battle";
+import { patchBattleState } from "../../../../../fixtures/battle";
 import { defaultGameSession } from "@/app/application-session";
 import { savedActivityFixture } from "../../../../../fixtures/run-activity";
 
@@ -55,13 +55,13 @@ describe("saved battle card recovery", () => {
           companion.description!.at(-1)!,
         ],
       );
-      const battleState = makeTestBattleState({
+      const battleState = patchBattleState({
         hand: [summon],
         deck: [cardById.slash!],
         playerHealth: 10,
         mana: 3,
         ...enemyHealth(100),
-        enemyStatuses: { ...makeTestBattleState().enemyStatuses, burn: 4, poison: 4 },
+        enemyStatuses: { ...patchBattleState().enemyStatuses, burn: 4, poison: 4 },
       });
       const input = makeMinimalActiveRunInput({
         runDeck: [summon],
@@ -151,11 +151,11 @@ describe("saved battle card recovery", () => {
 
   it("restores modified summons and current Talents without replaying rewards", () => {
     const summon = { ...cardById["wolf-companion"]!, consume: true, cost: 0, uid: 7 };
-    const battleState = makeTestBattleState({
+    const battleState = patchBattleState({
       hand: [summon],
       exhausted: [{ ...summon, uid: 8 }],
       mana: 2,
-      playerStatuses: { ...makeTestBattleState().playerStatuses, armor: 9, forge: 4 },
+      playerStatuses: { ...patchBattleState().playerStatuses, armor: 9, forge: 4 },
     });
     const activeRun = makeMinimalActiveRunInput({
       runDeck: [summon],
@@ -229,7 +229,7 @@ describe("saved battle card recovery", () => {
       );
       const cards = [damaged, healthy];
       const battleState = {
-        ...makeTestBattleState(),
+        ...patchBattleState(),
         deck: cards.map((entry, index) => ({ ...entry, uid: index + 3 })),
         hand: cards,
         discard: cards.map((entry, index) => ({ ...entry, uid: index + 5 })),

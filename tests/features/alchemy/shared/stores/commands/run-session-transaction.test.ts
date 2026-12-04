@@ -46,7 +46,7 @@ import { createEmptyGearInventories, createEmptyGearLoadouts, type GearInstance 
 import { defaultGameSession } from "@/app/application-session";
 import { resolveBattleCard } from "@/lib/battle";
 import { makeEffectCard } from "../../../../../fixtures/cards";
-import { makeTestBattleState } from "../../../../../fixtures/battle";
+import { patchBattleState } from "../../../../../fixtures/battle";
 
 beforeEach(() => {
   resetRunDomainStore();
@@ -286,7 +286,7 @@ describe("run-session transaction coordinator", () => {
     });
     setRunProgress({ rng: createRunRngState(42) });
     setRunSession({
-      activity: { kind: "battle", data: { battleState: makeTestBattleState({ hand: [card], mana: 10 }) } },
+      activity: { kind: "battle", data: { battleState: patchBattleState({ hand: [card], mana: 10 }) } },
     });
     const before = readGameplayState(defaultGameSession);
     const execute = (fail: boolean) =>

@@ -33,7 +33,7 @@ export function decayHalvedStatus(value: number) {
   return halveRounded(value);
 }
 
-export function keepsBlockBetweenTurns(state: Pick<BattleState, "flags" | "encounterBenefits" | "gearEffects">) {
+function keepsBlockBetweenTurns(state: Pick<BattleState, "flags" | "encounterBenefits" | "gearEffects">) {
   return (
     state.flags.keepBlock || hasEncounterBenefit(state, "unbroken") || state.gearEffects.dodgeSpendsPreservedBlock > 0
   );

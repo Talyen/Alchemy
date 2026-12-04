@@ -10,7 +10,6 @@ export {
   isMusicPaused,
   resumeMusic,
   playMusic,
-  playMusicImmediate,
   previewBossMusic,
 } from "./music";
 export {

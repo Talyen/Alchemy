@@ -17,13 +17,13 @@ export function makeCombatTexts(): CombatTextEvent[] {
 
 export { damage as makeEffect } from "@/lib/game-data/cards/card-effects";
 
-export function makeState(overrides: Parameters<typeof makeTestBattleState>[0] = {}) {
-  return makeTestBattleState({ mana: 10, ...overrides });
+export function makeState(overrides: Parameters<typeof patchBattleState>[0] = {}) {
+  return patchBattleState({ mana: 10, ...overrides });
 }
 
 const chanceFailRng = () => 0.99;
 
-export function makeStateWithFailedRolls(overrides: Parameters<typeof makeTestBattleState>[0] = {}) {
+export function makeStateWithFailedRolls(overrides: Parameters<typeof patchBattleState>[0] = {}) {
   return makeState({ rng: chanceFailRng, ...overrides });
 }
 
@@ -64,7 +64,7 @@ export function withBattleState(base: BattleState, patch: BattleStatePatch): Bat
   return state;
 }
 
-export function makeTestBattleState(
+export function patchBattleState(
   patch: BattleStatePatch = {},
   {
     liveEnemyPressure = false,
@@ -96,8 +96,6 @@ export function makeTestBattleState(
   }
   return state;
 }
-
-export const patchBattleState = makeTestBattleState;
 
 export function incomingPhysical(overrides: Parameters<typeof patchBattleState>[0] = {}) {
   return patchBattleState({

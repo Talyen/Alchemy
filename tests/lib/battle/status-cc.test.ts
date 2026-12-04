@@ -3,13 +3,13 @@ import { tryTriggerEnemyCc, decrementCcSkipTurns, resolvePlayerCrowdControlTrigg
 import { addEnemyStatus, addPlayerStatus } from "@/lib/battle";
 import type { CombatTextEvent } from "@/lib/battle/types";
 import { BATTLE_CONFIG } from "@/lib/game-constants";
-import { withBattleState, makeTestBattleState } from "../../fixtures/battle";
+import { withBattleState, patchBattleState } from "../../fixtures/battle";
 import { defaultCcState } from "../../fixtures/default-battle-state";
 import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("crowd-control thresholds", () => {
   it.each(["stun", "freeze"] as const)("banks %s below the threshold and triggers exactly at it", (stat) => {
-    const below = makeTestBattleState({
+    const below = patchBattleState({
       playerMaxHealth: 30,
       playerStatuses: { [stat]: 14 },
     });
@@ -24,7 +24,7 @@ describe("crowd-control thresholds", () => {
   });
 
   it("clears player buildup silently during immunity", () => {
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       playerStatuses: { freeze: 20 },
       playerCC: { cooldown: 2 },
     });
@@ -36,7 +36,7 @@ describe("crowd-control thresholds", () => {
   });
 
   it("uses pre-hit enemy Health and immunity without bypassing trigger guards", () => {
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       enemyHealth: 10,
       enemyStatuses: { freeze: 15 },
       trinketEffects: { freezeDurationExtension: 1 },
@@ -85,7 +85,7 @@ describe("decrementCcSkipTurns", () => {
 
 describe("stun/freeze buildup gate", () => {
   it("blocks enemy stun buildup during active CC", () => {
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       enemyCC: defaultCcState({ stunSkipTurns: 1 }),
       enemyStatuses: { stun: 0 },
     });
@@ -94,7 +94,7 @@ describe("stun/freeze buildup gate", () => {
   });
 
   it("blocks player freeze buildup during CC immunity", () => {
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       playerCC: { cooldown: 2 },
       playerStatuses: { freeze: 0 },
     });
@@ -105,7 +105,7 @@ describe("stun/freeze buildup gate", () => {
 
 describe("resolvePlayerCrowdControlTriggers", () => {
   it("preserves existing stacks while the hero is already controlled", () => {
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       playerStatuses: { stun: 20, freeze: 20 },
       playerMaxHealth: 30,
       playerCC: { stunSkipTurns: 1 },
@@ -117,7 +117,7 @@ describe("resolvePlayerCrowdControlTriggers", () => {
   });
 
   it("fires stun once when both stats cross threshold on the same packet", () => {
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       playerStatuses: { stun: 20, freeze: 20 },
       playerMaxHealth: 30,
     });

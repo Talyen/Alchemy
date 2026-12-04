@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { getBattleOutcome } from "@/lib/battle/battle-outcome";
 import { resolveBattleTurn } from "@/lib/battle";
 import { resolveBattleSequence } from "@/lib/battle/battle-sequence";
-import { makeTestBattleState } from "../../fixtures/battle";
+import { patchBattleState } from "../../fixtures/battle";
 
 describe("battle completion boundaries", () => {
   it.each([
@@ -13,7 +13,7 @@ describe("battle completion boundaries", () => {
   ] as const)(
     "does not advance $outcome or consume RNG at hero $playerHealth / enemy $enemyHealth, Death's Door $deathsDoorActive",
     ({ outcome, ...health }) => {
-      const state = makeTestBattleState(health);
+      const state = patchBattleState(health);
       const rng = vi.fn(() => {
         throw new Error("Completed combat must not draw RNG");
       });
@@ -26,7 +26,7 @@ describe("battle completion boundaries", () => {
   );
 
   it("keeps victory rewards inside an action while stopping subsequent turn steps", () => {
-    const state = makeTestBattleState({ enemyHealth: 1, gold: 0 });
+    const state = patchBattleState({ enemyHealth: 1, gold: 0 });
     const steps = ["kill", "reward"] as const;
     const resolve = (current: typeof state, step: (typeof steps)[number]) =>
       step === "kill" ? { ...current, enemyHealth: 0 } : { ...current, gold: current.gold + 5 };

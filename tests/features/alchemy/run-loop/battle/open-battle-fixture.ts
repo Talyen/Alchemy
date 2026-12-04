@@ -1,4 +1,4 @@
-import { makeTestBattleState } from "../../../../fixtures/battle";
+import { patchBattleState } from "../../../../fixtures/battle";
 import type { BattleState } from "@/lib/battle";
 import type { BattleCard } from "@/lib/game-data";
 import type { Screen } from "@/lib/routing";
@@ -31,7 +31,7 @@ export function makeOpenBattle<T extends object>(overrides: T = {} as T): OpenBa
 }
 
 function openBattleState(hand: BattleCard[], mana: number): BattleState {
-  return makeTestBattleState({ hand, mana, turnPhase: "player", enemyHealth: 20 });
+  return patchBattleState({ hand, mana, turnPhase: "player", enemyHealth: 20 });
 }
 
 export function makeUnplayableBattle<T extends object>(overrides: T = {} as T): OpenBattleGate & T {

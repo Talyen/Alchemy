@@ -21,7 +21,7 @@ import type { createBattleTransferDeps } from "@/features/alchemy/run-loop/battl
 import { setScreen } from "@/features/alchemy/shared/stores/commands/run-session-write-port";
 import { readBattle } from "@/features/alchemy/shared/stores/session/run-reads";
 import { resetBattlePresentationAndRun } from "./battle-test-reset";
-import { makeTestBattleState } from "../../../../fixtures/battle";
+import { patchBattleState } from "../../../../fixtures/battle";
 import { makeTestCard } from "../../../../fixtures/battle";
 import { playBattleEvent, playCardSound, playUISound } from "@/lib/audio";
 import { getHandCardKey } from "@/features/alchemy/run-loop/battle/playable-hand";
@@ -172,7 +172,7 @@ afterEach(() => {
 describe("createBattleCardPlay", () => {
   it("cannot auto-end a replacement battle before React receives its new hand", () => {
     vi.useFakeTimers();
-    givenBattle(makeTestBattleState({ hand: [], mana: 0 }));
+    givenBattle(patchBattleState({ hand: [], mana: 0 }));
     const { ctx, transferDeps } = makeDeps();
     const ui = createBattleEndTurnUi(ctx, createBattleSession(ctx), transferDeps);
     const offered = readBattle(defaultGameSession).battleState;
@@ -191,7 +191,7 @@ describe("createBattleCardPlay", () => {
     });
     using _scopeCleanup = createCleanup(() => unmount());
 
-    givenBattle(makeTestBattleState({ hand: [{ ...slashCard(), uid: 7 }], mana: 3 }));
+    givenBattle(patchBattleState({ hand: [{ ...slashCard(), uid: 7 }], mana: 3 }));
     const replacement = readBattle(defaultGameSession).battleState;
     act(() => vi.advanceTimersByTime(AUTO_END_TURN_DELAY_MS));
     expect(readBattle(defaultGameSession).battleState).toBe(replacement);
@@ -200,7 +200,7 @@ describe("createBattleCardPlay", () => {
 
   it("keeps a current route offer playable while showing a copied playback frame", () => {
     const card = { ...slashCard(), uid: 7 };
-    givenBattle(makeTestBattleState({ hand: [card], mana: 3, enemyHealth: 30 }));
+    givenBattle(patchBattleState({ hand: [card], mana: 3, enemyHealth: 30 }));
     battlePresentation.getState().setDisplayedBattle(readBattle(defaultGameSession).battleState);
     const { result, unmount } = renderHook(() => useBattleScreenRouteData(battlePresentation));
     using _scopeCleanup = createCleanup(() => unmount());
@@ -217,10 +217,10 @@ describe("createBattleCardPlay", () => {
     "rejects a %s card offered by a replaced battle even when the card UID repeats",
     async (mode) => {
       const card = { ...slashCard(), uid: 7 };
-      givenBattle(makeTestBattleState({ hand: [card], mana: 3, enemyHealth: 30 }));
+      givenBattle(patchBattleState({ hand: [card], mana: 3, enemyHealth: 30 }));
       const expected = readBattle(defaultGameSession).battleState;
       const { handleCardClick, handleAutoplayCard, awardCardXP } = makeDeps();
-      givenBattle(makeTestBattleState({ hand: [card], mana: 3, enemyHealth: 30 }));
+      givenBattle(patchBattleState({ hand: [card], mana: 3, enemyHealth: 30 }));
       const replacement = readBattle(defaultGameSession).battleState;
       useUiStore.getState().setAutoplayPreviewCardId("hand-slash-7");
 
@@ -238,7 +238,7 @@ describe("createBattleCardPlay", () => {
     "rejects a %s Wish offered by the previous queue even when its card ID repeats",
     async (mode) => {
       const card = makeTestCard({ id: "slash" });
-      givenBattle(makeTestBattleState({ wishOptions: [card], wishQueue: [[card]] }));
+      givenBattle(patchBattleState({ wishOptions: [card], wishQueue: [[card]] }));
       const expected = readBattle(defaultGameSession).battleState;
       const { handleWishChoice, handleAutoplayWish } = makeDeps();
       handleWishChoice(card, expected);
@@ -257,7 +257,7 @@ describe("createBattleCardPlay", () => {
 
   it("a rejected stale click preserves the snapshot currently being presented", () => {
     const card = { ...makeTestCard({ cost: 1 }), uid: 1 };
-    const state = makeTestBattleState({ hand: [card], mana: 0 });
+    const state = patchBattleState({ hand: [card], mana: 0 });
     givenBattle(state);
     const shown = battleSnapshot({ ...state, mana: 2 });
     battlePresentation.getState().setDisplayedBattle(shown);
@@ -277,7 +277,7 @@ describe("createBattleCardPlay", () => {
     vi.mocked(shouldReduceMotion).mockReturnValue(false);
 
     const first = makeTestCard({ id: "slash" });
-    const state = makeTestBattleState({ wishOptions: [first], wishQueue: [[first]] });
+    const state = patchBattleState({ wishOptions: [first], wishQueue: [[first]] });
     givenBattle(state);
     const { handleAutoplayWish, handleWishChoice } = makeDeps();
     const offered = readBattle(defaultGameSession).battleState.wishOptions![0]!;
@@ -299,8 +299,8 @@ describe("createBattleCardPlay", () => {
           { kind: "heal", amount: 2 },
         ],
       });
-      const base = makeTestBattleState();
-      const state = makeTestBattleState({
+      const base = patchBattleState();
+      const state = patchBattleState({
         hand: [{ ...cleanse, uid: 1 }],
         mana: 3,
         playerHealth: 20,
@@ -317,7 +317,7 @@ describe("createBattleCardPlay", () => {
 
   it.each(["manual", "autoplay"] as const)("plays a legal card through %s and syncs battle state", async (mode) => {
     const slash = slashCard();
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       hand: [{ ...slash, uid: 1 }],
       mana: 3,
       enemyHealth: 30,
@@ -346,7 +346,7 @@ describe("createBattleCardPlay", () => {
 
   it("rejects stale manual and autoplay callbacks while inspecting", async () => {
     const slash = { ...makeTestCard({ id: "slash", cost: 1 }), uid: 1 };
-    const state = makeTestBattleState({ hand: [slash], mana: 3, enemyHealth: 30 });
+    const state = patchBattleState({ hand: [slash], mana: 3, enemyHealth: 30 });
     givenBattle(state);
     const { awardCardXP, handleCardClick, handleAutoplayCard } = makeDeps();
     useUiStore.getState().setCardInspection("deck");
@@ -376,7 +376,7 @@ describe("createBattleCardPlay", () => {
     const first = makeTestCard({ id: "slash", uid: 11, cost: 1 });
     const second = makeTestCard({ id: "slash", uid: 12, cost: 1 });
     givenBattle(
-      makeTestBattleState({
+      patchBattleState({
         hand: [first, second],
         mana: 3,
         enemyHealth: 100,
@@ -406,7 +406,7 @@ describe("createBattleCardPlay", () => {
 
   it("keeps the hand closed once End Turn has started", async () => {
     const card = { ...makeTestCard({ id: "slash", cost: 0 }), uid: 1 };
-    givenBattle(makeTestBattleState({ hand: [card] }));
+    givenBattle(patchBattleState({ hand: [card] }));
     const { handleAutoplayCard, handleCardClick } = makeDeps({
       playback: (() => {
         const lifetime = new PlaybackLifetime();
@@ -425,7 +425,7 @@ describe("createBattleCardPlay", () => {
 
   it("rejects plays for cards still animating into the hand", () => {
     const slash = slashCard();
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       hand: [{ ...slash, uid: 6 }],
       mana: 3,
       enemyHealth: 30,
@@ -445,7 +445,7 @@ describe("createBattleCardPlay", () => {
 
   it("plays cards after enemy is defeated during victory grace", () => {
     const slash = slashCard();
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       hand: [{ ...slash, uid: 4 }],
       mana: 3,
       enemyHealth: 0,
@@ -481,7 +481,7 @@ describe("createBattleCardPlay", () => {
         makeTestCard({ id: "quick-study", uid: index + 1, cost: 1, effects: [{ kind: "draw-cards", amount: 1 }] }),
       );
       givenBattle(
-        makeTestBattleState({
+        patchBattleState({
           hand: cards,
           deck: Array.from({ length: count }, (_, index) => makeTestCard({ id: "slash", uid: index + 99, cost: 1 })),
           mana: count,
@@ -559,7 +559,7 @@ describe("createBattleCardPlay", () => {
     vi.useFakeTimers();
 
     const slash = slashCard();
-    givenBattle(makeTestBattleState({ hand: [{ ...slash, uid: 7 }], mana: 3, enemyHealth: 30 }));
+    givenBattle(patchBattleState({ hand: [{ ...slash, uid: 7 }], mana: 3, enemyHealth: 30 }));
 
     const { ctx, handleAutoplayCard } = makeDeps();
     const pending = handleAutoplayCard(
@@ -569,7 +569,7 @@ describe("createBattleCardPlay", () => {
       readBattle(defaultGameSession).battleState,
     );
     const generation = ctx.playback.id;
-    givenBattle(makeTestBattleState({ hand: [{ ...slash, uid: 7 }], mana: 3, enemyHealth: 30 }));
+    givenBattle(patchBattleState({ hand: [{ ...slash, uid: 7 }], mana: 3, enemyHealth: 30 }));
     const replacement = readBattle(defaultGameSession).battleState;
 
     expect(useUiStore.getState().autoplayPreviewCardId).toBe("hand-slash-7");
@@ -595,7 +595,7 @@ describe("createBattleCardPlay", () => {
     vi.useFakeTimers();
 
     const wish = makeTestCard({ id: "strong-wish" });
-    givenBattle(makeTestBattleState({ hand: [], mana: 3, enemyHealth: 30, wishOptions: [wish] }));
+    givenBattle(patchBattleState({ hand: [], mana: 3, enemyHealth: 30, wishOptions: [wish] }));
 
     const { handleAutoplayWish } = makeDeps();
     const pending = handleAutoplayWish(wish, autoplayControl, readBattle(defaultGameSession).battleState);
@@ -616,7 +616,7 @@ describe("createBattleCardPlay", () => {
       vi.useFakeTimers();
 
       const slash = slashCard();
-      givenBattle(makeTestBattleState({ hand: [{ ...slash, uid: 7 }], mana: 3, enemyHealth: 30 }));
+      givenBattle(patchBattleState({ hand: [{ ...slash, uid: 7 }], mana: 3, enemyHealth: 30 }));
 
       const { ctx, awardCardXP, handleAutoplayCard } = makeDeps();
 
@@ -643,7 +643,7 @@ describe("createBattleCardPlay", () => {
     vi.mocked(shouldReduceMotion).mockReturnValue(false);
     vi.useFakeTimers();
     const slash = { ...slashCard(), uid: 7 };
-    givenBattle(makeTestBattleState({ hand: [slash], mana: 3, enemyHealth: 30 }));
+    givenBattle(patchBattleState({ hand: [slash], mana: 3, enemyHealth: 30 }));
     const { ctx, handleAutoplayCard } = makeDeps();
     const unsubscribe = useUiStore.subscribe((state, previous) => {
       if (state.autoplayPreviewCardId && state.autoplayPreviewCardId !== previous.autoplayPreviewCardId)
@@ -665,7 +665,7 @@ describe("createBattleCardPlay", () => {
     vi.useFakeTimers();
 
     const offered = makeTestCard({ id: "slash" });
-    givenBattle(makeTestBattleState({ wishOptions: [offered] }));
+    givenBattle(patchBattleState({ wishOptions: [offered] }));
     const before = readBattle(defaultGameSession).battleState;
     const { ctx, handleAutoplayWish } = makeDeps();
     const pending = handleAutoplayWish(
@@ -688,7 +688,7 @@ describe("createBattleCardPlay", () => {
       vi.mocked(shouldReduceMotion).mockReturnValue(false);
       vi.useFakeTimers();
       const slash = makeTestCard({ id: "slash", uid: 7, cost: 1 });
-      const initialState = makeTestBattleState({ hand: [slash], mana: 3, enemyHealth: 30 });
+      const initialState = patchBattleState({ hand: [slash], mana: 3, enemyHealth: 30 });
       givenBattle(initialState);
       const { ctx, handleAutoplayCard, handleAutoplayWish } = makeDeps();
       const gate = {
@@ -736,7 +736,7 @@ describe("createBattleCardPlay", () => {
 
   it("clears a stale autoplay preview on manual play", () => {
     const slash = slashCard();
-    givenBattle(makeTestBattleState({ hand: [{ ...slash, uid: 9 }], mana: 3, enemyHealth: 30 }));
+    givenBattle(patchBattleState({ hand: [{ ...slash, uid: 9 }], mana: 3, enemyHealth: 30 }));
     useUiStore.getState().setAutoplayPreviewCardId("hand-slash-9");
 
     const { handleCardClick } = makeDeps();
@@ -752,7 +752,7 @@ describe("createBattleCardPlay", () => {
       cost: 1,
       effects: [{ kind: "player-status", status: "block", amount: 5 }],
     });
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       hand: [{ ...guard, uid: 8 }],
       mana: 3,
       enemyHealth: 30,

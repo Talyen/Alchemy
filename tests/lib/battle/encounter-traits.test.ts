@@ -18,7 +18,7 @@ import {
 } from "@/lib/battle/encounter-trait-health-threshold";
 import { addEnemyMitigation } from "@/lib/battle/enemy-mitigation-state";
 import type { CombatTextEvent } from "@/lib/battle/types";
-import { withBattleState, regressionBattle, makeTestBattleState, patchBattleState } from "../../fixtures/battle";
+import { withBattleState, regressionBattle, patchBattleState } from "../../fixtures/battle";
 import { defaultCcState } from "../../fixtures/default-battle-state";
 import { playerHealth } from "../../fixtures/battle-resources";
 import { expectBattleState } from "../../helpers/battle-assertions";
@@ -50,7 +50,7 @@ function card(overrides: Partial<BattleCard> = {}): BattleCard {
 
 describe("encounter trait enemy actions", () => {
   it("keeps both health-loss reactions when an enemy has Cinder Skin and Flickering", () => {
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       enemyHealth: 10,
       turn: 1,
       currentEnemy: {
@@ -93,7 +93,7 @@ describe("encounter trait enemy actions", () => {
       ...enemyWith("tempered", "reinforced", "zealot"),
       abilityIds: ["slash", "bash", "frostbolt"],
     };
-    const state = makeTestBattleState(
+    const state = patchBattleState(
       { currentEnemy, roomScalingMultiplier: 2, playerHealth: 30 },
       { enemyAbilityPressure: 1 },
     );
@@ -103,7 +103,7 @@ describe("encounter trait enemy actions", () => {
 
   it("keeps per-turn stat gains on a skipped enemy action but skips action riders", () => {
     const currentEnemy = enemyWith("tempered", "zealot");
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       currentEnemy,
       enemyCC: defaultCcState({ stunSkipTurns: 1 }),
     });
@@ -115,8 +115,8 @@ describe("encounter trait enemy actions", () => {
 
   it("uses battle RNG for Septic", () => {
     const currentEnemy = enemyWith("septic");
-    const poison = endPlayerTurn(makeTestBattleState({ currentEnemy, rng: () => 0.1 })).state;
-    const bleed = endPlayerTurn(makeTestBattleState({ currentEnemy, rng: () => 0.9 })).state;
+    const poison = endPlayerTurn(patchBattleState({ currentEnemy, rng: () => 0.1 })).state;
+    const bleed = endPlayerTurn(patchBattleState({ currentEnemy, rng: () => 0.9 })).state;
     expect(poison.playerStatuses.poison).toBe(1);
     expect(bleed.playerStatuses.bleed).toBe(1);
   });
@@ -127,7 +127,7 @@ describe("encounter trait enemy actions", () => {
       abilityIds: ["slash", "bash", "frostbolt"],
     };
     const result = endPlayerTurn(
-      makeTestBattleState({
+      patchBattleState({
         currentEnemy,
         enemyHealth: 10,
         enemyMaxHealth: 20,
@@ -143,22 +143,22 @@ describe("encounter trait enemy actions", () => {
     ["concussive", "stun", 1],
   ] as const)("applies %s typed damage and build-up", (traitId, status, amount) => {
     const currentEnemy = enemyWith(traitId);
-    const result = endPlayerTurn(makeTestBattleState({ currentEnemy })).state;
+    const result = endPlayerTurn(patchBattleState({ currentEnemy })).state;
     expect(result.playerStatuses[status]).toBe(amount);
     expect(result.playerHealth).toBe(30 - amount);
   });
 
   it("applies Zealot Holy damage without a status rider", () => {
     const currentEnemy = enemyWith("zealot");
-    const result = endPlayerTurn(makeTestBattleState({ currentEnemy })).state;
+    const result = endPlayerTurn(patchBattleState({ currentEnemy })).state;
     expect(result.playerHealth).toBe(28);
   });
 
   it("Caustic strips scaled Armor even when its hit is blocked", () => {
     const currentEnemy = enemyWith("caustic");
-    const base = makeTestBattleState();
+    const base = patchBattleState();
     const result = endPlayerTurn(
-      makeTestBattleState({
+      patchBattleState({
         currentEnemy,
         roomScalingMultiplier: 2,
         playerStatuses: { ...base.playerStatuses, block: 10, armor: 3 },
@@ -169,7 +169,7 @@ describe("encounter trait enemy actions", () => {
 
   it("Flesheater leeches from its hit and the following Bleed tick", () => {
     const currentEnemy = enemyWith("flesheater");
-    const first = endPlayerTurn(makeTestBattleState({ currentEnemy, enemyHealth: 10, enemyMaxHealth: 20 })).state;
+    const first = endPlayerTurn(patchBattleState({ currentEnemy, enemyHealth: 10, enemyMaxHealth: 20 })).state;
     expectBattleState(first, { enemyHealth: 11, playerStatuses: { bleed: 1 }, pendingEnemyBleedLeechHealing: 1 });
 
     const second = tickPlayerStatuses(first, []);
@@ -243,7 +243,7 @@ describe("encounter trait card events", () => {
       ...enemyWith(),
       traits: [{ id: "cinder-skin", title: "Cinder Skin", description: "Reacts to Physical cards" }],
     };
-    const state = makeTestBattleState({ currentEnemy, hand: [spell, physical], mana: 2, playerHealth: 10 });
+    const state = patchBattleState({ currentEnemy, hand: [spell, physical], mana: 2, playerHealth: 10 });
     const afterSpell = playBattleCardResolved(state, spell.id, 0).state;
     expectBattleState(afterSpell, { playerStatuses: { burn: 1 }, flags: { cinderSkinUsedThisTurn: true } });
     const afterPhysical = playBattleCardResolved(afterSpell, physical.id, 0).state;
@@ -355,7 +355,7 @@ describe("encounter trait card events", () => {
       consume: true,
       effects: [cardEffect.damage("nature", 1), cardEffect.wish(3)],
     });
-    const state = makeTestBattleState({ currentEnemy, hand: [played], mana: 1, turnPhase: "player" });
+    const state = patchBattleState({ currentEnemy, hand: [played], mana: 1, turnPhase: "player" });
     const result = playBattleCardResolved(state, played.id, 0);
     expectBattleState(result.state, { enemyPhysicalDamageBonus: 4, enemyMitigation: { block: 1 } });
   });
@@ -363,13 +363,13 @@ describe("encounter trait card events", () => {
   it("Braced halves Stun build-up", () => {
     const currentEnemy = enemyWith("braced");
     const played = card({ effects: [cardEffect.damage("stun", 4)] });
-    const state = makeTestBattleState({ currentEnemy, hand: [played], mana: 1, turnPhase: "player" });
+    const state = patchBattleState({ currentEnemy, hand: [played], mana: 1, turnPhase: "player" });
     const result = playBattleCardResolved(state, played.id, 0).state;
     expect(result.enemyStatuses.stun).toBe(2);
   });
 
   it("Braced halves indirect Stun build-up", () => {
-    const state = makeTestBattleState({ currentEnemy: enemyWith("braced") });
+    const state = patchBattleState({ currentEnemy: enemyWith("braced") });
     expect(addEnemyStatus(state, "stun", 3).enemyStatuses.stun).toBe(2);
   });
 
@@ -377,7 +377,7 @@ describe("encounter trait card events", () => {
     const currentEnemy = { ...enemyWith("insatiable"), abilityIds: ["block", "bash", "slash"] };
     const played = card({ consume: true, effects: [] });
     const afterCard = playBattleCardResolved(
-      makeTestBattleState({ currentEnemy, hand: [played], mana: 1, turnPhase: "player" }),
+      patchBattleState({ currentEnemy, hand: [played], mana: 1, turnPhase: "player" }),
       played.id,
       0,
     ).state;
@@ -391,9 +391,9 @@ describe("encounter trait card events", () => {
 
   it("activates Divine Aegis when a DoT crosses half health", () => {
     const currentEnemy = enemyWith("divine-aegis");
-    const base = makeTestBattleState();
+    const base = patchBattleState();
     const result = tickEnemyStatuses(
-      makeTestBattleState({
+      patchBattleState({
         currentEnemy,
         enemyHealth: 6,
         enemyMaxHealth: 10,
@@ -406,10 +406,10 @@ describe("encounter trait card events", () => {
 
   it("activates Divine Aegis when physical bleed detonation crosses half health", () => {
     const currentEnemy = enemyWith("divine-aegis");
-    const base = makeTestBattleState();
+    const base = patchBattleState();
     const played = card({ effects: [cardEffect.damage("physical", 1)] });
     const result = playBattleCardResolved(
-      makeTestBattleState({
+      patchBattleState({
         currentEnemy,
         enemyHealth: 10,
         enemyMaxHealth: 10,
@@ -428,13 +428,13 @@ describe("encounter trait card events", () => {
 
   it("preserves Bleed above Blackfletch range without activating Divine Aegis", () => {
     const currentEnemy = enemyWith("divine-aegis");
-    const base = makeTestBattleState();
+    const base = patchBattleState();
     const played = card({
       tags: ["archery"],
       effects: [cardEffect.damage("physical", 1)],
     });
     const result = playBattleCardResolved(
-      makeTestBattleState({
+      patchBattleState({
         currentEnemy,
         enemyHealth: 10,
         enemyMaxHealth: 10,
@@ -555,7 +555,7 @@ describe("Cinder Skin Health damage reactions", () => {
 });
 
 it("encounter trait health threshold shares the original crossing between Second Wind and Aegis, and fires each only once", () => {
-  const state = makeTestBattleState({
+  const state = patchBattleState({
     battleMetrics: { enemyAttackActions: 0, enemyAbilityActivations: {} },
     enemyHealth: 9,
     enemyMaxHealth: 20,
@@ -578,7 +578,7 @@ it("encounter trait health threshold shares the original crossing between Second
 });
 
 it("skips zero mitigation changes, non-positive grants and unneeded threshold processing", () => {
-  const state = makeTestBattleState({
+  const state = patchBattleState({
     enemyHealth: 9,
     enemyMaxHealth: 20,
     currentEnemy: enemyWith("toxic"),

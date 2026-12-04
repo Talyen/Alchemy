@@ -40,7 +40,7 @@ import type { GearDraftView } from "@/features/alchemy/shared/stores/session/gea
 import { createEmptyRewardState } from "@/lib/active-run-session";
 import { DESTINATIONS } from "@/lib/routing";
 import { getGoldMultiplier } from "@/lib/game-data";
-import { makeTestBattleState, makeTestCard } from "../../../../../fixtures/battle";
+import { patchBattleState, makeTestCard } from "../../../../../fixtures/battle";
 import { resetAllTestStores, setRunProgress, setRunSession } from "../../../../../helpers/run-domain-store-test";
 import { defaultGameSession } from "@/app/application-session";
 import { makeDamageCard } from "../../../../../fixtures/cards";
@@ -152,7 +152,7 @@ describe("feature transaction capabilities", () => {
   });
 
   it.each(forbiddenWrites)("rolls back earlier operations and RNG when an untyped caller writes %s", (_name, write) => {
-    mutateGameplayForTest((draft) => initializeActiveBattle(draft, makeTestBattleState()));
+    mutateGameplayForTest((draft) => initializeActiveBattle(draft, patchBattleState()));
     const before = readGameplayState(defaultGameSession);
     const effect = vi.fn();
     const commit = vi.fn();
@@ -178,7 +178,7 @@ describe("feature transaction capabilities", () => {
   it("keeps transaction reads current while Gold operations settle purse, battle, and run earnings once", () => {
     setRunProgress({ gold: 100, selectedDifficulty: "difficulty-2", runGoldEarned: 0 });
     setRunSession({ hasActiveRun: true });
-    mutateGameplayForTest((draft) => initializeActiveBattle(draft, makeTestBattleState({ gold: 100 })));
+    mutateGameplayForTest((draft) => initializeActiveBattle(draft, patchBattleState({ gold: 100 })));
     const before = readGameplayState(defaultGameSession);
     const commit = vi.fn();
     const unsubscribe = subscribeRunSessionCommits(commit, defaultGameSession);
@@ -270,7 +270,7 @@ describe("feature transaction capabilities", () => {
     );
     expect(() => JSON.stringify(inventory)).not.toThrow();
     expect(inventory).toEqual([armor]);
-    mutateGameplayForTest((draft) => initializeActiveBattle(draft, makeTestBattleState({ playerMaxHealth: 37 })));
+    mutateGameplayForTest((draft) => initializeActiveBattle(draft, patchBattleState({ playerMaxHealth: 37 })));
     const before = readGameplayState(defaultGameSession);
     expect(
       dispatchGearMutationWithRunHealthSync({ mutate: (gear) => gear.unequip("knight", "body") }, defaultGameSession),

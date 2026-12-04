@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { createEmptyAnomalies, sampleAnomalies } from "@/lib/balance/anomalies";
-import { makeTestBattleState, patchBattleState } from "../../fixtures/battle";
+import { patchBattleState } from "../../fixtures/battle";
 
 describe("battle anomaly collection", () => {
   it("separates enemy healing and defense grants from hero Health damage", () => {
     const anomalies = createEmptyAnomalies();
     sampleAnomalies(
-      makeTestBattleState(),
+      patchBattleState(),
       [
         { target: "enemy", kind: "heal", stat: "health", amount: 300 },
         { target: "player", kind: "heal", stat: "health", amount: 9 },
@@ -52,7 +52,7 @@ describe("battle anomaly collection", () => {
 
   it("keeps each side's true peak and its source together through lower hits, ties and notices", () => {
     const anomalies = createEmptyAnomalies();
-    const state = makeTestBattleState();
+    const state = patchBattleState();
     sampleAnomalies(state, [{ target: "enemy", kind: "damage", stat: "burn", amount: 40 }], anomalies, "fireball");
     sampleAnomalies(state, [{ target: "player", kind: "damage", stat: "physical", amount: 25 }], anomalies, "bash");
     sampleAnomalies(

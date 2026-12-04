@@ -137,7 +137,7 @@ export function writeFailureDiagnostic(rootDir, diagnostic) {
   return { digestPath, recordPath };
 }
 
-export function writeFailureIndex(rootDir, runId = ensureRunId("playwright")) {
+function writeFailureIndex(rootDir, runId = ensureRunId("playwright")) {
   const normalizedRunId = normalizeRunId(runId);
   const failuresDir = path.join(rootDir, "test-results", "failures", normalizedRunId);
   fs.mkdirSync(failuresDir, { recursive: true });

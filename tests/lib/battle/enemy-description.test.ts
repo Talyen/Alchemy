@@ -45,14 +45,15 @@ describe("encounter enemy descriptions", () => {
 
   it("scales nested grants and flat removal while preserving chance, percentages and factors", () => {
     const result = display([
-      cardEffect.chance(
-        0.5,
-        [cardEffect.playerStatus("block", 4), cardEffect.heal(4)],
-        [
+      {
+        kind: "chance",
+        probability: 0.5,
+        successEffects: [cardEffect.playerStatus("block", 4), cardEffect.heal(4)],
+        failureEffects: [
           { kind: "remove-enemy-armor", amount: 4 },
           { kind: "multiply-enemy-status", status: "freeze", factor: 2 },
         ],
-      ),
+      },
     ]);
     expect(result.effects[0]).toEqual({
       kind: "chance",

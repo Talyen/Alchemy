@@ -4,13 +4,13 @@ import { describe, expect, it } from "vitest";
 import { addPlayerStatus, setEnemyStatus, setPlayerStatus } from "@/lib/battle/status-state";
 import { gainMana } from "@/lib/battle/resource-state";
 import { resolvePlayerHealing, applyPlayerHealing } from "@/lib/battle/health-state";
-import { withBattleState, makeTestBattleState, patchBattleState } from "../../fixtures/battle";
+import { withBattleState, patchBattleState } from "../../fixtures/battle";
 import { expectBattleState } from "../../helpers/battle-assertions";
 import { playerHealth, manaPool } from "../../fixtures/battle-resources";
 
 describe("unchanged battle writes", () => {
   it("reuses state for unchanged status, flag, capped Mana and Health writes", () => {
-    const state = makeTestBattleState({ ...playerHealth(30), ...manaPool(3) });
+    const state = patchBattleState({ ...playerHealth(30), ...manaPool(3) });
     expect(setPlayerStatus(state, "block", state.playerStatuses.block)).toBe(state);
     expect(addPlayerStatus(state, "block", 0)).toBe(state);
     expect(setEnemyStatus(state, "burn", state.enemyStatuses.burn)).toBe(state);
@@ -71,7 +71,7 @@ describe("unchanged battle writes", () => {
 
 describe("applyPlayerHealing", () => {
   it("preserves Death's Door when healing while active", () => {
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       playerHealth: 1,
       deathsDoorUsed: true,
       deathsDoorActive: true,
@@ -95,7 +95,7 @@ describe("applyPlayerHealing", () => {
 
 describe("resolveSecondaryAction", () => {
   it("prevents secondary actions from spending an existing discount", () => {
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       flags: { nextCardCostReduction: 2 },
     });
     const result = resolveSecondaryAction(state, "companion", (s) => writeCombatFlag(s, "nextCardCostReduction", 0));
@@ -103,7 +103,7 @@ describe("resolveSecondaryAction", () => {
   });
 
   it("keeps newly earned cost reduction and ordinary reaction flags across nested non-card effects", () => {
-    const state = makeTestBattleState({ flags: { nextCardCostReduction: 2, nextHitCrit: true } });
+    const state = patchBattleState({ flags: { nextCardCostReduction: 2, nextHitCrit: true } });
     const result = resolveSecondaryAction(state, "companion", (outer) =>
       resolveSecondaryAction(outer, "reward", (inner) =>
         withBattleState(inner, { flags: { nextCardCostReduction: 3, darkRecoveryMana: 1 } }),
@@ -114,7 +114,7 @@ describe("resolveSecondaryAction", () => {
   });
 
   it("makes card bonuses ineligible without changing the underlying flags", () => {
-    const state = makeTestBattleState({
+    const state = patchBattleState({
       flags: { nextHitCrit: true, playNextCardTwice: true },
     });
     let observedInside: Record<string, unknown> = {};
@@ -128,7 +128,7 @@ describe("resolveSecondaryAction", () => {
   });
 
   it("marks first-card bonuses ineligible to secondary actions", () => {
-    const state = makeTestBattleState();
+    const state = patchBattleState();
     let observedInside = false;
     resolveSecondaryAction(state, "companion", (s) => {
       observedInside = readCombatFlag(s, "firstBurnCardFreeUsed");
@@ -140,7 +140,7 @@ describe("resolveSecondaryAction", () => {
 });
 
 it("keeps secondary-action policy out of committed snapshots and restores nested scope", () => {
-  const state = makeTestBattleState({
+  const state = patchBattleState({
     flags: { nextHitCrit: true },
     onEmptyDraw: (current) => current,
   });

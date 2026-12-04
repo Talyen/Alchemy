@@ -19,8 +19,8 @@ import { resolveEdition, editionPolicy } from "./game-edition.mjs";
 // Single port contract shared with scripts/lib/dev-port.mjs consumers (polling/stop/cleanup).
 const devPort = resolveDevPort(process.env);
 
-export default defineConfig(async ({ mode, command }) => {
-  readRuntimeAsset();
+export default defineConfig(async ({ mode, command, isPreview }) => {
+  if (!isPreview) readRuntimeAsset();
   const edition = resolveEdition(process.env.ALCHEMY_EDITION);
   const policy = editionPolicy(edition);
   const desktopConfig = mode === "desktop" && command === "build" ? validateDesktopBuildConfig() : undefined;

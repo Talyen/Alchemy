@@ -4,11 +4,11 @@ import { dealSelfDamage } from "@/lib/battle/status-helpers";
 import { tickPlayerStatuses } from "@/lib/battle/status-ticks";
 import type { CombatTextEvent } from "@/lib/battle/types";
 import { applyPlayerCombatDamage } from "@/lib/battle/health-state";
-import { withBattleState, makeTestBattleState } from "../../fixtures/battle";
+import { withBattleState, patchBattleState } from "../../fixtures/battle";
 import { damageText } from "../../fixtures/combat-text";
 
 function protectedState() {
-  return makeTestBattleState({ playerHealth: 1, deathsDoorActive: true, deathsDoorUsed: true });
+  return patchBattleState({ playerHealth: 1, deathsDoorActive: true, deathsDoorUsed: true });
 }
 
 const skull = { target: "player", kind: "notice", stat: "deathsDoor", text: "" };
@@ -66,7 +66,7 @@ describe("Death's Door feedback", () => {
     { playerHealth: 1, deathsDoorActive: false, deathsDoorUsed: true },
   ])("preserves health-loss feedback for $playerHealth health and active=$deathsDoorActive", (overrides) => {
     const texts: CombatTextEvent[] = [];
-    const result = processEnemyDamageEffect(makeTestBattleState(overrides), attack, texts);
+    const result = processEnemyDamageEffect(patchBattleState(overrides), attack, texts);
     expect(texts).toEqual([damageText("player", "health", overrides.playerHealth - result.playerHealth)]);
   });
 });

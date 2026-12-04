@@ -4,7 +4,7 @@ import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useBattleScreenRouteData } from "@/app/screen-routes/use-battle-screen-route-data";
 import { mutateGameplayForTest, resetRunDomainStore } from "../helpers/run-domain-store-test";
-import { makeTestBattleState } from "../fixtures/battle";
+import { patchBattleState } from "../fixtures/battle";
 import { battlePresentation } from "@/app/battle-presentation";
 
 describe("useBattleScreenRouteData", () => {
@@ -14,7 +14,7 @@ describe("useBattleScreenRouteData", () => {
   });
 
   it("retains the final battle display through settlement, presentation reset, and the outgoing fade", () => {
-    const battleState = battleSnapshot(makeTestBattleState());
+    const battleState = battleSnapshot(patchBattleState());
     mutateGameplayForTest((draft) => {
       draft.session.activity = { kind: "battle", data: { battleState } };
       draft.session.activeLabyrinthModifiers = ["tempered"];
