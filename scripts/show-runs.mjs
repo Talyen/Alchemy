@@ -1,26 +1,15 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { parseKnownFlags } from "./lib/cli-args.mjs";
+import { REPO_ROOT } from "./lib/repository-paths.mjs";
 import { isMainModule } from "./lib/is-main-module.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-
 export function parseShowRunsArgs(argv) {
-  let last = 10;
-  let status;
-  for (let index = 0; index < argv.length; index += 1) {
-    const arg = argv[index];
-    if (arg === "--last") {
-      last = Number(argv[index + 1]);
-      index += 1;
-    } else if (arg.startsWith("--last=")) last = Number(arg.slice("--last=".length));
-    else if (arg === "--status") {
-      status = argv[index + 1];
-      index += 1;
-    } else if (arg.startsWith("--status=")) status = arg.slice("--status=".length);
-    else throw new Error(`Unknown argument: ${arg}`);
-  }
+  const { values, rest } = parseKnownFlags(argv, { last: { takesValue: true }, status: { takesValue: true } });
+  if (rest.length) throw new Error(`Unexpected argument: ${rest[0]}`);
+  const last = Number(values.get("last")?.at(-1) ?? 10);
+  const status = values.get("status")?.at(-1);
   if (!Number.isInteger(last) || last < 1) throw new Error("--last must be a positive integer");
   if (status !== undefined && !["passed", "failed", "unknown", "missing-report"].includes(status)) {
     throw new Error(`Unknown status: ${status}`);
@@ -47,32 +36,33 @@ export function readRecentRuns(rootDir, options = {}) {
     .slice(-(options.last ?? 10));
 }
 
+function formatPrimaryEvidence(rootDir, artifacts) {
+  const primary = Array.isArray(artifacts)
+    ? artifacts.filter((artifact) => artifact?.role === "primary" && typeof artifact.path === "string" && artifact.path)
+    : [];
+  if (!primary.length) return "no primary evidence";
+  const available = primary.filter((artifact) => fs.existsSync(path.resolve(rootDir, artifact.path)));
+  const first = available[0] ?? primary[0];
+  const pointer = first.path + (primary.length > 1 ? ` (+${primary.length - 1} more)` : "");
+  if (!available.length) return `evidence pruned/missing; ${pointer}`;
+  if (available.length === primary.length) return `evidence available; ${pointer}`;
+  return `${available.length}/${primary.length} primary files available; ${pointer}`;
+}
+
 export function formatRecentRun(rootDir, record) {
   const counts = record.counts
     ? Object.entries(record.counts)
         .map(([key, value]) => `${key} ${value}`)
         .join(", ")
     : "no counts";
-  const primary = Array.isArray(record.artifacts)
-    ? record.artifacts.filter((artifact) => artifact.role === "primary")
-    : [];
-  const evidence =
-    primary.length === 0
-      ? "no primary evidence"
-      : primary.every((artifact) => fs.existsSync(path.resolve(rootDir, artifact.path)))
-        ? "evidence available"
-        : "evidence pruned/missing";
-  const pointer = primary.length
-    ? `; ${primary[0].path}${primary.length > 1 ? ` (+${primary.length - 1} more)` : ""}`
-    : "";
   const summary =
     String(record.summary ?? "")
       .replaceAll(/\s+/gu, " ")
       .slice(0, 160) || "—";
-  return `${record.generatedAt} | ${record.runId} | ${record.status} | ${record.command} | ${counts} | ${evidence}${pointer} | ${summary}`;
+  return `${record.generatedAt} | ${record.runId} | ${record.status} | ${record.command} | ${counts} | ${formatPrimaryEvidence(rootDir, record.artifacts)} | ${summary}`;
 }
 
-export function main(argv = process.argv.slice(2), rootDir = ROOT) {
+export function main(argv = process.argv.slice(2), rootDir = REPO_ROOT) {
   try {
     const options = parseShowRunsArgs(argv);
     const runs = readRecentRuns(rootDir, options);
