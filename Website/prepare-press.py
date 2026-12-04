@@ -74,9 +74,13 @@ for old in downloads.rglob("*"):
 def bundle_files(archive, members):
     temporary_archive = downloads / f".{archive.name}.tmp"
     with zipfile.ZipFile(temporary_archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as bundle:
-        for name, source in members.items():
+        for name, source in sorted(members.items()):
             compression = zipfile.ZIP_STORED if source.suffix == ".mp4" else zipfile.ZIP_DEFLATED
-            bundle.write(source, Path(archive.stem) / name, compress_type=compression)
+            # Input mtimes change between checkouts even when their contents match.
+            entry = zipfile.ZipInfo((Path(archive.stem) / name).as_posix())
+            entry.create_system = 3
+            entry.external_attr = 0o644 << 16
+            bundle.writestr(entry, source.read_bytes(), compress_type=compression, compresslevel=6)
     temporary_archive.replace(archive)
     print(f"Prepared {archive.name} with {len(members)} files ({archive.stat().st_size / 1024 / 1024:.1f} MiB).")
 
