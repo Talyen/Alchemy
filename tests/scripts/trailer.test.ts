@@ -44,6 +44,11 @@ describe("trailer edit admission and synchronization", () => {
     expect(captureOptionsMatch({ pinVideoStart: true }, {})).toBe(false);
     expect(captureOptionsMatch({ captureWindows: { clip: [{ id: "a", start: 0, end: 1 }] } }, {})).toBe(false);
     expect(captureOptionsMatch({ encoderPolicy: "bounded" }, { encoderPolicy: "bounded" })).toBe(true);
+    const opening = [{ id: "intro", start: 0, end: 1 }];
+    const battle = [{ id: "boss", start: 1, end: 3 }];
+    expect(captureOptionsMatch({ captureWindows: { opening, battle } }, { captureWindows: { battle, opening } })).toBe(
+      true,
+    );
   });
   it("covers the complete cinematic edit exactly once across bounded render chunks", () => {
     const recipe = parseRecipe(
@@ -307,6 +312,28 @@ describe("trailer edit admission and synchronization", () => {
     expect(() => parseRecipe(target)).toThrow("Specify one");
   });
 
+  it("admits only edits and actions that fit the recorded frames", () => {
+    const raw = {
+      version: 1,
+      id: "frames",
+      capture: { fps: 30 },
+      music: { boss: "forge-golem", offset: 0, lyrics: false },
+      clips: [{ id: "take", scene: "menu", duration: 1.01 }],
+      shots: "full-clips",
+    };
+    const take = raw.clips[0];
+    expect(() => parseRecipe({ ...raw, clips: [{ ...take, duration: 0.01 }] })).toThrow("frame");
+    expect(() => parseRecipe({ ...raw, shots: [{ clip: "take", duration: 0.01 }] })).toThrow("frame");
+    expect(() => parseRecipe({ ...raw, endCard: { duration: 0.01 } })).toThrow("frame");
+    expect(() => parseRecipe({ ...raw, shots: [{ clip: "take", in: 0.99, duration: 0.08, speed: 0.25 }] })).toThrow(
+      "footage",
+    );
+    const withTimes = (at: number[]) => ({ ...raw, clips: [{ ...take, actions: [{ kind: "move-away", at }] }] });
+    expect(() => parseRecipe(withTimes([28 / 30, 29 / 30]))).not.toThrow();
+    expect(() => parseRecipe(withTimes([0.99]))).toThrow("action outside clip");
+    expect(() => parseRecipe(withTimes([29 / 30, 29 / 30]))).toThrow("action outside clip");
+  });
+
   it("expands repeated inputs on the clip clock and cuts full clips in declaration order", () => {
     const raw = structuredClone(authored);
     raw.shots = "full-clips";
@@ -347,6 +374,11 @@ describe("trailer edit admission and synchronization", () => {
     expect(() => parseRecipe(recipe)).toThrow("First shot");
     recipe.shots[0].transition = { kind: "cut", duration: 1 };
     expect(() => parseRecipe(recipe)).toThrow("Cuts cannot overlap");
+    recipe.shots = [
+      { clip: recipe.clips[0].id, duration: 1 },
+      { clip: recipe.clips[0].id, duration: 2, transition: { kind: "wipe", duration: 0.999 } },
+    ];
+    expect(() => parseRecipe(recipe)).toThrow("shorter than both shots");
   });
 
   it("maps cues to the edited source interval, playback speed, and cut boundary", () => {
@@ -362,6 +394,18 @@ describe("trailer edit admission and synchronization", () => {
       },
     });
     expect(events).toEqual([{ file: "impact.mp3", at: 0.5, end: 10, volume: 0.5, duration: 1.5, speed: 2 }]);
+  });
+
+  it("uses the same first frame for native lyrics, sound effects and video after a fractional trim", () => {
+    const raw = structuredClone(authored);
+    raw.capture = { fps: 30 };
+    raw.music.offset = 0;
+    raw.shots = [{ clip: raw.clips[0].id, in: 0.012, duration: 0.504 }];
+    const recipe = parseRecipe(raw);
+    expect(nativeMusicOffsets(recipe)[raw.clips[0].id]).toBe(0);
+    const cue = { file: "impact.mp3", at: 0, end: 1, volume: 1 };
+    const [sound] = mapSoundEvents(compileTimeline(recipe), { [raw.clips[0].id]: { sounds: [cue] } });
+    expect(sound).toMatchObject({ at: 0, duration: 0.5 });
   });
 
   it("pins native lyrics to captured battle time and rejects edits that would desynchronize them", () => {

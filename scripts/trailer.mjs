@@ -30,7 +30,7 @@ function parseArgs(argv) {
       options[arg.slice(2)] = args[++index];
     else throw new UsageError(`Unknown or incomplete trailer option: ${arg}`);
   }
-  if (!OUTPUTS[options.format]) throw new UsageError("--format must be steam, vertical, or square");
+  if (!Object.hasOwn(OUTPUTS, options.format)) throw new UsageError("--format must be steam, vertical, or square");
   if (options.label && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(options.label))
     throw new UsageError("--label must be lowercase words separated by hyphens");
   if ((options.chunk || options.assemble) && options.command !== "render")
@@ -149,6 +149,9 @@ Capture/render are intentional media-production jobs. On the shared Mac, wrap ma
     console.log(JSON.stringify({ recipe, timeline, renderChunks: compileRenderChunks(timeline) }, null, 2));
     return;
   }
+  const clipIds = options.clips?.split(",");
+  if (clipIds?.some((id) => !recipe.clips.some((clip) => clip.id === id)))
+    throw new UsageError("--clips contains an unknown clip ID");
   doctor();
   const destination =
     out ?? path.join(ROOT, "output/trailers", recipe.id, new Date().toISOString().replaceAll(/[:.]/gu, "-"));
@@ -171,9 +174,6 @@ Capture/render are intentional media-production jobs. On the shared Mac, wrap ma
       fs.mkdirSync(destination, { recursive: true });
       writeJson(path.join(destination, "recipe.json"), recipe);
     }
-    const clipIds = options.clips?.split(",");
-    if (clipIds?.some((id) => !recipe.clips.some((clip) => clip.id === id)))
-      throw new UsageError("--clips contains an unknown clip ID");
     await captureRecipe({ root: ROOT, recipe, out: destination, draft: options.draft, source, clipIds });
   }
   if (["render", "make"].includes(options.command))
