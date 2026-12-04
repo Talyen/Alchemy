@@ -7,8 +7,11 @@ import {
   removeHarmfulPlayerStatuses,
 } from "@/lib/battle/status-player";
 import { removePlayerArmor } from "@/lib/battle/status-helpers";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { makeTestCard } from "../../fixtures/cards";
 import { makeCombatTexts as makeTexts, patchBattleState } from "../../fixtures/battle";
+import { healText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("Armor gain rewards", () => {
   it.each(["armor break", "overheal"])("applies Block gain rewards once after %s", (source) => {
@@ -38,10 +41,8 @@ describe("Armor gain rewards", () => {
       playerStatuses: { poison: 2, bleed: 2 },
       talentEffects: { armorDoubleChance: 100, armorCleanseChance: 100 },
     });
-    const result = applyPlayerStatusEffect(state, { kind: "player-status", status: "armor", amount: 2 }, makeTexts());
-    expect(result.playerStatuses.armor).toBe(4);
-    expect(result.playerStatuses.poison).toBe(0);
-    expect(result.playerStatuses.bleed).toBe(2);
+    const result = applyPlayerStatusEffect(state, cardEffect.playerStatus("armor", 2), makeTexts());
+    expectBattleState(result, { playerStatuses: { armor: 4, poison: 0, bleed: 2 } });
   });
 });
 
@@ -51,9 +52,7 @@ describe("removeHarmfulPlayerStatuses", () => {
       playerStatuses: { burn: 5, poison: 3, bleed: 2 },
     });
     const result = removeHarmfulPlayerStatuses(state, 2);
-    expect(result.playerStatuses.burn).toBe(0);
-    expect(result.playerStatuses.poison).toBe(0);
-    expect(result.playerStatuses.bleed).toBe(2);
+    expectBattleState(result, { playerStatuses: { burn: 0, poison: 0, bleed: 2 } });
   });
 
   it("heals with sinEater for each removed status", () => {
@@ -66,7 +65,7 @@ describe("removeHarmfulPlayerStatuses", () => {
     const result = removeHarmfulPlayerStatuses(state, 2, texts);
 
     expect(result.playerHealth).toBe(28);
-    expect(texts).toContainEqual({ target: "player", kind: "heal", stat: "health", amount: 8 });
+    expect(texts).toContainEqual(healText("player", "health", 8));
   });
 
   it("cleanse healing cannot grant Overflow Block", () => {
@@ -82,9 +81,8 @@ describe("removeHarmfulPlayerStatuses", () => {
     const texts = makeTexts();
 
     const result = removeHarmfulPlayerStatuses(state, 1, texts);
-    expect(result.playerHealth).toBe(30);
-    expect(result.playerStatuses.block).toBe(2);
-    expect(texts).toContainEqual({ target: "player", kind: "heal", stat: "health", amount: 10 });
+    expectBattleState(result, { playerHealth: 30, playerStatuses: { block: 2 } });
+    expect(texts).toContainEqual(healText("player", "health", 10));
     expect(texts).not.toContainEqual(expect.objectContaining({ stat: "block" }));
   });
 });
@@ -114,8 +112,8 @@ it("Tempered Guard reads Forge after Overheat and Intensify modify its gain", ()
     playerStatuses: { forge: 5, burn: 1 },
     talentEffects: { forgeBlockPercent: 50, forgeBurningBonusChance: 100, forgeBonusChance: 100 },
   });
-  const forged = applyPlayerStatusEffect(state, { kind: "player-status", status: "forge", amount: 2 }, []);
-  const guarded = applyPlayerStatusEffect(forged, { kind: "player-status", status: "block", amount: 2 }, []);
+  const forged = applyPlayerStatusEffect(state, cardEffect.playerStatus("forge", 2), []);
+  const guarded = applyPlayerStatusEffect(forged, cardEffect.playerStatus("block", 2), []);
   expect(forged.playerStatuses.forge).toBe(9);
   expect(guarded.playerStatuses.block).toBe(7);
   expect(state.playerStatuses.forge).toBe(5);
@@ -135,7 +133,7 @@ it.each([14, 15, 16])("low-health resource bonuses requires strictly below half 
     playerMaxHealth: 30,
     talentEffects: { armorLowHealthBonusPercent: 100, forgeLowHealthBonusChance: 100 },
   });
-  const armor = applyPlayerStatusEffect(state, { kind: "player-status", status: "armor", amount: 4 }, []);
+  const armor = applyPlayerStatusEffect(state, cardEffect.playerStatus("armor", 4), []);
   const forge = addForgeToPlayer(state, 4);
   expect(armor.playerStatuses.armor).toBe(playerHealth < 15 ? 8 : 4);
   expect(forge.playerStatuses.forge).toBe(playerHealth < 15 ? 5 : 4);
@@ -147,6 +145,6 @@ it.each(["forge", "armor"] as const)("a weakened zero %s grant does not roll pro
     rng,
     talentEffects: { forgeBonusChance: 10, armorDoubleChance: 10 },
   });
-  applyPlayerStatusEffect(state, { kind: "player-status", status, amount: 0 }, []);
+  applyPlayerStatusEffect(state, cardEffect.playerStatus(status, 0), []);
   expect(rng).not.toHaveBeenCalled();
 });

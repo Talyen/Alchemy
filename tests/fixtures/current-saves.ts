@@ -1,4 +1,4 @@
-import { makeTestCard } from "./cards";
+import { makeDamageCard } from "./cards";
 import { savedActivityFixture } from "./run-activity";
 import { saveEnvelopeFixture } from "./saves";
 
@@ -34,12 +34,11 @@ export function currentSchemaCampaignSave() {
       runHistoryPartial: false,
       runGoldEarned: 35,
       runDeck: [
-        makeTestCard({
+        makeDamageCard("physical", 6, {
           id: "slash",
           title: "Slash",
           descriptionLines: ["Deal 6 Physical damage"],
           art: "old-slash.webp",
-          effects: [{ kind: "damage", damageType: "physical", amount: 6 }],
         }),
       ],
       runPlayerHealth: 18,

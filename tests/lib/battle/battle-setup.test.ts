@@ -8,6 +8,7 @@ import type { BestiaryEntry, DifficultyModifier } from "@/lib/game-data";
 import { BASE_PLAYER_MANA } from "@/lib/game-constants";
 import { defaultTrinketEffects } from "@/lib/trinkets";
 import { makeTestCard, seededRng } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("createBattleState", () => {
   const skeleton = enemyBestiary.find((e) => e.id === "skeleton")!;
@@ -141,8 +142,7 @@ describe("createBattleState", () => {
       },
       rng: seededRng(42),
     });
-    expect(result.playerHealth).toBe(27);
-    expect(result.playerStatuses.block).toBe(5);
+    expectBattleState(result, { playerHealth: 27, playerStatuses: { block: 5 } });
     expect(result.playerStatuses.forge).toBeGreaterThanOrEqual(1);
     expect(result.enemyHealth).toBeLessThan(result.enemyMaxHealth);
     expect(result.enemyStatuses.freeze).toBeGreaterThanOrEqual(1);
@@ -172,8 +172,7 @@ describe("createBattleState", () => {
         difficultyModifiers: mods,
         rng: seededRng(42),
       });
-      expect(result.playerStatuses.block).toBe(5);
-      expect(result.enemyMitigation.armor).toBe(2);
+      expectBattleState(result, { playerStatuses: { block: 5 }, enemyMitigation: { armor: 2 } });
       expect(result.mana).toBe(BASE_PLAYER_MANA + 1);
       expect(result.maxMana).toBe(BASE_PLAYER_MANA + 1);
     });
@@ -203,8 +202,7 @@ describe("createBattleState", () => {
         gearEffects: { ...defaultGearEffects, startForge: 2, forgeReadiesPhysicalRepeat: 1 },
         rng: () => 0,
       });
-      expect(state.playerStatuses.forge).toBe(4);
-      expect(state.uniqueGear.everkeenReady).toBe(true);
+      expectBattleState(state, { playerStatuses: { forge: 4 }, uniqueGear: { everkeenReady: true } });
     });
 
     it("Tempered Guard and Ironwood Buckler reward Bastioned opening Block", () => {
@@ -216,8 +214,7 @@ describe("createBattleState", () => {
         gearEffects: { ...defaultGearEffects, startForge: 4, startBlock: 4, flatBlockGained: 1 },
         rng: () => 0.99,
       });
-      expect(state.playerStatuses.block).toBe(6);
-      expect(state.playerStatuses.thorns).toBe(1);
+      expectBattleState(state, { playerStatuses: { block: 6, thorns: 1 } });
     });
   });
 });
@@ -233,6 +230,5 @@ it("keeps every mutable default independent between battles", () => {
   first.enemyStatuses.burn = 99;
   const second = defaultBattleState();
   expect(second.currentEnemy).toEqual(expected);
-  expect(second.playerStatuses.block).toBe(0);
-  expect(second.enemyStatuses.burn).toBe(0);
+  expectBattleState(second, { playerStatuses: { block: 0 }, enemyStatuses: { burn: 0 } });
 });

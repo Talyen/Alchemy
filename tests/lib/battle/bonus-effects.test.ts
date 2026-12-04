@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyCrowdControlTriggerBonuses, applyLuckyCloverGold } from "@/lib/battle/bonus-effects";
 import type { CombatTextEvent } from "@/lib/battle/types";
 import { patchBattleState } from "../../fixtures/battle";
+import { damageText, statusText } from "../../fixtures/combat-text";
 
 describe("applyCrowdControlTriggerBonuses", () => {
   it("strips both defenses in order, reports only removed amounts, and preserves the input", () => {
@@ -11,8 +12,8 @@ describe("applyCrowdControlTriggerBonuses", () => {
     const result = applyCrowdControlTriggerBonuses(state, { stripArmor: true, stripBlock: true }, texts);
     expect(result.enemyMitigation).toEqual({ armor: 0, block: 0, forge: 3 });
     expect(texts).toEqual([
-      { target: "enemy", kind: "damage", stat: "armor", amount: 5, impact: false },
-      { target: "enemy", kind: "damage", stat: "block", amount: 6, impact: false },
+      damageText("enemy", "armor", 5, { impact: false }),
+      damageText("enemy", "block", 6, { impact: false }),
     ]);
     expect({ ...state, rng: undefined }).toEqual(before);
     const emptyTexts: CombatTextEvent[] = [];
@@ -27,7 +28,7 @@ describe("applyCrowdControlTriggerBonuses", () => {
     const texts: CombatTextEvent[] = [];
     const result = applyCrowdControlTriggerBonuses(state, { block: 4 + 3 }, texts);
     expect(result.playerStatuses.block).toBe(9);
-    expect(texts).toEqual([{ target: "player", kind: "status", stat: "block", amount: 9 }]);
+    expect(texts).toEqual([statusText("player", "block", 9)]);
   });
 
   it("restores mana and emits combat text", () => {
@@ -35,7 +36,7 @@ describe("applyCrowdControlTriggerBonuses", () => {
     const texts: CombatTextEvent[] = [];
     const result = applyCrowdControlTriggerBonuses(state, { mana: 2 }, texts);
     expect(result.mana).toBe(3);
-    expect(texts).toEqual([{ target: "player", kind: "status", stat: "mana", amount: 2 }]);
+    expect(texts).toEqual([statusText("player", "mana", 2)]);
   });
 });
 
@@ -49,7 +50,7 @@ describe("applyLuckyCloverGold", () => {
     const texts: CombatTextEvent[] = [];
     const next = applyLuckyCloverGold(state, 10, texts);
     expect(next.gold).toBe(15);
-    expect(texts).toEqual([{ target: "player", kind: "status", stat: "gold", amount: 15 }]);
+    expect(texts).toEqual([statusText("player", "gold", 15)]);
   });
 
   it.each([

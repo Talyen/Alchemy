@@ -7,6 +7,8 @@ import { tickEnemyPoison } from "@/lib/battle/status-ticks";
 import { normalizePersistedBattleState } from "@/lib/validation";
 import { makeDamageCard } from "../../fixtures/cards";
 import { enemyState } from "../../fixtures/enemy-battle";
+import { withBattleState } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 const attack = makeDamageCard("physical", 5);
 const hit = (state: ReturnType<typeof enemyState>, origin?: "companion") => {
@@ -18,8 +20,7 @@ const hit = (state: ReturnType<typeof enemyState>, origin?: "companion") => {
 describe("Cracked Halo", () => {
   it("applies once to the second hit of a multi-hit card", () => {
     const result = applyCardEffects(enemyState("seraph"), makeDamageCard("physical", [5, 5, 5]), []);
-    expect(result.enemyHealth).toBe(83);
-    expect(result.flags.crackedHaloAttackHitsThisTurn).toBe(2);
+    expectBattleState(result, { enemyHealth: 83, flags: { crackedHaloAttackHitsThisTurn: 2 } });
   });
 
   it("adds two damage only to the second landed attack, including a Companion hit, and resets each turn", () => {
@@ -37,25 +38,21 @@ describe("Cracked Halo", () => {
   it("counts attacks absorbed by Block and applies the bonus before mitigation", () => {
     const state = enemyState("seraph", { enemyMitigation: { armor: 0, block: 8, forge: 0 } });
     const first = hit(state);
-    expect(first.enemyHealth).toBe(100);
-    expect(first.enemyMitigation.block).toBe(3);
+    expectBattleState(first, { enemyHealth: 100, enemyMitigation: { block: 3 } });
     const second = hit(first);
-    expect(second.enemyHealth).toBe(96);
-    expect(second.enemyMitigation.block).toBe(0);
+    expectBattleState(second, { enemyHealth: 96, enemyMitigation: { block: 0 } });
   });
 
   it("does not count dodged attacks", () => {
     const dodged = hit(enemyState("seraph", { rng: () => 0 }));
-    expect(dodged.enemyHealth).toBe(100);
-    expect(dodged.flags.crackedHaloAttackHitsThisTurn).toBe(0);
+    expectBattleState(dodged, { enemyHealth: 100, flags: { crackedHaloAttackHitsThisTurn: 0 } });
     const landed = hit({ ...dodged, rng: () => 0.99 });
-    expect(landed.enemyHealth).toBe(95);
-    expect(landed.flags.crackedHaloAttackHitsThisTurn).toBe(1);
+    expectBattleState(landed, { enemyHealth: 95, flags: { crackedHaloAttackHitsThisTurn: 1 } });
   });
 
   it("does not count Poison ticks or change Will-o’-Wisp’s Flickering", () => {
     const base = enemyState("seraph");
-    const poisoned = { ...base, enemyStatuses: { ...base.enemyStatuses, poison: 2 } };
+    const poisoned = withBattleState(base, { enemyStatuses: { poison: 2 } });
     const afterTick = tickEnemyPoison(poisoned, []);
     expect(afterTick.flags.crackedHaloAttackHitsThisTurn).toBe(0);
     expect(hit(afterTick).flags.crackedHaloAttackHitsThisTurn).toBe(1);

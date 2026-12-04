@@ -18,7 +18,7 @@ import {
   trinketById,
 } from "@/lib/game-data";
 import { cardHasDamageType } from "@/lib/battle/card-classification";
-import { makeTestCard } from "../fixtures/cards";
+import { makeEffectCard } from "../fixtures/cards";
 import { getEnemyTraitSet, hasEnemyTrait } from "@/lib/battle/encounter-trait-state";
 import { getEnemyTraitDamageMultiplier } from "@/lib/battle/status-helpers";
 import { getTrinketKeywords } from "@/features/alchemy/shared/config/game-data-catalog";
@@ -71,8 +71,11 @@ it("updates trait and damage lookups when an owned enemy trait list changes", ()
 });
 
 it("recomputes classifications when an owned effect tree changes, including below a frozen outer array", () => {
-  const card = makeTestCard({
-    effects: [{ kind: "chance", probability: 0.5, successEffects: [{ kind: "heal", amount: 1 }], failureEffects: [] }],
+  const card = makeEffectCard({
+    kind: "chance",
+    probability: 0.5,
+    successEffects: [{ kind: "heal", amount: 1 }],
+    failureEffects: [],
   });
   Object.freeze(card.effects);
   expect(cardHasKeyword(card, "burn")).toBe(false);

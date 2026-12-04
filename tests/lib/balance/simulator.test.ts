@@ -4,15 +4,12 @@ import { describe, expect, it, vi } from "vitest";
 import { MAX_PLAYER_HEALTH } from "@/lib/game-constants";
 import { simulateBatch, simulateBattle } from "@/lib/balance";
 import { cardById, cloneBattleCard, enemyById } from "@/lib/game-data";
+import { makeDamageCard } from "../../fixtures/cards";
 
 describe("balance simulator", () => {
   it("declines a fatal Dark Pact when a safe attack can win, matching autoplay", () => {
     const pact = cloneBattleCard(cardById["dark-pact"]!);
-    const finisher = makeTestCard({
-      id: "safe-finisher",
-      cost: 1,
-      effects: [{ kind: "damage", damageType: "holy", amount: 3 }],
-    });
+    const finisher = makeDamageCard("holy", 3, { id: "safe-finisher", cost: 1 });
     const state = {
       ...battle.createBattleState({
         runDeck: [pact, finisher],
@@ -107,7 +104,7 @@ describe("enemy interaction measurements", () => {
       enemyId: "fire-elemental",
       loadoutMode: "bare",
       seed: 24,
-      deck: [makeTestCard({ cost: 0, effects: [{ kind: "damage", damageType: "holy", amount: 10000 }] })],
+      deck: [makeDamageCard("holy", 10000, { cost: 0 })],
       difficultyModifiers: [{ kind: "start-companion", companionId: "skeleton" }],
     });
     expect(result).toMatchObject({ outcome: "win", wonBeforeEnemyAttack: true, enemyAttackActions: 0 });
@@ -115,7 +112,7 @@ describe("enemy interaction measurements", () => {
     expect(result.enemyAbilityUses).toEqual({});
   });
   it("records a first-turn kill without an enemy attack", () => {
-    const card = makeTestCard({ cost: 0, effects: [{ kind: "damage", damageType: "holy", amount: 10000 }] });
+    const card = makeDamageCard("holy", 10000, { cost: 0 });
     const result = simulateBattle({
       characterId: "knight",
       enemyId: "skeleton",

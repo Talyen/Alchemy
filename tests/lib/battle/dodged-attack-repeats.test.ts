@@ -1,6 +1,8 @@
 import { addPlayerStatus } from "@/lib/battle/status-state";
 import { describe, expect, it } from "vitest";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { attack, battle, play } from "../../fixtures/unique-gear-battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 /** First roll dodges; every later roll behaves as a miss for Dodge and crits. */
 function dodgeFirstRng() {
@@ -25,15 +27,14 @@ describe("dodged attack packets resolve no damage for repeats", () => {
       1,
     );
     expect(armed.uniqueGear.everkeenReady).toBe(true);
-    const result = play(
-      armed,
-      attack("physical", { effects: [{ kind: "damage", damageType: "physical", amount: 4 }] }),
-    );
+    const result = play(armed, attack("physical", { effects: [cardEffect.damage("physical", 4)] }));
     expect(result.enemyHealth).toBe(1000);
     // The legacy Thorns stack still sees the dodged attempt.
-    expect(result.flags.legacyEnemyThornsReady).toBe(false);
-    expect(result.enemyStatuses.thorns).toBe(0);
-    expect(result.playerHealth).toBe(99);
+    expectBattleState(result, {
+      flags: { legacyEnemyThornsReady: false },
+      enemyStatuses: { thorns: 0 },
+      playerHealth: 99,
+    });
   });
 
   it("a repeat replays only the packets that landed", () => {
@@ -43,10 +44,7 @@ describe("dodged attack packets resolve no damage for repeats", () => {
       1,
     );
     const card = attack("physical", {
-      effects: [
-        { kind: "damage", damageType: "physical", amount: 4 },
-        { kind: "damage", damageType: "physical", amount: 4 },
-      ],
+      effects: [cardEffect.damage("physical", 4), cardEffect.damage("physical", 4)],
     });
     const result = play(armed, card);
     // First packet dodged, second packet lands for 4 plus the arming Forge,

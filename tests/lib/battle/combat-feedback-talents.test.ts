@@ -1,35 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { computeTalentEffects, type BattleCard } from "@/lib/game-data";
-import { playBattleCardResolved } from "@/lib/battle/card-play";
+import { computeTalentEffects } from "@/lib/game-data";
 import { computeCardDamageToEnemy } from "@/lib/battle/damage-calc";
 import { applyWishEffect } from "@/lib/battle/wish";
 import { applyLifestealAndPlayerHitTriggers } from "@/lib/battle/follow-up-hit-resolution";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
 import { WISH_CHOICE_COUNT } from "@/lib/game-constants";
-import { patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
-import { makeTestCard } from "../../fixtures/cards";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { regressionBattle, type BattleStatePatch } from "../../fixtures/battle";
+import { makeDamageCard, makeEffectCard, makeTestCard } from "../../fixtures/cards";
+import { playFromHand as play } from "../../fixtures/play-from-hand";
+import { damageText } from "../../fixtures/combat-text";
+import { expectCombatText, expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, enemyHealth, manaPool } from "../../fixtures/battle-resources";
 
 function battle(patch: BattleStatePatch = {}) {
-  return patchBattleState({
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
-    playerHealth: 10,
-    playerMaxHealth: 40,
+  return regressionBattle({
+    ...enemyHealth(100),
+    ...playerHealth(10, 40),
     currentEnemy: { traits: [] },
-    rng: () => 0.99,
-    mana: 20,
-    maxMana: 20,
+    ...manaPool(20),
     ...patch,
   });
 }
-function play(state: ReturnType<typeof battle>, card: BattleCard) {
-  return playBattleCardResolved({ ...state, hand: [card] }, card.id, 0);
-}
+
 function resume(state: ReturnType<typeof battle>) {
   return { ...PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(state))), rng: () => 0.99 };
 }
-const holy = makeTestCard({ effects: [{ kind: "damage", damageType: "holy", amount: 1 }] });
-const wish = makeTestCard({ effects: [{ kind: "wish", amount: 1 }] });
+const holy = makeDamageCard("holy", 1);
+const wish = makeEffectCard(cardEffect.wish(1));
 const intervention = computeTalentEffects({ holy: ["holy-wish-chance"] });
 const cull = computeTalentEffects({ leech: ["leech-cull-weak"] });
 
@@ -53,7 +51,7 @@ describe("Divine Intervention", () => {
   });
 
   it("queues a separate Wish when the same card also contains a Wish", () => {
-    const card = makeTestCard({ effects: [...holy.effects, { kind: "wish", amount: 1 }] });
+    const card = makeEffectCard(...holy.effects, cardEffect.wish(1));
     const next = play(battle({ talentEffects: intervention, rng: () => 0.05 }), card).state;
     expect(next.wishOptions).toHaveLength(WISH_CHOICE_COUNT);
     expect(next.wishQueue.map((options) => options.length)).toEqual([WISH_CHOICE_COUNT]);
@@ -71,7 +69,7 @@ describe("Divine Intervention", () => {
 });
 
 describe("Cull the Weak", () => {
-  const leech = makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 8, lifesteal: true }] });
+  const leech = makeEffectCard(cardEffect.damage("physical", 8, { lifesteal: true }));
   it.each([
     [51, 8, 4],
     [50, 8, 4],
@@ -82,25 +80,20 @@ describe("Cull the Weak", () => {
       const result = play(battle({ enemyHealth: health, talentEffects: cull }), leech);
       expect(result.state.enemyHealth).toBe(health - damage);
       expect(result.state.playerHealth).toBe(10 + healing);
-      expect(result.combatTexts).toContainEqual(
-        expect.objectContaining({ target: "enemy", kind: "damage", stat: "physical", amount: damage }),
-      );
+      expectCombatText(result.combatTexts, damageText("enemy", "physical", damage));
       expect(result.combatTexts).not.toContainEqual(expect.objectContaining({ stat: "holy" }));
     },
   );
 
   it("rechecks each hit as the same card crosses below half Health", () => {
-    const card = makeTestCard({ effects: [...leech.effects, ...leech.effects] });
+    const card = makeEffectCard(...leech.effects, ...leech.effects);
     const result = play(battle({ enemyHealth: 54, talentEffects: cull }), card);
-    expect(result.state.enemyHealth).toBe(36);
-    expect(result.state.playerHealth).toBe(19);
-    expect(result.combatTexts).toContainEqual(
-      expect.objectContaining({ target: "enemy", kind: "damage", stat: "physical", amount: 18 }),
-    );
+    expectBattleState(result.state, { enemyHealth: 36, playerHealth: 19 });
+    expectCombatText(result.combatTexts, damageText("enemy", "physical", 18));
   });
 
   it("uses additive percentages and ordinary rounding and mitigation, excluding companion and incidental hits", () => {
-    const effect = { kind: "damage" as const, damageType: "physical" as const, amount: 7, lifesteal: true };
+    const effect = cardEffect.damage("physical", 7, { lifesteal: true });
     const card = makeTestCard({ consume: true, effects: [effect] });
     const initial = battle({
       enemyHealth: 49,

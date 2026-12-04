@@ -3,7 +3,9 @@ import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { applyPlayerStatusFromAttack } from "@/lib/battle/status-player";
 import { describe, expect, it } from "vitest";
 import { enemyById } from "@/lib/game-data";
-import { makeCombatTexts as makeTexts, patchBattleState } from "../../fixtures/battle";
+import { regressionBattle, makeCombatTexts as makeTexts, patchBattleState } from "../../fixtures/battle";
+import { playerHealth } from "../../fixtures/battle-resources";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("applyEnemyAbility: status", () => {
   it("applies burn status rider on burn damage dealt", () => {
@@ -12,8 +14,7 @@ describe("applyEnemyAbility: status", () => {
       playerStatuses: { block: 0 },
     });
     const result = applyEnemyAbility(state, makeDamageCard("burn", 4), makeTexts());
-    expect(result.playerStatuses.burn).toBe(4);
-    expect(result.playerHealth).toBe(26);
+    expectBattleState(result, { playerStatuses: { burn: 4 }, playerHealth: 26 });
   });
 
   it("halves freeze damage and buildup when receiveHalfFreezeDamage talent is active", () => {
@@ -24,8 +25,7 @@ describe("applyEnemyAbility: status", () => {
     });
     const result = applyEnemyAbility(state, makeDamageCard("freeze", 10), makeTexts());
 
-    expect(result.playerHealth).toBe(25);
-    expect(result.playerStatuses.freeze).toBe(5);
+    expectBattleState(result, { playerHealth: 25, playerStatuses: { freeze: 5 } });
   });
 
   it("halves enemy burn damage and burn stacks when receiveHalfBurnDamage is active", () => {
@@ -35,8 +35,7 @@ describe("applyEnemyAbility: status", () => {
       talentEffects: { receiveHalfBurnDamage: true },
     });
     const result = applyEnemyAbility(state, makeDamageCard("burn", 4), makeTexts());
-    expect(result.playerHealth).toBe(28);
-    expect(result.playerStatuses.burn).toBe(2);
+    expectBattleState(result, { playerHealth: 28, playerStatuses: { burn: 2 } });
   });
 
   it("adds enemy burnBonus to burn damage", () => {
@@ -56,26 +55,25 @@ describe("applyEnemyAbility: status", () => {
       enemyStatuses: { freezeBonus: 2 },
     });
     const result = applyEnemyAbility(state, makeDamageCard("freeze", 4), makeTexts());
-    expect(result.playerHealth).toBe(24);
-    expect(result.playerStatuses.freeze).toBe(6);
+    expectBattleState(result, { playerHealth: 24, playerStatuses: { freeze: 6 } });
   });
 
   it("Glacial Surge adds exactly one Freeze damage from turn one and never increases other damage", () => {
     const card = (damageType: "freeze" | "burn") => makeDamageCard(damageType, 4);
     for (const turn of [1, 2, 4, 20]) {
-      const state = patchBattleState({
+      const state = regressionBattle({
         currentEnemy: enemyById.frostwarden,
         turn,
-        playerHealth: 1000,
-        playerMaxHealth: 1000,
+        ...playerHealth(1000),
         roomScalingMultiplier: 1,
-        rng: () => 0.99,
       });
       const freeze = applyEnemyAbility(state, card("freeze"), []);
       const burn = applyEnemyAbility(state, card("burn"), []);
-      expect(freeze.playerHealth).toBe(998);
-      expect(freeze.playerStatuses.freeze).toBe(2);
-      expect(freeze.enemyStatuses.freezeBonus).toBe(0);
+      expectBattleState(freeze, {
+        playerHealth: 998,
+        playerStatuses: { freeze: 2 },
+        enemyStatuses: { freezeBonus: 0 },
+      });
       expect(burn.playerHealth).toBe(999);
       expect(state.playerHealth).toBe(1000);
     }
@@ -93,52 +91,43 @@ describe("applyEnemyAbility: status", () => {
 
   it("immediately triggers player stun when incoming buildup reaches threshold", () => {
     const state = patchBattleState({
-      playerHealth: 30,
-      playerMaxHealth: 30,
+      ...playerHealth(30),
       playerStatuses: { block: 0, armor: 0 },
     });
     const texts = makeTexts();
     const result = applyEnemyAbility(state, makeDamageCard("stun", 20), texts);
-    expect(result.playerStatuses.stun).toBe(0);
-    expect(result.playerCC.stunSkipTurns).toBe(1);
+    expectBattleState(result, { playerStatuses: { stun: 0 }, playerCC: { stunSkipTurns: 1 } });
     expect(texts).toContainEqual({ target: "player", kind: "notice", stat: "stun", text: "Stunned" });
   });
 
   it("Grounding prevents stun buildup when the player has block", () => {
     const state = patchBattleState({
-      playerHealth: 30,
-      playerMaxHealth: 30,
+      ...playerHealth(30),
       playerStatuses: { block: 4, armor: 0 },
       talentEffects: { blockPreventsStun: true },
     });
     const result = applyEnemyAbility(state, makeDamageCard("stun", 8), makeTexts());
-    expect(result.playerStatuses.stun).toBe(0);
-    expect(result.playerCC.stunSkipTurns).toBe(0);
+    expectBattleState(result, { playerStatuses: { stun: 0 }, playerCC: { stunSkipTurns: 0 } });
   });
 
   it("Grounding still prevents stun buildup when the hit spends the last Block", () => {
     const state = patchBattleState({
-      playerHealth: 30,
-      playerMaxHealth: 30,
+      ...playerHealth(30),
       playerStatuses: { block: 3, armor: 0 },
       talentEffects: { blockPreventsStun: true },
     });
     const result = applyEnemyAbility(state, makeDamageCard("stun", 10), makeTexts());
-    expect(result.playerStatuses.block).toBe(0);
-    expect(result.playerStatuses.stun).toBe(0);
-    expect(result.playerCC.stunSkipTurns).toBe(0);
+    expectBattleState(result, { playerStatuses: { block: 0, stun: 0 }, playerCC: { stunSkipTurns: 0 } });
   });
 
   it("immediately triggers player freeze when incoming buildup reaches threshold", () => {
     const state = patchBattleState({
-      playerHealth: 30,
-      playerMaxHealth: 30,
+      ...playerHealth(30),
       playerStatuses: { block: 0, armor: 0 },
     });
     const texts = makeTexts();
     const result = applyEnemyAbility(state, makeDamageCard("freeze", 20), texts);
-    expect(result.playerStatuses.freeze).toBe(0);
-    expect(result.playerCC.freezeSkipTurns).toBe(1);
+    expectBattleState(result, { playerStatuses: { freeze: 0 }, playerCC: { freezeSkipTurns: 1 } });
     expect(texts).toContainEqual({ target: "player", kind: "notice", stat: "freeze", text: "Frozen" });
   });
 

@@ -4,6 +4,8 @@ import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persis
 import { describe, expect, it } from "vitest";
 import * as talentBattle from "../../fixtures/talent-battle";
 import * as uniqueGearBattle from "../../fixtures/unique-gear-battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { manaPool } from "../../fixtures/battle-resources";
 
 describe("Talent battle effect persistence", () => {
   const { talents, battle } = talentBattle;
@@ -33,8 +35,7 @@ describe("Talent battle effect persistence", () => {
 
   it("Dark Recovery pays once after restoring a pending enemy-phase snapshot", () => {
     const state = battle({
-      mana: 0,
-      maxMana: 3,
+      ...manaPool(0, 3),
       talentEffects: talents("mana", "mana-arcane-wish", "mana-arcane-mending"),
     });
     const ended = endPlayerTurn(state);
@@ -42,8 +43,7 @@ describe("Talent battle effect persistence", () => {
     if (ended.kind === "haste") throw new Error("Expected an enemy phase");
     const loaded = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(ended.enemyTurnStartState)));
     const resumed = advanceToPlayerTurn({ ...loaded, rng: () => 0.99 });
-    expect(resumed.mana).toBe(4);
-    expect(resumed.flags.darkRecoveryMana).toBe(0);
+    expectBattleState(resumed, { mana: 4, flags: { darkRecoveryMana: 0 } });
     expect(advanceToPlayerTurn(resumed).mana).toBe(3);
   });
 });

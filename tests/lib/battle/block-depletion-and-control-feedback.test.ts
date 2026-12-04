@@ -8,7 +8,10 @@ import { purgeOnePlayerBenefit } from "@/lib/battle/player-purge";
 import { selectCombatSound } from "@/features/alchemy/run-loop/battle/combat-sound-selection";
 import { getCombatTextLeadingIcon } from "@/features/alchemy/shared/utils/battle";
 import type { CombatTextEvent } from "@/lib/battle";
-import { patchBattleState } from "../../fixtures/battle";
+import { withBattleState, regressionBattle } from "../../fixtures/battle";
+import { multiplyText, statusText, healText } from "../../fixtures/combat-text";
+import { expectCombatText, expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, playerHealth, manaPool } from "../../fixtures/battle-resources";
 
 describe("status multiplication and resource feedback", () => {
   it.each([
@@ -17,54 +20,43 @@ describe("status multiplication and resource feedback", () => {
   ])(
     "Cold Snap preserves attack-only bonuses and resistance under $benefit/$winterborn modifiers",
     ({ benefit, winterborn, expected }) => {
-      const state = patchBattleState({
-        enemyHealth: 100,
-        enemyMaxHealth: 100,
+      const state = regressionBattle({
+        ...enemyHealth(100),
         enemyStatuses: { freeze: 5 },
         encounterBenefits: benefit ? ["bitter-cold"] : [],
         currentEnemy: { traits: winterborn ? [{ id: "winterborn", title: "Winterborn", description: "" }] : [] },
-        rng: () => 0.99,
       });
       const texts: CombatTextEvent[] = [];
       const next = applyCardEffects(state, cardById["cold-snap"]!, texts);
       expect(next.enemyStatuses.freeze).toBe(expected);
       expect(next.enemyCC.freezeSkipTurns).toBe(0);
-      expect(texts).toContainEqual(
-        expect.objectContaining({ target: "enemy", kind: "multiply", stat: "freeze", amount: winterborn ? 3 : 7 }),
-      );
+      expectCombatText(texts, multiplyText("enemy", "freeze", winterborn ? 3 : 7));
       expect(state.enemyStatuses.freeze).toBe(5);
     },
   );
 
   it("Cold Snap's multiplication can trigger Freeze and its Block reward while immunity prevents further buildup", () => {
-    const state = patchBattleState({
-      enemyHealth: 20,
-      enemyMaxHealth: 20,
+    const state = regressionBattle({
+      ...enemyHealth(20),
       enemyStatuses: { freeze: 4 },
       talentEffects: { blockOnFreeze: 3 },
-      rng: () => 0.99,
     });
     const next = applyCardEffects(state, cardById["cold-snap"]!, []);
     expect(next.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
-    expect(next.enemyStatuses.freeze).toBe(0);
-    expect(next.playerStatuses.block).toBe(3);
-    const immune = { ...state, enemyCC: { ...state.enemyCC, cooldown: 2 } };
+    expectBattleState(next, { enemyStatuses: { freeze: 0 }, playerStatuses: { block: 3 } });
+    const immune = withBattleState(state, { enemyCC: { cooldown: 2 } });
     const prevented = applyCardEffects(immune, cardById["cold-snap"]!, []);
     expect(prevented.enemyCC).toEqual(immune.enemyCC);
-    expect(prevented.enemyStatuses.freeze).toBe(4);
-    expect(prevented.playerStatuses.block).toBe(0);
+    expectBattleState(prevented, { enemyStatuses: { freeze: 4 }, playerStatuses: { block: 0 } });
   });
 
   it("Mana Shield leaves Mana for a follow-up attack while showing its Block grant", () => {
     const card = cardById["mana-shield"]!;
     const attack = cardById.slash!;
-    const state = patchBattleState({ mana: 4, maxMana: 5, hand: [card, attack], rng: () => 0.99 });
+    const state = regressionBattle({ ...manaPool(4, 5), hand: [card, attack] });
     const result = playBattleCardResolved(state, card.id, 0);
-    expect(result.state.mana).toBe(3);
-    expect(result.state.playerStatuses.block).toBe(6);
-    expect(result.combatTexts).toContainEqual(
-      expect.objectContaining({ target: "player", kind: "status", stat: "block", amount: 6 }),
-    );
+    expectBattleState(result.state, { mana: 3, playerStatuses: { block: 6 } });
+    expectCombatText(result.combatTexts, statusText("player", "block", 6));
     const next = playBattleCardResolved(result.state, attack.id, 0).state;
     expect(next.mana).toBe(2);
     expect(next.enemyHealth).toBeLessThan(state.enemyHealth);
@@ -75,14 +67,12 @@ describe("Block depletion outside enemy hits", () => {
   it.each(["decay", "dodge", "purge"] as const)(
     "Second Wind and Resolute pay matching healing on %s depletion",
     (source) => {
-      const state = patchBattleState({
-        playerHealth: 10,
-        playerMaxHealth: 30,
+      const state = regressionBattle({
+        ...playerHealth(10, 30),
         playerStatuses: { block: 1 },
         talentEffects: computeTalentEffects({ block: ["block-depleted-heal"] }),
         gearEffects: { blockDepletedHeal: 3, dodgeSpendsPreservedBlock: source === "dodge" ? 1 : 0 },
         flags: { dodgeNextAttack: true },
-        rng: () => 0.99,
       });
       const texts: CombatTextEvent[] = [];
       const next =
@@ -93,20 +83,16 @@ describe("Block depletion outside enemy hits", () => {
             : resolveEnemyAttackHit(state, { kind: "damage", damageType: "physical", amount: 4 }, texts, {
                 canDodge: true,
               }).state;
-      expect(next.playerStatuses.block).toBe(0);
-      expect(next.playerHealth).toBe(14);
-      expect(texts).toContainEqual(
-        expect.objectContaining({ target: "player", kind: "heal", stat: "health", amount: 4 }),
-      );
+      expectBattleState(next, { playerStatuses: { block: 0 }, playerHealth: 14 });
+      expectCombatText(texts, healText("player", "health", 4));
     },
   );
 
   it.each(["decay", "dodge", "purge"] as const)("Briarward grants Thorns on %s depletion", (source) => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       playerStatuses: { block: 1 },
       gearEffects: { thornsOnBlockDepleted: 3, dodgeSpendsPreservedBlock: source === "dodge" ? 1 : 0 },
       flags: { dodgeNextAttack: true },
-      rng: () => 0.99,
     });
     const texts: CombatTextEvent[] = [];
     const next =
@@ -117,42 +103,32 @@ describe("Block depletion outside enemy hits", () => {
           : resolveEnemyAttackHit(state, { kind: "damage", damageType: "physical", amount: 4 }, texts, {
               canDodge: true,
             }).state;
-    expect(next.playerStatuses.block).toBe(0);
-    expect(next.playerStatuses.thorns).toBe(3);
-    expect(texts).toContainEqual(
-      expect.objectContaining({ target: "player", kind: "status", stat: "thorns", amount: 3 }),
-    );
+    expectBattleState(next, { playerStatuses: { block: 0, thorns: 3 } });
+    expectCombatText(texts, statusText("player", "thorns", 3));
   });
 
   it("partial depletion and Winter's Credit payment cannot pay depletion rewards", () => {
     const card = cardById.frostbolt!;
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card],
       mana: 0,
-      playerHealth: 10,
-      playerMaxHealth: 30,
+      ...playerHealth(10, 30),
       playerStatuses: { block: 3 },
       talentEffects: { blockDepletedHeal: 2 },
       gearEffects: { thornsOnBlockDepleted: 3, blockPaysFreezeMana: 1 },
-      rng: () => 0.99,
     });
     const partial = advanceToPlayerTurn(state);
-    expect(partial.playerStatuses.block).toBe(2);
-    expect(partial.playerHealth).toBe(10);
-    expect(partial.playerStatuses.thorns).toBe(0);
+    expectBattleState(partial, { playerStatuses: { block: 2, thorns: 0 }, playerHealth: 10 });
     const paid = playBattleCardResolved(state, card.id, 0).state;
-    expect(paid.playerStatuses.block).toBe(0);
-    expect(paid.playerHealth).toBe(10);
+    expectBattleState(paid, { playerStatuses: { block: 0 }, playerHealth: 10 });
     expect(paid.playerStatuses).toMatchObject({ forge: 0, thorns: 0 });
   });
 
   it("fatal retaliation from depletion healing stops Laughing Guard's counterattack", () => {
-    const state = patchBattleState({
-      playerHealth: 1,
-      playerMaxHealth: 30,
+    const state = regressionBattle({
+      ...playerHealth(1, 30),
       playerStatuses: { block: 1 },
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       roomScalingMultiplier: 4,
       currentEnemy: {
         traits: [
@@ -164,20 +140,18 @@ describe("Block depletion outside enemy hits", () => {
       talentEffects: { blockDepletedHeal: 2 },
       gearEffects: { dodgeSpendsPreservedBlock: 1 },
       flags: { dodgeNextAttack: true },
-      rng: () => 0.99,
     });
     const next = resolveEnemyAttackHit(state, { kind: "damage", damageType: "physical", amount: 4 }, [], {
       canDodge: true,
     }).state;
-    expect(next.playerHealth).toBe(0);
-    expect(next.enemyHealth).toBe(97);
+    expectBattleState(next, { playerHealth: 0, enemyHealth: 97 });
   });
 });
 
 it.each(["stun", "freeze"] as const)(
   "player control immunity feedback explains blocked %s buildup while preserving Health damage",
   (damageType) => {
-    const state = patchBattleState({ playerCC: { cooldown: 2 }, rng: () => 0.99 });
+    const state = regressionBattle({ playerCC: { cooldown: 2 } });
     const texts: CombatTextEvent[] = [];
     const next = resolveEnemyAttackHit(state, { kind: "damage", damageType, amount: 3 }, texts, {
       canDodge: true,
@@ -191,7 +165,7 @@ it.each(["stun", "freeze"] as const)(
     expect(selectCombatSound(notice ? [notice] : [], false)).toBeUndefined();
     const blockedTexts: CombatTextEvent[] = [];
     resolveEnemyAttackHit(
-      { ...state, playerStatuses: { ...state.playerStatuses, block: 10 } },
+      withBattleState(state, { playerStatuses: { block: 10 } }),
       { kind: "damage", damageType, amount: 3 },
       blockedTexts,
       { canDodge: true },

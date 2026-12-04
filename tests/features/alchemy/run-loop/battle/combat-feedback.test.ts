@@ -9,6 +9,7 @@ import {
   SHAKE_DURATION_MS,
 } from "@/lib/game-constants";
 import { createCombatFeedback, createCombatFeedbackState } from "@/features/alchemy/run-loop/battle/combat-feedback";
+import { damageText, healText, statusText } from "../../../../fixtures/combat-text";
 
 function makeFeedback() {
   const store = createStore(createCombatFeedbackState);
@@ -27,7 +28,7 @@ function makeFeedback() {
   };
 }
 
-const hit = [{ target: "enemy", kind: "damage", stat: "physical", amount: 5 }] as const;
+const hit = [damageText("enemy", "physical", 5)] as const;
 
 describe("combat feedback lifetime", () => {
   beforeEach(() => vi.useFakeTimers());
@@ -175,7 +176,7 @@ describe("independent combat feedback launches", () => {
     feedback.store.subscribe((state) => {
       if (!admitted && state.floatingCombatBursts.length) {
         admitted = true;
-        feedback.showCombatTexts([{ target: "enemy", kind: "heal", stat: "health", amount: 8 }]);
+        feedback.showCombatTexts([healText("enemy", "health", 8)]);
       }
     });
     feedback.showCombatTexts([...hit]);
@@ -199,8 +200,8 @@ describe("independent combat feedback launches", () => {
     const feedback = makeFeedback();
     feedback.showCombatTexts([
       ...hit,
-      { target: "enemy", kind: "heal", stat: "health", amount: 8 },
-      { target: "enemy", kind: "status", stat: "block", amount: 6 },
+      healText("enemy", "health", 8),
+      statusText("enemy", "block", 6),
       { target: "enemy", kind: "notice", stat: "freeze", text: "Frozen" },
     ]);
     const entries = feedback.store.getState().floatingCombatBursts[0]!.entries;
@@ -253,16 +254,8 @@ describe("independent combat feedback launches", () => {
     const feedback = makeFeedback();
     const events = [
       { target: "enemy", kind: "notice", stat: "burn", text: "", signal: "reaction", reactionId: "frostfire" },
-      {
-        target: "enemy",
-        kind: "damage",
-        stat: "burn",
-        amount: 12,
-        additive: false,
-        reactionId: "frostfire",
-        feedback: "secondary",
-      },
-      { target: "enemy", kind: "damage", stat: "freeze", amount: 8, feedback: "primary" },
+      damageText("enemy", "burn", 12, { additive: false, reactionId: "frostfire", feedback: "secondary" }),
+      damageText("enemy", "freeze", 8, { feedback: "primary" }),
     ] as const;
     feedback.showCombatTexts([...events]);
     const group = feedback.store.getState().reactionAnnouncements[0]!;
@@ -323,8 +316,8 @@ it("finishes a six-hit mixed burst within two seconds without retargeting launch
       const oldIDs = new Set(before.map((entry) => entry.id));
       feedback.showCombatTexts([
         { ...hit[0], stat: index % 2 ? "burn" : "physical", additive: false },
-        { target: "enemy", kind: "heal", stat: "health", amount: 4, additive: false },
-        { target: "enemy", kind: "damage", stat: "block", amount: 3, additive: false },
+        healText("enemy", "health", 4, { additive: false }),
+        damageText("enemy", "block", 3, { additive: false }),
       ]);
       const after = feedback.store.getState().floatingCombatBursts.flatMap((burst) => burst.entries);
       for (const old of active) expect(after.find((entry) => entry.id === old.id)?.presentation).toBe(old.presentation);

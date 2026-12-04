@@ -8,19 +8,12 @@ import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persis
 import { BattleCardSchema } from "@/lib/validation/save-schemas/battle-card-schemas";
 import { validateCardDescriptionParity } from "@/lib/content-validation/card-parity";
 import { applyNumericCorruption, getEditableCorruptionTargets } from "@/lib/corruption/numeric";
-import { patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { regressionBattle, type BattleStatePatch } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, enemyHealth, manaPool } from "../../fixtures/battle-resources";
 
 function battle(patch: BattleStatePatch = {}) {
-  return patchBattleState({
-    enemyHealth: 200,
-    enemyMaxHealth: 200,
-    playerHealth: 5,
-    playerMaxHealth: 40,
-    mana: 3,
-    maxMana: 3,
-    rng: () => 0.99,
-    ...patch,
-  });
+  return regressionBattle({ ...enemyHealth(200), ...playerHealth(5, 40), ...manaPool(3), ...patch });
 }
 
 function play(state: ReturnType<typeof battle>, id: string) {
@@ -44,8 +37,7 @@ describe("one-Mana card tradeoffs", () => {
       flags: { playNextCardTwice: true },
     });
     const next = play(initial, "prayer");
-    expect(next.mana).toBe(2);
-    expect(next.playerHealth).toBe(11);
+    expectBattleState(next, { mana: 2, playerHealth: 11 });
     expect(next.exhausted.filter((card) => card.id === "prayer")).toHaveLength(1);
     expect(next.playerStatuses.forge).toBe(1);
     expect(next.hand).toHaveLength(1);
@@ -58,8 +50,7 @@ describe("one-Mana card tradeoffs", () => {
       talentEffects: computeTalentEffects({ wish: ["wish-mana", "wish-health"], gold: ["gold-on-wish"] }),
     });
     const played = play(initial, "stargaze");
-    expect(played.mana).toBe(3);
-    expect(played.enemyHealth).toBe(199);
+    expectBattleState(played, { mana: 3, enemyHealth: 199 });
     expect(played.wishOptions).toHaveLength(3);
     expect(played.gold).toBe(0);
     expect(played.pendingTurnStartEffects).toHaveLength(0);
@@ -73,19 +64,19 @@ describe("one-Mana card tradeoffs", () => {
       flags: { nextHitCrit: true },
     });
     const burned = applyWishEffect(initial, cardById.wish!, 1, []);
-    expect(burned.enemyHealth).toBe(198);
-    expect(burned.enemyStatuses.burn).toBe(2);
-    expect(burned.enemyMitigation.armor).toBe(2);
-    expect(burned.flags.nextHitCrit).toBe(true);
+    expectBattleState(burned, {
+      enemyHealth: 198,
+      enemyStatuses: { burn: 2 },
+      enemyMitigation: { armor: 2 },
+      flags: { nextHitCrit: true },
+    });
     const gear = applyWishEffect(
       battle({ gearEffects: { burnOnWish: 2 }, enemyStatuses: { burn: 1 }, flags: { nextHitCrit: true } }),
       cardById.wish!,
       1,
       [],
     );
-    expect(gear.enemyHealth).toBe(198);
-    expect(gear.enemyStatuses.burn).toBe(3);
-    expect(gear.flags.nextHitCrit).toBe(true);
+    expectBattleState(gear, { enemyHealth: 198, enemyStatuses: { burn: 3 }, flags: { nextHitCrit: true } });
   });
 
   it("Bread restores Health immediately and does not queue future healing", () => {
@@ -102,16 +93,13 @@ describe("one-Mana card tradeoffs", () => {
 
   it("Ray of Frost deals both Freeze hits immediately while Venom Arrow resolves one random-type hit", () => {
     const ray = play(battle(), "ray-of-frost");
-    expect(ray.enemyHealth).toBe(198);
-    expect(ray.enemyStatuses.freeze).toBe(2);
+    expectBattleState(ray, { enemyHealth: 198, enemyStatuses: { freeze: 2 } });
     expect(ray.pendingTurnStartEffects).toHaveLength(0);
     expect(advanceToPlayerTurn(ray).enemyHealth).toBe(198);
     const shot = play(battle(), "venom-arrow");
-    expect(shot.enemyHealth).toBe(198);
-    expect(shot.enemyStatuses.poison).toBe(0);
+    expectBattleState(shot, { enemyHealth: 198, enemyStatuses: { poison: 0 } });
     const delayed = advanceToPlayerTurn(shot);
-    expect(delayed.enemyHealth).toBe(198);
-    expect(delayed.enemyStatuses.poison).toBe(0);
+    expectBattleState(delayed, { enemyHealth: 198, enemyStatuses: { poison: 0 } });
   });
 
   it("Powerful Wish upgrades repeated immediate effects and implicit single-card draws", () => {

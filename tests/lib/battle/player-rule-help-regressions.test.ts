@@ -9,11 +9,13 @@ import { tryTriggerEnemyFreeze } from "@/lib/battle/damage-status-riders";
 import { applyWishEffect, chooseWishCard } from "@/lib/battle/wish";
 import { cardById, computeTalentEffects, getTalentsForKeyword, keywordDefinitions } from "@/lib/game-data";
 import { MAX_HAND_SIZE } from "@/lib/game-constants";
-import { makeTestCard, regressionBattle } from "../../fixtures/battle";
+import { withBattleState, makeTestCard, regressionBattle } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, playerHealth } from "../../fixtures/battle-resources";
 
 describe("player rule help matches consequential combat behavior", () => {
   it("describes a prepared critical strike as one hit rather than a whole multi-hit card", () => {
-    const state = regressionBattle({ enemyHealth: 100, enemyMaxHealth: 100, flags: { nextHitCrit: true } });
+    const state = regressionBattle({ ...enemyHealth(100), flags: { nextHitCrit: true } });
     const texts: CombatTextEvent[] = [];
     const hit = applyCardEffects(state, cardById["ray-of-frost"]!, texts, {
       origin: "played-card",
@@ -28,19 +30,15 @@ describe("player rule help matches consequential combat behavior", () => {
 
   it("describes prepared Leech as one hit rather than a whole multi-hit card", () => {
     const state = regressionBattle({
-      playerHealth: 10,
-      playerMaxHealth: 30,
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...playerHealth(10, 30),
+      ...enemyHealth(100),
       flags: { nextHitLeech: true },
     });
     const hit = applyCardEffects(state, cardById["ray-of-frost"]!, [], {
       origin: "played-card",
       manaAtStart: state.mana,
     });
-    expect(hit.enemyHealth).toBe(98);
-    expect(hit.playerHealth).toBe(11);
-    expect(hit.flags.nextHitLeech).toBe(false);
+    expectBattleState(hit, { enemyHealth: 98, playerHealth: 11, flags: { nextHitLeech: false } });
     expect(augmentDefinitions.nextHitLeech.description).toContain("next card hit");
   });
 
@@ -48,8 +46,7 @@ describe("player rule help matches consequential combat behavior", () => {
     const source = cardById["ray-of-frost"]!;
     const card = getTransmutationVariants(source, "physical", [source])[0]!.result;
     const state = regressionBattle({
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       flags: { nextPhysicalDealsBleed: true },
       talentEffects: computeTalentEffects({ bleed: ["bleed-physical-bonus"] }),
     });
@@ -57,8 +54,7 @@ describe("player rule help matches consequential combat behavior", () => {
       origin: "played-card",
       manaAtStart: state.mana,
     });
-    expect(hit.enemyHealth).toBe(97);
-    expect(hit.enemyStatuses.bleed).toBe(1);
+    expectBattleState(hit, { enemyHealth: 97, enemyStatuses: { bleed: 1 } });
     expect(augmentDefinitions.nextPhysicalDealsBleed.description).toContain("next Physical hit");
     expect(getTalentsForKeyword("bleed").find((talent) => talent.id === "bleed-physical-bonus")?.description).toContain(
       "next Physical hit",
@@ -66,13 +62,10 @@ describe("player rule help matches consequential combat behavior", () => {
   });
 
   it("explains why an injured hero does not Freeze or Stun at half current Health", () => {
-    const state = regressionBattle({ playerHealth: 8, playerMaxHealth: 30, playerStatuses: { stun: 4, freeze: 4 } });
+    const state = regressionBattle({ ...playerHealth(8, 30), playerStatuses: { stun: 4, freeze: 4 } });
     const next = resolvePlayerCrowdControlTriggers(state, []);
     expect(next.playerCC).toMatchObject({ stunSkipTurns: 0, freezeSkipTurns: 0 });
-    const stunned = resolvePlayerCrowdControlTriggers(
-      { ...state, playerStatuses: { ...state.playerStatuses, stun: 15 } },
-      [],
-    );
+    const stunned = resolvePlayerCrowdControlTriggers(withBattleState(state, { playerStatuses: { stun: 15 } }), []);
     expect(stunned.playerCC.stunSkipTurns).toBe(1);
     for (const keyword of ["stun", "freeze"] as const) {
       expect(keywordDefinitions[keyword].description).toContain("hero's maximum Health");
@@ -81,7 +74,7 @@ describe("player rule help matches consequential combat behavior", () => {
   });
 
   it("preserves Forge after damage it boosts", () => {
-    const state = regressionBattle({ playerStatuses: { forge: 3 }, enemyHealth: 100, enemyMaxHealth: 100 });
+    const state = regressionBattle({ playerStatuses: { forge: 3 }, ...enemyHealth(100) });
     const holy = applyCardEffects(state, cardById.tithe!, []);
     expect(holy.playerStatuses.forge).toBe(3);
     const physical = applyCardEffects(holy, cardById.slash!, []);
@@ -104,8 +97,7 @@ describe("player rule help matches consequential combat behavior", () => {
   it("describes threshold talents as percentage points rather than a relative ten-percent reduction", () => {
     const talents = computeTalentEffects({ stun: ["stun-threshold"], freeze: ["freeze-threshold"] });
     const state = regressionBattle({
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       enemyStatuses: { stun: 40, freeze: 40 },
       talentEffects: talents,
     });

@@ -5,23 +5,12 @@ import { detonateEnemyStatuses } from "@/lib/battle/dot-resolve";
 import { prepareCombatFeedback } from "@/features/alchemy/run-loop/battle/combat-feedback-model";
 import { consolidateCombatBursts } from "@/features/alchemy/run-loop/battle/combat-feedback-merge";
 import { combatTextLane } from "@/features/alchemy/run-loop/battle/combat-feedback-motion";
-import { makeTestCard, regressionBattle } from "../../../../fixtures/battle";
+import { regressionBattle } from "../../../../fixtures/battle";
+import { makeEffectCard } from "../../../../fixtures/cards";
+import { damageText } from "../../../../fixtures/combat-text";
 
-const direct: CombatTextEvent = {
-  target: "enemy",
-  kind: "damage",
-  stat: "burn",
-  amount: 8,
-  feedback: "primary",
-};
-const detonation: CombatTextEvent = {
-  target: "enemy",
-  kind: "damage",
-  stat: "burn",
-  amount: 38,
-  detonation: true,
-  feedback: "secondary",
-};
+const direct: CombatTextEvent = damageText("enemy", "burn", 8, { feedback: "primary" });
+const detonation: CombatTextEvent = damageText("enemy", "burn", 38, { detonation: true, feedback: "secondary" });
 const prepare = (events: CombatTextEvent[], action = 1, now = 0) => prepareCombatFeedback(events, action, now, 1100);
 const entries = (events: CombatTextEvent[]) => prepare(events).bursts.flatMap((burst) => burst.entries);
 
@@ -33,7 +22,7 @@ describe("detonation combat feedback", () => {
     const texts: CombatTextEvent[] = [];
     const result = applyCardEffects(
       state,
-      makeTestCard({ effects: [{ kind: "damage", damageType: "burn", amount: 8, detonateAllBurn: true }] }),
+      makeEffectCard({ kind: "damage", damageType: "burn", amount: 8, detonateAllBurn: true }),
       texts,
       { manaAtStart: state.mana, origin: "played-card" },
     );
@@ -71,7 +60,7 @@ describe("detonation combat feedback", () => {
     const texts: CombatTextEvent[] = [];
     const result = applyCardEffects(
       state,
-      makeTestCard({ effects: [{ kind: "damage", damageType: "burn", amount: 8, detonateAllBurn: true }] }),
+      makeEffectCard({ kind: "damage", damageType: "burn", amount: 8, detonateAllBurn: true }),
       texts,
       { manaAtStart: state.mana, origin: "played-card" },
     );
@@ -124,7 +113,7 @@ describe("detonation combat feedback", () => {
       const texts: CombatTextEvent[] = [];
       const result = applyCardEffects(
         state,
-        makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 8, detonateAllBurn: true }] }),
+        makeEffectCard({ kind: "damage", damageType: "physical", amount: 8, detonateAllBurn: true }),
         texts,
         { manaAtStart: state.mana, origin: "played-card" },
       );

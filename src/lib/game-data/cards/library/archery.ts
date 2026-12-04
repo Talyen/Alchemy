@@ -1,4 +1,4 @@
-import { chance, damage } from "../card-effects";
+import { gainGold, chance, damage } from "../card-effects";
 import type { BattleCard } from "../../types";
 import { effectsCard } from "../card-builders";
 
@@ -11,7 +11,7 @@ export const archeryCards: BattleCard[] = [
   effectsCard("serrated-arrowhead", [damage("bleed", 2)], { tags: ["archery"] }),
   effectsCard("concussive-shot", [damage("stun", 1), { kind: "halve-next-enemy-attack" }], { tags: ["archery"] }),
   effectsCard("lightning-arrow", [damage("nature", 3)], { tags: ["archery"] }),
-  effectsCard("bounty-shot", [damage("physical", 2), chance(0.1, [{ kind: "gain-gold", amount: 4 }])], {
+  effectsCard("bounty-shot", [damage("physical", 2), chance(0.1, [gainGold(4)])], {
     tags: ["archery"],
   }),
   effectsCard("sap-arrow", [damage("nature", 2, { lifesteal: true })], { tags: ["archery"] }),

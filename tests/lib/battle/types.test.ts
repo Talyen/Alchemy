@@ -4,11 +4,13 @@ import { describe, expect, it } from "vitest";
 import { addPlayerStatus, setEnemyStatus, setPlayerStatus } from "@/lib/battle/status-state";
 import { gainMana } from "@/lib/battle/resource-state";
 import { resolvePlayerHealing, applyPlayerHealing } from "@/lib/battle/health-state";
-import { makeTestBattleState, patchBattleState } from "../../fixtures/battle";
+import { withBattleState, makeTestBattleState, patchBattleState } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, manaPool } from "../../fixtures/battle-resources";
 
 describe("unchanged battle writes", () => {
   it("reuses state for unchanged status, flag, capped Mana and Health writes", () => {
-    const state = makeTestBattleState({ playerHealth: 30, playerMaxHealth: 30, mana: 3, maxMana: 3 });
+    const state = makeTestBattleState({ ...playerHealth(30), ...manaPool(3) });
     expect(setPlayerStatus(state, "block", state.playerStatuses.block)).toBe(state);
     expect(addPlayerStatus(state, "block", 0)).toBe(state);
     expect(setEnemyStatus(state, "burn", state.enemyStatuses.burn)).toBe(state);
@@ -30,8 +32,7 @@ describe("unchanged battle writes", () => {
 
   it("still converts healing overflow to Block at full Health", () => {
     const state = patchBattleState({
-      playerHealth: 30,
-      playerMaxHealth: 30,
+      ...playerHealth(30),
       talentEffects: { overhealToBlockRatio: 0.5 },
     });
     const healing = resolvePlayerHealing(state, 10, true);
@@ -47,15 +48,13 @@ describe("unchanged battle writes", () => {
       trinketEffects: { ironwoodBucklerThornsOnBlock: 3 },
     });
     const block = addPlayerStatus(state, "block", 1);
-    expect(block.playerStatuses.block).toBe(3);
-    expect(block.playerStatuses.thorns).toBe(3);
+    expectBattleState(block, { playerStatuses: { block: 3, thorns: 3 } });
     const forge = addPlayerStatus(state, "forge", 1);
     expect(forge.uniqueGear.everkeenReady).toBe(true);
     const moreForge = addPlayerStatus(forge, "forge", 1);
     expect(moreForge.playerStatuses.forge).toBe(2);
     expect(moreForge.uniqueGear).toBe(forge.uniqueGear);
-    expect(state.playerStatuses.block).toBe(0);
-    expect(state.uniqueGear.everkeenReady).toBe(false);
+    expectBattleState(state, { playerStatuses: { block: 0 }, uniqueGear: { everkeenReady: false } });
   });
 
   it("compares secondary flag writes after preserving the unspent card discount", () => {
@@ -79,22 +78,18 @@ describe("applyPlayerHealing", () => {
       deathsDoorTriggeredTurn: 3,
     });
     const next = applyPlayerHealing(state, 5);
-    expect(next.playerHealth).toBe(6);
-    expect(next.deathsDoorActive).toBe(true);
-    expect(next.deathsDoorTriggeredTurn).toBe(3);
+    expectBattleState(next, { playerHealth: 6, deathsDoorActive: true, deathsDoorTriggeredTurn: 3 });
   });
 
   it("converts overhealing to block if overhealToBlockRatio talent is active", () => {
     const state = patchBattleState({
-      playerHealth: 25,
-      playerMaxHealth: 30,
+      ...playerHealth(25, 30),
       playerStatuses: { block: 2 },
       talentEffects: { overhealToBlockRatio: 0.5 },
     });
 
     const next = applyPlayerHealing(state, 15, true);
-    expect(next.playerHealth).toBe(30);
-    expect(next.playerStatuses.block).toBe(7);
+    expectBattleState(next, { playerHealth: 30, playerStatuses: { block: 7 } });
   });
 });
 
@@ -110,16 +105,12 @@ describe("resolveSecondaryAction", () => {
   it("keeps newly earned cost reduction and ordinary reaction flags across nested non-card effects", () => {
     const state = makeTestBattleState({ flags: { nextCardCostReduction: 2, nextHitCrit: true } });
     const result = resolveSecondaryAction(state, "companion", (outer) =>
-      resolveSecondaryAction(outer, "reward", (inner) => ({
-        ...inner,
-        flags: { ...inner.flags, nextCardCostReduction: 3, darkRecoveryMana: 1 },
-      })),
+      resolveSecondaryAction(outer, "reward", (inner) =>
+        withBattleState(inner, { flags: { nextCardCostReduction: 3, darkRecoveryMana: 1 } }),
+      ),
     );
-    expect(result.flags.nextCardCostReduction).toBe(3);
-    expect(result.flags.nextHitCrit).toBe(true);
-    expect(result.flags.darkRecoveryMana).toBe(1);
-    expect(state.flags.nextCardCostReduction).toBe(2);
-    expect(state.flags.darkRecoveryMana).toBe(0);
+    expectBattleState(result, { flags: { nextCardCostReduction: 3, nextHitCrit: true, darkRecoveryMana: 1 } });
+    expectBattleState(state, { flags: { nextCardCostReduction: 2, darkRecoveryMana: 0 } });
   });
 
   it("makes card bonuses ineligible without changing the underlying flags", () => {
@@ -133,8 +124,7 @@ describe("resolveSecondaryAction", () => {
     });
     expect(observedInside).toEqual({ crit: false, twice: false });
 
-    expect(result.flags.nextHitCrit).toBe(true);
-    expect(result.flags.playNextCardTwice).toBe(true);
+    expectBattleState(result, { flags: { nextHitCrit: true, playNextCardTwice: true } });
   });
 
   it("marks first-card bonuses ineligible to secondary actions", () => {

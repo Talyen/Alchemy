@@ -5,8 +5,11 @@ import { applyCleanseHeals } from "@/lib/battle/status-player";
 import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
 import { computeTalentEffects } from "@/lib/game-data";
 import { describe, expect, it } from "vitest";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { makeTestCard } from "../../fixtures/cards";
 import * as talentBattle from "../../fixtures/talent-battle";
+import { withBattleState } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("Talent talent status rewards", () => {
   const { talents, battle, attack, play } = talentBattle;
@@ -21,8 +24,7 @@ describe("Talent talent status rewards", () => {
       });
       expect(applyLeechHealing(state, 10, []).playerHealth).toBe(21);
       expect(
-        applyLeechHealing({ ...state, enemyStatuses: { ...state.enemyStatuses, poison: 2, bleed: 2 } }, 10, [])
-          .playerHealth,
+        applyLeechHealing(withBattleState(state, { enemyStatuses: { poison: 2, bleed: 2 } }), 10, []).playerHealth,
       ).toBe(21);
     },
   );
@@ -46,7 +48,7 @@ describe("Talent talent status rewards", () => {
     expect(tickEnemyStatuses(state, []).hand.map((card) => card.id)).toEqual(["drawn"]);
     expect(detonateEnemyStatuses(state, ["bleed"], []).hand.map((card) => card.id)).toEqual(["drawn"]);
     const direct = resolveFollowUpHit(
-      { ...state, enemyStatuses: { ...state.enemyStatuses, bleed: 0 } },
+      withBattleState(state, { enemyStatuses: { bleed: 0 } }),
       { source: "player-follow-up", damageType: "bleed", amount: 2 },
       [],
     );
@@ -54,7 +56,7 @@ describe("Talent talent status rewards", () => {
   });
 
   it("Clean Slate cannot recursively cleanse through Cleansing Status healing", () => {
-    const card = makeTestCard({ id: "heal", effects: [{ kind: "heal", amount: 2 }] });
+    const card = makeTestCard({ id: "heal", effects: [cardEffect.heal(2)] });
     const state = battle({
       talentEffects: talents("health", "health-campfire", "health-max-2"),
       playerStatuses: { poison: 3, bleed: 3, burn: 3 },
@@ -83,11 +85,10 @@ describe("Talent talent status rewards", () => {
     const leech = makeTestCard({
       id: "leech",
       cost: 1,
-      effects: [{ kind: "damage", damageType: "physical", amount: 4, lifesteal: true }],
+      effects: [cardEffect.damage("physical", 4, { lifesteal: true })],
     });
     const after = play(state, leech);
-    expect(after.playerHealth).toBe(30);
-    expect(after.mana).toBe(1);
+    expectBattleState(after, { playerHealth: 30, mana: 1 });
     expect([after.playerStatuses.poison, after.playerStatuses.bleed].filter((value) => value === 0)).toHaveLength(1);
   });
 });

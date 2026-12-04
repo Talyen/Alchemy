@@ -6,7 +6,9 @@ import {
   getEnemyDamageMultiplier,
 } from "@/lib/battle/status-helpers";
 import type { CombatTextEvent } from "@/lib/battle";
-import { patchBattleState } from "../../fixtures/battle";
+import { withBattleState, patchBattleState } from "../../fixtures/battle";
+import { statusText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 it("status decay expires the final Block stack, rounds halves upward, and always decays at least one Poison stack", () => {
   expect(decayHalvedStatus(1)).toBe(0);
@@ -31,9 +33,9 @@ it("enemy damage multipliers combines native vulnerabilities and one ward with l
   const nativeAndWard = 1.3 * 0.5;
   expect(getEnemyDamageMultiplier(state, "holy")).toBe(nativeAndWard);
   expect(getEnemyDamageMultiplier(state, "physical")).toBe(1);
-  const controlled = { ...state, enemyCC: { ...state.enemyCC, stunSkipTurns: 1, freezeSkipTurns: 1 } };
+  const controlled = withBattleState(state, { enemyCC: { stunSkipTurns: 1, freezeSkipTurns: 1 } });
   expect(getEnemyDamageMultiplier(controlled, "holy")).toBe(nativeAndWard * 2);
-  const replaced = { ...controlled, currentEnemy: { ...controlled.currentEnemy, traits: [] } };
+  const replaced = withBattleState(controlled, { currentEnemy: { traits: [] } });
   expect(getEnemyDamageMultiplier(replaced, "holy")).toBe(2);
   expect(getEnemyDamageMultiplier(state, "holy")).toBe(nativeAndWard);
 });
@@ -61,12 +63,11 @@ describe("Armor decay", () => {
     });
     const texts: CombatTextEvent[] = [];
     const broken = decayArmorAfterDamage(state, 3, "player", texts);
-    expect(broken.playerStatuses.armor).toBe(0);
-    expect(broken.playerStatuses.block).toBe(6);
-    expect(texts).toEqual([{ target: "player", kind: "status", stat: "block", amount: 6 }]);
+    expectBattleState(broken, { playerStatuses: { armor: 0, block: 6 } });
+    expect(texts).toEqual([statusText("player", "block", 6)]);
     expect(decayArmorAfterDamage(broken, 3, "player", texts)).toBe(broken);
     expect(texts).toHaveLength(1);
-    const intact = { ...state, playerStatuses: { ...state.playerStatuses, armor: 5 } };
+    const intact = withBattleState(state, { playerStatuses: { armor: 5 } });
     expect(decayArmorAfterDamage(intact, 3, "player").playerStatuses.block).toBe(0);
   });
 
@@ -77,7 +78,6 @@ describe("Armor decay", () => {
     );
     const defeated = { ...state, playerHealth: 0 };
     const result = decayArmorAfterDamage(defeated, 3, "player");
-    expect(result.playerStatuses.armor).toBe(0);
-    expect(result.playerStatuses.block).toBe(0);
+    expectBattleState(result, { playerStatuses: { armor: 0, block: 0 } });
   });
 });

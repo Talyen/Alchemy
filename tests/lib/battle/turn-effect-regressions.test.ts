@@ -3,16 +3,15 @@ import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
 import { cardById } from "@/lib/game-data";
-import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { withBattleState, regressionBattle, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { playerHealth } from "../../fixtures/battle-resources";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { makeEffectCard } from "../../fixtures/cards";
 
 describe("card costs and turn-start effects", () => {
   it("pays a corrupted card's Health cost despite Aetherward", () => {
-    const card = makeTestCard({
-      effects: [
-        { kind: "lose-health", amount: 2 },
-        { kind: "heal", amount: 4 },
-      ],
-    });
+    const card = makeEffectCard(cardEffect.loseHealth(2), cardEffect.heal(4));
     const state = patchBattleState({
       hand: [card],
       playerHealth: 10,
@@ -31,37 +30,32 @@ describe("card costs and turn-start effects", () => {
       playerStatuses: { poison: 3 },
     });
     const result = playBattleCardResolved(state, card.id, 0).state;
-    expect(result.playerHealth).toBe(10);
-    expect(result.enemyHealth).toBe(29);
-    expect(result.enemyStatuses.burn).toBe(1);
+    expectBattleState(result, { playerHealth: 10, enemyHealth: 29, enemyStatuses: { burn: 1 } });
     expect(result.playerStatuses).toMatchObject({ poison: 0, burn: 0 });
   });
 
   it("Bread no longer queues a delayed healing pulse", () => {
     const card = cardById.bread!;
-    const state = patchBattleState({ hand: [card], playerHealth: 10, playerMaxHealth: 14 });
+    const state = patchBattleState({ hand: [card], ...playerHealth(10, 14) });
     const eaten = playBattleCardResolved(state, card.id, 0).state;
     expect(eaten.playerHealth).toBe(14);
     expect(eaten.pendingTurnStartEffects).toHaveLength(0);
-    const result = advanceToPlayerTurn({
-      ...eaten,
-      playerStatuses: { ...eaten.playerStatuses, poison: 3 },
-      talentEffects: { ...eaten.talentEffects, cleanseOnCardOverheal: true },
-    });
+    const result = advanceToPlayerTurn(
+      withBattleState(eaten, { playerStatuses: { poison: 3 }, talentEffects: { cleanseOnCardOverheal: true } }),
+    );
     expect(result.playerStatuses.poison).toBe(3);
   });
 
   it.each(["scheduled damage", "Mask"])("cancels a queued Wish after a %s kill", (source) => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       deck: [makeTestCard()],
-      rng: () => 0.99,
       enemyHealth: 1,
       playerStatuses: { poison: source === "Mask" ? 2 : 0 },
       trinketEffects: { plagueDoctorPoisonCleanse: source === "Mask" ? 2 : 0 },
       talentEffects: { goldOnWish: 5 },
       pendingTurnStartEffects: [
-        { remainingTurns: 1, effects: [{ kind: "damage", damageType: "physical", amount: 10 }] },
-        { remainingTurns: 1, effects: [{ kind: "wish", amount: 1 }] },
+        { remainingTurns: 1, effects: [cardEffect.damage("physical", 10)] },
+        { remainingTurns: 1, effects: [cardEffect.wish(1)] },
       ],
     });
     const result = advanceToPlayerTurn(state);
@@ -78,7 +72,6 @@ describe("card costs and turn-start effects", () => {
       talentEffects: { poisonLeechChance: 100 },
     });
     const result = tickEnemyStatuses(state, []);
-    expect(result.enemyHealth).toBe(0);
-    expect(result.playerHealth).toBe(10);
+    expectBattleState(result, { enemyHealth: 0, playerHealth: 10 });
   });
 });

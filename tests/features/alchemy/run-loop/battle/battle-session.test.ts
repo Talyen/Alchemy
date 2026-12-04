@@ -17,6 +17,7 @@ import type { BattleControllerContext } from "@/features/alchemy/run-loop/battle
 import { createBattleCapabilities } from "@/features/alchemy/shared/stores/commands/battle-commands";
 import { defaultGameSession } from "@/app/application-session";
 import { readRunRevision } from "@/features/alchemy/shared/stores/session/run-reads";
+import { damageText } from "../../../../fixtures/combat-text";
 
 function makeSession() {
   const playback = new PlaybackLifetime();
@@ -154,10 +155,9 @@ describe("createBattleSession", () => {
   });
 
   it("resetBattleSession clears portrait impact cues", () => {
-    battlePresentation.getState().showCombatTexts([
-      { target: "player", kind: "damage", stat: "physical", amount: 5 },
-      { target: "enemy", kind: "damage", stat: "physical", amount: 5 },
-    ]);
+    battlePresentation
+      .getState()
+      .showCombatTexts([damageText("player", "physical", 5), damageText("enemy", "physical", 5)]);
     expect(battlePresentation.getState().playerImpactCue).not.toBeNull();
     expect(battlePresentation.getState().enemyImpactCue).not.toBeNull();
     const { session } = makeSession();
@@ -168,7 +168,7 @@ describe("createBattleSession", () => {
 
   it("resetBattleSession clears floating combat texts", async () => {
     vi.useFakeTimers();
-    battlePresentation.getState().showCombatTexts([{ target: "enemy", kind: "damage", stat: "health", amount: 5 }]);
+    battlePresentation.getState().showCombatTexts([damageText("enemy", "health", 5)]);
     await vi.advanceTimersByTimeAsync(0);
     expect(battlePresentation.getState().floatingCombatBursts).toHaveLength(1);
 

@@ -4,33 +4,30 @@ import type { CombatTextEvent, NumericCombatTextEvent } from "@/lib/battle";
 import { applyCardEffects } from "@/lib/battle/effect-handlers/registry";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { cardById, companionLibrary, type BattleCardEffect } from "@/lib/game-data";
-import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { regressionBattle, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { damageText, statusText } from "../../fixtures/combat-text";
+import { manaPool } from "../../fixtures/battle-resources";
+import { makeEffectCard } from "../../fixtures/cards";
 
 describe("combat feedback aggregation", () => {
   it("keeps direct and periodic audio identities separate without losing amounts", () => {
     const texts: CombatTextEvent[] = [];
-    mergeCombatText(texts, { target: "enemy", kind: "damage", stat: "burn", amount: 2 });
-    mergeCombatText(texts, {
-      target: "enemy",
-      kind: "damage",
-      stat: "burn",
-      amount: 3,
-      critical: true,
-      periodic: true,
-    });
+    mergeCombatText(texts, damageText("enemy", "burn", 2));
+    mergeCombatText(texts, damageText("enemy", "burn", 3, { critical: true, periodic: true }));
     expect(texts).toEqual([
-      { target: "enemy", kind: "damage", stat: "burn", amount: 2 },
-      { target: "enemy", kind: "damage", stat: "burn", amount: 3, critical: true, periodic: true },
+      damageText("enemy", "burn", 2),
+      damageText("enemy", "burn", 3, { critical: true, periodic: true }),
     ]);
   });
   it("hides status buildup while retaining damage, control notices and beneficial gains", () => {
     const texts: CombatTextEvent[] = [];
-    mergeCombatText(texts, { target: "player", kind: "status", stat: "burn", amount: 2 });
-    mergeCombatText(texts, { target: "enemy", kind: "status", stat: "stun", amount: 2 });
+    mergeCombatText(texts, statusText("player", "burn", 2));
+    mergeCombatText(texts, statusText("enemy", "stun", 2));
     const visible: CombatTextEvent[] = [
-      { target: "player", kind: "damage", stat: "burn", amount: 2 },
+      damageText("player", "burn", 2),
       { target: "enemy", kind: "notice", stat: "stun", text: "Stunned" },
-      { target: "player", kind: "status", stat: "block", amount: 5 },
+      statusText("player", "block", 5),
     ];
     for (const event of visible) mergeCombatText(texts, event);
     expect(texts).toEqual(visible);
@@ -45,7 +42,7 @@ describe("combat feedback aggregation", () => {
     { amount: -3 },
     { amount: 0 },
   ])("keeps a distinct numeric outcome separate: %j", (difference) => {
-    const base: NumericCombatTextEvent = { target: "enemy", kind: "damage", stat: "health", amount: 2 };
+    const base: NumericCombatTextEvent = damageText("enemy", "health", 2);
     const distinct = { ...base, ...difference };
     const texts: CombatTextEvent[] = [];
     mergeCombatText(texts, { ...distinct });
@@ -75,7 +72,7 @@ describe("combat feedback aggregation", () => {
 describe("intended card feedback", () => {
   const resolve = (effects: BattleCardEffect[], patch: Parameters<typeof patchBattleState>[0] = {}) => {
     const events: CombatTextEvent[] = [];
-    const state = patchBattleState({ rng: () => 0.99, ...patch });
+    const state = regressionBattle({ ...patch });
     applyCardEffects(state, makeTestCard({ effects }), events, { manaAtStart: state.mana, origin: "played-card" });
     return events;
   };
@@ -116,14 +113,8 @@ describe("intended card feedback", () => {
   });
 
   it("keeps a paid-card Block proc separate from the card's own Block, preserving the exact total", () => {
-    const card = makeTestCard({ cost: 1, effects: [{ kind: "player-status", status: "block", amount: 5 }] });
-    const state = patchBattleState({
-      hand: [card],
-      mana: 3,
-      maxMana: 3,
-      rng: () => 0.99,
-      gearEffects: { blockOnPaidCardWithoutBlock: 2 },
-    });
+    const card = makeTestCard({ cost: 1, effects: [cardEffect.playerStatus("block", 5)] });
+    const state = regressionBattle({ hand: [card], ...manaPool(3), gearEffects: { blockOnPaidCardWithoutBlock: 2 } });
     const result = playBattleCardResolved(state, card.id, 0);
     expect(result.state.playerStatuses.block).toBe(7);
     expect(result.combatTexts.filter((event) => event.stat === "block")).toMatchObject([
@@ -133,7 +124,7 @@ describe("intended card feedback", () => {
   });
 
   it("marks triggered card effects as secondary and retains a zero acknowledgement for an ineffective direct action", () => {
-    const card = makeTestCard({ effects: [{ kind: "player-status", status: "block", amount: 5 }] });
+    const card = makeEffectCard(cardEffect.playerStatus("block", 5));
     const state = patchBattleState();
     const triggered: CombatTextEvent[] = [];
     applyCardEffects(state, card, triggered, { manaAtStart: state.mana, origin: "triggered-card" });

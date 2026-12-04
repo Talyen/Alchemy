@@ -4,16 +4,18 @@ import { resolveBattleStart } from "@/lib/battle/battle-start";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { upgradeWishCard } from "@/lib/battle/wish";
 import { createEffectDescription, withCardDescription } from "@/lib/game-data";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { makeTestCard, regressionBattle } from "../../fixtures/battle";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
+import { expectCombatText, expectBattleState } from "../../helpers/battle-assertions";
+import { makeEffectCard } from "../../fixtures/cards";
 
 it("ticks player Burn before a skipped enemy's Crimson Pulse without triggering Counterplate", () => {
   const state = regressionBattle({
     turn: 3,
-    playerHealth: 20,
-    playerMaxHealth: 30,
+    ...playerHealth(20, 30),
     playerStatuses: { armor: 1, burn: 5 },
-    enemyHealth: 1,
-    enemyMaxHealth: 30,
+    ...enemyHealth(1, 30),
     enemyCC: { stunSkipTurns: 1 },
     currentEnemy: { traits: [{ id: "crimson-pulse", title: "Crimson Pulse", description: "" }] },
     gearEffects: { stunOnArmorLostToAttack: 2 },
@@ -24,18 +26,15 @@ it("ticks player Burn before a skipped enemy's Crimson Pulse without triggering 
     enemyTurnStartState: { playerHealth: 15, playerStatuses: { armor: 0, burn: 3 } },
     enemyPerformedAbility: false,
   });
-  expect(result.state.enemyHealth).toBe(1);
-  expect(result.state.playerHealth).toBe(14);
+  expectBattleState(result.state, { enemyHealth: 1, playerHealth: 14 });
 });
 
 it("Emberwake retaliation to Crimson Pulse can defeat the enemy before any ability is performed", () => {
   const state = regressionBattle({
     turn: 3,
-    playerHealth: 1,
-    playerMaxHealth: 30,
+    ...playerHealth(1, 30),
     playerStatuses: { armor: 1 },
-    enemyHealth: 1,
-    enemyMaxHealth: 30,
+    ...enemyHealth(1, 30),
     currentEnemy: { traits: [{ id: "crimson-pulse", title: "Crimson Pulse", description: "" }] },
     gearEffects: { burnOnDeathsDoorEntry: 2 },
     lastEnemyAbilityId: "slash",
@@ -50,11 +49,9 @@ it("Emberwake retaliation to Crimson Pulse can defeat the enemy before any abili
 it("turn-start Bleed Leech can Stun the enemy before it chooses an ability", () => {
   const state = regressionBattle({
     turn: 3,
-    playerHealth: 6,
-    playerMaxHealth: 30,
+    ...playerHealth(6, 30),
     playerStatuses: { armor: 1 },
-    enemyHealth: 20,
-    enemyMaxHealth: 30,
+    ...enemyHealth(20, 30),
     enemyStatuses: { stun: 9, bleed: 4 },
     currentEnemy: { traits: [{ id: "crimson-pulse", title: "Crimson Pulse", description: "" }] },
     gearEffects: { bleedTickLeechPercent: 25, stunOnLeechBelowHalfHealth: 2 },
@@ -77,10 +74,8 @@ it("does not discard or shuffle the hand after Restorative ends the battle", () 
     hand,
     deck: [],
     discard: [],
-    playerHealth: 10,
-    playerMaxHealth: 30,
-    enemyHealth: 1,
-    enemyMaxHealth: 30,
+    ...playerHealth(10, 30),
+    ...enemyHealth(1, 30),
     encounterBenefits: ["restorative"],
     currentEnemy: { traits: [{ id: "blood-countess", title: "Blood Countess", description: "" }] },
   });
@@ -106,8 +101,8 @@ it("retains opening Purge feedback without a Companion", () => {
     { rng: () => 0.5 },
   );
   expect(opening.companion).toBeNull();
-  expect(opening.startingTexts).toContainEqual(expect.objectContaining({ signal: "purge", stat: "block" }));
-  expect(opening.startingTexts).toContainEqual(expect.objectContaining({ kind: "damage", stat: "holy" }));
+  expectCombatText(opening.startingTexts, { signal: "purge", stat: "block" });
+  expectCombatText(opening.startingTexts, { kind: "damage", stat: "holy" });
 });
 
 it("does not draw or announce a Companion after opening gear wins combat", () => {
@@ -129,20 +124,15 @@ it("does not draw or announce a Companion after opening gear wins combat", () =>
 });
 
 it("a utility Chance branch preserves Brawler's pending attack penalty", () => {
-  const card = makeTestCard({
-    effects: [
-      {
-        kind: "chance",
-        probability: 0.5,
-        successEffects: [{ kind: "damage", damageType: "physical", amount: 4 }],
-        failureEffects: [{ kind: "player-status", status: "block", amount: 1 }],
-      },
-    ],
+  const card = makeEffectCard({
+    kind: "chance",
+    probability: 0.5,
+    successEffects: [cardEffect.damage("physical", 4)],
+    failureEffects: [cardEffect.playerStatus("block", 1)],
   });
   const state = regressionBattle({ flags: { enemyBrawlerDamagePenalty: true } });
   const result = applyEnemyAbility(state, card, []);
-  expect(result.enemyMitigation.block).toBe(1);
-  expect(result.flags.enemyBrawlerDamagePenalty).toBe(true);
+  expectBattleState(result, { enemyMitigation: { block: 1 }, flags: { enemyBrawlerDamagePenalty: true } });
 });
 
 it("Wish upgrades both bounds of a fixed random range atomically", () => {
@@ -153,18 +143,16 @@ it("Wish upgrades both bounds of a fixed random range atomically", () => {
 
 it("an attack penalty earned during Brawler's multi-hit ability survives its later hits", () => {
   const state = regressionBattle({
-    playerHealth: 100,
-    playerMaxHealth: 100,
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
+    ...playerHealth(100),
+    ...enemyHealth(100),
     playerStatuses: { armor: 1 },
     enemyStatuses: { stun: 49 },
     gearEffects: { stunOnArmorLostToAttack: 2 },
     flags: { enemyBrawlerDamagePenalty: true },
     currentEnemy: { traits: [{ id: "brawler", title: "Brawler", description: "" }] },
   });
-  const hit = { kind: "damage" as const, damageType: "physical" as const, amount: 4 };
-  const result = applyEnemyAbility(state, makeTestCard({ effects: [hit, hit] }), []);
+  const hit = cardEffect.damage("physical", 4);
+  const result = applyEnemyAbility(state, makeEffectCard(hit, hit), []);
   expect(result.enemyCC.stunSkipTurns).toBeGreaterThan(0);
   expect(result.flags.enemyBrawlerDamagePenalty).toBe(true);
 });

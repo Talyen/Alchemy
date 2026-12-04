@@ -15,9 +15,13 @@ import { effectsForAffixRolls, gearAffixCatalog } from "@/lib/gear";
 import { resolveBattleStart } from "@/lib/battle/battle-start";
 import { enemyById } from "@/lib/game-data";
 import { normalizePersistedBattleState } from "@/lib/validation/normalize-persisted-battle-state";
-import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { withBattleState, regressionBattle, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, playerHealth, manaPool } from "../../fixtures/battle-resources";
+import { makeDamageCard } from "../../fixtures/cards";
 
-const strike = makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 1 }] });
+const strike = makeDamageCard("physical", 1);
 
 describe("ported Thorns affixes", () => {
   it("grants Ironbriar Thorns only when Block remains after turn decay", () => {
@@ -33,41 +37,30 @@ describe("ported Thorns affixes", () => {
   });
 
   it("adds Bristling damage only while Block remains at retaliation", () => {
-    const state = patchBattleState({
-      enemyHealth: 30,
-      enemyMaxHealth: 30,
+    const state = regressionBattle({
+      ...enemyHealth(30),
       playerStatuses: { block: 3, thorns: 3 },
       gearEffects: { thornsDamageWhileBlocked: 2 },
-      rng: () => 0.99,
     });
     const blocked = applyEnemyAbility(state, strike, []);
     expect(blocked.enemyHealth).toBe(25);
 
-    const unblocked = applyEnemyAbility(
-      { ...state, playerStatuses: { ...state.playerStatuses, block: 0 } },
-      strike,
-      [],
-    );
+    const unblocked = applyEnemyAbility(withBattleState(state, { playerStatuses: { block: 0 } }), strike, []);
     expect(unblocked.enemyHealth).toBe(27);
   });
 
   it("heals from the first damaging Thorns retaliation each turn", () => {
-    const state = patchBattleState({
-      playerHealth: 10,
-      playerMaxHealth: 20,
+    const state = regressionBattle({
+      ...playerHealth(10, 20),
       playerStatuses: { thorns: 3 },
-      enemyHealth: 30,
-      enemyMaxHealth: 30,
+      ...enemyHealth(30),
       gearEffects: { healOnFirstThornsDamageEachTurn: 2 },
-      rng: () => 0.99,
     });
     const first = applyEnemyAbility(state, strike, []);
-    expect(first.playerHealth).toBe(11);
-    expect(first.flags.spitefulHealedThisTurn).toBe(true);
+    expectBattleState(first, { playerHealth: 11, flags: { spitefulHealedThisTurn: true } });
 
-    const second = applyEnemyAbility({ ...first, playerStatuses: { ...first.playerStatuses, thorns: 3 } }, strike, []);
-    expect(second.playerHealth).toBe(10);
-    expect(second.enemyHealth).toBe(24);
+    const second = applyEnemyAbility(withBattleState(first, { playerStatuses: { thorns: 3 } }), strike, []);
+    expectBattleState(second, { playerHealth: 10, enemyHealth: 24 });
     expect(advanceToPlayerTurn(second, []).flags.spitefulHealedThisTurn).toBe(false);
   });
 
@@ -90,10 +83,8 @@ describe("ported Thorns affixes", () => {
 describe("ported Cleanse affix reactions", () => {
   it("cleanses after actual healing and rewards a removed harmful status", () => {
     const state = patchBattleState({
-      playerHealth: 10,
-      playerMaxHealth: 20,
-      mana: 0,
-      maxMana: 5,
+      ...playerHealth(10, 20),
+      ...manaPool(0, 5),
       playerStatuses: { poison: 3 },
       gearEffects: { healCleanseChance: 100, blockOnCleanse: 2, manaOnCleanse: 1 },
       rng: () => 0.01,
@@ -110,8 +101,7 @@ describe("ported Cleanse affix reactions", () => {
   it("rewards each status removed by a multi-status Cleanse", () => {
     const state = patchBattleState({
       playerStatuses: { stun: 1, freeze: 1 },
-      mana: 0,
-      maxMana: 5,
+      ...manaPool(0, 5),
       talentEffects: { cleanseCcOnDodge: true },
       gearEffects: { blockOnCleanse: 2, manaOnCleanse: 1 },
     });
@@ -123,8 +113,7 @@ describe("ported Cleanse affix reactions", () => {
   it("lets Restorative Cleanse after a kill reward restores Health", () => {
     const state = patchBattleState({
       enemyHealth: 0,
-      playerHealth: 10,
-      playerMaxHealth: 20,
+      ...playerHealth(10, 20),
       playerStatuses: { poison: 2 },
       gearEffects: { healOnKill: 2, healCleanseChance: 100, blockOnCleanse: 2 },
       rng: () => 0.01,
@@ -137,12 +126,10 @@ describe("ported Cleanse affix reactions", () => {
 
 describe("ported Death's Door affix reactions", () => {
   it("deals Emberwake Burn only when Death's Door first activates", () => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       playerHealth: 2,
-      enemyHealth: 30,
-      enemyMaxHealth: 30,
+      ...enemyHealth(30),
       gearEffects: { burnOnDeathsDoorEntry: 3 },
-      rng: () => 0.99,
     });
     const entered = applyPlayerCombatDamage(state, 2, "hostile");
     expect(entered.deathsDoorActive).toBe(true);
@@ -156,45 +143,36 @@ describe("ported Death's Door affix reactions", () => {
 
   it("adds Lastwatch's Critical Hit chance only during the grace window", () => {
     const effect = { kind: "damage", damageType: "physical", amount: 2 } as const;
-    const state = patchBattleState({
-      deathsDoorActive: true,
-      gearEffects: { criticalChanceWhileDeathsDoor: 100 },
-      rng: () => 0.99,
-    });
+    const state = regressionBattle({ deathsDoorActive: true, gearEffects: { criticalChanceWhileDeathsDoor: 100 } });
     expect(computeCardDamageToEnemy(state, effect).critical).toBe(true);
     expect(computeCardDamageToEnemy({ ...state, deathsDoorActive: false }, effect).critical).toBe(false);
   });
 
   it("restores Rekindled Health when Death's Door expires with the hero alive", () => {
     const state = patchBattleState({
-      playerHealth: 1,
-      playerMaxHealth: 20,
+      ...playerHealth(1, 20),
       deathsDoorActive: true,
       deathsDoorUsed: true,
       deathsDoorGraceTurnsRemaining: 0,
       gearEffects: { healOnDeathsDoorSurvival: 3 },
     });
     const expired = resolveDeathsDoorGraceExpiry(state, []);
-    expect(expired.deathsDoorActive).toBe(false);
-    expect(expired.playerHealth).toBe(4);
+    expectBattleState(expired, { deathsDoorActive: false, playerHealth: 4 });
   });
 });
 
 it("Purge removes whole benefits in order and grants Gear rewards once", () => {
-  const state = patchBattleState({
-    enemyHealth: 30,
-    enemyMaxHealth: 30,
+  const state = regressionBattle({
+    ...enemyHealth(30),
     enemyMitigation: { armor: 2, block: 3, forge: 0 },
     gearEffects: { blockOnPurge: 2, holyOnPurge: 2 },
-    rng: () => 0.99,
   });
   const texts: CombatTextEvent[] = [];
   const rewarded = applyEnemyPurge(state, 2, texts);
   const notices = texts.filter((event) => event.kind === "notice" && event.signal === "purge");
   expect(notices.map((event) => event.stat)).toEqual(["armor", "block"]);
   expect(rewarded.enemyMitigation).toMatchObject({ armor: 0, block: 0 });
-  expect(rewarded.playerStatuses.block).toBe(2);
-  expect(rewarded.enemyHealth).toBe(28);
+  expectBattleState(rewarded, { playerStatuses: { block: 2 }, enemyHealth: 28 });
 
   const emptyTexts: CombatTextEvent[] = [];
   expect(applyEnemyPurge(rewarded, 1, emptyTexts)).toBe(rewarded);
@@ -203,11 +181,10 @@ it("Purge removes whole benefits in order and grants Gear rewards once", () => {
 
 it("Purge disarms the enemy's ready Thorns retaliation", () => {
   const card = makeTestCard();
-  const state = patchBattleState({
+  const state = regressionBattle({
     enemyStatuses: { thorns: 1 },
     flags: { legacyEnemyThornsReady: true },
     currentEnemy: { traits: [{ id: "thorns", title: "Thorns", description: "" }] },
-    rng: () => 0.99,
   });
   const purged = applyEnemyPurge(state, 1, []);
   expect(purged.flags.legacyEnemyThornsReady).toBe(false);
@@ -235,7 +212,7 @@ describe("Spellrending turn-start Purge", () => {
   });
 
   it("does not Purge on Mana spending", () => {
-    const paid = makeTestCard({ cost: 1, effects: [{ kind: "heal", amount: 1 }] });
+    const paid = makeTestCard({ cost: 1, effects: [cardEffect.heal(1)] });
     const state = patchBattleState({
       hand: [paid],
       mana: 1,
@@ -265,16 +242,14 @@ describe("Spellrending turn-start Purge", () => {
   });
 
   it("settles fatal Purge retaliation before later turn-start healing", () => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       turn: 2,
       playerHealth: 1,
       deathsDoorUsed: true,
-      enemyHealth: 30,
-      enemyMaxHealth: 30,
+      ...enemyHealth(30),
       enemyMitigation: { armor: 1 },
       currentEnemy: { traits: [{ id: "cinder-skin", title: "Cinder Skin", description: "" }] },
       gearEffects: { turnStartPurgeChance: 100, holyOnPurge: 2, healthPerTurn: 10 },
-      rng: () => 0.99,
     });
     const texts: CombatTextEvent[] = [];
     const next = advanceToPlayerTurn(state, texts);

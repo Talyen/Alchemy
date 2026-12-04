@@ -1,8 +1,9 @@
-import { makeDamageCard } from "../../fixtures/cards";
+import { makeEffectCard, makeDamageCard } from "../../fixtures/cards";
 import { describe, expect, it } from "vitest";
 import { applyCardEffects } from "@/lib/battle/effect-handlers";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { makeState, makeTestCard } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("applyCardEffects", () => {
   it("does not repeat card effects when the first copy defeats the enemy", () => {
@@ -13,8 +14,7 @@ describe("applyCardEffects", () => {
       flags: { playNextCardTwice: true },
     });
     const result = playBattleCardResolved(state, "slash", 0);
-    expect(result.state.enemyHealth).toBe(0);
-    expect(result.state.flags.playNextCardTwice).toBe(false);
+    expectBattleState(result.state, { enemyHealth: 0, flags: { playNextCardTwice: false } });
   });
 
   it.each([
@@ -36,8 +36,7 @@ describe("applyCardEffects", () => {
     });
     const result = playBattleCardResolved(state, "exorcism", 0);
     expect(result.state.enemyHealth).toBe(enemyHealth);
-    expect(result.state.flags.nextHitCrit).toBe(false);
-    expect(result.state.playerStatuses.burn).toBe(0);
+    expectBattleState(result.state, { flags: { nextHitCrit: false }, playerStatuses: { burn: 0 } });
   });
 });
 
@@ -56,7 +55,7 @@ describe("applyCardEffects — multiply-enemy-status", () => {
         abilityIds: ["slash", "bash", "block"],
       } as never,
     });
-    const card = makeTestCard({ effects: [{ kind: "multiply-enemy-status", status: "stun", factor: 2 }] });
+    const card = makeEffectCard({ kind: "multiply-enemy-status", status: "stun", factor: 2 });
     const result = applyCardEffects(state, card, []);
 
     expect(result.enemyStatuses.stun).toBe(5);

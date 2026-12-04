@@ -9,22 +9,23 @@ import { resolveSecondaryAction } from "@/lib/battle/action-context";
 import { projectEnemyDotDamage } from "@/lib/battle/dot-resolve";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
 import { getEnemyAbilityCard, type DamageType } from "@/lib/game-data";
-import { patchBattleState, makeTestCard, type BattleStatePatch } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { withBattleState, regressionBattle, makeTestCard, type BattleStatePatch } from "../../fixtures/battle";
 import type { BattleState, CombatTextEvent } from "@/lib/battle";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { makeEffectCard } from "../../fixtures/cards";
 
 function base(patch: BattleStatePatch = {}) {
-  return patchBattleState({
-    enemyHealth: 200,
-    enemyMaxHealth: 200,
-    playerHealth: 200,
-    playerMaxHealth: 200,
-    rng: () => 0.99,
+  return regressionBattle({
+    ...enemyHealth(200),
+    ...playerHealth(200),
     appliesFightPacing: false,
     ...patch,
   });
 }
 function hit(state: BattleState, damageType: DamageType, texts: CombatTextEvent[] = [], amount = 4) {
-  return applyCardEffects(state, makeTestCard({ effects: [{ kind: "damage", damageType, amount }] }), texts, {
+  return applyCardEffects(state, makeEffectCard(cardEffect.damage(damageType, amount)), texts, {
     manaAtStart: state.mana,
     origin: "played-card",
   });
@@ -43,10 +44,12 @@ describe("reaction finishers", () => {
     const texts: CombatTextEvent[] = [];
     const result = hit(start, "physical", texts);
     expect(reactions(texts)).toEqual(["shatter"]);
-    expect(result.enemyMitigation.block).toBe(0);
-    expect(result.enemyCC.freezeSkipTurns).toBe(1);
-    expect(result.reactions.shatterDamage).toBe(0);
-    expect(result.enemyHealth).toBe(188);
+    expectBattleState(result, {
+      enemyMitigation: { block: 0 },
+      enemyCC: { freezeSkipTurns: 1 },
+      reactions: { shatterDamage: 0 },
+      enemyHealth: 188,
+    });
     expect(start.enemyMitigation.block).toBe(100);
   });
 
@@ -73,8 +76,7 @@ describe("reaction finishers", () => {
     const texts: CombatTextEvent[] = [];
     const result = hit(start, "freeze", texts, 20);
     expect(reactions(texts)).toEqual(["frostfire"]);
-    expect(result.enemyStatuses.burn).toBe(0);
-    expect(result.enemyMitigation.armor).toBe(0);
+    expectBattleState(result, { enemyStatuses: { burn: 0 }, enemyMitigation: { armor: 0 } });
     expect(result.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
     expect(result.reactions.naturalBurnDamage).toBe(0);
   });
@@ -89,9 +91,11 @@ describe("reaction finishers", () => {
     const texts: CombatTextEvent[] = [];
     const result = hit(start, "bleed", texts);
     expect(reactions(texts)).toEqual(["rupture"]);
-    expect(result.enemyStatuses.bleed).toBe(0);
-    expect(result.enemyCC.stunSkipTurns).toBe(1);
-    expect(result.reactions.healingReductionTurns).toBe(2);
+    expectBattleState(result, {
+      enemyStatuses: { bleed: 0 },
+      enemyCC: { stunSkipTurns: 1 },
+      reactions: { healingReductionTurns: 2 },
+    });
     expect(
       applyEnemyHealingWithCombatText(result, 20, [], { skipFightPacing: true }).enemyHealth - result.enemyHealth,
     ).toBe(10);
@@ -109,8 +113,7 @@ describe("reaction finishers", () => {
     );
     expect(reactions(texts)).toEqual(["consecration"]);
     expect(damage).toBe(45);
-    expect(result.playerStatuses.block).toBe(11);
-    expect(result.enemyStatuses.bleed).toBe(0);
+    expectBattleState(result, { playerStatuses: { block: 11 }, enemyStatuses: { bleed: 0 } });
   });
 
   it("Venomflash includes every remaining Poison/Burn tick and purges one enemy benefit", () => {
@@ -120,9 +123,7 @@ describe("reaction finishers", () => {
     const result = hit(start, "burn", texts);
     expect(reactions(texts)).toEqual(["venomflash"]);
     expect(start.enemyHealth - result.enemyHealth).toBeGreaterThanOrEqual(expectedPoison + 5 + 4);
-    expect(result.enemyStatuses.poison).toBe(0);
-    expect(result.enemyStatuses.burn).toBe(0);
-    expect(result.enemyStatuses.thorns).toBe(0);
+    expectBattleState(result, { enemyStatuses: { poison: 0, burn: 0, thorns: 0 } });
   });
 
   it("limits a multi-hit card to one reaction and leaves unused ingredients available", () => {
@@ -134,13 +135,7 @@ describe("reaction finishers", () => {
     const texts: CombatTextEvent[] = [];
     const result = applyCardEffects(
       start,
-      makeTestCard({
-        effects: [
-          { kind: "damage", damageType: "holy", amount: 4 },
-          { kind: "damage", damageType: "burn", amount: 4 },
-          { kind: "damage", damageType: "physical", amount: 4 },
-        ],
-      }),
+      makeEffectCard(cardEffect.damage("holy", 4), cardEffect.damage("burn", 4), cardEffect.damage("physical", 4)),
       texts,
       { manaAtStart: start.mana, origin: "played-card" },
     );
@@ -148,25 +143,17 @@ describe("reaction finishers", () => {
     expect(result.enemyStatuses.poison).toBe(24);
     expect(result.reactionSpent).toBeUndefined();
     expect(result.reactions.shatterDamage).toBe(10);
-    const card = makeTestCard({
-      effects: [
-        { kind: "damage", damageType: "holy", amount: 4 },
-        { kind: "damage", damageType: "physical", amount: 4 },
-      ],
-    });
+    const card = makeEffectCard(cardEffect.damage("holy", 4), cardEffect.damage("physical", 4));
     expect(scoreAvailableReactions(card, start)).toBe(29);
   });
 
   it("lets a full-card repeat finish a reaction prepared by the first copy", () => {
     const card = makeTestCard({
       cost: 0,
-      effects: [
-        { kind: "damage", damageType: "holy", amount: 4 },
-        { kind: "damage", damageType: "bleed", amount: 20 },
-      ],
+      effects: [cardEffect.damage("holy", 4), cardEffect.damage("bleed", 20)],
     });
     const once = base({ hand: [card], reactions: { naturalBleedDamage: 20 } });
-    const twice = { ...once, flags: { ...once.flags, playNextCardTwice: true } };
+    const twice = withBattleState(once, { flags: { playNextCardTwice: true } });
     expect(reactions(playBattleCardResolved(once, card.id, 0).combatTexts)).toEqual([]);
     expect(scoreAvailableReactions(card, once)).toBe(0);
 
@@ -189,8 +176,7 @@ describe("reaction finishers", () => {
     const texts: CombatTextEvent[] = [];
     const result = hit(start, "stun", texts, 20);
     expect(reactions(texts)).toEqual(["toxicShock"]);
-    expect(result.enemyStatuses.poison).toBe(0);
-    expect(result.reactions.weakenNextAttack).toBe(true);
+    expectBattleState(result, { enemyStatuses: { poison: 0 }, reactions: { weakenNextAttack: true } });
     expect(result.enemyCC.stunSkipTurns).toBeGreaterThan(0);
     expect(reactionsAfter({ ...result, enemyHealth: 200 }, "stun")).toEqual([]);
   });
@@ -199,26 +185,22 @@ describe("reaction finishers", () => {
     const start = base({ reactions: { weakenNextAttack: true } });
     const utility = {
       ...getEnemyAbilityCard("slash"),
-      effects: [{ kind: "player-status" as const, status: "block" as const, amount: 1 }],
+      effects: [cardEffect.playerStatus("block", 1)],
     };
     const afterUtility = applyEnemyAbility(start, utility, []);
     expect(afterUtility.reactions.weakenNextAttack).toBe(true);
     const multiHit = {
       ...getEnemyAbilityCard("slash"),
-      effects: [
-        { kind: "damage" as const, damageType: "physical" as const, amount: 10 },
-        { kind: "damage" as const, damageType: "physical" as const, amount: 10 },
-      ],
+      effects: [cardEffect.damage("physical", 10), cardEffect.damage("physical", 10)],
     };
     const normal = applyEnemyAbility(
-      { ...afterUtility, reactions: { ...afterUtility.reactions, weakenNextAttack: false } },
+      withBattleState(afterUtility, { reactions: { weakenNextAttack: false } }),
       multiHit,
       [],
     );
     const weakened = applyEnemyAbility(afterUtility, multiHit, []);
     expect(normal.playerHealth).toBe(180);
-    expect(weakened.playerHealth).toBe(190);
-    expect(weakened.reactions.weakenNextAttack).toBe(false);
+    expectBattleState(weakened, { playerHealth: 190, reactions: { weakenNextAttack: false } });
   });
 
   it("save/resume preserves paid readiness and pending debuffs without refreshing them", () => {

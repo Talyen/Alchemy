@@ -5,7 +5,9 @@ import { cardById } from "@/lib/game-data";
 import { endPlayerTurn } from "@/lib/battle/enemy-turn";
 import { resolveEnemyAttackHit } from "@/lib/battle/enemy-attack-hit";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
-import { patchBattleState } from "../../fixtures/battle";
+import { withBattleState, regressionBattle, patchBattleState } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, manaPool } from "../../fixtures/battle-resources";
 
 it("Soothing Balm heals a surviving hero knocked back to one Health during Death's Door", () => {
   const state = patchBattleState({
@@ -18,21 +20,18 @@ it("Soothing Balm heals a surviving hero knocked back to one Health during Death
     canDodge: false,
   });
   expect(hit.healthDamage).toBe(2);
-  expect(hit.state.playerHealth).toBe(4);
-  expect(hit.state.flags.balmHealing).toBe(0);
+  expectBattleState(hit.state, { playerHealth: 4, flags: { balmHealing: 0 } });
 });
 
 it("Bloodember shares Blood Groove with Burn against an unbled enemy", () => {
   const card = cardById["fire-arrow"]!;
-  const state = patchBattleState({
+  const state = regressionBattle({
     hand: [card],
-    enemyHealth: 30,
-    enemyMaxHealth: 30,
-    rng: () => 0.99,
+    ...enemyHealth(30),
     gearEffects: { sharedBurnBleedBonuses: 1, bleedAttackBonusVsUnbled: 2 },
   });
   const noGroove = playBattleCardResolved(
-    { ...state, gearEffects: { ...state.gearEffects, bleedAttackBonusVsUnbled: 0 } },
+    withBattleState(state, { gearEffects: { bleedAttackBonusVsUnbled: 0 } }),
     card.id,
     0,
   ).state;
@@ -41,8 +40,7 @@ it("Bloodember shares Blood Groove with Burn against an unbled enemy", () => {
 
 it("Deepwell remembers full Mana when Bladedance adds a Mana Crystal during the enemy attack", () => {
   const state = patchBattleState({
-    mana: 3,
-    maxMana: 3,
+    ...manaPool(3),
     playerStatuses: { block: 10 },
     currentEnemy: { abilityIds: ["slash", "stab", "burning-blade"], traits: [] },
     gearEffects: { dodgeChance: 70, dodgeDrawAndPlay: 1, fullManaBlockRetentionPercent: 70 },
@@ -50,26 +48,22 @@ it("Deepwell remembers full Mana when Bladedance adds a Mana Crystal during the 
     rng: () => 0,
   });
   const next = endPlayerTurn(state).state;
-  expect(next.maxMana).toBe(4);
-  expect(next.playerStatuses.block).toBe(7);
+  expectBattleState(next, { maxMana: 4, playerStatuses: { block: 7 } });
 });
 
 it("a surviving enemy resolves Holy Retribution before Everkeen repeats Slash", () => {
   const card = cardById.slash!;
-  const state = patchBattleState({
+  const state = regressionBattle({
     hand: [card],
     currentEnemy: { traits: [{ id: "holy-retribution", title: "Holy Retribution", description: "" }] },
-    enemyHealth: 6,
-    enemyMaxHealth: 6,
+    ...enemyHealth(6),
     playerHealth: 1,
     deathsDoorUsed: true,
     gearEffects: { forgeReadiesPhysicalRepeat: 1 },
     uniqueGear: { everkeenReady: true },
-    rng: () => 0.99,
   });
   const next = playBattleCardResolved(state, card.id, 0).state;
-  expect(next.playerHealth).toBe(0);
-  expect(next.enemyHealth).toBe(2);
+  expectBattleState(next, { playerHealth: 0, enemyHealth: 2 });
 });
 
 it("the Wildcard starter draft can offer Poison Trap as its reusable attack", () => {

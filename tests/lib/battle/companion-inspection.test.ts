@@ -9,7 +9,9 @@ import {
 import { processCompanionTurnStart } from "@/lib/battle/companion";
 import { battleSnapshot } from "@/lib/battle/battle-snapshot";
 import { createRunRngState, createRunStateRng } from "@/lib/rng";
-import { regressionBattle as battle, type BattleStatePatch } from "../../fixtures/battle";
+import { withBattleState, regressionBattle as battle, type BattleStatePatch } from "../../fixtures/battle";
+import { enemyHealth, playerHealth } from "../../fixtures/battle-resources";
+import { expectCombatText, expectBattleState } from "../../helpers/battle-assertions";
 
 function bonds(id: CompanionId) {
   return { ...battle().talentEffects.companionBondLevels, [id]: 1 };
@@ -17,8 +19,7 @@ function bonds(id: CompanionId) {
 
 function stateFor(id: CompanionId, patch: BattleStatePatch = {}) {
   return battle({
-    enemyHealth: 1000,
-    enemyMaxHealth: 1000,
+    ...enemyHealth(1000),
     activeCompanion: companionLibrary[id],
     rng: () => 0.99,
     ...patch,
@@ -103,7 +104,7 @@ describe("known Companion descriptions", () => {
     ]);
     const texts: Parameters<typeof processCompanionTurnStart>[1] = [];
     const after = processCompanionTurnStart(state, texts);
-    expect(texts).toContainEqual(expect.objectContaining({ target: "enemy", stat: "bleed", amount: 10 }));
+    expectCombatText(texts, { target: "enemy", stat: "bleed", amount: 10 });
     expect(getBattleCompanionDescriptionLines(companionLibrary.panther, after)).toEqual([
       "Deals 8 Bleed damage each turn",
     ]);
@@ -170,11 +171,10 @@ describe("known Companion descriptions", () => {
     expect(battleSnapshot(state)).toEqual(before);
     const texts: Parameters<typeof processCompanionTurnStart>[1] = [];
     const after = processCompanionTurnStart(state, texts);
-    expect(after.flags.nextHitPoison).toBe(true);
-    expect(after.flags.nextHitCrit).toBe(true);
-    expect(after.flags.playNextCardTwice).toBe(true);
-    expect(after.flags.companionNextAttackBonus).toBe(0);
-    expect(texts).toContainEqual(expect.objectContaining({ stat: "physical", amount: 6 }));
+    expectBattleState(after, {
+      flags: { nextHitPoison: true, nextHitCrit: true, playNextCardTwice: true, companionNextAttackBonus: 0 },
+    });
+    expectCombatText(texts, { stat: "physical", amount: 6 });
   });
 
   it("shows offensive power before target Block and Armor", () => {
@@ -200,8 +200,7 @@ describe("known Companion descriptions", () => {
 
   it("keeps healing grants before the cap and updates Scarab's known Block", () => {
     const pixie = stateFor("pixie", {
-      playerHealth: 39,
-      playerMaxHealth: 40,
+      ...playerHealth(39, 40),
       talentEffects: { companionBondLevels: bonds("pixie"), healMultiplier: 1.5 },
     });
     expect(getBattleCompanionDescriptionLines(companionLibrary.pixie, pixie)[0]).toBe("Restores 3 Health each turn");
@@ -233,8 +232,7 @@ describe("known Companion descriptions", () => {
 
   it("updates low-Health and Bleeding Companion bonuses using their exact current conditions", () => {
     const state = stateFor("panther", {
-      enemyHealth: 30,
-      enemyMaxHealth: 100,
+      ...enemyHealth(30, 100),
       talentEffects: { companionBondLevels: bonds("panther"), companionDoubledVsLowHealth: true },
       gearEffects: { flatBleedDamage: 6, companionDamageBonusVsBleeding: 3 },
     });
@@ -245,10 +243,10 @@ describe("known Companion descriptions", () => {
       "Deals 10 Bleed damage each turn",
     );
     expect(
-      getBattleCompanionDescriptionLines(companionLibrary.panther, {
-        ...state,
-        enemyStatuses: { ...state.enemyStatuses, bleed: 1 },
-      })[0],
+      getBattleCompanionDescriptionLines(
+        companionLibrary.panther,
+        withBattleState(state, { enemyStatuses: { bleed: 1 } }),
+      )[0],
     ).toBe("Deals 11 Bleed damage each turn");
   });
 

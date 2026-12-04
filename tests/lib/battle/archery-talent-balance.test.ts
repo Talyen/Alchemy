@@ -4,26 +4,24 @@ import { computeCardDamageToEnemy } from "@/lib/battle/damage-calc";
 import { tryDodgeEnemyAttackPacket } from "@/lib/battle/dodge";
 import { resolveEnemyAttackHit } from "@/lib/battle/enemy-attack-hit";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
-import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { withBattleState, regressionBattle, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { makeEffectCard } from "../../fixtures/cards";
 
 describe("talent balance changes", () => {
   it("removes Armor on each unblocked Archery hit and adds damage, without piercing other attacks", () => {
     const talentEffects = computeTalentEffects({ archery: ["archery-piercing-shot"] });
-    const state = patchBattleState({ talentEffects, enemyMitigation: { armor: 5, block: 0 }, rng: () => 0.99 });
-    const effect = { kind: "damage" as const, damageType: "physical" as const, amount: 6 };
+    const state = regressionBattle({ talentEffects, enemyMitigation: { armor: 5, block: 0 } });
+    const effect = cardEffect.damage("physical", 6);
     const card = makeTestCard({ tags: ["archery"], effects: [effect] });
     const hit = computeCardDamageToEnemy(state, effect, card);
     expect(hit.modifiedDamage).toBe(3);
     expect(hit.nextState.enemyMitigation.armor).toBe(4);
     expect(computeCardDamageToEnemy(hit.nextState, effect, card).nextState.enemyMitigation.armor).toBe(3);
-    const blocked = computeCardDamageToEnemy(
-      { ...state, enemyMitigation: { ...state.enemyMitigation, block: 20 } },
-      effect,
-      card,
-    );
+    const blocked = computeCardDamageToEnemy(withBattleState(state, { enemyMitigation: { block: 20 } }), effect, card);
     expect(blocked.modifiedDamage).toBe(0);
     expect(blocked.nextState.enemyMitigation.armor).toBe(5);
-    const plain = computeCardDamageToEnemy(state, effect, makeTestCard({ effects: [effect] }));
+    const plain = computeCardDamageToEnemy(state, effect, makeEffectCard(effect));
     expect(plain.modifiedDamage).toBe(1);
     expect(plain.nextState.enemyMitigation.armor).toBe(5);
     const zero = computeCardDamageToEnemy(state, { ...effect, amount: 0 }, card);
@@ -35,12 +33,12 @@ describe("talent balance changes", () => {
     const talentEffects = computeTalentEffects({ archery: ["archery-quickdraw"] });
     const state = patchBattleState({ talentEffects, rng: () => 0.17 });
     expect(tryDodgeEnemyAttackPacket(state, [], true).dodged).toBe(true);
-    expect(
-      tryDodgeEnemyAttackPacket({ ...state, playerStatuses: { ...state.playerStatuses, block: 1 } }, [], true).dodged,
-    ).toBe(false);
-    expect(
-      tryDodgeEnemyAttackPacket({ ...state, playerCC: { ...state.playerCC, stunSkipTurns: 1 } }, [], true).dodged,
-    ).toBe(false);
+    expect(tryDodgeEnemyAttackPacket(withBattleState(state, { playerStatuses: { block: 1 } }), [], true).dodged).toBe(
+      false,
+    );
+    expect(tryDodgeEnemyAttackPacket(withBattleState(state, { playerCC: { stunSkipTurns: 1 } }), [], true).dodged).toBe(
+      false,
+    );
     const withArrowDance = {
       ...state,
       talentEffects: computeTalentEffects({ archery: ["archery-damage", "archery-quickdraw"] }),
@@ -52,7 +50,7 @@ describe("talent balance changes", () => {
   });
 
   it("converts talent ownership in an active legacy battle and preserves it on repeated saves", () => {
-    const state = patchBattleState({ rng: () => 0.99 });
+    const state = regressionBattle();
     const {
       archeryArmorRemoval: _removed,
       archeryDamageBonus: _damage,

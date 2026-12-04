@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { applyCardEffects } from "@/lib/battle";
-import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { getBattleCardDescriptionInspection } from "@/lib/battle/card-damage-inspection";
 import { computeCardDamageToEnemy } from "@/lib/battle/damage-calc";
 import { projectEnemyDotDamage, detonateEnemyStatuses } from "@/lib/battle/dot-resolve";
@@ -12,18 +11,21 @@ import { gainManaWithCombatText } from "@/lib/battle/player-rewards";
 import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { resolveSecondaryAction } from "@/lib/battle/action-context";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
-import { cardById, enemyById, type DamageType, type BattleCard } from "@/lib/game-data";
+import { cardById, enemyById, type DamageType } from "@/lib/game-data";
 import type { CombatTextEvent } from "@/lib/battle/types";
 import { effectsForAffixRolls } from "@/lib/gear";
-import { makeTestCard, patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { withBattleState, makeTestCard, patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { playFromHand as play } from "../../fixtures/play-from-hand";
+import { expectCombatText, expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, manaPool, enemyHealth } from "../../fixtures/battle-resources";
+import { makeEffectCard } from "../../fixtures/cards";
 
 function battle(patch: BattleStatePatch = {}, options: Parameters<typeof patchBattleState>[1] = {}) {
   return patchBattleState(
     {
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
-      playerHealth: 40,
-      playerMaxHealth: 40,
+      ...enemyHealth(100),
+      ...playerHealth(40),
       currentEnemy: { ...enemyById.goblin, traits: [] },
       rng: () => 0.99,
       ...patch,
@@ -33,11 +35,7 @@ function battle(patch: BattleStatePatch = {}, options: Parameters<typeof patchBa
 }
 
 function attack(damageType: DamageType, amount = 3) {
-  return makeTestCard({ cost: 0, effects: [{ kind: "damage", damageType, amount }] });
-}
-
-function play(state: ReturnType<typeof battle>, card: BattleCard) {
-  return playBattleCardResolved({ ...state, hand: [card] }, card.id, 0);
+  return makeTestCard({ cost: 0, effects: [cardEffect.damage(damageType, amount)] });
 }
 
 describe("Trinket affix additions", () => {
@@ -60,9 +58,7 @@ describe("Trinket affix additions", () => {
     expect(ticked.enemyHealth).toBe(81);
     expect(ticked.enemyStatuses).toMatchObject({ burn: 2, poison: 4, bleed: 0 });
     expect(projectEnemyDotDamage(battle({ gearEffects: state.gearEffects }), "bleed")).toBe(0);
-    expect(
-      projectEnemyDotDamage({ ...state, enemyStatuses: { ...state.enemyStatuses, poison: 0, burn: 0 } }, "bleed"),
-    ).toBe(4);
+    expect(projectEnemyDotDamage(withBattleState(state, { enemyStatuses: { poison: 0, burn: 0 } }), "bleed")).toBe(4);
   });
 
   it("shares periodic bonuses through Bloodember without adding them to direct hits", () => {
@@ -80,16 +76,14 @@ describe("Trinket affix additions", () => {
     const state = battle({ enemyHealth: 30, gearEffects: { attackBonusVsLowHealth: 3, attackBonusVsStunned: 4 } });
     const double = makeTestCard({ cost: 0, effects: [attack("physical").effects[0]!, attack("physical").effects[0]!] });
     expect(play(state, double).state.enemyHealth).toBe(21);
-    expect(
-      play({ ...state, enemyStatuses: { ...state.enemyStatuses, stun: 50 } }, attack("physical")).state.enemyHealth,
-    ).toBe(27);
-    const stunned = { ...state, enemyCC: { ...state.enemyCC, stunSkipTurns: 1 } };
+    expect(play(withBattleState(state, { enemyStatuses: { stun: 50 } }), attack("physical")).state.enemyHealth).toBe(
+      27,
+    );
+    const stunned = withBattleState(state, { enemyCC: { stunSkipTurns: 1 } });
     expect(play(stunned, attack("physical")).state.enemyHealth).toBe(23);
+    expect(computeCardDamageToEnemy(stunned, cardEffect.damage("physical", 3)).modifiedDamage).toBe(3);
     expect(
-      computeCardDamageToEnemy(stunned, { kind: "damage", damageType: "physical", amount: 3 }).modifiedDamage,
-    ).toBe(3);
-    expect(
-      computeCardDamageToEnemy(stunned, { kind: "damage", damageType: "physical", amount: 3 }, double, {
+      computeCardDamageToEnemy(stunned, cardEffect.damage("physical", 3), double, {
         manaAtStart: 4,
         origin: "companion",
       }).modifiedDamage,
@@ -101,33 +95,29 @@ describe("Trinket affix additions", () => {
     const result = play(state, attack("freeze")).state;
     expect(result.enemyStatuses.freeze).toBe(7);
     expect(
-      play({ ...state, enemyStatuses: { ...state.enemyStatuses, burn: 0 } }, attack("freeze")).state.enemyStatuses
-        .freeze,
+      play(withBattleState(state, { enemyStatuses: { burn: 0 } }), attack("freeze")).state.enemyStatuses.freeze,
     ).toBe(3);
-    expect(computeCardDamageToEnemy(state, { kind: "damage", damageType: "freeze", amount: 3 }).modifiedDamage).toBe(3);
+    expect(computeCardDamageToEnemy(state, cardEffect.damage("freeze", 3)).modifiedDamage).toBe(3);
   });
 
   it("grants Spellguard before card effects only when Mana is paid without existing Block", () => {
     const card = makeTestCard({
       cost: 1,
-      effects: [{ kind: "damage", damageType: "physical", amount: 0, equalToBlock: true }],
+      effects: [cardEffect.damage("physical", 0, { equalToBlock: true })],
     });
     const state = battle({ gearEffects: { blockOnPaidCardWithoutBlock: 2, flatBlockGained: 1 } });
     const paid = play(state, card);
-    expect(paid.state.playerStatuses.block).toBe(3);
-    expect(paid.state.enemyHealth).toBe(97);
-    expect(paid.combatTexts).toContainEqual(expect.objectContaining({ target: "player", stat: "block", amount: 3 }));
+    expectBattleState(paid.state, { playerStatuses: { block: 3 }, enemyHealth: 97 });
+    expectCombatText(paid.combatTexts, { target: "player", stat: "block", amount: 3 });
     expect(play(state, { ...card, cost: 0 }).state.playerStatuses.block).toBe(0);
-    expect(
-      play({ ...state, playerStatuses: { ...state.playerStatuses, block: 1 } }, card).state.playerStatuses.block,
-    ).toBe(1);
+    expect(play(withBattleState(state, { playerStatuses: { block: 1 } }), card).state.playerStatuses.block).toBe(1);
     const blockPaid = battle({
       mana: 0,
       playerStatuses: { block: 3 },
       gearEffects: { blockPaysFreezeMana: 1, blockOnPaidCardWithoutBlock: 2 },
     });
     expect(play(blockPaid, { ...attack("freeze"), cost: 1 }).state.playerStatuses.block).toBe(0);
-    const free = { ...state, talentEffects: { ...state.talentEffects, homesteadFreeManaChance: 100 } };
+    const free = withBattleState(state, { talentEffects: { homesteadFreeManaChance: 100 } });
     expect(play(free, card).state.playerStatuses.block).toBe(0);
   });
 
@@ -137,12 +127,11 @@ describe("Trinket affix additions", () => {
     expect(restored.playerStatuses.block).toBe(2);
     expect(gainManaWithCombatText(restored, 1, []).playerStatuses.block).toBe(2);
     expect(
-      gainManaWithCombatText({ ...restored, playerStatuses: { ...restored.playerStatuses, block: 0 } }, 1, [])
-        .playerStatuses.block,
+      gainManaWithCombatText(withBattleState(restored, { playerStatuses: { block: 0 } }), 1, []).playerStatuses.block,
     ).toBe(2);
     expect(gainManaWithCombatText({ ...state, mana: state.maxMana }, 1, []).playerStatuses.block).toBe(0);
     expect(advanceToPlayerTurn(state, []).playerStatuses.block).toBe(0);
-    const crystal = makeTestCard({ effects: [{ kind: "gain-max-mana", amount: 1 }] });
+    const crystal = makeEffectCard({ kind: "gain-max-mana", amount: 1 });
     expect(applyCardEffects(state, crystal, []).playerStatuses.block).toBe(2);
   });
 
@@ -153,12 +142,7 @@ describe("Trinket affix additions", () => {
     expect(applyEnemyAbility({ ...state, playerHealth: 19 }, incoming, []).playerDodgeCount).toBe(1);
     expect(
       applyEnemyAbility(
-        {
-          ...state,
-          playerHealth: 19,
-          rng: () => 0.8,
-          gearEffects: { ...state.gearEffects, dodgeChanceBelowHalfHealth: 100 },
-        },
+        withBattleState(state, { playerHealth: 19, rng: () => 0.8, gearEffects: { dodgeChanceBelowHalfHealth: 100 } }),
         incoming,
         [],
       ).playerDodgeCount,
@@ -175,12 +159,11 @@ describe("Trinket affix additions", () => {
       { enemyAbilityPressure: 0.95 },
     );
     const recovered = applyEnemyAbility(state, attack("physical", 2), []);
-    expect(recovered.playerHealth).toBe(15);
-    expect(recovered.flags.gearSecondWindUsed).toBe(true);
+    expectBattleState(recovered, { playerHealth: 15, flags: { gearSecondWindUsed: true } });
     const restored = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(recovered)));
     const next = advanceToPlayerTurn({ ...restored, rng: () => 0.99 }, []);
     expect(applyEnemyAbility({ ...next, playerHealth: 11 }, attack("physical", 2), []).playerHealth).toBe(9);
-    const selfDamage = makeTestCard({ effects: [{ kind: "lose-health", amount: 2 }] });
+    const selfDamage = makeEffectCard(cardEffect.loseHealth(2));
     expect(play(state, selfDamage).state.playerHealth).toBe(15);
     const defeated = { ...state, deathsDoorUsed: true };
     expect(applyEnemyAbility(defeated, attack("physical", 99), []).playerHealth).toBe(0);
@@ -194,9 +177,8 @@ describe("Trinket affix additions", () => {
     });
     const texts: CombatTextEvent[] = [];
     const entered = applyEnemyAbility(state, attack("physical", 99), texts);
-    expect(entered.playerStatuses.block).toBe(6);
-    expect(entered.deathsDoorActive).toBe(true);
-    expect(texts).toContainEqual(expect.objectContaining({ target: "player", stat: "block", amount: 6 }));
+    expectBattleState(entered, { playerStatuses: { block: 6 }, deathsDoorActive: true });
+    expectCombatText(texts, { target: "player", stat: "block", amount: 6 });
     expect(applyEnemyAbility(entered, attack("physical", 99), []).playerStatuses.block).toBe(0);
     const pending = applyPlayerCombatDamage(battle({ gearEffects: { blockOnDeathsDoorEntry: 4 } }), 99, "self");
     const loaded = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(pending)));
@@ -213,18 +195,19 @@ describe("Trinket affix additions", () => {
     });
     const result = play(state, attack("stun", 5));
     expect(result.state.enemyCC.stunSkipTurns).toBeGreaterThan(0);
-    expect(result.state.enemyMitigation.forge).toBe(0);
-    expect(result.state.playerStatuses.block).toBe(3);
-    expect(result.state.enemyHealth).toBe(93);
-    expect(result.state.flags.pendingDisruptingPurge).toBe(false);
-    expect(result.combatTexts).toContainEqual(expect.objectContaining({ signal: "purge" }));
+    expectBattleState(result.state, {
+      enemyMitigation: { forge: 0 },
+      playerStatuses: { block: 3 },
+      enemyHealth: 93,
+      flags: { pendingDisruptingPurge: false },
+    });
+    expectCombatText(result.combatTexts, { signal: "purge" });
     expect(
-      play({ ...state, gearEffects: { ...state.gearEffects, purgeOnStunChance: 25 } }, attack("stun", 5)).state
-        .enemyMitigation.forge,
+      play(withBattleState(state, { gearEffects: { purgeOnStunChance: 25 } }), attack("stun", 5)).state.enemyMitigation
+        .forge,
     ).toBe(2);
     expect(
-      play({ ...state, enemyStatuses: { ...state.enemyStatuses, stun: 0 } }, attack("stun", 5)).state.enemyMitigation
-        .forge,
+      play(withBattleState(state, { enemyStatuses: { stun: 0 } }), attack("stun", 5)).state.enemyMitigation.forge,
     ).toBe(2);
   });
 
@@ -236,11 +219,7 @@ describe("Trinket affix additions", () => {
       flags: { dodgeNextAttack: true },
     });
     const dodged = applyEnemyAbility(state, incoming, []);
-    const dodgedAgain = applyEnemyAbility(
-      { ...dodged, flags: { ...dodged.flags, dodgeNextAttack: true } },
-      incoming,
-      [],
-    );
+    const dodgedAgain = applyEnemyAbility(withBattleState(dodged, { flags: { dodgeNextAttack: true } }), incoming, []);
     expect(dodgedAgain.flags.nextStunAttackBonus).toBe(4);
     const loaded = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(dodgedAgain)));
     const next = advanceToPlayerTurn({ ...loaded, rng: () => 0.99 }, []);
@@ -270,8 +249,7 @@ describe("Trinket affix additions", () => {
     const damage = { kind: "damage", damageType: "bleed", amount: 10, lifesteal: true } as const;
     const card = makeTestCard({ cost: 0, effects: [damage, damage] });
     const first = play(state, card).state;
-    expect(first.enemyHealth).toBe(77);
-    expect(first.playerStatuses.block).toBe(4);
+    expectBattleState(first, { enemyHealth: 77, playerStatuses: { block: 4 } });
     const ticked = tickEnemyStatuses(first, []);
     expect(ticked.playerStatuses.block).toBe(4);
     expect(play(ticked, card).state.playerStatuses.block).toBe(8);
@@ -281,8 +259,7 @@ describe("Trinket affix additions", () => {
     const armor = battle({ gearEffects: { stunBuildupOnFullBlock: 4 }, playerStatuses: { block: 1, armor: 10 } });
     const incoming = attack("physical", 3);
     const partlyBlocked = applyEnemyAbility(armor, incoming, []);
-    expect(partlyBlocked.playerHealth).toBe(40);
-    expect(partlyBlocked.flags.nextStunBuildupBonus).toBe(0);
+    expectBattleState(partlyBlocked, { playerHealth: 40, flags: { nextStunBuildupBonus: 0 } });
     const fullyBlocked = applyEnemyAbility(
       battle({
         gearEffects: { stunBuildupOnFullBlock: 4 },
@@ -294,20 +271,16 @@ describe("Trinket affix additions", () => {
     const loaded = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(fullyBlocked)));
     expect(loaded.flags.nextStunBuildupBonus).toBe(4);
     const ready = { ...loaded, rng: () => 0.99 };
-    const immune = play({ ...ready, enemyCC: { ...ready.enemyCC, cooldown: 1 } }, attack("stun")).state;
-    expect(immune.enemyStatuses.stun).toBe(0);
-    expect(immune.flags.nextStunBuildupBonus).toBe(4);
+    const immune = play(withBattleState(ready, { enemyCC: { cooldown: 1 } }), attack("stun")).state;
+    expectBattleState(immune, { enemyStatuses: { stun: 0 }, flags: { nextStunBuildupBonus: 4 } });
     const stung = play(ready, attack("stun")).state;
-    expect(stung.enemyHealth).toBe(97);
-    expect(stung.enemyStatuses.stun).toBe(7);
-    expect(stung.flags.nextStunBuildupBonus).toBe(0);
+    expectBattleState(stung, { enemyHealth: 97, enemyStatuses: { stun: 7 }, flags: { nextStunBuildupBonus: 0 } });
   });
 
   it("preserves only the first natural Burn decay, even across a reload and more Burn", () => {
     const state = battle({ enemyStatuses: { burn: 6 }, gearEffects: { firstBurnTickPreserve: 3 } });
     const ticked = tickEnemyStatuses(state, []);
-    expect(ticked.enemyHealth).toBe(94);
-    expect(ticked.enemyStatuses.burn).toBe(6);
+    expectBattleState(ticked, { enemyHealth: 94, enemyStatuses: { burn: 6 } });
     const loaded = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(ticked)));
     const fed = play({ ...loaded, rng: () => 0.99 }, attack("burn", 2)).state;
     expect(tickEnemyStatuses(fed, []).enemyStatuses.burn).toBe(4);
@@ -319,23 +292,21 @@ describe("Trinket affix additions", () => {
 
   it("uses positive theft to prepare Tolltaker and leaves the bypassed Block in place", () => {
     const state = battle({ gearEffects: { goldTheftBlockBypass: 3 } });
-    const ordinaryGold = makeTestCard({ cost: 0, effects: [{ kind: "gain-gold", amount: 1 }] });
+    const ordinaryGold = makeTestCard({ cost: 0, effects: [cardEffect.gainGold(1)] });
     expect(play(state, ordinaryGold).state.flags.nextAttackBlockBypass).toBe(0);
     const robbed = play(state, { ...cardById.steal!, cost: 0 }).state;
     expect(robbed.flags.nextAttackBlockBypass).toBe(3);
-    const blocked = { ...robbed, enemyMitigation: { ...robbed.enemyMitigation, block: 5 } };
+    const blocked = withBattleState(robbed, { enemyMitigation: { block: 5 } });
     const dodged = play({ ...blocked, rng: () => 0.01 }, attack("physical", 5)).state;
     expect(dodged.flags.nextAttackBlockBypass).toBe(3);
     const hit = play(blocked, attack("physical", 5)).state;
     expect(hit.enemyHealth).toBe(robbed.enemyHealth - 3);
-    expect(hit.enemyMitigation.block).toBe(3);
-    expect(hit.flags.nextAttackBlockBypass).toBe(0);
+    expectBattleState(hit, { enemyMitigation: { block: 3 }, flags: { nextAttackBlockBypass: 0 } });
   });
 
   it("checks Deepwell before the refill and preserves stronger Block retention", () => {
     const state = battle({
-      maxMana: 4,
-      mana: 4,
+      ...manaPool(4),
       playerStatuses: { block: 10 },
       gearEffects: effectsForAffixRolls([
         { id: "deepwell", value: 70 },
@@ -344,16 +315,10 @@ describe("Trinket affix additions", () => {
     });
     expect(advanceToPlayerTurn(state, []).playerStatuses.block).toBe(7);
     const spent = advanceToPlayerTurn({ ...state, mana: 3 }, []);
-    expect(spent.mana).toBe(4);
-    expect(spent.playerStatuses.block).toBe(5);
+    expectBattleState(spent, { mana: 4, playerStatuses: { block: 5 } });
     expect(
-      advanceToPlayerTurn(
-        {
-          ...state,
-          gearEffects: { ...state.gearEffects, dodgeSpendsPreservedBlock: 1 },
-        },
-        [],
-      ).playerStatuses.block,
+      advanceToPlayerTurn(withBattleState(state, { gearEffects: { dodgeSpendsPreservedBlock: 1 } }), []).playerStatuses
+        .block,
     ).toBe(10);
   });
 

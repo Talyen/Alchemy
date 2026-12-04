@@ -1,19 +1,18 @@
 import type { BattleState } from "@/lib/battle";
 import { getEnemyAbilityPressure } from "@/lib/battle/battle-enemy-setup";
 import { enemyById } from "@/lib/game-data/compendium";
-import { makeTestBattleState } from "./battle";
+import { regressionBattle } from "./battle";
 
 /** Isolate native enemy mechanics from encounter pressure unless a test supplies it. */
 export function enemyState(id = "skeleton", overrides: Partial<BattleState> = {}): BattleState {
   const enemy = enemyById[id];
   if (!enemy) throw new Error(`Unknown enemy ${id}`);
-  const state = makeTestBattleState({
+  const state = regressionBattle({
     currentEnemy: enemy,
     playerHealth: 100,
     playerMaxHealth: 100,
     enemyHealth: 100,
     enemyMaxHealth: 100,
-    rng: () => 0.99,
     ...overrides,
   });
   return {

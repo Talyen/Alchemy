@@ -7,14 +7,18 @@ import { applyCardEffects } from "@/lib/battle/effect-handlers";
 import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import type { CombatTextEvent } from "@/lib/battle";
 import { selectCombatSound } from "@/features/alchemy/run-loop/battle/combat-sound-selection";
-import { makeTestCard, regressionBattle } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { withBattleState, regressionBattle } from "../../fixtures/battle";
+import { damageText, healText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, playerHealth, manaPool } from "../../fixtures/battle-resources";
+import { makeEffectCard } from "../../fixtures/cards";
 
 describe("player outcomes and rule help", () => {
   it("Counterplate reports its Critical Hit and rejected Stun buildup while preserving the next card's Crit", () => {
     const texts: CombatTextEvent[] = [];
     const state = regressionBattle({
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       enemyCC: { cooldown: 2 },
       playerStatuses: { armor: 1 },
       gearEffects: { stunOnArmorLostToAttack: 3 },
@@ -24,10 +28,8 @@ describe("player outcomes and rule help", () => {
     const next = resolveEnemyAttackHit(state, { kind: "damage", damageType: "physical", amount: 4 }, texts, {
       canDodge: false,
     }).state;
-    expect(next.enemyHealth).toBe(94);
-    expect(next.enemyStatuses.stun).toBe(0);
-    expect(next.flags.nextHitCrit).toBe(true);
-    expect(texts).toContainEqual({ target: "enemy", kind: "damage", stat: "stun", amount: 6, critical: true });
+    expectBattleState(next, { enemyHealth: 94, enemyStatuses: { stun: 0 }, flags: { nextHitCrit: true } });
+    expect(texts).toContainEqual(damageText("enemy", "stun", 6, { critical: true }));
     const notice = texts.find((event) => event.kind === "notice" && event.stat === "stun");
     expect(notice).toMatchObject({ signal: "immune" });
     expect(selectCombatSound(notice ? [notice] : [], false)).toBeUndefined();
@@ -35,7 +37,7 @@ describe("player outcomes and rule help", () => {
 
     const preventedTexts: CombatTextEvent[] = [];
     const prevented = resolveEnemyAttackHit(
-      { ...state, enemyMitigation: { ...state.enemyMitigation, block: 100 } },
+      withBattleState(state, { enemyMitigation: { block: 100 } }),
       { kind: "damage", damageType: "physical", amount: 4 },
       preventedTexts,
       { canDodge: false },
@@ -46,24 +48,19 @@ describe("player outcomes and rule help", () => {
 
   it("acknowledges Phoenix revival even when the final Health equals the pre-hit Health", () => {
     const texts: CombatTextEvent[] = [];
-    const state = regressionBattle({ playerHealth: 30, playerMaxHealth: 100, playerStatuses: { phoenixFeather: 1 } });
+    const state = regressionBattle({ ...playerHealth(30, 100), playerStatuses: { phoenixFeather: 1 } });
     const next = processEnemyDamageEffect(state, { kind: "damage", damageType: "physical", amount: 100 }, texts);
-    expect(next.playerHealth).toBe(30);
-    expect(next.playerStatuses.phoenixFeather).toBe(0);
+    expectBattleState(next, { playerHealth: 30, playerStatuses: { phoenixFeather: 0 } });
     expect(texts).toContainEqual({ target: "player", kind: "notice", stat: "phoenixFeather", text: "Revived" });
-    expect(texts).toContainEqual({ target: "player", kind: "heal", stat: "health", amount: 30 });
+    expect(texts).toContainEqual(healText("player", "health", 30));
   });
 
   it.each(["stun", "freeze"] as const)(
     "explains an immune enemy's rejected %s buildup without a control-success sound",
     (damageType) => {
       const texts: CombatTextEvent[] = [];
-      const card = makeTestCard({ effects: [{ kind: "damage", damageType, amount: 3 }] });
-      const next = applyCardEffects(
-        regressionBattle({ enemyHealth: 100, enemyMaxHealth: 100, enemyCC: { cooldown: 2 } }),
-        card,
-        texts,
-      );
+      const card = makeEffectCard(cardEffect.damage(damageType, 3));
+      const next = applyCardEffects(regressionBattle({ ...enemyHealth(100), enemyCC: { cooldown: 2 } }), card, texts);
       expect(next.enemyStatuses[damageType]).toBe(0);
       expect(next.enemyCC[damageType === "stun" ? "stunSkipTurns" : "freezeSkipTurns"]).toBe(0);
       const notice = texts.find((event) => event.kind === "notice" && event.stat === damageType);
@@ -72,8 +69,7 @@ describe("player outcomes and rule help", () => {
       const preventedTexts: CombatTextEvent[] = [];
       applyCardEffects(
         regressionBattle({
-          enemyHealth: 100,
-          enemyMaxHealth: 100,
+          ...enemyHealth(100),
           enemyCC: { cooldown: 2 },
           enemyMitigation: { block: 10 },
         }),
@@ -86,8 +82,7 @@ describe("player outcomes and rule help", () => {
 
   it("Pack Weave describes utility Companion activation, including Pixie healing", () => {
     const state = regressionBattle({
-      playerHealth: 20,
-      playerMaxHealth: 100,
+      ...playerHealth(20, 100),
       activeCompanion: companionLibrary.pixie,
       talentEffects: { companionAttacksOnDodge: true },
       rng: () => 0,
@@ -103,17 +98,14 @@ describe("player outcomes and rule help", () => {
 
   it("Watchdog explains its enemy-attack condition rather than promising an action on turn decay", () => {
     const state = regressionBattle({
-      playerHealth: 20,
-      playerMaxHealth: 100,
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...playerHealth(20, 100),
+      ...enemyHealth(100),
       activeCompanion: companionLibrary.pixie,
       playerStatuses: { block: 1 },
       talentEffects: { companionAttackOnBlockDepletedBelowHalf: true },
     });
     const decayed = advanceToPlayerTurn(state);
-    expect(decayed.playerStatuses.block).toBe(0);
-    expect(decayed.playerHealth).toBe(20);
+    expectBattleState(decayed, { playerStatuses: { block: 0 }, playerHealth: 20 });
     expect(
       resolveEnemyAttackHit(state, { kind: "damage", damageType: "physical", amount: 1 }, [], { canDodge: true }).state
         .playerHealth,
@@ -124,7 +116,7 @@ describe("player outcomes and rule help", () => {
   });
 
   it("Mana Moth explains the Mana overflow it grants at full Mana", () => {
-    const state = regressionBattle({ mana: 4, maxMana: 4, activeCompanion: companionLibrary["mana-moth"] });
+    const state = regressionBattle({ ...manaPool(4), activeCompanion: companionLibrary["mana-moth"] });
     expect(processCompanionTurnStart(state, []).mana).toBe(5);
     expect(getCompanionDescriptionLines(companionLibrary["mana-moth"], 3)[0]).toContain("allowing overflow");
   });

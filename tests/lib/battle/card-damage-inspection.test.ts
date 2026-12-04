@@ -1,3 +1,4 @@
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { chance, playerStatus } from "@/lib/game-data/cards/card-effects";
 import { describe, expect, it, vi } from "vitest";
 import { effectsCard } from "@/lib/game-data/cards/card-builders";
@@ -15,7 +16,10 @@ import { battleSnapshot } from "@/lib/battle/battle-snapshot";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { inspectedDamage } from "../../fixtures/inspection";
-import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { withBattleState, regressionBattle, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { expectCombatText, expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, enemyHealth, manaPool } from "../../fixtures/battle-resources";
+import { makeEffectCard } from "../../fixtures/cards";
 
 const hit = (amount = 6): BattleCardEffect => ({ kind: "damage", damageType: "physical", amount });
 
@@ -48,13 +52,10 @@ describe("rule-preserving tooltip inspection", () => {
     });
     const state = patchBattleState({
       hand: [card],
-      mana: 4,
-      maxMana: 4,
+      ...manaPool(4),
       currentEnemy: enemyById["blood-countess"],
-      playerHealth: 31,
-      playerMaxHealth: 47,
-      enemyHealth: 273,
-      enemyMaxHealth: 528,
+      ...playerHealth(31, 47),
+      ...enemyHealth(273, 528),
       turn: 15,
       appliesFightPacing: true,
       playerStatuses: { block, forge: 20 },
@@ -70,9 +71,7 @@ describe("rule-preserving tooltip inspection", () => {
     const played = playBattleCardResolved({ ...state, rng: () => 0.99 }, card.id, 0);
     expect(played.state.playerStatuses.block).toBe(block + 12);
     expect(played.state.playerStatuses.thorns).toBe(3);
-    expect(played.combatTexts).toContainEqual(
-      expect.objectContaining({ stat: "block", amount: 12, feedback: "primary" }),
-    );
+    expectCombatText(played.combatTexts, { stat: "block", amount: 12, feedback: "primary" });
   });
 
   it("adjusts Shield Bash's fixed Block without replacing its authored scaling rule", () => {
@@ -96,8 +95,7 @@ describe("rule-preserving tooltip inspection", () => {
     const state = patchBattleState({
       hand: [card],
       mana: 3,
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       appliesFightPacing: false,
       playerStatuses: { block: 12, forge: 20 },
       talentEffects: { forgeBlockPercent: 25, blockStunDamagePercent: 10 },
@@ -112,8 +110,7 @@ describe("rule-preserving tooltip inspection", () => {
     expect(JSON.stringify({ card, state })).toBe(before);
     expect(rng).not.toHaveBeenCalled();
     const actual = playBattleCardResolved({ ...state, rng: () => 0.99 }, card.id, 0).state;
-    expect(actual.playerStatuses.block).toBe(10);
-    expect(actual.enemyHealth).toBe(65);
+    expectBattleState(actual, { playerStatuses: { block: 10 }, enemyHealth: 65 });
   });
 
   it("uses ordered production resource changes before a later fixed grant", () => {
@@ -133,8 +130,7 @@ describe("rule-preserving tooltip inspection", () => {
     });
     const state = patchBattleState({
       hand: [card],
-      playerHealth: 49,
-      playerMaxHealth: 50,
+      ...playerHealth(49, 50),
       talentEffects: { potionPotency: 2, healMultiplier: 1.5, overhealToBlockRatio: 1, healOnConsume: 7 },
       gearEffects: { flatBlockGained: 2 },
       rng,
@@ -144,24 +140,20 @@ describe("rule-preserving tooltip inspection", () => {
     expect(JSON.stringify({ card, state })).toBe(before);
     expect(rng).not.toHaveBeenCalled();
     const played = playBattleCardResolved({ ...state, rng: () => 0.99 }, card.id, 0);
-    expect(played.state.playerHealth).toBe(50);
-    expect(played.state.playerStatuses.block).toBe(25);
-    expect(played.combatTexts).toContainEqual(
-      expect.objectContaining({ kind: "heal", amount: 24, feedback: "primary" }),
-    );
+    expectBattleState(played.state, { playerHealth: 50, playerStatuses: { block: 25 } });
+    expectCombatText(played.combatTexts, { kind: "heal", amount: 24, feedback: "primary" });
   });
 
   it("inlines deterministic Mana and Gold grants without including their separate healing rewards", () => {
     const mana = cardById["mana-potion"]!;
     const state = patchBattleState({
       hand: [mana],
-      mana: 1,
-      maxMana: 10,
+      ...manaPool(1, 10),
       talentEffects: { potionPotency: 2, healthPerMana: 3 },
       gearEffects: { blockOnManaRestoreWithoutBlock: 5 },
     });
     expect(getBattleCardDescriptionInspection(mana, state).descriptionLines).toEqual(["Gain 4 Mana", "Consume"]);
-    const gold = effectsCard("gold-grant", [{ kind: "gain-gold", amount: 5 }], { art: "" });
+    const gold = effectsCard("gold-grant", [cardEffect.gainGold(5)], { art: "" });
     expect(
       getBattleCardDescriptionInspection(
         gold,
@@ -173,17 +165,14 @@ describe("rule-preserving tooltip inspection", () => {
   it("uses known Armor and Forge bonuses without promising random extra grants", () => {
     const armor = cardById["stoneskin-potion"]!;
     const state = patchBattleState({
-      playerHealth: 10,
-      playerMaxHealth: 50,
+      ...playerHealth(10, 50),
       talentEffects: { potionPotency: 2, armorLowHealthBonusPercent: 50 },
       gearEffects: { flatArmorGained: 2 },
     });
     expect(getBattleCardDescriptionInspection(armor, state).descriptionLines).toEqual(["Gain 15 Armor", "Consume"]);
     expect(
-      getBattleCardDescriptionInspection(armor, {
-        ...state,
-        talentEffects: { ...state.talentEffects, armorDoubleChance: 25 },
-      }).descriptionLines,
+      getBattleCardDescriptionInspection(armor, withBattleState(state, { talentEffects: { armorDoubleChance: 25 } }))
+        .descriptionLines,
     ).toEqual(["Gain 15 Armor", "Consume"]);
     const forge = cardById.anvil!;
     expect(
@@ -242,7 +231,7 @@ describe("rule-preserving tooltip inspection", () => {
   });
 
   it("retains an authored utility value when an earlier draw makes its result unknown", () => {
-    const card = effectsCard("draw-block", [{ kind: "draw-cards", amount: 1 }, playerStatus("block", 5)], { art: "" });
+    const card = effectsCard("draw-block", [cardEffect.drawCards(1), playerStatus("block", 5)], { art: "" });
     const state = patchBattleState({
       deck: [makeTestCard()],
       playerStatuses: { forge: 20 },
@@ -363,7 +352,7 @@ describe("rule-preserving tooltip inspection", () => {
   });
 
   it("keeps authored numbers when an unresolved draw can change the attack", () => {
-    const card = effectsCard("draw-attack", [{ kind: "draw-cards", amount: 1 }, hit()], { art: "" });
+    const card = effectsCard("draw-attack", [cardEffect.drawCards(1), hit()], { art: "" });
     const result = getBattleCardDescriptionInspection(card, patchBattleState({ deck: [makeTestCard()] }));
     expect(result.descriptionLines).toEqual(card.descriptionLines);
   });
@@ -396,10 +385,7 @@ describe("rule-preserving tooltip inspection", () => {
 
     const dealAndReceive = effectsCard(
       "reckless",
-      [
-        { kind: "damage", damageType: "burn", amount: 3 },
-        { kind: "self-damage", damageType: "burn", amount: 3 },
-      ],
+      [cardEffect.damage("burn", 3), { kind: "self-damage", damageType: "burn", amount: 3 }],
       { art: "" },
     );
     expect(
@@ -422,7 +408,7 @@ describe("battle damage inspection", () => {
       flags: { nextHitPhysicalBonus: 4, nextHitCrit: true },
       enemyMitigation: { block: 50, armor: 20 },
     });
-    const card = makeTestCard({ effects: [hit()] });
+    const card = makeEffectCard(hit());
     const before = JSON.stringify({ state, card });
     expect(getBattleCardDescriptionInspection(card, state).descriptionLines).toEqual(["Deal 15 Physical damage"]);
     expect(getBattleCardDescriptionInspection(card, state).descriptionLines).toEqual(["Deal 15 Physical damage"]);
@@ -437,15 +423,16 @@ describe("battle damage inspection", () => {
       gearEffects: { flatPoisonDamage: 2 },
     });
     expect(state.flags.nextHitPoison).toBe(true);
-    expect(getBattleCardDescriptionInspection(makeTestCard({ effects: [hit()] }), state).descriptionLines).toEqual([
+    expect(getBattleCardDescriptionInspection(makeEffectCard(hit()), state).descriptionLines).toEqual([
       "Deal 8 Poison damage",
     ]);
     expect(
       getBattleCardDescriptionInspection(
-        makeTestCard({
-          effects: [
-            { kind: "random-damage", minAmount: 1, maxAmount: 4, damageTypePool: ["stun", "physical", "bleed"] },
-          ],
+        makeEffectCard({
+          kind: "random-damage",
+          minAmount: 1,
+          maxAmount: 4,
+          damageTypePool: ["stun", "physical", "bleed"],
         }),
         state,
       ).descriptionLines,
@@ -465,15 +452,11 @@ describe("battle damage inspection", () => {
   ])("matches actual noncritical damage for %s with resource bonuses and pacing", (id) => {
     const card = cardById[id]!;
     expect(card).toBeDefined();
-    const state = patchBattleState({
-      rng: () => 0.99,
+    const state = regressionBattle({
       currentEnemy: { ...enemyById["blood-countess"], traits: [] },
-      enemyHealth: 999,
-      enemyMaxHealth: 999,
-      playerHealth: 100,
-      playerMaxHealth: 100,
-      mana: 8,
-      maxMana: 8,
+      ...enemyHealth(999),
+      ...playerHealth(100),
+      ...manaPool(8),
       hand: [card],
       appliesFightPacing: true,
       turn: 13,
@@ -500,7 +483,7 @@ describe("battle damage inspection", () => {
 
   it("separates repeated hits when a prepared bonus applies only once", () => {
     const state = patchBattleState({ flags: { nextHitPhysicalBonus: 4 } });
-    const card = makeTestCard({ effects: [hit(), hit()] });
+    const card = makeEffectCard(hit(), hit());
     const outcomes = inspectBattleCardOutcomes(card, state);
     expect(["0", "1"].map((key) => inspectedDamage(outcomes.get(key)))).toEqual([10, 6]);
   });
@@ -508,7 +491,7 @@ describe("battle damage inspection", () => {
   it("does not invent negative Block when inspecting an unaffordable Freeze card", () => {
     const card = makeTestCard({
       cost: 2,
-      effects: [{ kind: "damage", damageType: "freeze", amount: 1 }, hit()],
+      effects: [cardEffect.damage("freeze", 1), hit()],
     });
     const state = patchBattleState({
       hand: [card],
@@ -525,27 +508,17 @@ describe("battle damage inspection", () => {
 
   it("resolves current conditional damage and keeps random alternatives as a range", () => {
     const state = patchBattleState({ playerStatuses: { forge: 4 }, enemyCC: { freezeSkipTurns: 1 } });
-    const card = makeTestCard({
-      effects: [
-        {
-          kind: "damage",
-          damageType: "physical",
-          amount: 3,
-          damageTypeIfTargetFrozen: "freeze",
-          amountIfTargetFrozen: 8,
-        },
-        { kind: "random-damage", minAmount: 2, maxAmount: 5, damageTypePool: ["physical", "poison"] },
-      ],
-    });
+    const card = makeEffectCard(
+      cardEffect.damage("physical", 3, { damageTypeIfTargetFrozen: "freeze", amountIfTargetFrozen: 8 }),
+      { kind: "random-damage", minAmount: 2, maxAmount: 5, damageTypePool: ["physical", "poison"] },
+    );
     const outcomes = inspectBattleCardOutcomes(card, state);
     expect(["0", "1"].map((key) => inspectedDamage(outcomes.get(key)))).toEqual([8, [2, 9]]);
   });
 
   it("adjusts both chance branches without choosing one or changing utility descriptions", () => {
     const state = patchBattleState({ playerStatuses: { forge: 3 } });
-    const card = makeTestCard({
-      effects: [chance(0.5, [hit()], [{ kind: "heal", amount: 2 }])],
-    });
+    const card = makeEffectCard(chance(0.5, [hit()], [cardEffect.heal(2)]));
     expect(inspectedDamage(inspectBattleCardOutcomes(card, state).get("0.0"))).toBe(9);
     expect(getBattleCardDescriptionInspection(card, state).descriptionLines).toEqual([
       "50% chance: Deal 9 Physical damage",
@@ -562,13 +535,10 @@ describe("battle damage inspection", () => {
           card.effects.some((effect) => effect.kind === "chance" || (effect.kind === "damage" && effect.damageTypePool))
         )
           continue;
-        const state = patchBattleState({
-          rng: () => 0.99,
+        const state = regressionBattle({
           currentEnemy: enemy,
-          enemyHealth: 999,
-          enemyMaxHealth: 999,
-          playerHealth: 999,
-          playerMaxHealth: 999,
+          ...enemyHealth(999),
+          ...playerHealth(999),
           roomScalingMultiplier: 2.2,
           playerStatuses: { burn: 2, bleed: 2, forge: 90 },
           enemyMitigation: { forge: 3, block: 8 },
@@ -597,12 +567,13 @@ describe("battle damage inspection", () => {
       playerStatuses: { forge: 4 },
       gearEffects: { flatPoisonDamage: 2 },
     });
-    const card = makeTestCard({
-      effects: [{ kind: "random-damage", minAmount: 1, maxAmount: 3, damageTypePool: ["physical", "poison"] }, hit()],
-    });
+    const card = makeEffectCard(
+      { kind: "random-damage", minAmount: 1, maxAmount: 3, damageTypePool: ["physical", "poison"] },
+      hit(),
+    );
     const outcomes = inspectBattleCardOutcomes(card, state);
     expect(["0", "1"].map((key) => inspectedDamage(outcomes.get(key)))).toEqual([[3, 5], 10]);
-    const zero = makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 0 }, hit()] });
+    const zero = makeEffectCard(cardEffect.damage("physical", 0), hit());
     const zeroOutcomes = inspectBattleCardOutcomes(zero, patchBattleState({ flags: { nextHitPoison: true } }));
     expect(["0", "1"].map((key) => inspectedDamage(zeroOutcomes.get(key)))).toEqual([0, 6]);
     expect(state.flags.nextHitPoison).toBe(true);
@@ -617,14 +588,14 @@ describe("battle damage inspection", () => {
   });
 
   it("observes Exorcism's current conversion damage without consuming its status", () => {
-    const state = patchBattleState({ playerStatuses: { burn: 4 }, playerHealth: 30, playerMaxHealth: 30 });
+    const state = patchBattleState({ playerStatuses: { burn: 4 }, ...playerHealth(30) });
     expect(inspectedDamage(inspectBattleCardOutcomes(cardById.exorcism!, state).get("1"))).toBe(5);
     expect(state.playerStatuses.burn).toBe(4);
   });
 
   it("inspects the catalog without rolling RNG or modifying its definitions", () => {
     const state = battleSnapshot(
-      patchBattleState({ playerStatuses: { forge: 4, block: 6, armor: 3 }, mana: 7, maxMana: 7 }),
+      patchBattleState({ playerStatuses: { forge: 4, block: 6, armor: 3 }, ...manaPool(7) }),
     );
     const before = JSON.stringify(cardById);
     for (const card of Object.values(cardById)) {
@@ -641,23 +612,17 @@ describe("battle damage inspection", () => {
       gearEffects: { resistFreeze: 100 },
     });
     const card = getEnemyAbilityCard("frostbolt");
-    const base = inspectBattleCardOutcomes(
-      card,
-      { ...state, currentEnemy: { ...state.currentEnemy, traits: [] } },
-      "enemy",
-    );
+    const base = inspectBattleCardOutcomes(card, withBattleState(state, { currentEnemy: { traits: [] } }), "enemy");
     const frost = inspectBattleCardOutcomes(card, state, "enemy");
     expect(inspectedDamage(frost.get("0"))).toBe((inspectedDamage(base.get("0")) as number) + 1);
   });
 
   it("projects guaranteed hit reactions, Opening follow-ups, and target defeat across multi-packet cards", () => {
     const fireball = cardById.fireball!;
-    const openingState = patchBattleState({
+    const openingState = regressionBattle({
       hand: [fireball],
-      rng: () => 0.99,
       flags: { nextHitPhysicalBonus: 4 },
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
     });
     expect(inspectBattleCardOutcomes(fireball, openingState).get("0")).toMatchObject({
       kind: "exact",
@@ -669,20 +634,15 @@ describe("battle damage inspection", () => {
     expect(playBattleCardResolved(openingState, fireball.id, 0).state.enemyHealth).toBe(94);
 
     // Guaranteed Emberforged Forge and Elemental Mana on an opening Burn hit scale subsequent packets.
-    const burnThenFollowUps = makeTestCard({
-      effects: [
-        { kind: "damage", damageType: "burn", amount: 2 },
-        { kind: "damage", damageType: "physical", amount: 2 },
-        { kind: "damage", damageType: "burn", amount: 2 },
-      ],
-    });
-    const emberState = patchBattleState({
+    const burnThenFollowUps = makeEffectCard(
+      cardEffect.damage("burn", 2),
+      cardEffect.damage("physical", 2),
+      cardEffect.damage("burn", 2),
+    );
+    const emberState = regressionBattle({
       hand: [burnThenFollowUps],
-      rng: () => 0.99,
-      mana: 1,
-      maxMana: 4,
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...manaPool(1, 4),
+      ...enemyHealth(100),
       gearEffects: { forgeOnBurnVsUnburnedChances: [100], elementalDamageManaChance: 100 },
       talentEffects: { burnDamagePerMana: 100 },
     });
@@ -693,11 +653,9 @@ describe("battle damage inspection", () => {
 
     // Frostfire reaction killing the target zeroes out later packets.
     const ray = cardById["ray-of-frost"]!;
-    const frostfireState = patchBattleState({
+    const frostfireState = regressionBattle({
       hand: [ray],
-      rng: () => 0.99,
-      enemyHealth: 2,
-      enemyMaxHealth: 100,
+      ...enemyHealth(2, 100),
       enemyStatuses: { burn: 10, freeze: 1 },
       reactions: { naturalBurnDamage: 10 },
     });
@@ -712,16 +670,11 @@ describe("battle damage inspection", () => {
     ] as const) {
       const detonateCard = makeTestCard({
         id,
-        effects: [
-          { kind: "damage", damageType: status, amount: 2, ...detonateFlag },
-          { kind: "damage", damageType: "poison", amount: 3 },
-        ],
+        effects: [{ kind: "damage", damageType: status, amount: 2, ...detonateFlag }, cardEffect.damage("poison", 3)],
       });
-      const detonateState = patchBattleState({
+      const detonateState = regressionBattle({
         hand: [detonateCard],
-        rng: () => 0.99,
-        enemyHealth: 3,
-        enemyMaxHealth: 100,
+        ...enemyHealth(3, 100),
         enemyMitigation: { block: 10 },
         enemyStatuses: { [status]: 4 },
       });

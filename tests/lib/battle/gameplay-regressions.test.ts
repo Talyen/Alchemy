@@ -1,4 +1,5 @@
-import { makeDamageCard } from "../../fixtures/cards";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { makeEffectCard, makeDamageCard } from "../../fixtures/cards";
 import { describe, expect, it } from "vitest";
 import { resolveFollowUpHit } from "@/lib/battle/follow-up-hit-resolution";
 import { applyCardEffects } from "@/lib/battle/effect-handlers";
@@ -8,10 +9,11 @@ import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { checkHealthThresholds } from "@/lib/battle/status-player";
 import { applyWishEffect } from "@/lib/battle/wish";
 import { dealDamage, makeTestCard, patchBattleState, regressionBattle } from "../../fixtures/battle";
+import { enemyHealth } from "../../fixtures/battle-resources";
 
 describe("gameplay regressions", () => {
   it.each([19, 20, 21])("Kill Shot respects the strict 20 percent boundary at %i Health", (health) => {
-    const card = makeTestCard({ tags: ["archery"], effects: [{ kind: "damage", damageType: "physical", amount: 4 }] });
+    const card = makeDamageCard("physical", 4, { tags: ["archery"] });
     const state = regressionBattle({
       enemyHealth: health,
       enemyMaxHealth: 100,
@@ -60,7 +62,7 @@ describe("gameplay regressions", () => {
     { label: "zero", roll: 0.99, block: 0, amount: 0, mana: 0 },
     { label: "landed", roll: 0.99, block: 0, amount: 5, mana: 1 },
   ])("Bloomwoven only rewards damage: $label", ({ roll, block, amount, mana }) => {
-    const card = makeTestCard({ cost: 0, effects: [{ kind: "damage", damageType: "nature", amount }] });
+    const card = makeDamageCard("nature", amount, { cost: 0 });
     const state = patchBattleState({
       rng: () => roll,
       mana: 0,
@@ -87,7 +89,7 @@ describe("gameplay regressions", () => {
         {
           kind: "chance",
           probability: 0,
-          successEffects: [{ kind: "damage", damageType: "nature", amount: 5 }],
+          successEffects: [cardEffect.damage("nature", 5)],
           failureEffects: [],
         },
       ],
@@ -115,13 +117,12 @@ describe("gameplay regressions", () => {
     "Thunderstone respects %s when multiplied buildup Stuns",
     (trait) => {
       const state = regressionBattle({
-        enemyHealth: 60,
-        enemyMaxHealth: 100,
+        ...enemyHealth(60, 100),
         currentEnemy: { traits: [{ id: trait, title: trait, description: "" }] },
         enemyStatuses: { stun: 20 },
         trinketEffects: { thunderstoneDamageOnStun: 15 },
       });
-      const card = makeTestCard({ effects: [{ kind: "multiply-enemy-status", status: "stun", factor: 2 }] });
+      const card = makeEffectCard({ kind: "multiply-enemy-status", status: "stun", factor: 2 });
       const result = applyCardEffects(state, card, []);
       if (trait === "second-wind") {
         expect(result.flags.secondWindTriggered).toBe(true);
@@ -141,13 +142,12 @@ describe("gameplay regressions", () => {
   it("Bloomwoven rewards Thunderstone Nature damage", () => {
     const state = patchBattleState({
       mana: 0,
-      enemyHealth: 60,
-      enemyMaxHealth: 100,
+      ...enemyHealth(60, 100),
       enemyStatuses: { stun: 20 },
       trinketEffects: { thunderstoneDamageOnStun: 5 },
       gearEffects: { manaOnNatureDamageChance: 100 },
     });
-    const card = makeTestCard({ effects: [{ kind: "multiply-enemy-status", status: "stun", factor: 2 }] });
+    const card = makeEffectCard({ kind: "multiply-enemy-status", status: "stun", factor: 2 });
     expect(applyCardEffects(state, card, []).mana).toBe(1);
   });
 });

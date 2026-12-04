@@ -1,17 +1,17 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-
 import catalogs from "@/lib/localization/locales/runtime.json";
 import { installCatalogs, localization } from "@/lib/localization/runtime";
-
 import { StatusIcon } from "@/features/alchemy/run-loop/battle/presentation/ui/status-icons";
 import { resolveStunTrigger } from "@/lib/battle/stun-leech-resolution";
 import { tryTriggerEnemyFreeze } from "@/lib/battle/damage-status-riders";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { cardById, computeTalentEffects } from "@/lib/game-data";
 import { getEnemyStatusChips, getPlayerStatusChips } from "@/features/alchemy/shared/utils/battle";
-import { dealDamage, makeTestCard, patchBattleState } from "../../../../../../fixtures/battle";
+import { dealDamage, patchBattleState } from "../../../../../../fixtures/battle";
 import { installFocusInputForTests } from "../../../../../../helpers/focus-input-test";
+import { makeDamageCard } from "../../../../../../fixtures/cards";
+import { enemyHealth } from "../../../../../../fixtures/battle-resources";
 
 installFocusInputForTests(true);
 
@@ -24,8 +24,7 @@ describe("StatusIcon", () => {
 
   it.each(["stun", "freeze"] as const)("describes the full duration of an extended %s", async (status) => {
     const state = patchBattleState({
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       enemyStatuses: { [status]: 50 },
       talentEffects: { stunDurationExtension: 1 },
       trinketEffects: { freezeDurationExtension: 1 },
@@ -71,7 +70,7 @@ describe("StatusIcon", () => {
       cardById.slash!,
       [],
     );
-    const holy = dealDamage(dodged, makeTestCard({ effects: [{ kind: "damage", damageType: "holy", amount: 1 }] }));
+    const holy = dealDamage(dodged, makeDamageCard("holy", 1));
     const chip = getPlayerStatusChips(holy).find((entry) => entry.id === "nextPhysicalCrit");
     expect(chip).toEqual({ id: "nextPhysicalCrit", value: 1, hideValue: true });
     render(<StatusIcon chip={chip!} />);

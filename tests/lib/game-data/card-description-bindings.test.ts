@@ -20,7 +20,8 @@ import { createMixedPotion } from "@/lib/alchemist";
 import { strengthenPotion } from "@/lib/alchemist/brewing";
 import * as cardPools from "@/lib/game-data/cards/card-pools";
 import { buildWishOptions } from "@/lib/battle/wish";
-import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { patchBattleState } from "../../fixtures/battle";
+import { makeEffectCard } from "../../fixtures/cards";
 
 describe("card description bindings", () => {
   it("links equal even resource choices while keeping other odds and amounts independently editable", () => {
@@ -29,15 +30,11 @@ describe("card description bindings", () => {
       [0.25, 4, ["25% chance: Gain 4 Mana", "Otherwise: Gain 4 Gold"], [5, 4]],
       [0.5, 6, ["50% chance: Gain 4 Mana", "Otherwise: Gain 6 Gold"], [5, 6]],
     ] as const) {
-      const raw = makeTestCard({
-        effects: [
-          {
-            kind: "chance",
-            probability,
-            successEffects: [{ kind: "restore-mana", amount: 4 }],
-            failureEffects: [{ kind: "gain-gold", amount: goldAmount }],
-          },
-        ],
+      const raw = makeEffectCard({
+        kind: "chance",
+        probability,
+        successEffects: [{ kind: "restore-mana", amount: 4 }],
+        failureEffects: [{ kind: "gain-gold", amount: goldAmount }],
       });
       const source = withCardDescription(raw, getCardDescription(raw));
       expect(source.descriptionLines).toEqual(expectedLines);
@@ -70,16 +67,12 @@ describe("card description bindings", () => {
   });
   it("rejects numeric upgrades that would make a card unsaveable, including linked alternate values", () => {
     const source = withCardDescription(
-      makeTestCard({
-        effects: [
-          {
-            kind: "damage",
-            damageType: "freeze",
-            amount: 499,
-            damageTypeIfTargetFrozen: "freeze",
-            amountIfTargetFrozen: 998,
-          },
-        ],
+      makeEffectCard({
+        kind: "damage",
+        damageType: "freeze",
+        amount: 499,
+        damageTypeIfTargetFrozen: "freeze",
+        amountIfTargetFrozen: 998,
       }),
       [
         {
@@ -100,7 +93,7 @@ describe("card description bindings", () => {
     expect(updated.effects).toEqual([{ ...source.effects[0], amount: 498, amountIfTargetFrozen: 996 }]);
     expect(BattleCardSchema.safeParse(updated).success).toBe(true);
     expect(source).toEqual(before);
-    const ranged = makeTestCard({ effects: [{ kind: "random-damage", minAmount: 2, maxAmount: 4 }] });
+    const ranged = makeEffectCard({ kind: "random-damage", minAmount: 2, maxAmount: 4 });
     expect(updateCardNumericValue(ranged, getEditableCorruptionTargets(ranged)[0]!, 5)).toBe(ranged);
   });
   it("owns the bindings of an updated card so later edits cannot change the source card", () => {
@@ -140,12 +133,10 @@ describe("card description bindings", () => {
   });
 
   it("binds reordered equal-valued custom clauses without treating other numbers as magnitudes", () => {
-    const original = makeTestCard({
-      effects: [
-        { kind: "damage", damageType: "holy", amount: 1 },
-        { kind: "gain-gold", amount: 1 },
-      ],
-    });
+    const original = makeEffectCard(
+      { kind: "damage", damageType: "holy", amount: 1 },
+      { kind: "gain-gold", amount: 1 },
+    );
     const card = withCardDescription(original, [
       {
         role: "effect",
@@ -167,13 +158,11 @@ describe("card description bindings", () => {
 
   it("Powerful Wish upgrades repeated hits and skips shared Health costs after wording changes", () => {
     const card = withCardDescription(
-      makeTestCard({
-        effects: [
-          { kind: "remove-harmful-status", amount: 1 },
-          { kind: "damage", damageType: "burn", amount: 1 },
-          { kind: "self-damage", damageType: "burn", amount: 1 },
-        ],
-      }),
+      makeEffectCard(
+        { kind: "remove-harmful-status", amount: 1 },
+        { kind: "damage", damageType: "burn", amount: 1 },
+        { kind: "self-damage", damageType: "burn", amount: 1 },
+      ),
       [
         {
           role: "effect",

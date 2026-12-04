@@ -5,7 +5,9 @@ import { createSessionLifetime } from "@/features/alchemy/shared/stores/session/
 import { SaveStorage } from "@/features/alchemy/shared/storage/save-storage";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { SAVE_RECOVERY_KEY } from "@/lib/game-constants";
-import { makeTestCard, regressionBattle } from "../fixtures/battle";
+import { regressionBattle } from "../fixtures/battle";
+import { makeDamageCard } from "../fixtures/cards";
+import { enemyHealth } from "../fixtures/battle-resources";
 
 describe("runtime ownership boundaries", () => {
   it("keeps one battle's difficulty edits out of later battles and other heroes", () => {
@@ -77,17 +79,10 @@ describe("runtime ownership boundaries", () => {
   });
 
   it("spends Concussion on the first attack execution without weakening its full-card repeat", () => {
-    const card = makeTestCard({
-      cost: 0,
-      effects: [
-        { kind: "damage", damageType: "physical", amount: 4 },
-        { kind: "damage", damageType: "physical", amount: 4 },
-      ],
-    });
+    const card = makeDamageCard("physical", [4, 4], { cost: 0 });
     const state = regressionBattle({
       hand: [card],
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       flags: { concussionReady: true, playNextCardTwice: true },
     });
     const result = playBattleCardResolved(state, card.id, 0).state;

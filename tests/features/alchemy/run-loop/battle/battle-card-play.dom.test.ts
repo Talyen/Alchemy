@@ -1,4 +1,5 @@
 import { createCleanup } from "@/lib/cleanup";
+import { makeDamageCard } from "../../../../fixtures/cards";
 import "../../../../helpers/mock-audio";
 import {
   mutateGameplayForTest,
@@ -79,7 +80,7 @@ import { createBattleCapabilities } from "@/features/alchemy/shared/stores/comma
 import { defaultGameSession } from "@/app/application-session";
 
 function slashCard() {
-  return makeTestCard({ id: "slash", cost: 1, effects: [{ kind: "damage", damageType: "physical", amount: 6 }] });
+  return makeDamageCard("physical", 6, { id: "slash", cost: 1 });
 }
 
 const autoplayControl = { signal: new AbortController().signal, canCommit: () => true };

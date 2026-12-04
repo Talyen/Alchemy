@@ -4,7 +4,10 @@ import { buildings } from "@/lib/homestead/data";
 import { createEmptyTalentEffectManifest, createEffectDescription, withCardDescription } from "@/lib/game-data";
 import { computeCardDamageToEnemy } from "@/lib/battle/damage-calc";
 import { getBattleCardDescriptionInspection } from "@/lib/battle/card-damage-inspection";
-import { dealDamage, makeCombatTexts, makeEffect, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { regressionBattle, dealDamage, makeCombatTexts, makeEffect, patchBattleState } from "../../fixtures/battle";
+import { damageText } from "../../fixtures/combat-text";
+import { enemyHealth } from "../../fixtures/battle-resources";
+import { makeEffectCard } from "../../fixtures/cards";
 
 const manifest = (tier: number) =>
   mergeIntoManifest(createEmptyTalentEffectManifest(), computeHomesteadEffects({ "sparring-grounds": tier }, {}, {}));
@@ -19,21 +22,17 @@ describe("Sparring Grounds Physical critical damage", () => {
       `Physical Critical Hits deal ${10 * tier}% more damage`,
     );
     const effect = makeEffect("physical", 5);
-    const state = patchBattleState({
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+    const state = regressionBattle({
+      ...enemyHealth(100),
       enemyMitigation: { block: 0, armor: 0 },
       flags: { nextPhysicalCrit: true },
       talentEffects: manifest(tier),
-      rng: () => 0.99,
     });
     const events = makeCombatTexts();
-    const result = dealDamage(state, makeTestCard({ effects: [effect] }), events);
+    const result = dealDamage(state, makeEffectCard(effect), events);
     const damage = 10 + tier;
     expect(result.enemyHealth).toBe(100 - damage);
-    expect(events).toEqual([
-      expect.objectContaining({ target: "enemy", kind: "damage", stat: "physical", amount: damage, critical: true }),
-    ]);
+    expect(events).toEqual([expect.objectContaining(damageText("enemy", "physical", damage, { critical: true }))]);
     expect(state.enemyHealth).toBe(100);
   });
 
@@ -52,7 +51,7 @@ describe("Sparring Grounds Physical critical damage", () => {
   });
 
   it("does not increase noncritical Physical hits or critical hits of another damage type", () => {
-    const state = patchBattleState({ talentEffects: manifest(4), rng: () => 0.99 });
+    const state = regressionBattle({ talentEffects: manifest(4) });
     expect(computeCardDamageToEnemy(state, makeEffect("physical", 3)).modifiedDamage).toBe(3);
     for (const type of ["stun", "burn", "holy", "bleed"] as const) {
       expect(
@@ -63,7 +62,7 @@ describe("Sparring Grounds Physical critical damage", () => {
 
   it("retains noncritical preview numbers without consuming RNG or a prepared critical", () => {
     const effect = makeEffect("physical", 3);
-    const card = withCardDescription(makeTestCard({ effects: [effect] }), createEffectDescription([effect]));
+    const card = withCardDescription(makeEffectCard(effect), createEffectDescription([effect]));
     const rng = vi.fn(() => {
       throw new Error("Preview consumed live RNG");
     });

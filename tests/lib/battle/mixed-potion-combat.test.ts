@@ -3,7 +3,11 @@ import { applyCardEffects } from "@/lib/battle/effect-handlers";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { createMixedPotion } from "@/lib/alchemist";
 import { cardById, computeTalentEffects, type BattleCard } from "@/lib/game-data";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { makeCombatTexts, makeState } from "../../fixtures/battle";
+import { healText } from "../../fixtures/combat-text";
+import { expectCombatText, expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, manaPool } from "../../fixtures/battle-resources";
 
 describe("Mixed Potion combat mechanics", () => {
   const healthPotion = cardById["health-potion"]!;
@@ -12,18 +16,17 @@ describe("Mixed Potion combat mechanics", () => {
   it("executes both Mana-derived benefits when mixing identical ingredients", () => {
     const ingredient: BattleCard = {
       ...healthPotion,
-      effects: [{ kind: "player-status", status: "block", amount: 0, perManaCrystal: 2 }],
+      effects: [cardEffect.playerStatus("block", 0, { perManaCrystal: 2 })],
     };
     const mixed = createMixedPotion(ingredient, ingredient);
-    const state = makeState({ mana: 3, maxMana: 3 });
+    const state = makeState({ ...manaPool(3) });
     expect(applyCardEffects(state, mixed, []).playerStatuses.block).toBe(12);
   });
 
   it("stacks Distillation and Brewmaster potency additively for Mixed Potions", () => {
     const mixed = createMixedPotion(healthPotion, manaPotion);
     const state = makeState({
-      playerHealth: 10,
-      playerMaxHealth: 30,
+      ...playerHealth(10, 30),
       talentEffects: computeTalentEffects({ consume: ["consume-distillation", "consume-brewmaster"] }),
     });
     const nextState = applyCardEffects(state, mixed, makeCombatTexts());
@@ -33,8 +36,7 @@ describe("Mixed Potion combat mechanics", () => {
   it("deals Poison for a standard Potion use", () => {
     const state = makeState({
       hand: [healthPotion],
-      playerHealth: 10,
-      playerMaxHealth: 30,
+      ...playerHealth(10, 30),
       trinketEffects: { mortarPestlePoisonOnPotionUse: 1 },
     });
 
@@ -47,8 +49,7 @@ describe("Mixed Potion combat mechanics", () => {
     const mixed = createMixedPotion(healthPotion, manaPotion);
     const state = makeState({
       hand: [mixed],
-      playerHealth: 10,
-      playerMaxHealth: 30,
+      ...playerHealth(10, 30),
       trinketEffects: { mortarPestlePoisonOnPotionUse: 1 },
     });
 
@@ -64,8 +65,7 @@ describe("Mixed Potion combat mechanics", () => {
     };
     const state = makeState({
       hand: [card],
-      playerHealth: 10,
-      playerMaxHealth: 30,
+      ...playerHealth(10, 30),
       trinketEffects: { mortarPestlePoisonOnPotionUse: 1 },
     });
 
@@ -77,8 +77,7 @@ describe("Mixed Potion combat mechanics", () => {
   it("triggers once for each duplicated Potion use", () => {
     const state = makeState({
       hand: [healthPotion],
-      playerHealth: 10,
-      playerMaxHealth: 30,
+      ...playerHealth(10, 30),
       flags: { playNextCardTwice: true },
       trinketEffects: { mortarPestlePoisonOnPotionUse: 1 },
     });
@@ -95,18 +94,15 @@ describe("Mixed Potion combat mechanics", () => {
       trinketEffects: { mortarPestlePoisonOnPotionUse: 2 },
     });
     const result = playBattleCardResolved(state, healthPotion.id, 0);
-    expect(result.state.flags.nextHitCrit).toBe(true);
-    expect(result.state.enemyStatuses.poison).toBe(2);
+    expectBattleState(result.state, { flags: { nextHitCrit: true }, enemyStatuses: { poison: 2 } });
   });
 
   it("a Panacea and Mana Potion brew restores Health when there is nothing to cleanse", () => {
     const card = createMixedPotion(cardById["panacea-potion"]!, cardById["mana-potion"]!);
-    const state = makeState({ hand: [card], mana: 4, maxMana: 3, playerHealth: 10, playerMaxHealth: 30 });
+    const state = makeState({ hand: [card], ...manaPool(4, 3), ...playerHealth(10, 30) });
     const result = playBattleCardResolved(state, card.id, 0);
     expect(result.state.exhausted).toContainEqual(card);
     expect(result.state.playerHealth).toBe(12);
-    expect(result.combatTexts).toContainEqual(
-      expect.objectContaining({ target: "player", kind: "heal", stat: "health", amount: 2 }),
-    );
+    expectCombatText(result.combatTexts, healText("player", "health", 2));
   });
 });

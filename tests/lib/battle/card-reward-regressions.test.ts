@@ -1,22 +1,21 @@
-import { makeDamageCard } from "../../fixtures/cards";
+import { makeEffectCard, makeDamageCard } from "../../fixtures/cards";
 import { describe, expect, it } from "vitest";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { cardById, companionLibrary } from "@/lib/game-data";
-import { dealDamage, incomingPhysical, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { regressionBattle, dealDamage, incomingPhysical, patchBattleState } from "../../fixtures/battle";
+import { sequenceRng } from "../../fixtures/rng";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, manaPool, playerHealth } from "../../fixtures/battle-resources";
 
 describe("card reward interactions", () => {
   it("Whistle makes an automatically summoned Companion act immediately", () => {
-    const summon = makeTestCard({ effects: [{ kind: "summon-companion", companionId: "mana-moth" }] });
+    const summon = makeEffectCard({ kind: "summon-companion", companionId: "mana-moth" });
     const result = applyEnemyAbility(
       incomingPhysical({
-        rng: (() => {
-          let calls = 0;
-          return () => (++calls <= 2 ? 0.01 : 0.99);
-        })(),
+        rng: sequenceRng(0.01, 0.01),
         deck: [summon],
-        mana: 3,
-        maxMana: 3,
+        ...manaPool(3),
         gearEffects: { dodgeDrawAndPlay: 1 },
         talentEffects: { companionActsOnCard: true },
       }),
@@ -30,10 +29,7 @@ describe("card reward interactions", () => {
   it("Mortar and Pestle deals Poison for an automatically used Potion", () => {
     const result = applyEnemyAbility(
       incomingPhysical({
-        rng: (() => {
-          let calls = 0;
-          return () => (++calls <= 2 ? 0.01 : 0.99);
-        })(),
+        rng: sequenceRng(0.01, 0.01),
         deck: [cardById["health-potion"]!],
         gearEffects: { dodgeDrawAndPlay: 1 },
         trinketEffects: { mortarPestlePoisonOnPotionUse: 1 },
@@ -41,18 +37,14 @@ describe("card reward interactions", () => {
       makeDamageCard("physical", 8),
       [],
     );
-    expect(result.enemyHealth).toBe(99);
-    expect(result.enemyStatuses.poison).toBe(1);
+    expectBattleState(result, { enemyHealth: 99, enemyStatuses: { poison: 1 } });
     expect(result.exhausted.map((card) => card.id)).toEqual(["health-potion"]);
   });
 
   it("Blessed Leech receives Deep Siphon alongside its other healing bonuses", () => {
-    const state = patchBattleState({
-      playerHealth: 10,
-      playerMaxHealth: 100,
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
-      rng: () => 0.99,
+    const state = regressionBattle({
+      ...playerHealth(10, 100),
+      ...enemyHealth(100),
       talentEffects: { holyLifestealPercent: 10, leechHealingBonus: 1 },
       gearEffects: { leechHealBonusPercent: 50 },
     });

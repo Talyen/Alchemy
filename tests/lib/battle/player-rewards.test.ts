@@ -11,42 +11,39 @@ import { resolveFollowUpHit } from "@/lib/battle/follow-up-hit-resolution";
 import { resolveStunTrigger } from "@/lib/battle/stun-leech-resolution";
 import { tryTriggerEnemyFreeze } from "@/lib/battle/damage-status-riders";
 import type { BattleState } from "@/lib/battle/types";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { defaultTrinketManifest } from "../../fixtures/default-battle-state";
-import { makeCombatTexts as makeTexts, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { withBattleState, makeCombatTexts as makeTexts, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { healText, statusText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, enemyHealth, manaPool } from "../../fixtures/battle-resources";
 
 describe("applyHealingWithCombatText", () => {
   it("acknowledges the full heal and only the Block gained from allowed Overflow", () => {
     const state = patchBattleState({
-      playerHealth: 29,
-      playerMaxHealth: 30,
+      ...playerHealth(29, 30),
       playerStatuses: { block: 2 },
       talentEffects: { overhealToBlockRatio: 1 },
     });
     const texts = makeTexts();
     const next = applyHealingWithCombatText(state, 10, texts, { allowOverhealBlock: true });
-    expect(next.playerHealth).toBe(30);
-    expect(next.playerStatuses.block).toBe(11);
-    expect(texts).toEqual([
-      { target: "player", kind: "heal", stat: "health", amount: 10 },
-      { target: "player", kind: "status", stat: "block", amount: 9 },
-    ]);
+    expectBattleState(next, { playerHealth: 30, playerStatuses: { block: 11 } });
+    expect(texts).toEqual([healText("player", "health", 10), statusText("player", "block", 9)]);
     expect(state.playerStatuses.block).toBe(2);
   });
 
   it("grants Grove's Favor Thorns when Health is actually restored", () => {
     const state = patchBattleState({
-      playerHealth: 10,
-      playerMaxHealth: 30,
+      ...playerHealth(10, 30),
       trinketEffects: { grovesFavorThornsOnHealthRestore: 1 },
     });
     const texts = makeTexts();
 
     const result = applyHealingWithCombatText(state, 5, texts);
 
-    expect(result.playerHealth).toBe(15);
-    expect(result.playerStatuses.thorns).toBe(1);
-    expect(texts).toContainEqual({ target: "player", kind: "heal", stat: "health", amount: 5 });
-    expect(texts).toContainEqual({ target: "player", kind: "status", stat: "thorns", amount: 1 });
+    expectBattleState(result, { playerHealth: 15, playerStatuses: { thorns: 1 } });
+    expect(texts).toContainEqual(healText("player", "health", 5));
+    expect(texts).toContainEqual(statusText("player", "thorns", 1));
   });
 
   it("does not grant Grove's Favor Thorns or Overflow Block for passive overhealing", () => {
@@ -59,8 +56,7 @@ describe("applyHealingWithCombatText", () => {
     const result = applyHealingWithCombatText(state, 5, texts);
 
     expect(result.playerHealth).toBe(result.playerMaxHealth);
-    expect(result.playerStatuses.block).toBe(0);
-    expect(result.playerStatuses.thorns).toBe(0);
+    expectBattleState(result, { playerStatuses: { block: 0, thorns: 0 } });
     expect(texts).not.toContainEqual(expect.objectContaining({ stat: "thorns" }));
   });
 
@@ -73,32 +69,29 @@ describe("applyHealingWithCombatText", () => {
     const afterFirst = addPlayerStatusWithCombatText(state, "block", 2, texts);
     const result = addPlayerStatusWithCombatText(afterFirst, "block", 4, texts);
 
-    expect(result.playerStatuses.block).toBe(6);
-    expect(result.playerStatuses.thorns).toBe(2);
-    expect(texts).toContainEqual({ target: "player", kind: "status", stat: "thorns", amount: 2 });
+    expectBattleState(result, { playerStatuses: { block: 6, thorns: 2 } });
+    expect(texts).toContainEqual(statusText("player", "thorns", 2));
   });
 });
 
 it("Gold effects scale potion potency and Gear once, with the actual reward in feedback", () => {
   const state = patchBattleState({ gold: 10, gearEffects: { goldGainPercent: 50 } });
   const texts = makeTexts();
-  const next = applyEffectByKind(state, makeTestCard(), { kind: "gain-gold", amount: 3 }, 2, texts);
+  const next = applyEffectByKind(state, makeTestCard(), cardEffect.gainGold(3), 2, texts);
   expect(next.gold).toBe(19);
-  expect(texts).toEqual([{ target: "player", kind: "status", stat: "gold", amount: 9 }]);
+  expect(texts).toEqual([statusText("player", "gold", 9)]);
 });
 
 function ccProcKillState(): BattleState {
   return patchBattleState({
-    enemyHealth: 5,
-    enemyMaxHealth: 30,
-    playerHealth: 20,
-    playerMaxHealth: 30,
+    ...enemyHealth(5, 30),
+    ...playerHealth(20, 30),
     gold: 0,
   });
 }
 
 function withGear(state: BattleState, gear: Partial<GearEffectManifest>): BattleState {
-  return { ...state, gearEffects: { ...state.gearEffects, ...gear } };
+  return withBattleState(state, { gearEffects: { ...gear } });
 }
 
 describe("lethality payouts — every kill path pays the same rewards", () => {
@@ -112,11 +105,9 @@ describe("lethality payouts — every kill path pays the same rewards", () => {
     const texts = makeTexts();
 
     const rewarded = payKillPayouts(state, true, texts);
-    expect(rewarded.playerHealth).toBe(25);
-    expect(rewarded.playerStatuses.thorns).toBe(2);
-    expect(rewarded.gold).toBe(4);
-    expect(texts).toContainEqual({ target: "player", kind: "heal", stat: "health", amount: 5 });
-    expect(texts).toContainEqual({ target: "player", kind: "status", stat: "thorns", amount: 2 });
+    expectBattleState(rewarded, { playerHealth: 25, playerStatuses: { thorns: 2 }, gold: 4 });
+    expect(texts).toContainEqual(healText("player", "health", 5));
+    expect(texts).toContainEqual(statusText("player", "thorns", 2));
     expect(payKillPayouts(rewarded, true, texts)).toBe(rewarded);
   });
 
@@ -130,9 +121,7 @@ describe("lethality payouts — every kill path pays the same rewards", () => {
     };
     const texts = makeTexts();
     const result = resolveStunTrigger(state, texts);
-    expect(result.enemyHealth).toBe(0);
-    expect(result.playerHealth).toBe(25);
-    expect(result.gold).toBe(4);
+    expectBattleState(result, { enemyHealth: 0, playerHealth: 25, gold: 4 });
   });
 
   it("Frozen Heart freeze-proc kill pays gear kill rewards and Bone Charm heal", () => {
@@ -144,9 +133,7 @@ describe("lethality payouts — every kill path pays the same rewards", () => {
     };
     const texts = makeTexts();
     const result = tryTriggerEnemyFreeze(state, state, texts);
-    expect(result.enemyHealth).toBe(0);
-    expect(result.playerHealth).toBe(22);
-    expect(result.gold).toBe(4);
+    expectBattleState(result, { enemyHealth: 0, playerHealth: 22, gold: 4 });
   });
 
   it("follow-up typed hit kills pay Bone Charm heal alongside gear rewards", () => {
@@ -158,8 +145,7 @@ describe("lethality payouts — every kill path pays the same rewards", () => {
       { source: "player-follow-up", damageType: "physical", amount: 10 },
       texts,
     );
-    expect(result.enemyHealth).toBe(0);
-    expect(result.playerHealth).toBe(25);
+    expectBattleState(result, { enemyHealth: 0, playerHealth: 25 });
   });
 
   it("does not pay twice when a follow-up path lands after an already-lethal hit", () => {
@@ -171,31 +157,27 @@ describe("lethality payouts — every kill path pays the same rewards", () => {
       { source: "player-follow-up", damageType: "physical", amount: 10 },
       texts,
     );
-    expect(afterTypedHit.gold).toBe(0);
-    expect(afterTypedHit.playerHealth).toBe(20);
+    expectBattleState(afterTypedHit, { gold: 0, playerHealth: 20 });
   });
 });
 
 describe("Arcane Mending from bonus Mana", () => {
   it.each([true, false])("heals per Mana actually gained with combat text enabled: %s", (collectText) => {
     const state = patchBattleState({
-      mana: 0,
-      maxMana: 4,
+      ...manaPool(0, 4),
       playerHealth: 10,
       talentEffects: { healthPerMana: 1 },
     });
     const texts = makeTexts();
     const next = gainManaWithCombatText(state, 3, collectText ? texts : undefined);
-    expect(next.mana).toBe(3);
-    expect(next.playerHealth).toBe(13);
-    if (collectText) expect(texts).toContainEqual({ target: "player", kind: "heal", stat: "health", amount: 3 });
+    expectBattleState(next, { mana: 3, playerHealth: 13 });
+    if (collectText) expect(texts).toContainEqual(healText("player", "health", 3));
     expect(state.playerHealth).toBe(10);
   });
 
   it("does not heal when Mana is already full", () => {
     const state = patchBattleState({
-      mana: 4,
-      maxMana: 4,
+      ...manaPool(4),
       playerHealth: 10,
       talentEffects: { healthPerMana: 1 },
     });

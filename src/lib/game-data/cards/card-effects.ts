@@ -33,3 +33,14 @@ export function repeatOverTurns(
 ): Extract<BattleCardEffect, { kind: "repeat-over-turns" }> {
   return { kind: "repeat-over-turns", remainingTurns, effects };
 }
+
+function withAmount<K extends BattleCardEffect["kind"]>(kind: K) {
+  return (amount: number) => ({ kind, amount });
+}
+
+export const heal = withAmount("heal");
+export const restoreMana = withAmount("restore-mana");
+export const gainGold = withAmount("gain-gold");
+export const drawCards = withAmount("draw-cards");
+export const loseHealth = withAmount("lose-health");
+export const wish = withAmount("wish");

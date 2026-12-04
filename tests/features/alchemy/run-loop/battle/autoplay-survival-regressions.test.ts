@@ -4,16 +4,14 @@ import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { endPlayerTurn } from "@/lib/battle/enemy-turn";
 import { findBestPlayableHandCard } from "@/features/alchemy/run-loop/battle/playable-hand";
 import { patchBattleState, type BattleStatePatch } from "../../../../fixtures/battle";
+import { playerHealth, enemyHealth, manaPool } from "../../../../fixtures/battle-resources";
 
 function hand(ids: string[], patch: BattleStatePatch = {}) {
   return patchBattleState({
     hand: ids.map((id) => cardById[id]!),
-    mana: 1,
-    maxMana: 3,
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
-    playerHealth: 2,
-    playerMaxHealth: 40,
+    ...manaPool(1, 3),
+    ...enemyHealth(100),
+    ...playerHealth(2, 40),
     deathsDoorUsed: true,
     rng: () => 0.99,
     currentEnemy: { traits: [], abilityIds: ["slash", "stab"] },

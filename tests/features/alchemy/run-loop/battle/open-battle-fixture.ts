@@ -1,20 +1,13 @@
-import { makeTestBattleState, makeTestCard } from "../../../../fixtures/battle";
+import { makeTestBattleState } from "../../../../fixtures/battle";
 import type { BattleState } from "@/lib/battle";
 import type { BattleCard } from "@/lib/game-data";
 import type { Screen } from "@/lib/routing";
 import { EMPTY_HIDDEN_HAND_KEYS, type HiddenHandCardKeys } from "@/features/alchemy/run-loop/battle/playable-hand";
+import { makeDamageCard } from "../../../../fixtures/cards";
 
-const playableCard = makeTestCard({
-  id: "slash",
-  cost: 1,
-  effects: [{ kind: "damage", damageType: "physical", amount: 5 }],
-});
+const playableCard = makeDamageCard("physical", 5, { id: "slash", cost: 1 });
 
-const unplayableCard = makeTestCard({
-  id: "meteor",
-  cost: 9,
-  effects: [{ kind: "damage", damageType: "burn", amount: 20 }],
-});
+const unplayableCard = makeDamageCard("burn", 20, { id: "meteor", cost: 9 });
 
 export interface OpenBattleGate {
   screen: Screen;

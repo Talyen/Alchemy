@@ -1,4 +1,5 @@
 import { createCleanup } from "@/lib/cleanup";
+import { playerHealth, enemyHealth } from "../../../../fixtures/battle-resources";
 import "../../../../helpers/mock-audio";
 import { selectBattle } from "@/features/alchemy/shared/stores/session/run-reads";
 import {
@@ -43,10 +44,8 @@ function makeUi(
   companionId?: "library-owl" | "wolf",
 ) {
   const initial = patchBattleState({
-    playerHealth: 1000,
-    playerMaxHealth: 1000,
-    enemyHealth: 1000,
-    enemyMaxHealth: 1000,
+    ...playerHealth(1000),
+    ...enemyHealth(1000),
     hand: slashDeck(3),
     deck: slashDeck(8),
     activeCompanion: companionId ? companionLibrary[companionId] : null,
@@ -213,8 +212,7 @@ describe("End Turn execution and playback", () => {
           deathsDoorUsed: true,
           gearEffects: { dodgeChance: -100 },
           currentEnemy: { abilityIds: ["slash"] },
-          enemyHealth: 1000,
-          enemyMaxHealth: 1000,
+          ...enemyHealth(1000),
         }),
       ),
     );

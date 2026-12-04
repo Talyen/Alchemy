@@ -19,8 +19,9 @@ import { savedActivityFixture, savedActivityData } from "../../fixtures/run-acti
 import { applyPlayerCombatDamage } from "@/lib/battle/health-state";
 import { hasPotentialLethalSelfCost } from "@/lib/battle/autoplay-policy";
 import { makeMinimalActiveRunInput } from "../../fixtures/active-run";
-import { makeTestCard } from "../../fixtures/cards";
+import { makeEffectCard } from "../../fixtures/cards";
 import { regressionBattle } from "../../fixtures/battle";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
 
 function restore(patch: Record<string, unknown>) {
   return PersistedBattleStateSchema.parse({
@@ -28,10 +29,8 @@ function restore(patch: Record<string, unknown>) {
       regressionBattle({
         currentEnemy: enemyById.skeleton,
         hand: [{ ...cardById.slash!, uid: 1, cost: 0 }],
-        playerHealth: 30,
-        playerMaxHealth: 30,
-        enemyHealth: 100,
-        enemyMaxHealth: 100,
+        ...playerHealth(30),
+        ...enemyHealth(100),
       }),
     ),
     ...patch,
@@ -78,9 +77,7 @@ describe("playing recovered battles", () => {
     expect(revived.playerHealth).toBe(1);
     expect(revived.playerStatuses.phoenixFeather).toBe(0);
     expect(texts).toContainEqual(expect.objectContaining({ kind: "heal", amount: 1 }));
-    expect(hasPotentialLethalSelfCost(makeTestCard({ effects: [{ kind: "lose-health", amount: 1 }] }), state)).toBe(
-      false,
-    );
+    expect(hasPotentialLethalSelfCost(makeEffectCard({ kind: "lose-health", amount: 1 }), state)).toBe(false);
   });
   it("drops undeclared battle fields while preserving live combat progress", () => {
     const state = restore({

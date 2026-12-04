@@ -4,8 +4,10 @@ import { MAX_HAND_SIZE } from "@/lib/game-constants";
 import { computeTalentEffects } from "@/lib/game-data";
 import { getOfferableCardPool } from "@/lib/game-data/cards/card-pools";
 import { describe, expect, it } from "vitest";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { makeTestCard } from "../../fixtures/cards";
 import * as talentBattle from "../../fixtures/talent-battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("Talent wish talent rewards", () => {
   const { talents, battle, attack, play } = talentBattle;
@@ -50,8 +52,7 @@ describe("Talent wish talent rewards", () => {
       talentEffects: talents("gold", "gold-elite-drop"),
     });
     const result = applyArmorReward(state, 4, []);
-    expect(result.gold).toBe(4);
-    expect(result.playerStatuses.armor).toBe(4);
+    expectBattleState(result, { gold: 4, playerStatuses: { armor: 4 } });
   });
 
   it("repeated Wish choices retain the normal offer size and payment", () => {
@@ -60,7 +61,7 @@ describe("Talent wish talent rewards", () => {
         wish: ["wish-extra-choice"],
       }),
     });
-    const wish = makeTestCard({ id: "wish", cost: 1, effects: [{ kind: "wish", amount: 1 }] });
+    const wish = makeTestCard({ id: "wish", cost: 1, effects: [cardEffect.wish(1)] });
     let next = state;
     for (let i = 0; i < 3; i++) {
       next = play(next, wish);

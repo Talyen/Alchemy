@@ -28,3 +28,7 @@ export function makeDamageCard(
     effects: hits.map((amount) => ({ kind: "damage", damageType, amount })),
   });
 }
+
+export function makeEffectCard(...effects: BattleCard["effects"]): BattleCard {
+  return makeTestCard({ effects });
+}

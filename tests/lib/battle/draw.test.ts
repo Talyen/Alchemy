@@ -17,6 +17,7 @@ import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { computeEffectiveCost } from "@/lib/battle/card-cost-rules";
 import { cardById } from "@/lib/game-data";
 import { CARDS_PER_TURN, MAX_HAND_SIZE } from "@/lib/game-constants";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import {
   makeTestBattleState,
   makeTestCardWithId,
@@ -24,6 +25,8 @@ import {
   regressionBattle,
   seededRng,
 } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { manaPool } from "../../fixtures/battle-resources";
 
 const makeCard = makeTestCardWithId;
 
@@ -61,7 +64,7 @@ describe("drawCards — edge cases", () => {
     (kind) => {
       const finalCard = makeCard("final", {
         uid: 1,
-        effects: [{ kind: "damage", damageType: "physical", amount: 1 }],
+        effects: [cardEffect.damage("physical", 1)],
       });
       const discard = [makeCard("discard-a", { uid: 2 }), makeCard("discard-b", { uid: 3 })];
       const waiting = [makeCard("waiting", { uid: 4 })];
@@ -222,9 +225,9 @@ describe("drawCards — edge cases", () => {
   });
 
   it("reserves a keyword card and delivers it before a played card draws", () => {
-    const played = makeTestCardWithId("played", { uid: 1, effects: [{ kind: "draw-cards", amount: 1 }] });
+    const played = makeTestCardWithId("played", { uid: 1, effects: [cardEffect.drawCards(1)] });
     const physical = makeTestCardWithId("physical", {
-      effects: [{ kind: "damage", damageType: "physical", amount: 2 }],
+      effects: [cardEffect.damage("physical", 2)],
     });
     const hand = [played, ...Array.from({ length: 6 }, (_, i) => makeTestCardWithId(`h${i}`))];
     const reserved = drawKeywordCard(makeTestBattleState({ hand, deck: [makeCard("later"), physical] }), "physical");
@@ -238,7 +241,7 @@ describe("drawCards — edge cases", () => {
 
   it("preserves reshuffled deck and cleared discard when tutoring a missing keyword card with an empty deck", () => {
     const burnCard = makeTestCardWithId("burn", {
-      effects: [{ kind: "damage", damageType: "burn", amount: 3 }],
+      effects: [cardEffect.damage("burn", 3)],
     });
     const state = makeTestBattleState({
       deck: [],
@@ -253,12 +256,11 @@ describe("drawCards — edge cases", () => {
 
   it("delivers waiting cards after end-turn discard before the next ordinary draw", () => {
     const hand = Array.from({ length: MAX_HAND_SIZE }, (_, i) => makeCard(`h${i}`));
-    const state = makeTestBattleState({
+    const state = regressionBattle({
       hand,
       pendingHandCards: [makeCard("waiting")],
       deck: [makeCard("ordinary")],
       enemyCC: { stunSkipTurns: 1, freezeSkipTurns: 0, cooldown: 0 },
-      rng: () => 0.99,
     });
     const next = endPlayerTurn(state).state;
     expect(next.hand[0]?.id).toBe("waiting");
@@ -322,14 +324,12 @@ describe("player turn transition", () => {
       turnPhase: "enemy",
       deck: Array.from({ length: 5 }, (_, index) => makeTestCardWithId(`draw-${index}`)),
       hand: [],
-      mana: 0,
-      maxMana: 4,
+      ...manaPool(0, 4),
       rng: () => 0,
     });
     const result = advanceToPlayerTurn(state);
     expect(result.hand).toHaveLength(CARDS_PER_TURN);
-    expect(result.mana).toBe(4);
-    expect(result.turnPhase).toBe("player");
+    expectBattleState(result, { mana: 4, turnPhase: "player" });
   });
 
   it("triggers an Emergency Wish when every draw pile is empty", () => {

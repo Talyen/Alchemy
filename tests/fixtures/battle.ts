@@ -3,9 +3,10 @@ import type { BattleState, CombatTextEvent } from "@/lib/battle/types";
 import { dealDamageToEnemy } from "@/lib/battle/damage";
 import { BASE_PLAYER_MANA } from "@/lib/game-constants";
 import { makeTestCard } from "./cards";
-import { seededRng } from "./rng";
+import { seededRng, sequenceRng } from "./rng";
 import { defaultBattleState } from "@/lib/battle";
 import { getEnemyAbilityPressure } from "@/lib/battle/battle-enemy-setup";
+import { enemyHealth, playerHealth } from "./battle-resources";
 
 export { makeTestCard, makeTestCardWithId } from "./cards";
 export { seededRng } from "./rng";
@@ -54,6 +55,15 @@ export type BattleStatePatch = Partial<Omit<BattleState, BattleRecordField>> & {
   [K in BattleRecordField]?: Partial<BattleState[K]>;
 };
 
+export function withBattleState(base: BattleState, patch: BattleStatePatch): BattleState {
+  const state = { ...base, ...patch } as BattleState;
+  for (const field of BATTLE_RECORD_FIELDS) {
+    if (!Object.hasOwn(patch, field)) continue;
+    Object.assign(state, { [field]: { ...base[field], ...patch[field] } });
+  }
+  return state;
+}
+
 export function makeTestBattleState(
   patch: BattleStatePatch = {},
   {
@@ -68,11 +78,7 @@ export function makeTestBattleState(
     rng: seededRng(42),
     appliesFightPacing: false,
   };
-  const state = { ...base, ...patch } as BattleState;
-  for (const field of BATTLE_RECORD_FIELDS) {
-    if (!Object.hasOwn(patch, field)) continue;
-    Object.assign(state, { [field]: { ...base[field], ...patch[field] } });
-  }
+  const state = withBattleState(base, patch);
   // Keep the placeholder opponent's reaction thresholds stable across tuning.
   // Explicit opponents and live-scaling tests retain production pressure.
   const fixturePressure =
@@ -91,28 +97,13 @@ export function makeTestBattleState(
   return state;
 }
 
-export function patchBattleState(
-  patch: BattleStatePatch = {},
-  options: Parameters<typeof makeTestBattleState>[1] = {},
-): BattleState {
-  return makeTestBattleState(patch, options);
-}
-
-function dodgeThenMissRng() {
-  let calls = 0;
-  return () => {
-    calls += 1;
-    return calls === 1 ? 0.01 : 0.99;
-  };
-}
+export const patchBattleState = makeTestBattleState;
 
 export function incomingPhysical(overrides: Parameters<typeof patchBattleState>[0] = {}) {
   return patchBattleState({
-    playerHealth: 100,
-    playerMaxHealth: 100,
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
-    rng: dodgeThenMissRng(),
+    ...playerHealth(100),
+    ...enemyHealth(100),
+    rng: sequenceRng(0.01),
     ...overrides,
   });
 }

@@ -3,8 +3,13 @@ import { applyDamageStatuses, applyPoisonTalentRiders, tryTriggerEnemyFreeze } f
 import { resolvePlayerHit } from "@/lib/battle/hit-resolution";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
-import { makeTestCard, patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { withBattleState, regressionBattle, patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
 import type { CombatTextEvent } from "@/lib/battle/types";
+import { statusText, damageText, healText } from "../../fixtures/combat-text";
+import { expectCombatText, expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth } from "../../fixtures/battle-resources";
+import { makeEffectCard } from "../../fixtures/cards";
 
 describe("damage status riders", () => {
   it.each([0, 3, 4, 6])("Freeze restores Mana only from zero when starting with %i Mana", (mana) => {
@@ -13,9 +18,7 @@ describe("damage status riders", () => {
     const result = applyDamageStatuses(state, { kind: "damage", damageType: "freeze", amount: 20 }, 20, texts);
     expect(result.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
     expect(result.mana).toBe(mana === 0 ? 4 : mana);
-    expect(texts.filter((text) => text.stat === "mana")).toEqual(
-      mana === 0 ? [{ target: "player", kind: "status", stat: "mana", amount: 4 }] : [],
-    );
+    expect(texts.filter((text) => text.stat === "mana")).toEqual(mana === 0 ? [statusText("player", "mana", 4)] : []);
   });
 
   it.each([
@@ -46,12 +49,12 @@ describe("damage status riders", () => {
       const texts: CombatTextEvent[] = [];
       const result = resolvePlayerHit(
         state,
-        { source: "card-attack", card: makeTestCard({ effects: [effect] }), effect, resolvedDamage: damage },
+        { source: "card-attack", card: makeEffectCard(effect), effect, resolvedDamage: damage },
         texts,
       );
       expect(result.gold).toBe(gold);
       expect(texts.filter((text) => text.stat === "gold")).toEqual(
-        gold > 0 ? [{ target: "player", kind: "status", stat: "gold", amount: gold }] : [],
+        gold > 0 ? [statusText("player", "gold", gold)] : [],
       );
     },
   );
@@ -71,11 +74,8 @@ describe("damage status riders", () => {
     const state = patchBattleState({ enemyHealth: 30, enemyMaxHealth: 30, enemyStatuses: { stun: 15 } });
     const texts: CombatTextEvent[] = [];
     const result = applyDamageStatuses(state, { kind: "damage", damageType: "stun", amount: 5 }, 5, texts);
-    expect(result.enemyStatuses.stun).toBe(0);
-    expect(result.enemyCC.stunSkipTurns).toBe(1);
-    expect(texts).toContainEqual(
-      expect.objectContaining({ target: "enemy", kind: "notice", stat: "stun", text: "Stunned" }),
-    );
+    expectBattleState(result, { enemyStatuses: { stun: 0 }, enemyCC: { stunSkipTurns: 1 } });
+    expectCombatText(texts, { target: "enemy", kind: "notice", stat: "stun", text: "Stunned" });
   });
 
   it.each([
@@ -97,13 +97,8 @@ describe("damage status riders", () => {
       expect(result.enemyCC.freezeSkipTurns).toBe(turns);
       expect(result.enemyCC.cooldown).toBe(0);
       expect(result.enemyHealth).toBe(health);
-      expect(texts).toContainEqual(
-        expect.objectContaining({ target: "enemy", kind: "notice", stat: "freeze", text: "Frozen" }),
-      );
-      if (damage)
-        expect(texts).toContainEqual(
-          expect.objectContaining({ target: "enemy", kind: "damage", stat: "physical", amount: damage }),
-        );
+      expectCombatText(texts, { target: "enemy", kind: "notice", stat: "freeze", text: "Frozen" });
+      if (damage) expectCombatText(texts, damageText("enemy", "physical", damage));
     },
   );
 
@@ -117,13 +112,10 @@ describe("damage status riders", () => {
     });
     const texts: CombatTextEvent[] = [];
     const result = applyDamageStatuses(state, { kind: "damage", damageType: "freeze", amount: 10 }, 10, texts);
-    expect(result.enemyStatuses.freeze).toBe(0);
-    expect(result.enemyCC.freezeSkipTurns).toBe(0);
+    expectBattleState(result, { enemyStatuses: { freeze: 0 }, enemyCC: { freezeSkipTurns: 0 } });
     expect(result.enemyCC.cooldown).toBe(cooldown);
     expect(result.enemyHealth).toBe(30);
-    expect(texts).not.toContainEqual(
-      expect.objectContaining({ target: "enemy", kind: "damage", stat: "physical", amount: 6 }),
-    );
+    expect(texts).not.toContainEqual(expect.objectContaining(damageText("enemy", "physical", 6)));
   });
 
   it("uses pre-hit Freeze Talents and live buildup at the 10% threshold floor", () => {
@@ -137,10 +129,9 @@ describe("damage status riders", () => {
       trinketEffects: { freezeDurationExtension: 1 },
     });
     expect(tryTriggerEnemyFreeze(before, after, [])).toBe(after);
-    const atThreshold = { ...after, enemyStatuses: { ...after.enemyStatuses, freeze: 3 } };
+    const atThreshold = withBattleState(after, { enemyStatuses: { freeze: 3 } });
     const frozen = tryTriggerEnemyFreeze(before, atThreshold, []);
-    expect(frozen.enemyCC.freezeSkipTurns).toBe(2);
-    expect(frozen.flags.hawkEyeReady).toBe(true);
+    expectBattleState(frozen, { enemyCC: { freezeSkipTurns: 2 }, flags: { hawkEyeReady: true } });
   });
 
   it("still Freezes a Frostbound Ward enemy when its threshold is met", () => {
@@ -163,18 +154,16 @@ describe("damage status riders", () => {
     ["freeze", 5],
     ["poison", 4],
   ] as const)("fully blocked %s damage preserves existing stacks without triggering CC", (damageType, amount) => {
-    const card = makeTestCard({ effects: [{ kind: "damage", damageType, amount: 2 }] });
-    const state = patchBattleState({
+    const card = makeEffectCard(cardEffect.damage(damageType, 2));
+    const state = regressionBattle({
       hand: [card],
       enemyHealth: 8,
       enemyMaxHealth: 30,
       enemyStatuses: { [damageType]: amount },
       enemyMitigation: { block: 20 },
-      rng: () => 0.99,
     });
     const result = playBattleCardResolved(state, card.id, 0).state;
-    expect(result.enemyHealth).toBe(8);
-    expect(result.enemyMitigation.block).toBe(18);
+    expectBattleState(result, { enemyHealth: 8, enemyMitigation: { block: 18 } });
     expect(result.enemyStatuses).toEqual(state.enemyStatuses);
     expect(result.enemyCC).toEqual(state.enemyCC);
   });
@@ -199,9 +188,7 @@ describe("damage status riders", () => {
     });
     const texts: CombatTextEvent[] = [];
     expect(applyPoisonTalentRiders(state, 5, texts).playerHealth).toBe(21);
-    expect(texts).toContainEqual(
-      expect.objectContaining({ target: "player", kind: "heal", stat: "health", amount: 3 }),
-    );
+    expectCombatText(texts, healText("player", "health", 3));
   });
 
   it.each<{ name: string; patch: BattleStatePatch; health: number; enemyHealth: number; gold: number }>([
@@ -229,32 +216,22 @@ describe("damage status riders", () => {
       gold: 0,
     },
   ])("Physical critical hits settle $name once", ({ patch, health, enemyHealth, gold }) => {
-    const state = patchBattleState({
-      playerHealth: 20,
-      playerMaxHealth: 30,
+    const state = regressionBattle({
+      ...playerHealth(20, 30),
       enemyHealth: 30,
       enemyMaxHealth: 30,
       enemyStatuses: { bleed: 8 },
       talentEffects: { physicalDetonatesBleed: true },
-      rng: () => 0.99,
       ...patch,
     });
     const texts: CombatTextEvent[] = [];
     const effect = { kind: "damage", damageType: "physical", amount: 5 } as const;
     const result = applyDamageStatuses(state, effect, 5, texts, state.enemyHealth, { critical: true });
-    expect(result.enemyStatuses.bleed).toBe(0);
-    expect(result.pendingBleedLeechHealing).toBe(0);
+    expectBattleState(result, { enemyStatuses: { bleed: 0 }, pendingBleedLeechHealing: 0 });
     expect(result.enemyHealth).toBe(enemyHealth);
     expect(result.playerHealth).toBe(health);
     expect(result.gold).toBe(gold);
-    expect(texts).toContainEqual(
-      expect.objectContaining({
-        target: "enemy",
-        kind: "damage",
-        stat: "bleed",
-        amount: 8,
-      }),
-    );
+    expectCombatText(texts, damageText("enemy", "bleed", 8));
     const repeated = applyDamageStatuses(result, effect, 5, [], result.enemyHealth, { critical: true });
     expect(repeated.playerHealth).toBe(health);
     expect(repeated.gold).toBe(gold);
@@ -271,7 +248,7 @@ describe("damage status riders", () => {
     const effect = { kind: "damage", damageType: "physical", amount: 4 } as const;
     const result = resolvePlayerHit(
       state,
-      { source: "card-attack", card: makeTestCard({ effects: [effect] }), effect, resolvedDamage: 4 },
+      { source: "card-attack", card: makeEffectCard(effect), effect, resolvedDamage: 4 },
       [],
     );
     expect(result.enemyCC.stunSkipTurns).toBeGreaterThan(0);
@@ -280,8 +257,7 @@ describe("damage status riders", () => {
   it("checks Freeze against pre-hit Health", () => {
     const state = patchBattleState({ enemyHealth: 30, enemyMaxHealth: 30 });
     const result = applyDamageStatuses(state, { kind: "damage", damageType: "freeze", amount: 6 }, 6, []);
-    expect(result.enemyStatuses.freeze).toBe(6);
-    expect(result.enemyCC.freezeSkipTurns).toBe(0);
+    expectBattleState(result, { enemyStatuses: { freeze: 6 }, enemyCC: { freezeSkipTurns: 0 } });
   });
 
   it.each(["second-wind", "divine-aegis"])("Icy Heart triggers %s on crossing half Health", (id) => {

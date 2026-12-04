@@ -1,3 +1,4 @@
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { makeTestCard as makeEnemyTestCard } from "../../fixtures/cards";
 import { describe, expect, it } from "vitest";
 import { endPlayerTurn } from "@/lib/battle/enemy-turn";
@@ -5,33 +6,24 @@ import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { processEnemyRegeneration, processEnemyTraits } from "@/lib/battle/enemy-turn-traits";
 import { processEncounterTraitActionStart } from "@/lib/battle/encounter-trait-events";
 import { normalizePersistedBattleState } from "@/lib/validation/normalize-persisted-battle-state";
-import { patchBattleState } from "../../fixtures/battle";
+import { withBattleState, regressionBattle, patchBattleState } from "../../fixtures/battle";
 
 const metrics = () => ({ enemyAttackActions: 0, enemyAbilityActivations: {} });
 
 describe("battle measurements", () => {
   it("counts a blocked multi-hit attack once without changing combat", () => {
-    const state = patchBattleState({
-      playerStatuses: { block: 50 },
-      rng: () => 0.99,
-    });
+    const state = regressionBattle({ playerStatuses: { block: 50 } });
     const measured = applyEnemyAbility(
       { ...state, battleMetrics: metrics() },
       makeEnemyTestCard({
-        effects: [
-          { kind: "damage", damageType: "physical", amount: 2 },
-          { kind: "damage", damageType: "burn", amount: 2 },
-        ],
+        effects: [cardEffect.damage("physical", 2), cardEffect.damage("burn", 2)],
       }),
       [],
     );
     const plain = applyEnemyAbility(
       state,
       makeEnemyTestCard({
-        effects: [
-          { kind: "damage", damageType: "physical", amount: 2 },
-          { kind: "damage", damageType: "burn", amount: 2 },
-        ],
+        effects: [cardEffect.damage("physical", 2), cardEffect.damage("burn", 2)],
       }),
       [],
     );
@@ -43,36 +35,27 @@ describe("battle measurements", () => {
 
   it("counts no attacks for Haste or enemy crowd control", () => {
     const base = patchBattleState();
-    const haste = endPlayerTurn({
-      ...base,
-      battleMetrics: metrics(),
-      playerStatuses: { ...base.playerStatuses, haste: 1 },
-    }).state;
-    const stunned = endPlayerTurn({
-      ...base,
-      battleMetrics: metrics(),
-      enemyCC: { ...base.enemyCC, stunSkipTurns: 1 },
-    }).state;
+    const haste = endPlayerTurn(
+      withBattleState(base, { battleMetrics: metrics(), playerStatuses: { haste: 1 } }),
+    ).state;
+    const stunned = endPlayerTurn(
+      withBattleState(base, { battleMetrics: metrics(), enemyCC: { stunSkipTurns: 1 } }),
+    ).state;
     expect(haste.battleMetrics?.enemyAttackActions).toBe(0);
     expect(stunned.battleMetrics?.enemyAttackActions).toBe(0);
   });
 
   it("records Iron Hide only on its scheduled turns, including while Frozen", () => {
     const base = patchBattleState();
-    const state = {
-      ...base,
+    const state = withBattleState(base, {
       battleMetrics: metrics(),
-      currentEnemy: { ...base.currentEnemy, traits: [{ id: "iron-hide", title: "Iron Hide", description: "" }] },
-    };
+      currentEnemy: { traits: [{ id: "iron-hide", title: "Iron Hide", description: "" }] },
+    });
     expect(processEnemyTraits({ ...state, turn: 1 }, []).battleMetrics?.enemyAbilityActivations).toEqual({});
     expect(processEnemyTraits({ ...state, turn: 2 }, []).battleMetrics?.enemyAbilityActivations).toEqual({
       "iron-hide": 1,
     });
-    const frozen = {
-      ...state,
-      turn: 2,
-      enemyCC: { ...state.enemyCC, freezeSkipTurns: 1 },
-    };
+    const frozen = withBattleState(state, { turn: 2, enemyCC: { freezeSkipTurns: 1 } });
     expect(processEnemyTraits(frozen, []).battleMetrics?.enemyAbilityActivations).toEqual({ "iron-hide": 1 });
     expect(state.battleMetrics).toEqual(metrics());
   });

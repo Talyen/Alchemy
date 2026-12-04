@@ -1,6 +1,6 @@
 import { installFocusInputForTests } from "../../../../../helpers/focus-input-test";
 import { createCleanup } from "@/lib/cleanup";
-import { makeTestCard } from "../../../../../fixtures/cards";
+import { makeDamageCard } from "../../../../../fixtures/cards";
 import { createRef, type MouseEventHandler, type RefObject } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -60,11 +60,10 @@ vi.mock("@/features/alchemy/run-loop/screens/battle-screen/use-battle-descriptio
   useBattleDescriptionContext: () => ({}),
 }));
 
-const affordableCard: BattleCard = makeTestCard({
+const affordableCard: BattleCard = makeDamageCard("physical", 6, {
   id: "slash",
   title: "Slash",
   descriptionLines: ["Deal damage."],
-  effects: [{ kind: "damage", damageType: "physical", amount: 6 }],
   uid: 1,
 });
 

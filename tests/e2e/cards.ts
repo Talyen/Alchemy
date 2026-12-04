@@ -1,17 +1,16 @@
 import type { BattleCard } from "@/lib/game-data/types";
 import type { DamageType } from "@/lib/game-data/types";
-import { makeTestCard } from "../fixtures/cards";
+import { makeDamageCard, makeTestCard } from "../fixtures/cards";
 
 let nextFactoryCardUid = 1;
 
 export function makeCard(overrides: Record<string, unknown> = {}) {
   return {
-    ...makeTestCard({
+    ...makeDamageCard("physical", 6, {
       id: "slash",
       title: "Slash",
       descriptionLines: ["Deal 6 Physical damage"],
       uid: nextFactoryCardUid++,
-      effects: [{ kind: "damage", damageType: "physical", amount: 6 }],
     }),
     ...overrides,
   };
@@ -61,12 +60,11 @@ export function makeHighDamageCard(amount = 500) {
 export function makeStartingDeck(): BattleCard[] {
   return [
     makeCard(),
-    makeTestCard({
+    makeDamageCard("stun", 4, {
       id: "bash",
       title: "Bash",
       descriptionLines: ["Deal 4 Stun damage"],
       art: "placeholder",
-      effects: [{ kind: "damage", damageType: "stun", amount: 4 }],
     }),
     BLOCK_CARD,
     ANVIL_CARD,

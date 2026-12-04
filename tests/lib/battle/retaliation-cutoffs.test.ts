@@ -4,16 +4,15 @@ import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { cardById, enemyById, getEnemyAbilityCard } from "@/lib/game-data";
-import { patchBattleState } from "../../fixtures/battle";
-function battle(patch: Parameters<typeof patchBattleState>[0] = {}) {
-  return patchBattleState({
-    playerHealth: 1,
-    playerMaxHealth: 40,
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
+import { regressionBattle, type BattleStatePatch } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, playerHealth } from "../../fixtures/battle-resources";
+function battle(patch: BattleStatePatch = {}) {
+  return regressionBattle({
+    ...playerHealth(1, 40),
+    ...enemyHealth(100),
     deathsDoorUsed: true,
     currentEnemy: enemyById["fire-elemental"]!,
-    rng: () => 0.99,
     ...patch,
   });
 }
@@ -34,8 +33,7 @@ describe("retaliation cutoffs", () => {
       gearEffects: { healOnFirstThornsDamageEachTurn: 4, poisonOnThornsDamage: 3 },
     });
     const out = applyEnemyAbility(initial, getEnemyAbilityCard("fireball"), []);
-    expect(out.playerHealth).toBe(0);
-    expect(out.enemyStatuses.poison).toBe(0);
+    expectBattleState(out, { playerHealth: 0, enemyStatuses: { poison: 0 } });
   });
   it("Wardbreaker settles Purging damage before the interrupted card hit", () => {
     const card = cardById.fireball!;
@@ -46,8 +44,7 @@ describe("retaliation cutoffs", () => {
       gearEffects: { attackPurgeOncePerTurn: 1, holyOnPurge: 1 },
     });
     const out = playBattleCardResolved(initial, card.id, 0).state;
-    expect(out.playerHealth).toBe(0);
-    expect(out.enemyHealth).toBe(2);
+    expectBattleState(out, { playerHealth: 0, enemyHealth: 2 });
   });
   it("a turn-start Emergency Wish settles before Gear regeneration", () => {
     const initial = battle({
@@ -56,7 +53,6 @@ describe("retaliation cutoffs", () => {
       gearEffects: { healthPerTurn: 4 },
     });
     const out = advanceToPlayerTurn(initial, []);
-    expect(out.playerHealth).toBe(0);
-    expect(out.enemyHealth).toBe(99);
+    expectBattleState(out, { playerHealth: 0, enemyHealth: 99 });
   });
 });

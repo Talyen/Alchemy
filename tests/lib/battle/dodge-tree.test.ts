@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { tryDodgeEnemyAttackPacket, tryDodgePlayerAttackPacket } from "@/lib/battle/dodge";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { computeTalentEffects, getTalentsForKeyword, getTalentRows, tryUnlockTalent } from "@/lib/game-data";
-import { dealDamage, incomingPhysical, makeEffect, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { withBattleState, dealDamage, incomingPhysical, patchBattleState } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 const dodgeTalents = getTalentsForKeyword("dodge");
 const fullTree = computeTalentEffects({ dodge: dodgeTalents.map((talent) => talent.id) });
@@ -35,7 +36,7 @@ describe("Dodge chance", () => {
   it("adds Lightfoot and gear without making Unburdened a conditional chance bonus", () => {
     const state = patchBattleState({ talentEffects: fullTree, gearEffects: { dodgeChance: 3 }, rng: () => 0.129 });
     expect(tryDodgeEnemyAttackPacket(state, [], true).state.playerDodgeCount).toBe(1);
-    const blocked = { ...state, playerStatuses: { ...state.playerStatuses, block: 1 } };
+    const blocked = withBattleState(state, { playerStatuses: { block: 1 } });
     expect(tryDodgeEnemyAttackPacket(blocked, [], true).state.playerDodgeCount).toBe(1);
     expect(tryDodgeEnemyAttackPacket({ ...state, rng: () => 0.13 }, [], true).dodged).toBe(false);
   });
@@ -74,8 +75,7 @@ describe("Dodge tree rewards", () => {
       gearEffects: { healOnDodge: 2, armorOnDodge: 3 },
     });
     const result = applyEnemyAbility(state, makeDamageCard("physical", [8, 8]), []);
-    expect(result.playerDodgeCount).toBe(2);
-    expect(result.playerHealth).toBe(52);
+    expectBattleState(result, { playerDodgeCount: 2, playerHealth: 52 });
     expect(result.playerStatuses).toMatchObject({ armor: 5, forge: 2, thorns: 2 });
     expect(state.playerStatuses).toMatchObject({ armor: 0, forge: 0, thorns: 0 });
   });
@@ -114,8 +114,7 @@ describe("Dodge tree rewards", () => {
       [],
     );
     expect(dodged.flags.nextHitPhysicalBonus).toBe(14);
-    const hit = dealDamage({ ...dodged, rng: () => 0.99 }, makeTestCard({ effects: [makeEffect("physical", 5)] }));
-    expect(hit.enemyHealth).toBe(81);
-    expect(hit.flags.nextHitPhysicalBonus).toBe(0);
+    const hit = dealDamage({ ...dodged, rng: () => 0.99 }, makeDamageCard("physical", 5));
+    expectBattleState(hit, { enemyHealth: 81, flags: { nextHitPhysicalBonus: 0 } });
   });
 });

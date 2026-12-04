@@ -3,8 +3,12 @@ import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { applyLeechHealing } from "@/lib/battle/stun-leech-resolution";
 import { companionLibrary } from "@/lib/game-data";
 import { describe, expect, it, vi } from "vitest";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { makeTestCard } from "../../fixtures/cards";
 import * as talentBattle from "../../fixtures/talent-battle";
+import { withBattleState } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, manaPool } from "../../fixtures/battle-resources";
 
 describe("Talent card sequencing", () => {
   const { talents, battle, attack, play } = talentBattle;
@@ -12,17 +16,14 @@ describe("Talent card sequencing", () => {
   it("overhealed Leech keeps its Mana roll without awarding Health-restoration benefits or spending their RNG", () => {
     const rng = vi.fn(() => 0);
     const state = battle({
-      playerHealth: 30,
-      playerMaxHealth: 30,
-      mana: 0,
-      maxMana: 4,
+      ...playerHealth(30),
+      ...manaPool(0, 4),
       rng,
       talentEffects: { manaOnLeechChance: 50, leechGoldChance: 50 },
       gearEffects: { leechBlockChance: 50, thornsOnLeechWithoutThorns: 3 },
     });
     const next = applyLeechHealing(state, 4, []);
-    expect(next.mana).toBe(1);
-    expect(next.playerHealth).toBe(30);
+    expectBattleState(next, { mana: 1, playerHealth: 30 });
     expect(next.playerStatuses).toMatchObject({ block: 0, thorns: 0 });
     expect(next.gold).toBe(state.gold);
     expect(rng).toHaveBeenCalledOnce();
@@ -64,10 +65,7 @@ describe("Talent card sequencing", () => {
     const arrow = {
       ...attack("arrow"),
       tags: ["archery" as const],
-      effects: [
-        { kind: "damage" as const, damageType: "physical" as const, amount: 2 },
-        { kind: "damage" as const, damageType: "physical" as const, amount: 2 },
-      ],
+      effects: [cardEffect.damage("physical", 2), cardEffect.damage("physical", 2)],
     };
     const state = battle({ talentEffects: talents("archery", "archery-hail") });
     const first = play(state, arrow);
@@ -83,10 +81,7 @@ describe("Talent card sequencing", () => {
   it("Armor Siphon steals before damage once per card, including doubled card effects", () => {
     const card = makeTestCard({
       ...attack("leech", "holy"),
-      effects: [
-        { kind: "damage", damageType: "holy", amount: 1, lifesteal: true },
-        { kind: "damage", damageType: "holy", amount: 1, lifesteal: true },
-      ],
+      effects: [cardEffect.damage("holy", 1, { lifesteal: true }), cardEffect.damage("holy", 1, { lifesteal: true })],
     });
     const state = battle({
       talentEffects: talents("leech", "leech-trinket-siphon"),
@@ -94,9 +89,7 @@ describe("Talent card sequencing", () => {
       flags: { playNextCardTwice: true },
     });
     expect(play(state, card).playerStatuses.armor).toBe(1);
-    expect(play({ ...state, enemyMitigation: { ...state.enemyMitigation, armor: 0 } }, card).playerStatuses.armor).toBe(
-      0,
-    );
+    expect(play(withBattleState(state, { enemyMitigation: { armor: 0 } }), card).playerStatuses.armor).toBe(0);
   });
 
   it("Bramblegrowth and Briar Patch no longer depend on card sequences", () => {

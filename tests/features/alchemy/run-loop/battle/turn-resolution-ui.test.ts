@@ -1,3 +1,4 @@
+import { playerHealth, enemyHealth } from "../../../../fixtures/battle-resources";
 import "../../../../helpers/mock-audio";
 import {
   mutateGameplayForTest,
@@ -18,10 +19,8 @@ beforeEach(resetRunDomainStore);
 describe("resolved turns", () => {
   it("resolves a skipped enemy turn and the Companion before returning serializable playback", () => {
     const before = patchBattleState({
-      playerHealth: 1000,
-      playerMaxHealth: 1000,
-      enemyHealth: 1000,
-      enemyMaxHealth: 1000,
+      ...playerHealth(1000),
+      ...enemyHealth(1000),
       deck: slashDeck(20),
       enemyCC: { stunSkipTurns: 1 },
       activeCompanion: companionLibrary.wolf,
@@ -41,8 +40,7 @@ describe("resolved turns", () => {
       playerHealth: 1,
       deathsDoorUsed: true,
       activeCompanion: companionLibrary.wolf,
-      enemyHealth: 1000,
-      enemyMaxHealth: 1000,
+      ...enemyHealth(1000),
       currentEnemy: { abilityIds: ["slash", "stab", "bash"] },
     });
     const result = resolveBattleTurn(before, { rng: () => 0.99 });

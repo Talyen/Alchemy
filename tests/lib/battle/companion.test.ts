@@ -7,7 +7,16 @@ import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { cardById, companionLibrary, type CompanionId } from "@/lib/game-data";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
 import { endPlayerTurn } from "@/lib/battle/enemy-turn";
-import { makeCombatTexts as makeTexts, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import {
+  withBattleState,
+  regressionBattle,
+  makeCombatTexts as makeTexts,
+  makeTestCard,
+  patchBattleState,
+} from "../../fixtures/battle";
+import { damageText, healText } from "../../fixtures/combat-text";
+import { expectCombatText, expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, manaPool } from "../../fixtures/battle-resources";
 
 function wolfBleedRng() {
   let first = true;
@@ -52,17 +61,14 @@ describe("processCompanionTurnStart", () => {
     });
     const result = processCompanionTurnStart(state, makeTexts());
 
-    expect(result.enemyHealth).toBe(29);
-
-    expect(result.flags.firstBurnTrinketDoubledUsed).toBe(false);
+    expectBattleState(result, { enemyHealth: 29, flags: { firstBurnTrinketDoubledUsed: false } });
   });
 
   it("healOnCompanionAttack does not heal above half Health", () => {
     const texts = makeTexts();
     const state = patchBattleState({
       activeCompanion: companionLibrary.phoenix,
-      playerHealth: 29,
-      playerMaxHealth: 30,
+      ...playerHealth(29, 30),
       gearEffects: {
         healOnCompanionAttack: 4,
       },
@@ -75,8 +81,7 @@ describe("processCompanionTurnStart", () => {
   it("healOnCompanionAttack no-ops when companion has no damage effect", () => {
     const state = patchBattleState({
       activeCompanion: companionLibrary["shield-scarab"],
-      playerHealth: 10,
-      playerMaxHealth: 30,
+      ...playerHealth(10, 30),
       gearEffects: {
         healOnCompanionAttack: 4,
       },
@@ -87,14 +92,12 @@ describe("processCompanionTurnStart", () => {
   });
 
   it("companionLeechChance no-ops on failed roll", () => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       activeCompanion: companionLibrary.wolf,
-      playerHealth: 10,
-      playerMaxHealth: 30,
+      ...playerHealth(10, 30),
       talentEffects: {
         companionLeechChance: 50,
       },
-      rng: () => 0.99,
     });
     const result = processCompanionTurnStart(state, makeTexts());
 
@@ -104,8 +107,7 @@ describe("processCompanionTurnStart", () => {
   it("applies both healOnCompanionAttack gear and companionLeechChance talent when both are active", () => {
     const state = patchBattleState({
       activeCompanion: companionLibrary.phoenix,
-      playerHealth: 10,
-      playerMaxHealth: 30,
+      ...playerHealth(10, 30),
       gearEffects: {
         healOnCompanionAttack: 4,
       },
@@ -123,11 +125,10 @@ describe("processCompanionTurnStart", () => {
   });
 
   it("Companion attacks preserve the hero's prepared Critical, Leech, and Opening", () => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       activeCompanion: companionLibrary.wolf,
       flags: { nextHitCrit: true, nextHitLeech: true, nextHitPhysicalBonus: 4 },
       playerHealth: 10,
-      rng: () => 0.99,
     });
     const result = processCompanionTurnStart(state, makeTexts());
     expect(result.enemyHealth).toBe(29);
@@ -138,25 +139,20 @@ describe("processCompanionTurnStart", () => {
   it("healOnCompanionAttack heals Fox while Fox deals Stun", () => {
     const state = patchBattleState({
       activeCompanion: companionLibrary.fox,
-      playerHealth: 10,
-      playerMaxHealth: 30,
+      ...playerHealth(10, 30),
       rng: () => 0.1,
       gearEffects: {
         healOnCompanionAttack: 4,
       },
     });
     const result = processCompanionTurnStart(state, makeTexts());
-    expect(result.enemyHealth).toBe(29);
-    expect(result.enemyStatuses.stun).toBe(1);
-    expect(result.gold).toBe(0);
-    expect(result.playerHealth).toBe(14);
+    expectBattleState(result, { enemyHealth: 29, enemyStatuses: { stun: 1 }, gold: 0, playerHealth: 14 });
   });
 
   it("Fox can deal Bleed without granting Gold", () => {
     const state = patchBattleState({
       activeCompanion: companionLibrary.fox,
-      playerHealth: 10,
-      playerMaxHealth: 30,
+      ...playerHealth(10, 30),
       gold: 0,
       rng: () => 0.9,
       gearEffects: {
@@ -164,10 +160,7 @@ describe("processCompanionTurnStart", () => {
       },
     });
     const result = processCompanionTurnStart(state, makeTexts());
-    expect(result.enemyHealth).toBe(29);
-    expect(result.enemyStatuses.bleed).toBe(1);
-    expect(result.gold).toBe(0);
-    expect(result.playerHealth).toBe(14);
+    expectBattleState(result, { enemyHealth: 29, enemyStatuses: { bleed: 1 }, gold: 0, playerHealth: 14 });
   });
 
   it("Takedown stuns when the companion deals damage and the roll succeeds", () => {
@@ -182,12 +175,11 @@ describe("processCompanionTurnStart", () => {
   });
 
   it("Takedown does not stun when the roll fails", () => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       activeCompanion: companionLibrary.phoenix,
       talentEffects: {
         companionStunChance: 50,
       },
-      rng: () => 0.99,
     });
     const result = processCompanionTurnStart(state, makeTexts());
     expect(result.enemyStatuses.stun).toBe(0);
@@ -204,13 +196,9 @@ it.each([4, 5])("Mana Moth extra Mana grants extra Mana after refill or Wellspri
 describe("Companion Bond progression", () => {
   function bondedState(id: CompanionId, level: number) {
     const base = patchBattleState({ activeCompanion: companionLibrary[id] });
-    return {
-      ...base,
-      talentEffects: {
-        ...base.talentEffects,
-        companionBondLevels: { ...base.talentEffects.companionBondLevels, [id]: level },
-      },
-    };
+    return withBattleState(base, {
+      talentEffects: { companionBondLevels: { ...base.talentEffects.companionBondLevels, [id]: level } },
+    });
   }
 
   it.each([0, 1, 2, 3])("applies all guaranteed effects at Bond %i", (level) => {
@@ -298,16 +286,14 @@ it("Companion scaling integration applies every damage bonus once and preserves 
   });
   const texts = makeTexts();
   const result = processCompanionTurnStart(state, texts);
-  expect(result.enemyHealth).toBe(88);
-  expect(result.enemyStatuses.burn).toBe(12);
-  expect(result.flags.nextHitCrit).toBe(true);
-  expect(texts).toContainEqual(expect.objectContaining({ target: "enemy", kind: "damage", stat: "burn", amount: 12 }));
+  expectBattleState(result, { enemyHealth: 88, enemyStatuses: { burn: 12 }, flags: { nextHitCrit: true } });
+  expectCombatText(texts, damageText("enemy", "burn", 12));
   expect(state.enemyStatuses.burn).toBe(0);
 });
 
 it("Eager Pack acknowledges an ineffective Wisp action after the summon notice", () => {
   const card = cardById["will-o-wisp-companion"]!;
-  const state = patchBattleState({ hand: [card], encounterBenefits: ["eager-pack"], rng: () => 0.99 });
+  const state = regressionBattle({ hand: [card], encounterBenefits: ["eager-pack"] });
   const result = playBattleCardResolved(state, card.id, 0);
   expect(result.state.activeCompanion).toEqual(companionLibrary["will-o-wisp"]);
   expect(result.state.playerStatuses).toEqual(state.playerStatuses);
@@ -319,10 +305,8 @@ it("Eager Pack acknowledges an ineffective Wisp action after the summon notice",
 });
 
 it("Kinbound rechecks Health after Companion damage and enemy Thorns", () => {
-  const state = patchBattleState({
-    rng: () => 0.99,
-    playerHealth: 16,
-    playerMaxHealth: 30,
+  const state = regressionBattle({
+    ...playerHealth(16, 30),
     activeCompanion: companionLibrary.wolf,
     enemyStatuses: { thorns: 2 },
     gearEffects: { healOnCompanionAttack: 2 },
@@ -331,38 +315,34 @@ it("Kinbound rechecks Health after Companion damage and enemy Thorns", () => {
   const next = processCompanionTurnStart(state, texts);
   expect(next.enemyHealth).toBeLessThan(state.enemyHealth);
   expect(next.playerHealth).toBe(16);
-  expect(texts).toContainEqual(expect.objectContaining({ target: "player", kind: "heal", stat: "health", amount: 2 }));
+  expectCombatText(texts, healText("player", "health", 2));
 });
 
 it("Kinbound checks low Health before Bone Charm's kill healing", () => {
   const state = patchBattleState({
     activeCompanion: companionLibrary.skeleton,
-    playerHealth: 14,
-    playerMaxHealth: 30,
+    ...playerHealth(14, 30),
     enemyHealth: 1,
     gearEffects: { healOnCompanionAttack: 2 },
     trinketEffects: { boneCharmHealOnKill: 3 },
   });
   const next = processCompanionTurnStart(state, []);
-  expect(next.enemyHealth).toBe(0);
-  expect(next.playerHealth).toBe(19);
+  expectBattleState(next, { enemyHealth: 0, playerHealth: 19 });
 });
 
 it.each(["pack-tactics", "wolf-companion"])(
   "Hunter's Bond limits repeated, resumed and automatic %s plays to one draw each turn",
   (id) => {
     const card = { ...cardById[id]!, uid: 1 };
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card],
       deck: [makeTestCard({ id: "slash", uid: 10 }), makeTestCard({ id: "block", uid: 11 })],
       enemyHealth: 100,
       enemyMaxHealth: 100,
-      mana: 5,
-      maxMana: 5,
+      ...manaPool(5),
       activeCompanion: companionLibrary.wolf,
       talentEffects: { drawOnCompanionCard: 1 },
       flags: { playNextCardTwice: true },
-      rng: () => 0.99,
     });
     const result = playBattleCardResolved(state, id, 0).state;
     expect(result.hand).toHaveLength(1);

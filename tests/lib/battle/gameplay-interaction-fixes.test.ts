@@ -3,19 +3,19 @@ import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { resolveBattleTurn } from "@/lib/battle";
 import { resolveEnemyAttackHit } from "@/lib/battle/enemy-attack-hit";
 import { cardById } from "@/lib/game-data";
-import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { regressionBattle, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("gameplay interaction regressions", () => {
   it("retires Returning Flight's card-specific discount when Leyline makes that play free", () => {
     const card = { ...cardById["bounty-shot"]!, cost: 3, uid: 19 };
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card],
       mana: 2,
       uniqueGear: { returningFlightUids: [19, 20] },
       flags: { nextCardCostReduction: 1 },
       gearEffects: { recoverLastArcheryCard: 1 },
       talentEffects: { homesteadFreeManaChance: 100 },
-      rng: () => 0.99,
     });
     const played = playBattleCardResolved(state, card.id, 0).state;
     expect(played.mana).toBe(2);
@@ -24,26 +24,20 @@ describe("gameplay interaction regressions", () => {
   });
   it("Leyline's free cast preserves Block used as missing Mana", () => {
     const card = cardById["cold-snap"]!;
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card],
       mana: 0,
       playerStatuses: { block: 3 },
       gearEffects: { blockPaysFreezeMana: 1 },
       talentEffects: { homesteadFreeManaChance: 100 },
-      rng: () => 0.99,
     });
     const result = playBattleCardResolved(state, card.id, 0);
-    expect(result.state.cardsPlayedThisTurn).toBe(1);
-    expect(result.state.playerStatuses.block).toBe(3);
+    expectBattleState(result.state, { cardsPlayedThisTurn: 1, playerStatuses: { block: 3 } });
     expect(result.combatTexts).not.toContainEqual(expect.objectContaining({ target: "player", stat: "block" }));
   });
 
   it.each(["stunSkipTurns", "freezeSkipTurns"] as const)("resolves %s until the hero can act again", (status) => {
-    const state = patchBattleState({
-      playerCC: { [status]: 2 },
-      deck: [makeTestCard()],
-      rng: () => 0.99,
-    });
+    const state = regressionBattle({ playerCC: { [status]: 2 }, deck: [makeTestCard()] });
     const result = resolveBattleTurn(state, { rng: state.rng });
     expect(result.frames).toHaveLength(2);
     expect(result.frames[0]!.turn.playerTurnSkipped).toBe(true);
@@ -85,14 +79,13 @@ describe("gameplay interaction regressions", () => {
 
   it.each([false, true])("Combustible resolves retaliation before Aftertaste; protected=%s", (protectedHero) => {
     const card = cardById["mana-potion"]!;
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card],
       playerHealth: 1,
       deathsDoorUsed: !protectedHero,
       enemyStatuses: { burn: 2 },
       currentEnemy: { traits: [{ id: "cinder-skin", title: "Cinder Skin", description: "" }] },
       talentEffects: { consumeDetonatesBurnChance: 100, healOnConsume: 1 },
-      rng: () => 0.99,
     });
     const result = playBattleCardResolved(state, card.id, 0).state;
     expect(result.playerHealth).toBe(protectedHero ? 2 : 0);

@@ -2,7 +2,11 @@ import { computeEffectiveCost } from "@/lib/battle/card-cost-rules";
 import { canPlayCard, playBattleCardResolved } from "@/lib/battle/card-play";
 import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { describe, expect, it } from "vitest";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import * as uniqueGearBattle from "../../fixtures/unique-gear-battle";
+import { enemyHealth } from "../../fixtures/battle-resources";
+import { withBattleState } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("Unique Gear unique card opportunities", () => {
   const { battle, attack, play } = uniqueGearBattle;
@@ -31,30 +35,30 @@ describe("Unique Gear unique card opportunities", () => {
     });
     expect(canPlayCard(state, card, 0)).toBe(true);
     const result = playBattleCardResolved(state, card.id, 0).state;
-    expect(result.mana).toBe(0);
-    expect(result.playerStatuses.block).toBe(0);
-    const poor = { ...state, playerStatuses: { ...state.playerStatuses, block: 5 } };
+    expectBattleState(result, { mana: 0, playerStatuses: { block: 0 } });
+    const poor = withBattleState(state, { playerStatuses: { block: 5 } });
     expect(canPlayCard(poor, card, 0)).toBe(false);
     expect(playBattleCardResolved(poor, card.id, 0).state).toBe(poor);
     expect(canPlayCard({ ...state, hand: [attack("burn", { cost: 3 })] }, attack("burn", { cost: 3 }), 0)).toBe(false);
   });
 
   it("Winter's Credit and Rimeheart pay Block first, and Final Spark repeats only once", () => {
-    const card = attack("freeze", { cost: 3, effects: [{ kind: "damage", damageType: "freeze", amount: 15 }] });
+    const card = attack("freeze", { cost: 3, effects: [cardEffect.damage("freeze", 15)] });
     const result = play(
       battle({
         mana: 1,
-        enemyHealth: 100,
-        enemyMaxHealth: 100,
+        ...enemyHealth(100),
         enemyStatuses: { freeze: 40 },
         playerStatuses: { block: 6 },
         gearEffects: { blockPaysFreezeMana: 1, freezeGrantsBlockAndMana: 1, lastManaElementalRepeat: 1 },
       }),
       card,
     );
-    expect(result.enemyHealth).toBe(70);
-    expect(result.playerStatuses.block).toBe(15);
-    expect(result.mana).toBe(8);
-    expect(result.uniqueGear.finalSparkUsed).toBe(true);
+    expectBattleState(result, {
+      enemyHealth: 70,
+      playerStatuses: { block: 15 },
+      mana: 8,
+      uniqueGear: { finalSparkUsed: true },
+    });
   });
 });

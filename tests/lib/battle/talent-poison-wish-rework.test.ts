@@ -1,30 +1,39 @@
 import { describe, expect, it } from "vitest";
 import { computeCardDamageToEnemy } from "@/lib/battle/damage-calc";
-import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { applyDamageStatuses } from "@/lib/battle/damage-status-riders";
 import { detonateEnemyStatuses } from "@/lib/battle/dot-resolve";
 import { tryPoisonStunProc } from "@/lib/battle/follow-up-hit-resolution";
 import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
 import { applyWishEffect } from "@/lib/battle/wish";
 import { computeTalentEffects, type BattleCardEffect } from "@/lib/game-data";
-import { makeEffect, makeTestCard, patchBattleState, dealDamage } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import {
+  withBattleState,
+  regressionBattle,
+  makeEffect,
+  makeTestCard,
+  patchBattleState,
+  dealDamage,
+} from "../../fixtures/battle";
+import { playFromHand } from "../../fixtures/play-from-hand";
+import { enemyHealth } from "../../fixtures/battle-resources";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { makeEffectCard, makeDamageCard } from "../../fixtures/cards";
 
 function playCard(state: ReturnType<typeof patchBattleState>, card: ReturnType<typeof makeTestCard>) {
-  return playBattleCardResolved({ ...state, hand: [card] }, card.id, 0).state;
+  return playFromHand(state, card).state;
 }
 
 describe("Poison, Stun, and Wish Talent reworks", () => {
   it("adds Corrosive damage to player and Companion packets starting at five Poison", () => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       enemyStatuses: { poison: 5 },
       talentEffects: computeTalentEffects({ poison: ["poison-physical-bonus"] }),
-      rng: () => 0.99,
     });
     const effect = makeEffect("physical", 5) as Extract<BattleCardEffect, { kind: "damage" }>;
 
     expect(
-      computeCardDamageToEnemy({ ...state, enemyStatuses: { ...state.enemyStatuses, poison: 4 } }, effect)
-        .modifiedDamage,
+      computeCardDamageToEnemy(withBattleState(state, { enemyStatuses: { poison: 4 } }), effect).modifiedDamage,
     ).toBe(5);
     expect(computeCardDamageToEnemy(state, effect).modifiedDamage).toBe(6);
     expect(
@@ -34,37 +43,31 @@ describe("Poison, Stun, and Wish Talent reworks", () => {
       }).modifiedDamage,
     ).toBe(6);
     expect(
-      computeCardDamageToEnemy({ ...state, enemyMitigation: { ...state.enemyMitigation, block: 6 } }, effect)
-        .modifiedDamage,
+      computeCardDamageToEnemy(withBattleState(state, { enemyMitigation: { block: 6 } }), effect).modifiedDamage,
     ).toBe(0);
   });
 
   it("rechecks Corrosive after a hit raises Poison to the threshold", () => {
-    const card = makeTestCard({ effects: [makeEffect("poison", 1), makeEffect("physical", 1)] });
-    const state = patchBattleState({
-      enemyHealth: 30,
-      enemyMaxHealth: 30,
+    const card = makeEffectCard(makeEffect("poison", 1), makeEffect("physical", 1));
+    const state = regressionBattle({
+      ...enemyHealth(30),
       enemyStatuses: { poison: 4 },
       talentEffects: computeTalentEffects({ poison: ["poison-physical-bonus"] }),
-      rng: () => 0.99,
     });
     const next = playCard(state, card);
-    expect(next.enemyStatuses.poison).toBe(5);
-    expect(next.enemyHealth).toBe(27);
+    expectBattleState(next, { enemyStatuses: { poison: 5 }, enemyHealth: 27 });
   });
 
   it("applies Corrosive and Shatter to resource-based attack damage", () => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       playerStatuses: { forge: 3, block: 3, armor: 3 },
       enemyStatuses: { poison: 5 },
       enemyCC: { freezeSkipTurns: 1 },
       talentEffects: { poisonDamageBonusVsPoisoned: 1, freezeDamageBonusVsFrozen: 1 },
-      rng: () => 0.99,
     });
-    expect(
-      computeCardDamageToEnemy(state, { kind: "damage", damageType: "holy", amount: 0, equalToBlock: true })
-        .modifiedDamage,
-    ).toBe(5);
+    expect(computeCardDamageToEnemy(state, cardEffect.damage("holy", 0, { equalToBlock: true })).modifiedDamage).toBe(
+      5,
+    );
   });
 
   it("makes Caustic remove resolved Poison damage from Armor on hits, ticks, and detonations", () => {
@@ -78,12 +81,7 @@ describe("Poison, Stun, and Wish Talent reworks", () => {
     expect(direct.enemyMitigation.armor).toBe(6);
 
     const ticked = tickEnemyStatuses(
-      patchBattleState({
-        enemyStatuses: { poison: 4 },
-        enemyMitigation: { armor: 10 },
-        talentEffects,
-        rng: () => 0.99,
-      }),
+      regressionBattle({ enemyStatuses: { poison: 4 }, enemyMitigation: { armor: 10 }, talentEffects }),
       [],
     );
     expect(ticked.enemyMitigation.armor).toBe(5);
@@ -111,21 +109,15 @@ describe("Poison, Stun, and Wish Talent reworks", () => {
 
   it("lets Paralytic Venom Stun from direct Poison, ticks, and detonations", () => {
     const talentEffects = { ...computeTalentEffects({ poison: ["poison-stun-chance"] }), poisonStunChance: 100 };
-    const poisonCard = makeTestCard({ effects: [makeEffect("poison", 4)] });
-    const direct = dealDamage(
-      patchBattleState({ enemyHealth: 100, enemyMaxHealth: 100, talentEffects, rng: () => 0.99 }),
-      poisonCard,
-    );
+    const poisonCard = makeDamageCard("poison", 4);
+    const direct = dealDamage(regressionBattle({ ...enemyHealth(100), talentEffects }), poisonCard);
     expect(direct.enemyStatuses.stun).toBe(4);
 
-    const ticked = tickEnemyStatuses(
-      patchBattleState({ enemyStatuses: { poison: 4 }, talentEffects, rng: () => 0.99 }),
-      [],
-    );
+    const ticked = tickEnemyStatuses(regressionBattle({ enemyStatuses: { poison: 4 }, talentEffects }), []);
     expect(ticked.enemyStatuses.stun).toBe(4);
 
     const detonated = detonateEnemyStatuses(
-      patchBattleState({ enemyStatuses: { poison: 4 }, talentEffects, rng: () => 0.99 }),
+      regressionBattle({ enemyStatuses: { poison: 4 }, talentEffects }),
       ["poison"],
       [],
       "next-tick",
@@ -138,13 +130,11 @@ describe("Poison, Stun, and Wish Talent reworks", () => {
     ["poison", "poisonCardPlayTwiceChance", "poison-first-free"],
     ["stun", "stunCardPlayTwiceChance", "stun-damage-1"],
   ] as const)("repeats %s cards once without a second payment", (_keyword, field, talentId) => {
-    const card = makeTestCard({ effects: [makeEffect(_keyword, 4)] });
-    const state = patchBattleState({
+    const card = makeEffectCard(makeEffect(_keyword, 4));
+    const state = regressionBattle({
       mana: 10,
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       talentEffects: { ...computeTalentEffects({ [_keyword]: [talentId] }), [field]: 100 },
-      rng: () => 0.99,
     });
     const next = playCard(state, card);
 
@@ -155,45 +145,33 @@ describe("Poison, Stun, and Wish Talent reworks", () => {
   });
 
   it("repeats the whole Wish card and caps mixed repeat chances at one extra play", () => {
-    const wishCard = makeTestCard({
-      effects: [
-        { kind: "wish", amount: 1 },
-        { kind: "gain-gold", amount: 2 },
-      ],
-    });
+    const wishCard = makeEffectCard(cardEffect.wish(1), cardEffect.gainGold(2));
     const repeatedWish = playCard(
-      patchBattleState({
-        mana: 10,
-        talentEffects: { wishCardPlayTwiceChance: 100 },
-        rng: () => 0.99,
-      }),
+      regressionBattle({ mana: 10, talentEffects: { wishCardPlayTwiceChance: 100 } }),
       wishCard,
     );
-    expect(repeatedWish.mana).toBe(9);
-    expect(repeatedWish.gold).toBe(4);
+    expectBattleState(repeatedWish, { mana: 9, gold: 4 });
     expect(repeatedWish.wishOptions).toHaveLength(3);
     expect(repeatedWish.wishQueue).toHaveLength(1);
 
     const mixed = playCard(
-      patchBattleState({
+      regressionBattle({
         mana: 10,
         talentEffects: {
           poisonCardPlayTwiceChance: 100,
           stunCardPlayTwiceChance: 100,
           wishCardPlayTwiceChance: 100,
         },
-        rng: () => 0.99,
       }),
-      makeTestCard({ tags: ["poison", "stun", "wish"], effects: [{ kind: "gain-gold", amount: 1 }] }),
+      makeTestCard({ tags: ["poison", "stun", "wish"], effects: [cardEffect.gainGold(1)] }),
     );
-    expect(mixed.gold).toBe(2);
-    expect(mixed.mana).toBe(9);
+    expectBattleState(mixed, { gold: 2, mana: 9 });
   });
 
   it("makes Insight roll per Wish and leaves Gear draws independent", () => {
     const drawn = makeTestCard({ id: "drawn" });
     const failed = applyWishEffect(
-      patchBattleState({ deck: [drawn], talentEffects: { wishDrawChance: 10 }, rng: () => 0.99 }),
+      regressionBattle({ deck: [drawn], talentEffects: { wishDrawChance: 10 } }),
       makeTestCard({ id: "wish" }),
       1,
       [],
@@ -201,7 +179,7 @@ describe("Poison, Stun, and Wish Talent reworks", () => {
     expect(failed.hand).toHaveLength(0);
 
     const succeeded = applyWishEffect(
-      patchBattleState({ deck: [drawn], talentEffects: { wishDrawChance: 100 }, rng: () => 0.99 }),
+      regressionBattle({ deck: [drawn], talentEffects: { wishDrawChance: 100 } }),
       makeTestCard({ id: "wish" }),
       1,
       [],

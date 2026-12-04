@@ -13,7 +13,7 @@ import {
 import { hydrateCard } from "@/lib/game-data/cards/hydrate-card";
 import type { CORRUPTION_OUTCOME_WEIGHTS } from "@/lib/game-constants";
 import { addCorruptionEffect, removeConsume } from "@/lib/corruption/card-edits";
-import { makeTestCard } from "../../../fixtures/cards";
+import { makeDamageCard, makeTestCard } from "../../../fixtures/cards";
 
 function makeRng(values: number[]): () => number {
   let index = 0;
@@ -29,13 +29,13 @@ function outcome(id: string, kind: keyof typeof CORRUPTION_OUTCOME_WEIGHTS) {
 describe("card corruption outcomes", () => {
   it("never adds a Health price or Consume when the promised upgrade exceeds supported values", () => {
     for (const amount of [500, 999]) {
-      const card = makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount }] });
+      const card = makeDamageCard("physical", amount);
       const kinds = getCorruptionMutationGroups(card).map((group) => group.kind);
       expect(kinds).not.toContain("bargain");
       expect(kinds).not.toContain("consume");
       expect(kinds).toContain("weaken");
     }
-    const card = makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 499 }] });
+    const card = makeDamageCard("physical", 499);
     const bargain = getCorruptionMutationGroups(card).find((group) => group.kind === "bargain")!;
     expect(bargain.mutations[0]!.card.effects).toEqual([
       { kind: "lose-health", amount: 2 },
@@ -246,11 +246,7 @@ describe("labyrinth corruption room modifiers", () => {
   });
 
   it("echoing-altar narrows secondary gifts to the card keywords", () => {
-    const tagged = makeTestCard({
-      descriptionLines: ["Deal 6 Physical damage"],
-      effects: [{ kind: "damage", damageType: "physical", amount: 6 }],
-      tags: ["poison"],
-    });
+    const tagged = makeDamageCard("physical", 6, { descriptionLines: ["Deal 6 Physical damage"], tags: ["poison"] });
     const secondary = getCorruptionMutationGroups(tagged).find((group) => group.kind === "secondary")!;
     expect(secondary.mutations).toHaveLength(4);
     const echoed = getCorruptionMutationGroups(tagged, ["echoing-altar"]).find((group) => group.kind === "secondary")!;
@@ -259,11 +255,7 @@ describe("labyrinth corruption room modifiers", () => {
   });
 
   it("echoing-altar narrows conversions to the card keywords with fallback", () => {
-    const tagged = makeTestCard({
-      descriptionLines: ["Deal 6 Physical damage"],
-      effects: [{ kind: "damage", damageType: "physical", amount: 6 }],
-      tags: ["poison"],
-    });
+    const tagged = makeDamageCard("physical", 6, { descriptionLines: ["Deal 6 Physical damage"], tags: ["poison"] });
     const echoed = getCorruptionMutationGroups(tagged, ["echoing-altar"]).find((group) => group.kind === "convert")!;
     expect(echoed.mutations).toHaveLength(1);
     expect(echoed.mutations[0]!.card.effects[0]).toMatchObject({ damageType: "poison" });

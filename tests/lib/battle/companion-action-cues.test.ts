@@ -4,7 +4,9 @@ import { processCompanionTurnStart } from "@/lib/battle/companion";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { resolveEnemyAttackHit } from "@/lib/battle/enemy-attack-hit";
 import { cardById, companionLibrary } from "@/lib/game-data";
-import { patchBattleState, makeTestCard } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { regressionBattle, patchBattleState, makeTestCard } from "../../fixtures/battle";
+import { makeEffectCard } from "../../fixtures/cards";
 
 describe("resolved Companion action facts", () => {
   it.each([false, true])("retains every Pack Tactics action including full-card repeat=%s", (repeat) => {
@@ -72,33 +74,26 @@ describe("resolved Companion action facts", () => {
 
   it("covers immediate summon and Whistle reactions without inventing an action after lethal", () => {
     const card = cardById["wolf-companion"]!;
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card],
       encounterBenefits: ["eager-pack"],
       talentEffects: { companionActsOnCard: true },
       enemyHealth: 100,
-      rng: () => 0.99,
     });
     const result = resolveBattleCard(battleSnapshot(state), card.id, 0, { rng: state.rng });
     expect(result.companionActions).toHaveLength(3);
     const pack = cardById["pack-tactics"]!;
-    const lethal = patchBattleState({
-      hand: [pack],
-      activeCompanion: companionLibrary.wolf,
-      enemyHealth: 1,
-      rng: () => 0.99,
-    });
+    const lethal = regressionBattle({ hand: [pack], activeCompanion: companionLibrary.wolf, enemyHealth: 1 });
     expect(resolveBattleCard(battleSnapshot(lethal), pack.id, 0, { rng: lethal.rng }).companionActions).toHaveLength(1);
   });
 
   it("retains the ordinary turn-start action separately from enemy-turn reactions", () => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       activeCompanion: companionLibrary.wolf,
       enemyHealth: 100,
       playerHealth: 100,
       playerMaxHealth: 100,
       deck: Array.from({ length: 10 }, () => makeTestCard()),
-      rng: () => 0.99,
     });
     const result = resolveBattleTurn(battleSnapshot(state), { rng: state.rng });
     expect(result.frames[0]?.companion?.actions).toMatchObject([{ companionId: "wolf", kind: "attack" }]);
@@ -127,19 +122,13 @@ describe("resolved Companion action facts", () => {
     ]);
   });
   it("retains unequal actual hits, Health and riders without halving an aggregate", () => {
-    const card = makeTestCard({
-      effects: [
-        { kind: "companion-action", amount: 2 },
-        { kind: "player-status", status: "block", amount: 3 },
-      ],
-    });
-    const state = patchBattleState({
+    const card = makeEffectCard({ kind: "companion-action", amount: 2 }, cardEffect.playerStatus("block", 3));
+    const state = regressionBattle({
       hand: [card],
       activeCompanion: companionLibrary.wolf,
       enemyHealth: 54,
       enemyMaxHealth: 54,
       flags: { companionNextAttackBonus: 3 },
-      rng: () => 0.99,
     });
     const result = resolveBattleCard(battleSnapshot(state), card.id, 0, { rng: state.rng });
     const actions = result.companionActions!.map((cue) => cue.resolution!);
@@ -159,13 +148,12 @@ describe("resolved Companion action facts", () => {
   it("retains fully blocked and lethal results without inventing the second action", () => {
     const card = cardById["pack-tactics"]!;
     for (const zero of [true, false]) {
-      const state = patchBattleState({
+      const state = regressionBattle({
         hand: [card],
         activeCompanion: zero
           ? { ...companionLibrary.wolf, turnStartEffects: [{ kind: "damage", damageType: "physical", amount: 0 }] }
           : companionLibrary.wolf,
         enemyHealth: 1,
-        rng: () => 0.99,
       });
       const result = resolveBattleCard(battleSnapshot(state), card.id, 0, { rng: state.rng });
       expect(result.companionActions).toHaveLength(zero ? 2 : 1);
