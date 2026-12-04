@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 
 export const BOSS_IDS = [
@@ -161,6 +162,10 @@ export function parseRecipe(value) {
   if (recipe.shots === "full-clips") {
     recipe.shots = recipe.clips.map(({ id, duration }) => shot.parse({ clip: id, duration }));
   }
+  const fps = recipe.capture.fps;
+  const frames = (seconds) => Math.round(seconds * fps);
+  if (recipe.endCard.duration > 0 && frames(recipe.endCard.duration) === 0)
+    throw new Error("End card shorter than one frame");
   const ids = new Set();
   for (const clip of recipe.clips) {
     if (ids.has(clip.id)) throw new Error(`Duplicate clip: ${clip.id}`);
@@ -168,19 +173,25 @@ export function parseRecipe(value) {
     if (clip.scene === "boss" && !clip.boss) throw new Error(`${clip.id}: boss scene needs boss`);
     if (clip.scene === "checkpoint" && !clip.checkpoint)
       throw new Error(`${clip.id}: checkpoint scene needs checkpoint`);
-    if (clip.actions.some((a) => a.at >= clip.duration)) throw new Error(`${clip.id}: action outside clip`);
+    const frameCount = frames(clip.duration);
+    if (frameCount < 1) throw new Error(`${clip.id}: clip shorter than one frame`);
+    // Each later action needs its own sample before the capture ends.
+    const actions = clip.actions.toSorted((a, b) => a.at - b.at);
+    if (actions.some((action, index) => action.at > (frameCount - actions.length + index) / fps))
+      throw new Error(`${clip.id}: action outside clip samples`);
   }
   for (const [index, shot] of recipe.shots.entries()) {
     const clip = recipe.clips.find((c) => c.id === shot.clip);
     if (!clip) throw new Error(`Unknown clip: ${shot.clip}`);
-    if (shot.in + shot.duration * shot.speed > clip.duration + 0.000001)
+    const shotFrames = frames(shot.duration);
+    if (shotFrames < 1) throw new Error(`${shot.clip}: shot shorter than one frame`);
+    const lastSourceFrame = Math.floor(frames(shot.in) + (shotFrames - 1) * shot.speed);
+    if (shot.in + shot.duration * shot.speed > clip.duration + 0.000001 || lastSourceFrame >= frames(clip.duration))
       throw new Error(`${shot.clip}: shot exceeds captured footage`);
     if (shot.transition.kind === "cut" && shot.transition.duration !== 0) throw new Error("Cuts cannot overlap");
     if (index === 0 && shot.transition.duration > 0) throw new Error("First shot cannot overlap");
-    if (
-      shot.transition.duration >= shot.duration ||
-      (index > 0 && shot.transition.duration >= recipe.shots[index - 1].duration)
-    )
+    const overlap = frames(shot.transition.duration);
+    if (overlap >= shotFrames || (index > 0 && overlap >= frames(recipe.shots[index - 1].duration)))
       throw new Error("Transition must be shorter than both shots");
   }
   nativeMusicOffsets(recipe);
@@ -188,7 +199,7 @@ export function parseRecipe(value) {
 }
 
 export function compileTimeline(recipe, format = "steam", draft = false) {
-  if (!OUTPUTS[format]) throw new Error(`Unknown output: ${format}`);
+  if (!Object.hasOwn(OUTPUTS, format)) throw new Error(`Unknown output: ${format}`);
   const fps = recipe.capture.fps;
   const frame = (seconds) => Math.round(seconds * fps);
   let cursor = 0;
@@ -232,7 +243,7 @@ export function nativeMusicOffsets(recipe) {
     if (clip.boss !== recipe.music.boss)
       throw new Error(`${clip.id}: native lyrics need the battle boss to match the soundtrack`);
     if (shot.speed !== 1) throw new Error(`${clip.id}: native lyrics require normal playback speed`);
-    const offset = recipe.music.offset + shot.from / recipe.capture.fps - shot.in;
+    const offset = recipe.music.offset + shot.from / recipe.capture.fps - shot.sourceStartFrame / recipe.capture.fps;
     if (offset < 0) throw new Error(`${clip.id}: native lyric clock starts before the soundtrack`);
     if (offsets[clip.id] !== undefined && Math.abs(offsets[clip.id] - offset) > 0.000001)
       throw new Error(`${clip.id}: separate clip IDs are needed for different native lyric timings`);
@@ -245,14 +256,16 @@ export function mapSoundEvents(timeline, clips) {
   return timeline.shots.flatMap((shot) => {
     const clip = clips[shot.clip];
     if (!clip) throw new Error(`Missing captured clip ${shot.clip}`);
+    const sourceStart = shot.sourceStartFrame / timeline.fps;
+    const duration = shot.durationInFrames / timeline.fps;
     return clip.sounds.flatMap((sound) => {
-      const local = (sound.at - shot.in) / shot.speed;
-      if (local < 0 || local >= shot.duration) return [];
+      const local = (sound.at - sourceStart) / shot.speed;
+      if (local < 0 || local >= duration) return [];
       return [
         {
           ...sound,
           at: shot.from / timeline.fps + local,
-          duration: Math.min((sound.end - sound.at) / shot.speed, shot.duration - local),
+          duration: Math.min((sound.end - sound.at) / shot.speed, duration - local),
           speed: shot.speed,
         },
       ];
@@ -276,6 +289,6 @@ export function captureOptionsMatch(start, options) {
     (start.encoderPolicy ?? "lossless") === (options.encoderPolicy ?? "lossless") &&
     (start.pinVideoStart ?? false) === (options.pinVideoStart ?? false) &&
     (start.foregroundLyrics ?? false) === (options.foregroundLyrics ?? false) &&
-    JSON.stringify(start.captureWindows ?? null) === JSON.stringify(options.captureWindows ?? null)
+    isDeepStrictEqual(start.captureWindows ?? null, options.captureWindows ?? null)
   );
 }

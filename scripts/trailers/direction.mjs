@@ -93,7 +93,9 @@ export async function prepareAction(page, action) {
         return (
           hit &&
           !hit.closest("[inert]") &&
-          (hand ? Boolean(hit.closest("[data-hand-slot]")) : element === hit || element.contains(hit))
+          (hand
+            ? hit.closest("[data-hand-slot]") === element.closest("[data-hand-slot]")
+            : element === hit || element.contains(hit))
         );
       },
       { point, hand },

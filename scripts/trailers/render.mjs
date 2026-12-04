@@ -55,6 +55,8 @@ export async function renderRecipe({
   const silent = path.join(renderDir, "silent.mp4");
   const only = timeline.shots[0];
   const direct =
+    chunk === undefined &&
+    !assemble &&
     timeline.shots.length === 1 &&
     recipe.endCard.duration === 0 &&
     only.speed === 1 &&
@@ -67,7 +69,7 @@ export async function renderRecipe({
     // avoiding a second browser and a large temporary PNG cache.
     await runFfmpeg([
       "-ss",
-      String(only.in),
+      String(only.sourceStartFrame / timeline.fps),
       "-i",
       checkedAsset(out, `clips/${capture.clips[only.clip].file}`),
       "-an",
