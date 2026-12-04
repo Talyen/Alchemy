@@ -80,8 +80,8 @@ const fixedDefinitions = {
     colorClass: "text-violet-300",
   },
   nextHitCrit: {
-    label: "Predator's Focus",
-    description: "Predator's Focus makes your next card hit a Critical Hit.",
+    label: "Critical Hit",
+    description: "Your next card hit is a Critical Hit.",
     icon: Focus,
     colorClass: "text-amber-200",
   },
@@ -91,7 +91,7 @@ const fixedDefinitions = {
     "Riposte makes your next Physical attack a Critical Hit.",
     Focus,
   ),
-  nextHitLeech: keywordAugment("leech", "Predator's Hunger", "Your next card hit gains Leech."),
+  nextHitLeech: keywordAugment("leech", "Predator's Focus", "Your next card hit gains Leech."),
   nextHitPoison: keywordAugment("poison", "Poison Dagger", "Your next attack deals Poison damage instead."),
   nextHitPhysicalBonus: keywordAugment("physical", "Opening", "Your next attack deals extra Physical damage."),
   nextPhysicalDealsBleed: keywordAugment(

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
+import { applyTurnStartPurge } from "@/lib/battle/enemy-purge";
 import { processEncounterTraitActionDamage } from "@/lib/battle/encounter-trait-events";
 import { resolveEnemyAttackHit } from "@/lib/battle/enemy-attack-hit";
 import { addForgeToPlayer } from "@/lib/battle/player-rewards";
@@ -10,6 +11,42 @@ import { expectCombatText } from "../../helpers/battle-assertions";
 import { multiplyText, damageText } from "../../fixtures/combat-text";
 
 describe("visible Gear and encounter procs", () => {
+  it("shows the Burn transferred to the enemy by Pass the Flame", () => {
+    const card = cardById["pass-the-flame"]!;
+    const state = regressionBattle({ hand: [card], playerStatuses: { burn: 5 } });
+    const hit = playBattleCardResolved(state, card.id, 0);
+    expect(hit.state.playerStatuses.burn).toBe(0);
+    expect(hit.state.enemyStatuses.burn).toBe(5);
+    expectCombatText(hit.combatTexts, { target: "enemy", stat: "burn", amount: 5 });
+  });
+
+  it("preserves the next attack roll when Spellrending has nothing to Purge", () => {
+    const card = cardById.slash!;
+    const rng = vi.fn(() => 0.99).mockReturnValueOnce(0.01);
+    const state = regressionBattle({ hand: [card], rng, gearEffects: { turnStartPurgeChance: 25 } });
+    const next = applyTurnStartPurge(state, []);
+    const hit = playBattleCardResolved(next, card.id, 0);
+    expectCombatText(hit.combatTexts, { stat: "dodge", target: "enemy" });
+  });
+
+  it("Bladedance leaves the next roll intact when there are no cards to draw", () => {
+    const rng = vi.fn(() => 0.99).mockReturnValueOnce(0.01);
+    const card = cardById.slash!;
+    const state = regressionBattle({
+      hand: [card],
+      deck: [],
+      discard: [],
+      rng,
+      flags: { dodgeNextAttack: true },
+      gearEffects: { dodgeDrawAndPlay: 1 },
+    });
+    const avoided = resolveEnemyAttackHit(state, { kind: "damage", damageType: "physical", amount: 3 }, [], {
+      canDodge: true,
+    }).state;
+    expect(avoided.playerHealth).toBe(state.playerHealth);
+    expectCombatText(playBattleCardResolved(avoided, card.id, 0).combatTexts, { stat: "dodge", target: "enemy" });
+  });
+
   it("shows the Block that absorbs a card hit even when no Health is lost", () => {
     const card = cardById.slash!;
     const state = regressionBattle({ hand: [card], enemyMitigation: { block: 20 } });

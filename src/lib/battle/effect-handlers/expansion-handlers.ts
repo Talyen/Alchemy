@@ -1,5 +1,5 @@
 import { applyPotionMultiplier } from "../amount-helpers";
-import { emitDamageText, emitNoticeText, emitStatusText, mergeCombatText } from "../combat-text-events";
+import { emitDamageText, emitNoticeText, emitMultiplyText, mergeCombatText } from "../combat-text-events";
 import { drawKeywordCard } from "../draw";
 import { applyEnemyPurge } from "../enemy-purge";
 import { addEnemyStatus } from "../status-state";
@@ -59,8 +59,11 @@ export const EXPANSION_HANDLERS = {
       texts,
       context,
     );
-    emitStatusText(texts, "enemy", "burn", amount);
-    return addEnemyStatus(cleaned, "burn", amount);
+    const transferred = addEnemyStatus(cleaned, "burn", amount);
+    emitMultiplyText(texts, "enemy", "burn", transferred.enemyStatuses.burn - cleaned.enemyStatuses.burn, {
+      ...(context?.feedback ? { feedback: context.feedback } : {}),
+    });
+    return transferred;
   },
   "heal-from-cleansed-bleed": (state, card, effect, multiplier, texts, context) => {
     const amount = state.playerStatuses.bleed;

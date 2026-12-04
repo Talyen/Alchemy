@@ -80,7 +80,7 @@ export function refillEmptyDrawPile(state: BattleState): BattleState {
   return refilled.deck === state.deck ? state : { ...state, ...refilled };
 }
 
-function hasDrawableCard(state: BattleState, reserved: ReadonlySet<number> | undefined): boolean {
+export function hasDrawableCard(state: BattleState, reserved = reservedDiscardUids(state)): boolean {
   return state.deck.length > 0 || state.discard.some((card) => canDrawFromDiscard(card, reserved));
 }
 
