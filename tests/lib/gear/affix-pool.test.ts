@@ -5,18 +5,15 @@ import { gearDefinitions, type GearDefinition } from "@/lib/gear/definitions";
 import { createSeededRng } from "@/lib/rng";
 
 describe("eligible affix pool", () => {
-  it("permits one aspect per equipment kind and both on shields and jewelry", () => {
-    const dagger = buildEligibleAffixPool(gearDefinitions["dagger-basic"]!);
-    const armor = buildEligibleAffixPool(gearDefinitions["leather-armor-basic"]!);
-    const shield = buildEligibleAffixPool(gearDefinitions["leather-buckler-basic"]!);
-    const ring = buildEligibleAffixPool(gearDefinitions["ruby-ring-basic"]!);
-    expect(dagger.length).toBeGreaterThan(0);
-    expect(dagger.every((affix) => affix.aspect === "offensive")).toBe(true);
-    expect(armor.every((affix) => affix.aspect === "defensive")).toBe(true);
-    expect(shield.some((affix) => affix.aspect === "offensive")).toBe(true);
-    expect(shield.some((affix) => affix.aspect === "defensive")).toBe(true);
-    expect(ring.some((affix) => affix.aspect === "offensive")).toBe(true);
-    expect(ring.some((affix) => affix.aspect === "defensive")).toBe(true);
+  it.each([
+    ["dagger-basic", ["offensive"]],
+    ["spellbook-basic", ["offensive"]],
+    ["leather-armor-basic", ["defensive"]],
+    ["leather-buckler-basic", ["offensive", "defensive"]],
+    ["ruby-ring-basic", ["offensive", "defensive"]],
+  ] as const)("rolls the expected affix aspects for %s", (id, aspects) => {
+    const pool = buildEligibleAffixPool(gearDefinitions[id]!);
+    expect(new Set(pool.map((affix) => affix.aspect))).toEqual(new Set(aspects));
   });
 
   it("gives hero-matching affixes 50% more weight without excluding other eligible affixes", () => {

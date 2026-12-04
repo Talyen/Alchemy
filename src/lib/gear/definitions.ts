@@ -38,6 +38,7 @@ function createDefinition(
     rarity,
     compatibleSlots: [...base.compatibleSlots],
     slotRule: base.slotRule,
+    affixAspect: base.affixAspect,
     affinityKeywords: [...base.affinityKeywords],
     salvageValue: { ...base.salvageByRarity[rarity] },
   };

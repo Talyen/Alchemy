@@ -119,10 +119,8 @@ function prepareCraftingCurrency(currencyId: CraftingCurrencyId, item: GearInsta
       if (!item.affixes.length) return "This item has no affixes to reroll.";
       return (rng) => ({ ...item, affixes: rollAffixes(definition, item.affixes.length, rng) });
     case "sprig-of-growth": {
-      if (!rarity || item.affixes.length >= GEAR_AFFIX_COUNT[rarity].max)
-        return "No affix slots or eligible affixes available.";
-      const presentIds = new Set<string>();
-      for (const affix of item.affixes) presentIds.add(affix.id);
+      if (item.affixes.length >= GEAR_AFFIX_COUNT[rarity].max) return "No affix slots or eligible affixes available.";
+      const presentIds = new Set(item.affixes.map((affix) => affix.id));
       const available = buildEligibleAffixPool(definition, presentIds);
       if (!available.length) return "No affix slots or eligible affixes available.";
       return (rng) => {
@@ -134,8 +132,8 @@ function prepareCraftingCurrency(currencyId: CraftingCurrencyId, item: GearInsta
       if (!item.affixes.length) return "This item has no affixes to remove.";
       return () => ({ ...item, affixes: [] });
     case "ascension-seal": {
-      const nextDefinitionId = definition && gearDefinitionId(definition.baseItemId, "astral");
-      if (rarity !== "basic" || !nextDefinitionId || !gearDefinitions[nextDefinitionId])
+      const nextDefinitionId = gearDefinitionId(definition.baseItemId, "astral");
+      if (rarity !== "basic" || !gearDefinitions[nextDefinitionId])
         return "Only Basic items can be upgraded to Astral.";
       return () => ({ ...item, definitionId: nextDefinitionId, affixes: item.affixes.map(upgradeAffixValueToAstral) });
     }
@@ -149,7 +147,7 @@ function prepareCraftingCurrency(currencyId: CraftingCurrencyId, item: GearInsta
       if (!item.affixes.length) return "This item has no affixes to upgrade.";
       const indexes: number[] = [];
       item.affixes.forEach((affix, index) => {
-        if (affix.value < affixMaxValue(affix, rarity ?? "basic")) indexes.push(index);
+        if (affix.value < affixMaxValue(affix, rarity)) indexes.push(index);
       });
       if (!indexes.length) return "All affixes are already at maximum.";
       return (rng) => {

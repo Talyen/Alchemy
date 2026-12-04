@@ -19,9 +19,8 @@ export const GEAR_CHARACTER_IDS = [
 ] as const satisfies readonly string[];
 export type GearCharacterId = (typeof GEAR_CHARACTER_IDS)[number];
 
-import type { KeywordId } from "@/lib/game-data";
 import type { MaterialInventory } from "@/lib/homestead/types";
-import type { GearBaseItemId, GearSlotRule } from "./base-items";
+import type { GearBaseItemDefinition, GearBaseItemId } from "./base-items";
 
 export type { GearEffectManifest } from "./gear-effect-manifest";
 export { defaultGearEffects, createEmptyGearEffectManifest, GEAR_EFFECT_KEYS } from "./gear-effect-manifest";
@@ -34,16 +33,16 @@ export interface GearAffixRoll {
   value: number;
 }
 
-export interface GearDefinition {
+export interface GearDefinition extends Pick<
+  GearBaseItemDefinition,
+  "compatibleSlots" | "slotRule" | "affinityKeywords" | "affixAspect"
+> {
   id: string;
   displayName: string;
   baseItemId: GearBaseItemId;
   rarity: GearRarity;
   descriptionLines: string[];
   art: string;
-  compatibleSlots: GearSlot[];
-  slotRule: GearSlotRule;
-  affinityKeywords: KeywordId[];
   salvageValue: MaterialInventory;
 }
 
