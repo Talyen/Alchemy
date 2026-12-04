@@ -105,11 +105,14 @@ function measureCell(
     progress: { depth, highestCompletedDifficulty: account === "none" ? null : account },
     available: getRewardLootAvailability(ownedUniqueIds, { trinkets: trinketCount > 0 }),
   });
+  if (weights.astral === 0 && weights.unique === 0 && weights.trinket === 0) return result;
+  // Each cell has a private seed. A single eligible kind gives identical counts on every screen.
+  const screens = Object.values(weights).filter((weight) => weight > 0).length === 1 ? 1 : samples;
   const rng = createRunStreamRng(hashStringToUint32(`loot-v2:${source}:${depth}:${account}:${collection}`), "rewards");
   const rolls = prepareLootRolls(weights);
   const choiceCount = source === "mystery" ? 1 : 3;
   const remainingUniques = uniqueItemList.length - ownedUniqueIds.size;
-  for (let sample = 0; sample < samples; sample += 1) {
+  for (let sample = 0; sample < screens; sample += 1) {
     const group = rolls.group(rng);
     let premium = false;
     if (group === "trinket") {
@@ -131,8 +134,8 @@ function measureCell(
     }
     if (premium) result.premiumScreenChance += 1;
   }
-  result.premiumScreenChance /= samples;
-  for (const kind of ["astral", "unique", "trinket"] as const) result.offeredPerScreen[kind] /= samples;
+  result.premiumScreenChance /= screens;
+  for (const kind of ["astral", "unique", "trinket"] as const) result.offeredPerScreen[kind] /= screens;
   return result;
 }
 

@@ -4,6 +4,7 @@ import {
   createEffectDescription,
   carryCardDescriptionMarks,
   cardHasKeyword,
+  getCardKeywordView,
   getCardDescription,
   getCardEffect,
   mapCardDescriptionReferences,
@@ -218,6 +219,7 @@ interface PendingVariant {
 }
 
 interface VariantAnalysis {
+  keywords: readonly KeywordId[];
   sources: Map<readonly KeywordId[], Set<KeywordId>>;
   convertible: Map<KeywordId, boolean>;
   effectLineCount?: number;
@@ -235,7 +237,8 @@ function getPendingVariants(
   hasCompanion: () => boolean,
   analysis?: VariantAnalysis,
 ): PendingVariant[] {
-  if (!isTransmutableCard(card) || cardHasKeyword(card, keyword)) return [];
+  if (!isTransmutableCard(card)) return [];
+  if (analysis ? analysis.keywords.includes(keyword) : cardHasKeyword(card, keyword)) return [];
   // Companion-only Wishes are omitted from affinity metadata but still grant Wish.
   if (keyword === "wish" && visitBattleCardEffects(card.effects, (effect) => effect.kind === "wish")) return [];
   const family = DAMAGE_KEYWORDS.includes(keyword)
@@ -375,7 +378,11 @@ export function createTransmutationOffers(
   deck.forEach((source, sourceIndex) => {
     if (!isTransmutableCard(source)) return;
     // These facts depend only on this source card, not the destination keyword.
-    const analysis: VariantAnalysis = { sources: new Map(), convertible: new Map() };
+    const analysis: VariantAnalysis = {
+      keywords: getCardKeywordView(source),
+      sources: new Map(),
+      convertible: new Map(),
+    };
     // Roll against this card so unrelated cards cannot crowd out useful choices.
     const available: Array<{ keyword: KeywordId; alterations: PendingVariant[] }> = [];
     const pools = TRANSMUTATION_KEYWORD_GROUPS.map((group) => {
