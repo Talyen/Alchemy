@@ -216,10 +216,12 @@ def shot(t, lang, n):
     name = screen["stem"]
     left, top, right, bottom = screen["box"]
     cap = caption(t, n)
+    original = screen["source"]
+    download = f'/downloads/{original}' if original.startswith("details/") else f'/downloads/screenshots/{original}'
     preview = f'/media/screens/{name}.webp'
     source = f'/media/screens/{screen["thumb"]}.webp' if "thumb" in screen else preview
     width, height = screen.get("thumbSize", (right-left, bottom-top))
-    return f'''<figure class="shot"><a class="open-shot hover-frame" href="/downloads/details/{name}.png" data-preview="{preview}" aria-label="{cap} {t['fullSize']}">{img(source, cap, loading='lazy', width=width, height=height)}<span class="shot-zoom" aria-hidden="true">{icon("zoom")}</span></a><figcaption>{keyword_text(t, lang, cap)}</figcaption></figure>'''
+    return f'''<figure class="shot"><a class="open-shot hover-frame" href="/downloads/details/{name}.png" data-preview="{preview}" data-original="{download}" aria-label="{cap} {t['fullSize']}">{img(source, cap, loading='lazy', width=width, height=height)}<span class="shot-zoom" aria-hidden="true">{icon("zoom")}</span></a><figcaption>{keyword_text(t, lang, cap)}</figcaption></figure>'''
 
 def keyword_art(name):
     return img(f"/media/keywords/{name.lower()}.webp", loading="lazy", width=320, height=320)
