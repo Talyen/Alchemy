@@ -55,6 +55,19 @@ describe("trace slow-frame evidence", () => {
     expect(result.slowFrames[1]?.unaccountedMs).toBe(25);
   });
 
+  it("keeps trace order on equal durations across partially overlapping slices", () => {
+    const result = summarizeTrace(
+      [...markers, event("earlier", 0, 40), event("later", 20, 40), event("short", 35, 10)],
+      sample,
+    );
+    expect(result.slowFrames[0]?.work.map(({ name, selfMs }) => [name, selfMs])).toEqual([
+      ["earlier", 25],
+      ["later", 15],
+      ["short", 10],
+    ]);
+    expect(result.slowFrames[0]?.unaccountedMs).toBe(30);
+  });
+
   it("pairs synchronous begin/end events and accepts Chrome trace containers", () => {
     const result = summarizeTrace(
       {

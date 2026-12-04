@@ -11,8 +11,8 @@ import {
   type TargetProfile,
 } from "./metrics";
 import { installFrameSampler, setPerfPhase, startFrameSampler, stopFrameSampler } from "./frame-sampler";
-import { startCdpTrace, stopCdpTrace, summarizeTraceFile } from "./cdp-trace";
-import type { TraceInsight } from "./trace-insights";
+import { startCdpTrace, stopCdpTrace } from "./cdp-trace";
+import { summarizeTrace, type TraceInsight } from "./trace-insights";
 import { PERF_PREVIEW_PORT } from "../scripts/lib/dev-port.mjs";
 import { previewPortFromEnv } from "../tests/playwright-shared";
 import {
@@ -301,7 +301,7 @@ export const test = base.extend<PerfFixtures>({
 
           if (cdpSession) {
             tracePath = await stopCdpTrace(cdpSession, scenario, runIndex);
-            traceInsight = summarizeTraceFile(tracePath, sample);
+            traceInsight = summarizeTrace(cdpSession.events, sample);
             const insightPath = path.join(ensureOutputDirs().traces, `${scenario}-${runIndex}-insight.json`);
             fs.writeFileSync(insightPath, JSON.stringify(traceInsight, null, 2));
           }

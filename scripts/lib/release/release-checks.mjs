@@ -146,6 +146,42 @@ export function verifyReleaseVersionTag(tag, version) {
   return expected;
 }
 
+/** Check the raw archive, including strings spanning two reads. */
+export function verifyArchiveSecrets(archivePath, environment) {
+  const secrets = [];
+  for (const name of ["SENTRY_AUTH_TOKEN", "AZURE_CLIENT_SECRET"]) {
+    const value = environment[name];
+    if (value) secrets.push({ name, bytes: Buffer.from(value) });
+  }
+  if (secrets.length === 0) return;
+
+  const chunkSize = 1024 * 1024;
+  const overlap = Math.max(...secrets.map(({ bytes }) => bytes.length)) - 1;
+  const buffer = Buffer.allocUnsafe(chunkSize + overlap);
+  const fd = openSync(archivePath, "r");
+  let firstMatch = secrets.length;
+  try {
+    let retained = 0;
+    while (firstMatch > 0) {
+      const read = readSync(fd, buffer, retained, chunkSize, null);
+      if (read === 0) break;
+      const window = buffer.subarray(0, retained + read);
+      // Report in configured order even when a lower-priority match occurs earlier in the file.
+      for (let index = 0; index < firstMatch; index++) {
+        if (window.includes(secrets[index].bytes)) {
+          firstMatch = index;
+          break;
+        }
+      }
+      retained = Math.min(overlap, window.length);
+      window.copy(buffer, 0, window.length - retained);
+    }
+  } finally {
+    closeSync(fd);
+  }
+  if (firstMatch < secrets.length) throw new Error(`${secrets[firstMatch].name} was embedded in app.asar.`);
+}
+
 /** Verify packaged desktop integrity: fuses, ASAR boundary, natives, secrets, signing. */
 export async function verifyDesktopPackage() {
   const asar = require("@electron/asar");
@@ -192,13 +228,7 @@ export async function verifyDesktopPackage() {
   if (readdirSync(appDirectory).some((name) => name.endsWith(".map"))) {
     throw new Error("Source maps were found beside the packaged executable.");
   }
-  const packageBytes = readFileSync(packagedAsar);
-  for (const secretName of ["SENTRY_AUTH_TOKEN", "AZURE_CLIENT_SECRET"]) {
-    const value = process.env[secretName];
-    if (value && packageBytes.includes(Buffer.from(value))) {
-      throw new Error(`${secretName} was embedded in app.asar.`);
-    }
-  }
+  verifyArchiveSecrets(packagedAsar, process.env);
 
   const packagedMetadata = JSON.parse(asar.extractFile(packagedAsar, "package.json").toString("utf8"));
   const rendererIdentity = JSON.parse(asar.extractFile(packagedAsar, `${selected.rendererDirectory}/edition.json`).toString("utf8"));
