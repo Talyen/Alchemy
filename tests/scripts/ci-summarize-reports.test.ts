@@ -371,6 +371,8 @@ describe("current-run pointer", () => {
       ],
     });
     expect(json.dirtyPaths).toEqual([]);
+    expect(json.dirtyPathCount).toBeNull();
+    expect(markdown).toContain("Dirty paths at generation: unavailable");
     expect(json.counts).toEqual({ passed: 2, failed: 1 });
     expect(fs.existsSync(paths.runJsonPath)).toBe(true);
     expect(fs.readFileSync(paths.runJsonPath, "utf8")).toBe(fs.readFileSync(paths.jsonPath, "utf8"));
@@ -379,6 +381,26 @@ describe("current-run pointer", () => {
     expect(markdown).toContain("## Secondary drill-down");
     expect(markdown).toContain("missing when pointer was written");
     expect(markdown).toContain("First failure is in the save route.");
+  });
+
+  it("reports the full changed-path count even when the list is truncated", () => {
+    const root = temporaryRoot("current-run-git-");
+    execFileSync("git", ["init", "-q", root]);
+    fs.appendFileSync(path.join(root, ".git/info/exclude"), "\n/reports/\n");
+    const record = { rootDir: root, command: "fixture", status: "passed", runId: "source-count" };
+    const { jsonPath, markdownPath } = writeCurrentRun(record);
+    expect(JSON.parse(fs.readFileSync(jsonPath, "utf8"))).toMatchObject({
+      dirtyPathCount: 0,
+      dirtyPaths: [],
+      omittedDirtyPaths: 0,
+    });
+    expect(fs.readFileSync(markdownPath, "utf8")).toContain("Dirty paths at generation: 0");
+    for (let i = 0; i < 23; i++) fs.writeFileSync(path.join(root, `file-${i}.txt`), "");
+    writeCurrentRun(record);
+    const updated = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+    expect(updated).toMatchObject({ dirtyPathCount: 23, omittedDirtyPaths: 3 });
+    expect(updated.dirtyPaths).toHaveLength(20);
+    expect(fs.readFileSync(markdownPath, "utf8")).toContain("Dirty paths at generation: 23");
   });
 
   it("creates deterministic IDs, reuses supplied IDs, and shows recent evidence state", () => {
