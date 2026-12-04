@@ -139,14 +139,15 @@ function resolveEnemyTurn(
   // Status ticks can trigger control; choose the action only after ticking once.
   const skipped = skippedAtStart || isCcControlled(enemyTurnStartState.enemyCC);
   const result = resolveEnemyPostTickResolution(enemyTurnStartState, enemyResolutionCombatTexts, skipped);
+  let expired = result.state;
+  if (state.pendingTurnStartEffects.length && expired.pendingTurnStartEffects.length) {
+    const kept = expired.pendingTurnStartEffects.filter(
+      (pulse) => pulse.trigger !== "enemy-attack" || !state.pendingTurnStartEffects.includes(pulse),
+    );
+    if (kept.length !== expired.pendingTurnStartEffects.length) expired = { ...expired, pendingTurnStartEffects: kept };
+  }
   // Playback consumes the phase batches, so next-turn rewards must also join
   // the final phase rather than existing only in the combined engine result.
-  const expired = {
-    ...result.state,
-    pendingTurnStartEffects: result.state.pendingTurnStartEffects.filter(
-      (pulse) => pulse.trigger !== "enemy-attack" || !state.pendingTurnStartEffects.includes(pulse),
-    ),
-  };
   const finalized = finalizePlayerTurn(expired, enemyResolutionCombatTexts, {
     manaAtTurnEnd,
     maxManaAtTurnEnd,

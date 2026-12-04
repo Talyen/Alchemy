@@ -58,6 +58,8 @@ function generateGearOfferings({
   }
   const choices: GearInstance[] = [];
   let sampledIndex = 0;
+  let repeatableCount = basePool.length;
+  let repeatableBases: typeof basePool | undefined;
   const reserveBase = (baseId: string, rarity: "ordinary" | "unique") => {
     const alreadyReserved = reservedBases.has(baseId);
     reservedBases.set(baseId, rarity);
@@ -71,23 +73,11 @@ function generateGearOfferings({
   };
 
   for (let index = 0; index < count; index += 1) {
-    const unusedBases: typeof basePool = [];
-    let repeatableCount = 0;
-    for (const base of basePool) {
-      const reservation = reservedBases.get(base.id);
-      if (reservation === "unique") continue;
-      repeatableCount++;
-      if (reservation === undefined) unusedBases.push(base);
-    }
-    const eligibleBases =
-      unusedBases.length > 0
-        ? unusedBases
-        : fillCount
-          ? repeatableCount === basePool.length
-            ? basePool
-            : basePool.filter((base) => reservedBases.get(base.id) !== "unique")
-          : [];
-    if (eligibleBases.length === 0) break;
+    // Each earlier offer reserved at most one base. The initial sample covers
+    // every slot (or the whole catalog), so exhausting it leaves only repeats.
+    while (sampledIndex < sampledBases.length && reservedBases.has(sampledBases[sampledIndex]!.id)) sampledIndex++;
+    const sampledBase = sampledBases[sampledIndex];
+    if (!sampledBase && (!fillCount || repeatableCount === 0)) break;
 
     const rarity =
       typeof tier === "function"
@@ -103,6 +93,7 @@ function generateGearOfferings({
       const unique = pickRandom(availableUniques, rng);
       if (unique) {
         reserveBase(unique.baseItemId, "unique");
+        repeatableCount--;
         choices.push(generateUniqueGearInstance(unique, createId));
         continue;
       }
@@ -111,9 +102,14 @@ function generateGearOfferings({
       break;
     }
 
-    // Reservations only grow, so a skipped sampled base can never become eligible.
-    while (sampledIndex < sampledBases.length && reservedBases.has(sampledBases[sampledIndex]!.id)) sampledIndex++;
-    const base = sampledBases[sampledIndex] ?? pickRandom(eligibleBases, rng);
+    let base = sampledBase;
+    if (!base) {
+      repeatableBases ??=
+        repeatableCount === basePool.length
+          ? basePool
+          : basePool.filter((candidate) => reservedBases.get(candidate.id) !== "unique");
+      base = pickRandom(repeatableBases, rng);
+    }
     if (!base) break;
     reserveBase(base.id, "ordinary");
     const definition = gearDefinitions[gearDefinitionId(base.id, rarity)];

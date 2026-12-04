@@ -33,7 +33,8 @@ void localization.init({
 export function installCatalogs(bundled: unknown): void {
   const catalogs = unpackCatalogs(bundled);
   source = catalogs.en ?? {};
-  sourceIds = new Map(Object.entries(source).map(([id, value]) => [value, id]));
+  sourceIds = new Map();
+  for (const id of Object.keys(source)) sourceIds.set(source[id]!, id);
   for (const [locale, entries] of Object.entries(catalogs))
     localization.addResourceBundle(locale, "translation", entries, false, true, { skipCopy: true });
 }
