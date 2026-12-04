@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { processEncounterTraitActionDamage } from "@/lib/battle/encounter-trait-events";
 import { resolveEnemyAttackHit } from "@/lib/battle/enemy-attack-hit";
@@ -10,6 +10,31 @@ import { expectCombatText } from "../../helpers/battle-assertions";
 import { multiplyText, damageText } from "../../fixtures/combat-text";
 
 describe("visible Gear and encounter procs", () => {
+  it("keeps the next battle roll when Corrosive has no enemy Armor to strip", () => {
+    const card = cardById["poison-dagger"]!;
+    const rollCount = (chance: number) => {
+      const rng = vi.fn(() => 0.91);
+      const state = regressionBattle({
+        hand: [card],
+        rng,
+        enemyMitigation: { armor: 0 },
+        gearEffects: { poisonArmorShredChance: chance },
+      });
+      const result = playBattleCardResolved(state, card.id, 0);
+      expect(result.state.enemyStatuses.poison).toBeGreaterThan(0);
+      return rng.mock.calls.length;
+    };
+    expect(rollCount(50)).toBe(rollCount(0));
+  });
+
+  it("shows Bloodglass Lancet applying Bleed when Blood Brambles costs Health", () => {
+    const card = cardById["blood-brambles"]!;
+    const state = regressionBattle({ hand: [card], trinketEffects: { bleedOnCardHealthCost: 1 } });
+    const { state: next, combatTexts } = playBattleCardResolved(state, card.id, 0);
+    expect(next.enemyStatuses.bleed).toBe(1);
+    expectCombatText(combatTexts, multiplyText("enemy", "bleed", 1));
+  });
+
   it("reports Bloodletting's extra Bleed separately from its Physical hit", () => {
     const card = cardById.slash!;
     const state = regressionBattle({ hand: [card], gearEffects: { physicalBleedChance: 100 } });

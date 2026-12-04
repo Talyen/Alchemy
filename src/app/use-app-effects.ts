@@ -9,7 +9,7 @@ import {
   isMusicPaused,
   isNonPlayerAudioHost,
   playMusic,
-  playMusicImmediate,
+  resumeMusic,
   preloadAllSounds,
   setMasterVolume,
   setMusicVolume,
@@ -69,7 +69,7 @@ export function useAppAudioEffects({
       const muted = isNonPlayerAudioHost() || (muteInBackgroundRef.current && isAppInBackground(event));
       setMuted(muted);
       // An undisplayed host pauses playback; restoring volume alone cannot resume it.
-      if (event && !muted && isMusicPaused()) playMusic(pickMusicKey(screenRef.current));
+      if (event && !muted && isMusicPaused()) resumeMusic(pickMusicKey(screenRef.current));
     }
 
     applyBackgroundMute();
@@ -123,7 +123,7 @@ export function useAppAudioEffects({
       if (isMusicPaused()) {
         // play() may reject even after an input; preserve the next gesture's
         // retry until the media element actually starts playing.
-        playMusicImmediate(pickMusicKey(screenRef.current));
+        resumeMusic(pickMusicKey(screenRef.current));
       } else removeGestureListeners();
     }
 

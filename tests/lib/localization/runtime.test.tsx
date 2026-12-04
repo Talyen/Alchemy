@@ -288,6 +288,21 @@ describe("localized game presentation", () => {
     expect(screen.getByText(/Custom saved wording/)).toBeTruthy();
   });
 
+  it("uses Steam when Automatic is selected during language detection", async () => {
+    let finish: (value: string) => void = () => {};
+    vi.stubGlobal("alchemyDesktop", {
+      steamGetGameLanguage: () =>
+        new Promise<string>((resolve) => {
+          finish = resolve;
+        }),
+    });
+    const pending = initializeLanguage();
+    setLanguagePreference("auto");
+    finish("japanese");
+    await pending;
+    expect(localization.language).toBe("ja");
+  });
+
   it("does not let late Steam detection override a new explicit preference", async () => {
     let finish: (value: string) => void = () => {};
     vi.stubGlobal("alchemyDesktop", {

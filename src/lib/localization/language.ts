@@ -35,7 +35,6 @@ export function resolveLocale(
 }
 let preference: LanguagePreference = "auto";
 let steamLanguage: string | null = null;
-let revision = 0;
 let initialization = 0;
 const listeners = new Set<() => void>();
 export const languagePreference = () => preference;
@@ -57,7 +56,6 @@ function applyLanguage(): void {
 export function setLanguagePreference(value: LanguagePreference): void {
   if (!LANGUAGE_OPTIONS.some((option) => option.value === value)) return;
   preference = value;
-  revision++;
   try {
     tryLocalStorageSetItem(STORAGE_KEY, value);
   } catch {
@@ -66,7 +64,6 @@ export function setLanguagePreference(value: LanguagePreference): void {
   applyLanguage();
 }
 export async function initializeLanguage(): Promise<void> {
-  const requestRevision = ++revision;
   const requestInitialization = ++initialization;
   try {
     const stored = tryLocalStorageGetItem(STORAGE_KEY);
@@ -92,5 +89,5 @@ export async function initializeLanguage(): Promise<void> {
   }
   if (requestInitialization !== initialization) return;
   steamLanguage = detectedLanguage;
-  if (requestRevision === revision) applyLanguage();
+  if (preference === "auto") applyLanguage();
 }

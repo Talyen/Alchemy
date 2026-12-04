@@ -1,9 +1,10 @@
-import { installCatalogs, localization } from "@/lib/localization/runtime";
+import { displayText, installCatalogs, localization } from "@/lib/localization/runtime";
 import catalogs from "@/lib/localization/locales/runtime.json";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_ARMORY_INVENTORY_FILTERS,
   createArmoryInventoryMatcher,
+  getArmoryFilterKeywords,
   type ArmoryInventoryFilters,
 } from "@/features/alchemy/meta/screens/armory/armory-inventory-filtering";
 import { getGearInstanceKeywordIds, type GearInstance } from "@/lib/gear";
@@ -31,6 +32,27 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("Armory inventory matching", () => {
+  it("finds a French sword when the search keyboard sends combining accents", async () => {
+    installCatalogs(catalogs);
+    await localization.changeLanguage("fr");
+    try {
+      expect(matchesGearFilters(sword, filters({ search: "épée".normalize("NFD") }))).toBe(true);
+    } finally {
+      await localization.changeLanguage("en");
+    }
+  });
+
+  it("lists keyword filters alphabetically in the player's language", async () => {
+    installCatalogs(catalogs);
+    await localization.changeLanguage("fr");
+    try {
+      const translated = getArmoryFilterKeywords("fr", displayText).map(({ label }) => label);
+      expect(translated).toEqual([...translated].sort(new Intl.Collator("fr").compare));
+    } finally {
+      await localization.changeLanguage("en");
+    }
+  });
+
   it("reuses search text across queries and rebuilds it for changed item references", () => {
     const translate = vi.fn<(value: unknown) => void>();
     const cached = createArmoryInventoryMatcher(<T>(value: T): T => {

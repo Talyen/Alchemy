@@ -4,6 +4,9 @@ for (const menu of document.querySelectorAll(".mast details")) {
   document.addEventListener("click", (event) => {
     if (menu.open && (!menu.contains(event.target) || event.target.closest("a"))) menu.open = false;
   });
+  menu.addEventListener("focusout", (event) => {
+    if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
+  });
   menu.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && menu.open) {
       menu.open = false;
@@ -17,6 +20,12 @@ const brandLink = mast.querySelector(".brand");
 const mainNav = mast.querySelector(".main-nav");
 const compactNav = mast.querySelector(".compact-nav");
 const languageMenu = mast.querySelector(".language");
+
+function syncLanguageSection() {
+  for (const link of languageMenu.querySelectorAll("a[hreflang]")) link.hash = globalThis.location.hash;
+}
+syncLanguageSection();
+globalThis.addEventListener("hashchange", syncLanguageSection);
 
 function updateNavigationLayout() {
   const gap = Number.parseFloat(globalThis.getComputedStyle(mast).columnGap);
@@ -144,8 +153,8 @@ for (const card of exampleCards) {
   trigger.addEventListener("pointerenter", (event) => {
     if (event.pointerType !== "touch") show();
   });
-  trigger.addEventListener("pointerleave", (event) => {
-    if (event.pointerType !== "touch") hide();
+  card.addEventListener("pointerleave", (event) => {
+    if (event.pointerType !== "touch" && !trigger.matches(":focus-visible")) hide();
   });
   trigger.addEventListener("focus", () => {
     if (trigger.matches(":focus-visible")) show();
@@ -338,7 +347,7 @@ function showShot(index) {
   fullImage.alt = caption.textContent;
   viewCaption.replaceChildren(...Array.from(caption.childNodes, (node) => node.cloneNode(true)));
   document.querySelector("#position").textContent = current + 1 + " / " + shots.length;
-  document.querySelector("#original").href = shot.href;
+  document.querySelector("#original").href = shot.dataset.original;
 }
 shots.forEach((shot, index) => {
   shot.addEventListener("click", (event) => {

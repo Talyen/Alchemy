@@ -4,32 +4,36 @@ import { getCardKeywordView } from "./keywords";
 import { isCompanionSummonCard } from "./cards/card-pools";
 import type { BattleCard, KeywordId } from "./types";
 
-function buildKeywordFrequency(deck: BattleCard[], seedKeywords: KeywordId[]): Record<string, number> {
+function buildKeywordFrequency(
+  deck: readonly BattleCard[],
+  seedKeywords: readonly KeywordId[],
+): Record<string, number> {
   const freq: Record<string, number> = {};
   for (const keyword of seedKeywords) freq[keyword] = (freq[keyword] ?? 0) + 1;
   for (const card of deck) for (const kw of getCardKeywordView(card)) freq[kw] = (freq[kw] ?? 0) + 1;
   return freq;
 }
 
-function buildAffinityPool(
-  candidates: readonly BattleCard[],
+function rankAffinityPool(
+  shuffledCandidates: BattleCard[],
   deck: readonly BattleCard[],
-  freq: Record<string, number>,
+  seedKeywords: readonly KeywordId[],
   count: number,
-  activeRng: () => number,
   companionScoreBonus: number,
 ): BattleCard[] {
   const deckIds = deck.length ? new Set<string>() : undefined;
   if (deckIds) for (const card of deck) deckIds.add(card.id);
-  const shuffledCandidates = shuffle(candidates, activeRng);
+  const freq = deck.length || seedKeywords.length ? buildKeywordFrequency(deck, seedKeywords) : undefined;
   const scoreCard = (card: BattleCard): number => {
     let score = 0;
-    for (const kw of getCardKeywordView(card)) score += freq[kw] ?? 0;
+    if (freq) for (const kw of getCardKeywordView(card)) score += freq[kw] ?? 0;
     if (!deckIds?.has(card.id)) score += REWARD_SELECTION_CONFIG.newCardScoreBonus;
     if (companionScoreBonus > 0 && isCompanionSummonCard(card)) score += companionScoreBonus;
     return score;
   };
-  const poolSize = Math.floor(Math.min(count * REWARD_SELECTION_CONFIG.affinityPoolMultiplier, candidates.length));
+  const poolSize = Math.floor(
+    Math.min(count * REWARD_SELECTION_CONFIG.affinityPoolMultiplier, shuffledCandidates.length),
+  );
   // Stable sorting preserves shuffled ties and the subsequent run RNG position.
   const scored = shuffledCandidates.map((card) => ({ card, score: scoreCard(card) }));
   scored.sort((a, b) => b.score - a.score);
@@ -85,23 +89,31 @@ export function selectRewardCards(
   }
   const randomPool = weightedCandidates ? shuffleInPlace(weightedCandidates, rng) : shuffle(effectiveCandidates, rng);
   const selected: BattleCard[] = [];
-  const freq = buildKeywordFrequency(deck, seedKeywords);
-  const affinityPool = buildAffinityPool(
-    effectiveCandidates,
-    deck,
-    freq,
-    count,
-    rng,
-    boostCompanions ? REWARD_SELECTION_CONFIG.companionlessScoreBonus : 0,
-  );
+  // Both shuffles precede the first draw so subsequent seeded choices stay in order.
+  const shuffledAffinity = shuffle(effectiveCandidates, rng);
+  let affinityPool: BattleCard[] | undefined;
 
   for (let i = 0; i < count; i++) {
-    const preferredPool = rng() >= REWARD_RANDOM_CHANCE_FRACTION ? affinityPool : randomPool;
-    const chosenCard = pickRandom(preferredPool.length > 0 ? preferredPool : randomPool, rng);
+    let preferredPool = randomPool;
+    if (rng() >= REWARD_RANDOM_CHANCE_FRACTION) {
+      if (!affinityPool) {
+        affinityPool = rankAffinityPool(
+          shuffledAffinity,
+          deck,
+          seedKeywords,
+          count,
+          boostCompanions ? REWARD_SELECTION_CONFIG.companionlessScoreBonus : 0,
+        );
+        // Rank the full pool before removing earlier picks so lower-ranked cards cannot move into it.
+        for (const prior of selected) removeChosenCard(affinityPool, prior.id);
+      }
+      if (affinityPool.length > 0) preferredPool = affinityPool;
+    }
+    const chosenCard = pickRandom(preferredPool, rng);
     if (!chosenCard) break;
     selected.push(chosenCard);
     if (selected.length >= count) break;
-    removeChosenCard(affinityPool, chosenCard.id);
+    if (affinityPool) removeChosenCard(affinityPool, chosenCard.id);
     removeChosenCard(randomPool, chosenCard.id);
   }
 
