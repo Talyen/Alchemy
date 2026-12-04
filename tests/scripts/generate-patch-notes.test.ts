@@ -237,3 +237,29 @@ describe("generate-patch-notes from git", () => {
     expect(result.markdown).not.toContain("strict test config");
   });
 });
+
+it("includes conventional commits with multiple scopes used in game history", () => {
+  expect(
+    buildPatchNotesMarkdown("1.0.0", [{ subject: "feat(gear,combat): improve armor rewards", body: "" }]),
+  ).toContain("improve armor rewards");
+});
+
+it("preserves wrapped bullet text when generating release notes", () => {
+  expect(
+    extractPlayerFacingLines({
+      subject: "fix: restore health",
+      body: "- Restoring health at a campfire now works\n  even when the deck is empty.\n\nUser-Facing: yes",
+    }),
+  ).toEqual(["Restoring health at a campfire now works even when the deck is empty."]);
+});
+
+it("respects the release trailer when a commit quotes an example in its body", () => {
+  const commit = {
+    subject: "fix: test the release script",
+    body: "An example used in the fixture:\n\nUser-Facing: yes\n\nThe fixture is private.\n\nUser-Facing: no",
+  };
+  expect(isUserFacing(commit)).toBe(false);
+  expect(
+    isUserFacing({ ...commit, subject: "test: add fixture", body: "Example:\n\nUser-Facing: yes\n\nEnd of example." }),
+  ).toBe(false);
+});
