@@ -217,16 +217,20 @@ function resolvePendingEmberwakeDamage(state: BattleState, combatTexts: CombatTe
   );
 }
 
+function hasPendingBattleReactions(state: BattleState): boolean {
+  return (
+    state.reactions.pendingToxicShock > 0 ||
+    state.flags.pendingCinderSkinReaction ||
+    state.flags.pendingEmberwakeDamage ||
+    state.flags.pendingDeathgripBlock ||
+    state.flags.pendingDisruptingPurge ||
+    state.flags.pendingBalmHealing > 0
+  );
+}
+
 function drainPendingBattleReactions(state: BattleState, combatTexts: CombatTextEvent[]): BattleState {
   let nextState = state;
-  while (
-    nextState.reactions.pendingToxicShock > 0 ||
-    nextState.flags.pendingCinderSkinReaction ||
-    nextState.flags.pendingEmberwakeDamage ||
-    nextState.flags.pendingDeathgripBlock ||
-    nextState.flags.pendingDisruptingPurge ||
-    nextState.flags.pendingBalmHealing > 0
-  ) {
+  do {
     if (nextState.flags.pendingBalmHealing > 0) {
       const amount = nextState.flags.pendingBalmHealing;
       nextState = { ...nextState, flags: { ...nextState.flags, pendingBalmHealing: 0 } };
@@ -251,7 +255,7 @@ function drainPendingBattleReactions(state: BattleState, combatTexts: CombatText
       };
       if (!isPlayerDefeated(nextState)) nextState = applyEnemyPurge(nextState, 1, combatTexts);
     }
-  }
+  } while (hasPendingBattleReactions(nextState));
   return nextState;
 }
 
@@ -262,7 +266,8 @@ export function resolveEnemyDamageEffect(
   options: EnemyDamageOptions = {},
 ): EnemyDamageResult {
   const result = resolveEnemyDamageEffectCore(state, effect, combatTexts, options);
-  return { ...result, state: resolvePendingBattleReactions(result.state, combatTexts) };
+  const settled = resolvePendingBattleReactions(result.state, combatTexts);
+  return settled === result.state ? result : { ...result, state: settled };
 }
 
 export function processEnemyDamageEffect(
@@ -275,6 +280,7 @@ export function processEnemyDamageEffect(
 }
 
 export function resolvePendingBattleReactions(state: BattleState, combatTexts: CombatTextEvent[]): BattleState {
+  if (!hasPendingBattleReactions(state)) return state;
   return resolveReactionAction(state, (current) => ({ state: drainPendingBattleReactions(current, combatTexts) }))
     .state;
 }
