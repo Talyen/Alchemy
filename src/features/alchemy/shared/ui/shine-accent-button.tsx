@@ -40,19 +40,12 @@ export function ShineAccentButton({
   className,
   onClick,
 }: ShineAccentButtonProps) {
-  const { wrapperRef, visible, onMouseEnter, onMouseLeave, onFocusCapture, onBlurCapture } = useHoverVisible();
+  const { wrapperRef, visible, hoverProps } = useHoverVisible();
   const colors = typeof shineColor === "string" ? [shineColor] : shineColor;
   usePlasmaInteraction(getPlasmaColorPairFromColors(colors), visible && !disabled);
 
   return (
-    <div
-      className={cn("relative", "rounded-xl", disabled && "opacity-50", className)}
-      ref={wrapperRef}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-      onFocusCapture={onFocusCapture}
-      onBlurCapture={onBlurCapture}
-    >
+    <div className={cn("relative", "rounded-xl", disabled && "opacity-50", className)} ref={wrapperRef} {...hoverProps}>
       <Button
         size="lg"
         variant="outline"

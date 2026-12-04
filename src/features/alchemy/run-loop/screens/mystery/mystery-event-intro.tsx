@@ -47,17 +47,10 @@ function MysteryEventChoiceButton({
   onPick: (choice: MysteryChoice) => void;
 } & LookupProps) {
   const i18n = useGameTranslation();
-  const { triggerRef, visible, onMouseEnter, onMouseLeave, onFocusCapture, onBlurCapture } = useHoverVisible();
+  const { triggerRef, visible, hoverProps } = useHoverVisible();
 
   return (
-    <div
-      ref={triggerRef}
-      className="relative"
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-      onFocusCapture={onFocusCapture}
-      onBlurCapture={onBlurCapture}
-    >
+    <div ref={triggerRef} className="relative" {...hoverProps}>
       <Button
         size="lg"
         variant="outline"

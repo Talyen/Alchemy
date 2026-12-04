@@ -78,26 +78,14 @@ const DifficultyCard = memo(function DifficultyCard({
   const showUnlockedArt = !locked;
   const diffArt = difficultyArt[difficultyId] ?? difficultyArt["difficulty-3"] ?? "";
   const unlockHintId = useId();
-  const {
-    triggerRef,
-    visible,
-    onMouseEnter,
-    onMouseLeave,
-    onFocusCapture,
-    onBlurCapture,
-    shimmerActive,
-    shimmerToken,
-  } = useChooserHover("difficulty-select", difficultyId, locked);
+  const { triggerRef, visible, hoverProps, shimmerActive, shimmerToken } = useChooserHover(
+    "difficulty-select",
+    difficultyId,
+    locked,
+  );
 
   return (
-    <div
-      ref={triggerRef}
-      className={cn(chooserHeroPaddedTileClass, "flex flex-col items-center")}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-      onFocusCapture={onFocusCapture}
-      onBlurCapture={onBlurCapture}
-    >
+    <div ref={triggerRef} className={cn(chooserHeroPaddedTileClass, "flex flex-col items-center")} {...hoverProps}>
       <button
         type="button"
         aria-disabled={locked}
