@@ -13,3 +13,11 @@ export function getBattleOutcome(state: BattleOutcomeState): BattleOutcome | nul
   if (isPlayerDefeated(state)) return "defeat";
   return state.enemyHealth <= 0 ? "victory" : null;
 }
+
+/** A pending Wish can still be claimed after the killing blow. */
+export function getBattleOutcomeForSettlement(
+  state: BattleOutcomeState & { wishOptions: readonly unknown[] | null },
+): BattleOutcome | null {
+  const outcome = getBattleOutcome(state);
+  return outcome === "victory" && state.wishOptions ? null : outcome;
+}

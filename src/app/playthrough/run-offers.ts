@@ -15,7 +15,7 @@ import { getRewardChoiceId } from "@/lib/active-run-session";
 import {
   canPlayCard,
   getEffectiveDamageScore,
-  getBattleOutcome,
+  getBattleOutcomeForSettlement,
   type BattleSnapshot,
   type CombatTextEvent,
 } from "@/lib/battle";
@@ -65,9 +65,9 @@ export function offerRunChoices(
   switch (activity.kind) {
     case "battle": {
       const state = battle.read().battleState;
-      const outcome = getBattleOutcome(state);
+      const outcome = getBattleOutcomeForSettlement(state);
       if (outcome === "defeat") offer("settle", "defeat", 1, flow.handleBattleDefeat);
-      else if (outcome === "victory" && !state.wishOptions) offer("settle", "victory", 1, flow.handleBattleVictory);
+      else if (outcome === "victory") offer("settle", "victory", 1, flow.handleBattleVictory);
       else if (state.wishOptions?.length)
         state.wishOptions.forEach((card, index) =>
           offer(

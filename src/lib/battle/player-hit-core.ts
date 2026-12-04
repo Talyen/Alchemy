@@ -11,7 +11,6 @@ import type { CardEffectResolutionContext } from "./effect-handlers/handler-type
 export interface HitFacts {
   readonly eligibility: BattleState;
   readonly previousHealth: number;
-  readonly enemyWasAlive: boolean;
   readonly killed: boolean;
   readonly resolvedDamage: number;
   readonly healthDamage: number;
@@ -37,7 +36,6 @@ export function applyHitHealth(state: BattleState, resolvedDamage: number, eligi
   const facts: HitFacts = {
     eligibility,
     previousHealth: hit.previousHealth,
-    enemyWasAlive: hit.enemyWasAlive,
     killed: hit.killed,
     resolvedDamage,
     healthDamage: hit.healthDamage,
