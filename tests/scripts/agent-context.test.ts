@@ -128,7 +128,10 @@ it("offers topic-only lookup with matching text and JSON pointers", () => {
   expect(selection.tasks).toEqual(["battle"]);
   for (const doc of selection.docs) {
     expect(text).toContain(`Owner: ${doc.path}:${doc.start}-${doc.end}`);
-    const lines = fs.readFileSync(doc.path, "utf8").split(/\r?\n/u);
+    const lines = fs
+      .readFileSync(doc.path, "utf8")
+      .replace(/\r?\n$/u, "")
+      .split(/\r?\n/u);
     expect(lines[doc.start - 1]).toMatch(/^#+ /u);
     if (doc.heading) {
       expect(lines[doc.start - 1]).toBe(`## ${doc.heading}`);

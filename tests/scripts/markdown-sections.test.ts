@@ -4,7 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
 import { checkDurableDocumentReachability } from "../../scripts/check-documentation-contract.mjs";
-import { extractMarkdownLinkTargets, headingSlugs } from "../../scripts/lib/agent/markdown-sections.mjs";
+import {
+  extractMarkdownLinkTargets,
+  headingSlugs,
+  readDocumentSection,
+} from "../../scripts/lib/agent/markdown-sections.mjs";
 
 const createTemporaryDirectory = temporaryDirectories();
 
@@ -60,6 +64,26 @@ it("allocates unique heading anchors when an authored suffix collides with a rep
     "topic-1-1",
     "topic-3",
   ]);
+});
+
+it("uses the same Markdown headings for anchors and section boundaries", () => {
+  const root = createTemporaryDirectory("alchemy-doc-headings-");
+  const lines = ["# Guide", "   ## C#", "    ## code", "~~~", "## example", "~~~", "### Child ###", "##", "## Next"];
+  fs.writeFileSync(path.join(root, "Guide.md"), lines.join("\r\n"));
+  expect([...headingSlugs(lines.join("\r\n"))]).toEqual(["guide", "c", "child", "next"]);
+  expect(readDocumentSection(root, "Guide.md", "C#")).toMatchObject({
+    start: 2,
+    end: 7,
+    text: lines.slice(1, 7).join("\n"),
+  });
+});
+
+it.each(["", "\n", "\r\n"])("reports physical lines at EOF and preserves section text (%j)", (ending) => {
+  const root = createTemporaryDirectory("alchemy-doc-range-");
+  const source = "# Guide\n## Last\nbody" + ending;
+  fs.writeFileSync(path.join(root, "Guide.md"), source);
+  expect(readDocumentSection(root, "Guide.md")).toMatchObject({ start: 1, end: 3, text: source.replace("\r\n", "\n") });
+  expect(readDocumentSection(root, "Guide.md", "Last")).toMatchObject({ start: 2, end: 3 });
 });
 
 it("follows reference-style owner links for reachability while leaving example-only documents orphaned", () => {
