@@ -1,6 +1,6 @@
 import { nominalCardValue } from "@/lib/battle";
 import { companionLibrary, visitBattleCardEffects, type BattleCard, type CharacterId } from "@/lib/game-data";
-import { scoreStrategyCard } from "./archetype-policy";
+import { createStrategyScorer } from "./archetype-policy";
 import type { CareerConfig } from "./types";
 import { potionUtility } from "./brewing-policy";
 
@@ -20,8 +20,8 @@ export function scoreStarterDraftCard(
   hero: CharacterId,
   card: BattleCard,
   deck: readonly BattleCard[],
+  base = createStrategyScorer(policy, hero, deck).card(card),
 ): number {
-  const base = scoreStrategyCard(policy, hero, card, deck);
   if (policy !== "archetype" || hero !== "wildcard") return base;
 
   const companion = summonedCompanion(card);

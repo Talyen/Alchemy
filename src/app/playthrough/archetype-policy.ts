@@ -1,3 +1,4 @@
+import type { CareerConfig } from "./types";
 import { nominalCardValue } from "@/lib/battle";
 import { characters, getCardKeywordView, type BattleCard, type CharacterId, type KeywordId } from "@/lib/game-data";
 
@@ -16,48 +17,26 @@ function deckSynergy(profile: Map<KeywordId, number>, keywords: readonly Keyword
   return keywords.reduce((score, keyword) => score + (profile.get(keyword) ?? 0), 0);
 }
 
-/**
- * Strategy-only scoring for non-combat decisions. It never changes gameplay
- * rules; it only gives the headless actor a deck-aware fallback when a hero's
- * static keyword catalog is sparse, especially for Wildcard.
- */
-export function scoreArchetypeCard(hero: CharacterId, card: BattleCard, deck: readonly BattleCard[]): number {
-  const keywords = getCardKeywordView(card);
-  const affinity = heroAffinity(hero, keywords);
-  const synergy = keywords.length ? deckSynergy(keywordProfile(deck), keywords) : 0;
-  const { damage: immediateDamage, defense: immediateDefense } = nominalCardValue(card.effects);
-  const utility = characters[hero].keywords.length
-    ? immediateDamage * 0.05 + immediateDefense * 0.08
-    : immediateDamage + immediateDefense * 0.75;
-  const consumePenalty = hero === "wildcard" && card.consume ? 4 : 0;
-  return affinity * 4 + synergy * 1.5 + utility - consumePenalty;
-}
+/** One observation scores every offer against the same deck. */
+export function createStrategyScorer(policy: CareerConfig["policy"], hero: CharacterId, deck: readonly BattleCard[]) {
+  let profile: Map<KeywordId, number> | undefined;
+  const deckProfile = () => (profile ??= keywordProfile(deck));
 
-function scoreArchetypeKeyword(hero: CharacterId, keyword: KeywordId, deck: readonly BattleCard[]): number {
-  const profile = keywordProfile(deck);
-  return (characters[hero].keywords.includes(keyword) ? 4 : 0) + (profile.get(keyword) ?? 0) * 1.5;
-}
+  return {
+    card: (card: BattleCard): number => {
+      const keywords = getCardKeywordView(card);
+      const affinity = heroAffinity(hero, keywords);
+      if (policy !== "archetype") return affinity;
 
-export function scoreStrategyCard(
-  policy: "archetype" | "random" | "minimalist",
-  hero: CharacterId,
-  card: BattleCard,
-  deck: readonly BattleCard[],
-): number {
-  if (policy === "archetype") return scoreArchetypeCard(hero, card, deck);
-  return heroAffinity(hero, getCardKeywordView(card));
-}
-
-export function scoreStrategyKeyword(
-  policy: "archetype" | "random" | "minimalist",
-  hero: CharacterId,
-  keyword: KeywordId,
-  deck: readonly BattleCard[],
-): number {
-  if (policy === "archetype") return scoreArchetypeKeyword(hero, keyword, deck);
-  return characters[hero].keywords.includes(keyword) ? 1 : 0;
-}
-
-export function scoreArchetypeRemoval(hero: CharacterId, card: BattleCard, deck: readonly BattleCard[]): number {
-  return 2 - scoreArchetypeCard(hero, card, deck);
+      const synergy = keywords.length ? deckSynergy(deckProfile(), keywords) : 0;
+      const { damage, defense } = nominalCardValue(card.effects);
+      const utility = characters[hero].keywords.length ? damage * 0.05 + defense * 0.08 : damage + defense * 0.75;
+      const consumePenalty = hero === "wildcard" && card.consume ? 4 : 0;
+      return affinity * 4 + synergy * 1.5 + utility - consumePenalty;
+    },
+    keyword: (keyword: KeywordId): number => {
+      const affinity = characters[hero].keywords.includes(keyword) ? 1 : 0;
+      return policy === "archetype" ? affinity * 4 + (deckProfile().get(keyword) ?? 0) * 1.5 : affinity;
+    },
+  };
 }

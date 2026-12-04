@@ -3,6 +3,7 @@ import { TALENT_ICONS } from "@/features/alchemy/shared/config";
 import {
   talentPool,
   getTalentsForKeyword,
+  getUnlockableTalents,
   getAllocatableTalentChoices,
   getTalentRows,
   normalizeUnlockedTalents,
@@ -32,6 +33,15 @@ describe("talent row layout", () => {
         expect(unlockable, `${keyword}: ${purchased.join(",")}`).toEqual(offers);
       }
     }
+  });
+
+  it("preserves catalog order and purchase eligibility across partially unlocked trees", () => {
+    const first = getTalentsForKeyword("physical")[0]!.id;
+    const purchases = { physical: [first, first, "unknown"], burn: [first] };
+    const xp = { burn: 40, physical: 40, armor: 9, holy: 10 };
+    const expected = talentPool.filter((talent) => canUnlockTalent(talent.keywordId, talent.id, xp, purchases).ok);
+    expect(getUnlockableTalents(xp, purchases)).toEqual(expected);
+    expect(getUnlockableTalents({}, purchases)).toEqual([]);
   });
 
   it("keeps displayed choices and unlock validation aligned after purchases beyond a partial row", () => {
