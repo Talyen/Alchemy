@@ -30,6 +30,7 @@ export function installCaptureRuntime() {
       this.captureAt = globalThis.performance.now();
     }
     play() {
+      if (!this.capturePaused) return Promise.resolve();
       this.capturePosition = this.currentTime;
       this.captureAt = globalThis.performance.now();
       this.capturePaused = false;
@@ -127,9 +128,12 @@ export async function sampleVisualTime(timeMs) {
     const entry = state.animations.get(animation);
     if (entry.done) continue;
     animation.pause();
-    animation.currentTime = entry.base + timeMs - entry.at;
+    const rate = animation.playbackRate;
+    entry.base += (timeMs - entry.at) * rate;
+    entry.at = timeMs;
+    animation.currentTime = entry.base;
     const end = animation.effect?.getComputedTiming().endTime;
-    if (Number.isFinite(end) && Number(animation.currentTime) >= end && animation.playbackRate !== 0) {
+    if ((rate > 0 && Number.isFinite(end) && entry.base >= end) || (rate < 0 && entry.base <= 0)) {
       animation.finish();
       entry.done = true;
     }

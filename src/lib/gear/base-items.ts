@@ -1,6 +1,7 @@
 import type { KeywordId } from "@/lib/game-data";
 import { emptyInventory } from "@/lib/homestead/inventory";
 import type { MaterialInventory } from "@/lib/homestead/types";
+import type { GearAffixAspect } from "./affix-definition";
 import type { GearRarity, GearSlot } from "./types";
 
 export type GearSlotRule = "two-handed" | "ranged" | "quiver" | "standard";
@@ -10,12 +11,16 @@ export interface GearBaseItemDefinition {
   displayName: string;
   compatibleSlots: GearSlot[];
   slotRule: GearSlotRule;
+  affixAspect: GearAffixAspect | "both";
   affinityKeywords: KeywordId[];
   salvageByRarity: Record<GearRarity, MaterialInventory>;
 }
 
-// Each placement owns both its hand rule and legal slots.
-function baseItem(slotRule: GearSlotRule, compatibleSlots: GearSlot[]) {
+function baseItem(
+  slotRule: GearSlotRule,
+  compatibleSlots: GearSlot[],
+  affixAspect: GearBaseItemDefinition["affixAspect"],
+) {
   return (
     displayName: string,
     affinityKeywords: KeywordId[],
@@ -25,16 +30,18 @@ function baseItem(slotRule: GearSlotRule, compatibleSlots: GearSlot[]) {
     affinityKeywords,
     salvageByRarity,
     slotRule,
+    affixAspect,
     compatibleSlots: [...compatibleSlots],
   });
 }
-const oneHanded = baseItem("standard", ["main-hand", "off-hand"]);
-const twoHanded = baseItem("two-handed", ["main-hand"]);
-const ranged = baseItem("ranged", ["main-hand"]);
-const offHand = baseItem("standard", ["off-hand"]);
-const quiver = baseItem("quiver", ["off-hand"]);
-const bodyArmor = baseItem("standard", ["body"]);
-const accessory = baseItem("standard", ["left-accessory", "right-accessory"]);
+const oneHanded = baseItem("standard", ["main-hand", "off-hand"], "offensive");
+const twoHanded = baseItem("two-handed", ["main-hand"], "offensive");
+const ranged = baseItem("ranged", ["main-hand"], "offensive");
+const offensiveOffHand = baseItem("standard", ["off-hand"], "offensive");
+const shield = baseItem("standard", ["off-hand"], "both");
+const quiver = baseItem("quiver", ["off-hand"], "offensive");
+const bodyArmor = baseItem("standard", ["body"], "defensive");
+const accessory = baseItem("standard", ["left-accessory", "right-accessory"], "both");
 
 function salvageBy(
   basic: Partial<MaterialInventory>,
@@ -102,10 +109,10 @@ const gearBaseItemCatalog = {
   crossbow: ranged("Crossbow", ["archery", "physical"], salvageBy({ wood: 6, iron: 3 }, { wood: 6, iron: 6 })),
   staff: twoHanded("Staff", ["burn", "freeze", "mana"], salvageBy({ wood: 3, gems: 3 }, { wood: 6, gems: 3 })),
   wand: oneHanded("Wand", ["burn", "freeze", "mana"], salvageBy({ wood: 3 }, { wood: 3, gems: 3 })),
-  "leather-buckler": offHand("Leather Buckler", ["block", "armor", "physical", "dodge"], woodHideLight),
-  "kite-shield": offHand("Kite Shield", ["block", "armor", "stun", "physical"], ironHeavy),
+  "leather-buckler": shield("Leather Buckler", ["block", "armor", "physical", "dodge"], woodHideLight),
+  "kite-shield": shield("Kite Shield", ["block", "armor", "stun", "physical"], ironHeavy),
   quiver: quiver("Quiver", ["archery", "physical", "dodge"], hideLight),
-  spellbook: offHand("Spellbook", ["burn", "freeze", "holy"], salvageBy({ gems: 6 }, { gems: 9 })),
+  spellbook: offensiveOffHand("Spellbook", ["burn", "freeze", "holy"], salvageBy({ gems: 6 }, { gems: 9 })),
   "leather-armor": bodyArmor("Leather Armor", ["physical", "health", "armor", "dodge"], hideLight),
   "plate-armor": bodyArmor("Plate Armor", ["armor", "block", "stun", "physical"], ironHeavy),
   ...jewelryBaseItems(),
@@ -116,9 +123,9 @@ const gearBaseItemCatalog = {
     salvageBy({ iron: 6, wood: 3 }, { iron: 9, wood: 3 }),
   ),
   thornbow: ranged("Thornbow", ["archery", "nature", "thorns"], woodMedium),
-  "star-astrolabe": offHand("Star Astrolabe", ["wish"], salvageBy({ iron: 3, gems: 3 }, { iron: 3, gems: 6 })),
-  "venom-flask": offHand("Venom Flask", ["consume", "poison"], gemsLight),
-  "thornwood-shield": offHand(
+  "star-astrolabe": offensiveOffHand("Star Astrolabe", ["wish"], salvageBy({ iron: 3, gems: 3 }, { iron: 3, gems: 6 })),
+  "venom-flask": offensiveOffHand("Venom Flask", ["consume", "poison"], gemsLight),
+  "thornwood-shield": shield(
     "Thornwood Shield",
     ["thorns", "armor"],
     salvageBy({ wood: 6, iron: 3 }, { wood: 9, iron: 3 }),

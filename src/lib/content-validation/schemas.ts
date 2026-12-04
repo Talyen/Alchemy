@@ -97,6 +97,7 @@ export const GearDefinitionContentSchema = z
       .array(z.enum(GEAR_SLOTS))
       .min(1)
       .refine((slots) => new Set(slots).size === slots.length, "Gear slots must be distinct"),
+    affixAspect: z.enum(["offensive", "defensive", "both"]),
     slotRule: z.enum(["two-handed", "ranged", "quiver", "standard"]),
     affinityKeywords: z
       .array(KeywordIdSchema)

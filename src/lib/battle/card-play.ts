@@ -20,8 +20,23 @@ import { handlePostPlayCardDestination } from "./card-consume";
 import { applyPotionMultiplier, cardPotionMultiplier } from "./amount-helpers";
 import { scaleGoldReward } from "./resource-state";
 
-function consumeCardDiscounts(state: BattleState, payment: ReturnType<typeof computeCardPayment>): BattleState {
+function consumeCardDiscounts(
+  state: BattleState,
+  payment: ReturnType<typeof computeCardPayment>,
+  freeMana: boolean,
+): BattleState {
   const { consumedFlags, disarmedFlags, spentArmedDiscount, uniqueDiscounts } = payment;
+  // Quickdraw and Returning Flight follow the play even when Homestead
+  // waives payment. Independent armed discounts remain available.
+  if (freeMana) {
+    const flags = consumedFlags.has("encounterArcheryUsed")
+      ? { ...state.flags, encounterArcheryUsed: true }
+      : state.flags;
+    const uniqueGear = uniqueDiscounts.returningFlightUids
+      ? { ...state.uniqueGear, returningFlightUids: uniqueDiscounts.returningFlightUids }
+      : state.uniqueGear;
+    return flags === state.flags && uniqueGear === state.uniqueGear ? state : { ...state, flags, uniqueGear };
+  }
   if (
     consumedFlags.size === 0 &&
     disarmedFlags.size === 0 &&
@@ -200,14 +215,7 @@ function resolveCardPlay(
     rollPercent(state.talentEffects.homesteadFreeManaChance, getBattleRng(state));
   const manaSpent = freeMana ? 0 : payment.manaCost;
   const blockCost = freeMana ? 0 : payment.blockCost;
-  // Returning Flight follows this card for its next play, even if another
-  // effect waives payment. Independent armed discounts remain untouched.
-  const returningFlightUids = payment.uniqueDiscounts.returningFlightUids;
-  const costState = freeMana
-    ? returningFlightUids
-      ? { ...state, uniqueGear: { ...state.uniqueGear, returningFlightUids } }
-      : state
-    : consumeCardDiscounts(state, payment);
+  const costState = consumeCardDiscounts(state, payment, freeMana);
 
   const existingPlayTwice = readCombatFlag(costState, "playNextCardTwice");
   const playTwice = existingPlayTwice || shouldElementalTalentRepeat(costState, card);

@@ -11,7 +11,7 @@ const TYPE_METADATA = [
   { type: "other", section: "Other", hidden: true },
 ];
 const PLAYER_TYPES = new Set(TYPE_METADATA.filter(({ hidden }) => !hidden).map(({ type }) => type));
-const USER_FACING_TRAILER = /^User-Facing:\s*(yes|no)\s*$/imu;
+const USER_FACING_TRAILER = /^User-Facing:[ \t]*(yes|no)[ \t]*$/iu;
 const IMPLEMENTATION_BULLET = /^(update|add|fix) tests\b/iu;
 const TECHNICAL_TERMS = [
   "ESLint",
@@ -69,7 +69,7 @@ const TYPE_TO_PATCH_SECTION = Object.fromEntries(
 );
 
 export function parseConventionalCommit(subject) {
-  const match = /^(?<type>\w+)(?:\((?<scope>[\w-]+)\))?(?<breaking>!)?:\s*(?<description>.+)$/u.exec(subject.trim());
+  const match = /^(?<type>\w+)(?:\((?<scope>[^()\r\n]+)\))?(?<breaking>!)?:\s*(?<description>.+)$/u.exec(subject.trim());
   if (!match?.groups) {
     return { type: "other", scope: null, description: subject.trim(), include: false };
   }
@@ -93,8 +93,14 @@ export function cleanCommitBody(body) {
 }
 
 export function userFacingTrailer(body) {
-  const match = USER_FACING_TRAILER.exec(body ?? "");
-  return match ? match[1].toLowerCase() : null;
+  const footer = (body ?? "").trimEnd().split(/\r?\n[ \t]*\r?\n/u).at(-1);
+  const lines = footer.split(/\r?\n/u);
+  if (!lines.every((line) => /^(?:[\w-]+:|[ \t]+)/u.test(line))) return null;
+  for (const line of lines.reverse()) {
+    const match = USER_FACING_TRAILER.exec(line);
+    if (match) return match[1].toLowerCase();
+  }
+  return null;
 }
 
 export function isInfraPath(filePath) {
@@ -144,9 +150,10 @@ export function extractPlayerFacingLines(commit) {
   const parsed = parseConventionalCommit(commit.subject);
   const cleaned = cleanCommitBody(commit.body);
   const scopePrefix = parsed.scope ? `**${parsed.scope}:** ` : "";
-  const bullets = cleaned.split("\n").filter((line) => /^\s*-\s+/.test(line));
+  const bullets = [...cleaned.matchAll(/^[ \t]*-[ \t]+(.+(?:\n(?![ \t]*-[ \t])[ \t]+\S.*)*)/gmu)]
+    .map((match) => match[1].replace(/\n[ \t]+/gu, " ").trim());
   const bodyLines = bullets.length > 0
-    ? bullets.map((line) => line.replace(/^\s*-\s+/, "").trim()).filter((line) => line.length >= 15)
+    ? bullets.filter((line) => line.length >= 15)
     : cleaned.split(/\n\s*\n/u).flatMap(sentencesFromParagraph);
   const playerLines = bodyLines.map((line) => `${scopePrefix}${line}`).filter((line) => !isImplementationLine(line));
   if (playerLines.length > 0) return playerLines;

@@ -254,3 +254,24 @@ describe("autoplay policy", () => {
     expect(getImmediateDamage(chanceCard, makeTestBattleState())).toBe(4);
   });
 });
+
+it("scores Stand Firm only for Block that would decay after payment", () => {
+  const card = makeTestCard({ cost: 0, effects: [{ kind: "keep-block" }] });
+  const state = makeTestBattleState({
+    mana: 3,
+    maxMana: 3,
+    playerStatuses: { block: 6 },
+    gearEffects: { blockProtectedPerUnspentMana: 2 },
+  });
+  expect(getEffectiveDamageScore(card, state)).toBe(0);
+  expect(getEffectiveDamageScore({ ...card, cost: 1 }, state)).toBe(1);
+});
+
+it("scores Smith's Kit against the pile it will search, excluding reserved cards", () => {
+  const card = makeTestCard({ cost: 0, effects: [{ kind: "draw-keyword-card", keyword: "forge" }] });
+  const forge = makeTestCard({ uid: 11, tags: ["forge"] });
+  const state = makeTestBattleState({ deck: [], discard: [forge] });
+  expect(getEffectiveDamageScore(card, state)).toBe(AUTOPLAY_EFFECT_SCORE.draw);
+  expect(getEffectiveDamageScore(card, { ...state, deck: [makeTestCard()] })).toBe(0);
+  expect(getEffectiveDamageScore(card, { ...state, queuedDiscardChoices: [[11]] })).toBe(0);
+});

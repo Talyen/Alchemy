@@ -2,31 +2,16 @@ import { GEAR_HERO_AFFINITY_AFFIX_WEIGHT } from "@/lib/game-constants";
 import type { KeywordId } from "@/lib/game-data";
 import { pickWeighted, takeRandomItem } from "@/lib/rng";
 import { affixMatchesAffinity, rollAffixValue } from "./affixes";
-import { gearAffixList, type GearAffixAspect, type GearAffixDefinition } from "./affix-catalog";
+import { gearAffixList, type GearAffixDefinition } from "./affix-catalog";
 import type { GearDefinition } from "./definitions";
-import type { GearAffixRoll, GearSlot } from "./types";
-
-const SHIELD_BASE_ITEM_IDS = new Set(["leather-buckler", "kite-shield", "thornwood-shield"]);
-const OFF_HAND_OFFENSIVE_BASE_ITEMS = new Set(["quiver", "spellbook", "star-astrolabe", "venom-flask"]);
-const ACCESSORY_SLOTS = new Set<GearSlot>(["left-accessory", "right-accessory"]);
-
-/** null permits both aspects; ordinary weapons and armor permit one. */
-function requiredAspect(def: GearDefinition): GearAffixAspect | null {
-  if (SHIELD_BASE_ITEM_IDS.has(def.baseItemId) || def.compatibleSlots.some((slot) => ACCESSORY_SLOTS.has(slot)))
-    return null;
-  return def.compatibleSlots.includes("main-hand") ||
-    (def.compatibleSlots.includes("off-hand") && OFF_HAND_OFFENSIVE_BASE_ITEMS.has(def.baseItemId))
-    ? "offensive"
-    : "defensive";
-}
+import type { GearAffixRoll } from "./types";
 
 function createEligibleAffixPool(definition: GearDefinition, excludedIds?: ReadonlySet<string>): GearAffixDefinition[] {
-  const aspect = requiredAspect(definition);
   return gearAffixList.filter(
     (affix) =>
       !affix.uniqueOnly &&
       !excludedIds?.has(affix.id) &&
-      (aspect === null || affix.aspect === aspect) &&
+      (definition.affixAspect === "both" || affix.aspect === definition.affixAspect) &&
       affixMatchesAffinity(affix, definition.affinityKeywords),
   );
 }

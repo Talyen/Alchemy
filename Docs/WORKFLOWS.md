@@ -37,9 +37,9 @@ owns gate selection; named suites below are useful verification entry points.
 Follow [Armory](./ARMORY.md#data-model) for the data model and
 [write paths](./ARMORY.md#write-paths) for acquisition and Health synchronization.
 
-1. Define the base in `src/lib/gear/base-items.ts`: legal slots/hand preset,
-   affinities, rarities and thematic `salvageByRarity`. Generated definitions own
-   the final `salvageValue`.
+1. Choose the equipment preset in `src/lib/gear/base-items.ts` for the base's legal slots,
+   hand rule and eligible affix aspects. Set its affinities and `salvageByRarity`.
+   Generated definitions carry the salvage value for each rarity.
 2. Register [Gear art](./WORKFLOWS-ASSETS.md#add-or-replace-gear-art) and regenerate
    outputs. Missing ordinary art retains fallback definitions for saves/loot but
    fails validation. A named Unique can supply its own portrait and falls back to its base’s Astral art.
@@ -50,7 +50,7 @@ Follow [Armory](./ARMORY.md#data-model) for the data model and
    changes can be evaluated with `npm run balance:loot` under the
    [local execution policy](../CONTRIBUTING.md#what-to-run-when-you-change).
 
-**If adding an affix:** append its stable ID, keyword, effects, ranges and slots in
+**If adding an affix:** append its stable ID, keywords, effect, ranges and aspect in
 [affix rows](../src/lib/gear/affix-rows.ts). Follow [manifest/proc rules](./ARMORY.md#affix-rules),
 `uniqueOnly` restrictions and typography. Pool helpers live in `affix-pool.ts`;
 `formatAffixDescription` in `affix-catalog.ts` is shared by tooltips/Uniques.
