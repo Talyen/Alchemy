@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { chromium } from "@playwright/test";
 import { serveSourceFrames } from "./frame-server.mjs";
 import { compileRenderChunks, compileTimeline, mapSoundEvents, nativeMusicOffsets, parseRecipe } from "./model.mjs";
-import { checkedAsset, hashFile, hashValue, probe, runFfmpeg, writeJson } from "./media.mjs";
+import { checkedAsset, hashFile, hashValue, musicAudioFilter, probe, runFfmpeg, writeJson } from "./media.mjs";
 
 const requireTools = createRequire(new URL("./package.json", import.meta.url));
 export async function renderRecipe({
@@ -230,9 +230,7 @@ export async function renderRecipe({
     "-i",
     checkedAsset(out, capture.music.file),
   ];
-  const filters = [
-    `[1:a]aresample=48000,asetpts=PTS-STARTPTS,volume=${recipe.music.volume},afade=t=in:d=${recipe.music.fadeIn},afade=t=out:st=${Math.max(0, duration - recipe.music.fadeOut)}:d=${recipe.music.fadeOut}[music]`,
-  ];
+  const filters = [`[1:a]${musicAudioFilter(recipe.music, duration)}[music]`];
   for (const [index, sound] of sounds.entries()) {
     args.push("-ss", String(sound.offset ?? 0), "-i", checkedAsset(out, sound.file));
     const tempos = sound.speed < 0.5 ? `atempo=0.5,atempo=${sound.speed * 2}` : `atempo=${sound.speed}`;
