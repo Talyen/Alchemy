@@ -4,9 +4,13 @@ import { reportMethodologyLines } from "./report-methodology";
 import type { BalanceReportModel } from "./report-model";
 import type { ReportRunOptions } from "./report-options";
 
-export function renderBalanceReportJson(model: BalanceReportModel, options: ReportRunOptions): string {
+export function renderBalanceReportJson(
+  model: BalanceReportModel,
+  options: ReportRunOptions,
+  findingsPath = "../balance-findings.json",
+): string {
   return stringifyReportJson({
-    agentNotice: "DRILL-DOWN ONLY. Read reports/balance-findings.json instead of this file.",
+    agentNotice: `See ${findingsPath} for the findings summary. Use this matrix for drill-down.`,
     methodology: reportMethodologyLines(options),
     targets: {
       appliesTo: ["early", "mid", "late"],
