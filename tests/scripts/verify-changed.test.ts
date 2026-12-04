@@ -126,6 +126,9 @@ describe("verification selection", () => {
 
   it("runs repository-reading tooling tests exactly once", () => {
     expect(resolveRoutePlan(["scripts/check.mjs"]).commands.map((command) => command.key)).toEqual(["unit-tooling"]);
+    expect(
+      resolveRoutePlan(["scripts/check-documentation-contract.mjs"]).commands.map((command) => command.key),
+    ).toEqual(["docs-check", "unit-tooling"]);
     expect(resolveRoutePlan(["tests/scripts/check.test.ts"]).commands.map((command) => command.key)).toEqual([
       "unit-tooling",
     ]);

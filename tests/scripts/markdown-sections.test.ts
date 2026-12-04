@@ -71,4 +71,7 @@ it("follows reference-style owner links for reachability while leaving example-o
   fs.writeFileSync(path.join(root, "Owner Guide.md"), "# Owner\n");
   fs.writeFileSync(path.join(root, "Orphan.md"), "# Orphan\n");
   expect(checkDurableDocumentReachability(root)).toEqual(["Orphan.md"]);
+
+  fs.appendFileSync(path.join(root, "Owner Guide.md"), "[Next](Orphan.md)\n");
+  expect(checkDurableDocumentReachability(root)).toEqual([]);
 });

@@ -99,20 +99,17 @@ units, both renderer builds, and all path-gated CI checks. Bundle-budget code an
 tuning select both renderer builds and desktop-family CI checks. The headless playthrough workflow reuses the shared dependency
 setup action and cancels superseded runs on the same ref.
 
-Documentation and Oxlint inventories exclude isolated `.worktrees/` checkouts,
-reports, and installed dependencies. Broken inline and reference-style links,
-documented npm commands and discovery pointers remain blocking. Fenced examples
-and inline code do not create link contracts; destinations may use angle brackets
-or balanced parentheses. Inline backticked filenames are explanatory prose, not
-inferred path contracts; use a Markdown link when a reference must remain valid.
-Document reachability and skill-index completeness are advisory and never fail
-the gate. Documentation contract checks share one
-per-file fact walk (explicit links and script names) plus one
-Markdown helper (`lib/agent/markdown-sections.mjs`) and one reachability exemption owner
-(`isReachabilityExempt` in `check-documentation-contract.mjs`).
-Explicit links can protect E2E paths as well as other source references. Keep current workflow rules and unresolved issues rather than instruction histories.
-Repository-relative matching uses forward slashes on every platform. Generated
-release notes are excluded; explicit links in maintained documents remain checked.
+The documentation gate reads Markdown and MDX from the working tree on each run.
+Edits to the documentation checker or its Markdown, catalog and plan rules also select this gate.
+It skips isolated worktrees, installed dependencies, build outputs, reports and
+generated release notes. Broken local links, heading anchors, documented npm
+scripts and discovery pointers fail the gate. A link failure includes the source
+file, line and destination.
+
+Use an inline or reference-style Markdown link for paths the gate should check.
+Destinations support angle brackets and balanced parentheses. Links inside code
+examples are skipped. Reachability from `README.md` or `AGENTS.md` and skill-index
+completeness are advisory.
 
 ## Build and test selection
 
@@ -303,7 +300,7 @@ Hook tests pass changing inputs through `renderHook(callback, { initialProps })`
 
 `lefthook` pre-push invokes only `npm run check -- --pre-push`, forwarding Git’s ref/object-ID pairs through stdin. The gate selects the union of outgoing changes, including removed paths; a new remote ref selects its full tree. Deleted remote refs require no checks. Large selections travel through a JSON path file; the opt-in full verifier falls back to the complete unit suite when related-test arguments exceed platform limits. Outgoing commits must match the checked-out HEAD, and unavailable base revisions fail explicitly. When source checks are needed, pre-push requires a clean checkout (including nonignored untracked files) so tests cannot pass against an uncommitted fix. Ordinary task checks still support dirty work. Local `--diff` selects working-tree changes only, retaining both sides of renames for risk selection. A clean diff selects nothing. `--committed <revision>` explicitly selects one commit, including its deletions. Unknown explicit paths fail instead of yielding empty test coverage. Pre-commit formats staged files selected by `scripts/lib/verification/prettier-paths.mjs`; commit-msg runs commitlint. Install hooks with `npm run prepare`.
 
-Execution plans under `Docs/Plans/` are workflow artifacts, not product correctness gates. Follow the [plan lifecycle](../Docs/Plans/README.md) to finish and remove only task-owned plans, then validate with `npm run docs:check` (also included in the opt-in full gate). `npm run docs:check:final` is an explicit repository-wide closure check; another task's active plan does not require cancellation or block ordinary handoff.
+Follow the [plan handoff](../Docs/Plans/README.md#task-handoff) for task-owned plans and the repository-wide closure check.
 
 ## Toolchain and CI reference
 
