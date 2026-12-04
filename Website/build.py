@@ -318,7 +318,20 @@ def press_stats(t, lang):
         panels.append(f'<div class="press-stat press-stat-{group}"><div class="press-stat-art">{art}</div><ul>{values}</ul></div>')
     return f'''<section id="content" class="ink block" aria-labelledby="content-title"><div class="shell">
 <div class="section-title"><h2 id="content-title">{t["pressContent"]}</h2></div>
-<div class="press-stats-grid">{"".join(panels)}</div></div></section>'''
+{press_about(t, lang)}<div class="press-stats-grid">{"".join(panels)}</div></div></section>'''
+
+
+def press_about(t, lang):
+    rows = (
+        ("developer", author), ("releaseLabel", t["releaseValue"]), ("platform", "Windows (Steam)"),
+        ("genreLabel", t["genre"]), ("format", t["singlePlayer"]), ("status", t["statusValue"]),
+        ("languagesLabel", t["languagesValue"]),
+    )
+    facts_list = "".join(f'<div><dt>{t[label]}</dt><dd>{value}</dd></div>' for label, value in rows)
+    features = "".join(f"<li>{keyword_text(t, lang, escape(item))}</li>" for item in t["keyFeatures"])
+    return f'''<div class="press-about"><div class="press-about-copy"><h3>{t["overview"]}</h3>
+<p>{keyword_text(t, lang, t["factsDescription"])}</p><h4>{t["keyFeaturesTitle"]}</h4><ul class="feature-list">{features}</ul></div>
+<dl class="press-facts">{facts_list}</dl></div>'''
 
 
 def homestead_section(t, lang):
@@ -413,7 +426,7 @@ def soundtrack_section(t, lang, *, press=False):
         tracks.append(f'''<li class="track hover-frame">
 {img(f"/media/bosses/{key}.webp", loading="lazy", width=width, height=height)}
 <div class="track-body"><div><h3 id="track-{key}">{name}</h3>{subtitle}</div>
-<audio aria-labelledby="track-{key}" controls controlslist="nodownload" preload="none" src="{url}"></audio>
+<audio aria-labelledby="track-{key}" controls controlslist="nodownload" preload="metadata" src="{url}"></audio>
 {download}</div></li>''')
     tone = "charcoal" if press else "ink"
     return f'''<section class="{tone} block" id="soundtrack" aria-labelledby="soundtrack-title"><div class="shell">

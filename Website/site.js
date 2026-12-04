@@ -392,3 +392,14 @@ document.querySelectorAll("dialog").forEach((dialog) => {
     });
   }
 });
+
+const heroLogo = document.querySelector(".hero-copy h1");
+const masthead = document.querySelector(".mast");
+if (heroLogo && "IntersectionObserver" in globalThis) {
+  new globalThis.IntersectionObserver(
+    ([entry]) => {
+      masthead.dataset.heroLogo = entry.isIntersecting ? "visible" : "hidden";
+    },
+    { rootMargin: `-${Math.round(masthead.getBoundingClientRect().height)}px 0px 0px 0px`, threshold: 0.35 },
+  ).observe(heroLogo);
+}

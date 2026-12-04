@@ -2400,3 +2400,122 @@ dd {
     translate: -50% 0;
   }
 }
+
+/* Press fact sheet: the same localized facts as the downloadable sheet, readable on the page. */
+.press-about {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 44px);
+  align-items: start;
+  margin-bottom: clamp(24px, 3vw, 40px);
+}
+.press-about-copy h3 {
+  margin: 0 0 10px;
+  color: #ffe0a5;
+}
+.press-about-copy > p {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 17px;
+  color: #e6d8ca;
+}
+.press-about-copy h4 {
+  margin: clamp(20px, 2.4vw, 28px) 0 10px;
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.feature-list {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.feature-list li {
+  position: relative;
+  padding-left: 22px;
+  color: #ddd0c3;
+  font-size: 15.5px;
+}
+.feature-list li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--gold);
+  transform: rotate(45deg);
+}
+.press-facts {
+  display: grid;
+  margin: 0;
+  padding: 6px clamp(16px, 2vw, 24px);
+  border: 1px solid #654b42;
+  border-radius: 14px;
+  background: #1f171a;
+}
+.press-facts > div {
+  display: grid;
+  grid-template-columns: minmax(7.5em, auto) minmax(0, 1fr);
+  gap: 4px 16px;
+  padding-block: 11px;
+  border-bottom: 1px solid #3b2e2b;
+}
+.press-facts > div:last-child {
+  border-bottom: 0;
+}
+.press-facts dt {
+  color: #b9a796;
+  font-size: 13.5px;
+}
+.press-facts dd {
+  margin: 0;
+  color: var(--paper);
+  font-size: 14.5px;
+  font-weight: 550;
+}
+@media (max-width: 860px) {
+  .press-about {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 420px) {
+  .press-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Shorter mode banners keep the stacked phone layout from turning into a long scroll. */
+@media (max-width: 600px) {
+  .mode-image img {
+    aspect-ratio: 16/9;
+  }
+}
+
+/* On touch screens the zoom badge stays visible, so keep it small and out of the captured UI text. */
+@media (hover: none) {
+  .shot-zoom {
+    top: 8px;
+    right: 8px;
+    bottom: auto;
+    width: 28px;
+    height: 28px;
+  }
+  .shot-zoom svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* The hero already shows the full logo, so the header wordmark waits until it scrolls away. */
+.mast .brand {
+  transition: opacity 0.25s ease;
+}
+.mast[data-hero-logo="visible"] .brand:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
