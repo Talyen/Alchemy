@@ -149,10 +149,12 @@ environments; stop their owners first. `--builds` selects rebuildable renderer a
 package outputs. `--processes` stops Alchemy-owned test listeners;
 `--include-dev-port` also selects the normal dev port, only with `--processes`.
 `--all` combines all selectors, including evidence deletion. No command follows
-linked dependency ancestors into another checkout's shared caches.
+linked dependency ancestors into another checkout's shared caches. Shared Playwright
+caches are outside the scope of both cleanup commands.
 
 `npm run prune:transient` automatically expires reproducible Git diff inventories
-after 24 hours and known expired verification-cache receipts after 24 hours. New
+after 24 hours by default. Use `--days=<number>` to change the age cutoff for diff
+inventories only. Verification-cache receipts have a separate 24-hour cutoff. New
 managed run receipts declare their retention policy: old unpinned, unreferenced
 successful runs expire after 24 hours and failed runs after 72 hours. When managed
 diagnostics exceed 1 GiB, older runs become eligible after 24 hours, oldest first.

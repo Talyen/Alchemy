@@ -3,6 +3,11 @@ import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 
 const day = 86_400_000;
+
+function minimumRunAge(status, overBudget) {
+  return status === "passed" || overBudget ? day : 3 * day;
+}
+
 // These are caller-owned even when accidentally written into a diagnostic run.
 const protectedOutput = (relative) =>
   /(?:^|\/)(?:sources?|originals?|art|assets?|saves?|backups?|finals?|masters?|trailers?)(?:\/|$)/iu.test(relative) ||
@@ -165,7 +170,7 @@ export function reportRetentionPlan(rootDir, { now = Date.now(), budget = 1024 *
   // non-latest runs; legacy and caller-owned evidence stays a reference root.
   const retained = new Set(references);
   for (const record of records) {
-    const minimum = record.status === "passed" || plan.allocatedFileBytes > budget ? day : 3 * day;
+    const minimum = minimumRunAge(record.status, plan.allocatedFileBytes > budget);
     if (
       !record.expiring ||
       record.pinned ||
@@ -196,8 +201,8 @@ export function reportRetentionPlan(rootDir, { now = Date.now(), budget = 1024 *
       plan.protected++;
       continue;
     }
-    const age = now - Math.max(record.newest, record.finished);
-    if (age < (record.status === "passed" ? day : 3 * day) && !(age >= day && considered > budget)) continue;
+    const expireAfter = Math.max(record.newest, record.finished) + minimumRunAge(record.status, considered > budget);
+    if (!(expireAfter <= now)) continue;
     const candidate = {
       path: record.path,
       logicalBytes: record.logicalBytes,
@@ -210,16 +215,9 @@ export function reportRetentionPlan(rootDir, { now = Date.now(), budget = 1024 *
         ? "Not verified restorable; expires by policy"
         : "Not verified restorable; explicit approval required",
       action: record.expiring ? "expire by policy" : "review-only",
-      ...(record.expiring
-        ? {
-            expireAfter:
-              Math.max(record.newest, record.finished) +
-              (considered > budget ? day : record.status === "passed" ? day : 3 * day),
-          }
-        : {}),
+      ...(record.expiring ? { expireAfter } : {}),
     };
-    if (record.expiring && candidate.expireAfter <= now && plan.expiringCandidates.length < 64)
-      plan.expiringCandidates.push(candidate);
+    if (record.expiring && plan.expiringCandidates.length < 64) plan.expiringCandidates.push(candidate);
     if (plan.candidates.length < 64) plan.candidates.push(candidate);
     else plan.moreCandidates = true;
     considered -= record.allocatedBytes;

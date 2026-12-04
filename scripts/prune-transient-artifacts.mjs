@@ -248,7 +248,7 @@ async function main(argv = process.argv.slice(2)) {
       for (const entry of result.review.legacyToolEnvironments) console.log(`  ${entry.path}: ${entry.reason}`);
     }
     if (result.removed.length === 0) {
-      console.log(`No transient artifacts older than ${options.days} day${options.days === 1 ? "" : "s"}.`);
+      console.log("No transient artifacts are eligible for pruning.");
       return 0;
     }
     const verb = options.dryRun ? "Would remove" : "Removed";
