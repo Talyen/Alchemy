@@ -48,6 +48,26 @@ it.each(["write", "writeOnExit"] as const)(
   },
 );
 
+it("orders privately captured saves with public snapshots and revokes them on restore", async () => {
+  const { session, persistence, writes } = fixture();
+  try {
+    const publicSnapshot = persistence.snapshot();
+    const privateWrite = persistence.prepareWrite();
+    expect(await privateWrite("normal")).toBe("saved");
+    expect(await persistence.writeOnExit(publicSnapshot)).toBe("superseded");
+
+    const pending = persistence.prepareWrite();
+    expect(await persistence.write(persistence.snapshot())).toBe("saved");
+    expect(await pending("exit")).toBe("superseded");
+    const beforeRestore = persistence.prepareWrite();
+    persistence.restore({ ...createDefaultSaveData(), gold: 80 });
+    expect(await beforeRestore("normal")).toBe("skipped");
+    expect(writes).toHaveLength(2);
+  } finally {
+    await session.dispose();
+  }
+});
+
 it("orders settings-only snapshots even when their gameplay revisions are equal", async () => {
   const { session, persistence, writes } = fixture();
   try {

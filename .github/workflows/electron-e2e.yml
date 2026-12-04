@@ -27,6 +27,7 @@ jobs:
         with:
           sparse-checkout: |
             /*
+            !/assets/sources/
           sparse-checkout-cone-mode: false
         if: "!inputs.full"
       - uses: ./.github/actions/setup

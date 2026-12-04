@@ -99,6 +99,13 @@ describe("CombatTextLayer geometry", () => {
     return row;
   }
 
+  it("skips status geometry for ordinary damage", () => {
+    const row = statusRow("player", ["block"]);
+    render(<CombatTextLayer presentation={battlePresentation} refs={refs} />);
+    nextFrame();
+    expect(row.firstElementChild!.getBoundingClientRect).not.toHaveBeenCalled();
+  });
+
   it("deduplicates only visible same-recipient secondary gains and restores their fallback as the row changes", () => {
     const row = statusRow("player", ["block", "thorns"]);
     battlePresentation.getState().clearFloatingCombatTexts();
@@ -112,6 +119,7 @@ describe("CombatTextLayer geometry", () => {
     const { container } = render(<CombatTextLayer presentation={battlePresentation} refs={refs} />);
     const own = container.querySelector<HTMLElement>('[data-secondary-status-feedback="player:thorns"]')!;
     const other = container.querySelector<HTMLElement>('[data-secondary-status-feedback="enemy:thorns"]')!;
+    expect(row.firstElementChild!.getBoundingClientRect).not.toHaveBeenCalled();
     expect(own.style.visibility).toBe("hidden");
     expect(own.getAttribute("aria-hidden")).toBe("true");
     expect(other.style.visibility).toBe("");

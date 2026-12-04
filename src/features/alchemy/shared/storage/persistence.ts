@@ -11,6 +11,8 @@ import { CURRENT_CONTENT_VERSION, CURRENT_GAME_BUILD_VERSION, CURRENT_SAVE_SCHEM
 import type { GameSession } from "../stores/session/game-session-types";
 import { sessionRuntime } from "../stores/session/session-runtime";
 import type { AlchemyPersistenceFields, UnstampedSaveData } from "./types";
+import { writeSessionSnapshot } from "./io";
+import type { SaveWriteInput } from "./save-operation-queue";
 
 export type { AlchemyPersistenceFields } from "./types";
 
@@ -39,6 +41,16 @@ export function subscribeAlchemyPersistence(listener: () => void, gameSession: G
 }
 
 export function buildAlchemySaveDataFromStores(gameSession: GameSession): UnstampedSaveData {
+  return captureSave(gameSession, (save) => save);
+}
+
+export function prepareSessionSaveWrite(gameSession: GameSession) {
+  // Only the submitter escapes. The payload stays private from capture through a queued or synchronous exit write.
+  const input = captureSave(gameSession, (save) => () => save);
+  return (mode: "normal" | "exit") => writeSessionSnapshot(input, gameSession, mode);
+}
+
+function captureSave<T extends SaveWriteInput>(gameSession: GameSession, format: (save: UnstampedSaveData) => T): T {
   const runtime = sessionRuntime(gameSession);
   const state = runtime.gameplay.reads.getState();
   const token = runtime.progressCompletion.token(state.revision);
@@ -56,7 +68,7 @@ export function buildAlchemySaveDataFromStores(gameSession: GameSession): Unstam
       ...encodePersistenceFields(gameSession),
       activeRun,
     };
-    return runtime.saveSnapshots.capture(save, state.revision);
+    return runtime.saveSnapshots.capture(format(save), state.revision);
   } catch (error) {
     runtime.progressCompletion.complete(token, "failed");
     throw error;

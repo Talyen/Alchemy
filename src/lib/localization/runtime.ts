@@ -35,7 +35,7 @@ export function installCatalogs(bundled: unknown): void {
   source = catalogs.en ?? {};
   sourceIds = new Map(Object.entries(source).map(([id, value]) => [value, id]));
   for (const [locale, entries] of Object.entries(catalogs))
-    localization.addResourceBundle(locale, "translation", entries, false, true);
+    localization.addResourceBundle(locale, "translation", entries, false, true, { skipCopy: true });
 }
 
 export type GameLocale = keyof typeof languages | "en-XA";
