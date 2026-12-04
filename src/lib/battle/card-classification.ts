@@ -84,57 +84,65 @@ export function damageOnlyEffects(effects: readonly BattleCardEffect[]): BattleC
   return damage;
 }
 
+// A mixed-target card uses each effect’s recipient and direct combat amount to choose where to fly.
+const EFFECT_TARGETING = {
+  chance: { target: null, amount: "utility" },
+  "choose-discard-card": { target: "player", amount: null },
+  "cleanse-player-status-to-damage": { target: "enemy", amount: "attack" },
+  "companion-action": { target: "player", amount: "utility" },
+  damage: { target: "enemy", amount: "attack" },
+  "dodge-next-attack": { target: "player", amount: "utility" },
+  "draw-cards": { target: "player", amount: "utility" },
+  "draw-keyword-card": { target: "player", amount: null },
+  "gain-gold": { target: "player", amount: "utility" },
+  "gain-max-mana": { target: "player", amount: "utility" },
+  "halve-next-enemy-attack": { target: "enemy", amount: "utility" },
+  heal: { target: "player", amount: "utility" },
+  "heal-after-damage": { target: "player", amount: null },
+  "heal-from-cleansed-bleed": { target: "player", amount: "utility" },
+  "keep-block": { target: "player", amount: null },
+  "lose-health": { target: "player", amount: "utility" },
+  "lose-mana": { target: "player", amount: "utility" },
+  "lose-max-mana": { target: "player", amount: "utility" },
+  "multiply-enemy-status": { target: "enemy", amount: "utility" },
+  "next-archery-free": { target: "player", amount: "utility" },
+  "next-hit-crit": { target: "player", amount: "utility" },
+  "next-hit-leech": { target: "player", amount: "utility" },
+  "next-hit-poison": { target: "player", amount: "utility" },
+  "play-next-card-twice": { target: "player", amount: "utility" },
+  "player-status": { target: "player", amount: "utility" },
+  "preserve-enemy-poison": { target: "enemy", amount: null },
+  "prevent-stun-or-freeze": { target: "player", amount: null },
+  "purge-enemy": { target: "enemy", amount: null },
+  "random-damage": { target: "enemy", amount: "attack" },
+  "random-draw": { target: "player", amount: "utility" },
+  "remove-enemy-armor": { target: "enemy", amount: "utility" },
+  "remove-enemy-block": { target: "enemy", amount: "utility" },
+  "remove-harmful-status": { target: "player", amount: "utility" },
+  "remove-player-status": { target: "player", amount: "utility" },
+  "repeat-over-turns": { target: null, amount: "utility" },
+  "reserve-mana": { target: "player", amount: null },
+  "restore-mana": { target: "player", amount: "utility" },
+  "self-damage": { target: "player", amount: "utility" },
+  "spend-card-resource": { target: null, amount: null },
+  "summon-companion": { target: "player", amount: "utility" },
+  "transfer-burn": { target: "enemy", amount: null },
+  "trap-enemy-attack": { target: "enemy", amount: null },
+  "weaken-next-hit": { target: "enemy", amount: "utility" },
+  wish: { target: "player", amount: null },
+} as const satisfies Record<
+  BattleCardEffect["kind"],
+  { target: "enemy" | "player" | null; amount: "attack" | "utility" | null }
+>;
+
 export function effectTarget(effect: BattleCardEffect): "player" | "enemy" | null {
-  switch (effect.kind) {
-    case "damage":
-    case "random-damage":
-    case "remove-enemy-armor":
-    case "multiply-enemy-status":
-    case "purge-enemy":
-    case "halve-next-enemy-attack":
-    case "weaken-next-hit":
-    case "remove-enemy-block":
-    case "preserve-enemy-poison":
-    case "trap-enemy-attack":
-    case "transfer-burn":
-    case "cleanse-player-status-to-damage":
-      return "enemy";
-    case "player-status":
-    case "heal":
-    case "restore-mana":
-    case "lose-mana":
-    case "lose-max-mana":
-    case "gain-max-mana":
-    case "gain-gold":
-    case "wish":
-    case "summon-companion":
-    case "companion-action":
-    case "random-draw":
-    case "lose-health":
-    case "draw-cards":
-    case "remove-harmful-status":
-    case "remove-player-status":
-    case "self-damage":
-    case "next-hit-crit":
-    case "next-hit-leech":
-    case "play-next-card-twice":
-    case "next-hit-poison":
-    case "next-archery-free":
-    case "dodge-next-attack":
-    case "keep-block":
-    case "prevent-stun-or-freeze":
-    case "heal-from-cleansed-bleed":
-    case "heal-after-damage":
-    case "reserve-mana":
-    case "draw-keyword-card":
-    case "choose-discard-card":
-      return "player";
-    case "spend-card-resource":
-      return null;
-    case "chance":
-    case "repeat-over-turns":
-      return null;
-  }
+  return EFFECT_TARGETING[effect.kind]?.target ?? null;
+}
+
+export function effectAnimationAmountKind(effect: BattleCardEffect): "attack" | "utility" | null {
+  // Haste and Phoenix Feather encode duration or charges.
+  if (effect.kind === "player-status" && (effect.status === "haste" || effect.status === "phoenixFeather")) return null;
+  return EFFECT_TARGETING[effect.kind]?.amount ?? null;
 }
 
 export function getBattleCardPlayTarget(card: BattleCard): "player" | "enemy" {

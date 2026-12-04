@@ -1,5 +1,5 @@
 import { visitBattleCardEffects, type BattleCard, type BattleCardEffect } from "@/lib/game-data";
-import { effectTarget, getBattleCardPlayTarget } from "./card-classification";
+import { effectAnimationAmountKind, effectTarget, getBattleCardPlayTarget } from "./card-classification";
 import { inspectBattleCardOutcomes } from "./card-damage-inspection";
 import type { InspectedPackets } from "./inspection-outcomes";
 import type { BattleSnapshot } from "./types";
@@ -39,61 +39,6 @@ function withoutCosts(effects: readonly BattleCardEffect[]): BattleCardEffect[] 
   }
   if (isDeeplyFrozenData(effects)) costFreeEffects.set(effects, result);
   return result;
-}
-
-function numericKind(effect: BattleCardEffect): "attack" | "utility" | null {
-  switch (effect.kind) {
-    case "damage":
-    case "random-damage":
-    case "cleanse-player-status-to-damage":
-      return "attack";
-    case "player-status":
-      // Haste and Phoenix Feather encode duration/charges, not combat points.
-      return effect.status === "haste" || effect.status === "phoenixFeather" ? null : "utility";
-    case "heal":
-    case "restore-mana":
-    case "gain-max-mana":
-    case "gain-gold":
-    case "draw-cards":
-    case "random-draw":
-    case "remove-enemy-armor":
-    case "multiply-enemy-status":
-      return "utility";
-    case "chance":
-    case "repeat-over-turns":
-    case "companion-action":
-    case "summon-companion":
-    case "dodge-next-attack":
-    case "lose-health":
-    case "lose-mana":
-    case "lose-max-mana":
-    case "self-damage":
-    case "next-archery-free":
-    case "next-hit-crit":
-    case "next-hit-leech":
-    case "next-hit-poison":
-    case "play-next-card-twice":
-    case "remove-harmful-status":
-    case "remove-player-status":
-    case "halve-next-enemy-attack":
-    case "weaken-next-hit":
-    case "remove-enemy-block":
-    case "heal-from-cleansed-bleed":
-      return "utility";
-    case "choose-discard-card":
-    case "draw-keyword-card":
-    case "heal-after-damage":
-    case "keep-block":
-    case "prevent-stun-or-freeze":
-    case "preserve-enemy-poison":
-    case "purge-enemy":
-    case "reserve-mana":
-    case "spend-card-resource":
-    case "transfer-burn":
-    case "trap-enemy-attack":
-    case "wish":
-      return null;
-  }
 }
 
 function knownAttackAmount(outcome: InspectedPackets | undefined): number | undefined {
@@ -153,7 +98,7 @@ export function getBattleCardAnimationTarget(card: BattleCard, snapshot: BattleS
       chosen.forEach((nested, index) => rank(nested, [...path, offset + index]));
       return;
     }
-    const kind = numericKind(effect);
+    const kind = effectAnimationAmountKind(effect);
     if (!kind) return;
     const outcome = outcomes.get(path.join("."));
     const amount = kind === "attack" ? knownAttackAmount(outcome) : knownUtilityAmount(effect, outcome);
