@@ -86,8 +86,7 @@ shared host lane; this preset does not authorize a local build or profiling run.
 
 ## Boss battle idle clips
 
-Selected MP4 masters live in `assets/sources/Animations/Bosses/` and are listed in
-`scripts/assets/boss-idle-assets.mjs`. Run `node scripts/optimize-boss-idles.mjs`
+Selected MP4 masters live in `assets/sources/Animations/Bosses/`. The [boss idle catalog](../src/lib/game-data/boss-idle-catalog.ts) owns the source titles and clip counts shared by preparation and playback. Run `node scripts/optimize-boss-idles.mjs`
 for narrow preparation, or add `--check` for read-only source/output freshness.
 The ordinary asset preparation and checks include this pipeline too. Preparation
 uses the bundled FFmpeg and a system `ffprobe` (install FFmpeg to supply it).

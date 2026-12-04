@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "exportedAt": "2026-10-03T22:21:45.158Z",
   "exportSha256": "639c6f2df024496fba213be86a87d798cf6b65060c12183048936440faa8336f",
   "direction": "Tactile fantasy",
@@ -535,2078 +535,298 @@
       "provenance": "Double Trouble Audio Medieval Armor and Impacts; attribution inferred from library filename."
     }
   ],
-  "choices": [
-    {
-      "mappingId": "navigate",
-      "title": "Menus, Back, Continue and screen navigation",
-      "choice": "silence",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "pause",
-      "title": "Open and dismiss game menu",
-      "choice": "silence",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "inspect",
-      "title": "Inspect cards, gear, enemies, tooltips and help",
-      "choice": "silence",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "selection",
-      "title": "Select tabs, filters, sorting and pagination",
-      "choice": "silence",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "settings-continuous",
-      "title": "Volume and continuous option adjustment",
-      "choice": "silence",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "toggle-on",
-      "title": "Enable an option / autoplay",
-      "choice": "silence",
-      "baselineState": "registered-unused",
-      "baselineFiles": ["toggle-on.ogg"],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "toggle-off",
-      "title": "Disable an option / autoplay",
-      "choice": "silence",
-      "baselineState": "registered-unused",
-      "baselineFiles": ["toggle-off.ogg"],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "error",
-      "title": "Rejected action or locked content",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["denied-03.ogg"],
-      "runtimeFiles": ["denied-03.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "screen-transition",
-      "title": "Screen transition accent",
-      "choice": "silence",
-      "baselineState": "registered-unused",
-      "baselineFiles": ["whoosh-2.ogg"],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "new-run",
-      "title": "Confirm mode, hero and difficulty / start run",
-      "choice": "f88163a637a68068",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["harpsichord-chime-positive-f88163a6-0-1144.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "draft-select",
-      "title": "Draft or deselect a starter card",
-      "choice": "silence",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "draft-complete",
-      "title": "Complete starter draft",
-      "choice": "f88163a637a68068",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["harpsichord-chime-positive-f88163a6-0-1144.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "resume",
-      "title": "Resume saved run",
-      "choice": "silence",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "save",
-      "title": "Automatic save / successful hydration",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "destructive-confirm",
-      "title": "Confirm abandon, reset or quit",
-      "choice": "fd60821c6e944f8f",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["harpsichord-negative-quick-fd60821c-0-1146.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "enemyHit",
-      "title": "Enemy takes an impact",
-      "choice": "2265fdc25df1d5fe",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-impact-hit-1.ogg"],
-      "runtimeFiles": ["hand-to-hand-combat-body-hits-deep-punch-02-2265fdc2-0-208.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "playerHit",
-      "title": "Hero takes an impact",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["punch-3.ogg"],
-      "runtimeFiles": ["punch-3.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "blockAbsorb",
-      "title": "Block absorbs damage",
-      "choice": "1b12234aca325a25",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-blocked-2.ogg"],
-      "runtimeFiles": ["weapon-impact-parry-01-1b12234a-0-922.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "critHit",
-      "title": "Critical hit",
-      "choice": "57d075a4aa3f50d2",
-      "baselineState": "registered-unused",
-      "baselineFiles": ["sword-clash.ogg"],
-      "runtimeFiles": ["sword-clash-02-57d075a4-0-267.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "stunProc",
-      "title": "Stunned",
-      "choice": "760c2dcd9278e544",
-      "baselineState": "playing",
-      "baselineFiles": ["power-down.ogg"],
-      "runtimeFiles": ["gut-kick.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "freezeProc",
-      "title": "Frozen",
-      "choice": "2eb4176c9b7cd7e4",
-      "baselineState": "playing",
-      "baselineFiles": ["ice-freeze-1.ogg"],
-      "runtimeFiles": ["magic-ice-whoosh-ice-bloc-debris-01-2eb4176c-0-2352.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "burnTick",
-      "title": "Burn damage over time",
-      "choice": "e587c4fab796fcfc",
-      "baselineState": "registered-unused",
-      "baselineFiles": ["torch-impact-1.ogg"],
-      "runtimeFiles": ["fireball-02-e587c4fa-0-3000.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "poisonTick",
-      "title": "Poison damage over time",
-      "choice": "current",
-      "baselineState": "registered-unused",
-      "baselineFiles": ["squelching-4.ogg"],
-      "runtimeFiles": ["squelching-4.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "bleedTick",
-      "title": "Bleed damage over time",
-      "choice": "299cd3093d7e9492",
-      "baselineState": "registered-unused",
-      "baselineFiles": ["splat-quick.ogg"],
-      "runtimeFiles": ["bleed-tick-soft-wet-impact-299cd309-0-850.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "playerHeal",
-      "title": "Hero restores Health",
-      "choice": "14da4a0663bd9f7f",
-      "baselineState": "playing",
-      "baselineFiles": ["vibraphone-chime-quick.ogg"],
-      "runtimeFiles": ["buff-pickup-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "consumeCard",
-      "title": "Consume a card",
-      "choice": "current",
-      "baselineState": "registered-unused",
-      "baselineFiles": ["card-fan.ogg"],
-      "runtimeFiles": ["card-fan.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "drawCards",
-      "title": "Draw batch acknowledgment",
-      "choice": "silence",
-      "baselineState": "registered-unused",
-      "baselineFiles": ["card-draw-1.ogg"],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "drawTransfer",
-      "title": "Card enters hand",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["card-draw-2.ogg"],
-      "runtimeFiles": ["card-draw-2.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "endTurn",
-      "title": "End Turn acknowledgment",
-      "choice": "current",
-      "baselineState": "registered-unused",
-      "baselineFiles": ["toggle-off.ogg"],
-      "runtimeFiles": ["toggle-off.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "wishAppear",
-      "title": "Wish choices appear",
-      "choice": "current",
-      "baselineState": "registered-unused",
-      "baselineFiles": ["harpsichord-mystery.ogg"],
-      "runtimeFiles": ["harpsichord-mystery.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "gainGold",
-      "title": "Gold is gained",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["coins-gather-quick.ogg"],
-      "runtimeFiles": ["coins-gather-quick.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "deathsDoor",
-      "title": "Death\u2019s Door / boss-route warning",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["horror-sting.ogg"],
-      "runtimeFiles": ["horror-sting.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "sliceDeath",
-      "title": "Enemy dies",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-slice.ogg"],
-      "runtimeFiles": ["sword-slice.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "dodge",
-      "title": "Dodge avoids an attack",
-      "choice": "261f31e98c726fc2",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["hkap2-spin-whoosh-2a-261f31e9-0-608.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "armor",
-      "title": "Armor stripped",
-      "choice": "silence",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "forge-status",
-      "title": "Forge gained",
-      "choice": "0f11505ac361bf7b",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["ilmarinen-blacksmith-forge-hammer-anvil-strik-0f11505a-0-432.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "thorns",
-      "title": "Thorns retaliation",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "leech",
-      "title": "Leech restoration",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "wildfire",
-      "title": "Wildfire triggers",
-      "choice": "7b515ce1c85396b7",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["fireball-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "shatter",
-      "title": "Shatter triggers",
-      "choice": "3d39507f328cb6cc",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["ice-impact-debris-heavy-single-fienup-015-sis-3d39507f-0-1413.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "mana-change",
-      "title": "Mana restoration or loss",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "status-purge",
-      "title": "Purge / remove a harmful status",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "haste",
-      "title": "Haste extra turn",
-      "choice": "1c520254f5674b51",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["texture-whoosh-02-fast-02-1c520254-0-835.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "no-effect",
-      "title": "Accepted action has no effect",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "gearMove",
-      "title": "Move or equip Gear",
-      "choice": "786d2b95b31cfbc6",
-      "baselineState": "registered-unused",
-      "baselineFiles": ["metal-button-4.ogg"],
-      "runtimeFiles": ["clothing-movement-01-786d2b95-0-1572.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "cardHover",
-      "title": "Card hover / focus",
-      "choice": "silence",
-      "baselineState": "registered-unused",
-      "baselineFiles": ["card-draw-3.ogg"],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "cardDrag",
-      "title": "Card drag begins",
-      "choice": "current",
-      "baselineState": "registered-unused",
-      "baselineFiles": ["whoosh-1.ogg"],
-      "runtimeFiles": ["whoosh-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "shopBuy",
-      "title": "Successful paid purchase",
-      "choice": "396f065a95ab129d",
-      "baselineState": "playing",
-      "baselineFiles": ["coins-gather-quick.ogg"],
-      "runtimeFiles": ["coins-drop-carpet-06-396f065a-0-650.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "shopRefresh",
-      "title": "Successful shop refresh",
-      "choice": "1890b6b187126f5f",
-      "baselineState": "playing",
-      "baselineFiles": ["keys-jingling.ogg"],
-      "runtimeFiles": ["card-fan.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "shopRemove",
-      "title": "Successful Card Shop removal",
-      "choice": "silence",
-      "baselineState": "playing",
-      "baselineFiles": ["card-fan.ogg"],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "campfireRest",
-      "title": "Rest at Campfire",
-      "choice": "current",
-      "baselineState": "registered-unused",
-      "baselineFiles": ["fire-lighting.ogg"],
-      "runtimeFiles": ["fire-lighting.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "alchemistMix",
-      "title": "Mix or strengthen a Potion",
-      "choice": "79e9e572b8d56905",
-      "baselineState": "playing",
-      "baselineFiles": ["gurgling.ogg"],
-      "runtimeFiles": ["liquids-gingerbeer-pour-plop-gurgling-fizzy-e-79e9e572-0-4000.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "talentUnlock",
-      "title": "Talent unlock and shared progression cue",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["music-box-chime-positive.ogg"],
-      "runtimeFiles": ["music-box-chime-positive.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "collectionPage",
-      "title": "Collection page turn",
-      "choice": "silence",
-      "baselineState": "registered-unused",
-      "baselineFiles": ["page-turn.ogg"],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "musicBoxMystery",
-      "title": "Mystery entry or successful Corruption",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["music-box-mystery.ogg"],
-      "runtimeFiles": ["music-box-mystery.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "packOpen",
-      "title": "Open a pack",
-      "choice": "1890b6b187126f5f",
-      "baselineState": "registered-unused",
-      "baselineFiles": ["paper-move.ogg"],
-      "runtimeFiles": ["card-fan.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "salvage",
-      "title": "Successful Gear salvage",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["mine-2.ogg"],
-      "runtimeFiles": ["mine-2.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "shop-free",
-      "title": "Free purchase or free service success",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "shop-select",
-      "title": "Inspect/select a shop offering or service ingredient",
-      "choice": "silence",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "camp-brew",
-      "title": "Brew a Potion at Campfire",
-      "choice": "79e9e572b8d56905",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["liquids-gingerbeer-pour-plop-gurgling-fizzy-e-79e9e572-0-4000.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "transmute-select",
-      "title": "Select surrendered and replacement cards",
-      "choice": "silence",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "transmute",
-      "title": "Confirm Transmutation",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "corrupt-select",
-      "title": "Select a card for Corruption",
-      "choice": "silence",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "mystery-choice",
-      "title": "Commit a Mystery choice",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "map-node",
-      "title": "Select and enter a destination / Labyrinth room",
-      "choice": "silence",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "map-reveal",
-      "title": "New Labyrinth floor or room reveal",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "reward-select",
-      "title": "Inspect/select a reward",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "materials",
-      "title": "Materials are awarded",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "boon",
-      "title": "Gain a Boon or Trinket",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "wildwood",
-      "title": "Remove a card at Wildwood",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "craft-select",
-      "title": "Select crafting recipe, material and quality",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "loadout",
-      "title": "Switch or move a loadout / unequip",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "bond",
-      "title": "Increase companion Bond",
-      "choice": "e36bc9a2ca2c0432",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["grand-piano-chime-positive-e36bc9a2-0-979.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "unlock-content",
-      "title": "New hero, mode, difficulty or Collection discovery",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "craft",
-      "title": "Craft Gear successfully",
-      "choice": "0f11505ac361bf7b",
-      "baselineState": "playing",
-      "baselineFiles": ["music-box-chime-positive.ogg"],
-      "runtimeFiles": ["ilmarinen-blacksmith-forge-hammer-anvil-strik-0f11505a-0-432.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "reward-claim",
-      "title": "Accept a reward",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["music-box-chime-positive.ogg"],
-      "runtimeFiles": ["music-box-chime-positive.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "homestead-upgrade",
-      "title": "Upgrade Homestead",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["music-box-chime-positive.ogg"],
-      "runtimeFiles": ["music-box-chime-positive.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "mystery-benefit",
-      "title": "Positive Mystery result",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["music-box-chime-positive.ogg"],
-      "runtimeFiles": ["music-box-chime-positive.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "victory",
-      "title": "Battle victory",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["harpsichord-level-complete.ogg"],
-      "runtimeFiles": ["harpsichord-level-complete.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "run-victory",
-      "title": "Complete a run",
-      "choice": "062b379c143839a6",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["music-box-level-complete-062b379c-0-4197.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "defeat",
-      "title": "Run defeat",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["harpsichord-defeated.ogg"],
-      "runtimeFiles": ["harpsichord-defeated.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "amb-camp",
-      "title": "Campfire ambience",
-      "choice": "69b703317050a173",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["burning-house-t4-fire-low-intensity-with-crac-69b70331-0-12000.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "amb-forge",
-      "title": "Forge / Armory ambience",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "amb-forest",
-      "title": "Exploration / Homestead ambience",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "amb-labyrinth",
-      "title": "Labyrinth / Mystery ambience",
-      "choice": "f2038732033b1b52",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["atmo-eerie-cave-water-drips-emptyness-howling-f2038732-0-12000.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "amb-alchemy",
-      "title": "Alchemist / Transmutation ambience",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "amb-shop",
-      "title": "Optional shop ambience",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:slash",
-      "title": "Slash",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-attack-1.ogg"],
-      "runtimeFiles": ["sword-attack-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:stab",
-      "title": "Stab",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-attack-3.ogg"],
-      "runtimeFiles": ["sword-attack-3.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:cleanse",
-      "title": "Cleanse",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["buff-pickup-1.ogg"],
-      "runtimeFiles": ["buff-pickup-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:heal",
-      "title": "Heal",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["buff-pickup-1.ogg"],
-      "runtimeFiles": ["buff-pickup-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:haste",
-      "title": "Haste",
-      "choice": "1c520254f5674b51",
-      "baselineState": "playing",
-      "baselineFiles": ["bonus-regen-rate.ogg"],
-      "runtimeFiles": ["texture-whoosh-02-fast-02-1c520254-0-835.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:poison-dagger",
-      "title": "Poison Dagger",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-impact-hit-2.ogg"],
-      "runtimeFiles": ["sword-impact-hit-2.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:fireball",
-      "title": "Fireball",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["fireball-1.ogg"],
-      "runtimeFiles": ["fireball-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:fangs",
-      "title": "Fangs",
-      "choice": "7193d1d8f9e4d76e",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-impact-hit-2.ogg"],
-      "runtimeFiles": ["monster-bite-3-7193d1d8-0-1339.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:frostbolt",
-      "title": "Frostbolt",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["ice-throw-1.ogg"],
-      "runtimeFiles": ["ice-throw-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:anvil",
-      "title": "Anvil",
-      "choice": "0f11505ac361bf7b",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-blocked-1.ogg"],
-      "runtimeFiles": ["ilmarinen-blacksmith-forge-hammer-anvil-strik-0f11505a-0-432.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:bash",
-      "title": "Bash",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["gut-kick.ogg"],
-      "runtimeFiles": ["gut-kick.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:block",
-      "title": "Block",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-blocked-1.ogg"],
-      "runtimeFiles": ["sword-blocked-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:blessed-aegis",
-      "title": "Blessed Aegis",
-      "choice": "f6318a19f7ff55a2",
-      "baselineState": "playing",
-      "baselineFiles": ["gut-kick.ogg"],
-      "runtimeFiles": ["battle-focus-impact-sound-design-hit-chime-resonant-f6318a19-0-1500.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:wish",
-      "title": "Wish",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["music-box-mystery.ogg"],
-      "runtimeFiles": ["music-box-mystery.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:meteor",
-      "title": "Meteor",
-      "choice": "2f578e6a54f50842",
-      "baselineState": "playing",
-      "baselineFiles": ["rock-meteor-swarm-1.ogg"],
-      "runtimeFiles": ["ground-impact-large-falling-rocks-various-04-2f578e6a-0-5305.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:mixed-potion",
-      "title": "Mixed Potion",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["ice-in-water.ogg"],
-      "runtimeFiles": ["ice-in-water.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:ray-of-frost",
-      "title": "Ray of Frost",
-      "choice": "cd5b436a0c0c7866",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["ice-throw-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:tithe",
-      "title": "Tithe",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:exorcism",
-      "title": "Exorcism",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:kindling",
-      "title": "Kindling",
-      "choice": "e587c4fab796fcfc",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["fireball-02-e587c4fa-0-3000.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:roll-the-dice",
-      "title": "Roll the Dice",
-      "choice": "b4d30a6d0efe6992",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["dice-roll-01-b4d30a6d-0-430.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:lightning-bolt",
-      "title": "Lightning Bolt",
-      "choice": "ac84ed8a167b00dc",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["lightning-impact-ac84ed8a-0-2000.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:wishing-well",
-      "title": "Wishing Well",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:hemorrhage",
-      "title": "Hemorrhage",
-      "choice": "7193d1d8f9e4d76e",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["monster-bite-3-7193d1d8-0-1339.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:phoenix-feather",
-      "title": "Phoenix Feather",
-      "choice": "7b515ce1c85396b7",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["fireball-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:plate-mail",
-      "title": "Plate Mail",
-      "choice": "fcea0d3bb242ab3e",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-blocked-1.ogg"],
-      "runtimeFiles": ["plate-mail-gear-movement-fcea0d3b.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:sanctified-plate",
-      "title": "Sanctified Plate",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:shield-bash",
-      "title": "Shield Bash",
-      "choice": "760c2dcd9278e544",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-blocked-1.ogg"],
-      "runtimeFiles": ["gut-kick.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:steal",
-      "title": "Steal",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["coins-gather-quick.ogg"],
-      "runtimeFiles": ["coins-gather-quick.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:burning-blade",
-      "title": "Burning Blade",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["fireball-1.ogg"],
-      "runtimeFiles": ["fireball-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:cauterize",
-      "title": "Cauterize",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["fireball-1.ogg"],
-      "runtimeFiles": ["fireball-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:blackjack",
-      "title": "Blackjack",
-      "choice": "760c2dcd9278e544",
-      "baselineState": "playing",
-      "baselineFiles": ["coins-gather-quick.ogg"],
-      "runtimeFiles": ["gut-kick.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:sunburst",
-      "title": "Sunburst",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["fireball-1.ogg"],
-      "runtimeFiles": ["fireball-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:holy-radiance",
-      "title": "Holy Radiance",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["buff-pickup-1.ogg"],
-      "runtimeFiles": ["buff-pickup-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:venom-fangs",
-      "title": "Venom Fangs",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-impact-hit-2.ogg"],
-      "runtimeFiles": ["sword-impact-hit-2.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:bloodthorn",
-      "title": "Bloodthorn",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-impact-hit-2.ogg"],
-      "runtimeFiles": ["sword-impact-hit-2.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:cinderbloom",
-      "title": "Cinderbloom",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["fireball-1.ogg"],
-      "runtimeFiles": ["fireball-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:grasping-vines",
-      "title": "Grasping Vines",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["swish-hit.ogg"],
-      "runtimeFiles": ["swish-hit.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:briar-shield",
-      "title": "Briar Shield",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-blocked-1.ogg"],
-      "runtimeFiles": ["sword-blocked-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:thorn-mail",
-      "title": "Thorn Mail",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-blocked-1.ogg"],
-      "runtimeFiles": ["sword-blocked-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:pack-tactics",
-      "title": "Pack Tactics",
-      "choice": "7193d1d8f9e4d76e",
-      "baselineState": "playing",
-      "baselineFiles": ["swish-hit.ogg"],
-      "runtimeFiles": ["monster-bite-3-7193d1d8-0-1339.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:serrated-edge",
-      "title": "Serrated Edge",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-impact-hit-2.ogg"],
-      "runtimeFiles": ["sword-impact-hit-2.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:caustic-jab",
-      "title": "Caustic Jab",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:rend",
-      "title": "Rend",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:pounce",
-      "title": "Pounce",
-      "choice": "760c2dcd9278e544",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["gut-kick.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:earthquake",
-      "title": "Earthquake",
-      "choice": "2f578e6a54f50842",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["ground-impact-large-falling-rocks-various-04-2f578e6a-0-5305.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:stargaze",
-      "title": "Stargaze",
-      "choice": "cd5b436a0c0c7866",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["ice-throw-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:pixie-dust",
-      "title": "Pixie Dust",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:maul",
-      "title": "Maul",
-      "choice": "760c2dcd9278e544",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["gut-kick.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:sniff-out",
-      "title": "Sniff Out",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:predators-focus",
-      "title": "Predator's Focus",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:blizzard",
-      "title": "Blizzard",
-      "choice": "cd5b436a0c0c7866",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["ice-throw-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:avatar",
-      "title": "Avatar",
-      "choice": "current",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:combustion",
-      "title": "Combustion",
-      "choice": "7b515ce1c85396b7",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["fireball-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:fire-arrow",
-      "title": "Fire Arrow",
-      "choice": "626d2d6da17c1173",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["bow-attack-01-626d2d6d-0-3000.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:ice-shot",
-      "title": "Ice Shot",
-      "choice": "626d2d6da17c1173",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["bow-attack-01-626d2d6d-0-3000.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:venom-arrow",
-      "title": "Venom Arrow",
-      "choice": "d2ecb917432cd15e",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["bow-attack-02-d2ecb917-0-3000.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:serrated-arrowhead",
-      "title": "Serrated Arrowhead",
-      "choice": "626d2d6da17c1173",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["bow-attack-01-626d2d6d-0-3000.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:concussive-shot",
-      "title": "Concussive Shot",
-      "choice": "d2ecb917432cd15e",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["bow-attack-02-d2ecb917-0-3000.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:lightning-arrow",
-      "title": "Lightning Arrow",
-      "choice": "626d2d6da17c1173",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["bow-attack-01-626d2d6d-0-3000.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:bounty-shot",
-      "title": "Bounty Shot",
-      "choice": "d2ecb917432cd15e",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["bow-attack-02-d2ecb917-0-3000.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:sap-arrow",
-      "title": "Sap Arrow",
-      "choice": "626d2d6da17c1173",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["bow-attack-01-626d2d6d-0-3000.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:gamblers-shot",
-      "title": "Gambler's Shot",
-      "choice": "d2ecb917432cd15e",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["bow-attack-02-d2ecb917-0-3000.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:astral-arrow",
-      "title": "Astral Arrow",
-      "choice": "626d2d6da17c1173",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["bow-attack-01-626d2d6d-0-3000.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:health-potion",
-      "title": "Health Potion",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["ice-in-water.ogg"],
-      "runtimeFiles": ["ice-in-water.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:mana-berries",
-      "title": "Mana Berries",
-      "choice": "fefd384f414f2505",
-      "baselineState": "playing",
-      "baselineFiles": ["buff-pickup.ogg"],
-      "runtimeFiles": ["bread-curst-bite-mouth-close-chew-crunch-vari-fefd384f-0-1440.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:mana-crystals",
-      "title": "Mana Crystals",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["buff-pickup.ogg"],
-      "runtimeFiles": ["buff-pickup.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:mana-potion",
-      "title": "Mana Potion",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["ice-in-water.ogg"],
-      "runtimeFiles": ["ice-in-water.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:panacea-potion",
-      "title": "Panacea Potion",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["ice-in-water.ogg"],
-      "runtimeFiles": ["ice-in-water.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:stoneskin-potion",
-      "title": "Stoneskin Potion",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["ice-in-water.ogg"],
-      "runtimeFiles": ["ice-in-water.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:acid-potion",
-      "title": "Acid Potion",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["ice-in-water.ogg"],
-      "runtimeFiles": ["ice-in-water.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:apple",
-      "title": "Apple",
-      "choice": "fefd384f414f2505",
-      "baselineState": "playing",
-      "baselineFiles": ["buff-pickup.ogg"],
-      "runtimeFiles": ["bread-curst-bite-mouth-close-chew-crunch-vari-fefd384f-0-1440.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:bread",
-      "title": "Bread",
-      "choice": "fefd384f414f2505",
-      "baselineState": "playing",
-      "baselineFiles": ["buff-pickup.ogg"],
-      "runtimeFiles": ["bread-curst-bite-mouth-close-chew-crunch-vari-fefd384f-0-1440.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:luck-potion",
-      "title": "Luck Potion",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["ice-in-water.ogg"],
-      "runtimeFiles": ["ice-in-water.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:wishing-potion",
-      "title": "Wishing Potion",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["ice-in-water.ogg"],
-      "runtimeFiles": ["ice-in-water.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:blood-offering",
-      "title": "Blood Offering",
-      "choice": "dd1d0dd1c90ef7ee",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-impact-hit-2.ogg"],
-      "runtimeFiles": ["dark-spell-life-tap-03-dd1d0dd1-0-2754.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:faustian-bargain",
-      "title": "Faustian Bargain",
-      "choice": "dd1d0dd1c90ef7ee",
-      "baselineState": "playing",
-      "baselineFiles": ["music-box-mystery.ogg"],
-      "runtimeFiles": ["dark-spell-life-tap-03-dd1d0dd1-0-2754.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:dark-pact",
-      "title": "Dark Pact",
-      "choice": "dd1d0dd1c90ef7ee",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["dark-spell-life-tap-03-dd1d0dd1-0-2754.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:wolf-companion",
-      "title": "Wolf",
-      "choice": "ef1caab144992a7a",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-impact-hit-2.ogg"],
-      "runtimeFiles": ["efx-int-mutt-growl-42-b-ef1caab1-0-2443.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:lizard-scout-companion",
-      "title": "Lizard Scout",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["swipe.ogg"],
-      "runtimeFiles": ["swipe.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:frost-whelp-companion",
-      "title": "Frost Whelp",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["ice-throw-1.ogg"],
-      "runtimeFiles": ["ice-throw-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:bear-companion",
-      "title": "Bear",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["gut-kick.ogg"],
-      "runtimeFiles": ["gut-kick.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:panther-companion",
-      "title": "Panther",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["swipe.ogg"],
-      "runtimeFiles": ["swipe.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:phoenix-companion",
-      "title": "Phoenix",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["fireball-1.ogg"],
-      "runtimeFiles": ["fireball-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:skeleton-companion",
-      "title": "Risen Skeleton",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["swish-hit.ogg"],
-      "runtimeFiles": ["swish-hit.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:pixie-companion",
-      "title": "Pixie",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["buff-pickup-1.ogg"],
-      "runtimeFiles": ["buff-pickup-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:mana-moth-companion",
-      "title": "Mana Moth",
-      "choice": "silence",
-      "baselineState": "playing",
-      "baselineFiles": ["energy-noise.ogg"],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:will-o-wisp-companion",
-      "title": "Will-o'-Wisp",
-      "choice": "silence",
-      "baselineState": "playing",
-      "baselineFiles": ["music-box-mystery.ogg"],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:golden-retriever-companion",
-      "title": "Golden Retriever",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["coins-gather-quick.ogg"],
-      "runtimeFiles": ["coins-gather-quick.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:shield-scarab-companion",
-      "title": "Shield Scarab",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-blocked-1.ogg"],
-      "runtimeFiles": ["sword-blocked-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:library-owl-companion",
-      "title": "Library Owl",
-      "choice": "silence",
-      "baselineState": "playing",
-      "baselineFiles": ["page-turn.ogg"],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:fox-companion",
-      "title": "Fox",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["swipe.ogg"],
-      "runtimeFiles": ["swipe.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:molten-bulwark",
-      "title": "Molten Bulwark",
-      "choice": "7b515ce1c85396b7",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["fireball-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:glacial-ward",
-      "title": "Glacial Ward",
-      "choice": "2eb4176c9b7cd7e4",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["magic-ice-whoosh-ice-bloc-debris-01-2eb4176c-0-2352.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:spiked-shield",
-      "title": "Spiked Shield",
-      "choice": "d8b1cf2e907a0653",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["wood-breaking-cracking-snapping-breaking-peel-d8b1cf2e-0-1333.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:golden-plate",
-      "title": "Golden Plate",
-      "choice": "bbe032a583692ea4",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["coins-pouch-leather-drop-into-takes-3-bbe032a5-0-2000.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:crystal-bulwark",
-      "title": "Crystal Bulwark",
-      "choice": "4ab78de83ad443fc",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["crystal-bulwark-soft-cast-4ab78de8-0-1600.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:shadowstep",
-      "title": "Shadowstep",
-      "choice": "1c520254f5674b51",
-      "baselineState": "silent",
-      "baselineFiles": [],
-      "runtimeFiles": ["texture-whoosh-02-fast-02-1c520254-0-835.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:mana-shield",
-      "title": "Mana Shield",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["energy-noise.ogg"],
-      "runtimeFiles": ["energy-noise.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:prayer",
-      "title": "Prayer",
-      "choice": "silence",
-      "baselineState": "playing",
-      "baselineFiles": ["music-box-mystery.ogg"],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:smelling-salts",
-      "title": "Smelling Salts",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["ice-in-water.ogg"],
-      "runtimeFiles": ["ice-in-water.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:cold-snap",
-      "title": "Cold Snap",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["ice-throw-1.ogg"],
-      "runtimeFiles": ["ice-throw-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:sunder",
-      "title": "Sunder",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["strong-punch.ogg"],
-      "runtimeFiles": ["strong-punch.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:smite",
-      "title": "Smite",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["fireball-1.ogg"],
-      "runtimeFiles": ["fireball-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "card:judgment",
-      "title": "Judgment",
-      "choice": "f6318a19f7ff55a2",
-      "baselineState": "playing",
-      "baselineFiles": ["strong-punch.ogg"],
-      "runtimeFiles": ["battle-focus-impact-sound-design-hit-chime-resonant-f6318a19-0-1500.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "companion:wolf",
-      "title": "Wolf Companion",
-      "choice": "ef1caab144992a7a",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-impact-hit-2.ogg"],
-      "runtimeFiles": ["efx-int-mutt-growl-42-b-ef1caab1-0-2443.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "companion:lizard-scout",
-      "title": "Lizard Scout Companion",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["swipe.ogg"],
-      "runtimeFiles": ["swipe.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "companion:frost-whelp",
-      "title": "Frost Whelp Companion",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["ice-throw-1.ogg"],
-      "runtimeFiles": ["ice-throw-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "companion:bear",
-      "title": "Bear Companion",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["gut-kick.ogg"],
-      "runtimeFiles": ["gut-kick.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "companion:panther",
-      "title": "Panther Companion",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["swipe.ogg"],
-      "runtimeFiles": ["swipe.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "companion:phoenix",
-      "title": "Phoenix Companion",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["fireball-1.ogg"],
-      "runtimeFiles": ["fireball-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "companion:skeleton",
-      "title": "Risen Skeleton Companion",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["swish-hit.ogg"],
-      "runtimeFiles": ["swish-hit.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "companion:pixie",
-      "title": "Pixie Companion",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["buff-pickup-1.ogg"],
-      "runtimeFiles": ["buff-pickup-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "companion:mana-moth",
-      "title": "Mana Moth Companion",
-      "choice": "silence",
-      "baselineState": "playing",
-      "baselineFiles": ["energy-noise.ogg"],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "companion:will-o-wisp",
-      "title": "Will-o'-Wisp Companion",
-      "choice": "silence",
-      "baselineState": "playing",
-      "baselineFiles": ["music-box-mystery.ogg"],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "companion:golden-retriever",
-      "title": "Golden Retriever Companion",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["coins-gather-quick.ogg"],
-      "runtimeFiles": ["coins-gather-quick.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "companion:shield-scarab",
-      "title": "Shield Scarab Companion",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["sword-blocked-1.ogg"],
-      "runtimeFiles": ["sword-blocked-1.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "companion:library-owl",
-      "title": "Library Owl Companion",
-      "choice": "silence",
-      "baselineState": "playing",
-      "baselineFiles": ["page-turn.ogg"],
-      "runtimeFiles": [],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "companion:fox",
-      "title": "Fox Companion",
-      "choice": "current",
-      "baselineState": "playing",
-      "baselineFiles": ["swipe.ogg"],
-      "runtimeFiles": ["swipe.ogg"],
-      "reviewed": true,
-      "notes": ""
-    },
-    {
-      "mappingId": "armor-gain",
-      "title": "Armor gained",
-      "choice": "ba8ddcf091d7fdc3",
-      "baselineState": "playing",
-      "baselineFiles": ["heavy-armor-block-01-a169e2a5-0-2000.ogg"],
-      "runtimeFiles": ["armor-gain-leather-rustle-ba8ddcf0-0-930.ogg"],
-      "reviewed": true,
-      "notes": ""
+  "choiceDefaults": { "reviewed": true, "notes": "" },
+  "choices": {
+    "current": {
+      "error": "Rejected action or locked content",
+      "save": "Automatic save / successful hydration",
+      "playerHit": "Hero takes an impact",
+      "poisonTick": "Poison damage over time",
+      "consumeCard": "Consume a card",
+      "drawTransfer": "Card enters hand",
+      "endTurn": "End Turn acknowledgment",
+      "wishAppear": "Wish choices appear",
+      "gainGold": "Gold is gained",
+      "deathsDoor": "Death’s Door / boss-route warning",
+      "sliceDeath": "Enemy dies",
+      "thorns": "Thorns retaliation",
+      "leech": "Leech restoration",
+      "mana-change": "Mana restoration or loss",
+      "status-purge": "Purge / remove a harmful status",
+      "no-effect": "Accepted action has no effect",
+      "cardDrag": "Card drag begins",
+      "campfireRest": "Rest at Campfire",
+      "talentUnlock": "Talent unlock and shared progression cue",
+      "musicBoxMystery": "Mystery entry or successful Corruption",
+      "salvage": "Successful Gear salvage",
+      "shop-free": "Free purchase or free service success",
+      "transmute": "Confirm Transmutation",
+      "mystery-choice": "Commit a Mystery choice",
+      "map-reveal": "New Labyrinth floor or room reveal",
+      "reward-select": "Inspect/select a reward",
+      "materials": "Materials are awarded",
+      "boon": "Gain a Boon or Trinket",
+      "wildwood": "Remove a card at Wildwood",
+      "craft-select": "Select crafting recipe, material and quality",
+      "loadout": "Switch or move a loadout / unequip",
+      "unlock-content": "New hero, mode, difficulty or Collection discovery",
+      "reward-claim": "Accept a reward",
+      "homestead-upgrade": "Upgrade Homestead",
+      "mystery-benefit": "Positive Mystery result",
+      "victory": "Battle victory",
+      "defeat": "Run defeat",
+      "amb-forge": "Forge / Armory ambience",
+      "amb-forest": "Exploration / Homestead ambience",
+      "amb-alchemy": "Alchemist / Transmutation ambience",
+      "amb-shop": "Optional shop ambience",
+      "card:slash": "Slash",
+      "card:stab": "Stab",
+      "card:cleanse": "Cleanse",
+      "card:heal": "Heal",
+      "card:poison-dagger": "Poison Dagger",
+      "card:fireball": "Fireball",
+      "card:frostbolt": "Frostbolt",
+      "card:bash": "Bash",
+      "card:block": "Block",
+      "card:wish": "Wish",
+      "card:mixed-potion": "Mixed Potion",
+      "card:tithe": "Tithe",
+      "card:exorcism": "Exorcism",
+      "card:wishing-well": "Wishing Well",
+      "card:sanctified-plate": "Sanctified Plate",
+      "card:steal": "Steal",
+      "card:burning-blade": "Burning Blade",
+      "card:cauterize": "Cauterize",
+      "card:sunburst": "Sunburst",
+      "card:holy-radiance": "Holy Radiance",
+      "card:venom-fangs": "Venom Fangs",
+      "card:bloodthorn": "Bloodthorn",
+      "card:cinderbloom": "Cinderbloom",
+      "card:grasping-vines": "Grasping Vines",
+      "card:briar-shield": "Briar Shield",
+      "card:thorn-mail": "Thorn Mail",
+      "card:serrated-edge": "Serrated Edge",
+      "card:caustic-jab": "Caustic Jab",
+      "card:rend": "Rend",
+      "card:pixie-dust": "Pixie Dust",
+      "card:sniff-out": "Sniff Out",
+      "card:predators-focus": "Predator's Focus",
+      "card:avatar": "Avatar",
+      "card:health-potion": "Health Potion",
+      "card:mana-crystals": "Mana Crystals",
+      "card:mana-potion": "Mana Potion",
+      "card:panacea-potion": "Panacea Potion",
+      "card:stoneskin-potion": "Stoneskin Potion",
+      "card:acid-potion": "Acid Potion",
+      "card:luck-potion": "Luck Potion",
+      "card:wishing-potion": "Wishing Potion",
+      "card:lizard-scout-companion": "Lizard Scout",
+      "card:frost-whelp-companion": "Frost Whelp",
+      "card:bear-companion": "Bear",
+      "card:panther-companion": "Panther",
+      "card:phoenix-companion": "Phoenix",
+      "card:skeleton-companion": "Risen Skeleton",
+      "card:pixie-companion": "Pixie",
+      "card:golden-retriever-companion": "Golden Retriever",
+      "card:shield-scarab-companion": "Shield Scarab",
+      "card:fox-companion": "Fox",
+      "card:mana-shield": "Mana Shield",
+      "card:smelling-salts": "Smelling Salts",
+      "card:cold-snap": "Cold Snap",
+      "card:sunder": "Sunder",
+      "card:smite": "Smite",
+      "companion:lizard-scout": "Lizard Scout Companion",
+      "companion:frost-whelp": "Frost Whelp Companion",
+      "companion:bear": "Bear Companion",
+      "companion:panther": "Panther Companion",
+      "companion:phoenix": "Phoenix Companion",
+      "companion:skeleton": "Risen Skeleton Companion",
+      "companion:pixie": "Pixie Companion",
+      "companion:golden-retriever": "Golden Retriever Companion",
+      "companion:shield-scarab": "Shield Scarab Companion",
+      "companion:fox": "Fox Companion"
+    },
+    "silence": {
+      "navigate": "Menus, Back, Continue and screen navigation",
+      "pause": "Open and dismiss game menu",
+      "inspect": "Inspect cards, gear, enemies, tooltips and help",
+      "selection": "Select tabs, filters, sorting and pagination",
+      "settings-continuous": "Volume and continuous option adjustment",
+      "toggle-on": "Enable an option / autoplay",
+      "toggle-off": "Disable an option / autoplay",
+      "screen-transition": "Screen transition accent",
+      "draft-select": "Draft or deselect a starter card",
+      "resume": "Resume saved run",
+      "drawCards": "Draw batch acknowledgment",
+      "armor": "Armor stripped",
+      "cardHover": "Card hover / focus",
+      "shopRemove": "Successful Card Shop removal",
+      "collectionPage": "Collection page turn",
+      "shop-select": "Inspect/select a shop offering or service ingredient",
+      "transmute-select": "Select surrendered and replacement cards",
+      "corrupt-select": "Select a card for Corruption",
+      "map-node": "Select and enter a destination / Labyrinth room",
+      "card:mana-moth-companion": "Mana Moth",
+      "card:will-o-wisp-companion": "Will-o'-Wisp",
+      "card:library-owl-companion": "Library Owl",
+      "card:prayer": "Prayer",
+      "companion:mana-moth": "Mana Moth Companion",
+      "companion:will-o-wisp": "Will-o'-Wisp Companion",
+      "companion:library-owl": "Library Owl Companion"
+    },
+    "f88163a637a68068": {
+      "new-run": "Confirm mode, hero and difficulty / start run",
+      "draft-complete": "Complete starter draft"
+    },
+    "fd60821c6e944f8f": {
+      "destructive-confirm": "Confirm abandon, reset or quit"
+    },
+    "2265fdc25df1d5fe": {
+      "enemyHit": "Enemy takes an impact"
+    },
+    "1b12234aca325a25": {
+      "blockAbsorb": "Block absorbs damage"
+    },
+    "57d075a4aa3f50d2": {
+      "critHit": "Critical hit"
+    },
+    "760c2dcd9278e544": {
+      "stunProc": "Stunned",
+      "card:shield-bash": "Shield Bash",
+      "card:blackjack": "Blackjack",
+      "card:pounce": "Pounce",
+      "card:maul": "Maul"
+    },
+    "2eb4176c9b7cd7e4": {
+      "freezeProc": "Frozen",
+      "card:glacial-ward": "Glacial Ward"
+    },
+    "e587c4fab796fcfc": {
+      "burnTick": "Burn damage over time",
+      "card:kindling": "Kindling"
+    },
+    "299cd3093d7e9492": {
+      "bleedTick": "Bleed damage over time"
+    },
+    "14da4a0663bd9f7f": {
+      "playerHeal": "Hero restores Health"
+    },
+    "261f31e98c726fc2": {
+      "dodge": "Dodge avoids an attack"
+    },
+    "0f11505ac361bf7b": {
+      "forge-status": "Forge gained",
+      "craft": "Craft Gear successfully",
+      "card:anvil": "Anvil"
+    },
+    "7b515ce1c85396b7": {
+      "wildfire": "Wildfire triggers",
+      "card:phoenix-feather": "Phoenix Feather",
+      "card:combustion": "Combustion",
+      "card:molten-bulwark": "Molten Bulwark"
+    },
+    "3d39507f328cb6cc": {
+      "shatter": "Shatter triggers"
+    },
+    "1c520254f5674b51": {
+      "haste": "Haste extra turn",
+      "card:haste": "Haste",
+      "card:shadowstep": "Shadowstep"
+    },
+    "786d2b95b31cfbc6": {
+      "gearMove": "Move or equip Gear"
+    },
+    "396f065a95ab129d": {
+      "shopBuy": "Successful paid purchase"
+    },
+    "1890b6b187126f5f": {
+      "shopRefresh": "Successful shop refresh",
+      "packOpen": "Open a pack"
+    },
+    "79e9e572b8d56905": {
+      "alchemistMix": "Mix or strengthen a Potion",
+      "camp-brew": "Brew a Potion at Campfire"
+    },
+    "e36bc9a2ca2c0432": {
+      "bond": "Increase companion Bond"
+    },
+    "062b379c143839a6": {
+      "run-victory": "Complete a run"
+    },
+    "69b703317050a173": {
+      "amb-camp": "Campfire ambience"
+    },
+    "f2038732033b1b52": {
+      "amb-labyrinth": "Labyrinth / Mystery ambience"
+    },
+    "7193d1d8f9e4d76e": {
+      "card:fangs": "Fangs",
+      "card:hemorrhage": "Hemorrhage",
+      "card:pack-tactics": "Pack Tactics"
+    },
+    "f6318a19f7ff55a2": {
+      "card:blessed-aegis": "Blessed Aegis",
+      "card:judgment": "Judgment"
+    },
+    "2f578e6a54f50842": {
+      "card:meteor": "Meteor",
+      "card:earthquake": "Earthquake"
+    },
+    "cd5b436a0c0c7866": {
+      "card:ray-of-frost": "Ray of Frost",
+      "card:stargaze": "Stargaze",
+      "card:blizzard": "Blizzard"
+    },
+    "b4d30a6d0efe6992": {
+      "card:roll-the-dice": "Roll the Dice"
+    },
+    "ac84ed8a167b00dc": {
+      "card:lightning-bolt": "Lightning Bolt"
+    },
+    "fcea0d3bb242ab3e": {
+      "card:plate-mail": "Plate Mail"
+    },
+    "626d2d6da17c1173": {
+      "card:fire-arrow": "Fire Arrow",
+      "card:ice-shot": "Ice Shot",
+      "card:serrated-arrowhead": "Serrated Arrowhead",
+      "card:lightning-arrow": "Lightning Arrow",
+      "card:sap-arrow": "Sap Arrow",
+      "card:astral-arrow": "Astral Arrow"
+    },
+    "d2ecb917432cd15e": {
+      "card:venom-arrow": "Venom Arrow",
+      "card:concussive-shot": "Concussive Shot",
+      "card:bounty-shot": "Bounty Shot",
+      "card:gamblers-shot": "Gambler's Shot"
+    },
+    "fefd384f414f2505": {
+      "card:mana-berries": "Mana Berries",
+      "card:apple": "Apple",
+      "card:bread": "Bread"
+    },
+    "dd1d0dd1c90ef7ee": {
+      "card:blood-offering": "Blood Offering",
+      "card:faustian-bargain": "Faustian Bargain",
+      "card:dark-pact": "Dark Pact"
+    },
+    "ef1caab144992a7a": {
+      "card:wolf-companion": "Wolf",
+      "companion:wolf": "Wolf Companion"
+    },
+    "d8b1cf2e907a0653": {
+      "card:spiked-shield": "Spiked Shield"
+    },
+    "bbe032a583692ea4": {
+      "card:golden-plate": "Golden Plate"
+    },
+    "4ab78de83ad443fc": {
+      "card:crystal-bulwark": "Crystal Bulwark"
+    },
+    "ba8ddcf091d7fdc3": {
+      "armor-gain": "Armor gained"
     }
-  ],
+  },
   "bindings": {
     "navigate": "uiSounds.navigate",
     "pause": "uiSounds.pause",
@@ -2696,246 +916,95 @@
     "fit-cleanse": "battleEventSounds.cleanse",
     "fit-corrupt": "uiSounds.corrupt"
   },
-  "runtimeRevisions": {
-    "shopBuy": {
-      "runtimeFiles": ["coins-gather-quick.ogg"],
-      "reason": "2026-10-09: user selected quick coin gather for all shop purchases."
+  "runtimeRevisions": [
+    {
+      "reason": "2026-10-09: user selected quick coin gather for all shop purchases.",
+      "mappings": {
+        "shopBuy": "coins-gather-quick.ogg"
+      }
     },
-    "card:caustic-jab": {
-      "runtimeFiles": ["fit-hit-piercing.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
+    {
+      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending.",
+      "mappings": {
+        "card:caustic-jab": "fit-hit-piercing.ogg",
+        "card:rend": "fit-hit-piercing.ogg",
+        "card:pixie-dust": "fireball-1.ogg",
+        "status-purge": "fit-purge.ogg",
+        "card:tithe": "fit-hit-holy.ogg",
+        "toggle-on": "fit-ui-toggle-on.ogg",
+        "toggle-off": "fit-ui-toggle-off.ogg",
+        "critHit": "fit-hit-critical.ogg",
+        "stunProc": "fit-control-stun.ogg",
+        "freezeProc": "fit-control-freeze.ogg",
+        "burnTick": "fireball-1.ogg",
+        "playerHeal": "fit-heal.ogg",
+        "dodge": "fit-dodge.ogg",
+        "talentUnlock": "fit-talent-unlock.ogg",
+        "salvage": "fit-item-salvage.ogg",
+        "reward-claim": "fit-talent-unlock.ogg",
+        "homestead-upgrade": "fit-homestead-build.ogg",
+        "mystery-benefit": "fit-talent-unlock.ogg",
+        "victory": "fit-victory.ogg",
+        "card:cleanse": "fit-heal.ogg",
+        "card:heal": "fit-heal.ogg",
+        "card:poison-dagger": "fit-hit-piercing.ogg",
+        "card:bash": "fit-hit-stun.ogg",
+        "card:blessed-aegis": "fit-hit-holy.ogg",
+        "card:kindling": "fireball-1.ogg",
+        "card:hemorrhage": "fit-hit-piercing.ogg",
+        "card:shield-bash": "fit-hit-stun.ogg",
+        "card:blackjack": "fit-hit-stun.ogg",
+        "card:holy-radiance": "fit-hit-holy.ogg",
+        "card:venom-fangs": "monster-bite-3-7193d1d8-0-1339.ogg",
+        "card:bloodthorn": "fit-hit-piercing.ogg",
+        "card:serrated-edge": "fit-hit-piercing.ogg",
+        "card:pounce": "fit-hit-stun.ogg",
+        "card:maul": "fit-hit-piercing.ogg",
+        "card:astral-arrow": "fit-astral-bow-burn.ogg",
+        "card:panacea-potion": "fit-heal.ogg",
+        "card:molten-bulwark": "sword-blocked-1.ogg",
+        "card:golden-plate": "sword-blocked-1.ogg",
+        "card:smite": "fit-hit-holy.ogg",
+        "card:judgment": "fit-hit-holy.ogg"
+      }
     },
-    "card:rend": {
-      "runtimeFiles": ["fit-hit-piercing.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
+    {
+      "reason": "2026-10-03: user requested focal battle cues and coverage of previously silent actions.",
+      "mappings": {
+        "card:predators-focus": "monster-bite-3-7193d1d8-0-1339.ogg",
+        "card:sniff-out": "efx-int-mutt-growl-42-b-ef1caab1-0-2443.ogg",
+        "card:mana-moth-companion": "buff-pickup.ogg",
+        "companion:mana-moth": "buff-pickup.ogg",
+        "mana-change": "buff-pickup.ogg"
+      }
     },
-    "card:predators-focus": {
-      "runtimeFiles": ["monster-bite-3-7193d1d8-0-1339.ogg"],
-      "reason": "2026-10-03: user requested focal battle cues and coverage of previously silent actions."
-    },
-    "card:sniff-out": {
-      "runtimeFiles": ["efx-int-mutt-growl-42-b-ef1caab1-0-2443.ogg"],
-      "reason": "2026-10-03: user requested focal battle cues and coverage of previously silent actions."
-    },
-    "card:pixie-dust": {
-      "runtimeFiles": ["fireball-1.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:mana-moth-companion": {
-      "runtimeFiles": ["buff-pickup.ogg"],
-      "reason": "2026-10-03: user requested focal battle cues and coverage of previously silent actions."
-    },
-    "companion:mana-moth": {
-      "runtimeFiles": ["buff-pickup.ogg"],
-      "reason": "2026-10-03: user requested focal battle cues and coverage of previously silent actions."
-    },
-    "status-purge": {
-      "runtimeFiles": ["fit-purge.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "mana-change": {
-      "runtimeFiles": ["buff-pickup.ogg"],
-      "reason": "2026-10-03: user requested focal battle cues and coverage of previously silent actions."
-    },
-    "card:avatar": {
-      "runtimeFiles": ["battle-focus-church-choir-dm-a47d5cbc-0-2500.ogg"],
+    {
       "reason": "2026-10-03: selected in the focused battle listening export.",
-      "choice": "a47d5cbcd05115a4",
+      "mappings": {
+        "card:avatar": "battle-focus-church-choir-dm-a47d5cbc-0-2500.ogg",
+        "card:exorcism": "battle-focus-purge-01-ef2ba588-0-1500.ogg",
+        "card:sanctified-plate": "battle-focus-arcane-metal-01-5abcc0c6-250-1500.ogg",
+        "card:prayer": "battle-focus-church-choir-dm-a47d5cbc-0-1500.ogg",
+        "card:wishing-well": "battle-focus-illusion-mystery-magical-water-44c5b75b-0-1500.ogg",
+        "companion:will-o-wisp": "battle-focus-magspel-cast-casting-buff-hy-pc-6b612bab-50-1500.ogg",
+        "card:will-o-wisp-companion": "battle-focus-magspel-cast-casting-buff-hy-pc-6b612bab-50-1500.ogg",
+        "companion:library-owl": "battle-focus-magic-generic-haunted-old-grimoire-open-f8eb7607-280-1500.ogg",
+        "card:library-owl-companion": "battle-focus-magic-generic-haunted-old-grimoire-open-f8eb7607-280-1500.ogg"
+      },
+      "libraryChoices": {
+        "card:avatar": "a47d5cbcd05115a4",
+        "card:exorcism": "ef2ba58846d5bd45",
+        "card:sanctified-plate": "5abcc0c609bce213",
+        "card:prayer": "a47d5cbcd05115a4",
+        "card:wishing-well": "44c5b75bf0f94799",
+        "companion:will-o-wisp": "6b612bab4fa9e078",
+        "card:will-o-wisp-companion": "6b612bab4fa9e078",
+        "companion:library-owl": "f8eb76079359d8d6",
+        "card:library-owl-companion": "f8eb76079359d8d6"
+      },
       "notes": ""
-    },
-    "card:exorcism": {
-      "runtimeFiles": ["battle-focus-purge-01-ef2ba588-0-1500.ogg"],
-      "reason": "2026-10-03: selected in the focused battle listening export.",
-      "choice": "ef2ba58846d5bd45",
-      "notes": ""
-    },
-    "card:sanctified-plate": {
-      "runtimeFiles": ["battle-focus-arcane-metal-01-5abcc0c6-250-1500.ogg"],
-      "reason": "2026-10-03: selected in the focused battle listening export.",
-      "choice": "5abcc0c609bce213",
-      "notes": ""
-    },
-    "card:tithe": {
-      "runtimeFiles": ["fit-hit-holy.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:prayer": {
-      "runtimeFiles": ["battle-focus-church-choir-dm-a47d5cbc-0-1500.ogg"],
-      "reason": "2026-10-03: selected in the focused battle listening export.",
-      "choice": "a47d5cbcd05115a4",
-      "notes": ""
-    },
-    "card:wishing-well": {
-      "runtimeFiles": ["battle-focus-illusion-mystery-magical-water-44c5b75b-0-1500.ogg"],
-      "reason": "2026-10-03: selected in the focused battle listening export.",
-      "choice": "44c5b75bf0f94799",
-      "notes": ""
-    },
-    "companion:will-o-wisp": {
-      "runtimeFiles": ["battle-focus-magspel-cast-casting-buff-hy-pc-6b612bab-50-1500.ogg"],
-      "reason": "2026-10-03: selected in the focused battle listening export.",
-      "choice": "6b612bab4fa9e078",
-      "notes": ""
-    },
-    "card:will-o-wisp-companion": {
-      "runtimeFiles": ["battle-focus-magspel-cast-casting-buff-hy-pc-6b612bab-50-1500.ogg"],
-      "reason": "2026-10-03: selected in the focused battle listening export.",
-      "choice": "6b612bab4fa9e078",
-      "notes": ""
-    },
-    "companion:library-owl": {
-      "runtimeFiles": ["battle-focus-magic-generic-haunted-old-grimoire-open-f8eb7607-280-1500.ogg"],
-      "reason": "2026-10-03: selected in the focused battle listening export.",
-      "choice": "f8eb76079359d8d6",
-      "notes": ""
-    },
-    "card:library-owl-companion": {
-      "runtimeFiles": ["battle-focus-magic-generic-haunted-old-grimoire-open-f8eb7607-280-1500.ogg"],
-      "reason": "2026-10-03: selected in the focused battle listening export.",
-      "choice": "f8eb76079359d8d6",
-      "notes": ""
-    },
-    "toggle-on": {
-      "runtimeFiles": ["fit-ui-toggle-on.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "toggle-off": {
-      "runtimeFiles": ["fit-ui-toggle-off.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "critHit": {
-      "runtimeFiles": ["fit-hit-critical.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "stunProc": {
-      "runtimeFiles": ["fit-control-stun.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "freezeProc": {
-      "runtimeFiles": ["fit-control-freeze.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "burnTick": {
-      "runtimeFiles": ["fireball-1.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "playerHeal": {
-      "runtimeFiles": ["fit-heal.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "dodge": {
-      "runtimeFiles": ["fit-dodge.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "talentUnlock": {
-      "runtimeFiles": ["fit-talent-unlock.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "salvage": {
-      "runtimeFiles": ["fit-item-salvage.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "reward-claim": {
-      "runtimeFiles": ["fit-talent-unlock.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "homestead-upgrade": {
-      "runtimeFiles": ["fit-homestead-build.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "mystery-benefit": {
-      "runtimeFiles": ["fit-talent-unlock.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "victory": {
-      "runtimeFiles": ["fit-victory.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:cleanse": {
-      "runtimeFiles": ["fit-heal.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:heal": {
-      "runtimeFiles": ["fit-heal.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:poison-dagger": {
-      "runtimeFiles": ["fit-hit-piercing.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:bash": {
-      "runtimeFiles": ["fit-hit-stun.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:blessed-aegis": {
-      "runtimeFiles": ["fit-hit-holy.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:kindling": {
-      "runtimeFiles": ["fireball-1.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:hemorrhage": {
-      "runtimeFiles": ["fit-hit-piercing.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:shield-bash": {
-      "runtimeFiles": ["fit-hit-stun.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:blackjack": {
-      "runtimeFiles": ["fit-hit-stun.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:holy-radiance": {
-      "runtimeFiles": ["fit-hit-holy.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:venom-fangs": {
-      "runtimeFiles": ["monster-bite-3-7193d1d8-0-1339.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:bloodthorn": {
-      "runtimeFiles": ["fit-hit-piercing.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:serrated-edge": {
-      "runtimeFiles": ["fit-hit-piercing.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:pounce": {
-      "runtimeFiles": ["fit-hit-stun.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:maul": {
-      "runtimeFiles": ["fit-hit-piercing.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:astral-arrow": {
-      "runtimeFiles": ["fit-astral-bow-burn.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:panacea-potion": {
-      "runtimeFiles": ["fit-heal.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:molten-bulwark": {
-      "runtimeFiles": ["sword-blocked-1.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:golden-plate": {
-      "runtimeFiles": ["sword-blocked-1.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:smite": {
-      "runtimeFiles": ["fit-hit-holy.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
-    },
-    "card:judgment": {
-      "runtimeFiles": ["fit-hit-holy.ogg"],
-      "reason": "2026-10-15: user authorized the recommended Trinket/Alchemy sound-fit selections. Source/mapping review; perceptual listening remains pending."
     }
-  },
+  ],
   "battleFocusInstallation": {
     "exportedAt": "2026-10-04T01:49:00.296Z",
     "approvalSnapshotSha256": "9f880911bdedb4cff7ae5bc2183eb09df6d0ea9a0291acde355479fb298ff20f",
@@ -2952,5 +1021,142 @@
         "approved/battle-focus-magic-generic-haunted-old-grimoire-open-f8eb7607-280-1500.wav"
       ]
     }
+  },
+  "registeredUnused": [
+    "toggle-on",
+    "toggle-off",
+    "screen-transition",
+    "critHit",
+    "burnTick",
+    "poisonTick",
+    "bleedTick",
+    "consumeCard",
+    "drawCards",
+    "endTurn",
+    "wishAppear",
+    "gearMove",
+    "cardHover",
+    "cardDrag",
+    "campfireRest",
+    "collectionPage",
+    "packOpen"
+  ],
+  "existingRecordings": {
+    "760c2dcd9278e544": "gut-kick.ogg",
+    "14da4a0663bd9f7f": "buff-pickup-1.ogg",
+    "7b515ce1c85396b7": "fireball-1.ogg",
+    "1890b6b187126f5f": "card-fan.ogg",
+    "cd5b436a0c0c7866": "ice-throw-1.ogg"
+  },
+  "baselineByRecording": {
+    "toggle-on.ogg": ["toggle-on"],
+    "toggle-off.ogg": ["toggle-off", "endTurn"],
+    "denied-03.ogg": ["error"],
+    "whoosh-2.ogg": ["screen-transition"],
+    "sword-impact-hit-1.ogg": ["enemyHit"],
+    "punch-3.ogg": ["playerHit"],
+    "sword-blocked-2.ogg": ["blockAbsorb"],
+    "sword-clash.ogg": ["critHit"],
+    "power-down.ogg": ["stunProc"],
+    "ice-freeze-1.ogg": ["freezeProc"],
+    "torch-impact-1.ogg": ["burnTick"],
+    "squelching-4.ogg": ["poisonTick"],
+    "splat-quick.ogg": ["bleedTick"],
+    "vibraphone-chime-quick.ogg": ["playerHeal"],
+    "card-fan.ogg": ["consumeCard", "shopRemove"],
+    "card-draw-1.ogg": ["drawCards"],
+    "card-draw-2.ogg": ["drawTransfer"],
+    "harpsichord-mystery.ogg": ["wishAppear"],
+    "coins-gather-quick.ogg": [
+      "gainGold",
+      "shopBuy",
+      "card:steal",
+      "card:blackjack",
+      "card:golden-retriever-companion",
+      "companion:golden-retriever"
+    ],
+    "horror-sting.ogg": ["deathsDoor"],
+    "sword-slice.ogg": ["sliceDeath"],
+    "metal-button-4.ogg": ["gearMove"],
+    "card-draw-3.ogg": ["cardHover"],
+    "whoosh-1.ogg": ["cardDrag"],
+    "keys-jingling.ogg": ["shopRefresh"],
+    "fire-lighting.ogg": ["campfireRest"],
+    "gurgling.ogg": ["alchemistMix"],
+    "music-box-chime-positive.ogg": ["talentUnlock", "craft", "reward-claim", "homestead-upgrade", "mystery-benefit"],
+    "page-turn.ogg": ["collectionPage", "card:library-owl-companion", "companion:library-owl"],
+    "music-box-mystery.ogg": [
+      "musicBoxMystery",
+      "card:wish",
+      "card:faustian-bargain",
+      "card:will-o-wisp-companion",
+      "card:prayer",
+      "companion:will-o-wisp"
+    ],
+    "paper-move.ogg": ["packOpen"],
+    "mine-2.ogg": ["salvage"],
+    "harpsichord-level-complete.ogg": ["victory"],
+    "harpsichord-defeated.ogg": ["defeat"],
+    "sword-attack-1.ogg": ["card:slash"],
+    "sword-attack-3.ogg": ["card:stab"],
+    "buff-pickup-1.ogg": ["card:cleanse", "card:heal", "card:holy-radiance", "card:pixie-companion", "companion:pixie"],
+    "bonus-regen-rate.ogg": ["card:haste"],
+    "sword-impact-hit-2.ogg": [
+      "card:poison-dagger",
+      "card:fangs",
+      "card:venom-fangs",
+      "card:bloodthorn",
+      "card:serrated-edge",
+      "card:blood-offering",
+      "card:wolf-companion",
+      "companion:wolf"
+    ],
+    "fireball-1.ogg": [
+      "card:fireball",
+      "card:burning-blade",
+      "card:cauterize",
+      "card:sunburst",
+      "card:cinderbloom",
+      "card:phoenix-companion",
+      "card:smite",
+      "companion:phoenix"
+    ],
+    "ice-throw-1.ogg": ["card:frostbolt", "card:frost-whelp-companion", "card:cold-snap", "companion:frost-whelp"],
+    "sword-blocked-1.ogg": [
+      "card:anvil",
+      "card:block",
+      "card:plate-mail",
+      "card:shield-bash",
+      "card:briar-shield",
+      "card:thorn-mail",
+      "card:shield-scarab-companion",
+      "companion:shield-scarab"
+    ],
+    "gut-kick.ogg": ["card:bash", "card:blessed-aegis", "card:bear-companion", "companion:bear"],
+    "rock-meteor-swarm-1.ogg": ["card:meteor"],
+    "ice-in-water.ogg": [
+      "card:mixed-potion",
+      "card:health-potion",
+      "card:mana-potion",
+      "card:panacea-potion",
+      "card:stoneskin-potion",
+      "card:acid-potion",
+      "card:luck-potion",
+      "card:wishing-potion",
+      "card:smelling-salts"
+    ],
+    "swish-hit.ogg": ["card:grasping-vines", "card:pack-tactics", "card:skeleton-companion", "companion:skeleton"],
+    "buff-pickup.ogg": ["card:mana-berries", "card:mana-crystals", "card:apple", "card:bread"],
+    "swipe.ogg": [
+      "card:lizard-scout-companion",
+      "card:panther-companion",
+      "card:fox-companion",
+      "companion:lizard-scout",
+      "companion:panther",
+      "companion:fox"
+    ],
+    "energy-noise.ogg": ["card:mana-moth-companion", "card:mana-shield", "companion:mana-moth"],
+    "strong-punch.ogg": ["card:sunder", "card:judgment"],
+    "heavy-armor-block-01-a169e2a5-0-2000.ogg": ["armor-gain"]
   }
 }

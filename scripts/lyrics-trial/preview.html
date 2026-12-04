@@ -157,6 +157,7 @@
     <p id="status">Loading…</p>
   </main>
   <script type="module">
+    import { decodeLyricLine } from "../../src/lib/audio/lyric-timing.mjs";
     const audio = document.querySelector("#audio");
     const container = document.querySelector("#lyrics");
     const jump = document.querySelector("#jump");
@@ -201,16 +202,15 @@
         boss.value === "blight-treant"
           ? snapshot
           : {
-              segments: snapshot.lines.map(({ text, timings }) => ({
-                start: timings[0],
-                end: timings.at(-1),
-                text,
-                words: text.split(" ").map((word, index) => ({
-                  word: `${index ? " " : ""}${word}`,
-                  start: timings[index * 2],
-                  end: timings[index * 2 + 1],
-                })),
-              })),
+              segments: snapshot.lines.map((line) => {
+                const { text, words } = decodeLyricLine(line);
+                return {
+                  start: words[0].start,
+                  end: words.at(-1).end,
+                  text,
+                  words: words.map(({ text, start, end }, index) => ({ word: index ? ` ${text}` : text, start, end })),
+                };
+              }),
               provenance: snapshot,
               coverage: snapshot.coverage,
               rejectedTimingPhrases: snapshot.rejectedTimingPhrases,

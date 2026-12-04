@@ -10,7 +10,7 @@ import numpy as np
 import stable_whisper
 import torch
 
-from snapshot import merge_recovery, normalized
+from snapshot import expand_line, merge_recovery, normalized, save_snapshot
 
 
 def digest(path):
@@ -31,6 +31,7 @@ def main():
     source = Path(f'src/lib/audio/lyrics/{args.boss}.json')
     lyrics = Path(f'scripts/lyrics-trial/{args.boss}.txt')
     snapshot = json.loads(source.read_text())
+    snapshot['lines'] = [expand_line(line) for line in snapshot['lines']]
     original_line_count = len(snapshot['lines'])
     stem = json.loads(args.vocals.with_suffix('.json').read_text())
     audio_hash, stem_hash = digest(original), digest(args.vocals)
@@ -89,8 +90,7 @@ def main():
     }
     args.evidence.parent.mkdir(parents=True, exist_ok=True)
     args.evidence.write_text(json.dumps({'audioSha256': audio_hash, 'recovery': snapshot['recovery'], 'regions': evidence}, indent=2, ensure_ascii=False)+'\n')
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(snapshot, indent=2, ensure_ascii=False)+'\n')
+    save_snapshot(snapshot, args.output)
 
 
 if __name__ == '__main__':

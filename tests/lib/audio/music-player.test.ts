@@ -30,6 +30,15 @@ function createHarness() {
 let player: ReturnType<typeof createMusicPlayer>;
 let deps: ReturnType<typeof createHarness>["deps"];
 let elements: ReturnType<typeof createHarness>["elements"];
+function configureNextElement(configure: (element: FakeAudioElement) => void) {
+  const createElement = deps.createElement.getMockImplementation()!;
+  deps.createElement.mockImplementationOnce((file) => {
+    const element = createElement(file);
+    configure(element);
+    return element;
+  });
+}
+
 beforeEach(() => {
   vi.useFakeTimers();
   ({ player, deps, elements } = createHarness());
@@ -50,15 +59,12 @@ it("keeps music initialization failures nonfatal and retries on the next request
 });
 
 it("releases a partially initialized music source before retrying", () => {
-  const createElement = deps.createElement.getMockImplementation()!;
-  deps.createElement.mockImplementationOnce((file) => {
-    const element = createElement(file);
+  configureNextElement((element) => {
     Object.defineProperty(element, "currentTime", {
       set: () => {
         throw new Error("seek failed");
       },
     });
-    return element;
   });
   player.playMusicImmediate(MUSIC_KEYS.BOSS_IRON_BEAR);
   const failed = elements[0]!;
@@ -73,16 +79,13 @@ it.each(["pause", "reset", "replace", "retry", "invalidate"] as const)(
   "ignores a play rejection after %s revokes the attempt",
   async (action) => {
     let reject!: (reason: Error) => void;
-    const createElement = deps.createElement.getMockImplementation()!;
-    deps.createElement.mockImplementationOnce((file) => {
-      const element = createElement(file);
+    configureNextElement((element) => {
       element.play.mockImplementationOnce(
         () =>
           new Promise<void>((_, fail) => {
             reject = fail;
           }),
       );
-      return element;
     });
     player.playMusicImmediate(MUSIC_KEYS.MENU);
     if (action === "pause") player.pauseAllMusic();
@@ -97,11 +100,8 @@ it.each(["pause", "reset", "replace", "retry", "invalidate"] as const)(
 );
 
 it("reports a current blocked attempt and allows the same preview to retry", async () => {
-  const createElement = deps.createElement.getMockImplementation()!;
-  deps.createElement.mockImplementationOnce((file) => {
-    const element = createElement(file);
+  configureNextElement((element) => {
     element.play.mockRejectedValueOnce(new Error("blocked"));
-    return element;
   });
   player.previewBossMusic(MUSIC_KEYS.BOSS_FORGE_GOLEM);
   await Promise.resolve();
@@ -112,13 +112,10 @@ it("reports a current blocked attempt and allows the same preview to retry", asy
 });
 
 it("keeps synchronous music playback failures nonfatal and retries the cached track", () => {
-  const createElement = deps.createElement.getMockImplementation()!;
-  deps.createElement.mockImplementationOnce((file) => {
-    const element = createElement(file);
+  configureNextElement((element) => {
     element.play.mockImplementationOnce(() => {
       throw new Error("Audio playback failed");
     });
-    return element;
   });
   expect(() => player.playMusicImmediate(MUSIC_KEYS.MENU)).not.toThrow();
   const menu = elements.at(-1)!;
@@ -454,11 +451,8 @@ it("reports the active media clock through transitions, pause, loops, and invali
 });
 
 it("retries a blocked outgoing track when its pending switch is reversed", async () => {
-  const createElement = deps.createElement.getMockImplementation()!;
-  deps.createElement.mockImplementationOnce((file) => {
-    const element = createElement(file);
+  configureNextElement((element) => {
     element.play.mockRejectedValueOnce(new Error("blocked"));
-    return element;
   });
   player.playMusicImmediate(MUSIC_KEYS.MENU);
   await Promise.resolve();
