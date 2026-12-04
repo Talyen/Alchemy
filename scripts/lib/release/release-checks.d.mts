@@ -6,4 +6,6 @@ export function verifyWindowsExecutableArchitecture(executable: string): void;
 
 export function verifyReleaseVersionTag(tag: string, version: string): string;
 
+export function verifyArchiveSecrets(archivePath: string, environment: NodeJS.ProcessEnv): void;
+
 export function verifyDesktopPackage(): Promise<void>;
