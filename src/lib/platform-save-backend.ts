@@ -167,16 +167,23 @@ async function writeDesktopSave(
   cloudSyncEnabled: boolean,
 ): Promise<SaveBackendWriteResult> {
   const slot = key === SAVE_RECOVERY_KEY ? "recovery" : undefined;
-  const localWritten = await desktop.writeSave(value, slot);
+  let localResult: SaveBackendWriteResult;
+  try {
+    localResult = (await desktop.writeSave(value, slot))
+      ? { ok: true }
+      : { ok: false, error: new Error("Failed to write desktop save file") };
+  } catch (error) {
+    localResult = { ok: false, error };
+  }
   // Recovery may still be mirrored after a local failure; the primary slot
   // must remain local-first. Neither Cloud result changes local write success.
-  if ((cloudSyncEnabled || desktop.steamIsCloudEnabled) && (localWritten || slot === "recovery")) {
+  if ((cloudSyncEnabled || desktop.steamIsCloudEnabled) && (localResult.ok || slot === "recovery")) {
     cloudMirror(desktop).enqueue(
       slot ?? "primary",
       () => desktop.steamCloudWrite?.(value, slot) ?? Promise.resolve(false),
     );
   }
-  return localWritten ? { ok: true } : { ok: false, error: new Error("Failed to write desktop save file") };
+  return localResult;
 }
 
 async function readDemoImportSource(): Promise<DemoImportSource> {

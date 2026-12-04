@@ -78,6 +78,13 @@ export function assertFrameDimensions(buffer, width, height) {
   )
     throw new Error(`Screenshot must contain native ${width}×${height} PNG pixels`);
 }
+export function musicAudioFilter(music, duration) {
+  const filters = ["aresample=48000", "asetpts=PTS-STARTPTS", `volume=${music.volume}`];
+  if (music.fadeIn > 0) filters.push(`afade=t=in:d=${music.fadeIn}`);
+  if (music.fadeOut > 0) filters.push(`afade=t=out:st=${Math.max(0, duration - music.fadeOut)}:d=${music.fadeOut}`);
+  return filters.join(",");
+}
+
 export function captureEncoderArgs(fps, policy = "lossless") {
   if (policy === "lossless") return ["-preset", "ultrafast", "-crf", "0", "-g", "1"];
   if (policy !== "bounded") throw new Error(`Unknown capture encoder policy: ${policy}`);

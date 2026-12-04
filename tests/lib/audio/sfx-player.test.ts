@@ -265,3 +265,11 @@ describe("cue ownership", () => {
     expect(failed.onerror).toBeNull();
   });
 });
+
+it("keeps newly started delayed ambience alive when the ambient pool is full", () => {
+  player.play("late", { delay: 1, trackForCleanup: false });
+  for (let i = 0; i < 32; i++) player.play("tone", { cooldownMs: 0, trackForCleanup: false });
+  vi.advanceTimersByTime(1000);
+  expect(elements.at(-1)?.removeAttribute).not.toHaveBeenCalled();
+  expect(elements[0]?.removeAttribute).toHaveBeenCalledWith("src");
+});

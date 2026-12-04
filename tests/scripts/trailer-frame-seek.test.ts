@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, it } from "vitest";
 import { serveSourceFrames } from "../../scripts/trailers/frame-server.mjs";
-import { captureEncoderArgs, ffmpegPath } from "../../scripts/trailers/media.mjs";
+import { captureEncoderArgs, ffmpegPath, musicAudioFilter } from "../../scripts/trailers/media.mjs";
 
 const ffmpeg = ffmpegPath();
 const available = spawnSync(ffmpeg, ["-version"], { stdio: "ignore" }).status === 0;
@@ -72,3 +72,24 @@ it.skipIf(!available)(
   },
   ciTimeout(25_000),
 );
+
+it.skipIf(!available)("keeps the opening audio sample at full gain when fades are disabled", () => {
+  const result = spawnSync(ffmpeg, [
+    "-v",
+    "error",
+    "-f",
+    "lavfi",
+    "-i",
+    "aevalsrc=0.5:s=48000:d=0.05",
+    "-af",
+    musicAudioFilter({ volume: 1, fadeIn: 0, fadeOut: 0 }, 0.05),
+    "-c:a",
+    "pcm_f32le",
+    "-f",
+    "f32le",
+    "pipe:1",
+  ]);
+  expect(result.status, result.stderr.toString()).toBe(0);
+  expect(result.stdout.readFloatLE(0)).toBeCloseTo(0.5);
+  expect(result.stdout.readFloatLE(result.stdout.length - 4)).toBeCloseTo(0.5);
+});

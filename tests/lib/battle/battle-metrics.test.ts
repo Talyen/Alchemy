@@ -101,3 +101,27 @@ describe("battle measurements", () => {
     ).toBeUndefined();
   });
 });
+
+it("only counts attacks and triggers attack riders on a damaging Chance branch", () => {
+  const card = makeEnemyTestCard({
+    effects: [
+      {
+        kind: "chance",
+        probability: 0.5,
+        successEffects: [{ kind: "damage", damageType: "physical", amount: 2 }],
+        failureEffects: [{ kind: "player-status", status: "block", amount: 1 }],
+      },
+    ],
+  });
+  const base = patchBattleState({
+    battleMetrics: metrics(),
+    flags: { enemyAttackDamageReduction: 1 },
+    enemyStatuses: { onAttackBleed: 2 },
+    rng: () => 0.99,
+  });
+  const result = applyEnemyAbility(base, card, []);
+  expect(result.enemyMitigation.block).toBe(base.enemyMitigation.block + 1);
+  expect(result.battleMetrics?.enemyAttackActions).toBe(0);
+  expect(result.enemyStatuses.onAttackBleed).toBe(2);
+  expect(result.flags.enemyAttackDamageReduction).toBe(1);
+});

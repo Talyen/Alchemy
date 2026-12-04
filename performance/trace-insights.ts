@@ -92,30 +92,6 @@ export function summarizeTrace(parsed: unknown, sample: FrameSampleRaw): TraceIn
     .map((gap): SlowFrameInsight => {
       const from = gap.startTime;
       const to = from + gap.duration;
-      const overlaps = slices.filter((slice) => slice.start < to && slice.end > from);
-      const boundaries = [
-        ...new Set([from, to, ...overlaps.flatMap((slice) => [Math.max(from, slice.start), Math.min(to, slice.end)])]),
-      ].sort((a, b) => a - b);
-      const work = new Map<string, SlowFrameInsight["work"][number]>();
-      let accounted = 0;
-      for (let i = 1; i < boundaries.length; i++) {
-        const left = boundaries[i - 1]!;
-        const right = boundaries[i]!;
-        const deepest = overlaps
-          .filter((slice) => slice.start <= left && slice.end >= right)
-          .sort((a, b) => a.end - a.start - (b.end - b.start))[0];
-        if (!deepest) continue;
-        const key = JSON.stringify([deepest.name, deepest.category, deepest.source]);
-        const entry = work.get(key) ?? {
-          name: deepest.name,
-          category: deepest.category,
-          source: deepest.source,
-          selfMs: 0,
-        };
-        entry.selfMs += right - left;
-        accounted += right - left;
-        work.set(key, entry);
-      }
       return {
         timeMs: from,
         gapMs: gap.duration,
@@ -125,11 +101,59 @@ export function summarizeTrace(parsed: unknown, sample: FrameSampleRaw): TraceIn
             ...sample.phaseMarks.filter((mark) => mark.time > from && mark.time < to).map((mark) => mark.phase),
           ]),
         ],
-        work: [...work.values()].sort((a, b) => b.selfMs - a.selfMs),
-        unaccountedMs: Math.max(0, gap.duration - accounted),
+        ...attributeFrame(slices, from, to, gap.duration),
       };
     });
   return { status: "available", slowFrames };
+}
+
+function attributeFrame(slices: Slice[], from: number, to: number, duration: number) {
+  // Stable sort keeps the original trace order for equally long slices, even when clipped by the frame.
+  const ranked = slices
+    .filter((slice) => slice.start < to && slice.end > from)
+    .sort((a, b) => a.end - a.start - (b.end - b.start));
+  const boundaries = ranked
+    .flatMap((slice, rank) => [
+      { time: Math.max(from, slice.start), rank, active: true },
+      { time: Math.min(to, slice.end), rank, active: false },
+    ])
+    .sort((a, b) => a.time - b.time);
+
+  // Leaves hold active ranks. Each parent holds the smaller of its two children,
+  // so the root identifies the shortest active slice in a single lookup.
+  const tree = new Uint32Array(2 * ranked.length).fill(ranked.length);
+  const work = new Map<string, SlowFrameInsight["work"][number]>();
+  let accounted = 0;
+  let previous = from;
+  for (const { time, rank, active } of boundaries) {
+    if (time > previous) {
+      const deepest = ranked[tree[1]!];
+      if (deepest) {
+        const key = JSON.stringify([deepest.name, deepest.category, deepest.source]);
+        const entry = work.get(key) ?? {
+          name: deepest.name,
+          category: deepest.category,
+          source: deepest.source,
+          selfMs: 0,
+        };
+        entry.selfMs += time - previous;
+        accounted += time - previous;
+        work.set(key, entry);
+      }
+      previous = time;
+    }
+
+    let node = ranked.length + rank;
+    tree[node] = active ? rank : ranked.length;
+    while (node > 1) {
+      node = Math.floor(node / 2);
+      tree[node] = Math.min(tree[2 * node]!, tree[2 * node + 1]!);
+    }
+  }
+  return {
+    work: [...work.values()].sort((a, b) => b.selfMs - a.selfMs),
+    unaccountedMs: Math.max(0, duration - accounted),
+  };
 }
 
 function classify(name: string, category: string): string {

@@ -43,7 +43,7 @@ function applyGearBurnBleedMirrorLeech(
   if (state.gearEffects.burnBleedMirrorAndLeech <= 0 || actualDamage <= 0) return state;
   let nextState = state;
   if (rollPercent(BURN_BLEED_MIRROR_CHANCE_PERCENT, getBattleRng(nextState))) {
-    nextState = addEnemyStatus(nextState, mirrorTarget, actualDamage, { combatTexts });
+    nextState = addEnemyStatus(nextState, mirrorTarget, actualDamage, { combatTexts, attackBuildup: false });
     const added = nextState.enemyStatuses[mirrorTarget] - state.enemyStatuses[mirrorTarget];
     if (added > 0) {
       emitMultiplyText(combatTexts, "enemy", mirrorTarget, added);

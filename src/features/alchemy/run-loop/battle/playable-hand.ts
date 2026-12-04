@@ -16,6 +16,14 @@ export function handHasPlayableCard(state: BattleSnapshot, options: CardPlayOpti
   return state.hand.some((card, index) => card && canPlayCard(state, card, index, options));
 }
 
+function canAutoplayCard(state: BattleSnapshot, card: BattleCard, index: number, options: CardPlayOptions): boolean {
+  return canPlayCard(state, card, index, options) && !hasPotentialLethalSelfCost(card, state);
+}
+
+export function handHasAutoplayCard(state: BattleSnapshot): boolean {
+  return state.hand.some((card, index) => card && canAutoplayCard(state, card, index, PLAYABLE_HAND_OPTIONS));
+}
+
 /**
  * Greedy autoplay pick: highest effective-damage score wins, with ties going
  * to the leftmost card. At half health or below, the pick is restricted to
@@ -33,7 +41,7 @@ export function findBestPlayableHandCard(
   for (let index = 0; index < state.hand.length; index++) {
     const card = state.hand[index];
     if (!card) continue;
-    if (!canPlayCard(state, card, index, options) || hasPotentialLethalSelfCost(card, state)) continue;
+    if (!canAutoplayCard(state, card, index, options)) continue;
     const defensive = seekDefense && getImmediateDefense(card, state) > 0;
     if (hasDefense && !defensive) continue;
     const score = getEffectiveDamageScore(card, state);

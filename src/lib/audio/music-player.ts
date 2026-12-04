@@ -301,7 +301,6 @@ export function createMusicPlayer(deps: MusicPlayerDependencies) {
    * playMusic() clears the preview, so the key is set after the switch.
    */
   function previewBossMusic(key: string): void {
-    if (bossPreviewKey === key && !isMusicPaused()) return;
     if (!Object.hasOwn(MUSIC_CATALOG, key)) return;
     playMusic(key);
     bossPreviewKey = key;
