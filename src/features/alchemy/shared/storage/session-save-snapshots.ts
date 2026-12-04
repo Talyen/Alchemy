@@ -1,6 +1,6 @@
 import { logStorageFailure } from "@/lib/storage-logging";
 import type { ProgressCompletion } from "./progress-completion";
-import type { SaveWriteOutcome } from "./save-operation-queue";
+import type { SaveWriteInput, SaveWriteOutcome } from "./save-operation-queue";
 
 interface SnapshotWriteAdmission {
   readonly validate: () => "skipped" | "superseded" | undefined;
@@ -16,7 +16,7 @@ export class SessionSaveSnapshots {
       epoch: number;
       restoreVersion: number;
       sequence: number;
-      contents: string;
+      contents: string | undefined;
     }
   >();
   private epoch = 0;
@@ -25,13 +25,13 @@ export class SessionSaveSnapshots {
 
   constructor(private readonly progress: ProgressCompletion) {}
 
-  capture<T extends object>(snapshot: T, revision: number): T {
+  capture<T extends SaveWriteInput>(snapshot: T, revision: number): T {
     this.receipts.set(snapshot, {
       token: this.progress.token(revision),
       epoch: this.epoch,
       restoreVersion: this.progress.readRestoreVersion(),
       sequence: ++this.sequence,
-      contents: JSON.stringify(snapshot),
+      contents: typeof snapshot === "function" ? undefined : JSON.stringify(snapshot),
     });
     return snapshot;
   }
@@ -47,7 +47,7 @@ export class SessionSaveSnapshots {
       receipt.epoch !== this.epoch || receipt.restoreVersion !== this.progress.readRestoreVersion();
     if (cancelled()) return "skipped";
     try {
-      if (receipt.contents !== JSON.stringify(snapshot)) return this.reject();
+      if (typeof snapshot !== "function" && receipt.contents !== JSON.stringify(snapshot)) return this.reject();
     } catch {
       return this.reject();
     }

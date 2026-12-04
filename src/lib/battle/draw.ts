@@ -63,7 +63,9 @@ function refillDeck(
 }
 
 /** Keep offered recovery instances in discard until the player can choose. */
-export function reservedDiscardUids(state: BattleState): ReadonlySet<number> | undefined {
+export function reservedDiscardUids(
+  state: Pick<BattleState, "flags" | "queuedDiscardChoices" | "wishOptions">,
+): ReadonlySet<number> | undefined {
   if (!state.flags.recoveringDiscard && state.queuedDiscardChoices.length === 0) return;
   const reserved = new Set(state.queuedDiscardChoices.flat());
   if (state.flags.recoveringDiscard) {
@@ -227,6 +229,15 @@ export function applyDrawResult(
     combatTexts,
     feedback,
   );
+}
+
+export function canDrawKeywordCard(
+  state: Pick<BattleState, "deck" | "discard" | "flags" | "queuedDiscardChoices" | "wishOptions">,
+  keyword: string,
+): boolean {
+  if (state.deck.length > 0) return state.deck.some((card) => cardHasKeyword(card, keyword));
+  const reserved = reservedDiscardUids(state);
+  return state.discard.some((card) => canDrawFromDiscard(card, reserved) && cardHasKeyword(card, keyword));
 }
 
 export function drawKeywordCard(

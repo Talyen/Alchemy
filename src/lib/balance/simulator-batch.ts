@@ -54,7 +54,7 @@ export function simulateWinSeries(config: BalanceBatchConfig): WinSeries {
   let wins = 0;
   let totalTurns = 0;
   for (let index = 0; index < config.iterations; index += 1) {
-    const result = simulateBattle({ ...config, seed: baseSeed + index, trackAnomalies: false, trackMetrics: false });
+    const result = simulateBattle({ ...config, seed: baseSeed + index }, "outcome");
     turns[index] = result.turns;
     totalTurns += result.turns;
     if (result.outcome === "win") {

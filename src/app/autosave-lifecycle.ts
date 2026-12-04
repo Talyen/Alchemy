@@ -67,9 +67,9 @@ export function createAlchemyAutosaveLifecycle(
     // Check before snapshotting: clean exit events do no work. Build before
     // submission so a snapshot failure cannot leave a revision waiting for a write.
     if (!scheduler.canSubmit(terminal)) return;
-    let save;
+    let submitSave;
     try {
-      save = persistence.snapshot();
+      submitSave = persistence.prepareWrite();
     } catch (error) {
       logStorageFailure("Autosave snapshot could not be built", error);
       scheduler.failSnapshot(runtimeClock.now(), terminal);
@@ -87,7 +87,7 @@ export function createAlchemyAutosaveLifecycle(
       // after failure the existing timer may predate the cooldown, so reschedule.
       else if (action === "schedule" && (outcome !== "saved" || cancelScheduledSave === null)) schedule();
     };
-    const outcome = terminal ? persistence.writeOnExit(save) : persistence.write(save);
+    const outcome = submitSave(terminal ? "exit" : "normal");
     pendingWrite = outcome.then(complete);
   };
 

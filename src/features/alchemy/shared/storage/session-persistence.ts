@@ -24,7 +24,7 @@ import {
   subscribeSaveWriteFailure,
   waitForPendingSaveWrites,
 } from "./io";
-import { buildAlchemySaveDataFromStores, subscribeAlchemyPersistence } from "./persistence";
+import { buildAlchemySaveDataFromStores, prepareSessionSaveWrite, subscribeAlchemyPersistence } from "./persistence";
 import { configureAlchemySaveBackend } from "./bootstrap-save-state";
 import type { SaveBackend } from "@/lib/platform-save-backend";
 import type { SaveLoadState, SaveRestoreAction } from "./save-candidates";
@@ -45,6 +45,7 @@ export interface SessionPersistence {
   readonly checkpoint: () => Promise<SaveWriteOutcome>;
   readonly retryProgress: () => void;
   readonly afterProgressSaved: (run: () => void) => void;
+  readonly prepareWrite: () => (mode: "normal" | "exit") => Promise<SaveWriteOutcome>;
   readonly snapshot: () => UnstampedSaveData;
   readonly restore: (save: UnstampedSaveData, options?: SessionPersistenceRestoreOptions) => boolean;
   readonly configure: (backend: SaveBackend) => void;
@@ -71,10 +72,11 @@ export function snapshotSessionSave(gameSession: GameSession) {
 export function createSessionPersistence(gameSession: GameSession): SessionPersistence {
   const progress = sessionProgressCompletion(gameSession);
   const snapshot = () => snapshotSessionSave(gameSession);
+  const prepareWrite = () => prepareSessionSaveWrite(gameSession);
   const checkpoint = () => {
     markSessionProgress(gameSession, true);
     try {
-      return saveAlchemySaveData(snapshot(), gameSession);
+      return prepareWrite()("normal");
     } catch (error) {
       logStorageFailure("Progress snapshot could not be built", error);
       return Promise.resolve("failed" as const);
@@ -82,6 +84,7 @@ export function createSessionPersistence(gameSession: GameSession): SessionPersi
   };
   return bindSessionCapabilities(gameSession, {
     snapshot,
+    prepareWrite,
     readProgress: progress.read,
     subscribeProgress: (listener) => registerSessionCleanup(gameSession, progress.subscribe(listener)),
     trackProgress: (retry) => {

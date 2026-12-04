@@ -67,7 +67,7 @@ describe("useAlchemyAutosaveFromStores", () => {
 
   it("backs off snapshot failures and saves the latest progress after recovery", async () => {
     const { write, writeSync } = installBackend();
-    const snapshot = vi.spyOn(savePersistence, "buildAlchemySaveDataFromStores").mockImplementation(() => {
+    const snapshot = vi.spyOn(savePersistence, "prepareSessionSaveWrite").mockImplementation(() => {
       throw new Error("snapshot failed");
     });
     renderHook(() => useAlchemyAutosaveFromStores());

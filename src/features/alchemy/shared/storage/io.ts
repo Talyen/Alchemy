@@ -2,7 +2,7 @@ import type { SaveBackend } from "@/lib/platform-save-backend";
 import type { GameSession } from "../stores/session/game-session-types";
 import { sessionRuntime } from "../stores/session/session-runtime";
 import type { UnstampedSaveData } from "./types";
-import type { SaveStorageEvent } from "./save-operation-queue";
+import type { SaveStorageEvent, SaveWriteInput } from "./save-operation-queue";
 
 export type PersistenceInterruption = SaveStorageEvent | "restored";
 
@@ -49,7 +49,7 @@ export function waitForPendingSaveWrites(gameSession: GameSession) {
 export function loadAlchemySaveState(gameSession: GameSession) {
   return sessionRuntime(gameSession).io.loadAlchemySaveState();
 }
-function writeSessionSnapshot(data: UnstampedSaveData, gameSession: GameSession, mode: "normal" | "exit") {
+export function writeSessionSnapshot(data: SaveWriteInput, gameSession: GameSession, mode: "normal" | "exit") {
   const runtime = sessionRuntime(gameSession);
   const admission = runtime.saveSnapshots.prepare(data);
   if (typeof admission === "string") return Promise.resolve(admission);

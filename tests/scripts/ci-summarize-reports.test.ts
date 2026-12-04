@@ -338,12 +338,14 @@ describe("current-run pointer", () => {
     const evidence = path.join(root, "reports/evidence.md");
     fs.mkdirSync(path.dirname(evidence), { recursive: true });
     fs.writeFileSync(evidence, "failure");
+    const detail = path.join(root, "reports/detail.md");
+    fs.writeFileSync(detail, "details");
     writeCurrentRun({
       rootDir: root,
       runId: "older-run",
       status: "failed",
       command: "vitest",
-      artifacts: [{ path: evidence, role: "primary" }],
+      artifacts: [evidence, detail],
       summary: "save test failed",
     });
     writeCurrentRun({
@@ -355,11 +357,14 @@ describe("current-run pointer", () => {
     });
 
     expect(parseShowRunsArgs(["--last", "1", "--status", "failed"])).toEqual({ last: 1, status: "failed" });
+    expect(() => parseShowRunsArgs(["--status"])).toThrow("--status requires a value");
     const failed = readRecentRuns(root, { last: 1, status: "failed" });
     expect(failed).toHaveLength(1);
     expect(formatRecentRun(root, failed[0] ?? {})).toContain("evidence available");
     expect(formatRecentRun(root, failed[0] ?? {})).toContain("reports/evidence.md");
     fs.unlinkSync(evidence);
+    expect(formatRecentRun(root, failed[0] ?? {})).toContain("1/2 primary files available; reports/detail.md");
+    fs.unlinkSync(detail);
     expect(formatRecentRun(root, failed[0] ?? {})).toContain("evidence pruned/missing");
     expect(formatRecentRun(root, failed[0] ?? {})).toContain("reports/evidence.md");
   });

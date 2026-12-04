@@ -6,7 +6,12 @@ import { logStorageFailure } from "@/lib/storage-logging";
 import { createDefaultSaveData } from "./defaults";
 import { prepareDemoProgressImport } from "./demo-progress-import";
 import { selectSaveCandidates, type SaveLoadState } from "./save-candidates";
-import { SaveOperationQueue, type SaveStorageEvent, type SaveWriteOutcome } from "./save-operation-queue";
+import {
+  SaveOperationQueue,
+  type SaveStorageEvent,
+  type SaveWriteInput,
+  type SaveWriteOutcome,
+} from "./save-operation-queue";
 import type { SaveData, UnstampedSaveData } from "./types";
 
 /** Capture transport methods without freezing the caller's adapter or losing its receiver. */
@@ -215,7 +220,7 @@ export class SaveStorage {
   }
 
   async save(
-    data: UnstampedSaveData,
+    data: SaveWriteInput,
     validate: () => SaveWriteOutcome | undefined = () => undefined,
   ): Promise<SaveWriteOutcome> {
     return await this.queue.enqueue(data, async (snapshot) => validate() ?? this.writeSaveSnapshot(snapshot));
@@ -230,7 +235,7 @@ export class SaveStorage {
    * in-flight async write cannot land after the exit snapshot.
    */
   async saveForExit(
-    data: UnstampedSaveData,
+    data: SaveWriteInput,
     validate: () => SaveWriteOutcome | undefined = () => undefined,
   ): Promise<SaveWriteOutcome> {
     const invalid = validate();
@@ -240,7 +245,7 @@ export class SaveStorage {
     // synchronous fast path must not bypass that decision, even during exit.
     if (this.queue.isLoadPending) return this.save(data, validate);
     if (this.writeKeys.length === 0) return "failed";
-    const serialized = this.trySerializeSaveSnapshot(data, " during page exit");
+    const serialized = this.trySerializeSaveSnapshot(typeof data === "function" ? data() : data, " during page exit");
     if (serialized === null) return "failed";
     for (const key of this.writeKeys) {
       const failure =

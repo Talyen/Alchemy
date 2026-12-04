@@ -2,6 +2,9 @@ import { createNotificationChannel } from "../stores/session/notification-channe
 import type { UnstampedSaveData } from "./types";
 import { logStorageFailure } from "@/lib/storage-logging";
 
+/** A private capture supplies the same detached payload directly to sync exit and queued writes. */
+export type SaveWriteInput = UnstampedSaveData | (() => UnstampedSaveData);
+
 export type SaveWriteOutcome = "saved" | "failed" | "skipped" | "superseded";
 export type SaveStorageEvent = "clear-started" | "clear-failed" | "cleared" | "writes-disabled";
 
@@ -72,7 +75,7 @@ export class SaveOperationQueue {
   readonly subscribeEvents = this.events.subscribe;
 
   enqueue(
-    data: UnstampedSaveData,
+    data: SaveWriteInput,
     write: (data: UnstampedSaveData) => Promise<SaveWriteOutcome>,
   ): Promise<SaveWriteOutcome> {
     if (this.writesDisabled || this.isClearPending) {
@@ -82,7 +85,7 @@ export class SaveOperationQueue {
     // enqueue. Invalid snapshots fail asynchronously like ordinary write failures.
     let owned: UnstampedSaveData;
     try {
-      owned = structuredClone(data);
+      owned = typeof data === "function" ? data() : structuredClone(data);
     } catch (error) {
       logStorageFailure("Save snapshot could not be cloned", error);
       return Promise.resolve("failed");

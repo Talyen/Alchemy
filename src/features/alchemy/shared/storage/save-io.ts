@@ -5,8 +5,7 @@ import { logStorageFailure } from "@/lib/storage-logging";
 import { createDefaultSaveData } from "./defaults";
 import type { SaveLoadState } from "./save-candidates";
 import { SaveStorage } from "./save-storage";
-import type { SaveStorageEvent, SaveWriteOutcome } from "./save-operation-queue";
-import type { UnstampedSaveData } from "./types";
+import type { SaveStorageEvent, SaveWriteInput, SaveWriteOutcome } from "./save-operation-queue";
 
 export function createSaveIo(
   backend?: SaveBackend,
@@ -74,7 +73,7 @@ export function createSaveIo(
   }
 
   function writeSnapshot(
-    data: UnstampedSaveData,
+    data: SaveWriteInput,
     mode: "normal" | "exit",
     complete: (outcome: SaveWriteOutcome) => SaveWriteOutcome = (outcome) => outcome,
     validate: () => SaveWriteOutcome | undefined = () => undefined,

@@ -28,6 +28,23 @@ export function runGit(rootDir, args, { uncached = true, stdio } = {}) {
   });
 }
 
+/** Read both Git status columns and both names of renames/copies without refreshing the index. */
+export function readGitStatus(rootDir) {
+  const result = runGit(rootDir, ["--no-optional-locks", "status", "--porcelain=v1", "-z", "--untracked-files=all"]);
+  if (result.status !== 0) throw new Error(`Could not inspect Git status: ${result.error?.message ?? result.stderr}`);
+  const fields = result.stdout.split("\0");
+  const entries = [];
+  for (let index = 0; index < fields.length; index++) {
+    const field = fields[index];
+    if (!field) continue;
+    const status = field.slice(0, 2);
+    const file = field.slice(3);
+    const from = /[RC]/u.test(status) ? fields[++index] : undefined;
+    entries.push({ status, file, from });
+  }
+  return entries;
+}
+
 /**
  * Single repo-relative path owner. Resolves `file` against `rootDir` with
  * forward slashes; the root itself maps to `"."`. Outside paths throw unless

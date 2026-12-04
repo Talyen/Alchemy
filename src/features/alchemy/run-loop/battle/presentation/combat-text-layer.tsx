@@ -4,7 +4,7 @@ import type { BattleRefs, CardRect, CombatTextBurst, ReactionAnnouncement } from
 import { getBattleSceneLocalRect, viewportRectToBattleSceneRect, type BattleSceneLocalRect } from "../controller-utils";
 import { useStore } from "zustand";
 import type { BattlePresentationStore } from "../battle-presentation-store";
-import { updateStatusFeedbackVisibility, visibleCombatStatusKeys } from "./combat-status-feedback";
+import { updateStatusFeedbackVisibility } from "./combat-status-feedback";
 
 export function CombatTextLayer({ refs, presentation }: { refs: BattleRefs; presentation: BattlePresentationStore }) {
   const bursts = useStore(presentation, (state) => state.floatingCombatBursts);
@@ -40,11 +40,9 @@ export function CombatTextLayer({ refs, presentation }: { refs: BattleRefs; pres
       const sceneRect = scene?.isConnected ? getBattleSceneLocalRect(scene) : null;
       const nextPlayer = playerActive ? measureAnchor(playerPanelRef.current, sceneRect) : null;
       const nextEnemy = enemyActive ? measureAnchor(enemyPanelRef.current, sceneRect) : null;
-      const visibleStatuses = visibleCombatStatusKeys(scene);
+      updateStatusFeedbackVisibility(scene, playerLayerRef.current, enemyLayerRef.current);
       previousPlayer = positionLayer(playerLayerRef.current, nextPlayer, previousPlayer);
       previousEnemy = positionLayer(enemyLayerRef.current, nextEnemy, previousEnemy);
-      updateStatusFeedbackVisibility(playerLayerRef.current, visibleStatuses);
-      updateStatusFeedbackVisibility(enemyLayerRef.current, visibleStatuses);
       frame = requestAnimationFrame(measure);
     };
     measure();
@@ -56,9 +54,7 @@ export function CombatTextLayer({ refs, presentation }: { refs: BattleRefs; pres
   // New receipts can arrive while both geometry loops are already active. Resolve
   // their row visibility before the next paint, rather than flashing one corner frame.
   useLayoutEffect(() => {
-    const visible = visibleCombatStatusKeys(battleSceneRef.current);
-    updateStatusFeedbackVisibility(playerLayerRef.current, visible);
-    updateStatusFeedbackVisibility(enemyLayerRef.current, visible);
+    updateStatusFeedbackVisibility(battleSceneRef.current, playerLayerRef.current, enemyLayerRef.current);
   }, [bursts, battleSceneRef]);
 
   return (

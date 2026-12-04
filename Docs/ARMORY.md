@@ -241,9 +241,13 @@ Trinket effects snapshot the same way via `computeTrinketManifest` (`src/lib/tri
 ### Affix rules
 
 [Affix rows](../src/lib/gear/affix-rows.ts) own names, triggers, magnitudes, roll
-ranges, affinities and slot eligibility. `uniqueOnly`, not a fixed roll value,
-restricts an affix to Uniques. Shared validation requires ordinary affixes to be
-reachable on Basic/Astral Gear, including Mana-affinity Wish effects such as Fateful.
+ranges, keywords and whether an affix is offensive or defensive. The
+[base item](../src/lib/gear/base-items.ts) determines which aspects it can roll.
+Weapons and offensive off-hand items roll offensive affixes, body armor rolls
+defensive affixes, and shields and accessories can roll both. Random affixes must
+also match an item affinity. `uniqueOnly` reserves an affix for Uniques.
+Content validation checks that each ordinary affix is reachable on Basic or
+Astral Gear, including Mana-affinity Wish effects such as Fateful.
 
 Typed rows derive `GearEffectManifest`, defaults and effect keys. Keys ending in
 `Chances` retain independent roll lists. Deepwell keeps the strongest roll. Other effects

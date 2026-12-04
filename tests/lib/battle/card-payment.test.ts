@@ -163,3 +163,18 @@ describe("card payment", () => {
     expect(computeCardPayment(state, card)).toMatchObject({ affordable: true });
   });
 });
+
+it("spends Quickdraw on the first Archery card when Homestead waives its remaining cost", () => {
+  const card = makeTestCard({ cost: 2, tags: ["archery"] });
+  const state = patchBattleState({
+    mana: 2,
+    hand: [card],
+    encounterBenefits: ["quickdraw"],
+    talentEffects: { homesteadFreeManaChance: 100 },
+    rng: () => 0,
+  });
+  const result = playBattleCardResolved(state, card.id, 0).state;
+  expect(result.mana).toBe(2);
+  expect(result.flags.encounterArcheryUsed).toBe(true);
+  expect(computeCardPayment(result, card).effectiveCost).toBe(2);
+});

@@ -464,7 +464,7 @@ owns operation lanes, fallback writes, exit flushing and deletion ordering.
 
 The [persistence ownership map](./ARCHITECTURE.md#persistence-ownership) separates schemas and repair, session codecs, and storage transport. `shared/stores/persistence/settings-codec.ts` owns settings field selection and hydration; `shared/stores/session/settings-state.ts` owns live settings and notifications.
 
-`buildAlchemySaveDataFromStores(session)` owns complete snapshot construction.
+`persistence.ts` builds both public snapshots and private autosave captures.
 It derives the active activity and permanent fields from the current session,
 then detaches the whole payload; callers cannot supply a stale run or omit a
 live one. `SessionSaveSnapshots` owns session-local snapshot provenance and submission
@@ -477,8 +477,11 @@ and exit saves use that same boundary.
 ### Snapshot admission
 
 A snapshot can be written through another adapter for the same session. Each
-receipt binds its contents, career generation, gameplay revision, and capture
-sequence. Capture sequence orders settings-only snapshots as well as gameplay.
+receipt binds the career generation, gameplay revision, and capture sequence.
+Caller-visible snapshots also bind their serialized contents and are copied on queue
+admission. Autosaves and checkpoints capture a private submit function, so the queue
+can take their privately captured payload directly. Capture sequence orders
+settings-only snapshots as well as gameplay.
 A submission older than the newest admitted snapshot returns `superseded` without
 writing; a snapshot retained across restore, clear, backend replacement, or write
 protection returns `skipped`. Foreign or edited payloads return `failed` before

@@ -1,8 +1,6 @@
 // Shared git helpers for release and patch notes.
 import { execFileSync } from "node:child_process";
 
-const FIELD_SEPARATOR = "\x1f";
-const RECORD_SEPARATOR = "\x1e";
 const GIT_LOG_MAX_BUFFER = 16 * 1024 * 1024;
 
 export const SEMVER_RE = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/u;
@@ -20,13 +18,15 @@ export function assertValidTag(tag) {
 
 function nearestVersionTag(root, revision) {
   try {
-    return (
-      execFileSync("git", ["describe", "--tags", "--match", "v[0-9]*", "--abbrev=0", revision], {
-        cwd: root,
-        stdio: ["ignore", "pipe", "ignore"],
-        encoding: "utf8",
-      }).trim() || null
-    );
+    const excludes = [];
+    while (true) {
+      const tag = execFileSync(
+        "git", ["describe", "--tags", "--match", "v[0-9]*", ...excludes, "--abbrev=0", revision],
+        { cwd: root, stdio: ["ignore", "pipe", "ignore"], encoding: "utf8" },
+      ).trim();
+      if (!tag || SEMVER_RE.test(tag.slice(1))) return tag || null;
+      excludes.push("--exclude", tag);
+    }
   } catch {
     return null;
   }
@@ -52,28 +52,6 @@ export function resolvePatchNoteRange(root, releaseTag) {
   return { since: previousVersionTag(root, current), until: current };
 }
 
-function parseCommitRecord(record) {
-  const firstSep = record.indexOf(FIELD_SEPARATOR);
-  if (firstSep === -1) {
-    return { subject: record.trim(), body: "", files: [] };
-  }
-
-  const subject = record.slice(0, firstSep).trim();
-  const rest = record.slice(firstSep + 1);
-  const secondSep = rest.indexOf(FIELD_SEPARATOR);
-  if (secondSep === -1) {
-    return { subject, body: rest.trim(), files: [] };
-  }
-
-  const body = rest.slice(0, secondSep).trim();
-  const files = rest
-    .slice(secondSep + 1)
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
-  return { subject, body, files };
-}
-
 export function getCommitsSinceTag(root, tag, options = {}) {
   const until = options.until ?? "HEAD";
   assertValidTag(until);
@@ -83,7 +61,7 @@ export function getCommitsSinceTag(root, tag, options = {}) {
   try {
     output = execFileSync(
       "git",
-      ["log", range, "--no-merges", "--pretty=format:%x1e%s%x1f%b%x1f", "--name-only", "--"],
+      ["log", range, "--no-merges", "-z", "--format=%x00%s%x00%b", "--name-only", "--"],
       {
         cwd: root,
         stdio: ["ignore", "pipe", "ignore"],
@@ -94,11 +72,20 @@ export function getCommitsSinceTag(root, tag, options = {}) {
     return null;
   }
 
-  if (!output.trim()) return [];
-
-  return output
-    .split(RECORD_SEPARATOR)
-    .map((record) => record.trim())
-    .filter(Boolean)
-    .map(parseCommitRecord);
+  // Each commit starts with an empty field. Git adds one newline before
+  // its first path; NUL terminators keep quoted characters and whitespace unambiguous.
+  const fields = output.split("\0");
+  const commits = [];
+  for (let i = 0; i < fields.length - 1;) {
+    i++; // commit marker
+    const subject = fields[i++];
+    const body = fields[i++].trim();
+    const files = [];
+    while (fields[i]) {
+      const file = fields[i++];
+      files.push(files.length ? file : file.replace(/^\n/u, ""));
+    }
+    commits.push({ subject, body, files });
+  }
+  return commits;
 }

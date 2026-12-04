@@ -181,7 +181,13 @@ function runSimTurn(
   return { state: resolution.state, turns: resolution.frames.length };
 }
 
-function buildSimBattleConfig(config: BattleSimulationConfig, rng: () => number, enemy: BestiaryEntry, seed: number) {
+function buildSimBattleConfig(
+  config: BattleSimulationConfig,
+  rng: () => number,
+  enemy: BestiaryEntry,
+  seed: number,
+  trackEnemyMetrics: boolean,
+) {
   const playerDeck = config.deck ?? getStartingDeck(config.characterId);
   const preset = config.talentPreset ?? "early";
   const loadout = resolveSimLoadout({
@@ -202,7 +208,7 @@ function buildSimBattleConfig(config: BattleSimulationConfig, rng: () => number,
   return {
     opening: resolveBattleStart(
       {
-        trackMetrics: true,
+        trackMetrics: trackEnemyMetrics,
         runDeck: playerDeck,
         gold,
         totalRooms: config.depth ?? 0,
@@ -228,7 +234,14 @@ const EMPTY_ANOMALIES_SENTINEL: BattleAnomalies = Object.freeze(createEmptyAnoma
 // do not mutate. Callers needing a mutable map must copy first.
 const EMPTY_CARDS_RECORD: Readonly<Record<string, number>> = Object.freeze({});
 
-export function simulateBattle(config: BattleSimulationConfig): BattleSimulationResult {
+type BattleOutcomeAndTurns = Pick<BattleSimulationResult, "outcome" | "turns">;
+
+export function simulateBattle(config: BattleSimulationConfig, resultMode: "outcome"): BattleOutcomeAndTurns;
+export function simulateBattle(config: BattleSimulationConfig): BattleSimulationResult;
+export function simulateBattle(
+  config: BattleSimulationConfig,
+  resultMode: "detailed" | "outcome" = "detailed",
+): BattleSimulationResult | BattleOutcomeAndTurns {
   const seed = config.seed ?? DEFAULT_SEED;
   const policy = config.policy ?? DEFAULT_POLICY;
   const rng = createRunStateRng(createRunRngState(seed), "world");
@@ -237,11 +250,17 @@ export function simulateBattle(config: BattleSimulationConfig): BattleSimulation
   const enemy = isEnemyId(config.enemyId) ? enemyById[config.enemyId] : undefined;
   if (!enemy) throw new Error(`Unknown enemy id: ${config.enemyId}`);
 
-  const { opening, playerMaxHealth, trinketIds, startingGold } = buildSimBattleConfig(config, rng, enemy, seed);
+  const { opening, playerMaxHealth, trinketIds, startingGold } = buildSimBattleConfig(
+    config,
+    rng,
+    enemy,
+    seed,
+    resultMode === "detailed",
+  );
   const maxTurns = config.maxTurns ?? DEFAULT_MAX_TURNS;
-  const trackMetrics = config.trackMetrics !== false;
+  const trackMetrics = resultMode === "detailed" && config.trackMetrics !== false;
   const cardsPlayed: Record<string, number> | null = trackMetrics ? {} : null;
-  const anomalies = config.trackAnomalies !== false ? createEmptyAnomalies() : null;
+  const anomalies = resultMode === "detailed" && config.trackAnomalies !== false ? createEmptyAnomalies() : null;
   const tracking: SimulationTracking = { cardsPlayed, anomalies };
   const initialState = opening.state;
   if (anomalies) {
@@ -262,6 +281,8 @@ export function simulateBattle(config: BattleSimulationConfig): BattleSimulation
   const outcome = getBattleOutcome(state);
   const simulationOutcome: BattleSimulationOutcome =
     outcome === "victory" ? "win" : outcome === "defeat" ? "loss" : "timeout";
+
+  if (resultMode === "outcome") return { outcome: simulationOutcome, turns };
 
   const battleMetrics = state.battleMetrics ?? {
     enemyAttackActions: 0,

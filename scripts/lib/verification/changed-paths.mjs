@@ -1,4 +1,4 @@
-import { expandRepositoryPaths, runGit } from "../repository-paths.mjs";
+import { expandRepositoryPaths, listRepositoryFiles, runGit } from "../repository-paths.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -84,9 +84,7 @@ export function resolveSelectedPaths(rootDir, { flags, paths, revision }) {
   const committed = flags?.has("committed");
   let selected;
   if (flags?.has("all")) {
-    const inventory = runGit(rootDir, ["ls-files", "--cached", "--others", "--exclude-standard", "-z"]);
-    if (inventory.status !== 0) throw new Error("Could not inspect repository files");
-    selected = [...new Set(inventory.stdout.split("\0").filter(Boolean))].sort();
+    selected = listRepositoryFiles(rootDir);
   } else if (flags?.has("task")) {
     const base = taskComparisonBase(rootDir);
     const committedPaths = runGit(rootDir, ["diff", "--no-renames", "--name-only", "-z", base, "HEAD", "--"]);
