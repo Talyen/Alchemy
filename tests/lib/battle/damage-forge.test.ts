@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { dealDamage, makeEffect, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { regressionBattle, dealDamage, makeEffect, patchBattleState } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { makeEffectCard, makeDamageCard } from "../../fixtures/cards";
 
 it.each([
   ["burn", "forgeBurnDamagePercent"],
@@ -10,22 +13,18 @@ it.each([
     playerStatuses: { forge: 2 },
     talentEffects: { [field]: 100 },
   });
-  const card = makeTestCard({ effects: [makeEffect(type, 5)] });
+  const card = makeEffectCard(makeEffect(type, 5));
   const result = dealDamage(state, card);
-  expect(result.enemyHealth).toBe(23);
-  expect(result.playerStatuses.forge).toBe(2);
+  expectBattleState(result, { enemyHealth: 23, playerStatuses: { forge: 2 } });
 });
 
 it("computeBaseDamage — Expert Blacksmith rounds its Forge bonus before damage multipliers", () => {
-  const state = patchBattleState({
+  const state = regressionBattle({
     playerStatuses: { forge: 2 },
     talentEffects: { forgeToPhysicalDamageMultiplier: 1.25 },
     enemyStatuses: { bleed: 1 },
-    rng: () => 0.99,
   });
-  const card = makeTestCard({
-    effects: [{ kind: "damage", damageType: "physical", amount: 3, doubleIfEnemyBleeding: true }],
-  });
+  const card = makeEffectCard(cardEffect.damage("physical", 3, { doubleIfEnemyBleeding: true }));
   const result = dealDamage(state, card);
   // Base 3 + round(2 × 1.25) = 6, doubled against the bleeding enemy.
   expect(result.enemyHealth).toBe(30 - 12);
@@ -35,12 +34,8 @@ it.each([
   { forge: 0, expected: 3 },
   { forge: 5, expected: 6 },
 ])("explicit Forge scaling replaces the normal Forge bonus at $forge stacks", ({ forge, expected }) => {
-  const state = patchBattleState({
-    playerStatuses: { forge },
-    talentEffects: { forgeBurnDamagePercent: 100 },
-    rng: () => 0.99,
-  });
-  const card = makeTestCard({ effects: [makeEffect("burn", 3, { forgeBonusPercent: 50 })] });
+  const state = regressionBattle({ playerStatuses: { forge }, talentEffects: { forgeBurnDamagePercent: 100 } });
+  const card = makeEffectCard(makeEffect("burn", 3, { forgeBonusPercent: 50 }));
   const result = dealDamage(state, card);
   expect(result.enemyHealth).toBe(30 - expected);
   expect(result.playerStatuses.forge).toBe(forge);
@@ -54,13 +49,12 @@ it.each([
 ] as const)(
   "shares the higher Forge conversion only when enabled: $type, shared=$shared",
   ({ shared, type, expected }) => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       playerStatuses: { forge: 8 },
       talentEffects: { forgeBurnDamagePercent: 25, forgeBleedDamagePercent: 100 },
       gearEffects: { sharedBurnBleedBonuses: shared ? 1 : 0 },
-      rng: () => 0.99,
     });
-    const result = dealDamage(state, makeTestCard({ effects: [makeEffect(type, 4)] }));
+    const result = dealDamage(state, makeEffectCard(makeEffect(type, 4)));
     expect(result.enemyHealth).toBe(30 - expected);
     expect(result.playerStatuses.forge).toBe(8);
   },
@@ -73,7 +67,7 @@ describe("applyForgeStunRider", () => {
       trinketEffects: { forgeStunThreshold: 4, forgeStunAmount: 2 },
       enemyStatuses: { stun: 15 },
     });
-    const card = makeTestCard({ effects: [makeEffect("physical", 5)] });
+    const card = makeDamageCard("physical", 5);
     const result = dealDamage(state, card);
     expect(result.enemyCC.stunSkipTurns).toBeGreaterThan(0);
   });
@@ -83,7 +77,7 @@ describe("applyForgeStunRider", () => {
       playerStatuses: { forge: 2 },
       trinketEffects: { forgeStunThreshold: 4, forgeStunAmount: 2 },
     });
-    const card = makeTestCard({ effects: [makeEffect("physical", 5)] });
+    const card = makeDamageCard("physical", 5);
     const result = dealDamage(state, card);
     expect(result.enemyCC.stunSkipTurns).toBe(0);
   });
@@ -95,9 +89,8 @@ describe("applyForgeStunRider", () => {
       trinketEffects: { forgeStunThreshold: 4, forgeStunAmount: 2 },
       flags: { obsidianHammerUsedThisTurn: false },
     });
-    const card = makeTestCard({ effects: [makeEffect("physical", 5)] });
+    const card = makeDamageCard("physical", 5);
     const result = dealDamage(state, card);
-    expect(result.enemyHealth).toBe(0);
-    expect(result.flags.obsidianHammerUsedThisTurn).toBe(false);
+    expectBattleState(result, { enemyHealth: 0, flags: { obsidianHammerUsedThisTurn: false } });
   });
 });

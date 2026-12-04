@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
-import { patchBattleState, makeTestCard } from "../../fixtures/battle";
+import { withBattleState, regressionBattle } from "../../fixtures/battle";
 import { initializeEnemyState, scaleEnemyAbilityDamage } from "@/lib/battle/battle-enemy-setup";
 import {
   enemyBestiary,
@@ -17,6 +17,7 @@ import {
   ENEMY_PRESSURE_OVERRIDES,
   ENEMY_HEALTH_OVERRIDES,
 } from "@/lib/game-constants";
+import { makeDamageCard } from "../../fixtures/cards";
 
 function getEnemy(id: string): BestiaryEntry {
   const enemy = enemyBestiary.find((e) => e.id === id);
@@ -178,16 +179,12 @@ describe("enemy ability damage floor", () => {
   });
 
   it("lets Block, Armor, and Dodge prevent a minimum-damage hit", () => {
-    const state = patchBattleState({
-      currentEnemy: getEnemy("giant-snake"),
-      roomScalingMultiplier: 1.07,
-      rng: () => 0.99,
-    });
-    const ability = makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 1 }] });
+    const state = regressionBattle({ currentEnemy: getEnemy("giant-snake"), roomScalingMultiplier: 1.07 });
+    const ability = makeDamageCard("physical", 1);
     expect(applyEnemyAbility(state, ability, []).playerHealth).toBe(state.playerHealth - 1);
     for (const defense of [
-      { ...state, playerStatuses: { ...state.playerStatuses, block: 1 } },
-      { ...state, playerStatuses: { ...state.playerStatuses, armor: 1 } },
+      withBattleState(state, { playerStatuses: { block: 1 } }),
+      withBattleState(state, { playerStatuses: { armor: 1 } }),
       { ...state, rng: () => 0 },
     ]) {
       expect(applyEnemyAbility(defense, ability, []).playerHealth).toBe(state.playerHealth);

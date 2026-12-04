@@ -4,7 +4,8 @@ import { resolveBattleStart } from "@/lib/battle/battle-start";
 import { endPlayerTurn } from "@/lib/battle/enemy-turn";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { chooseWishCard } from "@/lib/battle/wish";
-import { patchBattleState } from "../../fixtures/battle";
+import { withBattleState, patchBattleState } from "../../fixtures/battle";
+import { enemyHealth } from "../../fixtures/battle-resources";
 
 it("Lifegiving heals on the opening turn when starting below half Health", () => {
   const state = patchBattleState({ gearEffects: { healthPerTurn: 1 } });
@@ -79,14 +80,13 @@ it("Toxic Shock weakens the Inquisitor's Condemn follow-up as well as the main h
     appliesFightPacing: true,
     playerHealth: 45,
     playerMaxHealth: 100,
-    enemyHealth: 80,
-    enemyMaxHealth: 100,
+    ...enemyHealth(80, 100),
     currentEnemy: enemyById.inquisitor!,
   });
   const card = cardById.smite!;
   function holy(weakenNextAttack: boolean) {
-    const before = { ...state, reactions: { ...state.reactions, weakenNextAttack } };
-    const ordinary = applyEnemyAbility({ ...before, currentEnemy: { ...before.currentEnemy, traits: [] } }, card, []);
+    const before = withBattleState(state, { reactions: { weakenNextAttack } });
+    const ordinary = applyEnemyAbility(withBattleState(before, { currentEnemy: { traits: [] } }), card, []);
     return ordinary.playerHealth - applyEnemyAbility(before, card, []).playerHealth;
   }
   expect(holy(false)).toBe(3);

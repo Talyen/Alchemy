@@ -1,4 +1,5 @@
-import { makeDamageCard, makeTestCard } from "../../fixtures/cards";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { makeEffectCard, makeDamageCard } from "../../fixtures/cards";
 import { endPlayerTurn } from "@/lib/battle/enemy-turn";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { advanceToPlayerTurn, reduceSkipTurns } from "@/lib/battle/player-turn-transition";
@@ -6,8 +7,10 @@ import { MAX_HAND_SIZE } from "@/lib/game-constants";
 import { companionLibrary, computeTalentEffects } from "@/lib/game-data";
 import { applyCardEffects } from "@/lib/battle/effect-handlers";
 import { describe, expect, it } from "vitest";
-import { patchBattleState } from "../../fixtures/battle";
+import { withBattleState, patchBattleState } from "../../fixtures/battle";
 import * as talentBattle from "../../fixtures/talent-battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, manaPool } from "../../fixtures/battle-resources";
 
 describe("Talent talent turn rewards", () => {
   const { talents, battle, attack, play } = talentBattle;
@@ -34,21 +37,18 @@ describe("Talent talent turn rewards", () => {
 
   it("pays Dark Recovery next turn based on Mana at turn end, even if the enemy drains Mana", () => {
     const state = battle({
-      mana: 0,
-      maxMana: 3,
+      ...manaPool(0, 3),
       talentEffects: talents("mana", "mana-arcane-wish"),
     });
     const ended = endPlayerTurn(state);
-    expect(ended.state.mana).toBe(4);
-    expect(ended.state.flags.darkRecoveryMana).toBe(0);
-    expect(advanceToPlayerTurn({ ...state, mana: 0, flags: { ...state.flags, darkRecoveryMana: 0 } }).mana).toBe(3);
+    expectBattleState(ended.state, { mana: 4, flags: { darkRecoveryMana: 0 } });
+    expect(advanceToPlayerTurn(withBattleState(state, { mana: 0, flags: { darkRecoveryMana: 0 } })).mana).toBe(3);
     expect(endPlayerTurn({ ...state, mana: 1 }).state.mana).toBe(3);
   });
 
   it("Turn-end mana tracking forwarded in resolveHasteTurn preserves manaAtTurnEnd on haste turns so wellspringKeepMana awards bonus mana", () => {
     const state = battle({
-      mana: 3,
-      maxMana: 3,
+      ...manaPool(3),
       playerStatuses: { haste: 1 },
       talentEffects: { wellspringKeepMana: 2 },
     });
@@ -74,15 +74,14 @@ describe("Talent talent turn rewards", () => {
 
   it("Glacial Barrier requires a new Freeze and Thaw Dividend requires natural recovery", () => {
     const state = battle({
-      enemyHealth: 10,
-      enemyMaxHealth: 10,
+      ...enemyHealth(10),
       talentEffects: talents("freeze", "freeze-block-healing", "freeze-prevent-scaling"),
       deck: [attack("drawn")],
     });
-    const frozen = play(state, { ...attack("freeze"), effects: [{ kind: "damage", damageType: "freeze", amount: 6 }] });
+    const frozen = play(state, { ...attack("freeze"), effects: [cardEffect.damage("freeze", 6)] });
     expect(frozen.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
     expect(frozen.playerStatuses.block).toBe(3);
-    const recovered = reduceSkipTurns({ ...frozen, enemyCC: { ...frozen.enemyCC, freezeSkipTurns: 1 } });
+    const recovered = reduceSkipTurns(withBattleState(frozen, { enemyCC: { freezeSkipTurns: 1 } }));
     expect(recovered.hand.map((card) => card.id)).toContain("drawn");
     expect(reduceSkipTurns(recovered).hand).toEqual(recovered.hand);
     expect(reduceSkipTurns({ ...frozen, enemyHealth: 0 }).hand).toEqual(frozen.hand);
@@ -105,23 +104,18 @@ describe("Talent talent turn rewards", () => {
     });
     const after = applyEnemyAbility(state, makeDamageCard("physical", [2, 2]), []);
     expect(after.hand).toHaveLength(2);
-    expect(after.enemyHealth).toBe(96);
-    expect(after.flags.companionNextAttackBonus).toBe(0);
-    expect(after.cardsPlayedThisTurn).toBe(0);
+    expectBattleState(after, { enemyHealth: 96, flags: { companionNextAttackBonus: 0 }, cardsPlayedThisTurn: 0 });
   });
 
   it("Mana Flare adds Burn buildup and decays enemy Armor", () => {
     const state = patchBattleState({
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       maxMana: 4,
       enemyMitigation: { armor: 3 },
       talentEffects: { burnDamageOnManaCrystalLoss: 3 },
     });
-    const card = makeTestCard({ effects: [{ kind: "lose-max-mana", amount: 1 }] });
+    const card = makeEffectCard({ kind: "lose-max-mana", amount: 1 });
     const result = applyCardEffects(state, card, []);
-    expect(result.enemyHealth).toBe(97);
-    expect(result.enemyStatuses.burn).toBe(3);
-    expect(result.enemyMitigation.armor).toBe(2);
+    expectBattleState(result, { enemyHealth: 97, enemyStatuses: { burn: 3 }, enemyMitigation: { armor: 2 } });
   });
 });

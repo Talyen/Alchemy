@@ -12,6 +12,7 @@ import {
   mutateGameplayForTest,
   resetAllTestStores,
 } from "../../../../../helpers/run-domain-store-test";
+import { playerHealth, enemyHealth } from "../../../../../fixtures/battle-resources";
 
 beforeEach(resetAllTestStores);
 
@@ -20,10 +21,8 @@ function openBattle(options: Parameters<typeof regressionBattle>[0] = {}) {
     initializeBattleForTest(
       draft,
       regressionBattle({
-        playerHealth: 1000,
-        playerMaxHealth: 1000,
-        enemyHealth: 1000,
-        enemyMaxHealth: 1000,
+        ...playerHealth(1000),
+        ...enemyHealth(1000),
         mana: 10,
         deck: slashDeck(20),
         ...options,

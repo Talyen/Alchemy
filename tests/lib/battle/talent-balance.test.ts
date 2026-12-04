@@ -6,18 +6,14 @@ import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { applyWishEffect } from "@/lib/battle/wish";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
-import { patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
-import { makeTestCard } from "../../fixtures/cards";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { withBattleState, regressionBattle, type BattleStatePatch } from "../../fixtures/battle";
+import { makeDamageCard, makeEffectCard } from "../../fixtures/cards";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
 
 function battle(patch: BattleStatePatch = {}) {
-  return patchBattleState({
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
-    playerHealth: 10,
-    playerMaxHealth: 40,
-    rng: () => 0.99,
-    ...patch,
-  });
+  return regressionBattle({ ...enemyHealth(100), ...playerHealth(10, 40), ...patch });
 }
 
 const scaling = computeTalentEffects({
@@ -28,7 +24,7 @@ const scaling = computeTalentEffects({
 });
 
 function damage(state: ReturnType<typeof battle>, damageType: DamageType, amount = 4) {
-  return computeCardDamageToEnemy(state, { kind: "damage", damageType, amount }).modifiedDamage;
+  return computeCardDamageToEnemy(state, cardEffect.damage(damageType, amount)).modifiedDamage;
 }
 
 describe("repeatability-based talent balance", () => {
@@ -77,11 +73,11 @@ describe("repeatability-based talent balance", () => {
     expect(damage({ ...homestead, gearEffects: { ...initial.gearEffects, sharedBurnBleedBonuses: 1 } }, "bleed")).toBe(
       12,
     );
-    expect(damage({ ...initial, gearEffects: { ...initial.gearEffects, oathkeeperHolyAndBlock: 1 } }, "holy")).toBe(8);
+    expect(damage(withBattleState(initial, { gearEffects: { oathkeeperHolyAndBlock: 1 } }), "holy")).toBe(8);
   });
 
   it("uses the larger shared Burn/Bleed conversion only once and preserves Forge", () => {
-    const card = makeTestCard({ effects: [{ kind: "damage", damageType: "burn", amount: 4 }] });
+    const card = makeDamageCard("burn", 4);
     const state = battle({
       talentEffects: scaling,
       playerStatuses: { forge: 4 },
@@ -89,8 +85,7 @@ describe("repeatability-based talent balance", () => {
       hand: [card],
     });
     const next = playBattleCardResolved(state, card.id, 0).state;
-    expect(next.enemyHealth).toBe(95);
-    expect(next.playerStatuses.forge).toBe(4);
+    expectBattleState(next, { enemyHealth: 95, playerStatuses: { forge: 4 } });
   });
 
   it("keeps half-Health bonuses strict and rounds small gains", () => {
@@ -104,9 +99,7 @@ describe("repeatability-based talent balance", () => {
       [20, 4, 4],
     ] as const) {
       const state = battle({ talentEffects: talents, playerHealth: health });
-      expect(
-        applyPlayerStatusEffect(state, { kind: "player-status", status: "armor", amount: 4 }, []).playerStatuses.armor,
-      ).toBe(gain);
+      expect(applyPlayerStatusEffect(state, cardEffect.playerStatus("armor", 4), []).playerStatuses.armor).toBe(gain);
       expect(addForgeToPlayer(state, 4).playerStatuses.forge).toBe(4);
       expect(damage(state, "physical")).toBe(hit);
     }
@@ -123,7 +116,7 @@ describe("repeatability-based talent balance", () => {
       battle({ talentEffects: talents, rng: () => 0, playerStatuses: { forge: 3, burn: 1 } }),
       5,
     );
-    const guarded = applyPlayerStatusEffect(forged, { kind: "player-status", status: "block", amount: 2 }, []);
+    const guarded = applyPlayerStatusEffect(forged, cardEffect.playerStatus("block", 2), []);
     expect(forged.playerStatuses.forge).toBe(9);
     expect(guarded.playerStatuses).toMatchObject({ forge: 9, block: 3, armor: 0 });
     expect(guarded.enemyHealth).toBe(100);
@@ -137,22 +130,18 @@ describe("repeatability-based talent balance", () => {
     });
     const dodged = applyEnemyAbility(
       battle({ talentEffects: talents, rng: () => 0 }),
-      makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 8 }] }),
+      makeDamageCard("physical", 8),
       [],
     );
-    expect(dodged.playerHealth).toBe(10);
-    expect(dodged.playerStatuses.block).toBe(2);
-    expect(dodged.enemyHealth).toBe(100);
-    const card = makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 8 }] });
+    expectBattleState(dodged, { playerHealth: 10, playerStatuses: { block: 2 }, enemyHealth: 100 });
+    const card = makeDamageCard("physical", 8);
     const next = playBattleCardResolved({ ...dodged, rng: () => 0.99, hand: [card] }, card.id, 0).state;
-    expect(next.enemyHealth).toBe(76);
-    expect(next.enemyStatuses.bleed).toBe(8);
-    expect(next.flags.nextPhysicalDealsBleed).toBe(false);
+    expectBattleState(next, { enemyHealth: 76, enemyStatuses: { bleed: 8 }, flags: { nextPhysicalDealsBleed: false } });
   });
 
   it("broadens Desperate Wish to below half Health with a smaller recurring reward", () => {
     const talents = computeTalentEffects({ wish: ["wish-desperate"] });
-    const card = makeTestCard({ effects: [{ kind: "wish", amount: 1 }] });
+    const card = makeEffectCard(cardEffect.wish(1));
     expect(
       applyWishEffect(battle({ talentEffects: talents, playerHealth: 19 }), card, 1, []).playerStatuses.block,
     ).toBe(2);

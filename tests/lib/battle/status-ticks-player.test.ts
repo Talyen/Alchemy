@@ -5,7 +5,16 @@ import { tickPlayerStatuses } from "@/lib/battle/status-ticks";
 import { resolvePlayerCrowdControlTriggers } from "@/lib/battle/status-cc";
 import { addPlayerStatus } from "@/lib/battle/status-state";
 import { defaultPlayerStatusValues, defaultCcState } from "../../fixtures/default-battle-state";
-import { makeCombatTexts as makeTexts, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import {
+  withBattleState,
+  regressionBattle,
+  makeCombatTexts as makeTexts,
+  patchBattleState,
+} from "../../fixtures/battle";
+import { damageText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, playerHealth } from "../../fixtures/battle-resources";
+import { makeEffectCard } from "../../fixtures/cards";
 
 describe("tickPlayerStatuses", () => {
   it("combines Burn reductions before Armor and decays Armor only after Health loss", () => {
@@ -17,7 +26,7 @@ describe("tickPlayerStatuses", () => {
     const next = tickPlayerStatuses(state, texts);
     expect(next.playerHealth).toBe(26);
     expect(next.playerStatuses).toMatchObject({ burn: 5, armor: 2, block: 5 });
-    expect(texts).toContainEqual({ target: "player", kind: "damage", stat: "burn", amount: 4, periodic: true });
+    expect(texts).toContainEqual(damageText("player", "burn", 4, { periodic: true }));
     expect(state.playerStatuses).toMatchObject({ burn: 10, armor: 3 });
   });
 
@@ -31,10 +40,7 @@ describe("tickPlayerStatuses", () => {
     expect(next.playerHealth).toBe(30);
     expect(next.playerStatuses).toMatchObject({ burn: 0, armor: 3, block: 5 });
     expect(texts.filter((text) => text.kind === "damage")).toEqual([]);
-    const unblocked = tickPlayerStatuses(
-      { ...state, playerStatuses: { ...state.playerStatuses, block: 0, armor: 0 } },
-      [],
-    );
+    const unblocked = tickPlayerStatuses(withBattleState(state, { playerStatuses: { block: 0, armor: 0 } }), []);
     expect(unblocked.playerHealth).toBe(29);
   });
 
@@ -47,7 +53,7 @@ describe("tickPlayerStatuses", () => {
     const next = tickPlayerStatuses(state, texts);
     expect(next.playerHealth).toBe(30 - amount);
     expect(next.playerStatuses[stat]).toBe(remaining);
-    expect(texts).toContainEqual({ target: "player", kind: "damage", stat, amount, periodic: true });
+    expect(texts).toContainEqual(damageText("player", stat, amount, { periodic: true }));
   });
 
   it("receiveHalfPoisonDamage halves poison damage", () => {
@@ -58,7 +64,7 @@ describe("tickPlayerStatuses", () => {
     const texts = makeTexts();
     const next = tickPlayerStatuses(state, texts);
     expect(next.playerHealth).toBe(26);
-    expect(texts).toContainEqual({ target: "player", kind: "damage", stat: "poison", amount: 4, periodic: true });
+    expect(texts).toContainEqual(damageText("player", "poison", 4, { periodic: true }));
   });
 
   it.each(["burn", "bleed"] as const)("receiveHalf%sDamage applies resists before armor", (status) => {
@@ -74,7 +80,7 @@ describe("tickPlayerStatuses", () => {
     const next = tickPlayerStatuses(state, texts);
     const damage = status === "burn" ? 4 : 2;
     expect(next.playerHealth).toBe(30 - damage);
-    expect(texts).toContainEqual({ target: "player", kind: "damage", stat: status, amount: damage, periodic: true });
+    expect(texts).toContainEqual(damageText("player", status, damage, { periodic: true }));
   });
 });
 
@@ -98,8 +104,7 @@ describe("resolvePlayerCrowdControlTriggers", () => {
       talentEffects: { stunThresholdReduction: 0.25, stunDurationExtension: 2 },
     });
     const next = resolvePlayerCrowdControlTriggers(state, makeTexts());
-    expect(next.playerCC.stunSkipTurns).toBe(0);
-    expect(next.playerStatuses.stun).toBe(14);
+    expectBattleState(next, { playerCC: { stunSkipTurns: 0 }, playerStatuses: { stun: 14 } });
   });
 
   it("does not apply offensive freeze duration bonuses to player freeze triggers", () => {
@@ -117,8 +122,7 @@ describe("resolvePlayerCrowdControlTriggers", () => {
     });
     const texts = makeTexts();
     const afterFirst = resolvePlayerCrowdControlTriggers(state, texts);
-    expect(afterFirst.playerCC.stunSkipTurns).toBe(1);
-    expect(afterFirst.playerCC.cooldown).toBe(0);
+    expectBattleState(afterFirst, { playerCC: { stunSkipTurns: 1, cooldown: 0 } });
     expect(texts).toContainEqual({ target: "player", kind: "notice", stat: "stun", text: "Stunned" });
 
     const immuneState = {
@@ -128,8 +132,7 @@ describe("resolvePlayerCrowdControlTriggers", () => {
     };
     const texts2 = makeTexts();
     const afterSecond = resolvePlayerCrowdControlTriggers(immuneState, texts2);
-    expect(afterSecond.playerCC.stunSkipTurns).toBe(0);
-    expect(afterSecond.playerStatuses.stun).toBe(0);
+    expectBattleState(afterSecond, { playerCC: { stunSkipTurns: 0 }, playerStatuses: { stun: 0 } });
     expect(texts2).not.toContainEqual({ target: "player", kind: "notice", stat: "stun", text: "Stunned" });
   });
 });
@@ -137,17 +140,13 @@ describe("resolvePlayerCrowdControlTriggers", () => {
 describe("tickPlayerStatuses ordering", () => {
   it("settles Burn, Poison, then Bleed", () => {
     const state = patchBattleState({
-      playerHealth: 50,
-      playerMaxHealth: 50,
+      ...playerHealth(50),
       playerStatuses: { burn: 8, poison: 4, bleed: 5 },
     });
     const texts = makeTexts();
     const next = tickPlayerStatuses(state, texts);
 
-    expect(next.playerHealth).toBe(33);
-    expect(next.playerStatuses.burn).toBe(4);
-    expect(next.playerStatuses.poison).toBe(3);
-    expect(next.playerStatuses.bleed).toBe(0);
+    expectBattleState(next, { playerHealth: 33, playerStatuses: { burn: 4, poison: 3, bleed: 0 } });
     expect(texts.filter((text) => text.kind === "damage" && text.target === "player").map((text) => text.stat)).toEqual(
       ["burn", "poison", "bleed"],
     );
@@ -165,7 +164,7 @@ describe("tickPlayerStatuses ordering", () => {
     expect(next.playerHealth).toBe(0);
     expect(next.playerStatuses.poison).toBe(lethal === "burn" ? 10 : 8);
     expect(next.playerStatuses.bleed).toBe(10);
-    expect(texts).toContainEqual({ target: "player", kind: "damage", stat: lethal, amount: 5, periodic: true });
+    expect(texts).toContainEqual(damageText("player", lethal, 5, { periodic: true }));
     if (lethal === "burn") expect(texts.some((entry) => entry.stat === "poison")).toBe(false);
     expect(texts.some((entry) => entry.stat === "bleed")).toBe(false);
   });
@@ -175,26 +174,22 @@ describe("cleansed Bleed Leech", () => {
   it("partial Clean Getaway removal caps pending Leech before fresh Bleed is added", () => {
     const state = patchBattleState({
       playerMaxHealth: 40,
-      enemyHealth: 10,
-      enemyMaxHealth: 40,
+      ...enemyHealth(10, 40),
       playerStatuses: { bleed: 4 },
       pendingEnemyBleedLeechHealing: 4,
       talentEffects: { cleanseStacksOnDodge: 2 },
     });
     const cleansed = applyDodgeTalentStatuses(state, []);
     const ticked = tickPlayerStatuses(addPlayerStatus(cleansed, "bleed", 4), []);
-    expect(ticked.playerHealth).toBe(24);
-    expect(ticked.enemyHealth).toBe(11);
+    expectBattleState(ticked, { playerHealth: 24, enemyHealth: 11 });
   });
 
   it.each(["cleanse", "specific", "dodge", "subtract"] as const)(
     "%s removes the enemy's claim on cleansed Bleed before fresh Bleed arrives",
     (source) => {
-      const state = patchBattleState({
-        rng: () => 0.99,
+      const state = regressionBattle({
         playerMaxHealth: 40,
-        enemyHealth: 10,
-        enemyMaxHealth: 40,
+        ...enemyHealth(10, 40),
         playerStatuses: { bleed: 4 },
         pendingEnemyBleedLeechHealing: 4,
         talentEffects: { cleanseStacksOnDodge: 4 },
@@ -206,13 +201,11 @@ describe("cleansed Bleed Leech", () => {
             ? applyDodgeTalentStatuses(state, [])
             : applyCardEffects(
                 state,
-                makeTestCard({
-                  effects: [
-                    source === "cleanse"
-                      ? { kind: "remove-harmful-status", amount: 1 }
-                      : { kind: "remove-player-status", status: "bleed" },
-                  ],
-                }),
+                makeEffectCard(
+                  source === "cleanse"
+                    ? { kind: "remove-harmful-status", amount: 1 }
+                    : { kind: "remove-player-status", status: "bleed" },
+                ),
                 [],
               );
       expect(cleansed.playerStatuses.bleed).toBe(0);
@@ -224,30 +217,28 @@ describe("cleansed Bleed Leech", () => {
   );
 
   it("Emberwake retaliation resolves between player status ticks", () => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       playerHealth: 2,
       enemyHealth: 2,
       playerStatuses: { burn: 3, poison: 3 },
       gearEffects: { burnOnDeathsDoorEntry: 4 },
-      rng: () => 0.99,
     });
     const next = tickPlayerStatuses(state, []);
-    expect(next.enemyHealth).toBe(0);
-    expect(next.playerStatuses.poison).toBe(3);
+    expectBattleState(next, { enemyHealth: 0, playerStatuses: { poison: 3 } });
   });
 
   it("pending enemy Bleed Leech survives Phoenix Feather recovery", () => {
     const state = patchBattleState({
-      playerHealth: 1,
-      playerMaxHealth: 40,
+      ...playerHealth(1, 40),
       playerStatuses: { bleed: 3, phoenixFeather: 1 },
       pendingEnemyBleedLeechHealing: 3,
-      enemyHealth: 20,
-      enemyMaxHealth: 40,
+      ...enemyHealth(20, 40),
     });
     const result = tickPlayerStatuses(state, []);
-    expect(result.playerStatuses.phoenixFeather).toBe(0);
-    expect(result.enemyHealth).toBe(21);
-    expect(result.pendingEnemyBleedLeechHealing).toBe(0);
+    expectBattleState(result, {
+      playerStatuses: { phoenixFeather: 0 },
+      enemyHealth: 21,
+      pendingEnemyBleedLeechHealing: 0,
+    });
   });
 });

@@ -1,3 +1,4 @@
+import { enemyHealth } from "../../../../../fixtures/battle-resources";
 import "../../../../../helpers/mock-audio";
 import "../../../../../helpers/mock-flush-save";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -59,8 +60,7 @@ describe("saved battle card recovery", () => {
         deck: [cardById.slash!],
         playerHealth: 10,
         mana: 3,
-        enemyHealth: 100,
-        enemyMaxHealth: 100,
+        ...enemyHealth(100),
         enemyStatuses: { ...makeTestBattleState().enemyStatuses, burn: 4, poison: 4 },
       });
       const input = makeMinimalActiveRunInput({

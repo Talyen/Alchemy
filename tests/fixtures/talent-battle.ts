@@ -1,24 +1,16 @@
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import type { BattleCard, KeywordId } from "@/lib/game-data";
 import { computeTalentEffects } from "@/lib/game-data/talents/compute";
-import { patchBattleState, type BattleStatePatch } from "./battle";
+import { regressionBattle, type BattleStatePatch } from "./battle";
 import { makeTestCard } from "./cards";
+import { playerHealth, enemyHealth, manaPool } from "./battle-resources";
 
 export function talents(keyword: KeywordId, ...ids: string[]) {
   return computeTalentEffects({ [keyword]: ids });
 }
 
 export function battle(patch: BattleStatePatch = {}) {
-  return patchBattleState({
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
-    playerHealth: 30,
-    playerMaxHealth: 30,
-    mana: 20,
-    maxMana: 20,
-    rng: () => 0.99,
-    ...patch,
-  });
+  return regressionBattle({ ...enemyHealth(100), ...playerHealth(30), ...manaPool(20), ...patch });
 }
 
 export function attack(

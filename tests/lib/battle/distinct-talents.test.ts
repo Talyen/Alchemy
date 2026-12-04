@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  cardById,
-  companionLibrary,
-  computeTalentEffects,
-  talentPool,
-  type BattleCard,
-  type KeywordId,
-} from "@/lib/game-data";
+import { cardById, companionLibrary, computeTalentEffects, talentPool, type KeywordId } from "@/lib/game-data";
 import { resetTurnFlags } from "@/lib/battle/combat-flags";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { handlePostPlayCardDestination } from "@/lib/battle/card-consume";
@@ -20,8 +13,12 @@ import { computeCardDamageToEnemy } from "@/lib/battle/damage-calc";
 import { computeCardPayment } from "@/lib/battle/card-cost-rules";
 import { tickPlayerStatuses } from "@/lib/battle/status-ticks";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
-import { patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
-import { makeTestCard } from "../../fixtures/cards";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { withBattleState, regressionBattle, type BattleStatePatch } from "../../fixtures/battle";
+import { makeDamageCard, makeTestCard } from "../../fixtures/cards";
+import { play } from "../../fixtures/talent-battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, enemyHealth, manaPool } from "../../fixtures/battle-resources";
 
 function talents(...names: string[]) {
   const unlocked: Partial<Record<KeywordId, string[]>> = {};
@@ -34,24 +31,11 @@ function talents(...names: string[]) {
 }
 
 function battle(patch: BattleStatePatch = {}) {
-  return patchBattleState({
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
-    playerHealth: 10,
-    playerMaxHealth: 40,
-    mana: 10,
-    maxMana: 10,
-    rng: () => 0.99,
-    ...patch,
-  });
+  return regressionBattle({ ...enemyHealth(100), ...playerHealth(10, 40), ...manaPool(10), ...patch });
 }
 
-function play(state: ReturnType<typeof battle>, card: BattleCard) {
-  return playBattleCardResolved({ ...state, hand: [...state.hand, card] }, card.id, state.hand.length).state;
-}
-
-const drawCard = makeTestCard({ id: "drawn", effects: [{ kind: "heal", amount: 1 }] });
-const physical = makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 4 }] });
+const drawCard = makeTestCard({ id: "drawn", effects: [cardEffect.heal(1)] });
+const physical = makeDamageCard("physical", 4);
 
 function hit(state: ReturnType<typeof battle>, damageType: "physical" | "poison", amount = 4) {
   return resolvePlayerHit(
@@ -98,7 +82,7 @@ describe("distinct talent conditions", () => {
     const unstunned = prepareTalentCardPlay(initial, cardById["fire-arrow"]!, []);
     expect(unstunned.hand).toHaveLength(0);
     expect(unstunned.flags.eagleEyeUsedThisTurn).toBe(false);
-    const stunned = { ...unstunned, enemyCC: { ...unstunned.enemyCC, stunSkipTurns: 1 } };
+    const stunned = withBattleState(unstunned, { enemyCC: { stunSkipTurns: 1 } });
     const nonArchery = prepareTalentCardPlay(stunned, cardById["heal"]!, []);
     expect(nonArchery.flags.eagleEyeUsedThisTurn).toBe(false);
     const first = prepareTalentCardPlay(nonArchery, cardById["fire-arrow"]!, []);
@@ -107,8 +91,8 @@ describe("distinct talent conditions", () => {
     const resumed = { ...PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(first))), rng: () => 0.99 };
     const second = prepareTalentCardPlay(resumed, cardById["fire-arrow"]!, []);
     expect(second.hand).toHaveLength(1);
-    const recovered = { ...second, enemyCC: { ...second.enemyCC, stunSkipTurns: 0 } };
-    const restunned = { ...recovered, enemyCC: { ...recovered.enemyCC, stunSkipTurns: 1 } };
+    const recovered = withBattleState(second, { enemyCC: { stunSkipTurns: 0 } });
+    const restunned = withBattleState(recovered, { enemyCC: { stunSkipTurns: 1 } });
     expect(prepareTalentCardPlay(restunned, cardById["fire-arrow"]!, []).hand).toHaveLength(1);
     const nextTurn = { ...restunned, turn: restunned.turn + 1, flags: resetTurnFlags(restunned.flags) };
     expect(prepareTalentCardPlay(nextTurn, cardById["fire-arrow"]!, []).hand).toHaveLength(2);
@@ -129,8 +113,7 @@ describe("distinct talent conditions", () => {
   it("Eagle Eye no longer sustains the two-Sniff-Out free attack loop", () => {
     const sniff = cardById["sniff-out"]!;
     let state = battle({
-      mana: 1,
-      maxMana: 3,
+      ...manaPool(1, 3),
       talentEffects: talents("Eagle Eye"),
       enemyCC: { stunSkipTurns: 1 },
       hand: [
@@ -139,8 +122,7 @@ describe("distinct talent conditions", () => {
       ],
     });
     state = playBattleCardResolved(state, sniff.id, 0).state;
-    expect(state.flags.eagleEyeUsedThisTurn).toBe(true);
-    expect(state.mana).toBe(0);
+    expectBattleState(state, { flags: { eagleEyeUsedThisTurn: true }, mana: 0 });
     state = playBattleCardResolved(state, sniff.id, 0).state;
     expect(state.cardsPlayedThisTurn).toBe(2);
     expect(state.hand).toHaveLength(0);
@@ -160,11 +142,10 @@ describe("distinct talent conditions", () => {
 
   it("First Blood boosts only a hit starting without Bleed and can activate again after Bleed ends", () => {
     const initial = battle({ talentEffects: talents("First Blood") });
-    const effect = { kind: "damage" as const, damageType: "bleed" as const, amount: 4 };
+    const effect = cardEffect.damage("bleed", 4);
     expect(computeCardDamageToEnemy(initial, effect).modifiedDamage).toBe(5);
     expect(
-      computeCardDamageToEnemy({ ...initial, enemyStatuses: { ...initial.enemyStatuses, bleed: 1 } }, effect)
-        .modifiedDamage,
+      computeCardDamageToEnemy(withBattleState(initial, { enemyStatuses: { bleed: 1 } }), effect).modifiedDamage,
     ).toBe(4);
     expect(computeCardDamageToEnemy(initial, effect).modifiedDamage).toBe(5);
   });
@@ -181,8 +162,7 @@ describe("distinct talent conditions", () => {
     const initial = battle({ talentEffects: talents("Hawk Eye"), flags: { hawkEyeReady: true } });
     const card = cardById["serrated-arrowhead"]!;
     const first = play(initial, card);
-    expect(first.enemyHealth).toBe(96);
-    expect(first.flags.hawkEyeReady).toBe(false);
+    expectBattleState(first, { enemyHealth: 96, flags: { hawkEyeReady: false } });
     expect(play(first, card).enemyHealth).toBe(94);
   });
 
@@ -193,7 +173,7 @@ describe("distinct talent conditions", () => {
         enemyCC: { freezeSkipTurns: 1 },
         reactions: { shatterDamage: 3, frostfireDamage: 3 },
       }),
-      makeTestCard({ cost: 0, effects: [{ kind: "damage", damageType: "physical", amount: 4 }] }),
+      makeDamageCard("physical", 4, { cost: 0 }),
     );
     expect(shatter.enemyHealth).toBe(92);
 
@@ -203,8 +183,7 @@ describe("distinct talent conditions", () => {
       enemyCC: { freezeSkipTurns: 1 },
     });
     const next = processCompanionTurnStart(initial, []);
-    expect(next.enemyHealth).toBe(98);
-    expect(next.enemyStatuses.freeze).toBe(0);
+    expectBattleState(next, { enemyHealth: 98, enemyStatuses: { freeze: 0 } });
     expect(
       processCompanionTurnStart(
         battle({ talentEffects: initial.talentEffects, activeCompanion: companionLibrary.skeleton }),
@@ -249,12 +228,9 @@ describe("repeatable card and Consume rewards", () => {
   it("Whistle acts after summoning and after Pack Tactics, once even when the card repeats", () => {
     const effects = talents("Whistle");
     const first = play(battle({ talentEffects: effects }), cardById["wolf-companion"]!);
-    expect(first.enemyHealth).toBe(99);
-    expect(first.playerStatuses.block).toBe(0);
-    expect(first.playerStatuses.forge).toBe(0);
-    const second = play({ ...first, flags: { ...first.flags, playNextCardTwice: true } }, cardById["pack-tactics"]!);
-    expect(second.enemyHealth).toBe(94);
-    expect(second.playerStatuses.block).toBe(0);
+    expectBattleState(first, { enemyHealth: 99, playerStatuses: { block: 0, forge: 0 } });
+    const second = play(withBattleState(first, { flags: { playNextCardTwice: true } }), cardById["pack-tactics"]!);
+    expectBattleState(second, { enemyHealth: 94, playerStatuses: { block: 0 } });
   });
 
   it("Consume rewards can repeat with cards remaining in hand", () => {
@@ -270,8 +246,7 @@ describe("repeatable card and Consume rewards", () => {
     expect(first.playerStatuses.forge).toBe(1);
     expect(first.hand).toHaveLength(1);
     const second = handlePostPlayCardDestination(first, cardById["health-potion"]!);
-    expect(second.enemyHealth).toBe(97);
-    expect(second.playerStatuses.forge).toBe(2);
+    expectBattleState(second, { enemyHealth: 97, playerStatuses: { forge: 2 } });
     expect(second.hand).toHaveLength(2);
   });
 
@@ -286,7 +261,7 @@ describe("repeatable card and Consume rewards", () => {
     expect(played.flags.nextHolyCardFree).toBe(false);
     expect(computeCardPayment(played, card)).toMatchObject({ affordable: false, effectiveCost: 1 });
     expect(
-      removeHarmfulPlayerStatuses({ ...played, playerStatuses: { ...played.playerStatuses, bleed: 1 } }, 1, []).flags
+      removeHarmfulPlayerStatuses(withBattleState(played, { playerStatuses: { bleed: 1 } }), 1, []).flags
         .nextHolyCardFree,
     ).toBe(true);
   });

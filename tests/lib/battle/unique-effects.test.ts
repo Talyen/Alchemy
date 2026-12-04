@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { patchBattleState, makeTestCard } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { withBattleState, regressionBattle, patchBattleState, makeTestCard } from "../../fixtures/battle";
 import { resolvePlayerHit } from "@/lib/battle/hit-resolution";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { processEnemyDamageEffect } from "@/lib/battle/enemy-attack-damage";
@@ -8,6 +9,10 @@ import type { BattleCardEffect } from "@/lib/game-data";
 import type { CombatTextEvent } from "@/lib/battle/types";
 import { damageOnlyEffects } from "@/lib/battle/card-classification";
 import { processArcheryEchoes } from "@/lib/battle/unique-card-effects";
+import { sequenceRng } from "../../fixtures/rng";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth } from "../../fixtures/battle-resources";
+import { makeDamageCard, makeEffectCard } from "../../fixtures/cards";
 
 it("Wardbreaker spends its use only on a benefit, purges in order, and resets next turn", () => {
   const empty = patchBattleState({ gearEffects: { attackPurgeOncePerTurn: 1 } });
@@ -24,8 +29,7 @@ it("Wardbreaker spends its use only on a benefit, purges in order, and resets ne
     const texts: CombatTextEvent[] = [];
     const purged = resolvePlayerHit(state, { source: "attack-purge" }, texts);
     expect({ ...purged.enemyMitigation, ...purged.enemyStatuses }[stat]).toBe(0);
-    expect(purged.enemyHealth).toBe(100);
-    expect(purged.enemyStatuses.poison).toBe(4);
+    expectBattleState(purged, { enemyHealth: 100, enemyStatuses: { poison: 4 } });
     expect(texts).toEqual([expect.objectContaining({ target: "enemy", stat, signal: "purge" })]);
     expect(resolvePlayerHit(purged, { source: "attack-purge" }, [])).toBe(purged);
     state = advanceToPlayerTurn(purged);
@@ -36,14 +40,13 @@ it("Wardbreaker spends its use only on a benefit, purges in order, and resets ne
 });
 
 it.each([34, 35])("Blackfletch checks its strict Health cutoff after the arrow (%i starting Health)", (health) => {
-  const card = makeTestCard({ tags: ["archery"], effects: [{ kind: "damage", damageType: "physical", amount: 5 }] });
-  const state = patchBattleState({
+  const card = makeDamageCard("physical", 5, { tags: ["archery"] });
+  const state = regressionBattle({
     hand: [card],
     enemyHealth: health,
     enemyMaxHealth: 100,
     enemyStatuses: { bleed: 15, poison: 10 },
     gearEffects: { archeryDetonateBleedPoison: 1 },
-    rng: () => 0.99,
   });
   const result = playBattleCardResolved(state, card.id, 0).state;
   expect(result.enemyHealth).toBe(health === 34 ? 0 : 30);
@@ -54,8 +57,7 @@ it.each([100, 2])(
   "Saintfall heals after each depletion only while combat continues (%i enemy Health)",
   (enemyHealth) => {
     let state = patchBattleState({
-      playerHealth: 50,
-      playerMaxHealth: 100,
+      ...playerHealth(50, 100),
       enemyHealth,
       enemyMaxHealth: 100,
       playerStatuses: { block: 5 },
@@ -63,12 +65,11 @@ it.each([100, 2])(
     });
     for (let depletion = 1; depletion <= 2; depletion++) {
       state = processEnemyDamageEffect(
-        { ...state, playerStatuses: { ...state.playerStatuses, block: 5 } },
+        withBattleState(state, { playerStatuses: { block: 5 } }),
         { kind: "damage", damageType: "physical", amount: 15 },
         [],
       );
-      expect(state.playerStatuses.block).toBe(0);
-      expect(state.enemyStatuses.stun).toBe(0);
+      expectBattleState(state, { playerStatuses: { block: 0 }, enemyStatuses: { stun: 0 } });
       expect(state.playerHealth).toBe(enemyHealth === 2 ? 40 : 50 - 6 * depletion);
       if (enemyHealth === 2) {
         expect(state.enemyHealth).toBe(0);
@@ -107,11 +108,8 @@ it.each([
   [0.4, "burn"],
   [0.9, "holy"],
 ] as const)("plays exactly the pooled damage type selected by roll %s", (roll, damageType) => {
-  const card = makeTestCard({
-    effects: [{ kind: "damage", damageType: "holy", damageTypePool: ["freeze", "burn", "holy"], amount: 4 }],
-  });
-  let calls = 0;
-  const state = patchBattleState({ hand: [card], rng: () => (calls++ === 0 ? roll : 0.99) });
+  const card = makeEffectCard(cardEffect.damage("holy", 4, { damageTypePool: ["freeze", "burn", "holy"] }));
+  const state = patchBattleState({ hand: [card], rng: sequenceRng(roll) });
   const result = playBattleCardResolved(state, card.id, 0);
   expect(result.state.enemyHealth).toBe(state.enemyHealth - 4);
   expect(result.combatTexts.filter((event) => event.kind === "damage" && event.target === "enemy")).toEqual([
@@ -125,12 +123,12 @@ it.each([
 
 describe("damageOnlyEffects", () => {
   it("keeps damage order and chance branches while leaving the source tree untouched", () => {
-    const damage: BattleCardEffect = { kind: "damage", damageType: "physical", amount: 3 };
+    const damage: BattleCardEffect = cardEffect.damage("physical", 3);
     const chance: BattleCardEffect = {
       kind: "chance",
       probability: 0.5,
-      successEffects: [{ kind: "heal", amount: 2 }, damage],
-      failureEffects: [{ kind: "draw-cards", amount: 1 }],
+      successEffects: [cardEffect.heal(2), damage],
+      failureEffects: [cardEffect.drawCards(1)],
     };
     const source: BattleCardEffect[] = [damage, { kind: "heal", amount: 1 }, chance, damage];
     const before = structuredClone(source);
@@ -174,7 +172,7 @@ describe("damageOnlyEffects", () => {
 });
 
 it("processArcheryEchoes clears queued echoes even when the echo gear is disabled", () => {
-  const echo = makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 4 }] });
+  const echo = makeDamageCard("physical", 4);
   const state = patchBattleState({
     enemyHealth: 40,
     uniqueGear: { archeryEchoes: [echo] },

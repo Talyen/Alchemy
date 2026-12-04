@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { cardById, enemyAbilityDealsDamage, getEnemyAbilityCard, isEnemyAbilityCard } from "@/lib/game-data";
 import { makeTestCard } from "../../fixtures/battle";
+import { makeEffectCard } from "../../fixtures/cards";
 
 it("reassesses replaced effects and card eligibility without retaining stale card classifications", () => {
   const card = makeTestCard({ effects: cardById.block.effects });
@@ -19,20 +20,16 @@ it("reassesses replaced effects and card eligibility without retaining stale car
 });
 
 it("detects damage after an unsupported nested branch and diagnoses the actual unsupported leaf", () => {
-  const card = makeTestCard({
-    effects: [
+  const card = makeEffectCard({
+    kind: "chance",
+    probability: 0.5,
+    successEffects: cardById.wish.effects,
+    failureEffects: [
       {
         kind: "chance",
         probability: 0.5,
-        successEffects: cardById.wish.effects,
-        failureEffects: [
-          {
-            kind: "chance",
-            probability: 0.5,
-            successEffects: cardById.block.effects,
-            failureEffects: cardById.maul.effects,
-          },
-        ],
+        successEffects: cardById.block.effects,
+        failureEffects: cardById.maul.effects,
       },
     ],
   });

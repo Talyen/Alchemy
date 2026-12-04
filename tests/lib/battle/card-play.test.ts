@@ -1,4 +1,5 @@
-import { makeDamageCard } from "../../fixtures/cards";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { makeEffectCard, makeDamageCard } from "../../fixtures/cards";
 import { describe, expect, it, vi } from "vitest";
 import { canPlayCard, playBattleCardResolved } from "@/lib/battle/card-play";
 import { handlePostPlayCardDestination } from "@/lib/battle/card-consume";
@@ -7,12 +8,16 @@ import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
 import { cardById, companionLibrary, computeTalentEffects, describeCardEffects } from "@/lib/game-data";
 import {
+  regressionBattle,
   makeState as makeSharedState,
   makeTestCard,
   patchBattleState,
   slashDeck,
   type BattleStatePatch,
 } from "../../fixtures/battle";
+import { playFromHand } from "../../fixtures/play-from-hand";
+import { expectCombatText, expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, playerHealth, manaPool } from "../../fixtures/battle-resources";
 
 function makeState(overrides: BattleStatePatch = {}) {
   return makeSharedState({ mana: 5, maxMana: 5, ...overrides });
@@ -66,7 +71,7 @@ it("pays before a capped Mana refund and applies crystal gains to both Mana valu
     [{ kind: "gain-max-mana", amount: 1 }, 4, 5],
   ] as const) {
     const card = makeTestCard({ cost: 1, effects: [effect] });
-    const state = makeState({ mana: 4, maxMana: 4, hand: [card] });
+    const state = makeState({ ...manaPool(4), hand: [card] });
     expect(playBattleCardResolved(state, card.id, 0).state).toMatchObject({ mana, maxMana });
   }
 });
@@ -74,12 +79,11 @@ it("pays before a capped Mana refund and applies crystal gains to both Mana valu
 it("converts pre-payment Mana when a conversion card is discounted", () => {
   const card = makeTestCard({
     cost: 1,
-    effects: [{ kind: "player-status", status: "block", amount: 0, convertCurrentMana: 5 }],
+    effects: [cardEffect.playerStatus("block", 0, { convertCurrentMana: 5 })],
   });
   const state = makeState({ mana: 3, hand: [card], flags: { nextCardCostReduction: 1 } });
   const result = playBattleCardResolved(state, card.id, 0).state;
-  expect(result.mana).toBe(0);
-  expect(result.playerStatuses.block).toBe(15);
+  expectBattleState(result, { mana: 0, playerStatuses: { block: 15 } });
 });
 
 it("keeps next-hit Poison through a failed chance and spends it on only the first actual packet", () => {
@@ -89,8 +93,8 @@ it("keeps next-hit Poison through a failed chance and spends it on only the firs
       {
         kind: "chance",
         probability: 0.5,
-        successEffects: [{ kind: "damage", damageType: "physical", amount: 2 }],
-        failureEffects: [{ kind: "heal", amount: 1 }],
+        successEffects: [cardEffect.damage("physical", 2)],
+        failureEffects: [cardEffect.heal(1)],
       },
     ],
   });
@@ -99,8 +103,7 @@ it("keeps next-hit Poison through a failed chance and spends it on only the firs
   const missed = playBattleCardResolved(state, uncertain.id, 0).state;
   expect(missed.flags.nextHitPoison).toBe(true);
   const result = playBattleCardResolved(missed, attack.id, 0);
-  expect(result.state.enemyStatuses.poison).toBe(2);
-  expect(result.state.flags.nextHitPoison).toBe(false);
+  expectBattleState(result.state, { enemyStatuses: { poison: 2 }, flags: { nextHitPoison: false } });
   expect(result.combatTexts.filter((text) => text.kind === "damage").map((text) => text.stat)).toMatchObject([
     "poison",
     "physical",
@@ -108,7 +111,7 @@ it("keeps next-hit Poison through a failed chance and spends it on only the firs
 });
 
 it("awards Consume rewards only to consumables while summons replace the Companion and leave the battle", () => {
-  const potion = makeTestCard({ id: "apple", consume: true, effects: [{ kind: "heal", amount: 2 }] });
+  const potion = makeTestCard({ id: "apple", consume: true, effects: [cardEffect.heal(2)] });
   const summon = cardById["wolf-companion"]!;
   const patch: BattleStatePatch = {
     playerHealth: 10,
@@ -141,18 +144,15 @@ it("awards Consume rewards only to consumables while summons replace the Compani
 it("holds Resonant Chime at full Mana and grants it only once after Mana is spent", () => {
   const card = makeTestCard({ cost: 0, effects: [] });
   const state = makeState({
-    mana: 3,
-    maxMana: 3,
+    ...manaPool(3),
     hand: [card],
     cardsPlayedThisTurn: 2,
     trinketEffects: { resonantChimeCardsRequired: 3, resonantChimeMana: 1 },
   });
   const full = playBattleCardResolved(state, card.id, 0).state;
-  expect(full.mana).toBe(3);
-  expect(full.flags.resonantChimeUsedThisTurn).toBe(false);
+  expectBattleState(full, { mana: 3, flags: { resonantChimeUsedThisTurn: false } });
   const restored = playBattleCardResolved({ ...full, mana: 1, hand: [card, card] }, card.id, 0).state;
-  expect(restored.mana).toBe(2);
-  expect(restored.flags.resonantChimeUsedThisTurn).toBe(true);
+  expectBattleState(restored, { mana: 2, flags: { resonantChimeUsedThisTurn: true } });
   expect(playBattleCardResolved(restored, card.id, 0).state.mana).toBe(2);
 });
 
@@ -165,19 +165,12 @@ it("permits explicit victory-grace plays and still pays and refills the draw pil
 });
 
 it("Hawk Eye crits the next packet when the first packet of a card Freezes", () => {
-  const card = makeTestCard({
-    effects: [
-      { kind: "damage", damageType: "freeze", amount: 30 },
-      { kind: "damage", damageType: "physical", amount: 4 },
-    ],
-  });
-  const state = patchBattleState({
+  const card = makeEffectCard(cardEffect.damage("freeze", 30), cardEffect.damage("physical", 4));
+  const state = regressionBattle({
     hand: [card],
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
+    ...enemyHealth(100),
     enemyStatuses: { freeze: 25 },
     talentEffects: { archeryCritOnCrowdControl: true },
-    rng: () => 0.99,
   });
   const next = playBattleCardResolved(state, card.id, 0).state;
   expect(next.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
@@ -187,42 +180,33 @@ it("Hawk Eye crits the next packet when the first packet of a card Freezes", () 
 });
 
 it("a repeated Mana conversion cannot spend the same Mana twice", () => {
-  const card = makeTestCard({
-    effects: [{ kind: "player-status", status: "block", amount: 0, convertCurrentMana: 3 }],
-  });
-  const state = patchBattleState({ hand: [card], mana: 3, flags: { playNextCardTwice: true }, rng: () => 0.99 });
+  const card = makeEffectCard(cardEffect.playerStatus("block", 0, { convertCurrentMana: 3 }));
+  const state = regressionBattle({ hand: [card], mana: 3, flags: { playNextCardTwice: true } });
   const next = playBattleCardResolved(state, card.id, 0).state;
-  expect(next.mana).toBe(0);
-  expect(next.playerStatuses.block).toBe(9);
+  expectBattleState(next, { mana: 0, playerStatuses: { block: 9 } });
 });
 
 it("Hawk Eye stays armed through full mitigation and is spent on the next damaging packet", () => {
   const card = makeDamageCard("physical", 4);
-  const state = patchBattleState({
+  const state = regressionBattle({
     hand: [card],
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
+    ...enemyHealth(100),
     enemyMitigation: { block: 8 },
     flags: { hawkEyeReady: true },
     talentEffects: { archeryCritOnCrowdControl: true },
-    rng: () => 0.99,
   });
   const blocked = playBattleCardResolved(state, card.id, 0).state;
-  expect(blocked.enemyHealth).toBe(100);
-  expect(blocked.flags.hawkEyeReady).toBe(true);
-  const hit = playBattleCardResolved({ ...blocked, hand: [card] }, card.id, 0).state;
-  expect(hit.enemyHealth).toBe(92);
-  expect(hit.flags.hawkEyeReady).toBe(false);
+  expectBattleState(blocked, { enemyHealth: 100, flags: { hawkEyeReady: true } });
+  const hit = playFromHand(blocked, card).state;
+  expectBattleState(hit, { enemyHealth: 92, flags: { hawkEyeReady: false } });
 });
 
 it("Distillation does not boost a Potion whose Consume was removed", () => {
   const card = { ...cardById["health-potion"]!, consume: false };
-  const state = patchBattleState({
+  const state = regressionBattle({
     hand: [card],
-    playerHealth: 5,
-    playerMaxHealth: 30,
+    ...playerHealth(5, 30),
     talentEffects: { potionPotency: 1.1 },
-    rng: () => 0.99,
   });
   const next = playBattleCardResolved(state, card.id, 0).state;
   expect(next.playerHealth).toBe(13);
@@ -231,7 +215,7 @@ it("Distillation does not boost a Potion whose Consume was removed", () => {
 });
 
 it("rejects an ineffective cleanse without spending, but allows a mixed-purpose cleanse", () => {
-  const card = makeTestCard({ effects: [{ kind: "remove-harmful-status", amount: 1 }] });
+  const card = makeEffectCard({ kind: "remove-harmful-status", amount: 1 });
   const state = makeState({ hand: [card] });
   expect(canPlayCard(state, card, 0)).toBe(false);
   expect(playBattleCardResolved(state, card.id, 0).state).toBe(state);
@@ -268,8 +252,7 @@ describe("reusable evasion", () => {
       expect(state.deck).toEqual([expect.objectContaining({ id: "feint" })]);
       expect(state.discard).toEqual([]);
       expect(state.exhausted).not.toContainEqual(expect.objectContaining({ id: "feint" }));
-      expect(state.playerStatuses.forge).toBe(0);
-      expect(state.flags.dodgeNextAttackChance).toBe(50);
+      expectBattleState(state, { playerStatuses: { forge: 0 }, flags: { dodgeNextAttackChance: 50 } });
       expect(state.playerStatuses.block).toBe(before.playerStatuses.block);
       const dodged = applyEnemyAbility({ ...state, rng: () => 0.4 }, cardById.slash!, []);
       expect(dodged.playerHealth).toBe(state.playerHealth);
@@ -288,8 +271,7 @@ describe("reusable evasion", () => {
     expect(shadowed.exhausted).toContainEqual(expect.objectContaining({ id: "shadowstep" }));
     const result = playBattleCardResolved(shadowed, feint.id, 0).state;
     expect(result.hand).toHaveLength(2);
-    expect(result.flags.playNextCardTwice).toBe(false);
-    expect(result.flags.dodgeNextAttack).toBe(true);
+    expectBattleState(result, { flags: { playNextCardTwice: false, dodgeNextAttack: true } });
     expect(result.deck).toEqual([expect.objectContaining({ id: "feint" })]);
     expect(result.discard).toEqual([]);
     expect(result.exhausted).not.toContainEqual(expect.objectContaining({ id: "feint" }));
@@ -304,8 +286,7 @@ describe("reusable evasion", () => {
     const effects = [...slash.effects, { kind: "damage" as const, damageType: "burn" as const, amount: 1 }];
     const corruptedSlash = { ...slash, effects, descriptionLines: describeCardEffects(effects), uid: 1 };
     const ordinarySlash = { ...slash, uid: 2 };
-    const state = patchBattleState({
-      rng: () => 0.99,
+    const state = regressionBattle({
       mana: 0,
       hand: [corruptedSlash, ordinarySlash],
       talentEffects: { firstBurnCardFree: true },
@@ -313,12 +294,10 @@ describe("reusable evasion", () => {
       uniqueGear: { knightsAnswerReady: true },
     });
     const first = playBattleCardResolved(state, corruptedSlash.id, 0).state;
-    expect(first.flags.firstBurnCardFreeUsed).toBe(true);
-    expect(first.uniqueGear.knightsAnswerReady).toBe(true);
+    expectBattleState(first, { flags: { firstBurnCardFreeUsed: true }, uniqueGear: { knightsAnswerReady: true } });
     const second = playBattleCardResolved(first, ordinarySlash.id, 0).state;
     expect(second.hand).toHaveLength(0);
-    expect(second.uniqueGear.knightsAnswerReady).toBe(false);
-    expect(second.mana).toBe(0);
+    expectBattleState(second, { uniqueGear: { knightsAnswerReady: false }, mana: 0 });
   });
 
   it.each(["quickdraw", "burn talent", "knight"] as const)(
@@ -327,12 +306,10 @@ describe("reusable evasion", () => {
       const card = cardById[source === "burn talent" ? "fireball" : "venom-arrow"]!;
       const free = { ...card, cost: 0, uid: 1 };
       const paid = { ...card, uid: 2 };
-      const state = patchBattleState({
-        rng: () => 0.99,
+      const state = regressionBattle({
         hand: [free, paid],
         mana: 0,
-        enemyHealth: 100,
-        enemyMaxHealth: 100,
+        ...enemyHealth(100),
         encounterBenefits: source === "quickdraw" ? ["quickdraw"] : [],
         talentEffects: { firstBurnCardFree: source === "burn talent" },
         gearEffects: { blockReadiesFreePhysical: source === "knight" ? 1 : 0 },
@@ -340,8 +317,7 @@ describe("reusable evasion", () => {
       });
       const first = playBattleCardResolved(state, free.id, 0).state;
       const second = playBattleCardResolved(first, paid.id, 0).state;
-      expect(second.cardsPlayedThisTurn).toBe(2);
-      expect(second.mana).toBe(0);
+      expectBattleState(second, { cardsPlayedThisTurn: 2, mana: 0 });
       expect(second.hand).toHaveLength(0);
     },
   );
@@ -357,9 +333,7 @@ describe("reusable evasion", () => {
     });
     const result = playBattleCardResolved(state, card.id, 0).state;
     expect(result.exhausted.map((entry) => entry.id)).not.toContain(card.id);
-    expect(result.mana).toBe(0);
-    expect(result.enemyStatuses.bleed).toBe(1);
-    expect(result.flags.nextArcheryCardFree).toBe(true);
+    expectBattleState(result, { mana: 0, enemyStatuses: { bleed: 1 }, flags: { nextArcheryCardFree: true } });
     if (kind === "encounter") expect(result.flags.encounterArcheryUsed).toBe(true);
   });
 
@@ -391,8 +365,7 @@ describe("reusable evasion", () => {
       rng: () => 0,
     });
     const next = playBattleCardResolved(state, card.id, 0).state;
-    expect(next.playerHealth).toBe(0);
-    expect(next.playerStatuses.forge).toBe(0);
+    expectBattleState(next, { playerHealth: 0, playerStatuses: { forge: 0 } });
     expect(next.deck).toEqual([card]);
     expect(next.discard).toEqual([]);
   });
@@ -401,41 +374,35 @@ describe("reusable evasion", () => {
     const card = cardById.slash!;
     const state = patchBattleState({
       hand: [card],
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       enemyMitigation: { [defense]: 10 },
       enemyStatuses: { bleed: 8 },
       talentEffects: { physicalDetonatesBleed: true },
     });
     const result = playBattleCardResolved(state, card.id, 0).state;
-    expect(result.enemyHealth).toBe(100);
-    expect(result.enemyStatuses.bleed).toBe(8);
+    expectBattleState(result, { enemyHealth: 100, enemyStatuses: { bleed: 8 } });
   });
 
   it("Lastlight retaliation settles before Distilled and Arcane Mending can rescue the hero", () => {
     const card = cardById["haste"]!;
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card],
-      playerHealth: 1,
-      playerMaxHealth: 40,
+      ...playerHealth(1, 40),
       deathsDoorUsed: true,
       mana: card.cost,
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       currentEnemy: { traits: [{ id: "cinder-skin", title: "Cinder Skin", description: "" }] },
       gearEffects: { holyOnConsumeWithoutMana: 1, manaOnPaidConsume: 1 },
       talentEffects: computeTalentEffects({ mana: ["mana-arcane-mending"] }),
-      rng: () => 0.99,
     });
     const result = playBattleCardResolved(state, card.id, 0).state;
     expect(result.exhausted).toContain(card);
-    expect(result.playerHealth).toBe(0);
-    expect(result.mana).toBe(0);
+    expectBattleState(result, { playerHealth: 0, mana: 0 });
   });
 
   it.each(["stun", "freeze"] as const)("Smelling Salts prevents the next %s hit after save and resume", (type) => {
     const card = cardById["smelling-salts"]!;
-    const state = patchBattleState({ hand: [card], rng: () => 0.99, playerStatuses: { armor: 1, block: 5 } });
+    const state = regressionBattle({ hand: [card], playerStatuses: { armor: 1, block: 5 } });
     expect(canPlayCard(state, card, 0)).toBe(true);
     const prepared = playBattleCardResolved(state, card.id, 0).state;
     expect(prepared.exhausted).toContainEqual(card);
@@ -450,7 +417,7 @@ describe("reusable evasion", () => {
     expect(immune.playerHealth).toBe(untouched.playerHealth);
     expect(immune.playerStatuses).toEqual(untouched.playerStatuses);
     expect(immune.playerCC).toEqual(untouched.playerCC);
-    expect(texts).toContainEqual(expect.objectContaining({ target: "player", stat: type, signal: "immune" }));
+    expectCombatText(texts, { target: "player", stat: type, signal: "immune" });
     expect(applyEnemyAbility(immune, heavyControl, []).playerHealth).toBeLessThan(immune.playerHealth);
   });
 });
@@ -467,8 +434,7 @@ it.each(["remove-harmful-status", "remove-player-status"] as const)(
     });
     const state = makeState({
       hand: [card],
-      playerHealth: 10,
-      playerMaxHealth: 30,
+      ...playerHealth(10, 30),
       talentEffects: { healOnStatusCleanse: 3 },
       rng: () => 0.99,
     });
@@ -477,8 +443,7 @@ it.each(["remove-harmful-status", "remove-player-status"] as const)(
     expect(canPlayCard({ ...state, hand: [reversed] }, reversed, 0)).toBe(false);
     const result = playBattleCardResolved(state, card.id, 0);
     expect(result.state.mana).toBe(state.mana - 1);
-    expect(result.state.playerHealth).toBe(12);
-    expect(result.state.playerStatuses.burn).toBe(0);
+    expectBattleState(result.state, { playerHealth: 12, playerStatuses: { burn: 0 } });
     expect(result.state.deck).toEqual([card]);
     expect(result.state.discard).toEqual([]);
   },

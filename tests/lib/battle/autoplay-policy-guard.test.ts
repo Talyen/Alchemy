@@ -1,3 +1,4 @@
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { chance, damage, playerStatus, repeatOverTurns } from "@/lib/game-data/cards/card-effects";
 import { describe, expect, it } from "vitest";
 import {
@@ -9,7 +10,8 @@ import {
 } from "@/lib/battle/autoplay-policy";
 import type { BattleCardEffect } from "@/lib/game-data";
 import { makeTestBattleState, type BattleStatePatch } from "../../fixtures/battle";
-import { makeTestCard } from "../../fixtures/cards";
+import { makeDamageCard, makeEffectCard, makeTestCard } from "../../fixtures/cards";
+import { playerHealth, manaPool } from "../../fixtures/battle-resources";
 
 describe("autoplay policy", () => {
   it.each([
@@ -54,8 +56,8 @@ describe("autoplay policy", () => {
   });
 
   it("chooses a refill only when it has usable Mana room and keeps hand order on equal scores", () => {
-    const refill = makeTestCard({ cost: 0, effects: [{ kind: "restore-mana", amount: 2 }] });
-    const draw = makeTestCard({ cost: 0, effects: [{ kind: "draw-cards", amount: 1 }] });
+    const refill = makeTestCard({ cost: 0, effects: [cardEffect.restoreMana(2)] });
+    const draw = makeTestCard({ cost: 0, effects: [cardEffect.drawCards(1)] });
     const playable = [
       { card: refill, index: 3 },
       { card: draw, index: 5 },
@@ -71,13 +73,12 @@ describe("autoplay policy", () => {
   });
 
   it("counts queued draws and Mana spent by the card before scoring its refill", () => {
-    const draw = makeTestCard({ id: "draw", cost: 1, effects: [{ kind: "draw-cards", amount: 3 }] });
-    const refill = makeTestCard({ id: "refill", cost: 1, effects: [{ kind: "restore-mana", amount: 2 }] });
+    const draw = makeTestCard({ id: "draw", cost: 1, effects: [cardEffect.drawCards(3)] });
+    const refill = makeTestCard({ id: "refill", cost: 1, effects: [cardEffect.restoreMana(2)] });
     const hand = [draw, refill, ...Array.from({ length: 5 }, (_, index) => makeTestCard({ id: `filler-${index}` }))];
     const state = makeTestBattleState({
       hand,
-      mana: 3,
-      maxMana: 3,
+      ...manaPool(3),
       deck: Array.from({ length: 3 }, (_, index) => makeTestCard({ id: `next-${index}` })),
     });
     expect(getEffectiveDamageScore(draw, state)).toBe(3 * AUTOPLAY_EFFECT_SCORE.draw);
@@ -85,10 +86,10 @@ describe("autoplay policy", () => {
   });
 
   it("keeps prepared Dodge effects from poisoning card and Wish selection with a nonnumeric score", () => {
-    const card = makeTestCard({ cost: 0, effects: [{ kind: "dodge-next-attack" }, { kind: "draw-cards", amount: 1 }] });
+    const card = makeTestCard({ cost: 0, effects: [{ kind: "dodge-next-attack" }, cardEffect.drawCards(1)] });
     const state = makeTestBattleState({ deck: [makeTestCard()] });
     expect(getEffectiveDamageScore(card, state)).toBe(AUTOPLAY_EFFECT_SCORE.draw);
-    const attack = makeTestCard({ cost: 0, effects: [damage("physical", 1)] });
+    const attack = makeDamageCard("physical", 1, { cost: 0 });
     expect(
       pickHighestScoring(
         [
@@ -101,20 +102,18 @@ describe("autoplay policy", () => {
   });
 
   it("preserves nested chance defense, including resource conversion and capped healing", () => {
-    const card = makeTestCard({
-      effects: [
-        playerStatus("block", 2),
-        chance(
-          0.5,
-          [
-            playerStatus("block", 0, { convertCurrentMana: 2 }),
-            chance(0.25, [{ kind: "heal", amount: 20 }], [playerStatus("armor", 4)]),
-          ],
-          [{ kind: "heal", amount: 5 }],
-        ),
-      ],
-    });
-    const state = makeTestBattleState({ mana: 3, playerHealth: 99, playerMaxHealth: 100 });
+    const card = makeEffectCard(
+      playerStatus("block", 2),
+      chance(
+        0.5,
+        [
+          playerStatus("block", 0, { convertCurrentMana: 2 }),
+          chance(0.25, [cardEffect.heal(20)], [playerStatus("armor", 4)]),
+        ],
+        [cardEffect.heal(5)],
+      ),
+    );
+    const state = makeTestBattleState({ mana: 3, ...playerHealth(99, 100) });
     expect(getImmediateDefense(card, state)).toBe(7.125);
     expect(getImmediateDefense(card)).toBe(9.5);
   });
@@ -240,16 +239,12 @@ describe("autoplay policy", () => {
   );
 
   it("includes scheduled effects in draft estimates while immediate live estimates exclude them", () => {
-    const card = makeTestCard({
-      effects: [repeatOverTurns(3, [damage("physical", 6), playerStatus("block", 4)])],
-    });
+    const card = makeEffectCard(repeatOverTurns(3, [damage("physical", 6), playerStatus("block", 4)]));
     expect(getImmediateDamage(card)).toBe(18);
     expect(getImmediateDefense(card)).toBe(12);
     expect(getImmediateDamage(card, makeTestBattleState())).toBe(0);
     expect(getImmediateDefense(card, makeTestBattleState())).toBe(0);
-    const chanceCard = makeTestCard({
-      effects: [chance(0.5, [damage("physical", 6)], [damage("physical", 2)])],
-    });
+    const chanceCard = makeEffectCard(chance(0.5, [damage("physical", 6)], [damage("physical", 2)]));
     expect(getImmediateDamage(chanceCard)).toBe(4);
     expect(getImmediateDamage(chanceCard, makeTestBattleState())).toBe(4);
   });
@@ -258,8 +253,7 @@ describe("autoplay policy", () => {
 it("scores Stand Firm only for Block that would decay after payment", () => {
   const card = makeTestCard({ cost: 0, effects: [{ kind: "keep-block" }] });
   const state = makeTestBattleState({
-    mana: 3,
-    maxMana: 3,
+    ...manaPool(3),
     playerStatuses: { block: 6 },
     gearEffects: { blockProtectedPerUnspentMana: 2 },
   });

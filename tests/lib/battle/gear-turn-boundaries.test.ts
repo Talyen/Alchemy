@@ -5,7 +5,9 @@ import { computeEffectiveCost } from "@/lib/battle/card-cost-rules";
 import { resolveFollowUpHit } from "@/lib/battle/follow-up-hit-resolution";
 import { cardById } from "@/lib/game-data";
 import { MAX_HAND_SIZE } from "@/lib/game-constants";
-import { makeTestCard, regressionBattle } from "../../fixtures/battle";
+import { withBattleState, makeTestCard, regressionBattle } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth } from "../../fixtures/battle-resources";
 
 describe("Gear rewards across turn boundaries", () => {
   it("Returning Flight arrives after older queued cards and before ordinary turn draws", () => {
@@ -47,8 +49,7 @@ describe("Gear rewards across turn boundaries", () => {
 
   it("Frigid increases fixed Talent hits against Frozen enemies", () => {
     const state = regressionBattle({
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       enemyCC: { freezeSkipTurns: 1 },
       gearEffects: { frozenEnemyDamageBonusPercent: 50 },
     });
@@ -64,9 +65,8 @@ describe("Gear rewards across turn boundaries", () => {
       hand: [cardById.slash!],
     });
     const next = advanceToPlayerTurn(state);
-    expect(next.playerStatuses.block).toBe(3);
-    expect(next.playerStatuses.thorns).toBe(0);
-    const retained = advanceToPlayerTurn({ ...state, playerStatuses: { ...state.playerStatuses, block: 4 } });
+    expectBattleState(next, { playerStatuses: { block: 3, thorns: 0 } });
+    const retained = advanceToPlayerTurn(withBattleState(state, { playerStatuses: { block: 4 } }));
     expect(retained.playerStatuses.thorns).toBe(2);
   });
 });

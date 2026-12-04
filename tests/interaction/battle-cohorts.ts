@@ -16,6 +16,7 @@ import { computeTrinketManifest } from "@/lib/trinkets";
 import { makeGearInstance } from "../fixtures/gear";
 import type { BattleSnapshot } from "@/lib/battle";
 import { patchBattleState } from "../fixtures/battle";
+import { playerHealth, enemyHealth } from "../fixtures/battle-resources";
 
 const BATTLE_COHORTS = [
   "mitigated-hit",
@@ -68,10 +69,8 @@ export function battleCohort(seed: number) {
     talentEffects: computeTalentEffects(unlockedTalents),
     gearEffects: computeGearManifest("knight", inventories.knight, loadouts),
     trinketEffects: computeTrinketManifest(trinketIds),
-    playerHealth: 30,
-    playerMaxHealth: 30,
-    enemyHealth: 40,
-    enemyMaxHealth: 40,
+    ...playerHealth(30),
+    ...enemyHealth(40),
   });
   let expected: Record<string, unknown>;
   switch (id) {

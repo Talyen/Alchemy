@@ -6,6 +6,9 @@ import { regressionBattle } from "../../fixtures/battle";
 import { addGoldWithCombatText } from "@/lib/battle/player-rewards";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
 import type { CombatTextEvent } from "@/lib/battle";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
+import { statusText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("combat reward boundaries", () => {
   it("does not repeat an automatically played card after its first copy wins combat", () => {
@@ -13,10 +16,8 @@ describe("combat reward boundaries", () => {
     const freeze = cardById["ray-of-frost"]!;
     const state = regressionBattle({
       deck: [card, freeze],
-      enemyHealth: 1,
-      enemyMaxHealth: 100,
-      playerHealth: 10,
-      playerMaxHealth: 100,
+      ...enemyHealth(1, 100),
+      ...playerHealth(10, 100),
       flags: { dodgeNextAttack: true },
       gearEffects: { dodgeDrawAndPlay: 1, elementalTwinCasting: 1 },
       talentEffects: { burnCardPlayTwiceChance: 100 },
@@ -25,8 +26,7 @@ describe("combat reward boundaries", () => {
     const next = resolveEnemyAttackHit(state, { kind: "damage", damageType: "physical", amount: 1 }, [], {
       canDodge: true,
     }).state;
-    expect(next.enemyHealth).toBe(0);
-    expect(next.playerHealth).toBe(12);
+    expectBattleState(next, { enemyHealth: 0, playerHealth: 12 });
     expect(next.discard).toHaveLength(1);
     expect(next.deck).toEqual([freeze]);
     expect(next.hand).toEqual([]);
@@ -58,15 +58,14 @@ describe("combat reward boundaries", () => {
   it("caps combat Gold awards without losing the purse or paying phantom gain rewards", () => {
     const state = regressionBattle({
       gold: Number.MAX_SAFE_INTEGER - 1,
-      playerHealth: 5,
-      playerMaxHealth: 30,
+      ...playerHealth(5, 30),
       gearEffects: { healOnCombatGoldGain: 2 },
     });
     const texts: CombatTextEvent[] = [];
     const next = addGoldWithCombatText(state, 4, texts);
     expect(next.gold).toBe(Number.MAX_SAFE_INTEGER);
     expect(next.playerHealth).toBe(7);
-    expect(texts).toContainEqual({ target: "player", kind: "status", stat: "gold", amount: 1 });
+    expect(texts).toContainEqual(statusText("player", "gold", 1));
     expect(addGoldWithCombatText(next, 4, [])).toBe(next);
   });
 

@@ -45,7 +45,7 @@ import { createRunRngState } from "@/lib/rng";
 import { createEmptyGearInventories, createEmptyGearLoadouts, type GearInstance } from "@/lib/gear";
 import { defaultGameSession } from "@/app/application-session";
 import { resolveBattleCard } from "@/lib/battle";
-import { makeTestCard } from "../../../../../fixtures/cards";
+import { makeEffectCard } from "../../../../../fixtures/cards";
 import { makeTestBattleState } from "../../../../../fixtures/battle";
 
 beforeEach(() => {
@@ -278,10 +278,11 @@ describe("run-session transaction coordinator", () => {
   });
 
   it("rolls back combat rolls and returns reusable data after a successful retry", () => {
-    const card = makeTestCard({
-      effects: [
-        { kind: "chance", probability: 0.5, successEffects: [{ kind: "gain-gold", amount: 7 }], failureEffects: [] },
-      ],
+    const card = makeEffectCard({
+      kind: "chance",
+      probability: 0.5,
+      successEffects: [{ kind: "gain-gold", amount: 7 }],
+      failureEffects: [],
     });
     setRunProgress({ rng: createRunRngState(42) });
     setRunSession({

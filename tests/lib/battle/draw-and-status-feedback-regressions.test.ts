@@ -8,12 +8,16 @@ import { applyEmergencyWishForEmptyDraw } from "@/lib/battle/wish";
 import { detonateEnemyStatuses } from "@/lib/battle/dot-resolve";
 import type { CombatTextEvent } from "@/lib/battle/types";
 import { cardById } from "@/lib/game-data";
-import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { regressionBattle, patchBattleState } from "../../fixtures/battle";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
+import { damageText } from "../../fixtures/combat-text";
+import { expectCombatText, expectBattleState } from "../../helpers/battle-assertions";
+import { makeEffectCard } from "../../fixtures/cards";
 
 describe("draw and status interaction regressions", () => {
   it("Mana Berries offers an Emergency Wish when its draw finds empty piles", () => {
     const card = cardById["mana-berries"]!;
-    const state = patchBattleState({ hand: [card], deck: [], discard: [], rng: () => 0.99 });
+    const state = regressionBattle({ hand: [card], deck: [], discard: [] });
     const result = playBattleCardResolved(state, card.id, 0);
     expect(result.state.wishOptions).toHaveLength(3);
     expect(result.state.exhausted).toContainEqual(card);
@@ -21,8 +25,8 @@ describe("draw and status interaction regressions", () => {
   });
 
   it("does not report a random draw when empty piles trigger an Emergency Wish", () => {
-    const card = makeTestCard({ effects: [{ kind: "random-draw", minAmount: 1, maxAmount: 2 }] });
-    const state = patchBattleState({ hand: [card], deck: [], discard: [], rng: () => 0.99 });
+    const card = makeEffectCard({ kind: "random-draw", minAmount: 1, maxAmount: 2 });
+    const state = regressionBattle({ hand: [card], deck: [], discard: [] });
     const result = playBattleCardResolved(state, card.id, 0);
     expect(result.state.wishOptions).toHaveLength(3);
     expect(result.combatTexts.some((text) => text.stat === "draw")).toBe(false);
@@ -30,13 +34,12 @@ describe("draw and status interaction regressions", () => {
 
   it("Runic Quill offers an Emergency Wish after the last Health Potion is consumed", () => {
     const card = cardById["health-potion"]!;
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card],
       deck: [],
       discard: [],
       trinketEffects: { runicQuillDrawOnConsume: 1 },
       talentEffects: { drawOnConsume: 1, drawOnConsumeChance: 100 },
-      rng: () => 0.99,
     });
     const next = playBattleCardResolved(state, card.id, 0).state;
     expect(next.wishOptions).toHaveLength(3);
@@ -52,7 +55,7 @@ describe("draw and status interaction regressions", () => {
 
   it("settles fatal Emergency Wish retaliation before later Consume rewards", () => {
     const card = cardById["mana-crystals"]!;
-    const state = patchBattleState({
+    const state = regressionBattle({
       hand: [card],
       deck: [],
       discard: [],
@@ -62,11 +65,9 @@ describe("draw and status interaction regressions", () => {
       trinketEffects: { runicQuillDrawOnConsume: 1 },
       talentEffects: { burnOnWish: 1 },
       gearEffects: { armorOnConsume: 2 },
-      rng: () => 0.99,
     });
     const next = playBattleCardResolved(state, card.id, 0).state;
-    expect(next.playerHealth).toBe(0);
-    expect(next.playerStatuses.armor).toBe(0);
+    expectBattleState(next, { playerHealth: 0, playerStatuses: { armor: 0 } });
     expect(next.exhausted).toContainEqual(card);
   });
 
@@ -74,13 +75,12 @@ describe("draw and status interaction regressions", () => {
     "Sundering Charm still removes Armor alongside %s",
     (signature) => {
       const effect = { kind: "damage", damageType: "stun", amount: 4 } as const;
-      const card = makeTestCard({ effects: [effect] });
-      const state = patchBattleState({
+      const card = makeEffectCard(effect);
+      const state = regressionBattle({
         enemyMitigation: { armor: 8 },
         enemyStatuses: { poison: 1 },
         gearEffects: { [signature]: 1 },
         trinketEffects: { sunderingArmorPiercing: 2 },
-        rng: () => 0.99,
       });
       const hit = computeCardDamageToEnemy(state, effect, card);
       expect(hit.nextState.enemyMitigation.armor).toBe(6);
@@ -89,19 +89,16 @@ describe("draw and status interaction regressions", () => {
   );
 
   it("Plague Doctor's Mask reports a full Poison cleanse without losing its healing reward", () => {
-    const state = patchBattleState({
-      playerHealth: 10,
-      playerMaxHealth: 30,
+    const state = regressionBattle({
+      ...playerHealth(10, 30),
       deck: [cardById["block"]!],
       playerStatuses: { poison: 2 },
       trinketEffects: { plagueDoctorPoisonCleanse: 2, sinEaterHealOnHarmfulStatusRemove: 6 },
-      rng: () => 0.99,
     });
     const texts: CombatTextEvent[] = [];
     const next = advanceToPlayerTurn(state, texts);
-    expect(next.playerStatuses.poison).toBe(0);
-    expect(next.playerHealth).toBe(16);
-    expect(texts).toContainEqual(expect.objectContaining({ target: "player", stat: "poison", signal: "cleanse" }));
+    expectBattleState(next, { playerStatuses: { poison: 0 }, playerHealth: 16 });
+    expectCombatText(texts, { target: "player", stat: "poison", signal: "cleanse" });
   });
 
   it.each(["burn", "bleed"] as const)("Bloodfire Signet reports the stacks mirrored from %s", (type) => {
@@ -110,26 +107,22 @@ describe("draw and status interaction regressions", () => {
     const next = applyDamageStatuses(state, { kind: "damage", damageType: type, amount: 3 }, 3, texts);
     const mirrored = type === "burn" ? "bleed" : "burn";
     expect(next.enemyStatuses[mirrored]).toBe(3);
-    expect(texts).toContainEqual(expect.objectContaining({ target: "enemy", stat: mirrored, amount: 3 }));
+    expectCombatText(texts, { target: "enemy", stat: mirrored, amount: 3 });
   });
 
   it.each(["tick", "detonation"] as const)(
     "Caustic reports only the Armor actually removed by a Poison %s",
     (source) => {
-      const state = patchBattleState({
-        enemyHealth: 100,
-        enemyMaxHealth: 100,
+      const state = regressionBattle({
+        ...enemyHealth(100),
         enemyMitigation: { armor: 2 },
         enemyStatuses: { poison: 5 },
         talentEffects: { poisonStripArmorByDamage: true },
-        rng: () => 0.99,
       });
       const texts: CombatTextEvent[] = [];
       const next = source === "tick" ? tickEnemyPoison(state, texts) : detonateEnemyStatuses(state, ["poison"], texts);
       expect(next.enemyMitigation.armor).toBe(0);
-      expect(texts).toContainEqual(
-        expect.objectContaining({ target: "enemy", kind: "damage", stat: "armor", amount: 2, impact: false }),
-      );
+      expectCombatText(texts, damageText("enemy", "armor", 2, { impact: false }));
     },
   );
 });

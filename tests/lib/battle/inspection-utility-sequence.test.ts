@@ -5,7 +5,8 @@ import { inspectedDamage } from "../../fixtures/inspection";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { getCorruptionMutationGroups } from "@/lib/corruption/mutations";
 import { cardById, type BattleCardEffect } from "@/lib/game-data";
-import { makeTestCard, patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { regressionBattle, makeTestCard, patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { enemyHealth, playerHealth, manaPool } from "../../fixtures/battle-resources";
 
 function compare(
   effects: BattleCardEffect[],
@@ -17,10 +18,8 @@ function compare(
   const rng = vi.fn(() => 0.99);
   const initial = patchBattleState({
     hand: [card],
-    mana: 3,
-    maxMana: 10,
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
+    ...manaPool(3, 10),
+    ...enemyHealth(100),
     ...patch,
     rng,
   });
@@ -133,23 +132,18 @@ describe("damage inspection follows utility effect execution", () => {
 
   it("projects Exorcism self-damage reactions, fatal Health bargains, and Corruption marks", () => {
     const exorcism = cardById.exorcism!;
-    const phoenixState = patchBattleState({
+    const phoenixState = regressionBattle({
       hand: [exorcism],
-      rng: () => 0.99,
-      playerHealth: 1,
-      playerMaxHealth: 40,
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...playerHealth(1, 40),
+      ...enemyHealth(100),
       playerStatuses: { phoenixFeather: 1 },
     });
     expect(playBattleCardResolved(phoenixState, exorcism.id, 0).state.enemyHealth).toBe(99);
     expect(inspectedDamage(inspectBattleCardOutcomes(exorcism, phoenixState).get("1"))).toBe(1);
 
-    const guardState = patchBattleState({
+    const guardState = regressionBattle({
       hand: [exorcism],
-      rng: () => 0.99,
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       playerStatuses: { armor: 1 },
       gearEffects: { flatBlockGained: 2 },
       talentEffects: { armorBreakBlock: 3, blockHolyDamagePercent: 10 },
@@ -159,12 +153,7 @@ describe("damage inspection follows utility effect execution", () => {
 
     const bargainSlash = getCorruptionMutationGroups(cardById.slash!).find((group) => group.kind === "bargain")!
       .mutations[0]!.card;
-    const fatalState = patchBattleState({
-      hand: [bargainSlash],
-      rng: () => 0.99,
-      playerHealth: 1,
-      deathsDoorUsed: true,
-    });
+    const fatalState = regressionBattle({ hand: [bargainSlash], playerHealth: 1, deathsDoorUsed: true });
     expect(playBattleCardResolved(fatalState, bargainSlash.id, 0).state.enemyHealth).toBe(fatalState.enemyHealth);
     expect(inspectedDamage(inspectBattleCardOutcomes(bargainSlash, fatalState).get("1"))).toBe(0);
 

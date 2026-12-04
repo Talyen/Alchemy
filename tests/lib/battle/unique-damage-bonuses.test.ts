@@ -3,6 +3,8 @@ import { resolveStunTrigger } from "@/lib/battle/stun-leech-resolution";
 import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
 import { describe, expect, it } from "vitest";
 import * as uniqueGearBattle from "../../fixtures/unique-gear-battle";
+import { withBattleState } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("Unique Gear unique damage bonuses", () => {
   const { battle, attack, play } = uniqueGearBattle;
@@ -21,15 +23,13 @@ describe("Unique Gear unique damage bonuses", () => {
   it("Blackfletch counts every remaining Unclosing Wound payment", () => {
     const state = battle({ gearEffects: { bleedDecaysByHalf: 1 }, enemyStatuses: { bleed: 8 } });
     const result = detonateEnemyStatuses(state, ["bleed"], [], "remaining-ticks");
-    expect(result.enemyHealth).toBe(985);
-    expect(result.enemyStatuses.bleed).toBe(0);
+    expectBattleState(result, { enemyHealth: 985, enemyStatuses: { bleed: 0 } });
   });
 
   it("Kingbreaker turns Armor into Stun damage while retaining Block", () => {
     const state = battle({ gearEffects: { armorIncreasesStun: 1 }, enemyMitigation: { armor: 8, block: 4 } });
     const result = play(state, attack("stun"));
-    expect(result.enemyHealth).toBe(986);
-    expect(result.enemyStatuses.stun).toBe(14);
+    expectBattleState(result, { enemyHealth: 986, enemyStatuses: { stun: 14 } });
     expect(play(state, attack("physical")).enemyHealth).toBe(1000);
   });
 
@@ -52,9 +52,7 @@ describe("Unique Gear unique damage bonuses", () => {
     });
     expect(play(state, attack("burn")).enemyHealth).toBe(978);
     expect(play(state, attack("bleed")).enemyHealth).toBe(978);
-    expect(play({ ...state, enemyStatuses: { ...state.enemyStatuses, bleed: 0 } }, attack("bleed")).enemyHealth).toBe(
-      982,
-    );
+    expect(play(withBattleState(state, { enemyStatuses: { bleed: 0 } }), attack("bleed")).enemyHealth).toBe(982);
   });
 
   it("Bloodember applies the shared conditional bonus to later Bleed damage and Blackfletch's total", () => {
@@ -74,10 +72,7 @@ describe("Unique Gear unique damage bonuses", () => {
       rng: () => 0,
     });
     const result = play(state, attack("physical"));
-    expect(result.enemyHealth).toBe(983);
-    expect(result.enemyMitigation.armor).toBe(99);
-    expect(
-      play({ ...state, enemyStatuses: { ...state.enemyStatuses, poison: 0 } }, attack("physical")).enemyHealth,
-    ).toBe(1000);
+    expectBattleState(result, { enemyHealth: 983, enemyMitigation: { armor: 99 } });
+    expect(play(withBattleState(state, { enemyStatuses: { poison: 0 } }), attack("physical")).enemyHealth).toBe(1000);
   });
 });

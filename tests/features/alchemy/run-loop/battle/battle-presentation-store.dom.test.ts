@@ -23,6 +23,9 @@ import { clearBattlePresentationUi, teardownRun } from "@/features/alchemy/share
 import { setScreen } from "@/features/alchemy/shared/stores/commands/run-session-write-port";
 import { resetBattlePresentationAndRun } from "./battle-test-reset";
 import { defaultGameSession } from "@/app/application-session";
+import { makeDamageCard } from "../../../../fixtures/cards";
+import { playerHealth, enemyHealth, manaPool } from "../../../../fixtures/battle-resources";
+import { damageText, statusText, healText } from "../../../../fixtures/combat-text";
 
 describe("battle-presentation-store", () => {
   it("does not publish unchanged flags or empty patches, but publishes real changes once", () => {
@@ -129,7 +132,7 @@ describe("battle-presentation-store", () => {
 
   it("resetPresentation clears VFX state", () => {
     const show = activateBattle();
-    show([{ target: "player", kind: "damage", stat: "physical", amount: 5 }]);
+    show([damageText("player", "physical", 5)]);
     battlePresentation.getState().telegraphAttack("player");
     battlePresentation.getState().spawnCardGhost({
       art: "test.webp",
@@ -160,7 +163,7 @@ describe("battle-presentation-store", () => {
 
   it("clearBattlePresentationUi resets full presentation VFX", () => {
     const show = activateBattle();
-    show([{ target: "player", kind: "damage", stat: "physical", amount: 5 }]);
+    show([damageText("player", "physical", 5)]);
     battlePresentation.getState().shakeCompanion();
     battlePresentation.getState().telegraphAttack("enemy");
     battlePresentation.getState().spawnCardGhost({
@@ -192,20 +195,20 @@ describe("battle-presentation-store", () => {
   it("consolidates copied events within the action, retaining types, signs, and notices", () => {
     const show = activateBattle();
     const events: CombatTextEvent[] = [
-      { target: "player", kind: "status", stat: "block", amount: 2 },
-      { target: "enemy", kind: "damage", stat: "physical", amount: 5 },
-      { target: "player", kind: "damage", stat: "block", amount: 4 },
-      { target: "player", kind: "heal", stat: "health", amount: 3 },
-      { target: "player", kind: "status", stat: "block", amount: 3 },
-      { target: "player", kind: "heal", stat: "health", amount: 2 },
-      { target: "player", kind: "status", stat: "mana", amount: 1 },
-      { target: "player", kind: "status", stat: "gold", amount: 3 },
-      { target: "player", kind: "status", stat: "gold", amount: 2 },
-      { target: "enemy", kind: "damage", stat: "physical", amount: 7 },
-      { target: "enemy", kind: "damage", stat: "burn", amount: 2 },
+      statusText("player", "block", 2),
+      damageText("enemy", "physical", 5),
+      damageText("player", "block", 4),
+      healText("player", "health", 3),
+      statusText("player", "block", 3),
+      healText("player", "health", 2),
+      statusText("player", "mana", 1),
+      statusText("player", "gold", 3),
+      statusText("player", "gold", 2),
+      damageText("enemy", "physical", 7),
+      damageText("enemy", "burn", 2),
       { target: "enemy", kind: "notice", stat: "stun", text: "Stunned" },
       { target: "enemy", kind: "notice", stat: "stun", text: "Stunned" },
-      { target: "enemy", kind: "status", stat: "burn", amount: 2 },
+      statusText("enemy", "burn", 2),
     ];
     const original = structuredClone(events);
     events.forEach(Object.freeze);
@@ -229,13 +232,13 @@ describe("battle-presentation-store", () => {
 
   it.each([0, 100, 249, 250, 300])("merges only during the original 250 ms window (%i)", async (elapsed) => {
     const show = activateBattle();
-    const input: CombatTextEvent[] = [{ target: "enemy", kind: "damage", stat: "physical", amount: 3 }];
+    const input: CombatTextEvent[] = [damageText("enemy", "physical", 3)];
     Object.freeze(input[0]);
     show(input);
     const original = battlePresentation.getState().floatingCombatBursts[0]!;
     const cue = battlePresentation.getState().enemyImpactCue!.sequence;
     await vi.advanceTimersByTimeAsync(elapsed);
-    show([{ target: "enemy", kind: "damage", stat: "physical", amount: 4 }]);
+    show([damageText("enemy", "physical", 4)]);
     const bursts = battlePresentation.getState().floatingCombatBursts;
     expect(bursts).toHaveLength(elapsed < 250 ? 1 : 2);
     expect(bursts[0]!.id).toBe(original.id);
@@ -250,14 +253,14 @@ describe("battle-presentation-store", () => {
 
   it("merges partial actions without mixing types, recipients, or resource directions", async () => {
     const show = activateBattle();
-    show([{ target: "enemy", kind: "damage", stat: "physical", amount: 3 }]);
+    show([damageText("enemy", "physical", 3)]);
     await vi.advanceTimersByTimeAsync(100);
     show([
-      { target: "enemy", kind: "damage", stat: "physical", amount: 4 },
-      { target: "enemy", kind: "damage", stat: "burn", amount: 2 },
-      { target: "player", kind: "damage", stat: "physical", amount: 1 },
-      { target: "player", kind: "damage", stat: "block", amount: 2 },
-      { target: "player", kind: "status", stat: "block", amount: 3 },
+      damageText("enemy", "physical", 4),
+      damageText("enemy", "burn", 2),
+      damageText("player", "physical", 1),
+      damageText("player", "block", 2),
+      statusText("player", "block", 3),
     ]);
     const bursts = battlePresentation.getState().floatingCombatBursts;
     expect(bursts).toHaveLength(3);
@@ -280,14 +283,14 @@ describe("battle-presentation-store", () => {
       text: "",
       signal: "prepared",
     };
-    show([ready, { target: "enemy", kind: "damage", stat: "physical", amount: 9 }]);
+    show([ready, damageText("enemy", "physical", 9)]);
     await vi.advanceTimersByTimeAsync(100);
-    show([ready, { target: "enemy", kind: "damage", stat: "physical", amount: 90 }]);
+    show([ready, damageText("enemy", "physical", 90)]);
     let bursts = battlePresentation.getState().floatingCombatBursts;
     expect(bursts.filter((burst) => burst.target === "player")).toHaveLength(1);
     expect(bursts.find((burst) => burst.target === "enemy")!.entries[0]!.displayText).toBe("-99");
     await vi.advanceTimersByTimeAsync(100);
-    show([{ target: "enemy", kind: "damage", stat: "physical", amount: 1 }]);
+    show([damageText("enemy", "physical", 1)]);
     bursts = battlePresentation.getState().floatingCombatBursts;
     expect(bursts.filter((burst) => burst.target === "enemy").map((burst) => burst.entries[0]!.displayText)).toEqual([
       "-99",
@@ -298,13 +301,10 @@ describe("battle-presentation-store", () => {
   it("keeps every incoming type and its existing recipient", () => {
     const show = activateBattle();
     for (const stat of ["physical", "burn", "poison"] as const) {
-      show([{ target: "enemy", kind: "damage", stat, amount: 3 }]);
+      show([damageText("enemy", stat, 3)]);
     }
     const original = battlePresentation.getState().floatingCombatBursts[0]!.id;
-    show([
-      { target: "enemy", kind: "damage", stat: "physical", amount: 4 },
-      { target: "enemy", kind: "damage", stat: "holy", amount: 2 },
-    ]);
+    show([damageText("enemy", "physical", 4), damageText("enemy", "holy", 2)]);
     const bursts = battlePresentation.getState().floatingCombatBursts;
     expect(bursts).toHaveLength(4);
     expect(bursts.find((burst) => burst.id === original)?.entries[0]?.displayText).toBe("-7");
@@ -313,28 +313,27 @@ describe("battle-presentation-store", () => {
 
   it("retains earlier entries and stops merging after the original window closes", async () => {
     const show = activateBattle();
-    show([{ target: "enemy", kind: "damage", stat: "physical", amount: 1 }]);
+    show([damageText("enemy", "physical", 1)]);
     const first = battlePresentation.getState().floatingCombatBursts[0]!.id;
-    for (const stat of ["burn", "poison", "holy"] as const)
-      show([{ target: "enemy", kind: "damage", stat, amount: 1 }]);
+    for (const stat of ["burn", "poison", "holy"] as const) show([damageText("enemy", stat, 1)]);
     expect(battlePresentation.getState().floatingCombatBursts.some((burst) => burst.id === first)).toBe(true);
-    show([{ target: "enemy", kind: "damage", stat: "physical", amount: 2 }]);
+    show([damageText("enemy", "physical", 2)]);
     expect(
       battlePresentation.getState().floatingCombatBursts.find((burst) => burst.id === first)?.entries[0]?.displayText,
     ).toBe("-3");
     await vi.advanceTimersByTimeAsync(200);
-    show([{ target: "enemy", kind: "damage", stat: "physical", amount: 3 }]);
+    show([damageText("enemy", "physical", 3)]);
     await vi.advanceTimersByTimeAsync(51);
-    show([{ target: "enemy", kind: "damage", stat: "physical", amount: 4 }]);
+    show([damageText("enemy", "physical", 4)]);
     expect(battlePresentation.getState().floatingCombatBursts.at(-1)!.entries[0]!.displayText).toBe("-4");
   });
 
   it("starts consecutive actions immediately without merging or renewing older numbers", async () => {
     const show = activateBattle();
-    show([{ target: "enemy", kind: "damage", stat: "physical", amount: 5 }]);
+    show([damageText("enemy", "physical", 5)]);
     const first = battlePresentation.getState().floatingCombatBursts[0]!;
     await vi.advanceTimersByTimeAsync(300);
-    show([{ target: "enemy", kind: "damage", stat: "physical", amount: 8 }]);
+    show([damageText("enemy", "physical", 8)]);
     const bursts = battlePresentation.getState().floatingCombatBursts;
     expect(bursts).toHaveLength(2);
     expect(bursts[0]).toEqual(first);
@@ -348,16 +347,16 @@ describe("battle-presentation-store", () => {
 
   it("retains bursts per target and every type in a dense new action", async () => {
     const show = activateBattle();
-    show([{ target: "player", kind: "heal", stat: "health", amount: 2 }]);
+    show([healText("player", "health", 2)]);
     for (const amount of [1, 2, 3]) {
-      show([{ target: "enemy", kind: "damage", stat: "physical", amount }]);
+      show([damageText("enemy", "physical", amount)]);
       await vi.advanceTimersByTimeAsync(250);
     }
     show([
-      { target: "enemy", kind: "damage", stat: "physical", amount: 4 },
-      { target: "enemy", kind: "damage", stat: "burn", amount: 3 },
-      { target: "enemy", kind: "damage", stat: "freeze", amount: 2 },
-      { target: "enemy", kind: "damage", stat: "holy", amount: 1 },
+      damageText("enemy", "physical", 4),
+      damageText("enemy", "burn", 3),
+      damageText("enemy", "freeze", 2),
+      damageText("enemy", "holy", 1),
     ]);
     const bursts = battlePresentation.getState().floatingCombatBursts;
     expect(bursts.filter((burst) => burst.target === "player")).toHaveLength(1);
@@ -369,12 +368,12 @@ describe("battle-presentation-store", () => {
   it("selects one strongest Health impact per target, ahead of Block and rewards", async () => {
     const show = activateBattle();
     show([
-      { target: "enemy", kind: "damage", stat: "physical", amount: 5 },
-      { target: "enemy", kind: "damage", stat: "burn", amount: 8 },
-      { target: "enemy", kind: "damage", stat: "freeze", amount: 8 },
-      { target: "player", kind: "damage", stat: "block", amount: 40 },
-      { target: "player", kind: "damage", stat: "physical", amount: 1 },
-      { target: "player", kind: "heal", stat: "health", amount: 20 },
+      damageText("enemy", "physical", 5),
+      damageText("enemy", "burn", 8),
+      damageText("enemy", "freeze", 8),
+      damageText("player", "block", 40),
+      damageText("player", "physical", 1),
+      healText("player", "health", 20),
     ]);
     const state = battlePresentation.getState();
     expect(state.enemyImpactCue).toMatchObject({
@@ -386,7 +385,7 @@ describe("battle-presentation-store", () => {
       healthLost: true,
     });
     await vi.advanceTimersByTimeAsync(180);
-    show([{ target: "player", kind: "damage", stat: "block", amount: 3 }]);
+    show([damageText("player", "block", 3)]);
     expect(battlePresentation.getState().playerImpactCue).toMatchObject({
       colors: keywordDefinitions.block.shineColors,
       healthLost: false,
@@ -395,15 +394,15 @@ describe("battle-presentation-store", () => {
 
   it("does not show feedback outside battle and cancels old lifetimes on clear", async () => {
     const show = activateBattle();
-    show([{ target: "enemy", kind: "damage", stat: "physical", amount: 5 }]);
+    show([damageText("enemy", "physical", 5)]);
     await vi.advanceTimersByTimeAsync(300);
     battlePresentation.getState().clearFloatingCombatTexts();
-    show([{ target: "enemy", kind: "damage", stat: "physical", amount: 8 }]);
+    show([damageText("enemy", "physical", 8)]);
     await vi.advanceTimersByTimeAsync(COMBAT_TEXT_LIFETIME_MS - 300);
     expect(battlePresentation.getState().floatingCombatBursts).toHaveLength(1);
     battlePresentation.getState().resetPresentation();
     mutateRunForTest((draft) => setScreen(draft, ROUTE_SCREENS.COLLECTION));
-    show([{ target: "enemy", kind: "damage", stat: "physical", amount: 9 }]);
+    show([damageText("enemy", "physical", 9)]);
     await vi.advanceTimersByTimeAsync(COMBAT_TEXT_LIFETIME_MS);
     expect(battlePresentation.getState().floatingCombatBursts).toEqual([]);
     expect(battlePresentation.getState().enemyImpactCue).toBeNull();
@@ -432,12 +431,9 @@ describe("battle-presentation-store", () => {
       });
       const initial = patchBattleState({
         hand: [card],
-        enemyHealth: 400,
-        enemyMaxHealth: 1000,
-        playerHealth: 20,
-        playerMaxHealth: 100,
-        mana: 0,
-        maxMana: 10,
+        ...enemyHealth(400, 1000),
+        ...playerHealth(20, 100),
+        ...manaPool(0, 10),
         talentEffects,
         enemyStatuses: { poison: 1 },
         activeCompanion: companionLibrary.wolf,
@@ -445,11 +441,7 @@ describe("battle-presentation-store", () => {
       });
       const texts: CombatTextEvent[] = [];
       if (build === "Dodge/Companion") {
-        applyEnemyAbility(
-          initial,
-          makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 8 }] }),
-          texts,
-        );
+        applyEnemyAbility(initial, makeDamageCard("physical", 8), texts);
         expect(texts).toContainEqual(expect.objectContaining({ kind: "notice", stat: "dodge", target: "player" }));
       } else {
         const result = playBattleCardResolved(initial, card.id, 0);
@@ -475,7 +467,7 @@ describe("battle-presentation-store", () => {
     localStorage.setItem("alchemy-disable-animations", "true");
     using _scopeCleanup = createCleanup(() => localStorage.removeItem("alchemy-disable-animations"));
 
-    show([{ target: "enemy", kind: "damage", stat: "physical", amount: 5 }]);
+    show([damageText("enemy", "physical", 5)]);
     expect(battlePresentation.getState().floatingCombatBursts[0]!.lifetimeMs).toBe(400);
     await vi.advanceTimersByTimeAsync(399);
     expect(battlePresentation.getState().floatingCombatBursts).toHaveLength(1);

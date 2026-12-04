@@ -6,15 +6,16 @@ import { payKillPayouts } from "@/lib/battle/player-rewards";
 import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
 import { detonateEnemyStatuses } from "@/lib/battle/dot-resolve";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
-import { makeTestCard } from "../../fixtures/cards";
+import { makeEffectCard } from "../../fixtures/cards";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
 
 function battle(patch: BattleStatePatch = {}) {
   return patchBattleState({
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
-    playerHealth: 10,
-    playerMaxHealth: 40,
+    ...enemyHealth(100),
+    ...playerHealth(10, 40),
     rng: () => 0.09,
     ...patch,
   });
@@ -41,7 +42,7 @@ describe("talent damage conversions", () => {
     "converts %s procs into a mitigated %s hit and its intrinsic status",
     (source, target, damage, stacks) => {
       const state = battle({ talentEffects: converted });
-      const card = makeTestCard({ effects: [{ kind: "damage", damageType: source, amount: 8 }] });
+      const card = makeEffectCard(cardEffect.damage(source, 8));
       const next = resolvePlayerHit(
         state,
         {
@@ -69,8 +70,7 @@ describe("talent damage conversions", () => {
       },
       [],
     );
-    expect(next.enemyHealth).toBe(90);
-    expect(next.enemyStatuses.bleed).toBe(2);
+    expectBattleState(next, { enemyHealth: 90, enemyStatuses: { bleed: 2 } });
   });
 
   it("does not apply a chance proc on a failed roll or zero damage", () => {
@@ -96,9 +96,7 @@ describe("talent damage conversions", () => {
       },
     });
     const next = tryTalentTypedHit(initial, 100, "burn", 8, []);
-    expect(next.enemyHealth).toBe(96);
-    expect(next.enemyStatuses.burn).toBe(4);
-    expect(next.playerStatuses.forge).toBe(50);
+    expectBattleState(next, { enemyHealth: 96, enemyStatuses: { burn: 4 }, playerStatuses: { forge: 50 } });
     expect(next.flags).toEqual(initial.flags);
   });
 
@@ -108,41 +106,31 @@ describe("talent damage conversions", () => {
       enemyMitigation: { block: 1 },
     });
     const next = resolveFollowUpHit(initial, { source: "talent-derived", damageType: "burn", amount: 4 }, []);
-    expect(next.enemyMitigation.block).toBe(0);
-    expect(next.enemyHealth).toBe(99);
-    expect(next.enemyStatuses.burn).toBe(1);
+    expectBattleState(next, { enemyMitigation: { block: 0 }, enemyHealth: 99, enemyStatuses: { burn: 1 } });
   });
 
   it.each(["physical", "stun"] as DamageType[])("%s follow-ups respect Armor as well as Block", (type) => {
     const initial = battle({ enemyMitigation: { block: 2, armor: 2 } });
     const next = resolveFollowUpHit(initial, { source: "talent-derived", damageType: type, amount: 4 }, []);
-    expect(next.enemyHealth).toBe(100);
-    expect(next.enemyMitigation.block).toBe(0);
-    expect(next.enemyMitigation.armor).toBe(2);
+    expectBattleState(next, { enemyHealth: 100, enemyMitigation: { block: 0, armor: 2 } });
   });
 
   it("crowd-control immunity prevents buildup without removing the damage", () => {
     const initial = battle({ enemyCC: { cooldown: 2 } });
     const next = resolveFollowUpHit(initial, { source: "talent-derived", damageType: "freeze", amount: 4 }, []);
-    expect(next.enemyHealth).toBe(96);
-    expect(next.enemyStatuses.freeze).toBe(0);
+    expectBattleState(next, { enemyHealth: 96, enemyStatuses: { freeze: 0 } });
   });
 
   it("fully absorbed hits create no statuses or damage rewards", () => {
     const initial = battle({ enemyMitigation: { block: 10 }, gearEffects: { forgeOnBurnVsUnburnedChances: [100] } });
     const next = resolveFollowUpHit(initial, { source: "talent-derived", damageType: "burn", amount: 4 }, []);
-    expect(next.enemyHealth).toBe(100);
-    expect(next.enemyStatuses.burn).toBe(0);
-    expect(next.playerStatuses.forge).toBe(0);
+    expectBattleState(next, { enemyHealth: 100, enemyStatuses: { burn: 0 }, playerStatuses: { forge: 0 } });
   });
 
   it("fixed triggers preserve the next card’s critical strike and do not roll damage procs", () => {
     const initial = battle({ talentEffects: converted, flags: { nextHitCrit: true } });
     const next = resolveFollowUpHit(initial, { source: "talent-fixed", damageType: "bleed", amount: 4 }, []);
-    expect(next.enemyHealth).toBe(96);
-    expect(next.enemyStatuses.bleed).toBe(4);
-    expect(next.enemyStatuses.poison).toBe(0);
-    expect(next.flags.nextHitCrit).toBe(true);
+    expectBattleState(next, { enemyHealth: 96, enemyStatuses: { bleed: 4, poison: 0 }, flags: { nextHitCrit: true } });
   });
 });
 
@@ -175,8 +163,7 @@ describe("Toxic Profit and saved damage rules", () => {
             : source === "detonation"
               ? detonateEnemyStatuses(initial, ["poison"], [])
               : resolveFollowUpHit(initial, { source: "talent-fixed", damageType: "burn", amount: 4 }, []);
-      expect(next.gold).toBe(4);
-      expect(next.playerHealth).toBe(12);
+      expectBattleState(next, { gold: 4, playerHealth: 12 });
       expect(payKillPayouts(next, true, []).gold).toBe(4);
       expect(payKillPayouts(next, true, []).playerHealth).toBe(12);
     },
@@ -200,8 +187,7 @@ describe("Toxic Profit and saved damage rules", () => {
   it("does not reroll a failed Toxic Profit reward after the kill", () => {
     const initial = battle({ enemyHealth: 1, enemyStatuses: { poison: 1 }, talentEffects: effects, rng: () => 0.1 });
     const killed = resolveFollowUpHit(initial, { source: "talent-fixed", damageType: "burn", amount: 4 }, []);
-    expect(killed.gold).toBe(0);
-    expect(killed.flags.killRewardsPaid).toBe(true);
+    expectBattleState(killed, { gold: 0, flags: { killRewardsPaid: true } });
     expect(payKillPayouts({ ...killed, rng: () => 0 }, true, []).gold).toBe(0);
   });
 

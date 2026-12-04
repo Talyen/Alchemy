@@ -1,5 +1,6 @@
 import { computeHomesteadEffects, mergeIntoManifest } from "@/lib/homestead/effects";
 import { describe, expect, it, vi } from "vitest";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { makeStateWithFailedRolls, makeTestCard } from "../../fixtures/battle";
 import { createEmptyTalentEffectManifest } from "@/lib/game-data";
 import { canPlayCard, playBattleCardResolved } from "@/lib/battle/card-play";
@@ -9,6 +10,9 @@ import { applyLeechHealing } from "@/lib/battle/stun-leech-resolution";
 import { applyCardEffects } from "@/lib/battle/effect-handlers/registry";
 import { processEnemyDamageEffect } from "@/lib/battle/enemy-attack-damage";
 import type { CombatTextEvent } from "@/lib/battle/types";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, playerHealth, manaPool } from "../../fixtures/battle-resources";
+import { makeEffectCard } from "../../fixtures/cards";
 
 const talents = (changes: Partial<ReturnType<typeof createEmptyTalentEffectManifest>>) => ({
   ...createEmptyTalentEffectManifest(),
@@ -54,15 +58,13 @@ describe("Homestead combat bonuses", () => {
         talents({ freezeDamagePerMana: 25 }),
         computeHomesteadEffects({}, { "crystal-garden": tier }, {}),
       );
-      const effect = { kind: "damage" as const, damageType: "freeze" as const, amount: 5 };
+      const effect = cardEffect.damage("freeze", 5);
       const card = makeTestCard({ cost: 1, effects: [effect] });
       const initial = makeStateWithFailedRolls({
-        mana: 5,
-        maxMana: 5,
+        ...manaPool(5),
         hand: [card],
         talentEffects: effects,
-        enemyHealth: 100,
-        enemyMaxHealth: 100,
+        ...enemyHealth(100),
       });
       const result = playBattleCardResolved(initial, card.id, 0);
       expect(result.state.mana).toBe(4);
@@ -74,8 +76,7 @@ describe("Homestead combat bonuses", () => {
 
   it("Pasture reduces the existing Physical hit", () => {
     const state = makeStateWithFailedRolls({
-      playerHealth: 100,
-      playerMaxHealth: 100,
+      ...playerHealth(100),
       talentEffects: talents({ physicalDamageReduction: 3 }),
     });
     const events: CombatTextEvent[] = [];
@@ -85,8 +86,7 @@ describe("Homestead combat bonuses", () => {
 
   it("Culinary and Mycology strengthen the same healing result", () => {
     const state = makeStateWithFailedRolls({
-      playerHealth: 10,
-      playerMaxHealth: 100,
+      ...playerHealth(10, 100),
       talentEffects: talents({ homesteadHealing: 2, homesteadLeechHealing: 3 }),
     });
     const ordinary: CombatTextEvent[] = [];
@@ -100,23 +100,17 @@ describe("Homestead combat bonuses", () => {
 
   it("Alchemy Lab strengthens Potion healing without adding Mana to the Potion", () => {
     const state = makeStateWithFailedRolls({
-      mana: 0,
-      maxMana: 5,
-      playerHealth: 10,
-      playerMaxHealth: 100,
+      ...manaPool(0, 5),
+      ...playerHealth(10, 100),
       talentEffects: talents({ homesteadPotionBonus: 4 }),
     });
     const potion = makeTestCard({
       id: "health-potion",
-      effects: [
-        { kind: "heal", amount: 2 },
-        { kind: "restore-mana", amount: 1 },
-      ],
+      effects: [cardEffect.heal(2), cardEffect.restoreMana(1)],
     });
     const result = applyCardEffects(state, potion, []);
-    expect(result.playerHealth).toBe(16);
-    expect(result.mana).toBe(1);
-    const damage = { kind: "damage" as const, damageType: "holy" as const, amount: 5 };
+    expectBattleState(result, { playerHealth: 16, mana: 1 });
+    const damage = cardEffect.damage("holy", 5);
     expect(computeCardDamageToEnemy(state, damage, potion).modifiedDamage).toBe(9);
   });
 
@@ -129,10 +123,8 @@ describe("Homestead combat bonuses", () => {
         talentEffects: talents({ homesteadForgeBurnPercent, forgeBurnDamagePercent: 50 }),
       });
       state.playerStatuses.forge = 4;
-      const effect = { kind: "damage" as const, damageType: "burn" as const, amount: 10 };
-      expect(computeCardDamageToEnemy(state, effect, makeTestCard({ effects: [effect] })).modifiedDamage).toBe(
-        expected,
-      );
+      const effect = cardEffect.damage("burn", 10);
+      expect(computeCardDamageToEnemy(state, effect, makeEffectCard(effect)).modifiedDamage).toBe(expected);
     }
   });
 });

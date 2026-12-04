@@ -9,6 +9,7 @@ import { prepareCombatFeedback } from "@/features/alchemy/run-loop/battle/combat
 import { CombatTextRail } from "@/features/alchemy/run-loop/battle/presentation/ui/combat-text";
 import { getCombatTextAccessibleLabel } from "@/features/alchemy/shared/utils/battle";
 import type { FloatingCombatText } from "@/features/alchemy/shared/types";
+import { healText, statusText, damageText } from "../../../../../../fixtures/combat-text";
 
 const catalogs = unpackCatalogs(bundledCatalogs);
 const locales = Object.keys(languages) as Array<keyof typeof languages>;
@@ -138,12 +139,12 @@ describe("localized combat feedback", () => {
     await localization.changeLanguage("de");
     const prepared = prepareCombatFeedback(
       [
-        { target: "player", kind: "heal", stat: "health", amount: 5 },
-        { target: "player", kind: "status", stat: "block", amount: 3 },
-        { target: "enemy", kind: "damage", stat: "stun", amount: 22, critical: true, impact: false },
-        { target: "enemy", kind: "damage", stat: "stun", amount: 10 },
-        { target: "enemy", kind: "damage", stat: "physical", amount: 6, critical: true },
-        { target: "enemy", kind: "damage", stat: "physical", amount: 8, additive: false },
+        healText("player", "health", 5),
+        statusText("player", "block", 3),
+        damageText("enemy", "stun", 22, { critical: true, impact: false }),
+        damageText("enemy", "stun", 10),
+        damageText("enemy", "physical", 6, { critical: true }),
+        damageText("enemy", "physical", 8, { additive: false }),
       ],
       1,
       40,
@@ -177,7 +178,7 @@ describe("localized combat feedback", () => {
         }),
       ),
       { target: "enemy", kind: "notice", stat: "stun", signal: "cleanse", text: "" },
-      { target: "enemy", kind: "damage", stat: "physical", amount: 5 },
+      damageText("enemy", "physical", 5),
     ];
     const prepared = prepareCombatFeedback(events, 7, 123, 1100);
     const before = JSON.stringify({ events, prepared });

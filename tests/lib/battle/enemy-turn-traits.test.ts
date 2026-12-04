@@ -4,12 +4,14 @@ import { processEnemyRegeneration, processEnemyTraits } from "@/lib/battle/enemy
 import { IRON_HIDE_ARMOR_PER_TURN, TRAIT_DAMAGE_RULES, TRAIT_FORGE_PER_TURN } from "@/lib/game-constants";
 import { collectUncoveredEnemyTraitIds } from "@/lib/content-systems/enemy-trait-coverage";
 import { patchBattleState } from "../../fixtures/battle";
+import { healText, statusText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth } from "../../fixtures/battle-resources";
 
 describe("processEnemyRegeneration", () => {
   it("heals enemy when regeneration is active and not frozen for regen", () => {
     const state = patchBattleState({
-      enemyHealth: 20,
-      enemyMaxHealth: 30,
+      ...enemyHealth(20, 30),
       enemyRegeneration: 3,
       enemyCC: { freezeSkipTurns: 0 },
     });
@@ -21,15 +23,14 @@ describe("processEnemyRegeneration", () => {
 
   it("preserves a singleton regeneration packet when both healing reductions round it", () => {
     const state = patchBattleState({
-      enemyHealth: 20,
-      enemyMaxHealth: 30,
+      ...enemyHealth(20, 30),
       enemyRegeneration: 1,
       enemyStatuses: { poison: 1, bleed: 1 },
       talentEffects: { poisonHalvesHealing: true, bleedHalvesEnemyHealing: true },
     });
     const texts: Parameters<typeof processEnemyRegeneration>[1] = [];
     expect(processEnemyRegeneration(state, texts).enemyHealth).toBe(21);
-    expect(texts).toEqual([{ target: "enemy", kind: "heal", stat: "health", amount: 1 }]);
+    expect(texts).toEqual([healText("enemy", "health", 1)]);
   });
 });
 
@@ -59,12 +60,7 @@ describe("processEnemyTraits", () => {
     const texts: Parameters<typeof processEnemyRegeneration>[1] = [];
     const result = processEnemyTraits(state, texts);
     expect(result.enemyMitigation.armor).toBe(IRON_HIDE_ARMOR_PER_TURN);
-    expect(texts).toContainEqual({
-      target: "enemy",
-      kind: "status",
-      stat: "armor",
-      amount: IRON_HIDE_ARMOR_PER_TURN,
-    });
+    expect(texts).toContainEqual(statusText("enemy", "armor", IRON_HIDE_ARMOR_PER_TURN));
   });
 
   it("keeps Crimson Pulse and Radiant Judgment on their own cadences in trait order", () => {
@@ -77,18 +73,15 @@ describe("processEnemyTraits", () => {
     });
     const texts: Parameters<typeof processEnemyTraits>[1] = [];
     const result = processEnemyTraits(state, texts);
-    expect(result.playerHealth).toBe(28);
-    expect(result.playerStatuses.bleed).toBe(1);
+    expectBattleState(result, { playerHealth: 28, playerStatuses: { bleed: 1 } });
     expect(
       texts.filter((event) => event.target === "player" && event.kind === "damage").map((event) => event.stat),
     ).toEqual(["bleed", "holy"]);
     expect(processEnemyTraits({ ...state, turn: 1 }, []).playerHealth).toBe(30);
     const even = processEnemyTraits({ ...state, turn: 2 }, []);
-    expect(even.playerHealth).toBe(29);
-    expect(even.playerStatuses.bleed).toBe(0);
+    expectBattleState(even, { playerHealth: 29, playerStatuses: { bleed: 0 } });
     const third = processEnemyTraits({ ...state, turn: 3 }, []);
-    expect(third.playerHealth).toBe(29);
-    expect(third.playerStatuses.bleed).toBe(1);
+    expectBattleState(third, { playerHealth: 29, playerStatuses: { bleed: 1 } });
     expect(processEnemyTraits({ ...state, turn: 4 }, []).playerStatuses.bleed).toBe(0);
     expect(processEnemyTraits({ ...state, turn: 5 }, []).playerHealth).toBe(30);
     expect(collectUncoveredEnemyTraitIds([...traits.map((trait) => trait.id), "toString"])).toEqual(["toString"]);

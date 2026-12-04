@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { detonateEnemyStatuses } from "@/lib/battle/dot-resolve";
 import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
 import { makeCombatTexts, patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { damageText, healText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 function tick(patch: BattleStatePatch) {
   const texts = makeCombatTexts();
@@ -32,7 +34,7 @@ describe("tickEnemyStatuses", () => {
     const { next, texts } = tick({ enemyStatuses: { [stat]: amount } });
     expect(next.enemyHealth).toBe(30 - amount);
     expect(next.enemyStatuses[stat]).toBe(remaining);
-    expect(texts).toContainEqual({ target: "enemy", kind: "damage", stat, amount, periodic: true });
+    expect(texts).toContainEqual(damageText("enemy", stat, amount, { periodic: true }));
   });
 
   it.each([
@@ -50,7 +52,7 @@ describe("tickEnemyStatuses", () => {
     expect(next.enemyHealth).toBe(Math.max(0, enemyHealth - 6));
     expect(next.playerHealth).toBe(20 + healing);
     expect(next.pendingBleedLeechHealing).toBe(0);
-    expect(texts).toContainEqual({ target: "player", kind: "heal", stat: "health", amount: healing });
+    expect(texts).toContainEqual(healText("player", "health", healing));
   });
 
   it("applies all DoTs in sequence", () => {
@@ -90,9 +92,8 @@ describe("tickEnemyStatuses", () => {
       trinketEffects: { parasiticBloomLeechChance: 50 },
       rng: () => 0.01,
     });
-    expect(next.enemyHealth).toBe(22);
-    expect(next.playerHealth).toBe(24);
-    expect(texts).toContainEqual({ target: "player", kind: "heal", stat: "health", amount: 4 });
+    expectBattleState(next, { enemyHealth: 22, playerHealth: 24 });
+    expect(texts).toContainEqual(healText("player", "health", 4));
   });
 
   it.each([
@@ -119,20 +120,8 @@ describe("tickEnemyStatuses", () => {
       const detonationTexts = makeCombatTexts();
       tickEnemyStatuses(state, tickTexts);
       const detonated = detonateEnemyStatuses(state, [status], detonationTexts);
-      expect(tickTexts).toContainEqual({
-        target: "enemy",
-        kind: "damage",
-        stat: status,
-        amount: expected,
-        periodic: true,
-      });
-      expect(detonationTexts).toContainEqual({
-        target: "enemy",
-        kind: "damage",
-        stat: status,
-        amount: expected,
-        detonation: true,
-      });
+      expect(tickTexts).toContainEqual(damageText("enemy", status, expected, { periodic: true }));
+      expect(detonationTexts).toContainEqual(damageText("enemy", status, expected, { detonation: true }));
       expect(detonated.enemyHealth).toBe(1000 - expected);
       expect(state.enemyStatuses[status]).toBe(stacks);
     },
@@ -148,9 +137,7 @@ describe("DoT tick kills pay lethality payouts", () => {
       gearEffects: { healOnKill: 3, goldOnKill: 4 },
       trinketEffects: { boneCharmHealOnKill: 2 },
     });
-    expect(next.enemyHealth).toBe(0);
-    expect(next.playerHealth).toBe(25);
-    expect(next.gold).toBe(4);
+    expectBattleState(next, { enemyHealth: 0, playerHealth: 25, gold: 4 });
   });
 
   it("a lethal Burn tick still counts as defeated while burning", () => {
@@ -160,8 +147,7 @@ describe("DoT tick kills pay lethality payouts", () => {
       enemyStatuses: { burn: 1 },
       gearEffects: { healOnBurnEnemyDefeated: 6 },
     });
-    expect(next.enemyHealth).toBe(0);
-    expect(next.playerHealth).toBe(26);
+    expectBattleState(next, { enemyHealth: 0, playerHealth: 26 });
   });
 
   it("does not double-pay when later DoTs tick an already-dead enemy", () => {
@@ -172,8 +158,6 @@ describe("DoT tick kills pay lethality payouts", () => {
       gearEffects: { healOnKill: 3, goldOnKill: 4 },
       trinketEffects: { boneCharmHealOnKill: 2 },
     });
-    expect(next.enemyHealth).toBe(0);
-    expect(next.gold).toBe(4);
-    expect(next.playerHealth).toBe(25);
+    expectBattleState(next, { enemyHealth: 0, gold: 4, playerHealth: 25 });
   });
 });

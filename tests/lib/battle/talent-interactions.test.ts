@@ -1,41 +1,30 @@
-import { makeTestCard as makeEnemyTestCard } from "../../fixtures/cards";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { makeDamageCard, makeEffectCard, makeTestCard as makeEnemyTestCard } from "../../fixtures/cards";
 import { describe, expect, it } from "vitest";
-import { computeTalentEffects, type BattleCard } from "@/lib/game-data";
-import { playBattleCardResolved } from "@/lib/battle/card-play";
+import { computeTalentEffects } from "@/lib/game-data";
 import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { applyWishEffect } from "@/lib/battle/wish";
 import { processEnemyDamageEffect } from "@/lib/battle/enemy-attack-damage";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { applyLifestealAndPlayerHitTriggers } from "@/lib/battle/follow-up-hit-resolution";
 import { resolveFollowUpHit } from "@/lib/battle/follow-up-hit-resolution";
-import { patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
-import { makeTestCard } from "../../fixtures/cards";
+import { regressionBattle, type BattleStatePatch } from "../../fixtures/battle";
+import { play } from "../../fixtures/talent-battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, enemyHealth, manaPool } from "../../fixtures/battle-resources";
 
 function battle(patch: BattleStatePatch = {}) {
-  return patchBattleState({
-    enemyHealth: 200,
-    enemyMaxHealth: 200,
-    playerHealth: 10,
-    playerMaxHealth: 40,
-    mana: 3,
-    maxMana: 3,
-    rng: () => 0.99,
-    ...patch,
-  });
-}
-
-function play(state: ReturnType<typeof battle>, card: BattleCard) {
-  return playBattleCardResolved({ ...state, hand: [...state.hand, card] }, card.id, state.hand.length).state;
+  return regressionBattle({ ...enemyHealth(200), ...playerHealth(10, 40), ...manaPool(3), ...patch });
 }
 
 const wishTalents = computeTalentEffects({ wish: ["wish-mana"], mana: ["mana-arcane-mending"] });
 const shieldTalents = computeTalentEffects({ block: ["block-reduce-burn", "block-to-holy"] });
 const leechTalents = computeTalentEffects({ leech: ["leech-first-double"] });
 
-const burn = makeTestCard({ effects: [{ kind: "damage", damageType: "burn", amount: 2 }] });
-const holy = makeTestCard({ effects: [{ kind: "damage", damageType: "holy", amount: 2 }] });
-const leech = makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 10, lifesteal: true }] });
-const wish = makeTestCard({ effects: [{ kind: "wish", amount: 1 }] });
+const burn = makeDamageCard("burn", 2);
+const holy = makeDamageCard("holy", 2);
+const leech = makeEffectCard(cardEffect.damage("physical", 10, { lifesteal: true }));
+const wish = makeEffectCard(cardEffect.wish(1));
 
 it("Mana from Heaven leaves per-Wish gear rewards independent of the card refund", () => {
   const next = applyWishEffect(
@@ -44,8 +33,7 @@ it("Mana from Heaven leaves per-Wish gear rewards independent of the card refund
     1,
     [],
   );
-  expect(next.mana).toBe(1);
-  expect(next.playerHealth).toBe(11);
+  expectBattleState(next, { mana: 1, playerHealth: 11 });
 });
 
 describe("card play rewards", () => {
@@ -58,8 +46,7 @@ describe("card play rewards", () => {
       }),
       holy,
     );
-    expect(next.playerStatuses.block).toBe(6);
-    expect(next.enemyHealth).toBe(198);
+    expectBattleState(next, { playerStatuses: { block: 6 }, enemyHealth: 198 });
   });
 
   it("repeating Holy effects does not repeat the play reward", () => {
@@ -71,8 +58,7 @@ describe("card play rewards", () => {
       }),
       holy,
     );
-    expect(next.playerStatuses.block).toBe(4);
-    expect(next.enemyHealth).toBe(196);
+    expectBattleState(next, { playerStatuses: { block: 4 }, enemyHealth: 196 });
   });
 
   it("Thermal Vent uses Intensify, Desperate Forge, and Overheat without a feedback loop", () => {
@@ -90,8 +76,7 @@ describe("card play rewards", () => {
       }),
       burn,
     );
-    expect(next.playerStatuses.forge).toBe(2);
-    expect(next.enemyHealth).toBe(198);
+    expectBattleState(next, { playerStatuses: { forge: 2 }, enemyHealth: 198 });
   });
 
   it("multiple Burn packets and repeated effects grant Forge for only the card play", () => {
@@ -106,8 +91,7 @@ describe("card play rewards", () => {
       }),
       { ...burn, effects: [...burn.effects, ...burn.effects] },
     );
-    expect(next.playerStatuses.forge).toBe(1);
-    expect(next.enemyHealth).toBe(192);
+    expectBattleState(next, { playerStatuses: { forge: 1 }, enemyHealth: 192 });
   });
 
   it("triggered and scheduled damage do not grant card play rewards", () => {
@@ -118,8 +102,7 @@ describe("card play rewards", () => {
     const next = advanceToPlayerTurn(
       resolveFollowUpHit(initial, { source: "player-follow-up", damageType: "burn", amount: 2 }, []),
     );
-    expect(next.playerStatuses.forge).toBe(0);
-    expect(next.playerStatuses.block).toBe(0);
+    expectBattleState(next, { playerStatuses: { forge: 0, block: 0 } });
   });
 
   it("automatically played Burn cards receive the play reward", () => {
@@ -131,7 +114,7 @@ describe("card play rewards", () => {
         talentEffects: computeTalentEffects({ burn: ["burn-dmg-2"] }),
         gearEffects: { dodgeDrawAndPlay: 1 },
       }),
-      makeEnemyTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 1 }] }),
+      makeEnemyTestCard({ effects: [cardEffect.damage("physical", 1)] }),
       [],
     );
     expect(next.playerStatuses.forge).toBe(1);
@@ -146,11 +129,10 @@ describe("Sun-Struck Shield reflection", () => {
         gearEffects: { holyStunBuildupGold: 1 },
         playerStatuses: { block: 10 },
       }),
-      makeEnemyTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 10 }] }),
+      makeEnemyTestCard({ effects: [cardEffect.damage("physical", 10)] }),
       [],
     );
-    expect(next.enemyStatuses.stun).toBe(3);
-    expect(next.playerStatuses.block).toBe(0);
+    expectBattleState(next, { enemyStatuses: { stun: 3 }, playerStatuses: { block: 0 } });
   });
 
   it.each([false, true])("does not pace reflected damage twice (pacing %s)", (appliesFightPacing) => {
@@ -168,8 +150,7 @@ describe("Sun-Struck Shield reflection", () => {
         triggerBlockRetaliation: true,
       },
     );
-    expect(next.enemyHealth).toBe(197);
-    expect(next.playerStatuses.block).toBe(0);
+    expectBattleState(next, { enemyHealth: 197, playerStatuses: { block: 0 } });
   });
 
   it("applies enemy Holy weakness without multiplying reflection through Shatter", () => {
@@ -203,13 +184,14 @@ describe("Sun-Struck Shield reflection", () => {
         gearEffects: { flatHolyDamage: 50 },
         flags: { nextHitCrit: true },
       }),
-      makeEnemyTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 3 }] }),
+      makeEnemyTestCard({ effects: [cardEffect.damage("physical", 3)] }),
       [],
     );
-    expect(next.enemyHealth).toBe(199);
-    expect(next.playerStatuses.block).toBe(0);
-    expect(next.playerStatuses.forge).toBe(20);
-    expect(next.flags.nextHitCrit).toBe(true);
+    expectBattleState(next, {
+      enemyHealth: 199,
+      playerStatuses: { block: 0, forge: 20 },
+      flags: { nextHitCrit: true },
+    });
   });
 
   it("reflects spent Block rather than the larger damage absorbed by Reinforce", () => {
@@ -218,11 +200,10 @@ describe("Sun-Struck Shield reflection", () => {
         talentEffects: { ...shieldTalents, blockAbsorbPhysicalBonus: 20 },
         playerStatuses: { block: 8 },
       }),
-      makeEnemyTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 9 }] }),
+      makeEnemyTestCard({ effects: [cardEffect.damage("physical", 9)] }),
       [],
     );
-    expect(next.playerStatuses.block).toBe(0);
-    expect(next.enemyHealth).toBe(198);
+    expectBattleState(next, { playerStatuses: { block: 0 }, enemyHealth: 198 });
   });
 
   it("respects enemy Block and does not reward fully blocked Holy damage", () => {
@@ -232,12 +213,10 @@ describe("Sun-Struck Shield reflection", () => {
         playerStatuses: { block: 10 },
         enemyMitigation: { block: 3 },
       }),
-      makeEnemyTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 10 }] }),
+      makeEnemyTestCard({ effects: [cardEffect.damage("physical", 10)] }),
       [],
     );
-    expect(next.enemyHealth).toBe(200);
-    expect(next.enemyMitigation.block).toBe(0);
-    expect(next.playerStatuses.block).toBe(0);
+    expectBattleState(next, { enemyHealth: 200, enemyMitigation: { block: 0 }, playerStatuses: { block: 0 } });
   });
 
   it("keeps reflected Holy damage outside the Blessed Leech card-hit allowance", () => {
@@ -246,13 +225,15 @@ describe("Sun-Struck Shield reflection", () => {
         talentEffects: { ...shieldTalents, holyLifestealPercent: 10 },
         playerStatuses: { block: 57 },
       }),
-      makeEnemyTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 60 }] }),
+      makeEnemyTestCard({ effects: [cardEffect.damage("physical", 60)] }),
       [],
     );
-    expect(next.enemyHealth).toBe(183);
-    expect(next.playerStatuses.block).toBe(0);
-    expect(next.playerHealth).toBe(10);
-    expect(next.flags.blessedLeechUsedThisTurn).toBe(false);
+    expectBattleState(next, {
+      enemyHealth: 183,
+      playerStatuses: { block: 0 },
+      playerHealth: 10,
+      flags: { blessedLeechUsedThisTurn: false },
+    });
   });
 });
 

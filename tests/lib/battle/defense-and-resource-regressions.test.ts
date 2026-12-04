@@ -3,7 +3,9 @@ import { processEnemyDamageEffect } from "@/lib/battle/enemy-attack-damage";
 import { tickPlayerStatuses } from "@/lib/battle/status-ticks";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { cardById } from "@/lib/game-data/cards/library/cards";
-import { patchBattleState } from "../../fixtures/battle";
+import { regressionBattle, patchBattleState } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, manaPool } from "../../fixtures/battle-resources";
 
 describe("defense and resource regressions", () => {
   it.each(["poison", "bleed"] as const)("applies matching resistance to %s ticks", (status) => {
@@ -31,8 +33,7 @@ describe("defense and resource regressions", () => {
     (damageType) => {
       const state = patchBattleState({
         playerHealth: 30,
-        enemyHealth: 10,
-        enemyMaxHealth: 30,
+        ...enemyHealth(10, 30),
         gearEffects: { resistBurn: 67, resistPoison: 67, resistBleed: 67, resistStun: 67, resistFreeze: 67 },
       });
       const result = processEnemyDamageEffect(state, { kind: "damage", damageType, amount: 6, lifesteal: true }, []);
@@ -49,9 +50,7 @@ describe("defense and resource regressions", () => {
       gearEffects: { resistBurn: 100 },
     });
     const result = processEnemyDamageEffect(state, { kind: "damage", damageType: "burn", amount: 6 }, []);
-    expect(result.playerHealth).toBe(30);
-    expect(result.playerStatuses.armor).toBe(2);
-    expect(result.playerStatuses.burn).toBe(0);
+    expectBattleState(result, { playerHealth: 30, playerStatuses: { armor: 2, burn: 0 } });
   });
 
   it("Reinforce spends five Block to absorb six Physical damage", () => {
@@ -61,11 +60,9 @@ describe("defense and resource regressions", () => {
       talentEffects: { blockAbsorbPhysicalBonus: 20 },
     });
     const result = processEnemyDamageEffect(state, { kind: "damage", damageType: "physical", amount: 6 }, []);
-    expect(result.playerHealth).toBe(30);
-    expect(result.playerStatuses.block).toBe(5);
+    expectBattleState(result, { playerHealth: 30, playerStatuses: { block: 5 } });
     const second = processEnemyDamageEffect(result, { kind: "damage", damageType: "physical", amount: 6 }, []);
-    expect(second.playerHealth).toBe(30);
-    expect(second.playerStatuses.block).toBe(0);
+    expectBattleState(second, { playerHealth: 30, playerStatuses: { block: 0 } });
   });
 
   it("Reinforce still loses extra Block against Ogre attacks", () => {
@@ -91,14 +88,8 @@ describe("defense and resource regressions", () => {
 
   it("Meteor spends temporary overflow Mana without reducing Mana Crystals", () => {
     const card = cardById.meteor!;
-    const state = patchBattleState({
-      hand: [card],
-      mana: 4,
-      maxMana: 1,
-      rng: () => 0.99,
-    });
+    const state = regressionBattle({ hand: [card], ...manaPool(4, 1) });
     const result = playBattleCardResolved(state, card.id, 0).state;
-    expect(result.maxMana).toBe(1);
-    expect(result.mana).toBe(2);
+    expectBattleState(result, { maxMana: 1, mana: 2 });
   });
 });

@@ -5,6 +5,8 @@ import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { applyEmergencyWishForEmptyDraw } from "@/lib/battle/wish";
 import { resolvePendingBattleReactions } from "@/lib/battle/enemy-attack-damage";
 import { makeTestCard, regressionBattle } from "../../fixtures/battle";
+import { enemyHealth } from "../../fixtures/battle-resources";
+import { expectCombatText, expectBattleState } from "../../helpers/battle-assertions";
 
 const cinder = { id: "cinder-skin", title: "Cinder Skin", description: "" };
 const onEmptyDraw = (
@@ -19,8 +21,7 @@ describe("nested combat boundaries", () => {
     const state = regressionBattle({
       playerHealth: 1,
       deathsDoorUsed: true,
-      enemyHealth: 20,
-      enemyMaxHealth: 100,
+      ...enemyHealth(20, 100),
       currentEnemy: { traits: [cinder] },
       enemyStatuses: { bleed: 2 },
       enemyCC: { freezeSkipTurns: 1 },
@@ -31,11 +32,9 @@ describe("nested combat boundaries", () => {
       talentEffects: { drawOnBleedDamageChance: 100, forgeOnPhysicalVsFrozen: 1, forgeOnPhysicalVsFrozenChance: 100 },
       gearEffects: { archeryDetonateBleedPoison: 1 },
       onEmptyDraw,
-      rng: () => 0.99,
     });
     const next = playBattleCardResolved(state, card.id, 0).state;
-    expect(next.playerHealth).toBe(0);
-    expect(next.playerStatuses.forge).toBe(0);
+    expectBattleState(next, { playerHealth: 0, playerStatuses: { forge: 0 } });
   });
   it("tracks enemy reactions triggered by opening gear", () => {
     const base = regressionBattle({ gearEffects: { startFreeze: 1 } });
@@ -48,9 +47,7 @@ describe("nested combat boundaries", () => {
       },
       { rng: () => 0.99 },
     );
-    expect(opening.startingTexts).toContainEqual(
-      expect.objectContaining({ target: "player", kind: "damage", stat: "burn" }),
-    );
+    expectCombatText(opening.startingTexts, { target: "player", kind: "damage", stat: "burn" });
     expect(opening.state.battleMetrics?.enemyAbilityActivations["cinder-skin"]).toBe(1);
   });
 
@@ -66,12 +63,8 @@ describe("nested combat boundaries", () => {
       },
       { rng: () => 0.99 },
     );
-    expect(opening.startingTexts).toContainEqual(
-      expect.objectContaining({ target: "player", kind: "heal", stat: "health" }),
-    );
-    expect(opening.startingTexts).toContainEqual(
-      expect.objectContaining({ target: "enemy", kind: "damage", stat: "freeze" }),
-    );
+    expectCombatText(opening.startingTexts, { target: "player", kind: "heal", stat: "health" });
+    expectCombatText(opening.startingTexts, { target: "enemy", kind: "damage", stat: "freeze" });
   });
 
   it("retains feedback from the opening empty-deck Wish", () => {
@@ -81,6 +74,6 @@ describe("nested combat boundaries", () => {
       { rng: () => 0 },
     );
     expect(opening.state.gold).toBeGreaterThan(0);
-    expect(opening.openingDrawTexts).toContainEqual(expect.objectContaining({ target: "player", stat: "gold" }));
+    expectCombatText(opening.openingDrawTexts, { target: "player", stat: "gold" });
   });
 });

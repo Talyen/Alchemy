@@ -4,15 +4,15 @@ import { createStarterDraftChoices } from "@/lib/starter-draft";
 import { createSeededRng } from "@/lib/rng";
 import { endPlayerTurn } from "@/lib/battle/enemy-turn";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
-import { patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { regressionBattle, patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
 
 it("Returning Flight discounts its arrow when Tailwind draws it before turn start", () => {
   const arrow = { ...cardById["fire-arrow"]!, uid: 1 };
-  const state = patchBattleState({
+  const state = regressionBattle({
     hand: [arrow],
     deck: [],
     nextCardUid: 2,
-    rng: () => 0.99,
     flags: { dodgeNextAttack: true },
     gearEffects: { recoverLastArcheryCard: 1 },
     talentEffects: { drawOnDodge: 1 },
@@ -27,10 +27,8 @@ it("Returning Flight discounts its arrow when Tailwind draws it before turn star
 function purgeHit(id: string, patch: BattleStatePatch) {
   const state = patchBattleState({
     hand: [cardById[id]!],
-    enemyHealth: 80,
-    enemyMaxHealth: 80,
-    playerHealth: 20,
-    playerMaxHealth: 40,
+    ...enemyHealth(80),
+    ...playerHealth(20, 40),
     enemyMitigation: { armor: 1 },
     rng: () => 0.21,
     ...patch,

@@ -16,6 +16,7 @@ import { playBattleCardResolved } from "@/lib/battle/card-play";
 import type { BattleResolutionObserver, ObservedAttack, ObservedDirectAmount } from "@/lib/battle/resolution-observer";
 import { createMixedPotion } from "@/lib/alchemist/potion-mixer";
 import { patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { playerHealth, enemyHealth, manaPool } from "../../fixtures/battle-resources";
 
 const bonuses: BattleStatePatch = {
   playerStatuses: { forge: 5, block: 3, armor: 2 },
@@ -50,12 +51,9 @@ function stateFor(card: BattleCard, patch: BattleStatePatch = {}) {
   return patchBattleState({
     currentEnemy: { ...enemyById["blood-countess"]!, traits: [] },
     hand: [card],
-    playerHealth: 40,
-    playerMaxHealth: 100,
-    enemyHealth: 10000,
-    enemyMaxHealth: 10000,
-    mana: 20,
-    maxMana: 50,
+    ...playerHealth(40, 100),
+    ...enemyHealth(10000),
+    ...manaPool(20, 50),
     activeCompanion: companionLibrary.wolf,
     ...patch,
   });

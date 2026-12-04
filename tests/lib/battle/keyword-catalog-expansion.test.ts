@@ -12,12 +12,17 @@ import { handlePostPlayCardDestination } from "@/lib/battle/card-consume";
 import { addGoldWithCombatText, payKillPayouts } from "@/lib/battle/player-rewards";
 import { tickEnemyPoison } from "@/lib/battle/status-ticks";
 import { applyWishEffect } from "@/lib/battle/wish";
-import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { withBattleState, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { playFromHand } from "../../fixtures/play-from-hand";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { makeDamageCard, makeEffectCard } from "../../fixtures/cards";
 
 const missChance = () => 0.99;
 
 function attack(damageType: "physical" | "nature" | "holy" | "poison", amount: number) {
-  const effect = { kind: "damage" as const, damageType, amount };
+  const effect = cardEffect.damage(damageType, amount);
   const card = makeTestCard({ id: `${damageType}-attack`, effects: [effect] });
   return { card, effect };
 }
@@ -32,26 +37,22 @@ describe("keyword catalog expansion", () => {
     });
     expect(playBattleCardResolved(state, card.id, 0).state.playerStatuses.thorns).toBe(2);
     expect(
-      playBattleCardResolved({ ...state, playerStatuses: { ...state.playerStatuses, thorns: 1 } }, card.id, 0).state
-        .playerStatuses.thorns,
+      playBattleCardResolved(withBattleState(state, { playerStatuses: { thorns: 1 } }), card.id, 0).state.playerStatuses
+        .thorns,
     ).toBe(1);
     const growingCard = makeTestCard({
       id: "nature-thorns",
-      effects: [{ kind: "player-status", status: "thorns", amount: 1 }],
+      effects: [cardEffect.playerStatus("thorns", 1)],
       tags: ["nature"],
     });
-    expect(
-      playBattleCardResolved({ ...state, hand: [growingCard] }, growingCard.id, 0).state.playerStatuses.thorns,
-    ).toBe(3);
+    expect(playFromHand(state, growingCard).state.playerStatuses.thorns).toBe(3);
   });
 
   it("turns Thorns retaliation into Poison and lost Armor into Stun", () => {
-    const enemyAttack = makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 4 }] });
+    const enemyAttack = makeDamageCard("physical", 4);
     const state = patchBattleState({
-      enemyHealth: 40,
-      enemyMaxHealth: 40,
-      playerHealth: 30,
-      playerMaxHealth: 30,
+      ...enemyHealth(40),
+      ...playerHealth(30),
       playerStatuses: { thorns: 2, armor: 2 },
       gearEffects: { poisonOnThornsDamage: 2, stunOnArmorLostToAttack: 3 },
       rng: missChance,
@@ -64,12 +65,11 @@ describe("keyword catalog expansion", () => {
 
   it("heals on combat Gold and pays Tithebound only with at least 5 Forge", () => {
     const state = patchBattleState({
-      playerHealth: 10,
-      playerMaxHealth: 20,
+      ...playerHealth(10, 20),
       gearEffects: { healOnCombatGoldGain: 2, goldOnKillWithForge: 3 },
     });
     expect(addGoldWithCombatText(state, 1, []).playerHealth).toBe(12);
-    const defeated = { ...state, enemyHealth: 0, playerStatuses: { ...state.playerStatuses, forge: 5 } };
+    const defeated = withBattleState(state, { enemyHealth: 0, playerStatuses: { forge: 5 } });
     const rewarded = payKillPayouts(defeated, true, []);
     expect(rewarded.gold - state.gold).toBe(3);
     expect(rewarded.playerHealth).toBe(12);
@@ -85,42 +85,33 @@ describe("keyword catalog expansion", () => {
 
   it("rewards actual Leech healing with Thorns and low-Health Stun damage", () => {
     const state = patchBattleState({
-      playerHealth: 8,
-      playerMaxHealth: 20,
-      enemyHealth: 30,
-      enemyMaxHealth: 30,
+      ...playerHealth(8, 20),
+      ...enemyHealth(30),
       gearEffects: { thornsOnLeechWithoutThorns: 2, stunOnLeechBelowHalfHealth: 2 },
       rng: missChance,
     });
     const healed = applyScaledLeechHealing(state, 4, []);
-    expect(healed.playerHealth).toBe(12);
-    expect(healed.playerStatuses.thorns).toBe(2);
+    expectBattleState(healed, { playerHealth: 12, playerStatuses: { thorns: 2 } });
     expect(healed.enemyHealth).toBeLessThan(30);
     const full = applyScaledLeechHealing({ ...state, playerHealth: 20 }, 4, []);
-    expect(full.playerStatuses.thorns).toBe(0);
-    expect(full.enemyHealth).toBe(30);
+    expectBattleState(full, { playerStatuses: { thorns: 0 }, enemyHealth: 30 });
   });
 
   it("resolves Heartshock through enemy Block and Armor", () => {
     const state = patchBattleState({
-      playerHealth: 8,
-      playerMaxHealth: 20,
-      enemyHealth: 30,
-      enemyMaxHealth: 30,
+      ...playerHealth(8, 20),
+      ...enemyHealth(30),
       enemyMitigation: { block: 2, armor: 1, forge: 0 },
       gearEffects: { stunOnLeechBelowHalfHealth: 4 },
       rng: missChance,
     });
     const healed = applyScaledLeechHealing(state, 4, []);
-    expect(healed.enemyMitigation.block).toBe(0);
-    expect(healed.enemyHealth).toBe(29);
-    expect(healed.enemyStatuses.stun).toBe(1);
+    expectBattleState(healed, { enemyMitigation: { block: 0 }, enemyHealth: 29, enemyStatuses: { stun: 1 } });
   });
 
   it("discounts an empty-hand Wish and deals Freeze damage on Wish", () => {
     const state = patchBattleState({
-      enemyHealth: 30,
-      enemyMaxHealth: 30,
+      ...enemyHealth(30),
       gearEffects: { nextCardDiscountOnEmptyHandWish: 1, freezeOnWish: 3 },
       rng: missChance,
     });
@@ -134,8 +125,7 @@ describe("keyword catalog expansion", () => {
   it("grants Armor on Consume and Holy damage only when Mana is empty", () => {
     const card = makeTestCard({ consume: true, effects: [] });
     const state = patchBattleState({
-      enemyHealth: 30,
-      enemyMaxHealth: 30,
+      ...enemyHealth(30),
       mana: 0,
       gearEffects: { armorOnConsume: 1, holyOnConsumeWithoutMana: 2 },
       rng: missChance,
@@ -149,11 +139,9 @@ describe("keyword catalog expansion", () => {
   it("grants conditional Leech, including on low-Health Physical attacks", () => {
     const nature = attack("nature", 4);
     const natureState = patchBattleState({
-      enemyHealth: 40,
-      enemyMaxHealth: 40,
+      ...enemyHealth(40),
       enemyStatuses: { poison: 2 },
-      playerHealth: 10,
-      playerMaxHealth: 20,
+      ...playerHealth(10, 20),
       gearEffects: { natureLeechVsPoisoned: 25 },
       rng: () => 0.24,
     });
@@ -162,12 +150,8 @@ describe("keyword catalog expansion", () => {
       10,
     );
     expect(
-      dealDamageToEnemy(
-        { ...natureState, enemyStatuses: { ...natureState.enemyStatuses, poison: 0 } },
-        nature.card,
-        nature.effect,
-        [],
-      ).playerHealth,
+      dealDamageToEnemy(withBattleState(natureState, { enemyStatuses: { poison: 0 } }), nature.card, nature.effect, [])
+        .playerHealth,
     ).toBe(10);
     const triggered = resolveFollowUpHit(
       natureState,
@@ -185,30 +169,30 @@ describe("keyword catalog expansion", () => {
     expect(
       resolveFollowUpHit(triggered, { source: "player-follow-up", damageType: "nature", amount: 4 }, []).playerHealth,
     ).toBe(14);
-    const sylvan = { ...natureState, talentEffects: { ...natureState.talentEffects, natureLeechChance: 100 } };
+    const sylvan = withBattleState(natureState, { talentEffects: { natureLeechChance: 100 } });
     expect(dealDamageToEnemy(sylvan, nature.card, nature.effect, []).playerHealth).toBe(12);
     expect(
       dealDamageToEnemy(
-        { ...sylvan, gearEffects: { ...sylvan.gearEffects, natureLeechVsPoisoned: 0 } },
+        withBattleState(sylvan, { gearEffects: { natureLeechVsPoisoned: 0 } }),
         nature.card,
         nature.effect,
         [],
       ).playerHealth,
     ).toBe(12);
-    const boosted = { ...natureState, talentEffects: { ...natureState.talentEffects, leechHealingBonus: 1 } };
+    const boosted = withBattleState(natureState, { talentEffects: { leechHealingBonus: 1 } });
     expect(dealDamageToEnemy(boosted, nature.card, nature.effect, []).playerHealth).toBe(13);
     const blockedNature = dealDamageToEnemy(
-      { ...natureState, enemyMitigation: { ...natureState.enemyMitigation, block: 10 } },
+      withBattleState(natureState, { enemyMitigation: { block: 10 } }),
       nature.card,
       nature.effect,
       [],
     );
     expect(blockedNature.playerHealth).toBe(10);
     const nativeLeechEffect = { ...nature.effect, lifesteal: true };
-    const nativeLeechCard = makeTestCard({ effects: [nativeLeechEffect] });
+    const nativeLeechCard = makeEffectCard(nativeLeechEffect);
     const nativeWithRootmender = dealDamageToEnemy(natureState, nativeLeechCard, nativeLeechEffect, []);
     const nativeWithoutRootmender = dealDamageToEnemy(
-      { ...natureState, gearEffects: { ...natureState.gearEffects, natureLeechVsPoisoned: 0 } },
+      withBattleState(natureState, { gearEffects: { natureLeechVsPoisoned: 0 } }),
       nativeLeechCard,
       nativeLeechEffect,
       [],
@@ -217,10 +201,8 @@ describe("keyword catalog expansion", () => {
 
     const physical = attack("physical", 4);
     const physicalState = patchBattleState({
-      enemyHealth: 40,
-      enemyMaxHealth: 40,
-      playerHealth: 8,
-      playerMaxHealth: 20,
+      ...enemyHealth(40),
+      ...playerHealth(8, 20),
       gearEffects: { physicalLeechBelowHalfHealth: 1 },
       rng: missChance,
     });
@@ -261,13 +243,12 @@ describe("keyword catalog expansion", () => {
   it("adds flat Poison damage to direct hits and ticks against Bleeding enemies", () => {
     const poison = attack("poison", 3);
     const state = patchBattleState({
-      enemyHealth: 40,
-      enemyMaxHealth: 40,
+      ...enemyHealth(40),
       enemyStatuses: { bleed: 2, poison: 4 },
       gearEffects: { poisonBonusVsBleeding: 2 },
       rng: missChance,
     });
-    const without = { ...state, gearEffects: { ...state.gearEffects, poisonBonusVsBleeding: 0 } };
+    const without = withBattleState(state, { gearEffects: { poisonBonusVsBleeding: 0 } });
     expect(dealDamageToEnemy(state, poison.card, poison.effect, []).enemyHealth).toBe(
       dealDamageToEnemy(without, poison.card, poison.effect, []).enemyHealth - 2,
     );
@@ -280,17 +261,15 @@ describe("keyword catalog expansion", () => {
   it("grants Block on an unguarded Holy hit and boosts Holy damage to Stunned enemies", () => {
     const holy = attack("holy", 10);
     const state = patchBattleState({
-      enemyHealth: 40,
-      enemyMaxHealth: 40,
+      ...enemyHealth(40),
       enemyCC: { stunSkipTurns: 1 },
       gearEffects: { blockOnHolyHitWithoutBlock: 2, holyBonusVsStunnedPercent: 20 },
       rng: missChance,
     });
     const hit = dealDamageToEnemy(state, holy.card, holy.effect, []);
-    expect(hit.playerStatuses.block).toBe(2);
-    expect(hit.enemyHealth).toBe(28);
+    expectBattleState(hit, { playerStatuses: { block: 2 }, enemyHealth: 28 });
     expect(
-      dealDamageToEnemy({ ...state, playerStatuses: { ...state.playerStatuses, block: 1 } }, holy.card, holy.effect, [])
+      dealDamageToEnemy(withBattleState(state, { playerStatuses: { block: 1 } }), holy.card, holy.effect, [])
         .playerStatuses.block,
     ).toBe(1);
   });

@@ -27,7 +27,7 @@ const clips = (overflow: string) => /^(hidden|clip|scroll|auto)$/.test(overflow)
 
 function isHidden(node: HTMLElement, style: CSSStyleDeclaration) {
   return (
-    node.hidden ||
+    Boolean(node.hidden) ||
     node.getAttribute("aria-hidden") === "true" ||
     style.display === "none" ||
     style.visibility === "hidden" ||

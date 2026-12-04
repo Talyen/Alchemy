@@ -1,4 +1,4 @@
-import { makeTestCard } from "../../../../fixtures/cards";
+import { makeDamageCard } from "../../../../fixtures/cards";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -12,11 +12,10 @@ import { installFocusInputForTests } from "../../../../helpers/focus-input-test"
 
 installFocusInputForTests(true);
 
-const testCard: BattleCard = makeTestCard({
+const testCard: BattleCard = makeDamageCard("physical", 6, {
   id: "slash",
   title: "Slash",
   descriptionLines: ["Deal 6 damage."],
-  effects: [{ kind: "damage", damageType: "physical", amount: 6 }],
 });
 
 const rewardState = Object.freeze({ ...createEmptyRewardState(), choices: [testCard] });

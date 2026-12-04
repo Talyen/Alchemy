@@ -7,6 +7,8 @@ import { applyDamageStatuses } from "@/lib/battle/damage-status-riders";
 import { resolveFollowUpHit } from "@/lib/battle/follow-up-hit-resolution";
 import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
 import {
+  withBattleState,
+  regressionBattle,
   dealDamage,
   incomingPhysical,
   makeCombatTexts,
@@ -14,31 +16,34 @@ import {
   makeTestCard,
   patchBattleState,
 } from "../../fixtures/battle";
+import { enemyHealth, playerHealth } from "../../fixtures/battle-resources";
+import { sequenceRng } from "../../fixtures/rng";
+import { statusText } from "../../fixtures/combat-text";
+import { expectCombatText, expectBattleState } from "../../helpers/battle-assertions";
+import { makeDamageCard, makeEffectCard } from "../../fixtures/cards";
 
 function enemyHit(state: BattleState, amount = 8, texts: CombatTextEvent[] = []) {
-  return applyEnemyAbility(state, makeTestCard({ effects: [makeEffect("physical", amount)] }), texts);
+  return applyEnemyAbility(state, makeDamageCard("physical", amount), texts);
 }
 
 describe("Dodge gear affixes", () => {
   it("does not allow an actively Frozen or Stunned enemy to Dodge", () => {
     const frozen = patchBattleState({
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       enemyCC: { freezeSkipTurns: 1 },
       rng: () => 0.01,
     });
-    expect(dealDamage(frozen, makeTestCard({ effects: [makeEffect("physical", 5)] })).enemyHealth).toBe(90);
+    expect(dealDamage(frozen, makeDamageCard("physical", 5)).enemyHealth).toBe(90);
 
-    const stunned = { ...frozen, enemyCC: { ...frozen.enemyCC, freezeSkipTurns: 0, stunSkipTurns: 1 } };
-    expect(dealDamage(stunned, makeTestCard({ effects: [makeEffect("physical", 5)] })).enemyHealth).toBe(90);
+    const stunned = withBattleState(frozen, { enemyCC: { freezeSkipTurns: 0, stunSkipTurns: 1 } });
+    expect(dealDamage(stunned, makeDamageCard("physical", 5)).enemyHealth).toBe(90);
   });
 
   it.each(["freezeSkipTurns", "stunSkipTurns"] as const)(
     "prevents hero Dodge during %s without spending RNG",
     (control) => {
       const state = incomingPhysical({
-        playerHealth: 30,
-        playerMaxHealth: 30,
+        ...playerHealth(30),
         playerCC: { [control]: 1 },
         rng: () => {
           throw new Error("Disabled Dodge must not roll");
@@ -59,9 +64,7 @@ describe("Dodge gear affixes", () => {
       playerHealth: 20,
     });
     const result = enemyHit(state, 8, texts);
-    expect(result.playerHealth).toBe(25);
-    expect(result.playerStatuses.block).toBe(4);
-    expect(result.playerStatuses.armor).toBe(2);
+    expectBattleState(result, { playerHealth: 25, playerStatuses: { block: 4, armor: 2 } });
     expect(texts.some((event) => event.kind === "notice" && event.stat === "dodge")).toBe(true);
   });
 
@@ -76,23 +79,17 @@ describe("Dodge gear affixes", () => {
     const texts = makeCombatTexts();
     const result = enemyHit(state, 8, texts);
     expect(result.playerStatuses.armor).toBe(5);
-    expect(texts).toContainEqual(
-      expect.objectContaining({ target: "player", kind: "status", stat: "armor", amount: 5 }),
-    );
+    expectCombatText(texts, statusText("player", "armor", 5));
   });
 
   it("deals Physical and Bleed damage on Dodge", () => {
     const state = incomingPhysical({
-      rng: (() => {
-        let calls = 0;
-        return () => (++calls <= 2 ? 0.01 : 0.99);
-      })(),
+      rng: sequenceRng(0.01, 0.01),
       enemyStatuses: { bleed: 1 },
       gearEffects: { physicalOnDodge: 5, bleedOnDodge: 4 },
     });
     const result = enemyHit(state);
-    expect(result.playerHealth).toBe(100);
-    expect(result.enemyHealth).toBe(91);
+    expectBattleState(result, { playerHealth: 100, enemyHealth: 91 });
     expect(result.enemyStatuses.bleed).toBeGreaterThan(0);
   });
 
@@ -104,9 +101,8 @@ describe("Dodge gear affixes", () => {
     );
     expect(afterDodge.flags.nextHitPhysicalBonus).toBe(4);
 
-    const result = dealDamage(afterDodge, makeTestCard({ effects: [makeEffect("physical", 5)] }));
-    expect(result.enemyHealth).toBe(91);
-    expect(result.flags.nextHitPhysicalBonus).toBe(0);
+    const result = dealDamage(afterDodge, makeDamageCard("physical", 5));
+    expectBattleState(result, { enemyHealth: 91, flags: { nextHitPhysicalBonus: 0 } });
   });
 
   it("arms Off-Balance as a guaranteed Crit on the next attack", () => {
@@ -117,30 +113,20 @@ describe("Dodge gear affixes", () => {
     );
     expect(afterDodge.flags.nextHitCrit).toBe(true);
 
-    const card = makeTestCard({
-      id: "strike",
-      effects: [makeEffect("physical", 6)],
-    });
+    const card = makeDamageCard("physical", 6, { id: "strike" });
     const armed = {
       ...afterDodge,
       hand: [card],
       mana: 2,
     };
     const played = playBattleCardResolved(armed, card.id, 0);
-    expect(played.state.enemyHealth).toBe(88);
-    expect(played.state.flags.nextHitCrit).toBe(false);
+    expectBattleState(played.state, { enemyHealth: 88, flags: { nextHitCrit: false } });
   });
 
   it("adds Opening's Physical damage to a non-Physical attack", () => {
-    const state = patchBattleState({
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
-      flags: { nextHitPhysicalBonus: 4 },
-      rng: () => 0.99,
-    });
-    const result = dealDamage(state, makeTestCard({ effects: [makeEffect("holy", 5)] }));
-    expect(result.enemyHealth).toBe(91);
-    expect(result.flags.nextHitPhysicalBonus).toBe(0);
+    const state = regressionBattle({ ...enemyHealth(100), flags: { nextHitPhysicalBonus: 4 } });
+    const result = dealDamage(state, makeDamageCard("holy", 5));
+    expectBattleState(result, { enemyHealth: 91, flags: { nextHitPhysicalBonus: 0 } });
   });
 });
 
@@ -161,10 +147,7 @@ describe("Dodge talent rewrites", () => {
   it("Pack Weave makes the Companion attack when you Dodge", () => {
     const result = enemyHit(
       incomingPhysical({
-        rng: (() => {
-          let calls = 0;
-          return () => (++calls <= 2 ? 0.01 : 0.99);
-        })(),
+        rng: sequenceRng(0.01, 0.01),
         activeCompanion: companionLibrary.wolf,
         talentEffects: { companionAttacksOnDodge: true },
       }),
@@ -179,7 +162,7 @@ describe("Dodge talent rewrites", () => {
       rng: () => 0.01,
       talentEffects: { poisonPreventsEnemyDodge: true },
     });
-    const result = dealDamage(state, makeTestCard({ effects: [makeEffect("physical", 5)] }));
+    const result = dealDamage(state, makeDamageCard("physical", 5));
     expect(result.enemyHealth).toBeLessThan(30);
   });
 
@@ -191,7 +174,7 @@ describe("Dodge talent rewrites", () => {
     );
     expect(afterDodge.flags.nextPhysicalDealsBleed).toBe(true);
 
-    const result = dealDamage(afterDodge, makeTestCard({ effects: [makeEffect("physical", 6)] }));
+    const result = dealDamage(afterDodge, makeDamageCard("physical", 6));
     expect(result.enemyHealth).toBe(88);
     expect(result.enemyStatuses.bleed).toBeGreaterThan(0);
     expect(result.flags.nextPhysicalDealsBleed).toBe(false);
@@ -199,8 +182,7 @@ describe("Dodge talent rewrites", () => {
 
   it("Icebound strips enemy Block on Freeze and prevents Dodge while Frozen", () => {
     const freezeState = patchBattleState({
-      enemyHealth: 30,
-      enemyMaxHealth: 30,
+      ...enemyHealth(30),
       enemyMitigation: { armor: 0, block: 7, forge: 0 },
       enemyStatuses: { freeze: 15 },
       talentEffects: { freezeStripBlock: true },
@@ -209,7 +191,7 @@ describe("Dodge talent rewrites", () => {
     expect(frozen.enemyMitigation.block).toBe(0);
     expect(frozen.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
 
-    const result = dealDamage({ ...frozen, rng: () => 0.01 }, makeTestCard({ effects: [makeEffect("physical", 5)] }));
+    const result = dealDamage({ ...frozen, rng: () => 0.01 }, makeDamageCard("physical", 5));
     expect(result.enemyHealth).toBeLessThan(frozen.enemyHealth);
   });
 
@@ -257,11 +239,7 @@ describe("enemy Dodge", () => {
       gearEffects: { dodgeDrawAndPlay: 1, blockOnDodge: 5 },
     });
     const texts = makeCombatTexts();
-    const result = dealDamage(
-      state,
-      makeTestCard({ effects: [makeEffect("physical", 10, { lifesteal: true })] }),
-      texts,
-    );
+    const result = dealDamage(state, makeEffectCard(makeEffect("physical", 10, { lifesteal: true })), texts);
     expect(result).toMatchObject({
       playerHealth: 20,
       enemyHealth: 30,
@@ -307,7 +285,7 @@ it.each([
 });
 
 describe("dodged player attacks preserve hit flags", () => {
-  const burnCard = () => makeTestCard({ effects: [makeEffect("burn", 10)] });
+  const burnCard = () => makeDamageCard("burn", 10);
   const dodgeFirstRng = () => {
     let calls = 0;
     return () => {
@@ -323,16 +301,13 @@ describe("dodged player attacks preserve hit flags", () => {
       flags: { nextHitLeech: true, nextHitPhysicalBonus: 3 },
     });
     const result = dealDamage(state, burnCard(), makeCombatTexts());
-    expect(result.flags.firstBurnTrinketDoubledUsed).toBe(false);
-    expect(result.flags.nextHitLeech).toBe(true);
-    expect(result.flags.nextHitPhysicalBonus).toBe(3);
+    expectBattleState(result, {
+      flags: { firstBurnTrinketDoubledUsed: false, nextHitLeech: true, nextHitPhysicalBonus: 3 },
+    });
   });
 
   it("the same burn card consumes the burn double when it is not dodged", () => {
-    const state = patchBattleState({
-      rng: () => 0.99,
-      trinketEffects: { firstBurnDoubled: true },
-    });
+    const state = regressionBattle({ trinketEffects: { firstBurnDoubled: true } });
     const result = dealDamage(state, burnCard(), makeCombatTexts());
     expect(result.flags.firstBurnTrinketDoubledUsed).toBe(true);
   });
@@ -341,8 +316,7 @@ describe("dodged player attacks preserve hit flags", () => {
 describe("guaranteed dodge flag (dodgeNextAttack)", () => {
   it("dodges the incoming attack packet, consumes dodgeNextAttack, and triggers dodge rewards", () => {
     const state = incomingPhysical({
-      playerHealth: 30,
-      playerMaxHealth: 30,
+      ...playerHealth(30),
       gearEffects: { blockOnDodge: 4 },
       flags: { dodgeNextAttack: true },
       // RNG that would otherwise fail a normal 5% dodge roll (0.99 > 0.05)
@@ -350,23 +324,24 @@ describe("guaranteed dodge flag (dodgeNextAttack)", () => {
     });
     const texts = makeCombatTexts();
     const result = enemyHit(state, 10, texts);
-    expect(result.playerHealth).toBe(30);
-    expect(result.flags.dodgeNextAttack).toBe(false);
-    expect(result.playerDodgeCount).toBe(1);
-    expect(result.playerStatuses.block).toBe(4);
-    expect(texts).toContainEqual(expect.objectContaining({ stat: "dodge", text: "Dodge" }));
+    expectBattleState(result, {
+      playerHealth: 30,
+      flags: { dodgeNextAttack: false },
+      playerDodgeCount: 1,
+      playerStatuses: { block: 4 },
+    });
+    expectCombatText(texts, { stat: "dodge", text: "Dodge" });
   });
 
   it("does not dodge if player is crowd-controlled even with dodgeNextAttack", () => {
     const state = incomingPhysical({
-      playerHealth: 30,
-      playerMaxHealth: 30,
+      ...playerHealth(30),
       playerCC: { stunSkipTurns: 1 },
       flags: { dodgeNextAttack: true },
       rng: () => 0.99,
     });
-    const texts = makeCombatTexts();
-    const result = enemyHit(state, 10, texts);
+
+    const result = enemyHit(state, 10, []);
     expect(result.playerHealth).toBe(20);
     // Remains unconsumed since dodge wasn't eligible
     expect(result.flags.dodgeNextAttack).toBe(true);

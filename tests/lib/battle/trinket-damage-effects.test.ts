@@ -7,7 +7,10 @@ import { resolvePlayerHit } from "@/lib/battle/hit-resolution";
 import { applyBrassCenser, resolveFollowUpHit } from "@/lib/battle/follow-up-hit-resolution";
 import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
 import type { CombatTextEvent } from "@/lib/battle/types";
-import { dealDamage, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { dealDamage, patchBattleState } from "../../fixtures/battle";
+import { damageText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { makeDamageCard, makeEffectCard } from "../../fixtures/cards";
 
 function rolls(...values: number[]) {
   const rng = vi.fn(() => 0.99);
@@ -16,7 +19,7 @@ function rolls(...values: number[]) {
 }
 
 function holyCard(amount = 6) {
-  return makeTestCard({ effects: [{ kind: "damage", damageType: "holy", amount }] });
+  return makeDamageCard("holy", amount);
 }
 
 describe("Plague Doctor's Mask", () => {
@@ -42,7 +45,7 @@ describe("Plague Doctor's Mask", () => {
     expect(result.playerHealth).toBe(fullyCleansed ? 18 : 10);
     expect(result.flags.nextHolyCardFree).toBe(fullyCleansed);
     expect(state.playerStatuses.poison).toBe(poison);
-    if (damage > 0) expect(texts).toContainEqual({ target: "enemy", kind: "damage", stat: "poison", amount: damage });
+    if (damage > 0) expect(texts).toContainEqual(damageText("enemy", "poison", damage));
   });
 
   it("does nothing without the Mask", () => {
@@ -77,8 +80,7 @@ describe("Plague Doctor's Mask", () => {
     });
     const result = endPlayerTurn(state).state;
     expect(result.playerHealth).toBe(state.playerHealth - 5);
-    expect(result.playerStatuses.poison).toBe(2);
-    expect(result.enemyStatuses.poison).toBe(1);
+    expectBattleState(result, { playerStatuses: { poison: 2 }, enemyStatuses: { poison: 1 } });
   });
 
   it("resolves a retaliation kill before companions and pays rewards once", () => {
@@ -96,8 +98,7 @@ describe("Plague Doctor's Mask", () => {
       },
     });
     const result = processCompanionTurnStart(advanceToPlayerTurn(state), []);
-    expect(result.enemyHealth).toBe(0);
-    expect(result.playerHealth).toBe(13);
+    expectBattleState(result, { enemyHealth: 0, playerHealth: 13 });
   });
 
   it("uses Poison modifiers and mitigation", () => {
@@ -134,8 +135,7 @@ describe("Brass Censer", () => {
     });
     const result = dealDamage(state, holyCard());
     expect(result.enemyHealth).toBe(state.enemyHealth - 6);
-    expect(result.enemyStatuses.burn).toBe(0);
-    expect(result.playerHealth).toBe(10);
+    expectBattleState(result, { enemyStatuses: { burn: 0 }, playerHealth: 10 });
   });
 
   it("deals equal Burn damage and leaves Burn to tick, without Leech", () => {
@@ -146,8 +146,7 @@ describe("Brass Censer", () => {
     });
     const result = dealDamage(state, holyCard());
     expect(result.enemyHealth).toBe(state.enemyHealth - 12);
-    expect(result.enemyStatuses.burn).toBe(6);
-    expect(result.playerHealth).toBe(10);
+    expectBattleState(result, { enemyStatuses: { burn: 6 }, playerHealth: 10 });
     const ticked = tickEnemyStatuses(result, []);
     expect(ticked.enemyHealth).toBe(result.enemyHealth - 6);
     expect(ticked.enemyStatuses.burn).toBe(3);
@@ -161,8 +160,7 @@ describe("Brass Censer", () => {
     });
     const result = dealDamage(state, holyCard(5));
     expect(result.enemyHealth).toBe(state.enemyHealth - 5);
-    expect(result.playerHealth).toBe(13);
-    expect(result.enemyStatuses.burn).toBe(0);
+    expectBattleState(result, { playerHealth: 13, enemyStatuses: { burn: 0 } });
   });
 
   it("uses Leech modifiers and riders", () => {
@@ -174,8 +172,7 @@ describe("Brass Censer", () => {
       talentEffects: { leechDesperateMultiplier: 100, manaOnLeechChance: 100 },
     });
     const result = dealDamage(state, holyCard());
-    expect(result.playerHealth).toBe(16);
-    expect(result.mana).toBe(1);
+    expectBattleState(result, { playerHealth: 16, mana: 1 });
   });
 
   it("uses Holy damage after Block and applies Burn modifiers separately", () => {
@@ -209,7 +206,7 @@ describe("Brass Censer", () => {
       playerHealth: 10,
       trinketEffects: { brassCenserProcChance: 20 },
     });
-    const card = makeTestCard({ effects: [holyCard(2).effects[0], holyCard(2).effects[0]] });
+    const card = makeEffectCard(holyCard(2).effects[0], holyCard(2).effects[0]);
     const first = applyCardEffects(state, card, []);
     const second = dealDamage(first, holyCard(2));
     expect(second.enemyHealth).toBe(state.enemyHealth - 6);
@@ -224,8 +221,7 @@ describe("Brass Censer", () => {
       talentEffects: { holyBurnDamageChance: 100, holyLifestealPercent: 10 },
     });
     const result = dealDamage(state, holyCard(10));
-    expect(result.playerHealth).toBe(11);
-    expect(result.enemyStatuses.burn).toBe(20);
+    expectBattleState(result, { playerHealth: 11, enemyStatuses: { burn: 20 } });
   });
 
   it.each([4, 8])("pays kill rewards once when Holy or bonus Burn kills %i Health", (enemyHealth) => {
@@ -236,8 +232,7 @@ describe("Brass Censer", () => {
       trinketEffects: { brassCenserProcChance: 20, boneCharmHealOnKill: 3 },
     });
     const result = dealDamage(state, holyCard());
-    expect(result.enemyHealth).toBe(0);
-    expect(result.playerHealth).toBe(13);
+    expectBattleState(result, { enemyHealth: 0, playerHealth: 13 });
   });
 
   it("also triggers on Holy retaliation damage", () => {
@@ -259,8 +254,7 @@ describe("Brass Censer", () => {
     });
     const result = resolvePlayerHit(state, { source: "attack-purge" }, []);
     expect(result.enemyHealth).toBe(state.enemyHealth);
-    expect(result.enemyStatuses.burn).toBe(0);
-    expect(result.enemyMitigation.armor).toBe(0);
+    expectBattleState(result, { enemyStatuses: { burn: 0 }, enemyMitigation: { armor: 0 } });
   });
 
   it("does not roll without the Censer", () => {

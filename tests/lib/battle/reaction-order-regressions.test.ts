@@ -15,13 +15,17 @@ import { createBattleStartState } from "@/lib/battle/battle-setup";
 import { getBattleCompanionDamageModifiers } from "@/lib/battle/companion-scaling";
 import { setEnemyStatus } from "@/lib/battle/status-state";
 import { makeTestCard, regressionBattle as battle } from "../../fixtures/battle";
+import { playFromHand } from "../../fixtures/play-from-hand";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
+import { damageText } from "../../fixtures/combat-text";
+import { expectCombatText, expectBattleState } from "../../helpers/battle-assertions";
+import { makeDamageCard, makeEffectCard } from "../../fixtures/cards";
 
 describe("card and turn reaction ordering", () => {
   it("the Mask preserves a reserved critical hit and stops regeneration after its kill", () => {
     const initial = battle({
       enemyHealth: 1,
-      playerHealth: 10,
-      playerMaxHealth: 40,
+      ...playerHealth(10, 40),
       playerStatuses: { poison: 2 },
       flags: { nextHitCrit: true },
       trinketEffects: { plagueDoctorPoisonCleanse: 2, boneCharmHealOnKill: 3 },
@@ -30,28 +34,23 @@ describe("card and turn reaction ordering", () => {
     const texts: Parameters<typeof advanceToPlayerTurn>[1] = [];
     const result = advanceToPlayerTurn(initial, texts);
     expect(result.flags.nextHitCrit).toBe(true);
-    expect(texts).toContainEqual(
-      expect.objectContaining({ target: "enemy", kind: "damage", stat: "poison", amount: 1 }),
-    );
-    expect(result.enemyHealth).toBe(0);
-    expect(result.playerHealth).toBe(13);
+    expectCombatText(texts, damageText("enemy", "poison", 1));
+    expectBattleState(result, { enemyHealth: 0, playerHealth: 13 });
     expect(initial.playerStatuses.poison).toBe(2);
   });
 
   it("a hit does not spend Forge awarded by its Stun", () => {
-    const card = makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 10 }] });
+    const card = makeDamageCard("physical", 10);
     const result = playBattleCardResolved(
       battle({
-        enemyHealth: 30,
-        enemyMaxHealth: 30,
+        ...enemyHealth(30),
         hand: [card],
         talentEffects: { physicalStunChance: 100, forgeOnStun: 1, forgeOnStunChance: 100 },
       }),
       card.id,
       0,
     ).state;
-    expect(result.enemyCC.stunSkipTurns).toBe(1);
-    expect(result.playerStatuses.forge).toBe(1);
+    expectBattleState(result, { enemyCC: { stunSkipTurns: 1 }, playerStatuses: { forge: 1 } });
   });
 
   it("Phoenix and card attacks earn Emberforged only while reigniting Burn", () => {
@@ -63,7 +62,7 @@ describe("card and turn reaction ordering", () => {
     expect(state.playerStatuses.forge).toBe(2);
     state = processCompanionTurnStart(state, []);
     const card = cardById.fireball!;
-    state = playBattleCardResolved({ ...state, hand: [card] }, card.id, 0).state;
+    state = playFromHand(state, card).state;
     expect(state.playerStatuses.forge).toBe(2);
     state = processCompanionTurnStart(setEnemyStatus(state, "burn", 0), []);
     expect(state.playerStatuses.forge).toBe(4);
@@ -75,8 +74,7 @@ describe("card and turn reaction ordering", () => {
       const card = cardById.fireball!;
       const result = playBattleCardResolved(
         battle({
-          enemyHealth: 9,
-          enemyMaxHealth: 10,
+          ...enemyHealth(9, 10),
           playerHealth: 1,
           deathsDoorUsed: !protectedHero,
           hand: [card],
@@ -95,19 +93,16 @@ describe("card and turn reaction ordering", () => {
 
   it("Desperate Guard and Last Resort see the damage crossing before Block-break healing", () => {
     const initial = battle({
-      playerHealth: 21,
-      playerMaxHealth: 40,
+      ...playerHealth(21, 40),
       playerStatuses: { block: 1 },
       gearEffects: { blockDepletedHeal: 2 },
       talentEffects: { healthThresholdBlockOnce: { threshold: 50, amount: 6 } },
     });
     const guarded = processEnemyDamageEffect(initial, { kind: "damage", damageType: "physical", amount: 3 }, []);
-    expect(guarded.playerStatuses.block).toBe(6);
-    expect(guarded.playerHealth).toBe(21);
+    expectBattleState(guarded, { playerStatuses: { block: 6 }, playerHealth: 21 });
     const cleansed = processEnemyDamageEffect(
       battle({
-        playerHealth: 11,
-        playerMaxHealth: 40,
+        ...playerHealth(11, 40),
         playerStatuses: { block: 1 },
         gearEffects: { blockDepletedHeal: 2 },
         talentEffects: { cleanseBelowHealthPercent: 25 },
@@ -115,14 +110,13 @@ describe("card and turn reaction ordering", () => {
       { kind: "damage", damageType: "burn", amount: 3 },
       [],
     );
-    expect(cleansed.playerHealth).toBe(11);
-    expect(cleansed.playerStatuses.burn).toBe(0);
+    expectBattleState(cleansed, { playerHealth: 11, playerStatuses: { burn: 0 } });
   });
 
   it.each([0, 100])(
     "typed self-damage decays Armor only after positive mitigated damage (resistance %s)",
     (resistBurn) => {
-      const card = makeTestCard({ effects: [{ kind: "self-damage", damageType: "burn", amount: 1 }] });
+      const card = makeEffectCard({ kind: "self-damage", damageType: "burn", amount: 1 });
       const result = playBattleCardResolved(
         battle({
           hand: [card],
@@ -168,8 +162,7 @@ it.each(["phoenix", "fox"] as const)(
     const state = battle({
       activeCompanion: companion,
       rng: () => 0.4,
-      enemyHealth: 20,
-      enemyMaxHealth: 100,
+      ...enemyHealth(20, 100),
       maxMana: 4,
       enemyCC: { freezeSkipTurns: 1 },
       gearEffects: { companionDamageBonus: 4 },
@@ -185,13 +178,9 @@ it.each(["phoenix", "fox"] as const)(
     expect(description[0]).toContain(`Deals ${expected} `);
     const texts: Parameters<typeof processCompanionTurnStart>[1] = [];
     processCompanionTurnStart(state, texts);
-    expect(texts).toContainEqual(
-      expect.objectContaining({
-        target: "enemy",
-        kind: "damage",
-        stat: id === "phoenix" ? "burn" : id === "fox" ? "stun" : "physical",
-        amount: expected,
-      }),
+    expectCombatText(
+      texts,
+      damageText("enemy", id === "phoenix" ? "burn" : id === "fox" ? "stun" : "physical", expected),
     );
     const summon = makeTestCard({
       effects: [{ kind: "summon-companion", companionId: id }],

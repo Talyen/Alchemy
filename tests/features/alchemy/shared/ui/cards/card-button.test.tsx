@@ -1,7 +1,7 @@
 import { patchBattleState } from "../../../../../fixtures/battle";
 import { useBattleDescriptionContext } from "@/features/alchemy/run-loop/screens/battle-screen/use-battle-description-context";
 import type { BattleSnapshot } from "@/lib/battle";
-import { makeTestCard } from "../../../../../fixtures/cards";
+import { makeDamageCard } from "../../../../../fixtures/cards";
 import { act, cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -18,11 +18,10 @@ import { installFocusInputForTests } from "../../../../../helpers/focus-input-te
 
 installFocusInputForTests(true);
 
-const card: BattleCard = makeTestCard({
+const card: BattleCard = makeDamageCard("physical", 1, {
   title: "Test Card",
   descriptionLines: ["Test description."],
   art: "test-card.png",
-  effects: [{ kind: "damage", damageType: "physical", amount: 1 }],
 });
 
 function LiveInspection({

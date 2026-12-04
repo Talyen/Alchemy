@@ -82,6 +82,7 @@ export function getAttackReactionPayoff(
     return { id: "consecration", damage: getReactionBonus(before.reactions.naturalBleedDamage) };
   if (damageType === "burn" && isReactionDotPrepared(before, "poison"))
     return { id: "venomflash", damage: getReactionBonus(before.reactions.naturalPoisonDamage) };
+  return undefined;
 }
 
 export function applyShatter(state: BattleState, texts: CombatTextEvent[]): BattleState {

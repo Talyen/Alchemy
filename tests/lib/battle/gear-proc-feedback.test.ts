@@ -5,7 +5,9 @@ import { resolveEnemyAttackHit } from "@/lib/battle/enemy-attack-hit";
 import { addForgeToPlayer } from "@/lib/battle/player-rewards";
 import { cardById } from "@/lib/game-data";
 import type { CombatTextEvent } from "@/lib/battle/types";
-import { regressionBattle } from "../../fixtures/battle";
+import { withBattleState, regressionBattle } from "../../fixtures/battle";
+import { expectCombatText } from "../../helpers/battle-assertions";
+import { multiplyText, damageText } from "../../fixtures/combat-text";
 
 describe("visible Gear and encounter procs", () => {
   it("reports Bloodletting's extra Bleed separately from its Physical hit", () => {
@@ -13,14 +15,7 @@ describe("visible Gear and encounter procs", () => {
     const state = regressionBattle({ hand: [card], gearEffects: { physicalBleedChance: 100 } });
     const { state: next, combatTexts } = playBattleCardResolved(state, card.id, 0);
     expect(next.enemyStatuses.bleed).toBeGreaterThan(0);
-    expect(combatTexts).toContainEqual(
-      expect.objectContaining({
-        target: "enemy",
-        kind: "multiply",
-        stat: "bleed",
-        amount: next.enemyStatuses.bleed,
-      }),
-    );
+    expectCombatText(combatTexts, multiplyText("enemy", "bleed", next.enemyStatuses.bleed));
   });
 
   it("reports Corrosive's Armor removal in addition to normal Armor decay", () => {
@@ -32,12 +27,8 @@ describe("visible Gear and encounter procs", () => {
     });
     const { state: next, combatTexts } = playBattleCardResolved(state, card.id, 0);
     expect(next.enemyMitigation.armor).toBe(3);
-    expect(combatTexts).toContainEqual(
-      expect.objectContaining({ target: "enemy", kind: "damage", stat: "armor", amount: 5, impact: false }),
-    );
-    expect(combatTexts).toContainEqual(
-      expect.objectContaining({ target: "enemy", kind: "damage", stat: "armor", amount: 1, impact: false }),
-    );
+    expectCombatText(combatTexts, damageText("enemy", "armor", 5, { impact: false }));
+    expectCombatText(combatTexts, damageText("enemy", "armor", 1, { impact: false }));
   });
 
   it("reports the Armor explicitly stripped by Caustic", () => {
@@ -48,9 +39,7 @@ describe("visible Gear and encounter procs", () => {
     const texts: CombatTextEvent[] = [];
     const next = processEncounterTraitActionDamage(state, texts);
     expect(next.playerStatuses.armor).toBe(2);
-    expect(texts).toContainEqual(
-      expect.objectContaining({ target: "player", kind: "damage", stat: "armor", amount: 1, impact: false }),
-    );
+    expectCombatText(texts, damageText("player", "armor", 1, { impact: false }));
   });
 
   it("shows when Forge arms Everkeen, without repeating an already armed cue", () => {
@@ -88,7 +77,7 @@ describe("visible Gear and encounter procs", () => {
     expect(texts).toContainEqual(notice);
     const again: CombatTextEvent[] = [];
     resolveEnemyAttackHit(
-      { ...next, flags: { ...next.flags, dodgeNextAttack: true } },
+      withBattleState(next, { flags: { dodgeNextAttack: true } }),
       { kind: "damage", damageType: "physical", amount: 2 },
       again,
       { canDodge: true },

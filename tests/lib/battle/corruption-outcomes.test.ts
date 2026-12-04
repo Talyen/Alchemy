@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { getCorruptionMutationGroups } from "@/lib/corruption/mutations";
 import { cardById } from "@/lib/game-data";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { makeStateWithFailedRolls, makeTestCard } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, enemyHealth, manaPool } from "../../fixtures/battle-resources";
 
 function corrupted(id: string, kind: string) {
   return getCorruptionMutationGroups(cardById[id]!).find((group) => group.kind === kind)!.mutations[0]!.card;
@@ -13,12 +16,9 @@ function play(id: string, kind: string) {
   const state = makeStateWithFailedRolls({
     hand: [card],
     deck: [cardById.block!],
-    playerHealth: 15,
-    playerMaxHealth: 30,
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
-    mana: 3,
-    maxMana: 3,
+    ...playerHealth(15, 30),
+    ...enemyHealth(100),
+    ...manaPool(3),
   });
   return playBattleCardResolved(state, card.id, 0).state;
 }
@@ -39,15 +39,12 @@ describe("corrupted effects in battle", () => {
         {
           kind: "chance",
           probability: 0.5,
-          successEffects: [{ kind: "heal", amount: 1 }],
+          successEffects: [cardEffect.heal(1)],
           failureEffects: [
             {
               kind: "repeat-over-turns",
               remainingTurns: 2,
-              effects: [
-                { kind: "player-status", status: "block", amount: 1 },
-                { kind: "damage", damageType: "poison", amount: 1 },
-              ],
+              effects: [cardEffect.playerStatus("block", 1), cardEffect.damage("poison", 1)],
             },
           ],
         },
@@ -64,14 +61,12 @@ describe("corrupted effects in battle", () => {
   it("uses stronger damage and the added Block", () => {
     expect(play("slash", "strengthen").enemyHealth).toBe(94);
     const next = play("slash", "secondary");
-    expect(next.enemyHealth).toBe(96);
-    expect(next.playerStatuses.block).toBe(2);
+    expectBattleState(next, { enemyHealth: 96, playerStatuses: { block: 2 } });
   });
 
   it("pays Health for increased Block", () => {
     const next = play("block", "bargain");
-    expect(next.playerHealth).toBe(13);
-    expect(next.playerStatuses.block).toBe(10);
+    expectBattleState(next, { playerHealth: 13, playerStatuses: { block: 10 } });
   });
 
   it("draws a card and refunds Mana through the existing effect handlers", () => {

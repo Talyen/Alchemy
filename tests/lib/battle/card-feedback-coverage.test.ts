@@ -5,22 +5,21 @@ import { applyCardEffects } from "@/lib/battle/effect-handlers";
 import { applyHealingWithCombatText } from "@/lib/battle/player-rewards";
 import { shouldShowCombatText } from "@/lib/battle/combat-text-events";
 import type { CombatTextEvent } from "@/lib/battle";
-import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { regressionBattle, patchBattleState } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, manaPool, playerHealth } from "../../fixtures/battle-resources";
+import { makeEffectCard } from "../../fixtures/cards";
 
 const cards = Object.values(cardById).filter((card) => card.effects.length > 0);
 describe("card feedback coverage", () => {
   it.each(cards)("$id has visible feedback even with full Health and no ailments", (card) => {
     const texts: CombatTextEvent[] = [];
     applyCardEffects(
-      patchBattleState({
-        playerHealth: 100,
-        playerMaxHealth: 100,
-        enemyHealth: 1000,
-        enemyMaxHealth: 1000,
-        maxMana: 10,
-        mana: 10,
+      regressionBattle({
+        ...playerHealth(100),
+        ...enemyHealth(1000),
+        ...manaPool(10),
         appliesFightPacing: false,
-        rng: () => 0.99,
       }),
       card,
       texts,
@@ -30,11 +29,7 @@ describe("card feedback coverage", () => {
   it("explains an ineffective Cleanse without changing battle state or reporting a successful removal", () => {
     const texts: CombatTextEvent[] = [];
     const state = patchBattleState();
-    const next = applyCardEffects(
-      state,
-      makeTestCard({ effects: [{ kind: "remove-harmful-status", amount: 1 }] }),
-      texts,
-    );
+    const next = applyCardEffects(state, makeEffectCard({ kind: "remove-harmful-status", amount: 1 }), texts);
     expect(next).toEqual(state);
     expect(texts).toEqual([{ target: "player", kind: "notice", stat: "cleanse", text: "Nothing to Cleanse" }]);
   });
@@ -42,21 +37,18 @@ describe("card feedback coverage", () => {
     const texts: CombatTextEvent[] = [];
     let state = patchBattleState();
     for (let i = 0; i < 2; i += 1) state = applyCardEffects(state, cardById["predators-focus"]!, texts);
-    expect(state.flags.nextHitCrit).toBe(false);
-    expect(state.flags.nextHitLeech).toBe(true);
+    expectBattleState(state, { flags: { nextHitCrit: false, nextHitLeech: true } });
     expect(texts.filter((event) => event.kind === "notice").map((event) => event.stat)).toEqual(["nextHitLeech"]);
   });
   it("uses the same modified healing amount for Clean Slate overflow", () => {
     const state = patchBattleState({
-      playerHealth: 99,
-      playerMaxHealth: 100,
+      ...playerHealth(99, 100),
       appliesFightPacing: false,
       playerStatuses: { poison: 3 },
       talentEffects: { homesteadHealing: 2, cleanseOnCardOverheal: true },
     });
     const next = applyCardHealing(state, 1, []);
-    expect(next.playerStatuses.poison).toBe(0);
-    expect(next.playerHealth).toBe(100);
+    expectBattleState(next, { playerStatuses: { poison: 0 }, playerHealth: 100 });
   });
   it.each([90, 99, 100])("healing reports modified potency and keeps actual-healing rewards correct (%i)", (health) => {
     const texts: CombatTextEvent[] = [];

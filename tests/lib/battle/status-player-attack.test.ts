@@ -3,6 +3,7 @@ import { processEnemyDamageEffect } from "@/lib/battle/enemy-attack-damage";
 import { applyPlayerStatusFromAttack } from "@/lib/battle/status-player";
 import type { CombatTextEvent } from "@/lib/battle/types";
 import { patchBattleState } from "../../fixtures/battle";
+import { statusText } from "../../fixtures/combat-text";
 
 describe("applyPlayerStatusFromAttack", () => {
   it("routes attack-granted Block through its bonuses once while other beneficial statuses retain their own stacks", () => {
@@ -14,10 +15,7 @@ describe("applyPlayerStatusFromAttack", () => {
     const texts: CombatTextEvent[] = [];
     const blocked = applyPlayerStatusFromAttack(state, { kind: "player-status", status: "block", amount: 4 }, texts);
     expect(blocked.playerStatuses).toMatchObject({ block: 9, armor: 2, thorns: 1 });
-    expect(texts).toEqual([
-      { target: "player", kind: "status", stat: "block", amount: 6 },
-      { target: "player", kind: "status", stat: "thorns", amount: 1 },
-    ]);
+    expect(texts).toEqual([statusText("player", "block", 6), statusText("player", "thorns", 1)]);
     const armored = applyPlayerStatusFromAttack(blocked, { kind: "player-status", status: "armor", amount: 4 }, texts);
     expect(armored.playerStatuses).toMatchObject({ block: 9, armor: 6, thorns: 1 });
     expect(state.playerStatuses).toMatchObject({ block: 3, armor: 2, thorns: 0 });

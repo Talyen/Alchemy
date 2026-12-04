@@ -3,7 +3,9 @@ import { canPlayCard, playBattleCardResolved } from "@/lib/battle/card-play";
 import { computeCardPayment } from "@/lib/battle/card-cost-rules";
 import * as cardCostRules from "@/lib/battle/card-cost-rules";
 import { cardById } from "@/lib/game-data";
-import { patchBattleState, makeTestCard } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { regressionBattle, patchBattleState, makeTestCard } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("card payment", () => {
   afterEach(() => vi.restoreAllMocks());
@@ -74,12 +76,9 @@ describe("card payment", () => {
     const card = makeTestCard({
       cost: 3,
       tags: ["archery", "holy", "burn", "freeze"],
-      effects: [
-        { kind: "damage", damageType: "holy", amount: 1 },
-        { kind: "damage", damageType: "physical", amount: 1 },
-      ],
+      effects: [cardEffect.damage("holy", 1), cardEffect.damage("physical", 1)],
     });
-    const state = patchBattleState({
+    const state = regressionBattle({
       mana: 0,
       hand: [card],
       talentEffects: { firstBurnCardFree: true },
@@ -87,7 +86,6 @@ describe("card payment", () => {
       gearEffects: { blockReadiesFreePhysical: 1 },
       uniqueGear: { knightsAnswerReady: true },
       encounterBenefits: ["quickdraw"],
-      rng: () => 0.99,
     });
     const payment = computeCardPayment(state, card);
     expect(payment.effectiveCost).toBe(0);
@@ -103,8 +101,7 @@ describe("card payment", () => {
       nextArcheryCardFree: true,
       encounterArcheryUsed: true,
     });
-    expect(result.uniqueGear.knightsAnswerReady).toBe(true);
-    expect(result.mana).toBe(0);
+    expectBattleState(result, { uniqueGear: { knightsAnswerReady: true }, mana: 0 });
   });
 
   it("preserves free-card perks and the armed discount when playing a saved zero-cost card", () => {
@@ -117,11 +114,9 @@ describe("card payment", () => {
       flags: { nextCardCostReduction: 1 },
     });
     const afterFree = playBattleCardResolved(state, free.id, 0).state;
-    expect(afterFree.flags.firstBurnCardFreeUsed).toBe(false);
-    expect(afterFree.flags.nextCardCostReduction).toBe(1);
+    expectBattleState(afterFree, { flags: { firstBurnCardFreeUsed: false, nextCardCostReduction: 1 } });
     const afterPaid = playBattleCardResolved(afterFree, paid.id, 0).state;
-    expect(afterPaid.flags.firstBurnCardFreeUsed).toBe(true);
-    expect(afterPaid.flags.nextCardCostReduction).toBe(1);
+    expectBattleState(afterPaid, { flags: { firstBurnCardFreeUsed: true, nextCardCostReduction: 1 } });
     expect(afterPaid.hand).toHaveLength(0);
   });
 
@@ -147,8 +142,7 @@ describe("card payment", () => {
     const result = playBattleCardResolved(state, card.id, 0);
     expect(result.state).toBe(state);
     expect(result.combatTexts).toEqual([]);
-    expect(state.flags.nextArcheryCardFree).toBe(true);
-    expect(state.flags.encounterArcheryUsed).toBe(false);
+    expectBattleState(state, { flags: { nextArcheryCardFree: true, encounterArcheryUsed: false } });
     expect(rng).not.toHaveBeenCalled();
   });
 
@@ -174,7 +168,6 @@ it("spends Quickdraw on the first Archery card when Homestead waives its remaini
     rng: () => 0,
   });
   const result = playBattleCardResolved(state, card.id, 0).state;
-  expect(result.mana).toBe(2);
-  expect(result.flags.encounterArcheryUsed).toBe(true);
+  expectBattleState(result, { mana: 2, flags: { encounterArcheryUsed: true } });
   expect(computeCardPayment(result, card).effectiveCost).toBe(2);
 });

@@ -10,7 +10,11 @@ import { processCompanionTurnStart } from "@/lib/battle/companion";
 import { applyCardEffects } from "@/lib/battle/effect-handlers";
 import { applyWishEffect } from "@/lib/battle/wish";
 import { hydrateCard } from "@/lib/game-data/cards/hydrate-card";
-import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { withBattleState, regressionBattle, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, enemyHealth, manaPool } from "../../fixtures/battle-resources";
+import { makeEffectCard } from "../../fixtures/cards";
 
 describe("Companion removal and genuine Consume", () => {
   it("removes a summon without Consume bonuses, rewards, or enemy reactions", () => {
@@ -19,8 +23,7 @@ describe("Companion removal and genuine Consume", () => {
       hand: [summon],
       deck: [cardById.slash!],
       mana: 3,
-      playerHealth: 10,
-      playerMaxHealth: 40,
+      ...playerHealth(10, 40),
       talentEffects: {
         drawOnConsume: 1,
         drawOnConsumeChance: 100,
@@ -55,7 +58,7 @@ describe("Companion removal and genuine Consume", () => {
       cost: 0,
       consume: true,
       corrupted: true,
-      effects: [...summon.effects, { kind: "heal" as const, amount: 3 }],
+      effects: [...summon.effects, cardEffect.heal(3)],
       descriptionLines: [...summon.descriptionLines, "Restore 3 Health"],
     };
     const restored = hydrateCard(saved);
@@ -68,17 +71,14 @@ describe("Companion removal and genuine Consume", () => {
 
   it("Blood Offering cannot recycle itself with Arcane Mending", () => {
     const offering = cardById["blood-offering"]!;
-    let state = patchBattleState({
+    let state = regressionBattle({
       hand: [
         { ...offering, uid: 1 },
         { ...offering, uid: 2 },
       ],
-      playerHealth: 20,
-      playerMaxHealth: 40,
-      mana: 3,
-      maxMana: 3,
+      ...playerHealth(20, 40),
+      ...manaPool(3),
       talentEffects: computeTalentEffects({ mana: ["mana-arcane-mending"] }),
-      rng: () => 0.99,
     });
     state = playBattleCardResolved(state, offering.id, 0).state;
     state = playBattleCardResolved(state, offering.id, 0).state;
@@ -92,7 +92,7 @@ describe("Companion removal and genuine Consume", () => {
 
 describe("card-play rewards", () => {
   it("Armored Surge cannot recursively roll on Block awarded by Forge", () => {
-    const block = makeTestCard({ effects: [{ kind: "player-status", status: "block", amount: 1 }] });
+    const block = makeEffectCard(cardEffect.playerStatus("block", 1));
     const state = patchBattleState({
       hand: [block],
       talentEffects: { ...computeTalentEffects({ armor: ["armor-block-burst"] }), goldOnArmorGainChance: 100 },
@@ -106,15 +106,14 @@ describe("card-play rewards", () => {
   });
 
   it("Armored Surge uses Armor gain modifiers and automatic card plays", () => {
-    const block = makeTestCard({ effects: [{ kind: "player-status", status: "block", amount: 1 }] });
+    const block = makeEffectCard(cardEffect.playerStatus("block", 1));
     const state = patchBattleState({
-      playerHealth: 30,
-      playerMaxHealth: 40,
+      ...playerHealth(30, 40),
       talentEffects: { armorOnBlockCard: 6, armorOnBlockCardChance: 100, armorDoubleChance: 100 },
     });
     expect(resolveCardEffectChain(state, block, []).state.playerStatuses.armor).toBe(12);
     const repeated = playBattleCardResolved(
-      { ...state, hand: [block], flags: { ...state.flags, playNextCardTwice: true } },
+      withBattleState(state, { hand: [block], flags: { playNextCardTwice: true } }),
       block.id,
       0,
     ).state;
@@ -122,16 +121,13 @@ describe("card-play rewards", () => {
   });
 
   it.each([0, 1, 2])("Wish refunds actual payment once across repeated multi-Wish effects: cost %s", (cost) => {
-    const card = makeTestCard({ cost, effects: [{ kind: "wish", amount: 2 }] });
-    const state = patchBattleState({
+    const card = makeTestCard({ cost, effects: [cardEffect.wish(2)] });
+    const state = regressionBattle({
       hand: [card],
-      mana: 3,
-      maxMana: 3,
-      playerHealth: 10,
-      playerMaxHealth: 40,
+      ...manaPool(3),
+      ...playerHealth(10, 40),
       flags: { playNextCardTwice: true },
       talentEffects: computeTalentEffects({ wish: ["wish-mana"], mana: ["mana-arcane-mending"] }),
-      rng: () => 0.99,
     });
     const next = playBattleCardResolved(state, card.id, 0).state;
     expect(next.mana).toBe(3);
@@ -142,15 +138,13 @@ describe("card-play rewards", () => {
   });
 
   it("Wish refund does not repay Block payment", () => {
-    const card = makeTestCard({ cost: 2, tags: ["freeze"], effects: [{ kind: "wish", amount: 1 }] });
-    const state = patchBattleState({
+    const card = makeTestCard({ cost: 2, tags: ["freeze"], effects: [cardEffect.wish(1)] });
+    const state = regressionBattle({
       hand: [card],
-      mana: 0,
-      maxMana: 3,
+      ...manaPool(0, 3),
       playerStatuses: { block: 10 },
       gearEffects: { blockPaysFreezeMana: 1 },
       talentEffects: { wishCardRefundsMana: true },
-      rng: () => 0.99,
     });
     const next = playBattleCardResolved(state, card.id, 0).state;
     expect(next.mana).toBe(0);
@@ -158,30 +152,17 @@ describe("card-play rewards", () => {
   });
 
   it("Wish refunds respect caps, waived payment, and fatal effects", () => {
-    const card = makeTestCard({
-      effects: [
-        { kind: "wish", amount: 1 },
-        { kind: "restore-mana", amount: 3 },
-      ],
-    });
-    const state = patchBattleState({
+    const card = makeEffectCard(cardEffect.wish(1), cardEffect.restoreMana(3));
+    const state = regressionBattle({
       hand: [card],
-      mana: 3,
-      maxMana: 3,
-      playerHealth: 10,
-      playerMaxHealth: 40,
+      ...manaPool(3),
+      ...playerHealth(10, 40),
       talentEffects: { wishCardRefundsMana: true, healthPerMana: 1 },
-      rng: () => 0.99,
     });
     expect(playBattleCardResolved(state, card.id, 0).state).toMatchObject({ mana: 3, playerHealth: 11 });
-    const waived = { ...state, talentEffects: { ...state.talentEffects, homesteadFreeManaChance: 100 } };
+    const waived = withBattleState(state, { talentEffects: { homesteadFreeManaChance: 100 } });
     expect(playBattleCardResolved(waived, card.id, 0).state).toMatchObject({ mana: 3, playerHealth: 10 });
-    const fatal = makeTestCard({
-      effects: [
-        { kind: "lose-health", amount: 40 },
-        { kind: "wish", amount: 1 },
-      ],
-    });
+    const fatal = makeEffectCard(cardEffect.loseHealth(40), cardEffect.wish(1));
     const defeated = playBattleCardResolved({ ...state, hand: [fatal], deathsDoorUsed: true }, fatal.id, 0).state;
     expect(defeated).toMatchObject({ mana: 2, playerHealth: 0 });
   });
@@ -194,10 +175,8 @@ describe("Consume and Leech rewards", () => {
       hand: [cardById.slash!],
       deck: [cardById.stab!],
       enemyStatuses: { burn: 2 },
-      playerHealth: 10,
-      playerMaxHealth: 40,
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...playerHealth(10, 40),
+      ...enemyHealth(100),
       talentEffects: computeTalentEffects({
         consume: ["consume-second-helping", "consume-last-supper", "consume-aftertaste", "consume-leftovers"],
         burn: ["burn-dmg-4"],
@@ -206,8 +185,7 @@ describe("Consume and Leech rewards", () => {
     });
     const next = handlePostPlayCardDestination(state, cardById.bread!);
     expect(next.hand).toHaveLength(2);
-    expect(next.playerStatuses.forge).toBe(0);
-    expect(next.enemyStatuses.burn).toBe(0);
+    expectBattleState(next, { playerStatuses: { forge: 0 }, enemyStatuses: { burn: 0 } });
     expect(next).toMatchObject({ gold: 4, playerHealth: 11 });
     const forge = handlePostPlayCardDestination({ ...state, rng: () => 0.05 }, cardById.bread!);
     expect(forge.playerStatuses.forge).toBe(1);
@@ -220,24 +198,20 @@ describe("Consume and Leech rewards", () => {
   });
 
   it("Deep Siphon benefits incidental, Companion, and deferred Bleed Leech", () => {
-    const state = patchBattleState({
-      playerHealth: 10,
-      playerMaxHealth: 40,
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+    const state = regressionBattle({
+      ...playerHealth(10, 40),
+      ...enemyHealth(100),
       talentEffects: { leechHealingBonus: 1, companionLeechChance: 100 },
-      rng: () => 0.99,
     });
     expect(applyLeechHitHealing(state, 4, []).playerHealth).toBe(13);
     const summon = applyCardEffects(state, cardById["wolf-companion"]!, []);
     expect(processCompanionTurnStart(summon, []).playerHealth).toBeGreaterThan(10);
     const tick = tickEnemyStatuses(
-      {
-        ...state,
-        enemyStatuses: { ...state.enemyStatuses, bleed: 4 },
+      withBattleState(state, {
+        enemyStatuses: { bleed: 4 },
         pendingBleedLeechHealing: 4,
         pendingCardBleedLeechHealing: 0,
-      },
+      }),
       [],
     );
     expect(tick.playerHealth).toBe(13);
@@ -245,15 +219,14 @@ describe("Consume and Leech rewards", () => {
 
   it("Bloodletting cleanses on Leech even at full Health, never on Health loss", () => {
     const state = patchBattleState({
-      playerHealth: 40,
-      playerMaxHealth: 40,
+      ...playerHealth(40),
       playerStatuses: { poison: 3 },
       talentEffects: { leechCleanseChance: 10 },
       rng: () => 0.05,
     });
     expect(applyLeechHitHealing(state, 4, []).playerStatuses.poison).toBe(0);
     expect(applyLeechHitHealing({ ...state, rng: () => 0.1 }, 4, []).playerStatuses.poison).toBe(3);
-    const loss = makeTestCard({ effects: [{ kind: "lose-health", amount: 1 }] });
+    const loss = makeEffectCard(cardEffect.loseHealth(1));
     expect(applyCardEffects(state, loss, []).playerStatuses.poison).toBe(3);
   });
 });

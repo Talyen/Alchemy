@@ -2,16 +2,14 @@ import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { addPlayerStatus } from "@/lib/battle/status-state";
 import { repeatUniqueCardDamage } from "@/lib/battle/unique-card-effects";
 import { describe, expect, it } from "vitest";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { battle, attack, play } from "../../fixtures/unique-gear-battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("Unique Gear unique card repeats", () => {
   it("Everkeen repeats damage without repeating utility or preparing itself again", () => {
     const card = attack("physical", {
-      effects: [
-        { kind: "damage", damageType: "physical", amount: 10 },
-        { kind: "damage", damageType: "burn", amount: 10 },
-        { kind: "restore-mana", amount: 1 },
-      ],
+      effects: [cardEffect.damage("physical", 10), cardEffect.damage("burn", 10), cardEffect.restoreMana(1)],
     });
     const charged = addPlayerStatus(
       battle({ gearEffects: { forgeReadiesPhysicalRepeat: 1, forgeOnBurnVsUnburnedChances: [100, 100] } }),
@@ -30,10 +28,7 @@ describe("Unique Gear unique card repeats", () => {
   it("Returning Gale repeats actual damage effects next turn without repeating utility or echoing forever", () => {
     const card = attack("physical", {
       tags: ["archery"],
-      effects: [
-        { kind: "damage", damageType: "physical", amount: 10 },
-        { kind: "restore-mana", amount: 1 },
-      ],
+      effects: [cardEffect.damage("physical", 10), cardEffect.restoreMana(1)],
     });
     const state = play(battle({ gearEffects: { archeryEchoNextTurn: 1 } }), card);
     expect(state.uniqueGear.archeryEchoes).toHaveLength(1);
@@ -48,12 +43,10 @@ describe("Unique Gear unique card repeats", () => {
   it("Final Spark requires spending the last Mana and only repeats damage once per turn", () => {
     const card = attack("burn");
     const state = play(battle({ mana: 2, gearEffects: { lastManaElementalRepeat: 1 } }), card);
-    expect(state.enemyHealth).toBe(980);
-    expect(state.uniqueGear.finalSparkUsed).toBe(true);
+    expectBattleState(state, { enemyHealth: 980, uniqueGear: { finalSparkUsed: true } });
     expect(play({ ...state, mana: 2 }, card).enemyHealth).toBe(970);
     const free = play(battle({ mana: 0, gearEffects: { lastManaElementalRepeat: 1 } }), attack("burn", { cost: 0 }));
-    expect(free.enemyHealth).toBe(990);
-    expect(free.uniqueGear.finalSparkUsed).toBe(false);
+    expectBattleState(free, { enemyHealth: 990, uniqueGear: { finalSparkUsed: false } });
   });
 
   it("damage repeats do not apply Potion potency twice", () => {
@@ -73,9 +66,11 @@ describe("Unique Gear unique card repeats", () => {
       attack("burn"),
       [],
     );
-    expect(result.playerStatuses.forge).toBe(2);
-    expect(result.uniqueGear.everkeenReady).toBe(false);
-    expect(result.flags.uniqueRepeatActive).toBe(false);
+    expectBattleState(result, {
+      playerStatuses: { forge: 2 },
+      uniqueGear: { everkeenReady: false },
+      flags: { uniqueRepeatActive: false },
+    });
   });
 });
 
@@ -88,23 +83,17 @@ it("Everkeen and Final Spark each repeat the paid card's captured damage once", 
     }),
     attack("physical", { tags: ["freeze"] }),
   );
-  expect(result.enemyHealth).toBe(970);
-  expect(result.mana).toBe(0);
+  expectBattleState(result, { enemyHealth: 970, mana: 0 });
   expect(result.uniqueGear).toMatchObject({ everkeenReady: false, finalSparkUsed: true });
 });
 
 it("Wildheart makes one Nature card free and critical across all its hits", () => {
   const card = attack("nature", {
-    effects: [
-      { kind: "damage", damageType: "nature", amount: 4 },
-      { kind: "damage", damageType: "nature", amount: 3 },
-    ],
+    effects: [cardEffect.damage("nature", 4), cardEffect.damage("nature", 3)],
   });
   const result = play(
     battle({ mana: 0, gearEffects: { dodgeReadiesNatureCrit: 1 }, uniqueGear: { wildheartReady: true } }),
     card,
   );
-  expect(result.enemyHealth).toBe(986);
-  expect(result.mana).toBe(0);
-  expect(result.uniqueGear.wildheartReady).toBe(false);
+  expectBattleState(result, { enemyHealth: 986, mana: 0, uniqueGear: { wildheartReady: false } });
 });

@@ -1,40 +1,48 @@
-import { makeDamageCard } from "../../fixtures/cards";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { makeEffectCard, makeDamageCard } from "../../fixtures/cards";
 import { describe, expect, it } from "vitest";
 import { applyCardEffects } from "@/lib/battle/effect-handlers";
 import { resolvePlayerHit } from "@/lib/battle/hit-resolution";
 import { ENCOUNTER_TRAITS } from "@/lib/content-systems/encounter-traits";
 import type { CombatTextEvent } from "@/lib/battle/types";
 import { setEnemyStatus } from "@/lib/battle/status-state";
-import { dealDamage, makeCombatTexts, makeTestCard, patchBattleState, seededRng } from "../../fixtures/battle";
+import {
+  regressionBattle,
+  dealDamage,
+  makeCombatTexts,
+  makeTestCard,
+  patchBattleState,
+  seededRng,
+} from "../../fixtures/battle";
+import { enemyHealth, playerHealth } from "../../fixtures/battle-resources";
+import { damageText, statusText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("card hit resolution", () => {
   it("applies enemy damage and persistent Forge on physical hit", () => {
     const state = patchBattleState({
-      enemyHealth: 50,
-      enemyMaxHealth: 50,
+      ...enemyHealth(50),
       playerStatuses: { forge: 3 },
     });
     const card = makeTestCard();
-    const effect = { kind: "damage" as const, damageType: "physical" as const, amount: 5 };
+    const effect = cardEffect.damage("physical", 5);
     const texts: CombatTextEvent[] = [];
     const result = resolvePlayerHit(state, { source: "card-attack", card, effect, resolvedDamage: 5 }, texts);
-    expect(result.enemyHealth).toBe(45);
-    expect(result.playerStatuses.forge).toBe(3);
-    expect(texts).toContainEqual({ target: "enemy", kind: "damage", stat: "physical", amount: 5 });
+    expectBattleState(result, { enemyHealth: 45, playerStatuses: { forge: 3 } });
+    expect(texts).toContainEqual(damageText("enemy", "physical", 5));
   });
 
   it("triggers forge stun rider when forge exceeds threshold", () => {
     const state = patchBattleState({
-      enemyHealth: 50,
-      enemyMaxHealth: 50,
+      ...enemyHealth(50),
       playerStatuses: { forge: 8 },
       trinketEffects: { forgeStunThreshold: 5, forgeStunAmount: 3 },
       rng: seededRng(99),
     });
     const card = makeDamageCard("physical", 5);
-    const effect = { kind: "damage" as const, damageType: "physical" as const, amount: 5 };
-    const texts: CombatTextEvent[] = [];
-    const result = resolvePlayerHit(state, { source: "card-attack", card, effect, resolvedDamage: 5 }, texts);
+    const effect = cardEffect.damage("physical", 5);
+
+    const result = resolvePlayerHit(state, { source: "card-attack", card, effect, resolvedDamage: 5 }, []);
     expect(result.playerStatuses.forge).toBe(8);
     expect(result.enemyStatuses.stun).toBeGreaterThanOrEqual(3);
   });
@@ -43,19 +51,14 @@ describe("card hit resolution", () => {
 describe("damage riders via applyCardEffects", () => {
   it("armorPhysicalDamagePercent adds armor to physical damage", () => {
     const state = patchBattleState({
-      enemyHealth: 50,
-      enemyMaxHealth: 50,
+      ...enemyHealth(50),
       playerStatuses: { armor: 6 },
       talentEffects: { armorPhysicalDamagePercent: 100 },
       rng: seededRng(99),
-      deck: [],
-      hand: [],
-      discard: [],
-      exhausted: [],
     });
     const card = makeDamageCard("physical", 5);
-    const texts: CombatTextEvent[] = [];
-    const result = applyCardEffects(state, card, texts);
+
+    const result = applyCardEffects(state, card, []);
     expect(result.enemyHealth).toBe(39);
   });
 
@@ -63,119 +66,89 @@ describe("damage riders via applyCardEffects", () => {
     const state = patchBattleState({
       enemyStatuses: { poison: 4 },
     });
-    const card = makeTestCard({ effects: [{ kind: "multiply-enemy-status", status: "poison", factor: 2 }] });
-    const texts: CombatTextEvent[] = [];
-    const result = applyCardEffects(state, card, texts);
+    const card = makeEffectCard({ kind: "multiply-enemy-status", status: "poison", factor: 2 });
+
+    const result = applyCardEffects(state, card, []);
     expect(result.enemyStatuses.poison).toBe(8);
   });
 
   it("applies Emberforged when Burn hits an unburned enemy", () => {
     const state = patchBattleState({
-      enemyHealth: 50,
-      enemyMaxHealth: 50,
+      ...enemyHealth(50),
       gearEffects: { forgeOnBurnVsUnburnedChances: [100, 100] },
       rng: () => 0.5,
-      deck: [],
-      hand: [],
-      discard: [],
-      exhausted: [],
     });
     const card = makeDamageCard("burn", 5);
-    const texts: CombatTextEvent[] = [];
-    const result = applyCardEffects(state, card, texts);
+
+    const result = applyCardEffects(state, card, []);
     expect(result.playerStatuses.forge).toBeGreaterThanOrEqual(2);
   });
 
   it("archery play-twice ent ers the archery branch without recursion when chance is 0", () => {
     const state = patchBattleState({
-      enemyHealth: 50,
-      enemyMaxHealth: 50,
+      ...enemyHealth(50),
       playerStatuses: { forge: 0 },
     });
     const card = makeDamageCard("physical", 5, { tags: ["archery"] });
-    const texts: CombatTextEvent[] = [];
-    const result = applyCardEffects(state, card, texts);
+
+    const result = applyCardEffects(state, card, []);
 
     expect(result.enemyHealth).toBe(45);
   });
 
   it("nature leech heals player when natureLeechChance procs", () => {
     const state = patchBattleState({
-      enemyHealth: 50,
-      enemyMaxHealth: 50,
-      playerHealth: 10,
-      playerMaxHealth: 30,
+      ...enemyHealth(50),
+      ...playerHealth(10, 30),
       talentEffects: { natureLeechChance: 100 },
       rng: () => 0.1,
-      deck: [],
-      hand: [],
-      discard: [],
-      exhausted: [],
     });
     const card = makeDamageCard("nature", 5);
-    const texts: CombatTextEvent[] = [];
-    const result = applyCardEffects(state, card, texts);
+
+    const result = applyCardEffects(state, card, []);
     expect(result.playerHealth).toBeGreaterThan(10);
   });
 
   it("holy tithe combat text shows scaled gold when goldGainPercent gear is active", () => {
     const state = patchBattleState({
-      enemyHealth: 50,
-      enemyMaxHealth: 50,
+      ...enemyHealth(50),
       talentEffects: { holyGoldChance: 100 },
       gearEffects: { goldGainPercent: 50 },
       rng: () => 0.5,
-      deck: [],
-      hand: [],
-      discard: [],
-      exhausted: [],
     });
     const card = makeDamageCard("holy", 10);
     const texts: CombatTextEvent[] = [];
     const result = applyCardEffects(state, card, texts);
     expect(result.gold).toBe(15);
-    expect(texts).toContainEqual({ target: "player", kind: "status", stat: "gold", amount: 15 });
+    expect(texts).toContainEqual(statusText("player", "gold", 15));
   });
 
   it("burn stun rider applies stun when talent procs on burn damage", () => {
-    const state = patchBattleState({
-      enemyHealth: 50,
-      enemyMaxHealth: 50,
+    const state = regressionBattle({
+      ...enemyHealth(50),
       talentEffects: { burnStunChance: 100 },
-      rng: () => 0.99,
-      deck: [],
-      hand: [],
-      discard: [],
-      exhausted: [],
     });
     const card = makeDamageCard("burn", 5);
-    const texts: CombatTextEvent[] = [];
-    const result = applyCardEffects(state, card, texts);
+
+    const result = applyCardEffects(state, card, []);
     expect(result.enemyStatuses.stun).toBeGreaterThanOrEqual(5);
   });
 
   it("nature stun rider applies stun when Entangle procs", () => {
-    const state = patchBattleState({
-      enemyHealth: 50,
-      enemyMaxHealth: 50,
+    const state = regressionBattle({
+      ...enemyHealth(50),
       talentEffects: { natureStunChance: 100 },
-      rng: () => 0.99,
-      deck: [],
-      hand: [],
-      discard: [],
-      exhausted: [],
     });
     const card = makeDamageCard("nature", 5);
-    const texts: CombatTextEvent[] = [];
-    const result = applyCardEffects(state, card, texts);
+
+    const result = applyCardEffects(state, card, []);
     expect(result.enemyStatuses.stun).toBeGreaterThanOrEqual(5);
   });
 });
 
 it("Emberforged ignition grants Forge when Burn is absent, then waits for Burn to clear", () => {
   const state = patchBattleState({
-    enemyHealth: 1000,
-    enemyMaxHealth: 1000,
+    ...enemyHealth(1000),
     playerStatuses: {},
     gearEffects: { forgeOnBurnVsUnburnedChances: [100, 100] },
   });
@@ -191,13 +164,11 @@ it("Emberforged ignition grants Forge when Burn is absent, then waits for Burn t
 
 describe("damage rider regressions", () => {
   it("copies a resolved Physical hit once for Parting Cut and Stun even with large offensive bonuses", () => {
-    const state = patchBattleState({
-      rng: () => 0.99,
+    const state = regressionBattle({
       appliesFightPacing: true,
       turn: 26,
       currentEnemy: { enemyType: "boss", traits: [] },
-      enemyHealth: 10000,
-      enemyMaxHealth: 10000,
+      ...enemyHealth(10000),
       playerStatuses: { forge: 7 },
       talentEffects: { physicalStunChance: 100 },
       gearEffects: { flatStunDamage: 50, flatBleedDamage: 50 },
@@ -220,22 +191,19 @@ describe("damage rider regressions", () => {
 
   it("Wardbreaker purge alone does not cross a Health threshold", () => {
     const state = patchBattleState({
-      enemyHealth: 6,
-      enemyMaxHealth: 10,
+      ...enemyHealth(6, 10),
       currentEnemy: { traits: [ENCOUNTER_TRAITS["divine-aegis"].enemyTrait] },
       enemyMitigation: { armor: 1 },
       gearEffects: { attackPurgeOncePerTurn: 1 },
     });
     const result = resolvePlayerHit(state, { source: "attack-purge" }, []);
-    expect(result.enemyHealth).toBe(6);
-    expect(result.flags.divineAegisTriggered).toBe(false);
+    expectBattleState(result, { enemyHealth: 6, flags: { divineAegisTriggered: false } });
     expect(result.enemyMitigation).toMatchObject({ armor: 0, block: 0 });
     expect(state.flags.divineAegisTriggered).toBe(false);
   });
 
   it("does not trigger Obsidian Hammer when Block absorbs all Physical damage", () => {
-    const state = patchBattleState({
-      rng: () => 0.99,
+    const state = regressionBattle({
       playerStatuses: { forge: 4 },
       enemyMitigation: { block: 9 },
       trinketEffects: { forgeStunThreshold: 4, forgeStunAmount: 1 },
@@ -244,21 +212,17 @@ describe("damage rider regressions", () => {
     const result = dealDamage(state, card);
     expect(result.enemyMitigation.block).toBe(0);
     expect(result.enemyHealth).toBe(state.enemyHealth);
-    expect(result.enemyStatuses.stun).toBe(0);
-    expect(result.playerStatuses.forge).toBe(4);
+    expectBattleState(result, { enemyStatuses: { stun: 0 }, playerStatuses: { forge: 4 } });
   });
 
   it("keeps the main hit after Wardbreaker purges a defense", () => {
-    const state = patchBattleState({
-      rng: () => 0.99,
-      enemyHealth: 30,
-      enemyMaxHealth: 30,
-      playerHealth: 20,
-      playerMaxHealth: 30,
+    const state = regressionBattle({
+      ...enemyHealth(30),
+      ...playerHealth(20, 30),
       enemyMitigation: { armor: 0, block: 5, forge: 0 },
       gearEffects: { attackPurgeOncePerTurn: 1 },
     });
-    const card = makeTestCard({ effects: [{ kind: "damage", damageType: "physical", amount: 10, lifesteal: true }] });
+    const card = makeEffectCard(cardEffect.damage("physical", 10, { lifesteal: true }));
     const texts = makeCombatTexts();
     const result = resolvePlayerHit(
       state,

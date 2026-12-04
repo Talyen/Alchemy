@@ -11,6 +11,9 @@ import { cardById, computeTalentEffects } from "@/lib/game-data";
 import { ENCOUNTER_TRAITS } from "@/lib/content-systems/encounter-traits";
 import { createSeededRng } from "@/lib/rng";
 import { regressionBattle } from "../../fixtures/battle";
+import { damageText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, playerHealth } from "../../fixtures/battle-resources";
 
 describe("queued rewards and hit ordering", () => {
   it("combines Cinder Ward with a native Burn vulnerability", () => {
@@ -29,8 +32,7 @@ describe("queued rewards and hit ordering", () => {
     const burn = cardById.kindling!;
     const freeze = cardById["ray-of-frost"]!;
     const state = regressionBattle({
-      enemyHealth: 1000,
-      enemyMaxHealth: 1000,
+      ...enemyHealth(1000),
       deck: [burn, freeze],
       hand: repeat ? Array.from({ length: 7 }, () => cardById.slash!) : [],
       gearEffects: { dodgeDrawAndPlay: 1, elementalTwinCasting: 1 },
@@ -80,8 +82,7 @@ describe("queued rewards and hit ordering", () => {
     });
     const first = playBattleCardResolved(state, card.id, 0).state;
     const next = endPlayerTurn(first).state;
-    expect(next.flags.legacyEnemyThornsReady).toBe(true);
-    expect(next.enemyStatuses.thorns).toBe(1);
+    expectBattleState(next, { flags: { legacyEnemyThornsReady: true }, enemyStatuses: { thorns: 1 } });
     const second = playBattleCardResolved(next, next.hand[0]!.id, 0).state;
     expect(second.playerHealth).toBe(next.playerHealth - 1);
   });
@@ -96,8 +97,8 @@ describe("queued rewards and hit ordering", () => {
     expect(after.playerStatuses).toMatchObject({ burn: 2, poison: 1, bleed: 0 });
     expect(texts).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ target: "player", kind: "damage", stat: "burn", amount: 1, impact: false }),
-        expect.objectContaining({ target: "player", kind: "damage", stat: "poison", amount: 1, impact: false }),
+        expect.objectContaining(damageText("player", "burn", 1, { impact: false })),
+        expect.objectContaining(damageText("player", "poison", 1, { impact: false })),
         expect.objectContaining({ target: "player", kind: "notice", stat: "bleed", signal: "cleanse" }),
       ]),
     );
@@ -105,10 +106,8 @@ describe("queued rewards and hit ordering", () => {
 
   it("Bleed Leech excludes Profane Blood damage caused by Cutpurse healing", () => {
     const state = regressionBattle({
-      playerHealth: 10,
-      playerMaxHealth: 30,
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...playerHealth(10, 30),
+      ...enemyHealth(100),
       enemyStatuses: { bleed: 8 },
       pendingBleedLeechHealing: 8,
       currentEnemy: {
@@ -121,9 +120,7 @@ describe("queued rewards and hit ordering", () => {
       gearEffects: { healOnCombatGoldGain: 1 },
     });
     const after = tickEnemyStatuses(state, []);
-    expect(after.playerHealth).toBe(13);
-    expect(after.enemyHealth).toBe(90);
-    expect(after.pendingBleedLeechHealing).toBe(0);
+    expectBattleState(after, { playerHealth: 13, enemyHealth: 90, pendingBleedLeechHealing: 0 });
   });
 
   it("Hunter's Bond opens an Emergency Wish when its draw has no cards left", () => {

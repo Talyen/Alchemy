@@ -4,13 +4,12 @@ import { cardById } from "@/lib/game-data";
 import { endPlayerTurn } from "@/lib/battle/enemy-turn";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { patchBattleState, type BattleStatePatch } from "../../../../fixtures/battle";
+import { playerHealth, enemyHealth } from "../../../../fixtures/battle-resources";
 
 function battle(ids: string[], patch: BattleStatePatch) {
   return patchBattleState({
-    playerHealth: 30,
-    playerMaxHealth: 30,
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
+    ...playerHealth(30),
+    ...enemyHealth(100),
     rng: () => 0.99,
     hand: ids.map((id) => cardById[id]!),
     ...patch,

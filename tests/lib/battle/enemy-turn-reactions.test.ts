@@ -2,15 +2,15 @@ import { makeDamageCard } from "../../fixtures/cards";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { cardById, enemyById } from "@/lib/game-data";
 import { describe, expect, it } from "vitest";
-import { makeCombatTexts as makeTexts, patchBattleState } from "../../fixtures/battle";
+import { regressionBattle, makeCombatTexts as makeTexts, patchBattleState } from "../../fixtures/battle";
+import { multiplyText } from "../../fixtures/combat-text";
 
 describe("applyEnemyAbility: reactions", () => {
   it("applies the Fire Imp follow-up to each landed hit", () => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       currentEnemy: enemyById["fire-imp"],
       playerHealth: 30,
       playerStatuses: { block: 0, armor: 0 },
-      rng: () => 0.99,
     });
     const result = applyEnemyAbility(state, makeDamageCard("physical", [2, 2]), makeTexts());
 
@@ -19,7 +19,7 @@ describe("applyEnemyAbility: reactions", () => {
   });
 
   it.each([1, 10])("settles Banshee Purge retaliation before queued Bleed (Health: %s)", (playerHealth) => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       playerHealth,
       playerMaxHealth: 30,
       deathsDoorUsed: true,
@@ -34,7 +34,6 @@ describe("applyEnemyAbility: reactions", () => {
         ],
       },
       gearEffects: { stunOnArmorLostToAttack: 1 },
-      rng: () => 0.99,
     });
     const next = applyEnemyAbility(state, makeDamageCard("physical", 1), []);
     expect(next.playerHealth).toBe(playerHealth - 1);
@@ -45,11 +44,7 @@ describe("applyEnemyAbility: reactions", () => {
   it.each(["block", "armor", "forge", "haste", "phoenixFeather", "thorns"] as const)(
     "Banshee purges the remaining %s before retaliation",
     (status) => {
-      const state = patchBattleState({
-        currentEnemy: enemyById.banshee,
-        playerStatuses: { [status]: 3 },
-        rng: () => 0.99,
-      });
+      const state = regressionBattle({ currentEnemy: enemyById.banshee, playerStatuses: { [status]: 3 } });
       const texts = makeTexts();
       const result = applyEnemyAbility(state, makeDamageCard("physical", 1), texts);
       expect(result.playerStatuses[status]).toBe(0);
@@ -64,7 +59,7 @@ describe("applyEnemyAbility: reactions", () => {
 
 describe("player Thorns", () => {
   it.each([1, 10])("settles queued Bleed retaliation before Thorns (Health: %s)", (playerHealth) => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       playerHealth,
       playerMaxHealth: 30,
       deathsDoorUsed: true,
@@ -73,7 +68,6 @@ describe("player Thorns", () => {
       enemyMaxHealth: 20,
       enemyStatuses: { onAttackBleed: 1 },
       currentEnemy: { traits: [{ id: "cinder-skin", title: "Cinder Skin", description: "" }] },
-      rng: () => 0.99,
     });
     const next = applyEnemyAbility(state, makeDamageCard("physical", 1), []);
     expect(next.playerHealth).toBe(playerHealth - 1);
@@ -102,15 +96,10 @@ describe("player Thorns", () => {
   );
 
   it("reports Cold Snap Freeze buildup added by doubling, rather than the multiplier", () => {
-    const state = patchBattleState({
-      rng: () => 0.99,
-      playerHealth: 100,
-      playerMaxHealth: 100,
-      playerStatuses: { freeze: 4 },
-    });
+    const state = regressionBattle({ playerHealth: 100, playerMaxHealth: 100, playerStatuses: { freeze: 4 } });
     const texts = makeTexts();
     const result = applyEnemyAbility(state, cardById["cold-snap"]!, texts);
     expect(result.playerStatuses.freeze).toBe(10);
-    expect(texts).toContainEqual({ target: "player", kind: "multiply", stat: "freeze", amount: 5 });
+    expect(texts).toContainEqual(multiplyText("player", "freeze", 5));
   });
 });

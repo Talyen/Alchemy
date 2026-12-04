@@ -1,4 +1,5 @@
-import { makeDamageCard } from "../../fixtures/cards";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { makeEffectCard, makeDamageCard } from "../../fixtures/cards";
 import { describe, expect, it } from "vitest";
 import { computeCardDamageToEnemy } from "@/lib/battle/damage-calc";
 import { applyCardEffects } from "@/lib/battle/effect-handlers";
@@ -15,7 +16,10 @@ import { appliesFightPacingFromEnv } from "@/lib/balance";
 import { FIGHT_PACING } from "@/lib/game-constants";
 import type { BattleCardEffect } from "@/lib/game-data";
 import type { CombatTextEvent } from "@/lib/battle/types";
-import { makeTestCard, patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
+import { statusText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 function noCritRng() {
   return 0.99;
@@ -71,10 +75,8 @@ describe("fight pacing multipliers", () => {
   it("preserves the boss opening, then ramps both sides equally while resources hold", () => {
     const state = pacedState({
       currentEnemy: { enemyType: "boss" },
-      playerHealth: 30,
-      playerMaxHealth: 100,
-      enemyHealth: 30,
-      enemyMaxHealth: 100,
+      ...playerHealth(30, 100),
+      ...enemyHealth(30, 100),
     });
     for (const turn of [1, 9, 10]) {
       for (const side of ["player", "enemy"] as const) {
@@ -151,10 +153,8 @@ describe("paceCombatMagnitude", () => {
 it("proc defensive grants bypass pacing (policy pin) grants CC-proc armor at authored magnitude even while the player is behind", () => {
   const armorAmount = 6;
   const state = pacedState({
-    playerHealth: 4,
-    playerMaxHealth: 30,
-    enemyHealth: 30,
-    enemyMaxHealth: 30,
+    ...playerHealth(4, 30),
+    ...enemyHealth(30),
     playerStatuses: { stun: 15 },
     gearEffects: { armorOnStunOrFreeze: armorAmount },
   });
@@ -162,22 +162,16 @@ it("proc defensive grants bypass pacing (policy pin) grants CC-proc armor at aut
   const texts: CombatTextEvent[] = [];
   const triggered = resolvePlayerCrowdControlTriggers(state, texts);
   expect(triggered.playerStatuses.armor).toBe(armorAmount);
-  expect(texts).toContainEqual({ target: "player", kind: "status", stat: "armor", amount: armorAmount });
+  expect(texts).toContainEqual(statusText("player", "armor", armorAmount));
 });
 
 describe("fight pacing in combat pipelines", () => {
-  const physical: Extract<BattleCardEffect, { kind: "damage" }> = {
-    kind: "damage",
-    damageType: "physical",
-    amount: 10,
-  };
+  const physical: Extract<BattleCardEffect, { kind: "damage" }> = cardEffect.damage("physical", 10);
 
   it("scales card damage before block", () => {
     const state = pacedState({
-      playerHealth: 8,
-      playerMaxHealth: 30,
-      enemyHealth: 30,
-      enemyMaxHealth: 30,
+      ...playerHealth(8, 30),
+      ...enemyHealth(30),
       enemyMitigation: { armor: 0, forge: 0, block: 0 },
     });
     const { modifiedDamage } = computeCardDamageToEnemy(state, physical);
@@ -186,31 +180,24 @@ describe("fight pacing in combat pipelines", () => {
 
   it("keeps equal-to-stat damage independent of per-type modifiers", () => {
     const base = pacedState({
-      playerHealth: 8,
-      playerMaxHealth: 30,
-      enemyHealth: 30,
-      enemyMaxHealth: 30,
+      ...playerHealth(8, 30),
+      ...enemyHealth(30),
       playerStatuses: { block: 10 },
       talentEffects: { flatPhysicalDamage: 99 },
       gearEffects: { flatPhysicalDamage: 99 },
       enemyMitigation: { armor: 0, forge: 0, block: 0 },
     });
-    const equalToBlockEffect: Extract<BattleCardEffect, { kind: "damage" }> = {
-      kind: "damage",
-      damageType: "physical",
-      amount: 0,
+    const equalToBlockEffect: Extract<BattleCardEffect, { kind: "damage" }> = cardEffect.damage("physical", 0, {
       equalToBlock: true,
-    };
+    });
     const { modifiedDamage } = computeCardDamageToEnemy(base, equalToBlockEffect);
     expect(modifiedDamage).toBe(paceCombatMagnitude(base, 10, "player"));
   });
 
   it("does not double-pace stun stacks copied from actual damage", () => {
     const state = pacedState({
-      playerHealth: 8,
-      playerMaxHealth: 30,
-      enemyHealth: 40,
-      enemyMaxHealth: 40,
+      ...playerHealth(8, 30),
+      ...enemyHealth(40),
       enemyMitigation: { armor: 0, forge: 0, block: 0 },
     });
     const stunCard = makeDamageCard("stun", 10, { id: "stun-hit", title: "Stun Hit" });
@@ -222,10 +209,8 @@ describe("fight pacing in combat pipelines", () => {
 
   it("does not re-pace burn ticks of stacks copied from a paced hit", () => {
     const state = pacedState({
-      playerHealth: 8,
-      playerMaxHealth: 30,
-      enemyHealth: 40,
-      enemyMaxHealth: 40,
+      ...playerHealth(8, 30),
+      ...enemyHealth(40),
       enemyMitigation: { armor: 0, forge: 0, block: 0 },
       enemyStatuses: { burn: 10 },
     });
@@ -237,10 +222,8 @@ describe("fight pacing in combat pipelines", () => {
 
   it("reports pooled HP fractions from player vs enemy", () => {
     const state = pacedState({
-      playerHealth: 15,
-      playerMaxHealth: 30,
-      enemyHealth: 10,
-      enemyMaxHealth: 40,
+      ...playerHealth(15, 30),
+      ...enemyHealth(10, 40),
     });
     expect(fightPacingPoolMetrics(state)).toEqual({
       playerFraction: 0.5,
@@ -252,21 +235,14 @@ describe("fight pacing in combat pipelines", () => {
 
 it("Forge gain pacing does not scale an ordinary Forge gain and its feedback", () => {
   const state = pacedState({
-    playerHealth: 8,
-    playerMaxHealth: 30,
-    enemyHealth: 30,
-    enemyMaxHealth: 30,
+    ...playerHealth(8, 30),
+    ...enemyHealth(30),
     turn: 1,
   });
   const texts: CombatTextEvent[] = [];
-  const result = applyCardEffects(
-    state,
-    makeTestCard({ effects: [{ kind: "player-status", status: "forge", amount: 10 }] }),
-    texts,
-  );
-  expect(result.playerStatuses.forge).toBe(10);
-  expect(result.enemyStatuses.burn).toBe(0);
+  const result = applyCardEffects(state, makeEffectCard(cardEffect.playerStatus("forge", 10)), texts);
+  expectBattleState(result, { playerStatuses: { forge: 10 }, enemyStatuses: { burn: 0 } });
   expect(result.enemyHealth).toBe(state.enemyHealth);
-  expect(texts).toContainEqual({ target: "player", kind: "status", stat: "forge", amount: 10 });
+  expect(texts).toContainEqual(statusText("player", "forge", 10));
   expect(state.playerStatuses.forge).toBe(0);
 });

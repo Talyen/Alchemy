@@ -4,13 +4,14 @@ import type { CombatTextBurst } from "@/features/alchemy/shared/types";
 import { prepareCombatFeedback } from "@/features/alchemy/run-loop/battle/combat-feedback-model";
 import { consolidateCombatBursts } from "@/features/alchemy/run-loop/battle/combat-feedback-merge";
 import { combatTextLane } from "@/features/alchemy/run-loop/battle/combat-feedback-motion";
+import { damageText, healText, statusText } from "../../../../fixtures/combat-text";
 
 function burst(id: number, events: CombatTextEvent[], now = 0): CombatTextBurst {
   return prepareCombatFeedback(events, id, now, 1100).bursts[0]!;
 }
 
-const hit: CombatTextEvent = { target: "enemy", kind: "damage", stat: "physical", amount: 5 };
-const heal: CombatTextEvent = { target: "enemy", kind: "heal", stat: "health", amount: 3 };
+const hit: CombatTextEvent = damageText("enemy", "physical", 5);
+const heal: CombatTextEvent = healText("enemy", "health", 3);
 
 describe("combat feedback preparation and merging", () => {
   it.each([
@@ -118,7 +119,7 @@ describe("combat feedback preparation and merging", () => {
 });
 
 it("preserves status intent while keeping both direct and triggered damage central", () => {
-  const direct: CombatTextEvent = { target: "player", kind: "status", stat: "block", amount: 5, feedback: "primary" };
+  const direct: CombatTextEvent = statusText("player", "block", 5, { feedback: "primary" });
   const proc: CombatTextEvent = { ...direct, amount: 2, feedback: "secondary" };
   const current = burst(1, [direct, proc]);
   expect(current.entries).toHaveLength(2);
@@ -143,9 +144,9 @@ it("preserves status intent while keeping both direct and triggered damage centr
 
 it("fans the resolved repeated Stab, Viper and Parting Cut hits without mixing their damage or Critical facts", () => {
   const events: CombatTextEvent[] = [
-    { target: "enemy", kind: "damage", stat: "physical", amount: 10, feedback: "primary" },
-    { target: "enemy", kind: "damage", stat: "poison", amount: 20, critical: true, feedback: "secondary" },
-    { target: "enemy", kind: "damage", stat: "bleed", amount: 12, feedback: "secondary" },
+    damageText("enemy", "physical", 10, { feedback: "primary" }),
+    damageText("enemy", "poison", 20, { critical: true, feedback: "secondary" }),
+    damageText("enemy", "bleed", 12, { feedback: "secondary" }),
   ];
   const ledger = structuredClone(events);
   const entries = burst(1, events).entries;
@@ -162,11 +163,11 @@ it("fans the resolved repeated Stab, Viper and Parting Cut hits without mixing t
 
 it("keeps status-only changes, Health costs and periodic secondary damage in their existing corners", () => {
   const events: CombatTextEvent[] = [
-    { target: "enemy", kind: "status", stat: "poison", amount: 20, feedback: "secondary" },
-    { target: "player", kind: "status", stat: "block", amount: 5, feedback: "secondary" },
-    { target: "player", kind: "damage", stat: "health", amount: 2, impact: false, feedback: "secondary" },
-    { target: "enemy", kind: "damage", stat: "burn", amount: 8, periodic: true, feedback: "secondary" },
-    { target: "enemy", kind: "damage", stat: "physical", amount: 0, impact: false, feedback: "secondary" },
+    statusText("enemy", "poison", 20, { feedback: "secondary" }),
+    statusText("player", "block", 5, { feedback: "secondary" }),
+    damageText("player", "health", 2, { impact: false, feedback: "secondary" }),
+    damageText("enemy", "burn", 8, { periodic: true, feedback: "secondary" }),
+    damageText("enemy", "physical", 0, { impact: false, feedback: "secondary" }),
   ];
   expect(events.map(combatTextLane)).toEqual(["setback", "benefit", "setback", "setback", "setback"]);
 });
@@ -189,9 +190,9 @@ it("keeps direct and reaction damage distinct while retaining packet facts for i
     { ...hit, amount: 6, critical: true, feedback: "primary" },
     { ...hit, amount: 8, additive: false, reactionId: "shatter", feedback: "secondary" },
     { target: "enemy", kind: "notice", stat: "physical", text: "Shatter", signal: "reaction", reactionId: "shatter" },
-    { target: "enemy", kind: "damage", stat: "block", amount: 6, impact: false },
-    { target: "enemy", kind: "damage", stat: "armor", amount: 3, impact: false },
-    { target: "player", kind: "damage", stat: "health", amount: 2, impact: false },
+    damageText("enemy", "block", 6, { impact: false }),
+    damageText("enemy", "armor", 3, { impact: false }),
+    damageText("player", "health", 2, { impact: false }),
   ];
   const original = structuredClone(events);
   const prepared = prepareCombatFeedback(events, 8, 100, 1100);
@@ -209,8 +210,8 @@ it("keeps direct and reaction damage distinct while retaining packet facts for i
 it("keeps natural Burn in its own fan flight and pairs only the bonus with Venomflash", () => {
   const prepared = prepareCombatFeedback(
     [
-      { target: "enemy", kind: "damage", stat: "burn", amount: 8, periodic: true },
-      { target: "enemy", kind: "damage", stat: "burn", amount: 6, additive: false, reactionId: "venomflash" },
+      damageText("enemy", "burn", 8, { periodic: true }),
+      damageText("enemy", "burn", 6, { additive: false, reactionId: "venomflash" }),
       {
         target: "enemy",
         kind: "notice",
@@ -231,36 +232,12 @@ it("keeps natural Burn in its own fan flight and pairs only the bonus with Venom
 
 it("totals repeated packets only within their exact reaction origin, retaining order and input events", () => {
   const events: CombatTextEvent[] = [
-    { target: "enemy", kind: "damage", stat: "burn", amount: 8, feedback: "primary" },
+    damageText("enemy", "burn", 8, { feedback: "primary" }),
     { target: "enemy", kind: "notice", stat: "burn", text: "Frostfire", signal: "reaction", reactionId: "frostfire" },
-    {
-      target: "enemy",
-      kind: "damage",
-      stat: "burn",
-      amount: 4,
-      additive: false,
-      reactionId: "frostfire",
-      feedback: "secondary",
-    },
+    damageText("enemy", "burn", 4, { additive: false, reactionId: "frostfire", feedback: "secondary" }),
     { target: "enemy", kind: "notice", stat: "burn", text: "Venomflash", signal: "reaction", reactionId: "venomflash" },
-    {
-      target: "enemy",
-      kind: "damage",
-      stat: "burn",
-      amount: 2,
-      additive: false,
-      reactionId: "venomflash",
-      feedback: "secondary",
-    },
-    {
-      target: "enemy",
-      kind: "damage",
-      stat: "burn",
-      amount: 2,
-      additive: false,
-      reactionId: "venomflash",
-      feedback: "secondary",
-    },
+    damageText("enemy", "burn", 2, { additive: false, reactionId: "venomflash", feedback: "secondary" }),
+    damageText("enemy", "burn", 2, { additive: false, reactionId: "venomflash", feedback: "secondary" }),
   ];
   const original = structuredClone(events);
   const prepared = prepareCombatFeedback(events, 2, 0, 1050);

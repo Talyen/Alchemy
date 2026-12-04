@@ -5,7 +5,10 @@ import { applyCardEffects } from "@/lib/battle/effect-handlers";
 import { applyLeechHealing, resolveStunTrigger } from "@/lib/battle/stun-leech-resolution";
 import { processCompanionTurnStart } from "@/lib/battle/companion";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
-import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { withBattleState, regressionBattle, makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { enemyHealth, playerHealth } from "../../fixtures/battle-resources";
 
 const bloodCountess = { id: "blood-countess", title: "Blood Countess", description: "" };
 
@@ -14,8 +17,7 @@ describe("reward attribution regressions", () => {
     const card = cardById.slash!;
     const state = patchBattleState({
       hand: [card],
-      enemyHealth: 1,
-      enemyMaxHealth: 100,
+      ...enemyHealth(1, 100),
       enemyCC: { freezeSkipTurns: 1 },
       playerStatuses: { forge },
       gold: 0,
@@ -31,8 +33,7 @@ describe("reward attribution regressions", () => {
 
   it("Thunderstone's lethal hit cannot fund Tithebound through a later Lucky Clover and Golden Crucible reward", () => {
     const state = patchBattleState({
-      enemyHealth: 1,
-      enemyMaxHealth: 100,
+      ...enemyHealth(1, 100),
       enemyStatuses: { stun: 1 },
       playerStatuses: { forge: 4 },
       gold: 0,
@@ -41,36 +42,28 @@ describe("reward attribution regressions", () => {
       rng: () => 0.1,
     });
     const result = resolveStunTrigger(state, []);
-    expect(result.enemyHealth).toBe(0);
-    expect(result.playerStatuses.forge).toBe(5);
-    expect(result.gold).toBe(1);
+    expectBattleState(result, { enemyHealth: 0, playerStatuses: { forge: 5 }, gold: 1 });
   });
 
   it("Piercing removes Armor only when an Archery hit passes Block", () => {
-    const state = patchBattleState({
-      rng: () => 0.99,
+    const state = regressionBattle({
       enemyMitigation: { armor: 6, block: 20 },
       gearEffects: { armorPiercing: 2, archeryArmorPiercing: 1 },
       talentEffects: { archeryArmorRemoval: 1, archeryDamageBonus: 1 },
     });
-    const effect = { kind: "damage" as const, damageType: "physical" as const, amount: 10 };
+    const effect = cardEffect.damage("physical", 10);
     const card = makeTestCard({ tags: ["archery"], effects: [effect] });
     const blocked = computeCardDamageToEnemy(state, effect, card);
     expect(blocked.modifiedDamage).toBe(0);
     expect(blocked.nextState.enemyMitigation.armor).toBe(6);
-    const unblocked = computeCardDamageToEnemy(
-      { ...state, enemyMitigation: { ...state.enemyMitigation, block: 0 } },
-      effect,
-      card,
-    );
+    const unblocked = computeCardDamageToEnemy(withBattleState(state, { enemyMitigation: { block: 0 } }), effect, card);
     expect(unblocked.modifiedDamage).toBe(9);
     expect(unblocked.nextState.enemyMitigation.armor).toBe(5);
   });
 
   it("Overflow does not award Block from kill rewards triggered by a Potion's healing", () => {
     const state = patchBattleState({
-      playerHealth: 80,
-      playerMaxHealth: 100,
+      ...playerHealth(80, 100),
       enemyHealth: 1,
       currentEnemy: { traits: [bloodCountess] },
       gearEffects: { healOnKill: 20 },
@@ -80,15 +73,12 @@ describe("reward attribution regressions", () => {
       origin: "played-card",
       manaAtStart: state.mana,
     });
-    expect(result.playerHealth).toBe(100);
-    expect(result.enemyHealth).toBe(0);
-    expect(result.playerStatuses.block).toBe(0);
+    expectBattleState(result, { playerHealth: 100, enemyHealth: 0, playerStatuses: { block: 0 } });
   });
 
   it("Sanguine Overflow grants no Mana when kill rewards, rather than Leech, fill Health", () => {
     const state = patchBattleState({
-      playerHealth: 80,
-      playerMaxHealth: 100,
+      ...playerHealth(80, 100),
       enemyHealth: 1,
       currentEnemy: { traits: [bloodCountess] },
       gearEffects: { healOnKill: 20 },
@@ -96,38 +86,31 @@ describe("reward attribution regressions", () => {
       talentEffects: { manaOnLeechToFull: 1 },
     });
     const result = applyLeechHealing(state, 4, []);
-    expect(result.playerHealth).toBe(100);
-    expect(result.mana).toBe(0);
+    expectBattleState(result, { playerHealth: 100, mana: 0 });
   });
 
   it("Leeching Gear grants Block only for Health restored by Leech", () => {
     const state = patchBattleState({
-      playerHealth: 20,
-      playerMaxHealth: 100,
+      ...playerHealth(20, 100),
       enemyHealth: 1,
       currentEnemy: { traits: [bloodCountess] },
       gearEffects: { healOnKill: 20, leechBlockChance: 100 },
     });
     const result = applyLeechHealing(state, 4, []);
-    expect(result.playerHealth).toBe(44);
-    expect(result.playerStatuses.block).toBe(4);
+    expectBattleState(result, { playerHealth: 44, playerStatuses: { block: 4 } });
   });
 
   it("Companion rewards stop when Thorns kills the hero", () => {
-    const state = patchBattleState({
-      rng: () => 0.99,
+    const state = regressionBattle({
       playerHealth: 1,
       deathsDoorUsed: true,
       mana: 0,
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       enemyStatuses: { thorns: 10 },
       activeCompanion: companionLibrary.wolf,
       talentEffects: { companionManaChance: 100, companionStunChance: 100 },
     });
     const result = processCompanionTurnStart(state, []);
-    expect(result.playerHealth).toBe(0);
-    expect(result.mana).toBe(0);
-    expect(result.enemyStatuses.stun).toBe(0);
+    expectBattleState(result, { playerHealth: 0, mana: 0, enemyStatuses: { stun: 0 } });
   });
 });

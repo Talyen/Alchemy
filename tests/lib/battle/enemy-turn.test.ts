@@ -3,9 +3,12 @@ import { ENCOUNTER_TRAITS } from "@/lib/content-systems/encounter-traits";
 import { endPlayerTurn } from "@/lib/battle/enemy-turn";
 import type { BattleState } from "@/lib/battle/types";
 import { isPlayerDefeated } from "@/lib/battle/battle-outcome";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { makeTestCard, patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
 import type { BestiaryEntry } from "@/lib/game-data";
 import { companionLibrary } from "@/lib/game-data";
+import { expectCombatText, expectBattleState } from "../../helpers/battle-assertions";
+import { manaPool } from "../../fixtures/battle-resources";
 
 function baseEnemy(enemyId: string): BestiaryEntry {
   return {
@@ -27,8 +30,7 @@ function battleState(overrides: BattleStatePatch = {}): BattleState {
       enemyPhysicalDamageBonus: 6,
       enemyHealth: 50,
       enemyMaxHealth: 50,
-      mana: 4,
-      maxMana: 4,
+      ...manaPool(4),
       currentEnemy: baseEnemy("test-enemy"),
       ...overrides,
     },
@@ -48,8 +50,7 @@ describe("endPlayerTurn - haste branch", () => {
     expect(result.kind).toBe("haste");
     expect(result.enemyPerformedAbility).toBe(false);
     expect(result.playerTurnSkipped).toBe(false);
-    expect(result.state.turnPhase).toBe("player");
-    expect(result.state.playerHealth).toBe(20);
+    expectBattleState(result.state, { turnPhase: "player", playerHealth: 20 });
     expect(result.state.playerStatuses).toMatchObject({ haste: haste - 1, block: 10 });
     expect(result.state.enemyMitigation.block).toBe(8);
   });
@@ -64,8 +65,7 @@ describe("endPlayerTurn - haste branch", () => {
 
     const second = endPlayerTurn(first.state);
     expect(second.enemyPerformedAbility).toBe(true);
-    expect(second.state.enemyMitigation.block).toBe(4);
-    expect(second.state.playerStatuses.block).toBe(11);
+    expectBattleState(second.state, { enemyMitigation: { block: 4 }, playerStatuses: { block: 11 } });
   });
 });
 
@@ -79,8 +79,7 @@ describe("endPlayerTurn - CC skip branch", () => {
   it("reduces skip turn counters", () => {
     const state = battleState({ enemyCC: { stunSkipTurns: 2, freezeSkipTurns: 1 } });
     const result = endPlayerTurn(state);
-    expect(result.state.enemyCC.stunSkipTurns).toBe(1);
-    expect(result.state.enemyCC.freezeSkipTurns).toBe(0);
+    expectBattleState(result.state, { enemyCC: { stunSkipTurns: 1, freezeSkipTurns: 0 } });
   });
 
   it("still ticks enemy DoTs during CC skip", () => {
@@ -121,8 +120,7 @@ describe("endPlayerTurn - standard branch", () => {
     const state = battleState({ playerHealth: 30 });
     const result = endPlayerTurn(state);
     expect(result.enemyPerformedAbility).toBe(true);
-    expect(result.state.playerHealth).toBe(21);
-    expect(result.state.turnPhase).toBe("player");
+    expectBattleState(result.state, { playerHealth: 21, turnPhase: "player" });
     expect(result.state.mana).toBeGreaterThan(0);
   });
 
@@ -171,7 +169,7 @@ describe("endPlayerTurn — tick order", () => {
     expect(result).not.toHaveProperty("afterAbilityState");
     expect(result.enemyResolutionCombatTexts).toEqual([]);
     expect(result.combatTexts).toEqual(result.enemyTurnStartCombatTexts);
-    expect(result.combatTexts).toContainEqual(expect.objectContaining({ target: "enemy", stat: "burn", amount: 3 }));
+    expectCombatText(result.combatTexts, { target: "enemy", stat: "burn", amount: 3 });
     expect(result.state.lastEnemyAbilityId).toBe(state.lastEnemyAbilityId);
     expect(result.state.playerHealth).toBe(30);
   });
@@ -203,9 +201,7 @@ describe("endPlayerTurn — tick order", () => {
     const result = endPlayerTurn(state);
 
     expect(result.enemyPerformedAbility).toBe(true);
-    expect(result.state.playerHealth).toBe(16);
-    expect(result.state.enemyHealth).toBe(0);
-    expect(result.state.enemyStatuses.onAttackBleed).toBe(0);
+    expectBattleState(result.state, { playerHealth: 16, enemyHealth: 0, enemyStatuses: { onAttackBleed: 0 } });
   });
 
   it("ticks player DoTs before enemy DoTs and the enemy attack", () => {
@@ -238,13 +234,11 @@ describe("endPlayerTurn — tick order", () => {
     const haste = endPlayerTurn(state);
     expect(haste.kind).toBe("haste");
     expect(haste.playerTurnSkipped).toBe(true);
-    expect(haste.state.playerHealth).toBe(30);
-    expect(haste.state.playerStatuses.bleed).toBe(3);
+    expectBattleState(haste.state, { playerHealth: 30, playerStatuses: { bleed: 3 } });
 
     const passed = endPlayerTurn(haste.state);
     expect(passed.kind).toBe("skipped");
-    expect(passed.state.playerHealth).toBe(27);
-    expect(passed.state.playerStatuses.bleed).toBe(0);
+    expectBattleState(passed.state, { playerHealth: 27, playerStatuses: { bleed: 0 } });
   });
 });
 
@@ -267,8 +261,7 @@ describe("endPlayerTurn — Death's Door", () => {
         deck: Array.from({ length: 4 }, () => makeTestCard()),
       });
       const expiryTurn = endPlayerTurn(state);
-      expect(expiryTurn.state.playerHealth).toBe(1);
-      expect(expiryTurn.state.deathsDoorActive).toBe(false);
+      expectBattleState(expiryTurn.state, { playerHealth: 1, deathsDoorActive: false });
       expect(expiryTurn.state.playerStatuses[status]).toBe(remaining);
       const result = endPlayerTurn(expiryTurn.state);
       expect(result.state.playerHealth).toBe(0);
@@ -284,9 +277,7 @@ describe("endPlayerTurn — Death's Door", () => {
       deck: Array.from({ length: 4 }, () => makeTestCard()),
     });
     const result = endPlayerTurn(state);
-    expect(result.state.playerHealth).toBe(0);
-    expect(result.state.deathsDoorActive).toBe(false);
-    expect(result.state.deathsDoorUsed).toBe(true);
+    expectBattleState(result.state, { playerHealth: 0, deathsDoorActive: false, deathsDoorUsed: true });
     expect(isPlayerDefeated(result.state)).toBe(true);
   });
 
@@ -302,8 +293,7 @@ describe("endPlayerTurn — Death's Door", () => {
       deck: Array.from({ length: 4 }, () => makeTestCard()),
     });
     const result = endPlayerTurn(state);
-    expect(result.state.turnPhase).toBe("player");
-    expect(result.state.playerCC.stunSkipTurns).toBe(0);
+    expectBattleState(result.state, { turnPhase: "player", playerCC: { stunSkipTurns: 0 } });
   });
 
   it("multi-hit enemy cannot kill through the grace window", () => {
@@ -312,10 +302,12 @@ describe("endPlayerTurn — Death's Door", () => {
       playerHealth: 1,
     });
     const result = endPlayerTurn(state);
-    expect(result.state.playerHealth).toBe(1);
-    expect(result.state.deathsDoorActive).toBe(true);
-    expect(result.state.deathsDoorUsed).toBe(true);
-    expect(result.state.turnPhase).toBe("player");
+    expectBattleState(result.state, {
+      playerHealth: 1,
+      deathsDoorActive: true,
+      deathsDoorUsed: true,
+      turnPhase: "player",
+    });
   });
 
   it("a lethal DoT opens Death's Door before the enemy ability and protects against it", () => {
@@ -327,10 +319,12 @@ describe("endPlayerTurn — Death's Door", () => {
     if (result.kind === "haste") throw new Error("Expected an enemy-turn resolution");
     expect(result.enemyTurnStartState.deathsDoorActive).toBe(true);
     expect(result.enemyPerformedAbility).toBe(true);
-    expect(result.state.playerHealth).toBe(1);
-    expect(result.state.deathsDoorActive).toBe(true);
-    expect(result.state.deathsDoorUsed).toBe(true);
-    expect(result.state.playerStatuses.burn).toBe(2);
+    expectBattleState(result.state, {
+      playerHealth: 1,
+      deathsDoorActive: true,
+      deathsDoorUsed: true,
+      playerStatuses: { burn: 2 },
+    });
   });
 
   it("lethal hit after grace expires kills on a later enemy phase", () => {
@@ -344,9 +338,7 @@ describe("endPlayerTurn — Death's Door", () => {
       deck: Array.from({ length: 4 }, () => makeTestCard()),
     });
     const expiryTurn = endPlayerTurn(state);
-    expect(expiryTurn.state.playerHealth).toBe(1);
-    expect(expiryTurn.state.deathsDoorActive).toBe(false);
-    expect(expiryTurn.state.deathsDoorUsed).toBe(true);
+    expectBattleState(expiryTurn.state, { playerHealth: 1, deathsDoorActive: false, deathsDoorUsed: true });
 
     const result = endPlayerTurn(expiryTurn.state);
     expect(result.state.playerHealth).toBe(0);
@@ -360,8 +352,7 @@ it("endPlayerTurn — companion does not apply companion turn-start effects", ()
     enemyHealth: 30,
   });
   const result = endPlayerTurn(state);
-  expect(result.state.enemyHealth).toBe(30);
-  expect(result.state.enemyStatuses.bleed).toBe(0);
+  expectBattleState(result.state, { enemyHealth: 30, enemyStatuses: { bleed: 0 } });
 });
 
 describe("endPlayerTurn — pending turn-start pulses", () => {
@@ -373,7 +364,7 @@ describe("endPlayerTurn — pending turn-start pulses", () => {
       pendingTurnStartEffects: [
         {
           remainingTurns: 1,
-          effects: [{ kind: "repeat-over-turns", remainingTurns: 2, effects: [{ kind: "heal", amount: 4 }] }],
+          effects: [{ kind: "repeat-over-turns", remainingTurns: 2, effects: [cardEffect.heal(4)] }],
           sourceCard: { id: "scheduled-remedy" },
         },
       ],
@@ -397,14 +388,13 @@ describe("endPlayerTurn — pending turn-start pulses", () => {
   it("repeats a pulse on each of the remaining player turns", () => {
     const state = battleState({
       enemyHealth: 30,
-      pendingTurnStartEffects: [{ remainingTurns: 2, effects: [{ kind: "damage", damageType: "freeze", amount: 2 }] }],
+      pendingTurnStartEffects: [{ remainingTurns: 2, effects: [cardEffect.damage("freeze", 2)] }],
     });
     const first = endPlayerTurn(state);
     expect(first.state.pendingTurnStartEffects).toEqual([
       { remainingTurns: 1, effects: [{ kind: "damage", damageType: "freeze", amount: 2 }] },
     ]);
-    expect(first.state.enemyHealth).toBe(28);
-    expect(first.state.enemyStatuses.freeze).toBe(2);
+    expectBattleState(first.state, { enemyHealth: 28, enemyStatuses: { freeze: 2 } });
     const second = endPlayerTurn(first.state);
     expect(second.state.pendingTurnStartEffects).toEqual([]);
     expect(second.state.enemyHealth).toBe(26);
@@ -414,11 +404,10 @@ describe("endPlayerTurn — pending turn-start pulses", () => {
     const state = battleState({
       enemyHealth: 30,
       flags: { nextHitCrit: true },
-      pendingTurnStartEffects: [{ remainingTurns: 1, effects: [{ kind: "damage", damageType: "freeze", amount: 2 }] }],
+      pendingTurnStartEffects: [{ remainingTurns: 1, effects: [cardEffect.damage("freeze", 2)] }],
     });
     const result = endPlayerTurn(state);
-    expect(result.state.enemyHealth).toBe(28);
-    expect(result.state.flags.nextHitCrit).toBe(true);
+    expectBattleState(result.state, { enemyHealth: 28, flags: { nextHitCrit: true } });
   });
 });
 
@@ -452,9 +441,7 @@ it("keeps the enemy from acting or ticking its statuses when Poison defeats the 
   const ended = endPlayerTurn(state);
   expect(ended.enemyPerformedAbility).toBe(false);
   const result = ended.state;
-  expect(result.playerHealth).toBe(0);
-  expect(result.playerStatuses.poison).toBe(1);
-  expect(result.playerStatuses.armor).toBe(4);
+  expectBattleState(result, { playerHealth: 0, playerStatuses: { poison: 1, armor: 4 } });
   expect(result.battleMetrics?.enemyAbilityActivations.caustic ?? 0).toBe(0);
   expect(result.enemyStatuses.burn).toBe(5);
   expect(result.turn).toBe(state.turn);

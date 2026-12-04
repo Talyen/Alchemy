@@ -1,3 +1,4 @@
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { makeTestCard } from "../../fixtures/cards";
 import { describe, expect, it } from "vitest";
 import { addEnemyStatus, tickEnemyStatuses, tickPlayerStatuses } from "@/lib/battle";
@@ -17,8 +18,10 @@ import {
 } from "@/lib/battle/encounter-trait-health-threshold";
 import { addEnemyMitigation } from "@/lib/battle/enemy-mitigation-state";
 import type { CombatTextEvent } from "@/lib/battle/types";
-import { makeTestBattleState, patchBattleState } from "../../fixtures/battle";
+import { withBattleState, regressionBattle, makeTestBattleState, patchBattleState } from "../../fixtures/battle";
 import { defaultCcState } from "../../fixtures/default-battle-state";
+import { playerHealth } from "../../fixtures/battle-resources";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 function enemyWith(...ids: Array<keyof typeof ENCOUNTER_TRAITS>): BestiaryEntry {
   return {
@@ -40,7 +43,7 @@ function card(overrides: Partial<BattleCard> = {}): BattleCard {
     title: "Test Card",
     descriptionLines: [],
     cost: 0,
-    effects: [{ kind: "damage", damageType: "physical", amount: 1 }],
+    effects: [cardEffect.damage("physical", 1)],
     ...overrides,
   });
 }
@@ -95,9 +98,7 @@ describe("encounter trait enemy actions", () => {
       { enemyAbilityPressure: 1 },
     );
     const result = endPlayerTurn(state);
-    expect(result.state.enemyMitigation.forge).toBe(2);
-    expect(result.state.enemyMitigation.block).toBe(4);
-    expect(result.state.playerHealth).toBe(20);
+    expectBattleState(result.state, { enemyMitigation: { forge: 2, block: 4 }, playerHealth: 20 });
   });
 
   it("keeps per-turn stat gains on a skipped enemy action but skips action riders", () => {
@@ -133,9 +134,7 @@ describe("encounter trait enemy actions", () => {
         roomScalingMultiplier: 2,
       }),
     ).state;
-    expect(result.enemyMitigation.armor).toBe(2);
-    expect(result.enemyMitigation.block).toBe(4);
-    expect(result.enemyHealth).toBe(12);
+    expectBattleState(result, { enemyMitigation: { armor: 2, block: 4 }, enemyHealth: 12 });
   });
 
   it.each([
@@ -165,21 +164,16 @@ describe("encounter trait enemy actions", () => {
         playerStatuses: { ...base.playerStatuses, block: 10, armor: 3 },
       }),
     ).state;
-    expect(result.playerStatuses.armor).toBe(1);
-    expect(result.playerStatuses.poison).toBe(0);
+    expectBattleState(result, { playerStatuses: { armor: 1, poison: 0 } });
   });
 
   it("Flesheater leeches from its hit and the following Bleed tick", () => {
     const currentEnemy = enemyWith("flesheater");
     const first = endPlayerTurn(makeTestBattleState({ currentEnemy, enemyHealth: 10, enemyMaxHealth: 20 })).state;
-    expect(first.enemyHealth).toBe(11);
-    expect(first.playerStatuses.bleed).toBe(1);
-    expect(first.pendingEnemyBleedLeechHealing).toBe(1);
+    expectBattleState(first, { enemyHealth: 11, playerStatuses: { bleed: 1 }, pendingEnemyBleedLeechHealing: 1 });
 
-    const texts: Parameters<typeof tickPlayerStatuses>[1] = [];
-    const second = tickPlayerStatuses(first, texts);
-    expect(second.enemyHealth).toBe(12);
-    expect(second.pendingEnemyBleedLeechHealing).toBe(0);
+    const second = tickPlayerStatuses(first, []);
+    expectBattleState(second, { enemyHealth: 12, pendingEnemyBleedLeechHealing: 0 });
   });
 });
 
@@ -203,10 +197,7 @@ describe("encounter trait card events", () => {
   it("does not retaliate after a lethal multi-hit card", () => {
     const currentEnemy = enemyWith("thorns", "holy-retribution");
     const played = card({
-      effects: [
-        { kind: "damage", damageType: "physical", amount: 2 },
-        { kind: "damage", damageType: "burn", amount: 2 },
-      ],
+      effects: [cardEffect.damage("physical", 2), cardEffect.damage("burn", 2)],
     });
     const state = patchBattleState({
       currentEnemy,
@@ -220,14 +211,12 @@ describe("encounter trait card events", () => {
       turnPhase: "player",
     });
     const result = playBattleCardResolved(state, played.id, 0);
-    expect(result.state.enemyHealth).toBe(0);
-    expect(result.state.playerHealth).toBe(10);
-    expect(result.state.enemyStatuses.thorns).toBe(1);
+    expectBattleState(result.state, { enemyHealth: 0, playerHealth: 10, enemyStatuses: { thorns: 1 } });
   });
 
   it("only retaliates while holding thorns and regrows the stack each round", () => {
     const currentEnemy = enemyWith("thorns");
-    const played = card({ effects: [{ kind: "damage", damageType: "physical", amount: 1 }] });
+    const played = card({ effects: [cardEffect.damage("physical", 1)] });
     const state = patchBattleState({
       currentEnemy,
       enemyHealth: 30,
@@ -240,8 +229,7 @@ describe("encounter trait card events", () => {
       turnPhase: "player",
     });
     const first = playBattleCardResolved(state, played.id, 0);
-    expect(first.state.playerHealth).toBe(9);
-    expect(first.state.enemyStatuses.thorns).toBe(0);
+    expectBattleState(first.state, { playerHealth: 9, enemyStatuses: { thorns: 0 } });
     const second = playBattleCardResolved(first.state, played.id, 0);
     expect(second.state.playerHealth).toBe(9);
     const regrown = regrowEnemyThorns(second.state, []);
@@ -249,7 +237,7 @@ describe("encounter trait card events", () => {
   });
 
   it("shares Cinder Skin between spells and Physical cards", () => {
-    const spell = card({ id: "spell", uid: 1, effects: [{ kind: "damage", damageType: "freeze", amount: 2 }] });
+    const spell = card({ id: "spell", uid: 1, effects: [cardEffect.damage("freeze", 2)] });
     const physical = card({ id: "physical", uid: 2 });
     const currentEnemy = {
       ...enemyWith(),
@@ -257,11 +245,9 @@ describe("encounter trait card events", () => {
     };
     const state = makeTestBattleState({ currentEnemy, hand: [spell, physical], mana: 2, playerHealth: 10 });
     const afterSpell = playBattleCardResolved(state, spell.id, 0).state;
-    expect(afterSpell.playerStatuses.burn).toBe(1);
-    expect(afterSpell.flags.cinderSkinUsedThisTurn).toBe(true);
+    expectBattleState(afterSpell, { playerStatuses: { burn: 1 }, flags: { cinderSkinUsedThisTurn: true } });
     const afterPhysical = playBattleCardResolved(afterSpell, physical.id, 0).state;
-    expect(afterPhysical.playerStatuses.burn).toBe(1);
-    expect(afterPhysical.flags.cinderSkinUsedThisTurn).toBe(true);
+    expectBattleState(afterPhysical, { playerStatuses: { burn: 1 }, flags: { cinderSkinUsedThisTurn: true } });
   });
 
   it("limits cinder-skin and holy-retribution to once per turn each", () => {
@@ -272,8 +258,8 @@ describe("encounter trait card events", () => {
         { id: "cinder-skin", title: "Cinder Skin", description: "Deals 1 Burn damage when attacked\nOnce per turn" },
       ],
     };
-    const firstCard = card({ uid: 1, effects: [{ kind: "damage", damageType: "physical", amount: 2 }] });
-    const secondCard = card({ uid: 2, effects: [{ kind: "damage", damageType: "physical", amount: 2 }] });
+    const firstCard = card({ uid: 1, effects: [cardEffect.damage("physical", 2)] });
+    const secondCard = card({ uid: 2, effects: [cardEffect.damage("physical", 2)] });
     const state = patchBattleState({
       currentEnemy,
       enemyHealth: 30,
@@ -284,13 +270,13 @@ describe("encounter trait card events", () => {
       turnPhase: "player",
     });
     const first = playBattleCardResolved(state, firstCard.id, 0);
-    expect(first.state.playerHealth).toBe(8);
-    expect(first.state.playerStatuses.burn).toBe(1);
-    expect(first.state.flags.cinderSkinUsedThisTurn).toBe(true);
-    expect(first.state.flags.holyRetributionUsedThisTurn).toBe(true);
+    expectBattleState(first.state, {
+      playerHealth: 8,
+      playerStatuses: { burn: 1 },
+      flags: { cinderSkinUsedThisTurn: true, holyRetributionUsedThisTurn: true },
+    });
     const second = playBattleCardResolved(first.state, secondCard.id, 0);
-    expect(second.state.playerHealth).toBe(8);
-    expect(second.state.playerStatuses.burn).toBe(1);
+    expectBattleState(second.state, { playerHealth: 8, playerStatuses: { burn: 1 } });
   });
 
   it("reactivates Cinder Skin on alternating turns while Holy Retribution resets each turn", () => {
@@ -301,9 +287,9 @@ describe("encounter trait card events", () => {
         { id: "cinder-skin", title: "Cinder Skin", description: "Deals 1 Burn damage when attacked\nOnce per turn" },
       ],
     };
-    const firstCard = card({ uid: 1, effects: [{ kind: "damage", damageType: "physical", amount: 2 }] });
-    const secondCard = card({ uid: 2, effects: [{ kind: "damage", damageType: "physical", amount: 2 }] });
-    const thirdCard = card({ uid: 3, effects: [{ kind: "damage", damageType: "physical", amount: 2 }] });
+    const firstCard = card({ uid: 1, effects: [cardEffect.damage("physical", 2)] });
+    const secondCard = card({ uid: 2, effects: [cardEffect.damage("physical", 2)] });
+    const thirdCard = card({ uid: 3, effects: [cardEffect.damage("physical", 2)] });
     const state = patchBattleState({
       currentEnemy,
       enemyHealth: 30,
@@ -316,12 +302,11 @@ describe("encounter trait card events", () => {
     const first = playBattleCardResolved(state, firstCard.id, 0);
     const second = playBattleCardResolved(first.state, secondCard.id, 0);
     const nextTurn = { ...advanceToPlayerTurn(second.state), hand: [thirdCard], mana: 1 };
-    expect(nextTurn.flags.cinderSkinUsedThisTurn).toBe(false);
-    expect(nextTurn.flags.holyRetributionUsedThisTurn).toBe(false);
+    expectBattleState(nextTurn, { flags: { cinderSkinUsedThisTurn: false, holyRetributionUsedThisTurn: false } });
     const third = playBattleCardResolved(nextTurn, thirdCard.id, 0);
     expect(third.state.playerHealth).toBe(second.state.playerHealth - 1);
     expect(third.state.playerStatuses.burn).toBe(second.state.playerStatuses.burn);
-    const fourthCard = card({ uid: 4, effects: [{ kind: "damage", damageType: "physical", amount: 2 }] });
+    const fourthCard = card({ uid: 4, effects: [cardEffect.damage("physical", 2)] });
     const restored = normalizePersistedBattleState(JSON.parse(JSON.stringify(third.state)));
     const alternatingTurn = { ...advanceToPlayerTurn({ ...restored, rng: () => 0.99 }), hand: [fourthCard], mana: 1 };
     const fourth = playBattleCardResolved(alternatingTurn, fourthCard.id, 0);
@@ -368,20 +353,16 @@ describe("encounter trait card events", () => {
     const currentEnemy = enemyWith("insatiable", "jealous", "rooted");
     const played = card({
       consume: true,
-      effects: [
-        { kind: "damage", damageType: "nature", amount: 1 },
-        { kind: "wish", amount: 3 },
-      ],
+      effects: [cardEffect.damage("nature", 1), cardEffect.wish(3)],
     });
     const state = makeTestBattleState({ currentEnemy, hand: [played], mana: 1, turnPhase: "player" });
     const result = playBattleCardResolved(state, played.id, 0);
-    expect(result.state.enemyPhysicalDamageBonus).toBe(4);
-    expect(result.state.enemyMitigation.block).toBe(1);
+    expectBattleState(result.state, { enemyPhysicalDamageBonus: 4, enemyMitigation: { block: 1 } });
   });
 
   it("Braced halves Stun build-up", () => {
     const currentEnemy = enemyWith("braced");
-    const played = card({ effects: [{ kind: "damage", damageType: "stun", amount: 4 }] });
+    const played = card({ effects: [cardEffect.damage("stun", 4)] });
     const state = makeTestBattleState({ currentEnemy, hand: [played], mana: 1, turnPhase: "player" });
     const result = playBattleCardResolved(state, played.id, 0).state;
     expect(result.enemyStatuses.stun).toBe(2);
@@ -420,15 +401,13 @@ describe("encounter trait card events", () => {
       }),
       [],
     );
-    expect(result.flags.divineAegisTriggered).toBe(true);
-    expect(result.enemyMitigation.armor).toBe(2);
-    expect(result.enemyMitigation.block).toBe(4);
+    expectBattleState(result, { flags: { divineAegisTriggered: true }, enemyMitigation: { armor: 2, block: 4 } });
   });
 
   it("activates Divine Aegis when physical bleed detonation crosses half health", () => {
     const currentEnemy = enemyWith("divine-aegis");
     const base = makeTestBattleState();
-    const played = card({ effects: [{ kind: "damage", damageType: "physical", amount: 1 }] });
+    const played = card({ effects: [cardEffect.damage("physical", 1)] });
     const result = playBattleCardResolved(
       makeTestBattleState({
         currentEnemy,
@@ -444,9 +423,7 @@ describe("encounter trait card events", () => {
       played.id,
       0,
     ).state;
-    expect(result.flags.divineAegisTriggered).toBe(true);
-    expect(result.enemyMitigation.armor).toBe(2);
-    expect(result.enemyMitigation.block).toBe(4);
+    expectBattleState(result, { flags: { divineAegisTriggered: true }, enemyMitigation: { armor: 2, block: 4 } });
   });
 
   it("preserves Bleed above Blackfletch range without activating Divine Aegis", () => {
@@ -454,7 +431,7 @@ describe("encounter trait card events", () => {
     const base = makeTestBattleState();
     const played = card({
       tags: ["archery"],
-      effects: [{ kind: "damage", damageType: "physical", amount: 1 }],
+      effects: [cardEffect.damage("physical", 1)],
     });
     const result = playBattleCardResolved(
       makeTestBattleState({
@@ -470,23 +447,22 @@ describe("encounter trait card events", () => {
       played.id,
       0,
     ).state;
-    expect(result.flags.divineAegisTriggered).toBe(false);
-    expect(result.enemyHealth).toBe(9);
-    expect(result.enemyStatuses.bleed).toBe(6);
-    expect(result.enemyMitigation.armor).toBe(0);
-    expect(result.enemyMitigation.block).toBe(0);
+    expectBattleState(result, {
+      flags: { divineAegisTriggered: false },
+      enemyHealth: 9,
+      enemyStatuses: { bleed: 6 },
+      enemyMitigation: { armor: 0, block: 0 },
+    });
   });
 });
 
 describe("Cinder Skin Health damage reactions", () => {
   const makeState = () =>
-    patchBattleState({
+    regressionBattle({
       currentEnemy: enemyById["fire-elemental"],
       enemyHealth: 100,
       enemyMaxHealth: 100,
-      playerHealth: 30,
-      playerMaxHealth: 30,
-      rng: () => 0.99,
+      ...playerHealth(30),
       hand: [card()],
       mana: 1,
     });
@@ -494,21 +470,16 @@ describe("Cinder Skin Health damage reactions", () => {
   it("lets a Companion trigger the shared reaction before cards and DoTs", () => {
     const state = { ...makeState(), activeCompanion: companionLibrary.wolf };
     const afterCompanion = processCompanionTurnStart(state, []);
-    expect(afterCompanion.playerHealth).toBe(29);
-    expect(afterCompanion.flags.cinderSkinUsedThisTurn).toBe(true);
+    expectBattleState(afterCompanion, { playerHealth: 29, flags: { cinderSkinUsedThisTurn: true } });
     const afterCard = playBattleCardResolved(afterCompanion, afterCompanion.hand[0]!.id, 0).state;
-    const afterDot = tickEnemyStatuses({ ...afterCard, enemyStatuses: { ...afterCard.enemyStatuses, poison: 2 } }, []);
-    expect(afterDot.playerHealth).toBe(29);
-    expect(afterDot.playerStatuses.burn).toBe(1);
+    const afterDot = tickEnemyStatuses(withBattleState(afterCard, { enemyStatuses: { poison: 2 } }), []);
+    expectBattleState(afterDot, { playerHealth: 29, playerStatuses: { burn: 1 } });
   });
 
   it("triggers from nonlethal damage over time but not a lethal tick", () => {
     for (const health of [1, 100]) {
       const state = makeState();
-      const next = tickEnemyStatuses(
-        { ...state, enemyHealth: health, enemyStatuses: { ...state.enemyStatuses, poison: 2 } },
-        [],
-      );
+      const next = tickEnemyStatuses(withBattleState(state, { enemyHealth: health, enemyStatuses: { poison: 2 } }), []);
       expect(next.playerHealth).toBe(health === 1 ? 30 : 29);
       expect(next.flags.cinderSkinUsedThisTurn).toBe(health !== 1);
     }
@@ -518,36 +489,31 @@ describe("Cinder Skin Health damage reactions", () => {
     for (const dodge of [false, true]) {
       const state = makeState();
       const prevented = playBattleCardResolved(
-        {
-          ...state,
-          rng: () => (dodge ? 0 : 0.99),
-          enemyMitigation: { ...state.enemyMitigation, block: dodge ? 0 : 20 },
-        },
+        withBattleState(state, { rng: () => (dodge ? 0 : 0.99), enemyMitigation: { block: dodge ? 0 : 20 } }),
         state.hand[0]!.id,
         0,
       ).state;
-      expect(prevented.enemyHealth).toBe(100);
-      expect(prevented.flags.cinderSkinUsedThisTurn).toBe(false);
-      expect(prevented.playerHealth).toBe(30);
+      expectBattleState(prevented, { enemyHealth: 100, flags: { cinderSkinUsedThisTurn: false }, playerHealth: 30 });
     }
   });
 
   it("does not retaliate when Consuming cannot add damage to a utility card", () => {
-    const played = card({ consume: true, effects: [{ kind: "player-status", status: "forge", amount: 1 }] });
+    const played = card({ consume: true, effects: [cardEffect.playerStatus("forge", 1)] });
     const state = makeState();
     const result = playBattleCardResolved(
-      { ...state, hand: [played], gearEffects: { ...state.gearEffects, burnOnConsume: 1 } },
+      withBattleState(state, { hand: [played], gearEffects: { burnOnConsume: 1 } }),
       played.id,
       0,
     ).state;
-    expect(result.playerHealth).toBe(30);
-    expect(result.flags.pendingCinderSkinReaction).toBe(false);
-    expect(result.flags.cinderSkinUsedThisTurn).toBe(false);
+    expectBattleState(result, {
+      playerHealth: 30,
+      flags: { pendingCinderSkinReaction: false, cinderSkinUsedThisTurn: false },
+    });
   });
 
   it("retains the first damage trigger even if Second Wind restores the lost Health", () => {
     const state = makeState();
-    const played = card({ effects: [{ kind: "damage", damageType: "physical", amount: 2 }] });
+    const played = card({ effects: [cardEffect.damage("physical", 2)] });
     const currentEnemy = {
       ...state.currentEnemy,
       traits: [...state.currentEnemy.traits, ...enemyWith("second-wind").traits],
@@ -558,25 +524,22 @@ describe("Cinder Skin Health damage reactions", () => {
       0,
     ).state;
     expect(result.enemyHealth).toBeGreaterThan(51);
-    expect(result.playerHealth).toBe(29);
-    expect(result.flags.pendingCinderSkinReaction).toBe(false);
+    expectBattleState(result, { playerHealth: 29, flags: { pendingCinderSkinReaction: false } });
   });
 
   it("drains a saved Cinder Skin reaction once without triggering Reactive", () => {
     const state = makeState();
-    const defended = {
-      ...state,
-      playerStatuses: { ...state.playerStatuses, block: 1 },
-      gearEffects: { ...state.gearEffects, stunOnBlockDepleted: 1 },
-    };
+    const defended = withBattleState(state, { playerStatuses: { block: 1 }, gearEffects: { stunOnBlockDepleted: 1 } });
     const queued = damageEnemyHealth(defended, 1).state;
     const resumed = normalizePersistedBattleState(queued);
     expect(resumed.flags.pendingCinderSkinReaction).toBe(true);
     const resolved = resolvePendingBattleReactions({ ...resumed, rng: state.rng }, []);
-    expect(resolved.playerHealth).toBe(30);
-    expect(resolved.enemyHealth).toBe(99);
-    expect(resolved.playerStatuses.block).toBe(0);
-    expect(resolved.flags.pendingCinderSkinReaction).toBe(false);
+    expectBattleState(resolved, {
+      playerHealth: 30,
+      enemyHealth: 99,
+      playerStatuses: { block: 0 },
+      flags: { pendingCinderSkinReaction: false },
+    });
     expect(resolvePendingBattleReactions(resolved, [])).toBe(resolved);
   });
 
@@ -587,9 +550,7 @@ describe("Cinder Skin Health damage reactions", () => {
       state.hand[0]!.id,
       0,
     ).state;
-    expect(result.enemyHealth).toBe(0);
-    expect(result.playerHealth).toBe(30);
-    expect(result.flags.cinderSkinUsedThisTurn).toBe(false);
+    expectBattleState(result, { enemyHealth: 0, playerHealth: 30, flags: { cinderSkinUsedThisTurn: false } });
   });
 });
 
@@ -647,8 +608,7 @@ it("skips zero mitigation changes, non-positive grants and unneeded threshold pr
 
 it("stops trait pulses when healing from Flesheater defeats Blood Countess", () => {
   const state = patchBattleState({
-    playerHealth: 10,
-    playerMaxHealth: 40,
+    ...playerHealth(10, 40),
     enemyHealth: 1,
     currentEnemy: {
       traits: ["blood-countess", "flesheater", "toxic"].map((id) => ({ id, title: "", description: "" })),
@@ -657,15 +617,12 @@ it("stops trait pulses when healing from Flesheater defeats Blood Countess", () 
     trinketEffects: { sinEaterHealOnHarmfulStatusRemove: 6 },
   });
   const result = processEncounterTraitActionDamage(state, []);
-  expect(result.enemyHealth).toBe(0);
-  expect(result.playerHealth).toBe(15);
-  expect(result.playerStatuses.poison).toBe(0);
+  expectBattleState(result, { enemyHealth: 0, playerHealth: 15, playerStatuses: { poison: 0 } });
 });
 
 it("Flesheater earns immediate Leech when Last Resort cleanses its Bleed and heals the hero", () => {
   const state = patchBattleState({
-    playerHealth: 10,
-    playerMaxHealth: 40,
+    ...playerHealth(10, 40),
     enemyHealth: 20,
     enemyMaxHealth: 40,
     currentEnemy: { traits: [{ id: "flesheater", title: "Flesheater", description: "" }] },
@@ -673,8 +630,10 @@ it("Flesheater earns immediate Leech when Last Resort cleanses its Bleed and hea
     trinketEffects: { sinEaterHealOnHarmfulStatusRemove: 6 },
   });
   const result = processEncounterTraitActionDamage(state, []);
-  expect(result.playerHealth).toBe(15);
-  expect(result.playerStatuses.bleed).toBe(0);
-  expect(result.pendingEnemyBleedLeechHealing).toBe(0);
-  expect(result.enemyHealth).toBe(21);
+  expectBattleState(result, {
+    playerHealth: 15,
+    playerStatuses: { bleed: 0 },
+    pendingEnemyBleedLeechHealing: 0,
+    enemyHealth: 21,
+  });
 });

@@ -9,7 +9,7 @@ import {
   getCompanionKeywords,
   getCompanionKeywordView,
 } from "@/lib/game-data/keywords";
-import { makeTestCard } from "../../fixtures/cards";
+import { makeEffectCard, makeTestCard } from "../../fixtures/cards";
 
 it("keeps only keywords with a shipped Talent tree eligible for Talent XP", () => {
   const keywords = ["burn", "constructor", "__proto__", "toString", "health", "thorns"] as KeywordId[];
@@ -17,7 +17,7 @@ it("keeps only keywords with a shipped Talent tree eligible for Talent XP", () =
 });
 
 it("keeps card-specific keywords separate and refreshes them when effects are replaced", () => {
-  const card = makeTestCard({ effects: [{ kind: "heal", amount: 3 }] });
+  const card = makeEffectCard({ kind: "heal", amount: 3 });
   const variant = makeTestCard({ ...card, consume: true, tags: ["archery"] });
   expect(getCardKeywords(card)).toEqual(["health"]);
   expect(getCardKeywordView(card)).toEqual(getCardKeywords(card));
@@ -42,7 +42,7 @@ it("keeps card-specific keywords separate and refreshes them when effects are re
 
 it("keeps returned keywords independent of shared card and Companion caches", () => {
   const effects = [{ kind: "heal", amount: 3 }] as const;
-  const card = makeTestCard({ effects: [...effects] });
+  const card = makeEffectCard(...effects);
   const variant = { ...card, cost: 0 };
   const companion = { ...Object.values(companionLibrary)[0]!, turnStartEffects: card.effects };
 

@@ -9,22 +9,13 @@ import { applyNumericCorruption, getEditableCorruptionTargets } from "@/lib/corr
 import { validateCardDescriptionParity } from "@/lib/content-validation/card-parity";
 import { hydrateCard } from "@/lib/game-data/cards/hydrate-card";
 import { BattleCardSchema } from "@/lib/validation/save-schemas/battle-card-schemas";
-import { makeTestCard, patchBattleState, type BattleStatePatch } from "../../fixtures/battle";
+import { regressionBattle, makeTestCard, type BattleStatePatch } from "../../fixtures/battle";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
+import { sequenceRng } from "../../fixtures/rng";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 function battle(patch: BattleStatePatch = {}) {
-  return patchBattleState({
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
-    playerHealth: 100,
-    playerMaxHealth: 100,
-    rng: () => 0.99,
-    ...patch,
-  });
-}
-
-function sequenceRng(values: number[]) {
-  let index = 0;
-  return () => values[index++] ?? 0.99;
+  return regressionBattle({ ...enemyHealth(100), ...playerHealth(100), ...patch });
 }
 
 function play(id: string, patch: BattleStatePatch = {}) {
@@ -35,9 +26,7 @@ function play(id: string, patch: BattleStatePatch = {}) {
 describe("thematic card effects", () => {
   it("Steal deals Stun damage and grants Gold with matching card text", () => {
     const result = play("steal");
-    expect(result.enemyHealth).toBe(98);
-    expect(result.enemyStatuses.stun).toBe(2);
-    expect(result.gold).toBe(1);
+    expectBattleState(result, { enemyHealth: 98, enemyStatuses: { stun: 2 }, gold: 1 });
     expect(cardById.steal!.descriptionLines).toEqual(["Deal 2 Stun damage", "Steal 1 Gold"]);
   });
 
@@ -71,7 +60,7 @@ describe("thematic card effects", () => {
     [0.99, "nature"],
   ] as const)("resolves exactly one pooled hit at roll %s", (roll, stat) => {
     const card = cardById["grasping-vines"]!;
-    const result = playBattleCardResolved(battle({ hand: [card], rng: sequenceRng([roll, 0.99]) }), card.id, 0);
+    const result = playBattleCardResolved(battle({ hand: [card], rng: sequenceRng(roll, 0.99) }), card.id, 0);
     expect(result.state.enemyHealth).toBe(97);
     expect(result.combatTexts.filter((event) => event.kind === "damage")).toEqual([
       expect.objectContaining({ target: "enemy", stat, amount: 3 }),
@@ -80,13 +69,11 @@ describe("thematic card effects", () => {
 
   it("Kindling triples Burn only when the enemy was not already Burning and does not Consume", () => {
     const fresh = play("kindling");
-    expect(fresh.enemyHealth).toBe(97);
-    expect(fresh.enemyStatuses.burn).toBe(3);
+    expectBattleState(fresh, { enemyHealth: 97, enemyStatuses: { burn: 3 } });
     expect(fresh.exhausted.some((card) => card.id === "kindling")).toBe(false);
 
     const burning = play("kindling", { enemyStatuses: { burn: 1 } });
-    expect(burning.enemyHealth).toBe(99);
-    expect(burning.enemyStatuses.burn).toBe(2);
+    expectBattleState(burning, { enemyHealth: 99, enemyStatuses: { burn: 2 } });
   });
 
   it("Wishing Well keeps its Wish-or-Gold chance branches", () => {
@@ -112,12 +99,10 @@ describe("thematic card effects", () => {
 
   it("Rend adds three to its single Bleed hit only when Bleed was already present", () => {
     const fresh = play("rend");
-    expect(fresh.enemyHealth).toBe(99);
-    expect(fresh.enemyStatuses.bleed).toBe(1);
+    expectBattleState(fresh, { enemyHealth: 99, enemyStatuses: { bleed: 1 } });
 
     const bleeding = play("rend", { enemyStatuses: { bleed: 1 } });
-    expect(bleeding.enemyHealth).toBe(96);
-    expect(bleeding.enemyStatuses.bleed).toBe(5);
+    expectBattleState(bleeding, { enemyHealth: 96, enemyStatuses: { bleed: 5 } });
   });
 
   it("Stab bypasses and preserves Armor and Block on both sides", () => {
@@ -143,17 +128,13 @@ describe("thematic card effects", () => {
       playerStatuses: { forge: 4 },
       talentEffects: { forgeBurnDamagePercent: 100 },
     });
-    expect(hero.enemyStatuses.burn).toBe(3);
-    expect(hero.enemyHealth).toBe(97);
-    expect(hero.playerStatuses.forge).toBe(4);
+    expectBattleState(hero, { enemyStatuses: { burn: 3 }, enemyHealth: 97, playerStatuses: { forge: 4 } });
     const unheated = play("burning-blade");
-    expect(unheated.enemyStatuses.burn).toBe(1);
-    expect(unheated.enemyHealth).toBe(99);
+    expectBattleState(unheated, { enemyStatuses: { burn: 1 }, enemyHealth: 99 });
     const base = battle({ roomScalingMultiplier: 2, enemyMitigation: { forge: 4 } });
     const enemy = applyEnemyAbility(base, cardById["burning-blade"]!, []);
     // The base is room-scaled once; the existing Forge is not scaled again.
-    expect(enemy.playerStatuses.burn).toBe(4);
-    expect(enemy.enemyMitigation.forge).toBe(4);
+    expectBattleState(enemy, { playerStatuses: { burn: 4 }, enemyMitigation: { forge: 4 } });
   });
 
   it.each([
@@ -161,15 +142,14 @@ describe("thematic card effects", () => {
     [0.34, "forge", 2],
     [0.67, "armor", 5],
   ] as const)("Avatar selects one resource at roll %s", (roll, status, amount) => {
-    const result = play("avatar", { rng: sequenceRng([0.99, 0.99, roll]) });
+    const result = play("avatar", { rng: sequenceRng(0.99, 0.99, roll) });
     expect(result.enemyHealth).toBe(95);
     expect(result.playerStatuses).toMatchObject({ block: 0, forge: 0, armor: 0, [status]: amount });
   });
 
   it("Blessed Aegis uses Block after its gain and rounds half values", () => {
     const result = play("blessed-aegis", { playerStatuses: { block: 3 } });
-    expect(result.playerStatuses.block).toBe(5);
-    expect(result.enemyHealth).toBe(97);
+    expectBattleState(result, { playerStatuses: { block: 5 }, enemyHealth: 97 });
   });
 
   it.each([
@@ -177,7 +157,7 @@ describe("thematic card effects", () => {
     [0.99, 98, 0],
   ])("Cinderbloom leaves immature Poison intact for either selected hit (roll %s)", (roll, health, burn) => {
     const result = play("cinderbloom", {
-      rng: sequenceRng([roll, 0.99]),
+      rng: sequenceRng(roll, 0.99),
       enemyStatuses: { poison: 1 },
       talentEffects: { poisonPreventsEnemyDodge: true },
     });
@@ -192,8 +172,7 @@ describe("thematic card effects", () => {
       const result = play("roll-the-dice", { deck, rng: () => (face - 0.5) / 6 });
       expect(result.hand).toHaveLength(face);
       expect(result.exhausted.filter((card) => card.id === "roll-the-dice")).toHaveLength(1);
-      expect(result.enemyHealth).toBe(100);
-      expect(result.gold).toBe(0);
+      expectBattleState(result, { enemyHealth: 100, gold: 0 });
     }
     const result = applyCardEffects(battle({ deck, hand: deck.slice(0, 6) }), cardById["roll-the-dice"]!, []);
     expect(result.hand).toHaveLength(7);
@@ -209,8 +188,7 @@ describe("thematic card effects", () => {
     expect(utility.wishOptions).toBeNull();
     expect(utility.playerStatuses.block).toBe(0);
     const absent = play("pack-tactics");
-    expect(absent.enemyHealth).toBe(100);
-    expect(absent.playerStatuses.block).toBe(0);
+    expectBattleState(absent, { enemyHealth: 100, playerStatuses: { block: 0 } });
     expect(absent.wishOptions).toHaveLength(3);
     expect(absent.wishOptions?.every((card) => card.effects.some((effect) => effect.kind === "summon-companion"))).toBe(
       true,
@@ -218,8 +196,7 @@ describe("thematic card effects", () => {
     const chosen = absent.wishOptions![0]!;
     expect(chooseWishCard(absent, chosen.id).hand.some((card) => card.id === chosen.id)).toBe(true);
     const lethal = play("pack-tactics", { activeCompanion: companionLibrary.wolf, enemyHealth: 1 });
-    expect(lethal.enemyHealth).toBe(0);
-    expect(lethal.playerStatuses.block).toBe(0);
+    expectBattleState(lethal, { enemyHealth: 0, playerStatuses: { block: 0 } });
     expect(lethal.wishOptions).toBeNull();
   });
 
@@ -233,8 +210,7 @@ describe("thematic card effects", () => {
 
   it("Sunder halves Armor before striking and Acid halves Armor behind Block", () => {
     const sunder = play("sunder", { enemyMitigation: { armor: 5 } });
-    expect(sunder.enemyHealth).toBe(100);
-    expect(sunder.enemyMitigation.armor).toBe(3);
+    expectBattleState(sunder, { enemyHealth: 100, enemyMitigation: { armor: 3 } });
     const acid = play("acid-potion", { enemyMitigation: { armor: 40, block: 4 } });
     expect(acid.enemyMitigation).toMatchObject({ armor: 20, block: 2 });
     expect(acid.enemyHealth).toBe(100);

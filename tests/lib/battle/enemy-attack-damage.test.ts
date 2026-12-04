@@ -1,3 +1,4 @@
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { makeDamageCard, makeTestCard } from "../../fixtures/cards";
 import { processEncounterTraitActionDamage } from "@/lib/battle/encounter-trait-events";
 import { processEnemyDamageEffect } from "@/lib/battle/enemy-attack-damage";
@@ -5,24 +6,24 @@ import { resolveEnemyAttackHit } from "@/lib/battle/enemy-attack-hit";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { dealSelfDamage } from "@/lib/battle/status-helpers";
 import { resolveTypedEnemyHit } from "@/lib/battle/typed-hit-resolution";
-import type { CombatTextEvent } from "@/lib/battle/types";
 import { cardById, computeTalentEffects } from "@/lib/game-data";
 import { describe, expect, it, vi } from "vitest";
-import { patchBattleState } from "../../fixtures/battle";
+import { regressionBattle, patchBattleState } from "../../fixtures/battle";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
+import { healText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 describe("enemy attack damage", () => {
   it.each(["bleed", "poison"] as const)("halves incoming %s damage while Block is present", (damageType) => {
     const state = patchBattleState({
-      playerHealth: 30,
-      playerMaxHealth: 30,
+      ...playerHealth(30),
       playerStatuses: { block: 2 },
       talentEffects: {
         ...(damageType === "bleed" ? { blockHalvesBleedDamage: true } : { blockHalvesPoisonDamage: true }),
       },
     });
     const result = processEnemyDamageEffect(state, { kind: "damage", damageType, amount: 4 }, []);
-    expect(result.playerStatuses.block).toBe(0);
-    expect(result.playerHealth).toBe(29);
+    expectBattleState(result, { playerStatuses: { block: 0 }, playerHealth: 29 });
   });
 
   it.each(["aetherward", "block", "armor", "resistance", "dodge", "overkill", "deaths-door", "zero"] as const)(
@@ -31,8 +32,7 @@ describe("enemy attack damage", () => {
       const state = patchBattleState({
         rng: () => (prevention === "dodge" ? 0 : 0.99),
         deathsDoorUsed: prevention !== "deaths-door",
-        playerHealth: 2,
-        playerMaxHealth: 30,
+        ...playerHealth(2, 30),
         mana: prevention === "aetherward" ? 8 : 3,
         maxMana: prevention === "aetherward" ? 8 : 3,
         playerStatuses: { block: prevention === "block" ? 4 : 0, armor: prevention === "armor" ? 4 : 0 },
@@ -89,8 +89,7 @@ describe("enemy attack damage", () => {
 
   it("reports post-dodge player health in healthAfterHit when dodge triggers healing", () => {
     const state = patchBattleState({
-      playerHealth: 30,
-      playerMaxHealth: 100,
+      ...playerHealth(30, 100),
       flags: { dodgeNextAttack: true },
       talentEffects: { healOnDodge: 10 },
     });
@@ -105,8 +104,7 @@ describe("enemy attack damage", () => {
   it("a zero-damage attack cannot trigger Dodge healing or spend RNG", () => {
     const rng = vi.fn(() => 0);
     const state = patchBattleState({
-      playerHealth: 10,
-      playerMaxHealth: 30,
+      ...playerHealth(10, 30),
       talentEffects: { healOnDodge: 1 },
       rng,
     });
@@ -130,22 +128,14 @@ describe("enemy attack damage", () => {
       enemyHealth: 50,
     });
 
-    const combatTexts: CombatTextEvent[] = [];
-    const result = resolveTypedEnemyHit(
-      state,
-      { kind: "damage", damageType: "freeze", amount: 4 },
-      4,
-      combatTexts,
-      eligibility,
-    );
+    const result = resolveTypedEnemyHit(state, { kind: "damage", damageType: "freeze", amount: 4 }, 4, [], eligibility);
 
     expect(result.state.playerStatuses.block).toBe(5 + 4);
   });
 
   it("captures a player hit's Health loss before threshold healing", () => {
     const state = patchBattleState({
-      enemyHealth: 6,
-      enemyMaxHealth: 10,
+      ...enemyHealth(6, 10),
       currentEnemy: { traits: [{ id: "second-wind", title: "Second Wind", description: "" }] },
     });
     const hit = resolveTypedEnemyHit(state, { kind: "damage", damageType: "nature", amount: 4 }, 4, []);
@@ -159,15 +149,12 @@ describe("enemy attack damage", () => {
     "Elemental Ward applies a fifth of Armor to direct %s damage after Block",
     (damageType) => {
       const state = patchBattleState({
-        playerHealth: 30,
-        playerMaxHealth: 30,
+        ...playerHealth(30),
         playerStatuses: { armor: 6, block: 2 },
         talentEffects: { armorMitigatesBurn: true },
       });
       const result = processEnemyDamageEffect(state, { kind: "damage", damageType, amount: 7 }, []);
-      expect(result.playerHealth).toBe(26);
-      expect(result.playerStatuses.block).toBe(0);
-      expect(result.playerStatuses.armor).toBe(5);
+      expectBattleState(result, { playerHealth: 26, playerStatuses: { block: 0, armor: 5 } });
       expect(state.playerHealth).toBe(30);
     },
   );
@@ -186,8 +173,7 @@ describe("enemy attack damage", () => {
       talentEffects: { armorMitigatesBleed: true },
     });
     const result = processEnemyDamageEffect(state, { kind: "damage", damageType: "bleed", amount: 7 }, []);
-    expect(result.playerHealth).toBe(28);
-    expect(result.playerStatuses.bleed).toBe(2);
+    expectBattleState(result, { playerHealth: 28, playerStatuses: { bleed: 2 } });
   });
 
   it("Elemental Ward protects against typed self-inflicted Burn using rounded fifth of Armor", () => {
@@ -197,13 +183,11 @@ describe("enemy attack damage", () => {
   });
 
   it.each(["sunder", "caustic", "banshee"])("Reactive Guard rewards Armor broken by %s", (source) => {
-    const state = patchBattleState({
-      playerHealth: 30,
-      playerMaxHealth: 30,
+    const state = regressionBattle({
+      ...playerHealth(30),
       playerStatuses: { armor: source === "caustic" ? 2 : 1 },
       talentEffects: { armorBreakBlock: 5 },
       currentEnemy: { traits: [{ id: source, title: source, description: "" }] },
-      rng: () => 0.99,
     });
     const result =
       source === "caustic"
@@ -212,14 +196,11 @@ describe("enemy attack damage", () => {
             state,
             makeTestCard({
               effects:
-                source === "sunder"
-                  ? [{ kind: "remove-enemy-armor", amount: 1 }]
-                  : [{ kind: "damage", damageType: "physical", amount: 1 }],
+                source === "sunder" ? [{ kind: "remove-enemy-armor", amount: 1 }] : [cardEffect.damage("physical", 1)],
             }),
             [],
           );
-    expect(result.playerStatuses.armor).toBe(0);
-    expect(result.playerStatuses.block).toBe(5);
+    expectBattleState(result, { playerStatuses: { armor: 0, block: 5 } });
   });
 
   it("halves holy damage when receiveHalfHolyDamage talent is active", () => {
@@ -235,19 +216,13 @@ describe("enemy attack damage", () => {
   it("emits full healing potency when block-depleted heal overheals", () => {
     const texts: Parameters<typeof applyEnemyAbility>[2] = [];
     const state = patchBattleState({
-      playerHealth: 29,
-      playerMaxHealth: 30,
+      ...playerHealth(29, 30),
       playerStatuses: { block: 5, armor: 0 },
       talentEffects: { blockDepletedHeal: 4 },
     });
     const result = applyEnemyAbility(state, makeDamageCard("physical", 5), texts);
     expect(result.playerHealth).toBe(30);
-    expect(texts.find((t) => t.kind === "heal")).toEqual({
-      target: "player",
-      kind: "heal",
-      stat: "health",
-      amount: 4,
-    });
+    expect(texts.find((t) => t.kind === "heal")).toEqual(healText("player", "health", 4));
   });
 });
 
@@ -256,8 +231,7 @@ describe("enemy attack damage", () => {
 describe("enemy hit reaction ordering", () => {
   it("Stone Titan earns its Health-hit reward even when Phoenix Feather restores the hero", () => {
     const state = patchBattleState({
-      playerHealth: 1,
-      playerMaxHealth: 40,
+      ...playerHealth(1, 40),
       playerStatuses: { phoenixFeather: 1 },
       currentEnemy: { traits: [{ id: "stone-titan", title: "Stone Titan", description: "" }] },
     });
@@ -268,21 +242,18 @@ describe("enemy hit reaction ordering", () => {
 
   it("Crushing Force still triggers when a Health threshold replaces broken Block", () => {
     const state = patchBattleState({
-      playerHealth: 21,
-      playerMaxHealth: 40,
+      ...playerHealth(21, 40),
       playerStatuses: { block: 1 },
       talentEffects: { healthThresholdBlockOnce: { threshold: 50, amount: 4 } },
       currentEnemy: { traits: [{ id: "earth-elemental", title: "Crushing Force", description: "" }] },
     });
     const result = processEnemyDamageEffect(state, { kind: "damage", damageType: "physical", amount: 3 }, []);
-    expect(result.playerHealth).toBe(19);
-    expect(result.playerStatuses.block).toBe(3);
+    expectBattleState(result, { playerHealth: 19, playerStatuses: { block: 3 } });
   });
 
   it("Crushing Force follows an attack whose Sundered Guard removes all Block", () => {
-    const state = patchBattleState({
-      playerHealth: 30,
-      playerMaxHealth: 40,
+    const state = regressionBattle({
+      ...playerHealth(30, 40),
       playerStatuses: { block: 2 },
       currentEnemy: {
         traits: [
@@ -290,26 +261,20 @@ describe("enemy hit reaction ordering", () => {
           { id: "sundered-guard", title: "Sundered Guard", description: "" },
         ],
       },
-      rng: () => 0.99,
     });
     const result = applyEnemyAbility(state, cardById["slash"]!, []);
-    expect(result.playerHealth).toBe(25);
-    expect(result.playerStatuses.block).toBe(0);
+    expectBattleState(result, { playerHealth: 25, playerStatuses: { block: 0 } });
   });
 
   it.each(["banshee", "unbinding-strike"])("Counterplate also retaliates when %s purges Armor", (trait) => {
-    const state = patchBattleState({
+    const state = regressionBattle({
       playerStatuses: { armor: 4 },
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       currentEnemy: { traits: [{ id: trait, title: trait, description: "" }] },
       gearEffects: { stunOnArmorLostToAttack: 3 },
       talentEffects: computeTalentEffects({ armor: ["armor-break-block"] }),
-      rng: () => 0.99,
     });
     const result = applyEnemyAbility(state, cardById["slash"]!, []);
-    expect(result.playerStatuses.armor).toBe(0);
-    expect(result.playerStatuses.block).toBe(3);
-    expect(result.enemyHealth).toBe(97);
+    expectBattleState(result, { playerStatuses: { armor: 0, block: 3 }, enemyHealth: 97 });
   });
 });

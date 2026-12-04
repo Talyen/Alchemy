@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { dealDamage, makeEffect, makeTestCard, regressionBattle } from "../../fixtures/battle";
+import { dealDamage, makeTestCard, regressionBattle } from "../../fixtures/battle";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { makeDamageCard } from "../../fixtures/cards";
 
-const arrow = makeTestCard({ tags: ["archery"], effects: [makeEffect("physical", 10)] });
+const arrow = makeDamageCard("physical", 10, { tags: ["archery"] });
 
 describe("Archery damage", () => {
   it("adds flat Arrow damage only to Archery cards", () => {
@@ -24,8 +26,7 @@ describe("Archery damage", () => {
   it("Trophy Shot grants Gold when Archery defeats an enemy", () => {
     const state = regressionBattle({ enemyHealth: 10, enemyMaxHealth: 100, talentEffects: { goldOnArcheryKill: 2 } });
     const result = dealDamage(state, arrow);
-    expect(result.enemyHealth).toBe(0);
-    expect(result.gold).toBe(2);
+    expectBattleState(result, { enemyHealth: 0, gold: 2 });
   });
 
   it("Broadhead applies Bleed when its Archery rider succeeds", () => {
@@ -42,5 +43,5 @@ describe("Archery damage", () => {
 
 it("typed damage bonuses adds flat Stun damage", () => {
   const state = regressionBattle({ gearEffects: { flatStunDamage: 2 } });
-  expect(dealDamage(state, makeTestCard({ effects: [makeEffect("stun", 5)] })).enemyHealth).toBe(23);
+  expect(dealDamage(state, makeDamageCard("stun", 5)).enemyHealth).toBe(23);
 });

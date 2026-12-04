@@ -10,11 +10,15 @@ import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { applyCardEffects } from "@/lib/battle/effect-handlers";
 import { SIMPLE_HANDLERS } from "@/lib/battle/effect-handlers/simple-handlers";
 import type { CombatTextEvent } from "@/lib/battle/types";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { seededRng } from "../../fixtures/rng";
-import { patchBattleState } from "../../fixtures/battle";
-import { makeTestCard } from "../../fixtures/cards";
+import { regressionBattle, patchBattleState } from "../../fixtures/battle";
+import { makeEffectCard, makeTestCard } from "../../fixtures/cards";
 import { MAX_HAND_SIZE } from "@/lib/game-constants";
 import { cardById, BattleCardEffectSchema, getOfferableCardPoolView, isCompanionSummonCard } from "@/lib/game-data";
+import { statusText } from "../../fixtures/combat-text";
+import { expectBattleState } from "../../helpers/battle-assertions";
+import { playerHealth, enemyHealth, manaPool } from "../../fixtures/battle-resources";
 
 describe("buildWishOptions", () => {
   it("returns shuffled options excluding the triggering card", () => {
@@ -76,24 +80,24 @@ describe("applyWishEffect", () => {
   it("returns same state when wish amount is 0", () => {
     const state = patchBattleState();
     const card = makeTestCard({ id: "strike", title: "Strike" });
-    const texts: CombatTextEvent[] = [];
-    const result = applyWishEffect(state, card, 0, texts);
+
+    const result = applyWishEffect(state, card, 0, []);
     expect(result).toBe(state);
   });
 
   it("returns same state when wish amount is negative", () => {
     const state = patchBattleState();
     const card = makeTestCard({ id: "strike", title: "Strike" });
-    const texts: CombatTextEvent[] = [];
-    const result = applyWishEffect(state, card, -1, texts);
+
+    const result = applyWishEffect(state, card, -1, []);
     expect(result).toBe(state);
   });
 
   it("sets wishOptions when no existing wish is active", () => {
     const state = patchBattleState({ wishOptions: null, wishQueue: [] });
     const card = makeTestCard({ id: "strike", title: "Strike" });
-    const texts: CombatTextEvent[] = [];
-    const result = applyWishEffect(state, card, 1, texts);
+
+    const result = applyWishEffect(state, card, 1, []);
     expect(result.wishOptions).not.toBeNull();
     expect(result.wishOptions).toHaveLength(3);
   });
@@ -102,8 +106,8 @@ describe("applyWishEffect", () => {
     const initialOptions = [makeTestCard({ id: "card-1", title: "Card 1" })];
     const state = patchBattleState({ wishOptions: initialOptions, wishQueue: [] });
     const card = makeTestCard({ id: "strike", title: "Strike" });
-    const texts: CombatTextEvent[] = [];
-    const result = applyWishEffect(state, card, 1, texts);
+
+    const result = applyWishEffect(state, card, 1, []);
     expect(result.wishOptions).toBe(initialOptions);
     expect(result.wishQueue).toHaveLength(1);
   });
@@ -117,9 +121,7 @@ describe("applyWishEffect", () => {
     const texts: CombatTextEvent[] = [];
     const next = applyWishEffect(state, cardById.wish!, 2, texts);
     expect(next.gold).toBe(16);
-    expect(texts.filter((text) => text.stat === "gold")).toMatchObject([
-      { target: "player", kind: "status", stat: "gold", amount: 16 },
-    ]);
+    expect(texts.filter((text) => text.stat === "gold")).toMatchObject([statusText("player", "gold", 16)]);
   });
 
   it("heals player with healthOnWish per wish", () => {
@@ -128,8 +130,8 @@ describe("applyWishEffect", () => {
       talentEffects: { healthOnWish: 4 },
     });
     const card = makeTestCard({ id: "strike", title: "Strike" });
-    const texts: CombatTextEvent[] = [];
-    const result = applyWishEffect(state, card, 1, texts);
+
+    const result = applyWishEffect(state, card, 1, []);
     expect(result.playerHealth).toBe(24);
   });
 
@@ -139,10 +141,9 @@ describe("applyWishEffect", () => {
       talentEffects: { removeHarmfulStatusOnWish: true },
     });
     const card = makeTestCard({ id: "strike", title: "Strike" });
-    const texts: CombatTextEvent[] = [];
-    const result = applyWishEffect(state, card, 1, texts);
-    expect(result.playerStatuses.burn).toBe(0);
-    expect(result.playerStatuses.poison).toBe(3);
+
+    const result = applyWishEffect(state, card, 1, []);
+    expectBattleState(result, { playerStatuses: { burn: 0, poison: 3 } });
   });
 
   it("applies per-wish effects for each wish count", () => {
@@ -151,10 +152,9 @@ describe("applyWishEffect", () => {
       talentEffects: { healthOnWish: 3, goldOnWish: 2 },
     });
     const card = makeTestCard({ id: "strike", title: "Strike" });
-    const texts: CombatTextEvent[] = [];
-    const result = applyWishEffect(state, card, 3, texts);
-    expect(result.playerHealth).toBe(29);
-    expect(result.gold).toBe(6);
+
+    const result = applyWishEffect(state, card, 3, []);
+    expectBattleState(result, { playerHealth: 29, gold: 6 });
   });
 });
 
@@ -267,14 +267,12 @@ describe("new wish talents", () => {
   it("wishBlockBelowHealthPct grants 6 block below 30% health threshold", () => {
     const card = makeTestCard({ id: "strike", title: "Strike" });
     const stateBelow = patchBattleState({
-      playerHealth: 8,
-      playerMaxHealth: 30,
+      ...playerHealth(8, 30),
       playerStatuses: { block: 0 },
       talentEffects: { wishBlockBelowHealthPct: 30, wishBlockAmount: 6 },
     });
     const stateAbove = patchBattleState({
-      playerHealth: 15,
-      playerMaxHealth: 30,
+      ...playerHealth(15, 30),
       playerStatuses: { block: 0 },
       talentEffects: { wishBlockBelowHealthPct: 30, wishBlockAmount: 6 },
     });
@@ -310,23 +308,20 @@ describe("new wish talents", () => {
 
   it("Wish gear grants Mana only from zero and triggers Arcane Mending", () => {
     const state = patchBattleState({
-      mana: 0,
-      maxMana: 4,
+      ...manaPool(0, 4),
       playerHealth: 10,
       gearEffects: { manaOnWish: 2 },
       talentEffects: { healthPerMana: 1, wishCardRefundsMana: true },
     });
     const next = applyWishEffect(state, makeTestCard(), 2, []);
-    expect(next.mana).toBe(2);
-    expect(next.playerHealth).toBe(12);
+    expectBattleState(next, { mana: 2, playerHealth: 12 });
     expect(applyWishEffect({ ...state, mana: 4 }, makeTestCard(), 1, []).mana).toBe(4);
   });
 
   it("wishBurnTrigger applies burn damage on wish", () => {
     const card = makeTestCard({ id: "strike", title: "Strike" });
     const state = patchBattleState({
-      enemyHealth: 30,
-      enemyMaxHealth: 30,
+      ...enemyHealth(30),
       talentEffects: { burnOnWish: 3 },
     });
     const result = applyWishEffect(state, card, 1, []);
@@ -364,12 +359,11 @@ describe("new wish talents", () => {
     ]);
     expect(tithe.effects.every((effect) => BattleCardEffectSchema.safeParse(effect).success)).toBe(true);
     const played = playBattleCardResolved(
-      patchBattleState({ hand: [tithe], gold: 100, enemyHealth: 100, enemyMaxHealth: 100, rng: () => 0.99 }),
+      regressionBattle({ hand: [tithe], gold: 100, ...enemyHealth(100) }),
       tithe.id,
       0,
     ).state;
-    expect(played.enemyHealth).toBe(97);
-    expect(played.gold).toBe(102);
+    expectBattleState(played, { enemyHealth: 97, gold: 102 });
   });
 
   it("Wishfire adds Burn buildup and applies Melting Point to its Burn hit", () => {
@@ -381,31 +375,26 @@ describe("new wish talents", () => {
     });
     const next = applyWishEffect(state, undefined, 1, []);
     expect(next.enemyHealth).toBe(state.enemyHealth - 2);
-    expect(next.enemyStatuses.burn).toBe(3);
-    expect(next.enemyMitigation.armor).toBe(7);
+    expectBattleState(next, { enemyStatuses: { burn: 3 }, enemyMitigation: { armor: 7 } });
   });
 
   it("Vital Wish cannot cancel Desperate Wish earned below half Health", () => {
     const state = patchBattleState({
-      playerHealth: 19,
-      playerMaxHealth: 40,
+      ...playerHealth(19, 40),
       talentEffects: { healthOnWish: 1, wishBlockBelowHealthPct: 50, wishBlockAmount: 2 },
     });
     const result = applyWishEffect(state, cardById.wish!, 1, []);
-    expect(result.playerHealth).toBe(20);
-    expect(result.playerStatuses.block).toBe(2);
+    expectBattleState(result, { playerHealth: 20, playerStatuses: { block: 2 } });
   });
 
   it("a fatal Wish retaliation stops rewards from subsequent Wishes", () => {
-    const state = patchBattleState({
-      playerHealth: 1,
-      playerMaxHealth: 40,
+    const state = regressionBattle({
+      ...playerHealth(1, 40),
       deathsDoorUsed: true,
       currentEnemy: { traits: [{ id: "cinder-skin", title: "Cinder Skin", description: "" }] },
       talentEffects: { burnOnWish: 1, goldOnWish: 1 },
-      rng: () => 0.99,
     });
-    const result = applyCardEffects(state, makeTestCard({ effects: [{ kind: "wish", amount: 2 }] }), []);
+    const result = applyCardEffects(state, makeEffectCard(cardEffect.wish(2)), []);
     expect(result.playerHealth).toBe(0);
     expect(result.gold).toBe(state.gold + 1);
     expect(result.enemyHealth).toBe(state.enemyHealth - 1);
@@ -418,8 +407,7 @@ describe("new wish talents", () => {
       hand: [card],
       deck: [],
       discard: [],
-      enemyHealth: 20,
-      enemyMaxHealth: 20,
+      ...enemyHealth(20),
       enemyStatuses: { stun: damageType === "stun" ? 9 : 0 },
       talentEffects: {
         drawOnStun: damageType === "stun" ? 1 : 0,

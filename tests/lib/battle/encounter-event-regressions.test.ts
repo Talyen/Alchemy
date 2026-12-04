@@ -1,4 +1,5 @@
-import { makeDamageCard } from "../../fixtures/cards";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
+import { makeEffectCard, makeDamageCard } from "../../fixtures/cards";
 import { describe, expect, it, vi } from "vitest";
 import { cardById, computeTalentEffects, type BattleCard, BattleCardEffectSchema } from "@/lib/game-data";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
@@ -11,22 +12,23 @@ import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
 import { applyEmergencyWishForEmptyDraw, upgradeWishCard } from "@/lib/battle/wish";
 import { MAX_HAND_SIZE } from "@/lib/game-constants";
 import { applyNumericCorruption, getEditableCorruptionTargets } from "@/lib/corruption/numeric";
-import { makeTestCard, patchBattleState, regressionBattle } from "../../fixtures/battle";
+import { withBattleState, makeTestCard, patchBattleState, regressionBattle } from "../../fixtures/battle";
+import { playFromHand } from "../../fixtures/play-from-hand";
+import { playerHealth, enemyHealth } from "../../fixtures/battle-resources";
+import { expectBattleState } from "../../helpers/battle-assertions";
 
 function battle(trait: string) {
   return regressionBattle({
     currentEnemy: { traits: [{ id: trait, title: trait, description: "" }] },
-    enemyHealth: 100,
-    enemyMaxHealth: 100,
-    playerHealth: 10,
-    playerMaxHealth: 40,
+    ...enemyHealth(100),
+    ...playerHealth(10, 40),
   });
 }
 
 describe("encounter event regressions", () => {
   it("Jealous reacts to each Wish in a single or multi-Wish card", () => {
-    const card = makeTestCard({ effects: [{ kind: "wish", amount: 2 }] });
-    const played = playBattleCardResolved({ ...battle("jealous"), hand: [card] }, card.id, 0).state;
+    const card = makeEffectCard(cardEffect.wish(2));
+    const played = playFromHand(battle("jealous"), card).state;
     expect(played.wishOptions).not.toBeNull();
     expect(played.wishQueue).toHaveLength(1);
     expect(played.enemyPhysicalDamageBonus).toBe(2);
@@ -35,12 +37,11 @@ describe("encounter event regressions", () => {
   it("Dance of Blades feeds Insatiable when it consumes a Potion", () => {
     const state = battle("insatiable");
     const result = resolveEnemyAttackHit(
-      {
-        ...state,
+      withBattleState(state, {
         deck: [cardById["health-potion"]!],
-        gearEffects: { ...state.gearEffects, dodgeDrawAndPlay: 1 },
+        gearEffects: { dodgeDrawAndPlay: 1 },
         rng: () => 0,
-      },
+      }),
       { kind: "damage", damageType: "physical", amount: 1 },
       [],
       { canDodge: true },
@@ -53,8 +54,7 @@ describe("encounter event regressions", () => {
     const played = makeDamageCard("nature", 1, { consume: true });
     const state = regressionBattle({
       currentEnemy: { traits: ["insatiable", "rooted"].map((id) => ({ id, title: id, description: "" })) },
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       hand: source === "manual" ? [played] : [],
       deck: source === "automatic" ? [played] : [],
       flags: { playNextCardTwice: true },
@@ -67,23 +67,19 @@ describe("encounter event regressions", () => {
         ? playBattleCardResolved(state, played.id, 0).state
         : resolveEnemyAttackHit(state, { kind: "damage", damageType: "physical", amount: 1 }, [], { canDodge: true })
             .state;
-    expect(result.enemyPhysicalDamageBonus).toBe(1);
-    expect(result.enemyMitigation.block).toBe(1);
+    expectBattleState(result, { enemyPhysicalDamageBonus: 1, enemyMitigation: { block: 1 } });
     expect(result.exhausted).toHaveLength(1);
   });
 
   it("automatic cards do not reuse Follow-through from the previous manual card", () => {
     const arrow = makeDamageCard("physical", 4, { tags: ["archery"] });
-    const followState = patchBattleState({
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+    const followState = regressionBattle({
+      ...enemyHealth(100),
       talentEffects: computeTalentEffects({ archery: ["archery-hail"] }),
       flags: { archeryCardsPlayedThisTurn: 2, archerySecondCardActive: true },
-      rng: () => 0.99,
     });
     const automatic = resolveCardEffectChain(followState, arrow, []).state;
-    expect(automatic.enemyHealth).toBe(96);
-    expect(automatic.flags.archeryCardsPlayedThisTurn).toBe(2);
+    expectBattleState(automatic, { enemyHealth: 96, flags: { archeryCardsPlayedThisTurn: 2 } });
   });
 
   it.each([0.25, 0.75])("Holy Retribution follows a legacy Roll the Dice's resolved branch (%s)", (roll) => {
@@ -96,7 +92,7 @@ describe("encounter event regressions", () => {
           kind: "chance",
           probability: 0.5,
           successEffects: [{ kind: "random-damage", minAmount: 3, maxAmount: 3 }],
-          failureEffects: [{ kind: "gain-gold", amount: 3 }],
+          failureEffects: [cardEffect.gainGold(3)],
         },
       ],
     };
@@ -111,15 +107,14 @@ describe("encounter event regressions", () => {
   it.each([true, false])("automatic Consume rewards respect survival with Death's Door spent: %s", (spent) => {
     const state = battle("holy-retribution");
     const result = resolveEnemyAttackHit(
-      {
-        ...state,
+      withBattleState(state, {
         playerHealth: 1,
         deathsDoorUsed: spent,
         deck: [cardById["acid-potion"]!],
-        gearEffects: { ...state.gearEffects, dodgeDrawAndPlay: 1 },
-        talentEffects: { ...state.talentEffects, goldOnConsume: 1, goldOnConsumeChance: 100 },
+        gearEffects: { dodgeDrawAndPlay: 1 },
+        talentEffects: { goldOnConsume: 1, goldOnConsumeChance: 100 },
         rng: () => 0,
-      },
+      }),
       { kind: "damage", damageType: "physical", amount: 1 },
       [],
       { canDodge: true },
@@ -133,14 +128,13 @@ describe("encounter event regressions", () => {
   it("fatal Cinder Skin retaliation stops subsequent Wish and Leech recovery", () => {
     const card = makeTestCard({
       cost: 0,
-      effects: [{ kind: "damage", damageType: "bleed", amount: 2, lifesteal: true }],
+      effects: [cardEffect.damage("bleed", 2, { lifesteal: true })],
     });
     const state = regressionBattle({
       hand: [card],
       playerHealth: 1,
       deathsDoorUsed: true,
-      enemyHealth: 40,
-      enemyMaxHealth: 40,
+      ...enemyHealth(40),
       currentEnemy: { traits: [{ id: "cinder-skin", title: "Cinder Skin", description: "" }] },
       talentEffects: { drawOnBleedDamageChance: 100, burnOnWish: 1, healthPerMana: 1 },
       gearEffects: { manaOnWish: 1 },
@@ -150,10 +144,8 @@ describe("encounter event regressions", () => {
   });
 
   it("keeps Block protections on the Sundered Guard hit that removes the last Block", () => {
-    const sundered = patchBattleState({
-      rng: () => 0.99,
-      playerHealth: 30,
-      playerMaxHealth: 30,
+    const sundered = regressionBattle({
+      ...playerHealth(30),
       playerStatuses: { block: 2 },
       talentEffects: { blockPreventsStun: true, blockHalvesPoisonDamage: true },
       currentEnemy: { traits: [{ id: "sundered-guard", title: "Sundered Guard", description: "" }] },
@@ -171,24 +163,20 @@ describe("encounter event regressions", () => {
   it("fully prevented Saintfall retaliation does not grant Holy Block", () => {
     const saintfall = patchBattleState({
       rng: () => 0.5,
-      playerHealth: 20,
-      playerMaxHealth: 40,
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...playerHealth(20, 40),
+      ...enemyHealth(100),
       playerStatuses: { block: 1 },
       gearEffects: { saintfallRetribution: 4 },
       talentEffects: { holyBlockChance: 100 },
       enemyMitigation: { block: 4 },
     });
     const reflected = processEnemyDamageEffect(saintfall, { kind: "damage", damageType: "physical", amount: 1 }, []);
-    expect(reflected.enemyHealth).toBe(100);
-    expect(reflected.playerStatuses.block).toBe(0);
+    expectBattleState(reflected, { enemyHealth: 100, playerStatuses: { block: 0 } });
   });
 
   it("preserves Burn applied by an empty-draw Wish during detonation", () => {
     const dotState = regressionBattle({
-      enemyHealth: 100,
-      enemyMaxHealth: 100,
+      ...enemyHealth(100),
       enemyStatuses: { bleed: 2, burn: 4 },
       talentEffects: { drawOnBleedDamageChance: 100, burnOnWish: 3 },
       onEmptyDraw: applyEmergencyWishForEmptyDraw,
@@ -199,8 +187,7 @@ describe("encounter event regressions", () => {
 
   it("Poison follow-ups preserve newly granted Divine Aegis Armor", () => {
     const aegisState = regressionBattle({
-      enemyHealth: 12,
-      enemyMaxHealth: 20,
+      ...enemyHealth(12, 20),
       enemyStatuses: { poison: 1 },
       currentEnemy: { traits: [{ id: "divine-aegis", title: "Divine Aegis", description: "" }] },
       talentEffects: { poisonStunChance: 100 },

@@ -4,11 +4,14 @@ import { battleSnapshot } from "@/lib/battle/battle-snapshot";
 import { getBattleCardDescriptionInspection, inspectBattleCardOutcomes } from "@/lib/battle/card-damage-inspection";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { createSeededRng } from "@/lib/rng";
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { inspectedDamage } from "../../fixtures/inspection";
 import { makeTestCard, patchBattleState } from "../../fixtures/battle";
+import { enemyHealth, playerHealth } from "../../fixtures/battle-resources";
+import { makeEffectCard } from "../../fixtures/cards";
 
 const blockHit: BattleCardEffect = { kind: "damage", damageType: "physical", amount: 0, equalToBlock: true };
-const hit: BattleCardEffect = { kind: "damage", damageType: "physical", amount: 6 };
+const hit: BattleCardEffect = cardEffect.damage("physical", 6);
 const block = (amount: number): BattleCardEffect => ({ kind: "player-status", status: "block", amount });
 const chance = (successEffects: BattleCardEffect[], failureEffects: BattleCardEffect[]): BattleCardEffect => ({
   kind: "chance",
@@ -19,7 +22,7 @@ const chance = (successEffects: BattleCardEffect[], failureEffects: BattleCardEf
 
 describe("inspection resolves correlated production outcomes", () => {
   it.each(["corrupted", "distilled"] as const)("preserves %s marks when an exact magnitude becomes a range", (mark) => {
-    const card = makeTestCard({ effects: [chance([block(4)], [block(8)]), hit] });
+    const card = makeEffectCard(chance([block(4)], [block(8)]), hit);
     const marked = withCardDescription(
       card,
       getCardDescription(card).map((line) => ({
@@ -45,7 +48,7 @@ describe("inspection resolves correlated production outcomes", () => {
   it("observes 4–8 Block-scaled damage instead of inventing the original zero Block", () => {
     const card = makeTestCard({ cost: 0, effects: [chance([block(4)], [block(8)]), blockHit] });
     const rng = vi.fn(() => 0.99);
-    const state = patchBattleState({ hand: [card], enemyHealth: 100, enemyMaxHealth: 100, rng });
+    const state = patchBattleState({ hand: [card], ...enemyHealth(100), rng });
     const before = structuredClone(battleSnapshot(state));
     for (let index = 0; index < 3; index++) {
       const inspected = inspectBattleCardOutcomes(card, state);
@@ -68,11 +71,11 @@ describe("inspection resolves correlated production outcomes", () => {
       effects: [
         chance([block(4), armor(8)], [block(8), armor(4)]),
         blockHit,
-        { kind: "damage", damageType: "physical", amount: 0, equalToArmor: true },
+        cardEffect.damage("physical", 0, { equalToArmor: true }),
         hit,
       ],
     });
-    const state = patchBattleState({ hand: [card], enemyHealth: 10, enemyMaxHealth: 100 });
+    const state = patchBattleState({ hand: [card], ...enemyHealth(10, 100) });
     const inspected = inspectBattleCardOutcomes(card, state);
     expect(["1", "2", "3"].map((key) => inspectedDamage(inspected.get(key)))).toEqual([[4, 8], [4, 8], 0]);
     for (const roll of [0.25, 0.99])
@@ -82,11 +85,10 @@ describe("inspection resolves correlated production outcomes", () => {
   it("carries uncertain Health across a damage threshold", () => {
     const card = makeTestCard({
       cost: 0,
-      effects: [chance([{ kind: "heal", amount: 2 }], [{ kind: "lose-health", amount: 2 }]), hit],
+      effects: [chance([cardEffect.heal(2)], [cardEffect.loseHealth(2)]), hit],
     });
     const state = patchBattleState({
-      playerHealth: 20,
-      playerMaxHealth: 40,
+      ...playerHealth(20, 40),
       talentEffects: { physicalDamageBelowHalfHealthPercent: 100 },
     });
     expect(inspectedDamage(inspectBattleCardOutcomes(card, state).get("1"))).toEqual([6, 12]);
@@ -97,13 +99,12 @@ describe("inspection resolves correlated production outcomes", () => {
       cost: 0,
       effects: [
         { kind: "random-damage", minAmount: 1, maxAmount: 6, damageTypePool: ["physical"] },
-        { kind: "damage", damageType: "physical", amount: 3 },
+        cardEffect.damage("physical", 3),
       ],
     });
     const state = patchBattleState({
       hand: [card],
-      enemyHealth: 6,
-      enemyMaxHealth: 8,
+      ...enemyHealth(6, 8),
       talentEffects: { physicalDoubledBelowQuarterHealth: true },
     });
     // Endpoints leave the next hit at 3 or 0. An interior hit of 5 leaves
@@ -130,7 +131,7 @@ describe("inspection resolves correlated production outcomes", () => {
   });
 
   it("does not guess drawn card identities or continue with a fabricated post-draw state", () => {
-    const card = makeTestCard({ cost: 0, effects: [hit, { kind: "draw-cards", amount: 1 }, blockHit] });
+    const card = makeTestCard({ cost: 0, effects: [hit, cardEffect.drawCards(1), blockHit] });
     const state = patchBattleState({ deck: [makeTestCard()], playerStatuses: { forge: 4 } });
     const before = JSON.stringify(state);
     const result = inspectBattleCardOutcomes(card, state);
@@ -140,7 +141,7 @@ describe("inspection resolves correlated production outcomes", () => {
   });
 
   it("never borrows an execution callback from an inspected battle", () => {
-    const card = makeTestCard({ effects: [{ kind: "draw-cards", amount: 1 }, hit] });
+    const card = makeEffectCard(cardEffect.drawCards(1), hit);
     const onEmptyDraw = vi.fn((state) => state);
     const state = patchBattleState({ deck: [], discard: [], onEmptyDraw });
     expect(inspectedDamage(inspectBattleCardOutcomes(card, state).get("1"))).toBe(6);
@@ -148,7 +149,7 @@ describe("inspection resolves correlated production outcomes", () => {
   });
 
   it("distinguishes repeated occurrences even when an authored effect object is shared", () => {
-    const card = makeTestCard({ effects: [hit, hit] });
+    const card = makeEffectCard(hit, hit);
     const result = inspectBattleCardOutcomes(card, patchBattleState({ flags: { nextHitPhysicalBonus: 4 } }));
     expect(["0", "1"].map((key) => inspectedDamage(result.get(key)))).toEqual([10, 6]);
     expect(result.get("0")).not.toEqual(result.get("1"));
@@ -156,14 +157,14 @@ describe("inspection resolves correlated production outcomes", () => {
 
   it("leaves future-turn effects unobserved", () => {
     const delayed: BattleCardEffect = { kind: "repeat-over-turns", remainingTurns: 2, effects: [hit] };
-    const card = makeTestCard({ effects: [delayed, hit] });
+    const card = makeEffectCard(delayed, hit);
     const result = inspectBattleCardOutcomes(card, patchBattleState({ playerStatuses: { forge: 4 } }));
     expect(inspectedDamage(result.get("1"))).toBe(10);
     expect(result.has("0.0")).toBe(false);
   });
 
   it("does not let a full-card repeat rewrite the first application's branch observations", () => {
-    const card = makeTestCard({ effects: [chance([hit], [{ ...hit, amount: 10 }])] });
+    const card = makeEffectCard(chance([hit], [{ ...hit, amount: 10 }]));
     const result = inspectBattleCardOutcomes(
       card,
       patchBattleState({ flags: { playNextCardTwice: true }, playerStatuses: { forge: 4 } }),
@@ -173,7 +174,7 @@ describe("inspection resolves correlated production outcomes", () => {
 
   it("observation preserves live seeded state, combat texts, and RNG position; snapshots strip all execution ports", () => {
     const card = makeTestCard({ cost: 0, effects: [chance([block(4)], [block(8)]), blockHit, hit] });
-    const base = patchBattleState({ hand: [card], enemyHealth: 100, enemyMaxHealth: 100 });
+    const base = patchBattleState({ hand: [card], ...enemyHealth(100) });
     for (const seed of [1, 42, 127]) {
       const rng = createSeededRng(seed);
       const observedRng = createSeededRng(seed);

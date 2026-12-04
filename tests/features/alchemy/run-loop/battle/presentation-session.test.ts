@@ -13,6 +13,7 @@ import { setScreen } from "@/features/alchemy/shared/stores/commands/run-session
 import { defaultBattleState } from "@/lib/battle";
 import { COMBAT_TEXT_LIFETIME_MS, SHAKE_DURATION_MS } from "@/lib/game-constants";
 import { initializeBattleForTest } from "../../../../helpers/run-domain-store-test";
+import { damageText } from "../../../../fixtures/combat-text";
 
 afterEach(() => vi.useRealTimers());
 
@@ -22,7 +23,7 @@ it("binds visibility, clearing, teardown and timer disposal to the owning sessio
   await using secondSession = createGameSession();
   const first = createBattlePresentationStore(firstSession);
   const second = createBattlePresentationStore(secondSession);
-  const events = [{ target: "enemy", kind: "damage", stat: "physical", amount: 5 }] as const;
+  const events = [damageText("enemy", "physical", 5)] as const;
 
   dispatchRunSessionCommand(
     (tx) => {
