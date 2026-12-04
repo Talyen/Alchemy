@@ -2,7 +2,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
-import { reportRetentionPlan, writeRetentionReview } from "../../scripts/lib/report-retention.mjs";
+import {
+  confirmedExpiringRuns,
+  reportRetentionPlan,
+  writeRetentionReview,
+} from "../../scripts/lib/report-retention.mjs";
 import { pruneTransientArtifacts } from "../../scripts/prune-transient-artifacts.mjs";
 
 const day = 86_400_000,
@@ -99,7 +103,7 @@ it("bounds marked failure records by size after one day while retaining latest r
 it("retires obsolete reference chains while keeping baselines needed by recent results", () => {
   const root = fixture();
   run(root, "old-baseline", "passed", 10 * day, { retention: "expiring-v1" });
-  run(root, "old-consumer", "passed", 9 * day, {
+  const oldConsumer = run(root, "old-consumer", "passed", 9 * day, {
     retention: "expiring-v1",
     artifacts: [{ path: "reports/runs/old-baseline/output.log" }],
   });
@@ -109,10 +113,32 @@ it("retires obsolete reference chains while keeping baselines needed by recent r
     artifacts: [{ path: "reports/runs/recent-baseline/output.log" }],
   });
   run(root, "latest", "passed", 0, { retention: "expiring-v1" });
-  expect(reportRetentionPlan(root, { now }).expiringCandidates.map((item) => item.path)).toEqual([
-    "reports/runs/old-baseline",
+  const plan = reportRetentionPlan(root, { now });
+  expect(plan.expiringCandidates.map((item) => item.path)).toEqual([
     "reports/runs/old-consumer",
+    "reports/runs/old-baseline",
   ]);
+  const output = path.join(oldConsumer, "output.log");
+  fs.appendFileSync(output, "updated diagnostics");
+  fs.utimesSync(output, new Date(now - 9 * day), new Date(now - 9 * day));
+  expect(confirmedExpiringRuns(root, { now }, plan)).toEqual([]);
+});
+
+it("keeps every retained run's baseline across bounded pruning passes", async () => {
+  const root = fixture();
+  const baseline = run(root, "baseline", "passed", 100 * day, { retention: "expiring-v1" });
+  for (let i = 0; i < 65; i++) {
+    run(root, `consumer-${i}`, "passed", (2 + i) * day, {
+      retention: "expiring-v1",
+      artifacts: [{ path: `reports/runs/consumer-${i}/output.log` }, { path: "reports/runs/baseline/output.log" }],
+    });
+  }
+  run(root, "latest", "passed", 0);
+  const first = await pruneTransientArtifacts({ rootDir: root, now });
+  expect(first.removed).toHaveLength(64);
+  expect(fs.existsSync(baseline)).toBe(true);
+  const second = await pruneTransientArtifacts({ rootDir: root, now });
+  expect(second.removed.map((entry) => entry.path)).toEqual(["reports/runs/consumer-0", "reports/runs/baseline"]);
 });
 
 it("preserves locks, source, saves, artwork, footage and release output even in marked runs", async () => {

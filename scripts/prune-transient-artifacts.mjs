@@ -2,16 +2,15 @@
 /** Remove stale local test, diagnostic, and report artifacts without touching source. */
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";
-import { reportRetentionPlan, writeRetentionReview } from "./lib/report-retention.mjs";
+import { confirmedExpiringRuns, reportRetentionPlan, writeRetentionReview } from "./lib/report-retention.mjs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { REPO_ROOT } from "./lib/repository-paths.mjs";
 import { formatBytes, measurePath, removePath } from "./lib/clean-dev-artifacts.mjs";
 import { withArtifactGuard } from "./lib/artifact-guard.mjs";
 import { isMainModule } from "./lib/is-main-module.mjs";
 import { pruneFailedBuilds } from "./lib/build-retention.mjs";
 import { pruneIntegratedRuns } from "./lib/integration-retention.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // Only Git diff inventories are reproducible from the current checkout. Test,
 // performance, integration and visual evidence must survive age-based pruning.
 export const TRANSIENT_DIRS = Object.freeze(["reports/agent-diff"]);
@@ -63,75 +62,58 @@ function bundleInfo(pathname) {
   return { bytes, newest };
 }
 
+function pruneManagedEnvironments(rootDir, dryRun) {
+  const removed = [];
+  const helper = path.join(REPO_ROOT, "scripts/lyrics-trial/managed-env.py");
+  for (const environment of ["lyrics", "fonts"]) {
+    const relative = `.cache/alchemy-${environment}-venv`;
+    const target = path.join(rootDir, relative);
+    if (!fs.lstatSync(target, { throwIfNoEntry: false })?.isDirectory()) continue;
+    const attempt = (preview) => {
+      const result = spawnSync(
+        "python3",
+        [helper, "--prune", "--environment", environment, "--root", rootDir, ...(preview ? ["--dry-run"] : [])],
+        {
+          encoding: "utf8",
+          timeout: 30_000,
+        },
+      );
+      try {
+        return result.status === 0 && JSON.parse(result.stdout).removed === true;
+      } catch {
+        return false;
+      }
+    };
+    if (attempt(true)) {
+      const { bytes } = measurePath(target);
+      if (dryRun || attempt(false)) removed.push({ path: relative, bytes });
+    }
+  }
+  return removed;
+}
+
 /** Internal synchronous pruning; callers serialize it with the artifact guard. */
 export function pruneExpiredArtifacts({
   days = DEFAULT_DAYS,
   dryRun = false,
   now = Date.now(),
-  rootDir = ROOT,
+  rootDir = REPO_ROOT,
   transientDirs = TRANSIENT_DIRS,
 } = {}) {
   if (!Number.isFinite(days) || days < 0) throw new Error("days must be non-negative");
   const cutoff = now - days * 86_400_000;
   const review = dryRun ? reportRetentionPlan(rootDir, { now }) : writeRetentionReview(rootDir, { now });
   const removed = [];
-  if (transientDirs === TRANSIENT_DIRS) removed.push(...pruneIntegratedRuns(rootDir, { dryRun, now }));
   if (transientDirs === TRANSIENT_DIRS) {
-    const cache = fs.lstatSync(path.join(rootDir, ".cache"), { throwIfNoEntry: false });
-    if (!cache || (cache.isDirectory() && !cache.isSymbolicLink()))
+    removed.push(...pruneIntegratedRuns(rootDir, { dryRun, now }));
+    if (fs.lstatSync(path.join(rootDir, ".cache"), { throwIfNoEntry: false })?.isDirectory()) {
       removed.push(...pruneFailedBuilds(rootDir, { dryRun, now }));
-  }
-  // Only registered managed environments participate. Their inherited OS
-  // locks remain held by the tool processes if their launchers terminate.
-  if (transientDirs === TRANSIENT_DIRS) {
-    const helper = path.join(ROOT, "scripts/lyrics-trial/managed-env.py");
-    for (const environment of ["lyrics", "fonts"]) {
-      const relative = `.cache/alchemy-${environment}-venv`;
-      const target = path.join(rootDir, relative);
-      const attempt = (preview) => {
-        const result = spawnSync(
-          "python3",
-          [helper, "--prune", "--environment", environment, "--root", rootDir, ...(preview ? ["--dry-run"] : [])],
-          {
-            encoding: "utf8",
-            timeout: 30_000,
-          },
-        );
-        try {
-          return result.status === 0 && JSON.parse(result.stdout).removed === true;
-        } catch {
-          return false;
-        }
-      };
-      if (attempt(true)) {
-        const { bytes } = measurePath(target);
-        if (dryRun || attempt(false)) removed.push({ path: relative, bytes });
-      }
+      removed.push(...pruneManagedEnvironments(rootDir, dryRun));
     }
-  }
-  // Only newly created, explicitly expiring run receipts are eligible. Historical
-  // evidence is never silently reclassified. An incomplete inventory fails closed.
-  if (!review.incomplete && review.expiringCandidates.length && transientDirs === TRANSIENT_DIRS) {
-    const confirmation = reportRetentionPlan(rootDir, { now });
-    if (!confirmation.incomplete) {
-      for (const candidate of review.expiringCandidates) {
-        if (!candidate.expireAfter || candidate.expireAfter > now) continue;
-        if (!/^reports\/runs\/[a-z0-9-]+$/u.test(candidate.path)) continue;
-        const verified = confirmation.expiringCandidates.find((item) => item.path === candidate.path);
-        if (
-          !verified ||
-          verified.expireAfter !== candidate.expireAfter ||
-          verified.metadataFingerprint !== candidate.metadataFingerprint
-        )
-          continue;
-        removed.push({ path: candidate.path, bytes: candidate.logicalBytes });
-        if (!dryRun) removePath(path.join(rootDir, candidate.path));
-      }
+    for (const candidate of confirmedExpiringRuns(rootDir, { now }, review)) {
+      if (!dryRun) removePath(path.join(rootDir, candidate.path));
+      removed.push({ path: candidate.path, bytes: candidate.logicalBytes });
     }
-  }
-  // Verification receipts are unusable after one hour. Only known, regular
-  // receipts are removed, under the same guard as their managed producers.
-  if (transientDirs === TRANSIENT_DIRS) {
     const reports = path.join(rootDir, "reports");
     const cache = path.join(reports, "verification-cache");
     const reportsStat = fs.lstatSync(reports, { throwIfNoEntry: false });
@@ -229,7 +211,7 @@ export function pruneExpiredArtifacts({
 
 export async function pruneTransientArtifacts(options = {}) {
   return withArtifactGuard(
-    options.rootDir ?? ROOT,
+    options.rootDir ?? REPO_ROOT,
     ({ active }) => (active ? { removed: [], bytes: 0, skippedActive: true } : pruneExpiredArtifacts(options)),
     { dryRun: options.dryRun },
   );

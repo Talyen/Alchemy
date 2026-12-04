@@ -3,9 +3,19 @@ import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 
 const day = 86_400_000;
+export const RETENTION_BATCH_LIMIT = 64;
 
 function minimumRunAge(status, overBudget) {
   return status === "passed" || overBudget ? day : 3 * day;
+}
+
+function referencedRunIds(artifacts) {
+  return new Set(
+    artifacts.flatMap((artifact) => {
+      const match = /^reports\/runs\/([^/]+)(?:\/|$)/u.exec(artifact.path ?? "");
+      return match ? [match[1]] : [];
+    }),
+  );
 }
 
 // These are caller-owned even when accidentally written into a diagnostic run.
@@ -33,13 +43,23 @@ function legacyToolEnvironments(rootDir) {
   });
 }
 // A review threshold is not permission to destroy unique diagnostics.
-export function reportRetentionPlan(rootDir, { now = Date.now(), budget = 1024 ** 3, maxEntries = 50_000 } = {}) {
+export function reportRetentionPlan(rootDir, options = {}) {
+  const {
+    now = Date.now(),
+    budget = 1024 ** 3,
+    maxEntries = 50_000,
+    maxExpiring = RETENTION_BATCH_LIMIT,
+    preserveTrailerRuns = false,
+  } = options;
   if (
     !Number.isFinite(now) ||
     !Number.isFinite(budget) ||
     budget <= 0 ||
     !Number.isSafeInteger(maxEntries) ||
-    maxEntries < 1
+    maxEntries < 1 ||
+    !Number.isSafeInteger(maxExpiring) ||
+    maxExpiring < 0 ||
+    maxExpiring > RETENTION_BATCH_LIMIT
   )
     throw new Error("Invalid evidence review age/size limits");
   const base = path.join(rootDir, "reports/runs");
@@ -121,6 +141,8 @@ export function reportRetentionPlan(rootDir, { now = Date.now(), budget = 1024 *
         throw new Error("Unknown run ownership/status");
       const info = inventory(directory);
       plan.allocatedFileBytes += info.allocatedBytes;
+      const dependencies = referencedRunIds(receipt.artifacts ?? []);
+      dependencies.delete(entry.name); // A receipt can list its own output files.
       records.push({
         path: path.relative(rootDir, directory),
         id: entry.name,
@@ -128,10 +150,7 @@ export function reportRetentionPlan(rootDir, { now = Date.now(), budget = 1024 *
         status: receipt.status,
         expiring: receipt.retention === "expiring-v1",
         finished: Date.parse(receipt.generatedAt),
-        dependencies: (receipt.artifacts ?? []).flatMap((artifact) => {
-          const match = /^reports\/runs\/([^/]+)(?:\/|$)/u.exec(artifact.path ?? "");
-          return match ? [match[1]] : [];
-        }),
+        dependencies,
         ...info,
       });
     } catch (error) {
@@ -153,10 +172,7 @@ export function reportRetentionPlan(rootDir, { now = Date.now(), budget = 1024 *
       const current = JSON.parse(fs.readFileSync(currentPath, "utf8"));
       if (typeof current.runId !== "string") throw new Error("Invalid current run");
       references.add(current.runId);
-      for (const artifact of current.artifacts ?? []) {
-        const match = /^reports\/runs\/([^/]+)(?:\/|$)/u.exec(artifact.path ?? "");
-        if (match) references.add(match[1]);
-      }
+      for (const id of referencedRunIds(current.artifacts ?? [])) references.add(id);
     } catch {
       plan.incomplete = "Current run pointer cannot be read; evidence preserved";
     }
@@ -165,44 +181,31 @@ export function reportRetentionPlan(rootDir, { now = Date.now(), budget = 1024 *
     const key = JSON.stringify([record.family, record.status]);
     if (!latest.has(key) || latest.get(key).newest < record.newest) latest.set(key, record);
   }
-  // Expiring reports must not keep each other's old baselines alive forever.
-  // Retain dependencies reachable from useful/retained results, including recent
-  // non-latest runs; legacy and caller-owned evidence stays a reference root.
-  const retained = new Set(references);
-  for (const record of records) {
-    const minimum = minimumRunAge(record.status, plan.allocatedFileBytes > budget);
-    if (
-      !record.expiring ||
-      record.pinned ||
-      !Number.isFinite(record.finished) ||
-      now - Math.max(record.newest, record.finished) < minimum ||
-      latest.get(JSON.stringify([record.family, record.status])) === record
-    )
-      retained.add(record.id);
-  }
+  // A baseline becomes eligible only after the last run that needs it is
+  // scheduled in this pass. Stopping at the batch limit or after a failed
+  // removal then leaves every remaining run's dependencies in place.
   const byId = new Map(records.map((record) => [record.id, record]));
-  const pending = [...retained];
-  while (pending.length) {
-    const record = byId.get(pending.pop());
-    for (const id of record?.dependencies ?? []) {
-      if (references.has(id)) continue;
-      references.add(id);
-      pending.push(id);
-    }
+  const consumers = new Map();
+  for (const record of records) {
+    for (const id of record.dependencies) consumers.set(id, (consumers.get(id) ?? 0) + 1);
   }
+  const newestFirst = (a, b) => b.newest - a.newest || b.id.localeCompare(a.id);
+  const ready = records.filter((record) => !consumers.has(record.id)).sort(newestFirst);
   let considered = plan.allocatedFileBytes;
-  for (const record of records.sort((a, b) => a.newest - b.newest)) {
+  while (ready.length) {
+    const record = ready.pop();
     if (
       !Number.isFinite(record.finished) ||
       record.pinned ||
       references.has(record.id) ||
-      latest.get(JSON.stringify([record.family, record.status])) === record
+      latest.get(JSON.stringify([record.family, record.status])) === record ||
+      (preserveTrailerRuns && /trailer/iu.test(record.path + record.family))
     ) {
       plan.protected++;
       continue;
     }
     const expireAfter = Math.max(record.newest, record.finished) + minimumRunAge(record.status, considered > budget);
-    if (!(expireAfter <= now)) continue;
+    if (expireAfter > now) continue;
     const candidate = {
       path: record.path,
       logicalBytes: record.logicalBytes,
@@ -217,13 +220,48 @@ export function reportRetentionPlan(rootDir, { now = Date.now(), budget = 1024 *
       action: record.expiring ? "expire by policy" : "review-only",
       ...(record.expiring ? { expireAfter } : {}),
     };
-    if (record.expiring && plan.expiringCandidates.length < 64) plan.expiringCandidates.push(candidate);
-    if (plan.candidates.length < 64) plan.candidates.push(candidate);
+    if (plan.candidates.length < RETENTION_BATCH_LIMIT) plan.candidates.push(candidate);
     else plan.moreCandidates = true;
+    if (
+      !record.expiring ||
+      plan.expiringCandidates.length >= maxExpiring ||
+      !/^reports\/runs\/[a-z0-9-]+$/u.test(record.path)
+    )
+      continue;
+    plan.expiringCandidates.push(candidate);
     considered -= record.allocatedBytes;
+    let unlocked = false;
+    for (const id of record.dependencies) {
+      const count = consumers.get(id) - 1;
+      consumers.set(id, count);
+      if (count === 0 && byId.has(id)) {
+        ready.push(byId.get(id));
+        unlocked = true;
+      }
+    }
+    if (unlocked) ready.sort(newestFirst);
   }
+  plan.protected += records.filter((record) => consumers.get(record.id) > 0).length;
   plan.overBudget = plan.allocatedFileBytes > budget;
   return plan;
+}
+
+// A partial match could remove a baseline while leaving its changed consumer.
+export function confirmedExpiringRuns(rootDir, options, plan = reportRetentionPlan(rootDir, options)) {
+  if (plan.incomplete || !plan.expiringCandidates.length) return [];
+  const confirmation = reportRetentionPlan(rootDir, options);
+  const candidates = plan.expiringCandidates;
+  if (confirmation.incomplete || candidates.length !== confirmation.expiringCandidates.length) return [];
+  for (const [index, candidate] of candidates.entries()) {
+    const verified = confirmation.expiringCandidates[index];
+    if (
+      candidate.path !== verified.path ||
+      candidate.expireAfter !== verified.expireAfter ||
+      candidate.metadataFingerprint !== verified.metadataFingerprint
+    )
+      return [];
+  }
+  return confirmation.expiringCandidates;
 }
 
 export function writeRetentionReview(rootDir, options = {}) {

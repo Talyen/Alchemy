@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { reportRetentionPlan } from "./report-retention.mjs";
+import { confirmedExpiringRuns, RETENTION_BATCH_LIMIT } from "./report-retention.mjs";
 
 const POLICY = "managed-runs-v1";
 
@@ -17,6 +17,7 @@ export function pruneIntegratedRuns(root, { now = Date.now(), dryRun = false } =
   }
   const removed = [];
   for (const entry of fs.readdirSync(bundles, { withFileTypes: true })) {
+    if (removed.length >= RETENTION_BATCH_LIMIT) break;
     if (!entry.isDirectory() || entry.isSymbolicLink() || /trailer/iu.test(entry.name)) continue;
     const bundle = path.join(bundles, entry.name);
     try {
@@ -35,21 +36,8 @@ export function pruneIntegratedRuns(root, { now = Date.now(), dryRun = false } =
         marker.evidence.some((entry) => typeof entry !== "string" || /trailer/iu.test(entry))
       )
         continue;
-      const plan = reportRetentionPlan(bundle, { now });
-      if (plan.incomplete || !plan.expiringCandidates.length) continue;
-      const confirmation = reportRetentionPlan(bundle, { now });
-      if (confirmation.incomplete) continue;
-      for (const candidate of plan.expiringCandidates) {
-        if (removed.length >= 64) return removed;
-        if (!/^reports\/runs\/[a-z0-9-]+$/u.test(candidate.path) || /trailer/iu.test(candidate.path + candidate.family))
-          continue;
-        const verified = confirmation.expiringCandidates.find((item) => item.path === candidate.path);
-        if (
-          !verified ||
-          verified.expireAfter !== candidate.expireAfter ||
-          verified.metadataFingerprint !== candidate.metadataFingerprint
-        )
-          continue;
+      const options = { now, maxExpiring: RETENTION_BATCH_LIMIT - removed.length, preserveTrailerRuns: true };
+      for (const candidate of confirmedExpiringRuns(bundle, options)) {
         const target = path.join(bundle, candidate.path);
         if (!dryRun) fs.rmSync(target, { recursive: true });
         removed.push({ path: path.relative(root, target), bytes: candidate.logicalBytes });
