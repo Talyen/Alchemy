@@ -216,11 +216,8 @@ function projectEffects(
             ),
           ].filter((branch) => branch.probability > 0);
         if (effect.kind === "damage" || effect.kind === "random-damage") {
-          const pool = effect.damageTypePool?.length
-            ? effect.damageTypePool
-            : effect.kind === "damage"
-              ? [effect.damageType]
-              : DAMAGE_TYPES;
+          if (effect.kind === "damage" && !effect.damageTypePool?.length) return [projectHit(path, card, effect)];
+          const pool = effect.damageTypePool?.length ? effect.damageTypePool : DAMAGE_TYPES;
           if (effect.kind === "damage") {
             return pool.map((damageType) =>
               projectHit({ ...path, probability: path.probability / pool.length }, card, { ...effect, damageType }),
@@ -365,6 +362,18 @@ export function scoreAvailableReactions(
   manaAtStart = snapshot.mana,
   manaAfterPayment = snapshot.mana,
 ): number {
+  // Projections can add status stacks, but only natural ticks and crowd-control
+  // procs earn reaction damage. Neither occurs during this scoring projection.
+  const { reactions } = snapshot;
+  if (
+    reactions.shatterDamage === 0 &&
+    reactions.frostfireDamage === 0 &&
+    reactions.ruptureDamage === 0 &&
+    reactions.naturalBurnDamage === 0 &&
+    reactions.naturalPoisonDamage === 0 &&
+    reactions.naturalBleedDamage === 0
+  )
+    return 0;
   // Only hits can earn a reaction payoff; utility keeps its separate nominal score.
   if (!visitBattleCardEffects(card.effects, (effect) => isAttackEffect(effect) || effect.kind === "companion-action"))
     return 0;

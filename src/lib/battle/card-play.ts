@@ -162,36 +162,39 @@ export function playBattleCardResolved(
 }
 
 /** Hypothetical admission only. The same payment and action recipe owns all consequences. */
-export function resolveInspectedCardPlay(
-  state: BattleState & { observer: NonNullable<BattleState["observer"]> },
-  card: BattleCard,
-  handIndex: number,
-): BattleResolution {
-  // These nominal capacities cannot depend on unknown drawn identities. Record
-  // their shared production scaling before a draw stops the inspected action.
-  const potionMultiplier = cardPotionMultiplier(state, card);
-  const observeIndependent = (effects: readonly BattleCardEffect[]) => {
+export function prepareInspectedCardPlay(snapshot: BattleSnapshot, card: BattleCard, handIndex: number) {
+  // All replay alternatives start from this snapshot, before the first random decision.
+  const payment = computeCardPayment(snapshot, card);
+  const potionMultiplier = cardPotionMultiplier(snapshot, card);
+  const amounts: Array<{ effect: BattleCardEffect; amount: number }> = [];
+  // These nominal capacities are known even when a draw interrupts the action.
+  function collectAmounts(effects: readonly BattleCardEffect[]) {
     for (const effect of effects) {
       if (effect.kind === "chance") {
-        observeIndependent(effect.successEffects);
-        observeIndependent(effect.failureEffects);
-      } else if (effect.kind === "wish" || effect.kind === "draw-cards" || effect.kind === "companion-action")
-        state.observer.descriptionMagnitude?.("amount", applyPotionMultiplier(effect.amount, potionMultiplier), effect);
-      else if (
-        (effect.kind === "remove-harmful-status" && !effect.removeAll && effect.amount !== undefined) ||
-        (effect.kind === "remove-enemy-armor" && !effect.removeAll && !effect.halve && effect.amount !== undefined)
-      )
-        state.observer.descriptionMagnitude?.("amount", applyPotionMultiplier(effect.amount, potionMultiplier), effect);
-      else if (effect.kind === "gain-gold")
-        state.observer.descriptionMagnitude?.(
-          "amount",
-          scaleGoldReward(applyPotionMultiplier(effect.amount, potionMultiplier), state.gearEffects),
+        collectAmounts(effect.successEffects);
+        collectAmounts(effect.failureEffects);
+      } else if (
+        (effect.kind === "wish" ||
+          effect.kind === "draw-cards" ||
+          effect.kind === "companion-action" ||
+          (effect.kind === "remove-harmful-status" && !effect.removeAll) ||
+          (effect.kind === "remove-enemy-armor" && !effect.removeAll && !effect.halve)) &&
+        effect.amount !== undefined
+      ) {
+        amounts.push({ effect, amount: applyPotionMultiplier(effect.amount, potionMultiplier) });
+      } else if (effect.kind === "gain-gold") {
+        amounts.push({
           effect,
-        );
+          amount: scaleGoldReward(applyPotionMultiplier(effect.amount, potionMultiplier), snapshot.gearEffects),
+        });
+      }
     }
+  }
+  collectAmounts(card.effects);
+  return (state: BattleState & { observer: NonNullable<BattleState["observer"]> }): BattleResolution => {
+    for (const { effect, amount } of amounts) state.observer.descriptionMagnitude?.("amount", amount, effect);
+    return resolveCardPlay(state, card, handIndex, payment);
   };
-  observeIndependent(card.effects);
-  return resolveCardPlay(state, card, handIndex, computeCardPayment(state, card));
 }
 
 function resolveCardPlay(
