@@ -75,6 +75,7 @@ const ROUTES = Object.freeze([
     [
       "**/*.md",
       "**/*.mdx",
+      "**/.gitignore",
       "Docs/**",
       ".agents/**",
       "scripts/check-docs.mjs",

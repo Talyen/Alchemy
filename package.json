@@ -33,7 +33,7 @@
     "predev:desktop": "npm run predev:local && node scripts/sync-steam-appid.mjs && npm run steam:build-native",
     "dev": "node scripts/dev.mjs serve",
     "dev:local": "vite",
-    "dev:checked": "cross-env ALCHEMY_ENABLE_CHECKER=1 vite",
+    "dev:checked": "cross-env ALCHEMY_ENABLE_CHECKER=1 npm run dev:local --",
     "dev:desktop": "concurrently --kill-others --success first \"vite --mode desktop --host 127.0.0.1\" \"node scripts/wait-dev-server.mjs && electron .\"",
     "build": "node scripts/build-verified.mjs",
     "build:desktop": "node scripts/build-verified.mjs --desktop",

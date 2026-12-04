@@ -2,7 +2,7 @@
 /** Validate durable Markdown links, paths, commands, anchors, and reachability. */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, extname, join, relative, resolve } from "node:path";
-import { REPO_ROOT as ROOT } from "./lib/repository-paths.mjs";
+import { REPO_ROOT as ROOT, runGit } from "./lib/repository-paths.mjs";
 import { validateContextCatalog } from "./lib/agent/agent-context.mjs";
 import { isMainModule } from "./lib/is-main-module.mjs";
 import { BUILD_ARTIFACT_DIRS, TRANSIENT_ARTIFACT_DIRS } from "./lib/clean-dev-artifacts.mjs";
@@ -25,11 +25,26 @@ export function isReachabilityExempt(relativePath) {
   return relativePath.startsWith("Docs/Plans/") || relativePath.startsWith(".agents/");
 }
 
-function* markdownFiles(directory) {
+function ignoredWorkingPaths(rootDir) {
+  // Exported source trees lack Git metadata and use the directory skips above.
+  if (!existsSync(join(rootDir, ".git"))) return new Set();
+  const result = runGit(rootDir, ["ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z"]);
+  if (result.status !== 0)
+    throw new Error(`Could not inspect ignored documentation paths: ${result.error?.message ?? result.stderr}`);
+  return new Set(
+    result.stdout
+      .split("\0")
+      .filter(Boolean)
+      .map((file) => resolve(rootDir, file)),
+  );
+}
+
+function* markdownFiles(directory, ignoredPaths) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const file = join(directory, entry.name);
+    if (ignoredPaths.has(file)) continue;
     if (entry.isDirectory()) {
-      if (!IGNORED_DIRECTORIES.has(entry.name)) yield* markdownFiles(file);
+      if (!IGNORED_DIRECTORIES.has(entry.name)) yield* markdownFiles(file, ignoredPaths);
     } else if (MARKDOWN_EXTENSIONS.has(extname(file))) {
       yield file;
     }
@@ -49,7 +64,7 @@ function localLink(file, { target, index }) {
 }
 
 function markdownFacts(rootDir = ROOT) {
-  return Array.from(markdownFiles(resolve(rootDir)), (file) => {
+  return Array.from(markdownFiles(resolve(rootDir), ignoredWorkingPaths(rootDir)), (file) => {
     const source = readFileSync(file, "utf8");
     const links = extractMarkdownLinkTargets(source)
       .filter(({ target }) => !/^(?:https?:|mailto:)/iu.test(target))

@@ -1,4 +1,5 @@
 import { temporaryDirectories } from "../helpers/script-fixtures";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
@@ -70,6 +71,13 @@ it("follows reference-style owner links for reachability while leaving example-o
   );
   fs.writeFileSync(path.join(root, "Owner Guide.md"), "# Owner\n");
   fs.writeFileSync(path.join(root, "Orphan.md"), "# Orphan\n");
+  expect(checkDurableDocumentReachability(root)).toEqual(["Orphan.md"]);
+
+  execFileSync("git", ["init", "--quiet"], { cwd: root });
+  fs.writeFileSync(path.join(root, ".gitignore"), ".cache/\n");
+  fs.mkdirSync(path.join(root, ".cache"));
+  fs.writeFileSync(path.join(root, ".cache/tool.md"), "# Installed tool\n");
+  execFileSync("git", ["add", "README.md", "Owner Guide.md"], { cwd: root });
   expect(checkDurableDocumentReachability(root)).toEqual(["Orphan.md"]);
 
   fs.appendFileSync(path.join(root, "Owner Guide.md"), "[Next](Orphan.md)\n");
