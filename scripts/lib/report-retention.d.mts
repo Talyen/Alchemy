@@ -30,6 +30,14 @@ export interface RetentionOptions {
   now?: number;
   budget?: number;
   maxEntries?: number;
+  maxExpiring?: number;
+  preserveTrailerRuns?: boolean;
 }
+export const RETENTION_BATCH_LIMIT: number;
+export function confirmedExpiringRuns(
+  rootDir: string,
+  options: RetentionOptions,
+  plan?: RetentionPlan,
+): RetentionCandidate[];
 export function reportRetentionPlan(rootDir: string, options?: RetentionOptions): RetentionPlan;
 export function writeRetentionReview(rootDir: string, options?: RetentionOptions): RetentionPlan;

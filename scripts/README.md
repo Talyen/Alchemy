@@ -142,81 +142,57 @@ response body before launching Electron.
 
 ## Cleanup (`clean` = explicit reset, `prune:transient` = expiry)
 
-`npm run clean` removes rebuildable Vite and trailer webpack caches. It preserves
-reports and test evidence by default. `--reports` explicitly selects those evidence
-roots; inspect them with `--dry-run` first. `--caches` also selects `.cache/` tool
-environments; stop their owners first. `--builds` selects rebuildable renderer and
-package outputs. `--processes` stops Alchemy-owned test listeners;
-`--include-dev-port` also selects the normal dev port, only with `--processes`.
-`--all` combines all selectors, including evidence deletion. No command follows
-linked dependency ancestors into another checkout's shared caches. Shared Playwright
-caches are outside the scope of both cleanup commands.
+Use `npm run prune:transient -- --dry-run` to preview routine expiry. Use
+`npm run clean -- --dry-run` to preview an explicit reset.
 
-`npm run prune:transient` automatically expires reproducible Git diff inventories
-after 24 hours by default. Use `--days=<number>` to change the age cutoff for diff
-inventories only. Verification-cache receipts have a separate 24-hour cutoff. New
-managed run receipts declare their retention policy: old unpinned, unreferenced
-successful runs expire after 24 hours and failed runs after 72 hours. When managed
-diagnostics exceed 1 GiB, older runs become eligible after 24 hours, oldest first.
-The budget never shortens that minimum window. The latest
-success and failure per command, current run, referenced baselines, pinned or
-owned or locked runs, legacy runs, and unknown evidence stay protected. Source
-files, save databases, original artwork, footage, patches and release artifacts
-also protect a run even if a producer accidentally places them there. Other performance,
-visual, integration and experimental evidence is not automatically expired.
-Automatically managed lyric and font tool environments are also removed after 30
-days without use, but only while their inherited process locks can be acquired.
-Known legacy environments are listed in `reports/retention-review.json` and remain
-untouched. Unknown environments, shared dependencies and all trailer environments
-also stay untouched.
-At producer completion it also writes a bounded
-`reports/retention-review.json`: a 1 GiB review threshold, latest success/failure per
-command retained, pins/owners and referenced baselines protected, and at most 64
-exact historical run candidates. Dry runs return this plan without writing it.
-Legacy candidates remain intact; only runs created with the explicit expiry policy
-are eligible for automatic deletion. Production footage,
-portable trailer bundles and release artifacts are outside this reviewer. Tool environments belong under `.cache/`, not
-inside reports. Legacy `reports/boss-lyrics/venv` remains usable in place until its
-owner stops; worktree finishing excludes that known rebuildable environment.
+| Automatic expiry target             | When it becomes eligible                                                                                                                                                    |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Git diff inventories                | After 24 hours. `--days=<number>` changes this cutoff only.                                                                                                                 |
+| Verification-cache receipts         | After both the recorded completion and the file modification are at least 24 hours old.                                                                                     |
+| Managed run diagnostics             | Successful runs after 24 hours, failed runs after 72 hours. Above 1 GiB of managed diagnostics, failures can qualify after 24 hours.                                        |
+| Managed lyric and font environments | After 30 days without use, once the tool's inherited process lock is available.                                                                                             |
+| Failed local package staging        | After 24 hours, if the isolated output still matches its receipt. A keep marker, symlink, unresolved owner, newer success or applicable upload attempt protects the output. |
 
-New, completed non-trailer integration evidence bundles carry a retention marker.
-The same run policy applies inside those sealed bundles, including current, latest,
-referenced and pinned protections. Finishing a task triggers a guarded pruning pass;
-legacy or unrecognized bundles and all trailer bundles remain untouched. On macOS,
-the evidence copy opportunistically uses verified clone-on-write for byte-identical
-files with matching attributes and access controls. Copies stay independent, and
-unsupported filesystems retain ordinary copies. Size accounting does not prove
-unique physical bytes saved.
+Only run receipts marked for expiry qualify. Pruning keeps the current run, the
+latest success and failure per command, and the baselines needed by any run that
+stays. It selects the oldest eligible runs first and removes a consumer before
+its baseline. Runs that reference one another in a cycle stay together for manual
+review. A pass can expire up to 64 runs in the checkout and up to 64 more
+across sealed, marked integration bundles. Trailer runs in those bundles and
+entire trailer or legacy bundles stay protected. Pins, ownership markers, locks,
+source files, saves, artwork, footage, patches and release artifacts also protect
+a run. An incomplete inventory preserves the runs in that checkout or bundle.
 
-Report-producing CLIs register process-owned guards. Pruning skips while another
-participating tool is active; explicit cleanup refuses deletion. Registration and
-deletion share an OS-released loopback mutex keyed by the checkout's real path.
-Separate checkouts do not share a fixed port; a collision fails without deleting
-artifacts. Abandoned guards are recovered only after confirming the owner is dead;
-unreadable ownership stays protected. Raw tools require manual ownership inspection.
+A pruning pass records historical candidates and known legacy tool environments in
+`reports/retention-review.json`. Dry runs leave that file alone. Legacy reports
+and environments stay available for inspection. Worktree finishing preserves
+evidence and skips rebuildable dependency and cache directories, including the
+known legacy `reports/boss-lyrics/venv`. On supported filesystems, finishing uses
+independent copy-on-write copies.
 
-Build and packaging commands record local attempt outcomes in
-`.cache/build-retention/`; build, packaging, package verification and Steam upload
-participate in the artifact guard. On idle pruning, a failed local packaging output
-is eligible after 24 hours only if it was produced in an isolated attempt directory,
-the recorded tree still matches, and no `.keep`, symlink, newer success, upload
-attempt or unresolved owner protects it. A dry run reports the same candidates
-without deletion. Release-mode attempts, successful builds, pre-existing or changed
-outputs and unknown receipts remain protected. Steam upload attempts protect their
-package even if the remote outcome is uncertain. On non-Windows local packaging,
-when the canonical output does not exist, the attempt uses isolated staging and
-promotes a successful output to the canonical path. Other packaging keeps its
-existing layout and is never automatically removed. The fixed output paths do not
-identify historical builds or prove that a legacy package was undistributed, so
-this policy does not automatically remove those outputs or any release artifacts.
-No cleanup command authorizes terminating foreign work.
+For an explicit reset, `npm run clean` selects rebuildable Vite and trailer
+webpack caches. Pass additional selectors after `--`.
 
-Build outputs, production sources, retained release packages, saves and scratch/output
-experiments are outside automatic expiry. Never remove unfinished experiments or
-unique evidence to meet a disk target. Worktree finishing preserves evidence while
-excluding nested `node_modules/` and `.cache/` environments; it does not archive
-another copy of rebuildable dependencies. Retained files use independent copy-on-write
-copies where the filesystem supports them, with ordinary-copy fallback.
+| Selector      | Additional targets                                                                     |
+| ------------- | -------------------------------------------------------------------------------------- |
+| `--builds`    | Renderer and package outputs                                                           |
+| `--reports`   | Reports and test evidence                                                              |
+| `--caches`    | Tool environments under `.cache/` (stop their owners first)                            |
+| `--processes` | Alchemy-owned test listeners. Add `--include-dev-port` to include the normal dev port. |
+| `--all`       | All four selectors, including report deletion                                          |
+
+Report-producing commands register ownership per checkout. Pruning skips a busy
+checkout and explicit cleanup refuses deletion. A loopback mutex serializes
+registration and deletion. An abandoned guard can be reclaimed once its owner is
+confirmed dead. Check ownership manually for tools outside this coordination.
+Cleanup leaves linked dependency caches and shared Playwright caches alone.
+
+On non-Windows hosts, local packaging stages a new canonical package in an
+isolated attempt directory and promotes it on success. Attempt receipts live in
+`.cache/build-retention/`. Successful packages,
+pre-existing outputs, release-mode attempts and distributed packages stay outside
+automatic expiry. Steam upload attempts protect the package even when the remote
+outcome is uncertain.
 
 `npm run storage:report -- --json reports/storage/baseline.json` records logical
 file sizes for shared Git/dependencies, checkout assets, reports and existing build

@@ -5,6 +5,7 @@ import {
   getCardEffect,
   withCardDescription,
   visitBattleCardEffects,
+  visitDamageTypes,
   type BattleCard,
   type BattleCardEffect,
   type DamageType,
@@ -144,12 +145,6 @@ function canRemoveConsume(card: BattleCard): boolean {
   );
 }
 
-function secondaryEffectKey(effect: BattleCardEffect): string {
-  if (effect.kind === "damage") return `${effect.kind}:${effect.damageType}`;
-  if (effect.kind === "player-status") return `${effect.kind}:${effect.status}`;
-  return effect.kind;
-}
-
 export function getCorruptionMutationGroups(
   card: BattleCard,
   modifiers: readonly EncounterRewardTraitId[] = [],
@@ -180,14 +175,15 @@ export function getCorruptionMutationGroups(
       { kind: "damage", damageType: "poison", amount: damage },
       { kind: "damage", damageType: "burn", amount: damage },
     ];
-    const existingEffects = new Set<string>();
-    visitBattleCardEffects(card.effects, (effect) => {
-      existingEffects.add(secondaryEffectKey(effect));
-      return false;
-    });
     const secondaryCards: BattleCard[] = [];
-    for (const effect of secondary) {
-      if (!existingEffects.has(secondaryEffectKey(effect))) secondaryCards.push(addCorruptionEffect(card, effect));
+    for (const gift of secondary) {
+      const present = visitBattleCardEffects(card.effects, (effect) => {
+        if (gift.kind === "damage") return visitDamageTypes(effect, (type) => type === gift.damageType);
+        if (gift.kind === "player-status" && effect.kind === "player-status")
+          return (effect.statusPool ?? [effect.status]).some((status) => status === gift.status);
+        return effect.kind === gift.kind;
+      });
+      if (!present) secondaryCards.push(addCorruptionEffect(card, gift));
     }
     add("secondary", secondaryCards);
   }

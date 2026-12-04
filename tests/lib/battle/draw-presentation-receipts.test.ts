@@ -62,10 +62,18 @@ describe("resolved draw presentation receipts", () => {
       activeCompanion: companionLibrary["library-owl"],
       rng,
     });
-    const first = resolveBattleTurn(battleSnapshot(state), { rng });
+    const observedDraws: number[] = [];
+    const onCompanionAction = vi.fn();
+    const first = resolveBattleTurn(battleSnapshot(state), {
+      rng,
+      onCardsDrawn: (uids) => observedDraws.push(...uids),
+      onCompanionAction,
+    });
     const frame = first.frames[0]!;
     expect(frame.drawnCardUids).toEqual(frame.turn.state.hand.map((card) => card.uid));
     expect(frame.companion?.drawnCardUids).toEqual([frame.turn.state.nextCardUid]);
+    expect(observedDraws).toEqual([...frame.drawnCardUids!, ...frame.companion!.drawnCardUids!]);
+    expect(onCompanionAction).toHaveBeenCalledExactlyOnceWith(frame.companion!.actions![0]);
     expect(first.state.hand.at(-1)?.uid).toBe(frame.companion?.drawnCardUids?.[0]);
     const second = resolveBattleTurn(first.state, { rng });
     expect(second.frames[0]?.companion?.drawnCardUids).toEqual([second.frames[0]!.turn.state.nextCardUid]);

@@ -123,22 +123,9 @@ function useTooltipVisible(triggerRef: RefObject<HTMLElement | null>, requested:
   return requested && !suppression.suppressed;
 }
 
-export function PortaledTooltip({
-  triggerRef,
-  visible: requestedVisible,
-  children,
-  width = tooltipWidthClass,
-  className,
-  padding = 8,
-  placement = "above",
-  allowFlip = true,
-  preservePlacementOnResize = false,
-  horizontalInset,
-  maxWidthFraction,
-  fadeOutMs = TOOLTIP_FADE_MS,
-  plasmaColorPair = null,
-}: PortaledTooltipProps) {
-  const visible = useTooltipVisible(triggerRef, requestedVisible);
+export function PortaledTooltip(props: PortaledTooltipProps) {
+  const { triggerRef, fadeOutMs = TOOLTIP_FADE_MS, plasmaColorPair = null } = props;
+  const visible = useTooltipVisible(triggerRef, props.visible);
   const tooltipId = useId();
   useLayoutEffect(() => {
     const trigger = triggerRef.current;
@@ -169,21 +156,36 @@ export function PortaledTooltip({
     };
   }, [triggerRef, tooltipId, visible]);
   usePlasmaInteraction(plasmaColorPair, visible);
-  const root = useTooltipRoot();
   const { mounted } = useFadePresence(visible, fadeOutMs);
+  return mounted ? <MountedTooltip {...props} visible={visible} tooltipId={tooltipId} /> : null;
+}
+
+function MountedTooltip({
+  triggerRef,
+  visible,
+  tooltipId,
+  children,
+  width = tooltipWidthClass,
+  className,
+  padding = 8,
+  placement = "above",
+  allowFlip = true,
+  preservePlacementOnResize = false,
+  horizontalInset,
+  maxWidthFraction,
+}: PortaledTooltipProps & { tooltipId: string }) {
+  const root = useTooltipRoot();
   const { tooltipRef, placeBelow, tooltipSide, tooltipStyle } = usePortaledTooltipPlacement(
     triggerRef,
-    mounted,
+    true,
     padding,
     placement,
     maxWidthFraction,
     allowFlip,
     horizontalInset,
     preservePlacementOnResize,
-    preservePlacementOnResize ? visible : mounted,
+    !preservePlacementOnResize || visible,
   );
-
-  if (!mounted) return null;
 
   const placed = Boolean(tooltipStyle);
 

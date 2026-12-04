@@ -8,7 +8,7 @@ import { resolveGameDelay } from "@/lib/animation/game-timer";
 import { useLatestRef } from "../../shared/ui/use-latest-ref";
 import type { Screen } from "@/lib/routing";
 import { usePlaybackBlocked } from "./playback-gate";
-import { findBestPlayableHandCard, handHasPlayableCard } from "./playable-hand";
+import { handHasAutoplayCard, handHasPlayableCard } from "./playable-hand";
 import type { BattlePlaybackPresentationGate } from "./presentation/use-hand-presentation";
 
 interface AutoEndTurnOptions {
@@ -65,7 +65,7 @@ export function useBattleAutoEndTurn({
   const canAutoEndTurn = useCallback(
     (current: BattleSnapshot) => {
       if (!autoEndTurnRef.current || isPlaybackBlocked(current)) return false;
-      return autoplayEnabledRef.current ? findBestPlayableHandCard(current) === null : !handHasPlayableCard(current);
+      return autoplayEnabledRef.current ? !handHasAutoplayCard(current) : !handHasPlayableCard(current);
     },
     [autoEndTurnRef, autoplayEnabledRef, isPlaybackBlocked],
   );

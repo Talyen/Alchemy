@@ -55,6 +55,10 @@ it("expires only sealed non-trailer runs and protects current, referenced, pinne
     fs.writeFileSync(path.join(live, "reports/current-run.json"), JSON.stringify({ runId: "current" }));
     fs.writeFileSync(path.join(pinned, ".retention-keep"), "keep");
     run(live, "latest", 0, { artifacts: [{ path: "reports/runs/referenced/evidence.txt" }] });
+    const ordinaryBaseline = run(live, "ordinary-baseline", 40 * DAY);
+    const trailerComparison = run(live, "trailer-comparison", 30 * DAY, {
+      artifacts: [{ path: "reports/runs/ordinary-baseline/evidence.txt" }],
+    });
     const legacy = bundle(root, "legacy", false);
     const legacyOld = run(legacy, "old", 50 * DAY);
     run(legacy, "new", 0);
@@ -66,7 +70,7 @@ it("expires only sealed non-trailer runs and protects current, referenced, pinne
     expect(fs.existsSync(expired)).toBe(true);
     expect((await pruneTransientArtifacts({ rootDir: root, now: NOW })).removed).toEqual(preview);
     expect(fs.existsSync(expired)).toBe(false);
-    for (const directory of [referenced, pinned, current, legacyOld, trailerOld])
+    for (const directory of [referenced, pinned, current, trailerComparison, ordinaryBaseline, legacyOld, trailerOld])
       expect(fs.existsSync(directory)).toBe(true);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });

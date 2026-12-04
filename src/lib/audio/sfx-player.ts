@@ -132,7 +132,12 @@ export function createSfxPlayer(deps: SfxPlayerDependencies) {
       element.onerror = fail;
       try {
         syncCue(cue);
-        if (!cue.trackForCleanup) boundAmbientPlayback();
+        if (!cue.trackForCleanup) {
+          // Evict by playback start, including sounds scheduled before newer cues.
+          cues.delete(cue);
+          cues.add(cue);
+          boundAmbientPlayback();
+        }
         void Promise.resolve(element.play()).catch(fail);
       } catch {
         fail();

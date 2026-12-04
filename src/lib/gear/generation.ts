@@ -22,7 +22,7 @@ const NO_OWNED_UNIQUES: ReadonlySet<string> = new Set();
 interface GenerateGearOfferingsOptions {
   count: number;
   rng: () => number;
-  rollTier: (available: LootAvailability) => GearRarity;
+  tier: GearRarity | ((available: LootAvailability) => GearRarity);
   ownedUniqueIds?: ReadonlySet<string>;
   fillCount?: boolean;
   baseItemIds?: readonly string[] | undefined;
@@ -33,7 +33,7 @@ interface GenerateGearOfferingsOptions {
 function generateGearOfferings({
   count,
   rng,
-  rollTier,
+  tier,
   ownedUniqueIds = NO_OWNED_UNIQUES,
   fillCount = false,
   baseItemIds,
@@ -48,17 +48,20 @@ function generateGearOfferings({
   // alone exclude selected bases; the sampled order never needs a second mutation.
   const sampledBases = sampleItems(basePool, count, rng);
   const reservedBases = new Map<string, "ordinary" | "unique">();
-  const baseIds = new Set<string>();
-  for (const base of basePool) baseIds.add(base.id);
-  const availableUniques = uniqueItemList.filter(
-    (unique) => !ownedUniqueIds.has(unique.id) && baseIds.has(unique.baseItemId),
-  );
+  let availableUniques: typeof uniqueItemList = [];
+  if (tier === "unique" || typeof tier === "function") {
+    const baseIds = new Set<string>();
+    for (const base of basePool) baseIds.add(base.id);
+    availableUniques = uniqueItemList.filter(
+      (unique) => !ownedUniqueIds.has(unique.id) && baseIds.has(unique.baseItemId),
+    );
+  }
   const choices: GearInstance[] = [];
   let sampledIndex = 0;
   const reserveBase = (baseId: string, rarity: "ordinary" | "unique") => {
     const alreadyReserved = reservedBases.has(baseId);
     reservedBases.set(baseId, rarity);
-    if (alreadyReserved) return;
+    if (alreadyReserved || availableUniques.length === 0) return;
     // Remove all Uniques sharing this base while retaining catalog order.
     let writeIndex = 0;
     for (const unique of availableUniques) {
@@ -86,13 +89,15 @@ function generateGearOfferings({
           : [];
     if (eligibleBases.length === 0) break;
 
-    const availability: LootAvailability = {
-      basic: true,
-      astral: true,
-      // Leave an ordinary base available to fill later slots on a narrow shelf.
-      unique: availableUniques.length > 0 && (index === count - 1 || !fillCount || repeatableCount > 1),
-    };
-    const rarity = rollTier(availability);
+    const rarity =
+      typeof tier === "function"
+        ? tier({
+            basic: true,
+            astral: true,
+            // Leave an ordinary base available to fill later slots on a narrow shelf.
+            unique: availableUniques.length > 0 && (index === count - 1 || !fillCount || repeatableCount > 1),
+          })
+        : tier;
 
     if (rarity === "unique") {
       const unique = pickRandom(availableUniques, rng);
@@ -132,7 +137,7 @@ export function generateLootGearChoices(
   return generateGearOfferings({
     count,
     rng,
-    rollTier: (available) => rollLootGearRarity(weights, rng, available),
+    tier: (available) => rollLootGearRarity(weights, rng, available),
     ownedUniqueIds,
     baseItemIds,
     fillCount,
@@ -154,7 +159,7 @@ export function generateGearRewardChoicesForRarity(
   return generateGearOfferings({
     count,
     rng,
-    rollTier: () => rarity,
+    tier: rarity,
     ownedUniqueIds,
     baseItemIds,
     fillCount,

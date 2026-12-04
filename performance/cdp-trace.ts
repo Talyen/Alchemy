@@ -2,8 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import type { CDPSession, Page } from "@playwright/test";
 import { ensureOutputDirs } from "./report";
-import { summarizeTrace, type TraceInsight } from "./trace-insights";
-import type { FrameSampleRaw } from "./metrics";
 
 const TRACE_CATEGORIES = [
   "-*",
@@ -72,9 +70,4 @@ export async function stopCdpTrace(session: TraceSession, scenario: string, runI
     await client.detach().catch(() => undefined);
   }
   return outPath;
-}
-
-export function summarizeTraceFile(tracePath: string, sample: FrameSampleRaw): TraceInsight {
-  const parsed: unknown = JSON.parse(fs.readFileSync(tracePath, "utf8"));
-  return summarizeTrace(parsed, sample);
 }

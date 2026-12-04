@@ -1,7 +1,7 @@
 import { FIGHT_PACING } from "../game-constants";
 import { clamp01 } from "../math";
 import type { EnemyType } from "@/lib/game-data";
-import type { BattleState } from "./types";
+import type { BattleSnapshot } from "./types";
 
 type FightPacingSide = "player" | "enemy";
 
@@ -15,7 +15,7 @@ type FightPacingClockConfig = (typeof FIGHT_PACING.clockByEnemyType)[EnemyType];
 
 const SPAN_EPSILON = 0.001;
 
-export function fightPacingPoolMetrics(state: BattleState): FightPacingPoolMetrics {
+export function fightPacingPoolMetrics(state: BattleSnapshot): FightPacingPoolMetrics {
   const playerMax = Math.max(1, state.playerMaxHealth);
   const playerCurrent = Math.max(0, state.playerHealth);
   const enemyMax = Math.max(1, state.enemyMaxHealth);
@@ -85,14 +85,14 @@ export function fightPacingClockMultiplier(
   return 1 + Math.max(scheduleBonus, backstopBonus);
 }
 
-function fightPacingMultiplier(state: BattleState, side: FightPacingSide): number {
+function fightPacingMultiplier(state: BattleSnapshot, side: FightPacingSide): number {
   const metrics = fightPacingPoolMetrics(state);
   const enemyType = state.currentEnemy.enemyType;
   return fightPacingClockMultiplier(metrics, state.turn, enemyType) * fightPacingComebackMultiplier(side, metrics);
 }
 
 export function paceCombatMagnitude(
-  state: BattleState,
+  state: BattleSnapshot,
   amount: number,
   side: FightPacingSide,
   applyFightPacing = true,
@@ -104,7 +104,7 @@ export function paceCombatMagnitude(
 }
 
 export function paceCombatDamage(
-  state: BattleState,
+  state: BattleSnapshot,
   amount: number,
   side: FightPacingSide,
   applyFightPacing = true,

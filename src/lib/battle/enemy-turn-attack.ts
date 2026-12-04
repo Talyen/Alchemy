@@ -29,6 +29,7 @@ import { writeCombatFlag as setFlag } from "./action-context";
 import { hasEnemyTrait } from "./encounter-trait-state";
 
 interface AbilityResolution extends EnemyAbilityContext {
+  attackStarted: boolean;
   card: BattleCard;
   armedTraps: ReadonlySet<BattleState["pendingTurnStartEffects"][number]>;
 }
@@ -66,6 +67,10 @@ function resolveEnemyEffect(
       );
     }
     case "damage": {
+      if (!context.attackStarted) {
+        context.attackStarted = true;
+        state = recordEnemyAttackAction(state);
+      }
       const traps = state.pendingTurnStartEffects.filter((pulse) => context.armedTraps.has(pulse));
       if (traps.length > 0) {
         state = {
@@ -126,10 +131,11 @@ export function applyEnemyAbility(state: BattleState, card: BattleCard, combatTe
   if (getBattleOutcome(state) !== null) return state;
   const damaging = enemyAbilityDealsDamage(card);
   const armedTraps = new Set(state.pendingTurnStartEffects.filter((pulse) => pulse.trigger === "enemy-attack"));
-  const context = { ...createEnemyAbilityContext(state, damaging), card, armedTraps };
+  const context = { ...createEnemyAbilityContext(state, damaging), card, armedTraps, attackStarted: false };
   let nextState = recordEnemyAbilityUse({ ...state, lastEnemyAbilityId: card.id }, card.id);
-  if (damaging) nextState = recordEnemyAttackAction(nextState);
-  if (damaging) nextState = setFlag(nextState, "enemyAttackDamageReduction", 0);
+  // Reserve the existing reduction so retaliation during the ability can arm the next one.
+  const reservedReduction = damaging ? state.flags.enemyAttackDamageReduction : 0;
+  if (reservedReduction > 0) nextState = setFlag(nextState, "enemyAttackDamageReduction", 0);
   nextState = resolveBattleSequence(
     nextState,
     card.effects,
@@ -138,7 +144,12 @@ export function applyEnemyAbility(state: BattleState, card: BattleCard, combatTe
     { kind: "each-step", settle: resolvePendingBattleReactions },
     "either-defeated",
   );
-  if (!damaging || getBattleOutcome(nextState) !== null) return nextState;
+  if (!context.attackStarted) {
+    return reservedReduction > nextState.flags.enemyAttackDamageReduction
+      ? setFlag(nextState, "enemyAttackDamageReduction", reservedReduction)
+      : nextState;
+  }
+  if (getBattleOutcome(nextState) !== null) return nextState;
   if (context.attackReduction > 0 && !hasEnemyTrait(nextState, "cowardly"))
     nextState = setFlag(
       nextState,

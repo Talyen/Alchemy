@@ -91,3 +91,10 @@ describe("corrupted effects in battle", () => {
     expect(reusable.discard.map((card) => card.id)).toEqual(["health-potion"]);
   });
 });
+
+it("does not offer Smite the Burn damage it already rolls", () => {
+  const secondary = getCorruptionMutationGroups(cardById.smite!).find((group) => group.kind === "secondary")!;
+  const gifts = secondary.mutations.map(({ card }) => card.effects.at(-1));
+  expect(gifts).not.toContainEqual(expect.objectContaining({ kind: "damage", damageType: "burn" }));
+  expect(gifts).toContainEqual(expect.objectContaining({ kind: "damage", damageType: "poison" }));
+});

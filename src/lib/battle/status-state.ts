@@ -18,7 +18,10 @@ export function getPlayerCleanseTargets(statuses: BattleState["playerStatuses"],
   return targets;
 }
 
-export function blockAmountWithForge(state: BattleState, amount: number): number {
+export function blockAmountWithForge(
+  state: Pick<BattleState, "playerStatuses" | "talentEffects">,
+  amount: number,
+): number {
   if (amount <= 0) return amount;
   const forgeBonus = scalePercent(state.playerStatuses.forge, state.talentEffects.forgeBlockPercent);
   return amount + forgeBonus;

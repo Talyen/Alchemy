@@ -159,6 +159,17 @@ describe("platform save backend", () => {
     expect(desktop.steamCloudWrite).toHaveBeenCalledWith("new-recovery", "recovery");
   });
 
+  it("still mirrors recovery when the local desktop write rejects", async () => {
+    const error = new Error("Desktop IPC rejected");
+    const desktop = installDesktopApi({
+      cloudWriteSuccess: true,
+      overrides: { writeSave: vi.fn().mockRejectedValue(error) },
+    });
+    const backend = createDesktopSaveBackend({ cloudSyncEnabled: true });
+    await expect(backend.write(SAVE_RECOVERY_KEY, "new-recovery")).resolves.toEqual({ ok: false, error });
+    expect(desktop.steamCloudWrite).toHaveBeenCalledWith("new-recovery", "recovery");
+  });
+
   it("does not mirror a primary save when the local write fails", async () => {
     const desktop = installDesktopApi({ overrides: { writeSave: vi.fn().mockResolvedValue(false) } });
     await expect(createDesktopSaveBackend({ cloudSyncEnabled: true }).write(SAVE_KEY, "payload")).resolves.toEqual({

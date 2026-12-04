@@ -126,3 +126,16 @@ describe("draw and status interaction regressions", () => {
     },
   );
 });
+
+it("Deep Wounds doubles direct Bleed buildup and leaves Bloodfire's mirrored stacks equal to the Burn hit", () => {
+  const state = patchBattleState({
+    encounterBenefits: ["deep-wounds"],
+    gearEffects: { burnBleedMirrorAndLeech: 1 },
+    rng: () => 0,
+  });
+  const next = applyDamageStatuses(state, { kind: "damage", damageType: "burn", amount: 3 }, 3, []);
+  expect(next.enemyStatuses.burn).toBe(3);
+  expect(next.enemyStatuses.bleed).toBe(3);
+  const direct = applyDamageStatuses(state, { kind: "damage", damageType: "bleed", amount: 3 }, 3, []);
+  expect(direct.enemyStatuses.bleed).toBe(6);
+});

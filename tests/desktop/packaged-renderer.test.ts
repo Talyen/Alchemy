@@ -7,6 +7,7 @@ import path from "node:path";
 import { createPackage } from "@electron/asar";
 import { afterEach, expect, it } from "vitest";
 import {
+  verifyArchiveSecrets,
   verifyDesktopRenderer,
   verifyPackagedRenderer,
   verifyWindowsExecutableArchitecture,
@@ -45,6 +46,21 @@ async function archive(files: Record<string, string>, extraPublicFiles: Record<s
   await createPackage(source, output);
   return { output, source, publicDirectory };
 }
+
+it("detects a split UTF-8 secret and reports the highest-priority match across the archive", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "alchemy-secret-scan-"));
+  directories.push(root);
+  const file = path.join(root, "app.asar");
+  expect(() => verifyArchiveSecrets(file, {})).not.toThrow();
+  const prefix = Buffer.alloc(1024 * 1024 - 1);
+  prefix.write("second-secret");
+  await writeFile(file, Buffer.concat([prefix, Buffer.from("é-first-secret")]));
+  const environment = { SENTRY_AUTH_TOKEN: "é-first-secret", AZURE_CLIENT_SECRET: "second-secret" };
+  expect(() => verifyArchiveSecrets(file, environment)).toThrow("SENTRY_AUTH_TOKEN was embedded");
+  expect(() => verifyArchiveSecrets(file, { ...environment, SENTRY_AUTH_TOKEN: "absent" })).toThrow(
+    "AZURE_CLIENT_SECRET was embedded",
+  );
+});
 
 const desktopHtml =
   '<script type="module" src="./assets/index.js"></script><link rel="stylesheet" href="./assets/index.css">';
