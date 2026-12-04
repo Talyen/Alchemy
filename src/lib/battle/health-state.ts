@@ -179,6 +179,13 @@ export function applyPlayerHealing(state: BattleState, amount: number, allowOver
   return resolvePlayerHealing(state, amount, allowOverhealBlock).state;
 }
 
+export function overflowBlockGain(
+  state: Pick<BattleState, "talentEffects" | "playerStatuses">,
+  excess: number,
+): number {
+  return blockAmountWithForge(state, Math.round(excess * state.talentEffects.overhealToBlockRatio));
+}
+
 export function resolvePlayerHealing(state: BattleState, amount: number, allowOverhealBlock = false) {
   if (isPlayerDefeated(state)) return { state, effective: 0, restored: 0, overflow: 0 };
   amount = effectivePlayerHealingAmount(state, amount);
@@ -196,8 +203,7 @@ export function resolvePlayerHealing(state: BattleState, amount: number, allowOv
     };
   }
   if (allowOverhealBlock && overheal > 0 && nextState.talentEffects.overhealToBlockRatio > 0) {
-    const blockGain = Math.round(overheal * nextState.talentEffects.overhealToBlockRatio);
-    nextState = addPlayerStatus(nextState, "block", blockAmountWithForge(nextState, blockGain));
+    nextState = addPlayerStatus(nextState, "block", overflowBlockGain(nextState, overheal));
   }
   return { state: nextState, effective: amount, restored: actualHeal, overflow: overheal };
 }

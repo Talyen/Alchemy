@@ -1,6 +1,6 @@
 import { PERCENT_DENOMINATOR } from "../game-constants";
 import { applyHitEpilogue, applyIronGuardReward } from "./player-rewards";
-import { emitDamageText } from "./combat-text-events";
+import { emitDamageText, reportEnemyMitigationLoss } from "./combat-text-events";
 import type { BattleState, CombatTextEvent } from "./types";
 import { damageEnemyHealth } from "./health-state";
 import { decayArmorAfterDamage, getEnemyDamageMultiplier, getEnemyDamageVulnerabilityBonus } from "./status-helpers";
@@ -29,7 +29,7 @@ export function dealEnemyScaledDamage(
   const pacedDamage = paceCombatDamage(state, baseDamage + getEnemyDamageVulnerabilityBonus(state), "player");
   const damage = Math.max(0, Math.round(pacedDamage * (options.multiplier ?? 1)));
   const { state: mitigated, remainingDamage: finalDamage, blockAbsorbed } = mitigateDamageToEnemy(state, stat, damage);
-  if (blockAbsorbed > 0) emitDamageText(combatTexts, "enemy", "block", blockAbsorbed);
+  reportEnemyMitigationLoss(state, mitigated, combatTexts, blockAbsorbed);
   if (finalDamage <= 0) return mitigated;
   const hit = damageEnemyHealth(mitigated, finalDamage);
   emitDamageText(combatTexts, "enemy", stat, finalDamage, {

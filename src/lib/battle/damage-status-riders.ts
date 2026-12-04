@@ -137,11 +137,10 @@ function applyBleedStatusRider(
 ): BattleState {
   let nextState = addEnemyStatus(state, "bleed", actualDamage * BLEED_STATUS_MULTIPLIER);
   const bleedAmount = nextState.enemyStatuses.bleed - state.enemyStatuses.bleed;
-  if (actualDamage > 0 && rollBattleChance(nextState.talentEffects.bleedHalveArmorChance, nextState)) {
-    const halved = halveRounded(nextState.enemyMitigation.armor);
-    const removed = nextState.enemyMitigation.armor - halved;
-    if (removed > 0) nextState = removeEnemyArmorWithFeedback(nextState, removed, combatTexts);
-  }
+  const armor = nextState.enemyMitigation.armor;
+  const removed = armor - halveRounded(armor);
+  if (actualDamage > 0 && removed > 0 && rollBattleChance(nextState.talentEffects.bleedHalveArmorChance, nextState))
+    nextState = removeEnemyArmorWithFeedback(nextState, removed, combatTexts);
   // Preserve draw order: the leech chance rolls whenever bleed stacked,
   // even when card lifesteal already guarantees the queue.
   const leechRoll = bleedAmount > 0 && rollBattleChance(nextState.talentEffects.bleedLeechChance, nextState);

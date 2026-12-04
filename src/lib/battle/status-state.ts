@@ -5,7 +5,7 @@ import { harmfulPlayerStatusIds, type EnemyStatusId, type PlayerStatusId } from 
 import { HALF_DIVISOR, LABYRINTH_MODIFIER_CONFIG } from "../game-constants";
 import { getBattleRng, rollPercent } from "@/lib/rng";
 import { scalePercent, halveRounded } from "./amount-helpers";
-import { hasEncounterBenefit, hasEnemyTrait } from "./encounter-trait-state";
+import { getEnemyTraitSet, hasEncounterBenefit } from "./encounter-trait-state";
 import { reduceEnemyArmor } from "./enemy-mitigation-state";
 
 export function getPlayerCleanseTargets(statuses: BattleState["playerStatuses"], amount: number): PlayerStatusId[] {
@@ -82,6 +82,15 @@ export function setPlayerStatus(state: BattleState, status: PlayerStatusId, valu
   };
 }
 
+export function resistedEnemyStatusDelta(
+  state: Pick<BattleState, "currentEnemy">,
+  status: EnemyStatusId,
+  delta: number,
+): number {
+  if (delta <= 0 || (status !== "stun" && status !== "freeze")) return delta;
+  return getEnemyTraitSet(state).has(status === "stun" ? "braced" : "winterborn") ? halveRounded(delta) : delta;
+}
+
 export function addEnemyStatus(
   state: BattleState,
   status: EnemyStatusId,
@@ -101,12 +110,7 @@ export function addEnemyStatus(
           : null;
   if (options.attackBuildup !== false && delta > 0 && benefit && hasEncounterBenefit(state, benefit))
     delta *= LABYRINTH_MODIFIER_CONFIG.double;
-  const traitAdjustedDelta =
-    delta > 0 &&
-    ((status === "stun" && hasEnemyTrait(state, "braced")) ||
-      (status === "freeze" && hasEnemyTrait(state, "winterborn")))
-      ? halveRounded(delta)
-      : delta;
+  const traitAdjustedDelta = resistedEnemyStatusDelta(state, status, delta);
   let nextState = setEnemyStatus(state, status, state.enemyStatuses[status] + traitAdjustedDelta);
 
   if (

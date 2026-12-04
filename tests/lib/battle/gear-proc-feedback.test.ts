@@ -10,6 +10,66 @@ import { expectCombatText } from "../../helpers/battle-assertions";
 import { multiplyText, damageText } from "../../fixtures/combat-text";
 
 describe("visible Gear and encounter procs", () => {
+  it("shows the Block that absorbs a card hit even when no Health is lost", () => {
+    const card = cardById.slash!;
+    const state = regressionBattle({ hand: [card], enemyMitigation: { block: 20 } });
+    const hit = playBattleCardResolved(state, card.id, 0);
+    const spent = state.enemyMitigation.block - hit.state.enemyMitigation.block;
+    expect(spent).toBeGreaterThan(0);
+    expect(hit.state.enemyHealth).toBe(state.enemyHealth);
+    expectCombatText(hit.combatTexts, damageText("enemy", "block", spent, { feedback: "primary" }));
+    expect(hit.combatTexts).not.toContainEqual(expect.objectContaining({ stat: "physical", amount: 0 }));
+  });
+
+  it("shows armor stripped by Sundering Charm even if the hit is fully mitigated", () => {
+    const card = cardById.slash!;
+    const state = regressionBattle({
+      hand: [card],
+      enemyMitigation: { armor: 10 },
+      trinketEffects: { sunderingArmorPiercing: 2 },
+    });
+    const hit = playBattleCardResolved(state, card.id, 0);
+    expect(hit.state.enemyMitigation.armor).toBe(8);
+    expectCombatText(hit.combatTexts, damageText("enemy", "armor", 2, { impact: false }));
+  });
+
+  it("shows the Freeze buildup Shatterbell spends on a blocked Stun hit", () => {
+    const card = cardById.bash!;
+    const state = regressionBattle({
+      hand: [card],
+      enemyStatuses: { freeze: 7 },
+      enemyMitigation: { block: 30 },
+      gearEffects: { stunSpendsFreezeBuildup: 1 },
+    });
+    const hit = playBattleCardResolved(state, card.id, 0);
+    expect(hit.state.enemyStatuses.freeze).toBe(3);
+    expectCombatText(hit.combatTexts, damageText("enemy", "freeze", 4, { impact: false }));
+  });
+
+  it.each([0, 1])("preserves the next Dodge roll when Flay cannot halve %i Armor", (armor) => {
+    const card = cardById.hemorrhage!;
+    const followUp = cardById.slash!;
+    const nextHit = (chance: number) => {
+      const rng = vi
+        .fn(() => 0.91)
+        .mockReturnValueOnce(0.91)
+        .mockReturnValueOnce(0.91)
+        .mockReturnValueOnce(0.01);
+      const state = regressionBattle({
+        hand: [card, followUp],
+        rng,
+        enemyMitigation: { armor },
+        talentEffects: { bleedHalveArmorChance: chance },
+      });
+      const hit = playBattleCardResolved(state, card.id, 0);
+      expect(hit.state.enemyHealth).toBeLessThan(state.enemyHealth);
+      return playBattleCardResolved(hit.state, followUp.id, 0).combatTexts;
+    };
+    const baseline = nextHit(0);
+    expect(baseline).toContainEqual(expect.objectContaining({ stat: "dodge" }));
+    expect(nextHit(20)).toEqual(baseline);
+  });
+
   it("keeps the next battle roll when Corrosive has no enemy Armor to strip", () => {
     const card = cardById["poison-dagger"]!;
     const rollCount = (chance: number) => {

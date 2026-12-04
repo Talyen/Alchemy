@@ -138,7 +138,7 @@ export function useAppAudioEffects({
 interface AppDisplayEffectsOptions {
   displayMode: DisplayMode;
   brightness: number;
-  stageRef: React.RefObject<HTMLDivElement | null>;
+  stageRef: React.RefObject<HTMLElement | null>;
 }
 
 export function useAppDisplayEffects({ displayMode, brightness, stageRef }: AppDisplayEffectsOptions) {

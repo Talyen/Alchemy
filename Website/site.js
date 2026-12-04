@@ -363,6 +363,7 @@ viewer.querySelectorAll("[data-step]").forEach((button) => {
   button.addEventListener("click", () => showShot(current + Number(button.dataset.step)));
 });
 viewer.addEventListener("keydown", (event) => {
+  if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
   if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
     event.preventDefault();
     showShot(current + (event.key === "ArrowRight" ? 1 : -1));

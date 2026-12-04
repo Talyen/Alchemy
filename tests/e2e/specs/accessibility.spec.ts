@@ -17,6 +17,7 @@ async function expectAccessible(page: Page) {
 test("menu and Options have accessible rendered controls", critical, async ({ page }) => {
   const menu = new MenuPage(page);
   await menu.goto();
+  await expect(page.getByRole("main")).toBeVisible();
   await expectAccessible(page);
   await menu.openOptions();
   await expectAccessible(page);

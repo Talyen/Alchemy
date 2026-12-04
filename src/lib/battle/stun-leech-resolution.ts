@@ -18,7 +18,7 @@ import { writeCombatFlag, resolveSecondaryAction } from "./action-context";
 import { recordEnemyAbilityActivation } from "./battle-metrics";
 import { tryTriggerEnemyCc } from "./status-cc";
 import { setEnemyStatus, addEnemyStatus } from "./status-state";
-import { emitEnemyBuildupImmunity } from "./combat-text-events";
+import { emitEnemyBuildupImmunity, reportEnemyMitigationLoss } from "./combat-text-events";
 import { computeCardDamageToEnemy } from "./damage-calc";
 import { applyHitHealth, reportEnemyHitDamage } from "./player-hit-core";
 import {
@@ -292,6 +292,7 @@ export function resolveStunFollowUpHit(
     if (amount <= 0 || current.enemyHealth <= 0) return current;
     const effect = { kind: "damage" as const, damageType: "stun" as const, amount };
     const { nextState: afterMods, modifiedDamage, critical } = computeCardDamageToEnemy(current, effect);
+    reportEnemyMitigationLoss(current, afterMods, combatTexts);
     const hit = applyHitHealth(afterMods, modifiedDamage, current, critical);
     const decayed = decayArmorAfterDamage(hit.state, modifiedDamage, "enemy", combatTexts);
     emitEnemyBuildupImmunity(decayed, "stun", modifiedDamage, combatTexts);

@@ -11,7 +11,7 @@ import type { BattleCard, BattleCardEffect } from "@/lib/game-data";
 import { CRACKED_HALO_DAMAGE_BONUS, UNIQUE_GEAR_COMBAT } from "../game-constants";
 import { addGoldWithCombatText } from "./player-rewards";
 import { addEnemyStatus } from "./status-state";
-import { emitStatusText } from "./combat-text-events";
+import { emitDamageText, emitStatusText, reportEnemyMitigationLoss } from "./combat-text-events";
 import { computeCardAttackPower, computeCardDamageToEnemy, kingbreakerArmorDamage } from "./damage-calc";
 import { computeBaseDamage } from "./player-damage-base";
 import { resolvePlayerHit } from "./hit-resolution";
@@ -323,6 +323,15 @@ export function dealDamageToEnemy(
     "random",
     beforePurge,
   );
+  reportEnemyMitigationLoss(
+    hitState,
+    nextState,
+    combatTexts,
+    blockAbsorbed,
+    modifiedDamage === 0 ? context?.feedback : undefined,
+  );
+  const spentFreeze = hitState.enemyStatuses.freeze - nextState.enemyStatuses.freeze;
+  if (spentFreeze > 0) emitDamageText(combatTexts, "enemy", "freeze", spentFreeze, { impact: false });
   const viper =
     context?.origin === "played-card" &&
     packet.damageType === "physical" &&

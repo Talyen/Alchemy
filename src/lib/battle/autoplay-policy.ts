@@ -1,9 +1,9 @@
 import { applyPersistentDamageReduction, scaleReceivedPlayerDamage } from "./damage-modifiers";
 import { getEnemyTraitSet } from "./encounter-trait-state";
-import { isStunFreezeBuildupBlocked } from "./crowd-control-policy";
+import { isCcControlled, isStunFreezeBuildupBlocked } from "./crowd-control-policy";
 import { retainedPlayerBlock, poisonStacksLostToDecay } from "./status-helpers";
 import { canDrawKeywordCard } from "./draw";
-import { phoenixFeatherRevivalHealth } from "./health-state";
+import { effectivePlayerHealingAmount, overflowBlockGain, phoenixFeatherRevivalHealth } from "./health-state";
 import { projectEnemyDotDamage } from "./dot-resolve";
 import { scoreAvailableReactions } from "./reaction-score";
 import { resolveConditionalCardDamage } from "./conditional-card-damage";
@@ -19,7 +19,12 @@ import {
 } from "@/lib/game-data";
 import { getPlayerDodgeChance } from "./dodge";
 import { paceCombatMagnitude } from "./fight-pacing";
-import { blockAmountWithForge, playerStatusDelta, getPlayerCleanseTargets } from "./status-state";
+import {
+  blockAmountWithForge,
+  playerStatusDelta,
+  getPlayerCleanseTargets,
+  resistedEnemyStatusDelta,
+} from "./status-state";
 import { getEnemyPurgeTargets } from "./enemy-purge";
 import { halveRounded } from "./amount-helpers";
 import { getAttackAmountWithForge, getForgeBonusForDamage } from "./player-damage-base";
@@ -114,8 +119,12 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaAfterP
     }
     case "player-status":
       return playerStatusDefense(effect, state) * AUTOPLAY_EFFECT_SCORE.defense;
-    case "heal":
-      return Math.min(effect.amount, Math.max(0, state.playerMaxHealth - state.playerHealth));
+    case "heal": {
+      const amount = effectivePlayerHealingAmount(state, effect.amount);
+      const restored = Math.min(amount, Math.max(0, state.playerMaxHealth - state.playerHealth));
+      const block = playerStatusDelta(state, "block", overflowBlockGain(state, amount - restored));
+      return restored + block * AUTOPLAY_EFFECT_SCORE.defense;
+    }
     case "remove-harmful-status": {
       const targets = getPlayerCleanseTargets(state.playerStatuses, effect.removeAll ? Infinity : (effect.amount ?? 0));
       return targets.length * AUTOPLAY_EFFECT_SCORE.cleanse;
@@ -153,7 +162,7 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaAfterP
         return 0;
       const current = state.enemyStatuses[effect.status] ?? 0;
       // Mirror the live pipeline's nearest-integer rounding so close picks agree.
-      return current > 0 ? Math.round((effect.factor - 1) * current) : 0;
+      return resistedEnemyStatusDelta(state, effect.status, Math.round((effect.factor - 1) * current));
     }
     case "remove-enemy-armor":
       if (effect.ifEnemyFrozen && state.enemyCC.freezeSkipTurns <= 0) return 0;
@@ -198,7 +207,7 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaAfterP
       return threatened ? AUTOPLAY_EFFECT_SCORE.cleanse : 0;
     }
     case "trap-enemy-attack":
-      return effect.amount * 0.6;
+      return isCcControlled(state.enemyCC) ? 0 : effect.amount * 0.6;
     case "preserve-enemy-poison":
       return state.flags.preserveEnemyPoison ? 0 : poisonStacksLostToDecay(state);
     case "transfer-burn":
@@ -320,7 +329,14 @@ export function getImmediateDamage(card: BattleCard, state?: BattleSnapshot): nu
 }
 
 export function getImmediateDefense(card: BattleCard, state?: BattleSnapshot): number {
-  return state ? sumImmediateEffects(card.effects, state, accumulateDefense) : nominalCardValue(card.effects).defense;
+  if (!state) return nominalCardValue(card.effects).defense;
+  return sumImmediateEffects(card.effects, state, (total, effect, current) => {
+    if (effect.kind === "keep-block") {
+      const remainingMana = current.mana - computeCardPayment(current, card).manaCost;
+      return total + scoreEffect(effect, current, remainingMana);
+    }
+    return accumulateDefense(total, effect, current);
+  });
 }
 
 export function getEffectiveDamageScore(card: BattleCard, state: BattleSnapshot): number {

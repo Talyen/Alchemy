@@ -31,6 +31,7 @@ import { addForgeToPlayer, applyIronGuardReward } from "./status-player";
 import type { BattleState, CombatTextEvent } from "./types";
 import { applyWardbreakerPurge } from "./enemy-purge";
 import { drawKeywordCard } from "./draw";
+import { reportEnemyMitigationLoss } from "./combat-text-events";
 import { isPlayerDefeated } from "./battle-outcome";
 
 type SettleHitReactions = (state: BattleState, combatTexts: CombatTextEvent[]) => BattleState;
@@ -58,6 +59,7 @@ export function resolvePlayerHit(
 
 function resolveReflectedHolyHit(state: BattleState, blockLost: number, combatTexts: CombatTextEvent[]): BattleState {
   const { state: mitigated, remainingDamage } = computeReflectedHolyDamageToEnemy(state, blockLost);
+  reportEnemyMitigationLoss(state, mitigated, combatTexts);
   if (remainingDamage <= 0) return mitigated;
   // Capture statuses before damage riders can modify them so status-conditional
   // kill rewards (e.g. healOnBurnEnemyDefeated) evaluate against the pre-hit state,

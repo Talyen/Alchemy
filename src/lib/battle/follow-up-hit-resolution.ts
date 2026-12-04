@@ -1,3 +1,4 @@
+import { reportEnemyMitigationLoss } from "./combat-text-events";
 import { isPlayerDefeated } from "./battle-outcome";
 import { applyBlockReward } from "./player-rewards";
 import { rollBattleChance } from "./chance-roll";
@@ -64,11 +65,13 @@ function resolveDerivedFollowUp(
   let critical = false;
   if (isPlayer) {
     const mods = computeCardDamageToEnemy(state, effect);
+    reportEnemyMitigationLoss(state, mods.nextState, combatTexts, mods.blockAbsorbed);
     base = mods.nextState;
     resolved = mods.modifiedDamage;
     critical = mods.critical;
   } else {
     const blocked = computeTalentDamageToEnemy(state, damageType, amount, request.source);
+    reportEnemyMitigationLoss(state, blocked.state, combatTexts);
     if (blocked.remainingDamage <= 0) return blocked.state;
     base = blocked.state;
     resolved = blocked.remainingDamage;

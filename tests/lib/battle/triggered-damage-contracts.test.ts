@@ -87,7 +87,11 @@ describe("triggered damage contracts", () => {
     const hit = dealEnemyScaledDamage(state, 9, "physical", texts);
     expect(hit.enemyHealth).toBe(state.enemyHealth - 4);
     expect(hit.enemyMitigation).toMatchObject({ block: 0, armor: 1 });
-    expect(texts).toMatchObject([damageText("enemy", "block", 3), damageText("enemy", "physical", 4)]);
+    expect(texts).toMatchObject([
+      damageText("enemy", "block", 3),
+      damageText("enemy", "armor", 2, { impact: false }),
+      damageText("enemy", "physical", 4),
+    ]);
   });
 
   it("Bleeding Out scales natural and projected Bleed ticks without increasing stacks", () => {

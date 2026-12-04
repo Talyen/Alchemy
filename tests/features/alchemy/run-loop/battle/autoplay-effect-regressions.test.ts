@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { canPlayCard } from "@/lib/battle";
+import { endPlayerTurn } from "@/lib/battle/enemy-turn";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { cardById, companionLibrary, defaultCompanionBondLevels } from "@/lib/game-data";
 import { findBestPlayableHandCard } from "@/features/alchemy/run-loop/battle/playable-hand";
@@ -18,6 +19,49 @@ function readyBattle(patch: Parameters<typeof patchBattleState>[0]) {
 }
 
 describe("autoplay effect regressions", () => {
+  it("preserves a large Block stack with Stand Firm at low Health", () => {
+    const state = readyBattle({
+      playerHealth: 10,
+      playerStatuses: { block: 20 },
+      hand: [cardById["stand-firm"]!, cardById["health-potion"]!],
+    });
+    expect(findBestPlayableHandCard(state)?.card.id).toBe("stand-firm");
+    expect(playBattleCardResolved(state, "stand-firm", 0).state.flags.keepBlock).toBe(true);
+  });
+
+  it("uses Overflow healing for Block at full Health", () => {
+    const state = readyBattle({
+      talentEffects: { overhealToBlockRatio: 0.25 },
+      hand: [cardById["health-potion"]!, cardById["fire-arrow"]!],
+    });
+    expect(playBattleCardResolved(state, "health-potion", 0).state.playerStatuses.block).toBe(2);
+    expect(findBestPlayableHandCard(state)?.card.id).toBe("health-potion");
+  });
+
+  it("saves Poison Trap while the enemy must skip its turn", () => {
+    const hand = [cardById["poison-trap"]!, cardById["fire-arrow"]!];
+    expect(findBestPlayableHandCard(readyBattle({ hand }))?.card.id).toBe("poison-trap");
+    const state = readyBattle({ hand, enemyCC: { stunSkipTurns: 1 } });
+    expect(findBestPlayableHandCard(state)?.card.id).toBe("fire-arrow");
+    const trapped = playBattleCardResolved(state, "poison-trap", 0).state;
+    const turn = endPlayerTurn(trapped);
+    expect(turn.kind).toBe("skipped");
+    expect(turn.state.enemyStatuses.poison).toBe(0);
+    expect(turn.state.pendingTurnStartEffects).toHaveLength(0);
+  });
+
+  it("accounts for Winterborn resisting Cold Snap's Freeze multiplication", () => {
+    const attack = cardById["lightning-bolt"]!;
+    const state = readyBattle({
+      hand: [cardById["cold-snap"]!, attack],
+      enemyStatuses: { freeze: 4 },
+      enemyMitigation: { block: 1 },
+      currentEnemy: { traits: [{ id: "winterborn", title: "Winterborn", description: "" }] },
+    });
+    expect(playBattleCardResolved(state, "cold-snap", 0).state.enemyStatuses.freeze).toBe(6);
+    expect(findBestPlayableHandCard(state)?.card.id).toBe(attack.id);
+  });
+
   it("chooses Exorcism's stored Burn damage over a weaker attack", () => {
     const state = readyBattle({ playerStatuses: { burn: 8 }, hand: [cardById.slash!, cardById.exorcism!] });
     const pick = findBestPlayableHandCard(state)!;

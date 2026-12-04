@@ -21,6 +21,24 @@ export const emitStatusText = numericText("status");
 export const emitHealText = numericText("heal");
 export const emitMultiplyText = numericText("multiply");
 
+/** Compare only the mitigation step, before ordinary Armor decay or on-hit rewards. */
+export function reportEnemyMitigationLoss(
+  before: BattleState,
+  after: BattleState,
+  texts: CombatTextEvent[],
+  absorbedDamage?: number,
+  blockFeedback?: CombatTextEvent["feedback"],
+): void {
+  const block = before.enemyMitigation.block - after.enemyMitigation.block;
+  if (block > 0)
+    emitDamageText(texts, "enemy", "block", block, {
+      ...(absorbedDamage !== undefined && absorbedDamage !== block ? { absorbedDamage } : {}),
+      ...(blockFeedback ? { feedback: blockFeedback } : {}),
+    });
+  const armor = before.enemyMitigation.armor - after.enemyMitigation.armor;
+  if (armor > 0) emitDamageText(texts, "enemy", "armor", armor, { impact: false });
+}
+
 export function emitNoticeText(
   texts: CombatTextEvent[],
   target: NoticeText["target"],

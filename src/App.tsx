@@ -83,7 +83,7 @@ function AppMainContent({
   tooltipBlocked,
   gameMenu,
 }: {
-  vrStageRef: React.RefObject<HTMLDivElement | null>;
+  vrStageRef: React.RefObject<HTMLElement | null>;
   stagePixelRatio: number;
   stageStyle: React.CSSProperties;
   aspectMode: "standard" | "narrow" | "ultrawide";
@@ -215,7 +215,7 @@ function AppMainContent({
 
   return (
     <>
-      <div
+      <main
         ref={vrStageRef}
         data-testid="vr-stage"
         data-run-phase={runPhase}
@@ -260,7 +260,7 @@ function AppMainContent({
           className="pointer-events-none absolute inset-0 z-[90] bg-black"
           style={{ opacity: Math.max(0, 1 - brightness / 100) }}
         />
-      </div>
+      </main>
       <GameMenuOverlay
         gameMenuOpen={gameMenu.gameMenuOpen}
         anchorRect={gameMenu.menuAnchorRect}
@@ -276,7 +276,7 @@ function AppMainContent({
 function AppInner({ displayLayout }: { displayLayout: ReturnType<typeof useVirtualResolution> }) {
   const i18n = useGameTranslation();
   const settings = useAppSettings();
-  const vrStageRef = useRef<HTMLDivElement>(null);
+  const vrStageRef = useRef<HTMLElement>(null);
   const { frameStyle, stageStyle, tooltipStyle, aspectMode, stagePixelRatio } = displayLayout;
   useAppDisplayEffects({
     displayMode: settings.displayMode,
