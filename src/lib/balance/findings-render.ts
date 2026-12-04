@@ -108,12 +108,13 @@ export function renderBalanceFindingsJson(
   findings: BalanceFindingsReport,
   model: BalanceReportModel,
   options: ReportRunOptions,
+  matrixPath = "balance-full/matrix.json",
 ): string {
   return stringifyReportJson({
     agentNotice:
       options.mode === "quick"
         ? "Quick sampling is exploratory. Confirm small-cell findings with balance:sim:full before tuning. The full matrix is drill-down only."
-        : "Read this findings file only. The full matrix is reports/balance-full/ and is drill-down only.",
+        : `Use ${matrixPath} for the full matrix behind these findings.`,
     meta: model.meta,
     options,
     bands: {
