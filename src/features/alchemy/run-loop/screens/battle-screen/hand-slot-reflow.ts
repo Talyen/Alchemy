@@ -11,10 +11,14 @@ export function playHandSlotReflows(reflows: readonly HandSlotReflow[], duration
   // otherwise alternates layout reads and style writes once per card.
   const poses = reflows.map(({ artwork, deltaX }) => {
     const slot = artwork.parentElement;
-    const scale = slot && slot.offsetWidth > 0 ? slot.getBoundingClientRect().width / slot.offsetWidth : 1;
+    if (!slot) return { artwork, offsetX: deltaX };
+    const slotWidth = slot.offsetWidth;
+    const slotRect = slot.getBoundingClientRect();
+    const scale = slotWidth > 0 ? slotRect.width / slotWidth : 1;
     // Layout centers exclude the artwork's unfinished reflow. Carry that visible
     // displacement forward when another play or draw changes the hand mid-motion.
-    const remainingX = slot ? (getElementCenterX(artwork) - getElementCenterX(slot)) / scale : 0;
+    const slotCenter = slotRect.left + slotRect.width / 2;
+    const remainingX = (getElementCenterX(artwork) - slotCenter) / scale;
     const offsetX = deltaX / scale + remainingX;
     return { artwork, offsetX };
   });

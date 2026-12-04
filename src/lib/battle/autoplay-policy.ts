@@ -335,7 +335,7 @@ export function getEffectiveDamageScore(card: BattleCard, state: BattleSnapshot)
   const manaAfterPayment = state.mana - manaCost;
   return (
     scoreEffects(card.effects, withPaidThorns(paid, additional), manaAfterPayment) +
-    scoreAvailableReactions(card, { ...paid, mana: manaAfterPayment }, state.mana)
+    scoreAvailableReactions(card, paid, state.mana, manaAfterPayment)
   );
 }
 

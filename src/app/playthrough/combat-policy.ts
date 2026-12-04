@@ -53,22 +53,27 @@ export function scoreCombatCards(
         return getEffectiveDamageScore(card, state);
     }
   });
-  if (!modern || policy === "random-playable") return scores;
-  const bestAttack = Math.max(0, ...cards.map((card, index) => (isAttackCard(card) ? scores[index]! : 0)));
+  // Keep emergency defense at full priority for the first two defensive turns.
+  if (
+    !modern ||
+    policy === "random-playable" ||
+    !(state.mana > 0 && (state.playerHealth > state.playerMaxHealth / HALF_DIVISOR || defenseOnlyTurns >= 2))
+  )
+    return scores;
+  const bestAttack = cards.reduce(
+    (best, card, index) => (isAttackCard(card) ? Math.max(best, scores[index]!) : best),
+    0,
+  );
   if (bestAttack <= 0) return scores;
-  return scores.map((score, index) => {
+  const defenseCap = bestAttack / HALF_DIVISOR;
+  scores.forEach((score, index) => {
+    if (score <= defenseCap) return;
     const card = cards[index]!;
-    if (isAttackCard(card) || getImmediateDefense(card, state) <= 0) return score;
-    const spendsAllMana =
-      state.mana > 0 &&
-      (convertsManaToDefense(card.effects) || computeCardPayment(state, card).manaCost === state.mana);
-    // Emergency defense keeps its original priority for two defensive turns.
-    // Afterwards an available attack must receive a turn, even if the pure
-    // defense's nominal grant keeps growing with the Mana pool.
-    return spendsAllMana && (state.playerHealth > state.playerMaxHealth / HALF_DIVISOR || defenseOnlyTurns >= 2)
-      ? Math.min(score, bestAttack / HALF_DIVISOR)
-      : score;
+    if (isAttackCard(card) || getImmediateDefense(card, state) <= 0) return;
+    if (convertsManaToDefense(card.effects) || computeCardPayment(state, card).manaCost === state.mana)
+      scores[index] = Math.min(score, defenseCap);
   });
+  return scores;
 }
 
 /** Actor-local history advances only after committed commands, never on observation. */

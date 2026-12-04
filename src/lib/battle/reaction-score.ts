@@ -359,20 +359,25 @@ function projectEffects(
   return paths;
 }
 
-export function scoreAvailableReactions(card: BattleCard, snapshot: BattleSnapshot, manaAtStart?: number): number {
+export function scoreAvailableReactions(
+  card: BattleCard,
+  snapshot: BattleSnapshot,
+  manaAtStart = snapshot.mana,
+  manaAfterPayment = snapshot.mana,
+): number {
   // Only hits can earn a reaction payoff; utility keeps its separate nominal score.
   if (!visitBattleCardEffects(card.effects, (effect) => isAttackEffect(effect) || effect.kind === "companion-action"))
     return 0;
   const playTwice = snapshot.flags.playNextCardTwice;
-  const initial = playTwice ? { ...snapshot, flags: { ...snapshot.flags, playNextCardTwice: false } } : snapshot;
-  let paths = projectEffects(
-    [{ state: { ...initial, rng: unexpectedScoringRoll }, score: 0, probability: 1 }],
-    card,
-    card.effects,
-    manaAtStart ?? snapshot.mana,
-  );
+  const initial = {
+    ...snapshot,
+    mana: manaAfterPayment,
+    flags: playTwice ? { ...snapshot.flags, playNextCardTwice: false } : snapshot.flags,
+    rng: unexpectedScoringRoll,
+  };
+  let paths = projectEffects([{ state: initial, score: 0, probability: 1 }], card, card.effects, manaAtStart);
   if (playTwice) {
-    paths = projectEffects(paths, { ...card, consume: false }, card.effects, manaAtStart ?? snapshot.mana);
+    paths = projectEffects(paths, { ...card, consume: false }, card.effects, manaAtStart);
   }
   return paths.reduce((sum, path) => sum + path.score * path.probability, 0);
 }

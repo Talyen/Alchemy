@@ -204,10 +204,7 @@ function resolveCardPlay(
   const enemyWasAlive = state.enemyHealth > 0;
   // An Emergency Wish is a nested action; its retaliation precedes the interrupted hit's healing.
   const previousEmptyDraw = state.onEmptyDraw;
-  state = {
-    ...state,
-    onEmptyDraw: previousEmptyDraw ?? resolveEmptyDraw,
-  };
+  if (!previousEmptyDraw) state = { ...state, onEmptyDraw: resolveEmptyDraw };
 
   const freeMana =
     payment.effectiveCost > 0 &&
@@ -219,19 +216,19 @@ function resolveCardPlay(
 
   const existingPlayTwice = readCombatFlag(costState, "playNextCardTwice");
   const playTwice = existingPlayTwice || shouldElementalTalentRepeat(costState, card);
-  const prepared = prepareUniqueCardPlay(costState, card, manaSpent, index);
-  const paymentState = {
-    ...prepared.state,
-    playerStatuses: {
-      ...prepared.state.playerStatuses,
-      block: Math.max(0, prepared.state.playerStatuses.block - blockCost),
-    },
-  };
+  const prepared = prepareUniqueCardPlay(costState, card, manaSpent, index, previousEmptyDraw !== undefined);
+  const paymentState = prepared.state;
+  const block = Math.max(0, paymentState.playerStatuses.block - blockCost);
   if (blockCost > 0) emitDamageText(combatTexts, "player", "block", blockCost, { impact: false });
   let stripped: BattleState = {
     ...paymentState,
     hand: paymentState.hand.filter((_, handIndex) => handIndex !== index),
-    flags: { ...paymentState.flags, playNextCardTwice: false },
+    playerStatuses: Object.is(block, paymentState.playerStatuses.block)
+      ? paymentState.playerStatuses
+      : { ...paymentState.playerStatuses, block },
+    flags: paymentState.flags.playNextCardTwice
+      ? { ...paymentState.flags, playNextCardTwice: false }
+      : paymentState.flags,
     cardsPlayedThisTurn: Math.min(Number.MAX_SAFE_INTEGER, paymentState.cardsPlayedThisTurn + 1),
     mana: paymentState.mana - manaSpent,
   };
@@ -245,7 +242,7 @@ function resolveCardPlay(
     playTwice,
     guaranteedCrit: prepared.critical,
     lastArcheryDamagePercent: prepared.lastArcheryDamagePercent,
-    damageEffects: prepared.damageEffects,
+    ...(prepared.damageEffects && { damageEffects: prepared.damageEffects }),
     manaAtStart: paymentState.mana,
     ...(payment.additional?.resource === "thorns" ? { thornsPaid: payment.additional.amount } : {}),
   });
