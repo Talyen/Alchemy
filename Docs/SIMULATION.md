@@ -326,10 +326,13 @@ Replay uses recorded actions, canonical state hashes, command revisions, run RNG
 in save/checkpoint data, deterministic ID/clock inputs, and code/content identity
 (including untracked source and local edits). Changed code is explicitly labeled
 a regression experiment. The runner preserves an attempted action before calling
-it and does not retry a post-commit failure. A killed worker retains its initial
-checkpoint and full journal suffix. Journals stop at their evidence budget rather
-than discarding reproduction history. Save snapshots and journals contain game
-state; use the bundle matching the source revision for exact reproduction.
+it and does not retry a post-commit failure. If a worker stops, its bundle retains the
+starting snapshot when available and the consecutive journal entries up to the
+first damaged record. An action can end with just its attempt if execution was
+interrupted. A partial starting snapshot leaves the seed marked incomplete and
+the batch continues. Journals stop at their evidence budget. Save snapshots and
+journals contain game state. Use the bundle matching the source revision for
+exact reproduction.
 
 JSON and HTML share career outcomes, reached choice counts, economy samples,
 combat records and maxima, bounded run/deck keyword snapshots, battle-start and

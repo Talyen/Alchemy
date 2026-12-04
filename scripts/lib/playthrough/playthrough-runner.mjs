@@ -44,6 +44,32 @@ export function parsePlaythroughArgs(args = process.argv.slice(2)) {
   return options;
 }
 
+// A killed worker may leave its last JSON write unfinished.
+function parseWorkerEvidence(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+function readJournalPrefix(path) {
+  const entries = [];
+  if (!existsSync(path)) return entries;
+  for (const line of readFileSync(path, "utf8").trimEnd().split("\n")) {
+    if (!line) break;
+    const entry = parseWorkerEvidence(line);
+    // The worker writes an attempt, then updates the same step after execution.
+    if (entry?.step === entries.length || (entries.length > 0 && entry?.step === entries.length - 1)) {
+      entries[entry.step] = entry;
+    } else {
+      console.error("Interrupted journal record; preserving the complete replay prefix.");
+      break;
+    }
+  }
+  return entries;
+}
+
 export async function runPlaythrough(options = parsePlaythroughArgs()) {
   const {
     bundle: bundlePath,
@@ -169,30 +195,19 @@ export async function runPlaythrough(options = parsePlaythroughArgs()) {
     );
     if (child.status !== 0) {
       const error = child.output.slice(-4000) || `Playthrough worker exited with ${child.status ?? "no exit code"}`;
-      const attempts = existsSync(journal)
-        ? readFileSync(journal, "utf8")
-            .trim()
-            .split("\n")
-            .filter(Boolean)
-            .flatMap((line) => {
-              try {
-                return [JSON.parse(line)];
-              } catch {
-                console.error("Interrupted journal record; preserving the complete replay prefix.");
-                return [];
-              }
-            })
-        : [];
-      const entries = [...new Map(attempts.map((entry) => [entry.step, entry])).values()];
-      const start = existsSync(`${output}.start`)
-        ? JSON.parse(readFileSync(`${output}.start`, "utf8"))
-        : { version: 1, config };
-      const failure = { ...start, codeIdentity, status: "incomplete", error, journal: entries };
+      const start = existsSync(`${output}.start`) ? parseWorkerEvidence(readFileSync(`${output}.start`, "utf8")) : null;
+      const failure = {
+        ...(start ?? { version: 1, config }),
+        codeIdentity,
+        status: "incomplete",
+        error,
+        journal: readJournalPrefix(journal),
+      };
       writeFileSync(output, JSON.stringify(failure, null, 2));
       results.push(failure);
-      console.error(
-        `INCOMPLETE seed=${config.seed}: ${error}\nReplay: npm run balance:playthrough:replay -- --bundle ${output}`,
-      );
+      console.error(`INCOMPLETE seed=${config.seed}: ${error}`);
+      if (start) console.error(`Replay: npm run balance:playthrough:replay -- --bundle ${output}`);
+      else console.error("Worker stopped before recording a complete starting snapshot.");
     } else {
       const result = JSON.parse(readFileSync(output, "utf8"));
       result.codeIdentity = codeIdentity;
