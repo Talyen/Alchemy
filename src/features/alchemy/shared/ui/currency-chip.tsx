@@ -41,7 +41,7 @@ export function CurrencyChip({
   onSelect?: () => void;
 }) {
   const i18n = useGameTranslation();
-  const { triggerRef, visible, onMouseEnter, onMouseLeave, onFocusCapture, onBlurCapture } = useHoverVisible();
+  const { triggerRef, visible, hoverProps } = useHoverVisible();
   const countToken = useChangeToken(count);
   const name = ariaLabel ?? i18n.displayText(currency.displayName);
   const label = onSelect
@@ -67,13 +67,7 @@ export function CurrencyChip({
     </>
   );
   return (
-    <div
-      ref={triggerRef}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-      onFocusCapture={onFocusCapture}
-      onBlurCapture={onBlurCapture}
-    >
+    <div ref={triggerRef} {...hoverProps}>
       <PortaledTooltip triggerRef={triggerRef} visible={visible} className="armory-inventory-tooltip !shadow-none">
         <TooltipHeader>{i18n.displayText(currency.displayName)}</TooltipHeader>
         <TooltipBody>

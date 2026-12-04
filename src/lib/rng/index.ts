@@ -185,29 +185,46 @@ export function pickRandom<T>(items: readonly T[], rng: Rng): T | undefined {
   return items[rngInt(rng, items.length)];
 }
 
-/** Half-open weighted buckets in item order; empty or all-zero pools do not draw. */
-export function pickWeighted<T>(items: readonly T[], weightOf: (item: T) => number, rng: Rng): T | undefined {
-  const weights = items.map(weightOf);
+function totalWeight(weights: readonly number[]): number {
   let total = 0;
-  let lastPositiveIndex = -1;
-  for (let index = 0; index < weights.length; index++) {
-    const weight = weights[index]!;
+  for (const weight of weights) {
     if (!Number.isFinite(weight) || weight < 0) throw new Error("pickWeighted requires finite non-negative weights");
     total += weight;
-    if (weight > 0) lastPositiveIndex = index;
   }
   if (!Number.isFinite(total)) throw new Error("pickWeighted requires a finite total weight");
-  if (lastPositiveIndex < 0) return undefined;
+  return total;
+}
 
+function drawWeighted<T>(items: readonly T[], weights: readonly number[], total: number, rng: Rng): T | undefined {
+  if (total === 0) return undefined;
   let remaining = assertDraw(rng()) * total;
+  let lastPositiveIndex = -1;
   for (let index = 0; index < weights.length; index++) {
     const weight = weights[index]!;
     if (weight === 0) continue;
     remaining -= weight;
     if (remaining < 0) return items[index];
+    lastPositiveIndex = index;
   }
   // Floating-point subtraction can exhaust the buckets; never select a zero-weight tail.
   return items[lastPositiveIndex];
+}
+
+/** Half-open weighted buckets in item order; empty or all-zero pools do not draw. */
+export function pickWeighted<T>(items: readonly T[], weightOf: (item: T) => number, rng: Rng): T | undefined {
+  const weights = items.map(weightOf);
+  return drawWeighted(items, weights, totalWeight(weights), rng);
+}
+
+/** Snapshot a fixed distribution once for repeated draws. */
+export function prepareWeightedPicker<T>(
+  items: readonly T[],
+  weightOf: (item: T) => number,
+): (rng: Rng) => T | undefined {
+  const choices = items.slice();
+  const weights = choices.map(weightOf);
+  const total = totalWeight(weights);
+  return (rng) => drawWeighted(choices, weights, total, rng);
 }
 
 /** Sample without replacement while skipping excluded keys (e.g. owned or currently shown items). */

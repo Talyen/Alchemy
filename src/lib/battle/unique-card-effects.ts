@@ -25,7 +25,13 @@ export function repeatUniqueCardDamage(
   );
 }
 
-export function prepareUniqueCardPlay(state: BattleState, card: BattleCard, manaSpent: number, handIndex: number) {
+export function prepareUniqueCardPlay(
+  state: BattleState,
+  card: BattleCard,
+  manaSpent: number,
+  handIndex: number,
+  hasCustomEmptyDraw: boolean,
+) {
   const gear = state.gearEffects;
   const unique = state.uniqueGear;
   const archery = (gear.archeryDodgeAndDraw > 0 || gear.recoverLastArcheryCard > 0) && cardHasKeyword(card, "archery");
@@ -52,11 +58,14 @@ export function prepareUniqueCardPlay(state: BattleState, card: BattleCard, mana
     !state.hand.some((candidate, index) => index !== handIndex && cardHasKeyword(candidate, "archery"))
       ? gear.lastArcheryDamagePercent
       : 0;
-  const damageEffects: Array<Extract<BattleCardEffect, { kind: "damage" }>> = [];
+  const repeatCount = Number(everkeen) + Number(finalSpark);
+  // A custom draw handler can replace gear effects before the final echo check.
+  const damageEffects: Array<Extract<BattleCardEffect, { kind: "damage" }>> | undefined =
+    repeatCount > 0 || gear.archeryEchoNextTurn > 0 || hasCustomEmptyDraw ? [] : undefined;
   return {
     damageEffects,
     lastArcheryDamagePercent,
-    repeatCount: Number(everkeen) + Number(finalSpark),
+    repeatCount,
     critical,
     state: uniqueChanged
       ? {
@@ -80,6 +89,7 @@ export function finishUniqueCardDamage(
   prepared: ReturnType<typeof prepareUniqueCardPlay>,
   combatTexts: CombatTextEvent[],
 ): BattleState {
+  if (!prepared.damageEffects) return state;
   const echo =
     state.gearEffects.archeryEchoNextTurn > 0 && prepared.damageEffects.length > 0 && cardHasKeyword(card, "archery");
   if (!echo && prepared.repeatCount === 0) return state;

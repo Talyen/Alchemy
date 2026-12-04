@@ -4,16 +4,20 @@ import { shuffle } from "@/lib/rng";
 import { doublePotionPotency } from "./potion-scaling";
 import type { EncounterRewardTraitId } from "../content-systems/encounter-traits";
 
-export { strengthenPotion } from "./potion-scaling";
+export { preparePotionDistillation, strengthenPotion } from "./potion-scaling";
 
 export type BrewOperation =
   | { kind: "new"; offerIndex: number }
   | { kind: "combine"; indices: [number, number] }
   | { kind: "strengthen"; index: number };
-export function getCampfireBrewKind(deck: readonly BattleCard[]): "new" | "combine" {
+export function hasPotionPair(deck: readonly BattleCard[]): boolean {
   let potions = 0;
-  for (const card of deck) if (isPotionCard(card) && ++potions === 2) return "combine";
-  return "new";
+  for (const card of deck) if (isPotionCard(card) && ++potions === 2) return true;
+  return false;
+}
+
+export function getCampfireBrewKind(deck: readonly BattleCard[]): "new" | "combine" {
+  return hasPotionPair(deck) ? "combine" : "new";
 }
 
 const DEFENSIVE_POTION_IDS: ReadonlySet<string> = new Set(["health-potion", "stoneskin-potion", "panacea-potion"]);

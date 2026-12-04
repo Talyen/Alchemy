@@ -6,19 +6,17 @@ import * as materialRewards from "@/lib/homestead/material-rewards";
 describe("materials balance report", () => {
   afterEach(() => vi.restoreAllMocks());
   it("reports every progression band and encounter type through the live loot policy, averaging every material", () => {
-    const loot = vi.spyOn(materialRewards, "getCombatMaterialLoot");
+    const loot = vi.spyOn(materialRewards, "accumulateCombatMaterialLoot");
     let sample = 0;
-    loot.mockImplementation((type) => {
+    loot.mockImplementation((totals, type) => {
       const amount = (sample++ % 2) + (type === "boss" ? 3 : 1);
-      return {
-        wood: amount,
-        stone: amount * 2,
-        iron: amount * 3,
-        food: amount * 4,
-        herbs: amount * 5,
-        hide: amount * 6,
-        gems: amount * 7,
-      };
+      totals.wood += amount;
+      totals.stone += amount * 2;
+      totals.iron += amount * 3;
+      totals.food += amount * 4;
+      totals.herbs += amount * 5;
+      totals.hide += amount * 6;
+      totals.gems += amount * 7;
     });
     const report = buildMaterialsBalanceReport(2);
     const expectedPairs = [1, 2, 3].flatMap((progressionBand) =>
@@ -29,7 +27,13 @@ describe("materials balance report", () => {
     );
     expect(loot).toHaveBeenCalledTimes(expectedPairs.length * 2);
     for (const [index, { progressionBand, enemyType }] of expectedPairs.entries()) {
-      expect(loot).toHaveBeenNthCalledWith(index * 2 + 1, enemyType, progressionBand, expect.any(Function));
+      expect(loot).toHaveBeenNthCalledWith(
+        index * 2 + 1,
+        expect.any(Object),
+        enemyType,
+        progressionBand,
+        expect.any(Function),
+      );
       const mean = enemyType === "boss" ? 3.5 : 1.5;
       expect(report.rows[index]!.mean).toEqual({
         wood: mean,

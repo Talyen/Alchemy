@@ -1,5 +1,5 @@
 import { createRunStreamRng, hashStringToUint32 } from "@/lib/rng";
-import { getCombatMaterialLoot } from "@/lib/homestead/material-rewards";
+import { accumulateCombatMaterialLoot } from "@/lib/homestead/material-rewards";
 import { MATERIAL_IDS, type MaterialInventory } from "@/lib/homestead/types";
 import { emptyInventory } from "@/lib/homestead/inventory";
 import { renderReportPage } from "./report-layout";
@@ -30,8 +30,7 @@ function meanLoot(
     "rewards",
   );
   for (let sample = 0; sample < samples; sample += 1) {
-    const loot = getCombatMaterialLoot(enemyType, progressionBand, rng);
-    for (const material of MATERIAL_IDS) totals[material] += loot[material] ?? 0;
+    accumulateCombatMaterialLoot(totals, enemyType, progressionBand, rng);
   }
   const mean = emptyInventory();
   for (const material of MATERIAL_IDS) mean[material] = totals[material] / samples;

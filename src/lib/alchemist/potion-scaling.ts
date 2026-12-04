@@ -132,7 +132,8 @@ export function doublePotionPotency(card: BattleCard): BattleCard {
   return rebuildScaledPotion(card, card.effects.map(doublePotionEffect), false);
 }
 
-export function strengthenPotion(card: BattleCard): BattleCard | null {
+/** Validate the new effects now. Only a displayed or committed result needs its description and owned card copy. */
+export function preparePotionDistillation(card: BattleCard): (() => BattleCard) | null {
   if (!isPotionCard(card)) return null;
   const effects = card.effects.map(distillPotionEffect);
   if (
@@ -147,5 +148,9 @@ export function strengthenPotion(card: BattleCard): BattleCard | null {
     effects.every((effect, index) => areBattleCardEffectsEqual(effect, card.effects[index]!))
   )
     return null;
-  return rebuildScaledPotion(card, effects, true);
+  return () => rebuildScaledPotion(card, effects, true);
+}
+
+export function strengthenPotion(card: BattleCard): BattleCard | null {
+  return preparePotionDistillation(card)?.() ?? null;
 }

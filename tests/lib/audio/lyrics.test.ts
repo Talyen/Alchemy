@@ -1,45 +1,37 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import lyrics from "@/lib/audio/lyrics/blight-treant.json";
-import bloodCountess from "@/lib/audio/lyrics/blood-countess.json";
-import forgeGolem from "@/lib/audio/lyrics/forge-golem.json";
-import frostwarden from "@/lib/audio/lyrics/frostwarden.json";
-import ironBear from "@/lib/audio/lyrics/iron-bear.json";
-import seraph from "@/lib/audio/lyrics/seraph.json";
-import stoneTitan from "@/lib/audio/lyrics/stone-titan.json";
+import { expandLyricLine, type LyricLine } from "@/lib/audio/lyric-timing.mjs";
 import { getLyricFrame, getMusicLyrics } from "@/lib/audio/lyrics";
 import { MUSIC_CATALOG } from "@/lib/audio/music-catalog";
 import { MUSIC_KEYS } from "@/lib/game-constants";
 
-it.each([
-  [MUSIC_KEYS.BOSS_BLIGHT_TREANT, lyrics, 360],
-  [MUSIC_KEYS.BOSS_BLOOD_COUNTESS, bloodCountess, bloodCountess.audioDuration],
-  [MUSIC_KEYS.BOSS_FORGE_GOLEM, forgeGolem, forgeGolem.audioDuration],
-  [MUSIC_KEYS.BOSS_FROSTWARDEN, frostwarden, frostwarden.audioDuration],
-  [MUSIC_KEYS.BOSS_IRON_BEAR, ironBear, ironBear.audioDuration],
-  [MUSIC_KEYS.BOSS_SERAPH, seraph, seraph.audioDuration],
-  [MUSIC_KEYS.BOSS_STONE_TITAN, stoneTitan, stoneTitan.audioDuration],
-] as const)("ties %s lyrics to their recording with positive, ordered word intervals", (key, snapshot, duration) => {
-  const file = MUSIC_CATALOG[key]!.files[0]!;
-  const hash = createHash("sha256")
-    .update(readFileSync(`public/Music/${file}`))
-    .digest("hex");
-  expect(snapshot.audioSha256).toBe(hash);
-  if ("lyricsSha256" in snapshot) {
-    const sheet = `scripts/lyrics-trial/${MUSIC_CATALOG[key]!.bossId}.txt`;
-    expect(snapshot.lyricsSha256).toBe(createHash("sha256").update(readFileSync(sheet)).digest("hex"));
-  }
+interface RecordingSnapshot {
+  audioSha256: string;
+  lyricsSha256?: string;
+  audioDuration?: number;
+  lines: LyricLine[];
+}
+
+const bossTracks = Object.entries(MUSIC_CATALOG).filter(([, entry]) => entry.bossId);
+it.each(bossTracks)("ties %s lyrics to their recording with positive, ordered word intervals", (key, track) => {
+  const snapshot: RecordingSnapshot = JSON.parse(readFileSync(`src/lib/audio/lyrics/${track.bossId}.json`, "utf8"));
+  const digest = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
+  expect(snapshot.audioSha256).toBe(digest(`public/Music/${track.files[0]}`));
+  if (snapshot.lyricsSha256) expect(snapshot.lyricsSha256).toBe(digest(`scripts/lyrics-trial/${track.bossId}.txt`));
+  const duration = track.bossId === "blight-treant" ? 360 : snapshot.audioDuration!;
   const lines = getMusicLyrics(key)!;
   expect(lines.length).toBeGreaterThan(0);
   expect(lines).toEqual(
-    snapshot.lines.map(({ text, timings }) =>
-      text.split(" ").map((word, index) => ({ text: word, start: timings[index * 2], end: timings[index * 2 + 1] })),
-    ),
+    snapshot.lines
+      .map(expandLyricLine)
+      .map(({ text, timings }) =>
+        text.split(" ").map((word, index) => ({ text: word, start: timings[index * 2], end: timings[index * 2 + 1] })),
+      ),
   );
   let end = 0;
   for (const [index, line] of lines.entries()) {
-    expect(snapshot.lines[index]!.timings).toHaveLength(line.length * 2);
+    expect(expandLyricLine(snapshot.lines[index]!).timings).toHaveLength(line.length * 2);
     expect(line.length).toBeGreaterThan(0);
     for (const word of line) {
       expect(word.start).toBeGreaterThanOrEqual(end);
@@ -48,6 +40,13 @@ it.each([
       end = word.end;
     }
   }
+});
+
+it("expands shared boundaries and preserves rests between words", () => {
+  expect(expandLyricLine(["two words", [1, 2, 4]])).toEqual({ text: "two words", timings: [1, 2, 2, 4] });
+  const paused = { text: "two words", timings: [1, 2, 3, 4] };
+  expect(expandLyricLine(paused)).toEqual(paused);
+  expect(() => expandLyricLine(["two words", [1, 4]])).toThrow();
 });
 
 it("keeps the recovered chorus repeats and verse lines instead of dropping whole phrases", () => {

@@ -31,7 +31,7 @@ import { PERF_VIEWPORT } from "./viewport";
 import { MIN_PAINT_PX } from "./battle-art-diagnostics";
 import { STARTUP_READY_MARK } from "../src/lib/performance/marks";
 import { requirePositiveFiniteObservation } from "./scenario-contracts";
-import { extractSegmentSample, measureSegments } from "./journey-segments";
+import { measureSegments } from "./journey-segments";
 import type { JourneyAction, JourneyCase, SegmentRequirement } from "./journey-types";
 import { startRuntimeSampling, type RuntimeSample } from "./runtime-sampling";
 
@@ -308,14 +308,13 @@ export const test = base.extend<PerfFixtures>({
 
           if (measured) {
             const metrics = computeMetrics(sample, { minFrames });
-            const segmentResults = segments ? measureSegments(sample, actions, segments) : undefined;
-            if (segmentResults) {
-              for (const segment of segmentResults) {
-                const samples = segmentSamples.get(segment.name) ?? [];
-                samples.push(extractSegmentSample(sample, segment.name));
-                segmentSamples.set(segment.name, samples);
-              }
-            }
+            const segmentResults = segments
+              ? measureSegments(sample, actions, segments, (name, segmentSample) => {
+                  const samples = segmentSamples.get(name) ?? [];
+                  samples.push(segmentSample);
+                  segmentSamples.set(name, samples);
+                })
+              : undefined;
             let replayPath: string | undefined;
             if (journeyCase) {
               const replayDir = path.join(ensureOutputDirs().root, "replay");

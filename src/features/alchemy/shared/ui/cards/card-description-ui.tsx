@@ -37,18 +37,10 @@ export function renderMultilineTokenizedDescription(text: string): ReactNode[] {
 function KeywordToken({ keywordId, matchedText }: { keywordId: KeywordId; matchedText: string }) {
   const i18n = useGameTranslation();
   const definition = keywordDefinitions[keywordId];
-  const { triggerRef, visible, onMouseEnter, onMouseLeave, onFocusCapture, onBlurCapture } =
-    useHoverVisible<HTMLSpanElement>();
+  const { triggerRef, visible, hoverProps } = useHoverVisible<HTMLSpanElement>();
 
   return (
-    <span
-      ref={triggerRef}
-      className="relative inline-flex items-center"
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-      onFocusCapture={onFocusCapture}
-      onBlurCapture={onBlurCapture}
-    >
+    <span ref={triggerRef} className="relative inline-flex items-center" {...hoverProps}>
       <span className={cn("cursor-help font-semibold", definition.colorClass)}>{matchedText}</span>
       <PortaledTooltip triggerRef={triggerRef} visible={visible}>
         {visible ? (

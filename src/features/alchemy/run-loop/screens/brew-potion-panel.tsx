@@ -3,11 +3,11 @@ import { GameMessage } from "@/components/localization";
 import { useGameTranslation } from "@/components/use-game-translation";
 import { PotionComparison } from "./potion-comparison";
 import { playUISound } from "@/lib/audio";
-import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
+import { useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from "react";
 import { FlaskConical, Merge, MoveRight, Pipette, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { type BattleCard, isPotionCard } from "@/lib/game-data";
-import { strengthenPotion, type BrewOperation } from "@/lib/alchemist/brewing";
+import { preparePotionDistillation, type BrewOperation } from "@/lib/alchemist/brewing";
 import { tryCreateMixedPotion } from "@/lib/alchemist";
 import { cn } from "@/lib/utils";
 import { collectionShellWidthClass, collectionTileWidthClass } from "../../shared/config";
@@ -126,26 +126,27 @@ export function BrewPotionPanel({
   }
   useImperativeHandle(ref, () => ({ back }));
   useCaptureEscapeCancel(back);
-  const items =
-    kind === "new"
-      ? sourceCards.map((card, index) => ({ card, index, preview: card }))
-      : sourceDeck.flatMap((card, index) => {
-          if (!isPotionCard(card)) return [];
-          const preview = kind === "strengthen" ? strengthenPotion(card) : null;
-          return kind === "strengthen" && !preview ? [] : [{ card, index, preview }];
-        });
+  const items = useMemo(() => {
+    const choices: Array<{ card: BattleCard; index: number; distill?: () => BattleCard }> = [];
+    sourceCards.forEach((card, index) => {
+      if (kind === "strengthen") {
+        const distill = preparePotionDistillation(card);
+        if (distill) choices.push({ card, index, distill });
+      } else if (kind === "new" || isPotionCard(card)) {
+        choices.push({ card, index });
+      }
+    });
+    return choices;
+  }, [kind, sourceCards]);
   const a = selected[0] ?? -1;
   const b = selected[1] ?? -1;
   const operation: BrewOperation =
     kind === "new" ? { kind, offerIndex: a } : kind === "strengthen" ? { kind, index: a } : { kind, indices: [a, b] };
-  const result =
-    kind === "new"
-      ? (submitted ? selectionOffers : offers)[a]
-      : kind === "strengthen"
-        ? items.find((item) => item.index === a)?.preview
-        : a >= 0 && b >= 0 && a !== b
-          ? tryCreateMixedPotion(sourceDeck[a], sourceDeck[b])
-          : null;
+  const result = useMemo(() => {
+    if (kind === "new") return sourceCards[a];
+    if (kind === "strengthen") return items.find((item) => item.index === a)?.distill?.();
+    return a >= 0 && b >= 0 && a !== b ? tryCreateMixedPotion(sourceCards[a], sourceCards[b]) : null;
+  }, [kind, sourceCards, items, a, b]);
   const afford = gold >= price;
   function confirm(operation: BrewOperation) {
     if (

@@ -86,14 +86,16 @@ shared host lane; this preset does not authorize a local build or profiling run.
 
 ## Boss battle idle clips
 
-Selected MP4 masters live in `assets/sources/Animations/Bosses/` and are listed in
-`scripts/assets/boss-idle-assets.mjs`. Run `node scripts/optimize-boss-idles.mjs`
-for narrow preparation, or add `--check` for read-only source/output freshness.
+Selected MP4 masters live in `assets/sources/Animations/Bosses/`. The [boss idle catalog](../src/lib/game-data/boss-idle-catalog.ts) owns the source titles and clip counts shared by preparation and playback.
+Run `node scripts/optimize-boss-idles.mjs` for full boss-video preparation, or add `--check` for read-only source/output freshness.
 The ordinary asset preparation and checks include this pipeline too. Preparation
 uses the bundled FFmpeg and a system `ffprobe` (install FFmpeg to supply it).
 Source/output freshness checks do not invoke `ffprobe` or encode video. Use
 `--boss blood-countess` to prepare one boss in a bounded media-production job;
-completed masters are checkpointed so later jobs reuse them. On the shared Mac,
+each completed master gets a checkpoint. With `--boss`, both preparation and checking
+cover only the selected boss. Full preparation removes obsolete clips after all
+masters succeed. If only a selection fingerprint is stale, preparation updates
+the manifest and reuses the verified video bytes. On the shared Mac,
 wrap preparation with the host lane described in [trailers](./TRAILERS.md).
 
 Preparation computes motion-compensated 60 fps once at the master's native

@@ -1,7 +1,7 @@
 import { LOOT_ACCOUNT_MULTIPLIERS, LOOT_DEPTH_CURVES, LOOT_SOURCE_WEIGHTS } from "@/lib/game-constants";
 import type { DifficultyId } from "@/lib/game-data";
 import { clamp, lerp } from "@/lib/math";
-import { pickWeighted } from "@/lib/rng";
+import { pickWeighted, prepareWeightedPicker } from "@/lib/rng";
 
 export type LootSource = keyof typeof LOOT_SOURCE_WEIGHTS;
 type LootKind = keyof (typeof LOOT_SOURCE_WEIGHTS)[LootSource];
@@ -89,8 +89,7 @@ export function resolveLootWeights({
   return normalizeLootWeights(weights, available);
 }
 
-function pickLootKind<T extends string>(kinds: readonly T[], weights: Record<T, number>, rng: () => number): T {
-  const selected = pickWeighted(kinds, (kind) => weights[kind], rng);
+function requireLootKind<T extends string>(selected: T | undefined): T {
   if (selected === undefined) throw new Error("Cannot select from an empty loot pool");
   return selected;
 }
@@ -108,7 +107,15 @@ const LOOT_GROUPS: readonly LootGroup[] = ["card", "gear", "boon", "trinket"];
 const LOOT_GEAR_RARITIES: readonly LootGearRarity[] = ["basic", "astral", "unique"];
 
 export function rollLootGroup(weights: LootWeights, rng: () => number): LootGroup {
-  return pickLootKind(LOOT_GROUPS, lootGroupWeights(weights), rng);
+  const groups = lootGroupWeights(weights);
+  return requireLootKind(pickWeighted(LOOT_GROUPS, (group) => groups[group], rng));
+}
+
+function gearRarityWeights(weights: LootWeights, available: LootAvailability): LootWeights {
+  return normalizeLootWeights(
+    { ...weights, card: 0, boon: 0, trinket: 0 },
+    { ...available, card: false, boon: false, trinket: false },
+  );
 }
 
 export function rollLootGearRarity(
@@ -116,9 +123,23 @@ export function rollLootGearRarity(
   rng: () => number,
   available: LootAvailability = {},
 ): LootGearRarity {
-  const eligible = normalizeLootWeights(
-    { ...weights, card: 0, boon: 0, trinket: 0 },
-    { ...available, card: false, boon: false, trinket: false },
-  );
-  return pickLootKind(LOOT_GEAR_RARITIES, eligible, rng);
+  const eligible = gearRarityWeights(weights, available);
+  return requireLootKind(pickWeighted(LOOT_GEAR_RARITIES, (rarity) => eligible[rarity], rng));
+}
+
+/** A report cell rolls the same group and rarity distributions for every simulated screen. */
+export function prepareLootRolls(weights: LootWeights) {
+  const groups = lootGroupWeights(weights);
+  const group = prepareWeightedPicker(LOOT_GROUPS, (kind) => groups[kind]);
+  const prepareRarity = (available: LootAvailability) => {
+    const eligible = gearRarityWeights(weights, available);
+    return prepareWeightedPicker(LOOT_GEAR_RARITIES, (rarity) => eligible[rarity]);
+  };
+  const allRarities = prepareRarity({});
+  const ordinaryRarities = prepareRarity({ unique: false });
+  return {
+    group: (rng: () => number) => requireLootKind(group(rng)),
+    gearRarity: (rng: () => number, uniqueAvailable: boolean) =>
+      requireLootKind((uniqueAvailable ? allRarities : ordinaryRarities)(rng)),
+  };
 }

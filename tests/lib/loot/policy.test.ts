@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { createSeededRng } from "@/lib/rng";
 import { LOOT_DEPTH_CURVES, LOOT_SOURCE_WEIGHTS } from "@/lib/game-constants";
 import {
   highestCompletedLootDifficulty,
   isLootEligible,
   lootAccountMultiplier,
   lootDepthMultiplier,
+  prepareLootRolls,
   resolveLootWeights,
   rollLootGearRarity,
   rollLootGroup,
@@ -15,6 +17,21 @@ const sources = Object.keys(LOOT_SOURCE_WEIGHTS) as LootSource[];
 const progress = { depth: 24, highestCompletedDifficulty: null };
 
 describe("shared loot policy", () => {
+  it("matches live draws and stream position when a report exhausts its Unique pool", () => {
+    const liveRng = createSeededRng(1234);
+    const reportRng = createSeededRng(1234);
+    for (const source of sources) {
+      const weights = resolveLootWeights({ source, progress });
+      const rolls = prepareLootRolls(weights);
+      for (let index = 0; index < 32; index++) {
+        const unique = index % 2 === 0;
+        expect(rolls.group(reportRng)).toBe(rollLootGroup(weights, liveRng));
+        expect(rolls.gearRarity(reportRng, unique)).toBe(rollLootGearRarity(weights, liveRng, { unique }));
+      }
+    }
+    expect(reportRng()).toBe(liveRng());
+  });
+
   it("keeps caller weights and authored source weights unchanged when filtering pools", () => {
     const baseline = resolveLootWeights({ source: "normal", progress });
     const original = { ...baseline };

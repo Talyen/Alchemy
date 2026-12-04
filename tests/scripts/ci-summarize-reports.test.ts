@@ -1,4 +1,4 @@
-import { temporaryDirectories, playwrightSuite } from "../helpers/script-fixtures";
+import { temporaryDirectories, playwrightSuite, runNode } from "../helpers/script-fixtures";
 import { createCleanup } from "@/lib/cleanup";
 import { describe, expect, it, vi } from "vitest";
 import { formatVitestSummaryMarkdown, summarizeVitestReport } from "../../scripts/lib/verification/vitest-summary.mjs";
@@ -97,6 +97,63 @@ describe("ci-summarize (vitest)", () => {
     expect(md).toContain("oxlint-policies.test.ts");
     expect(md).toContain("routes:");
   });
+});
+
+it("publishes both CI reports under one run ID even when one is failed, missing or unreadable", () => {
+  const cwd = temporaryRoot("combined-ci-");
+  const report = (name: string) => path.join(cwd, name);
+  const env = {
+    ...process.env,
+    ALCHEMY_RUN_ID: "combined",
+    GITHUB_JOB: "checks",
+    GITHUB_STEP_SUMMARY: report("summary.md"),
+    GITHUB_OUTPUT: report("output"),
+  };
+  const summarize = () =>
+    runNode([path.resolve("scripts/ci-summarize.mjs"), "--all", "unit.json", "browser.json"], { cwd, env });
+  const current = () => JSON.parse(fs.readFileSync(report("reports/current-run.json"), "utf8"));
+
+  fs.writeFileSync(
+    report("unit.json"),
+    JSON.stringify({ testResults: [], success: false, numFailedTests: 1, numTotalTests: 1 }),
+  );
+  fs.writeFileSync(
+    report("browser.json"),
+    JSON.stringify({
+      suites: [playwrightSuite({ title: "retry" }, [{ status: "flaky" }])],
+      stats: { expected: 2 },
+    }),
+  );
+  expect(summarize().status).toBe(0);
+  const combined = current();
+  expect(combined).toMatchObject({
+    runId: "combined",
+    command: "vitest + playwright (checks)",
+    status: "failed",
+    counts: { passed: 2, failed: 1, flaky: 1 },
+  });
+  expect(fs.readFileSync(report("output"), "utf8")).toBe("retain-diagnostics=true\n");
+  expect(
+    combined.artifacts
+      .filter((item: { role: string }) => item.role === "primary")
+      .map((item: { path: string }) => item.path),
+  ).toEqual(["unit.json", "browser.json"]);
+  expect(JSON.parse(fs.readFileSync(report("reports/runs/combined/run.json"), "utf8"))).toEqual(combined);
+  const markdown = fs.readFileSync(report("summary.md"), "utf8");
+  expect(markdown).toContain("## Vitest");
+  expect(markdown).toContain("## Playwright");
+  expect(markdown.match(/_Run: `combined`/gu)).toHaveLength(1);
+
+  fs.unlinkSync(report("unit.json"));
+  expect(summarize().status).toBe(0);
+  expect(current()).toMatchObject({ status: "missing-report", counts: null });
+  fs.writeFileSync(report("browser.json"), "{");
+  const invalid = summarize();
+  expect(invalid.status).toBe(1);
+  expect(invalid.stderr).toContain("Invalid JSON in report");
+  expect(current()).toMatchObject({ status: "failed", counts: null });
+  expect(current().artifacts[0]).toMatchObject({ path: "browser.json", role: "primary" });
+  expect(fs.readFileSync(report("output"), "utf8").trim().split("\n").at(-1)).toBe("retain-diagnostics=true");
 });
 
 describe("ci-summarize (playwright)", () => {
@@ -314,6 +371,8 @@ describe("current-run pointer", () => {
       ],
     });
     expect(json.dirtyPaths).toEqual([]);
+    expect(json.dirtyPathCount).toBeNull();
+    expect(markdown).toContain("Dirty paths at generation: unavailable");
     expect(json.counts).toEqual({ passed: 2, failed: 1 });
     expect(fs.existsSync(paths.runJsonPath)).toBe(true);
     expect(fs.readFileSync(paths.runJsonPath, "utf8")).toBe(fs.readFileSync(paths.jsonPath, "utf8"));
@@ -322,6 +381,26 @@ describe("current-run pointer", () => {
     expect(markdown).toContain("## Secondary drill-down");
     expect(markdown).toContain("missing when pointer was written");
     expect(markdown).toContain("First failure is in the save route.");
+  });
+
+  it("reports the full changed-path count even when the list is truncated", () => {
+    const root = temporaryRoot("current-run-git-");
+    execFileSync("git", ["init", "-q", root]);
+    fs.appendFileSync(path.join(root, ".git/info/exclude"), "\n/reports/\n");
+    const record = { rootDir: root, command: "fixture", status: "passed", runId: "source-count" };
+    const { jsonPath, markdownPath } = writeCurrentRun(record);
+    expect(JSON.parse(fs.readFileSync(jsonPath, "utf8"))).toMatchObject({
+      dirtyPathCount: 0,
+      dirtyPaths: [],
+      omittedDirtyPaths: 0,
+    });
+    expect(fs.readFileSync(markdownPath, "utf8")).toContain("Dirty paths at generation: 0");
+    for (let i = 0; i < 23; i++) fs.writeFileSync(path.join(root, `file-${i}.txt`), "");
+    writeCurrentRun(record);
+    const updated = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+    expect(updated).toMatchObject({ dirtyPathCount: 23, omittedDirtyPaths: 3 });
+    expect(updated.dirtyPaths).toHaveLength(20);
+    expect(fs.readFileSync(markdownPath, "utf8")).toContain("Dirty paths at generation: 23");
   });
 
   it("creates deterministic IDs, reuses supplied IDs, and shows recent evidence state", () => {

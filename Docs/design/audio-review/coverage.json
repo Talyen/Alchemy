@@ -1,161 +1,7 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "direction": "Tactile fantasy",
   "reviewPolicy": "Current references reflect installed registrations. Approved cue mappings remain working inputs in approved-choices.json; discard completed exports and review histories.",
-  "assignments": {
-    "cards": {
-      "slash": "blade",
-      "stab": "blade",
-      "serrated-edge": "blade",
-      "sunder": "blade",
-      "cleanse": "heal",
-      "heal": "heal",
-      "smelling-salts": "heal",
-      "haste": "transition",
-      "shadowstep": "transition",
-      "poison-dagger": "poison",
-      "venom-fangs": "poison",
-      "caustic-jab": "poison",
-      "fireball": "fire",
-      "burning-blade": "fire",
-      "cauterize": "fire",
-      "sunburst": "fire",
-      "kindling": "fire",
-      "phoenix-feather": "fire",
-      "cinderbloom": "fire",
-      "combustion": "fire",
-      "molten-bulwark": "fire",
-      "fangs": "bleed",
-      "hemorrhage": "bleed",
-      "rend": "bleed",
-      "predators-focus": "bleed",
-      "frostbolt": "ice",
-      "ray-of-frost": "ice",
-      "stargaze": "ice",
-      "blizzard": "ice",
-      "cold-snap": "ice",
-      "glacial-ward": "ice",
-      "anvil": "forge",
-      "bash": "heavy",
-      "shield-bash": "heavy",
-      "pounce": "heavy",
-      "maul": "heavy",
-      "block": "parry",
-      "plate-mail": "equip",
-      "crystal-bulwark": "ice",
-      "blessed-aegis": "battle-focus-card-tithe",
-      "tithe": "battle-focus-card-tithe",
-      "exorcism": "battle-focus-card-exorcism",
-      "sanctified-plate": "battle-focus-card-sanctified-plate",
-      "avatar": "battle-focus-card-avatar",
-      "smite": "holy",
-      "judgment": "battle-focus-card-tithe",
-      "holy-radiance": "holy",
-      "wish": "wish",
-      "wishing-well": "battle-focus-card-wishing-well",
-      "prayer": "battle-focus-card-prayer",
-      "meteor": "earth",
-      "earthquake": "earth",
-      "roll-the-dice": "dice",
-      "blackjack": "heavy",
-      "lightning-bolt": "lightning",
-      "steal": "coins",
-      "golden-plate": "coins",
-      "bloodthorn": "nature",
-      "grasping-vines": "nature",
-      "briar-shield": "nature",
-      "thorn-mail": "nature",
-      "spiked-shield": "nature",
-      "pack-tactics": "beast",
-      "sniff-out": "beast",
-      "fire-arrow": "bow",
-      "ice-shot": "bow",
-      "venom-arrow": "bow",
-      "serrated-arrowhead": "bow",
-      "concussive-shot": "bow",
-      "lightning-arrow": "bow",
-      "bounty-shot": "bow",
-      "sap-arrow": "bow",
-      "gamblers-shot": "bow",
-      "astral-arrow": "bow",
-      "mixed-potion": "potion",
-      "health-potion": "potion",
-      "mana-potion": "potion",
-      "panacea-potion": "potion",
-      "stoneskin-potion": "potion",
-      "acid-potion": "potion",
-      "luck-potion": "potion",
-      "wishing-potion": "potion",
-      "apple": "food",
-      "bread": "food",
-      "mana-berries": "food",
-      "mana-crystals": "mana",
-      "pixie-dust": "mana",
-      "mana-shield": "mana",
-      "blood-offering": "dark",
-      "faustian-bargain": "dark",
-      "dark-pact": "dark",
-      "wolf-companion": "canine",
-      "lizard-scout-companion": "poison",
-      "frost-whelp-companion": "ice",
-      "bear-companion": "heavy",
-      "panther-companion": "bleed",
-      "phoenix-companion": "fire",
-      "skeleton-companion": "bone",
-      "pixie-companion": "heal",
-      "mana-moth-companion": "mana",
-      "will-o-wisp-companion": "battle-focus-will-o-wisp",
-      "golden-retriever-companion": "coins",
-      "shield-scarab-companion": "parry",
-      "library-owl-companion": "battle-focus-companion-library-owl",
-      "fox-companion": "beast",
-      "thorn-whip": "nature",
-      "porcupine-quill": "wood",
-      "bellows-blast": "fire",
-      "quench": "ice",
-      "feint": "transition",
-      "slow-fuse": "fire",
-      "flash-freeze": "ice",
-      "ice-pick": "blade",
-      "gut-punch": "heavy",
-      "poison-trap": "poison",
-      "fester": "poison",
-      "purifying-light": "battle-focus-card-exorcism",
-      "stand-firm": "parry",
-      "forge-armor": "forge",
-      "thorn-volley": "nature",
-      "blood-brambles": "nature",
-      "stitch-up": "heal",
-      "soothing-balm": "heal",
-      "crack-crystal": "mana",
-      "reserve": "mana",
-      "rekindle": "fire",
-      "smiths-kit": "forge",
-      "coin-offering": "coins",
-      "claim-bounty": "blade",
-      "pass-the-flame": "fire",
-      "hook-arrow": "bow",
-      "decoy": "transition",
-      "hedgehog-companion": "parry"
-    },
-    "companions": {
-      "wolf": "canine",
-      "lizard-scout": "poison",
-      "frost-whelp": "ice",
-      "bear": "heavy",
-      "panther": "bleed",
-      "phoenix": "fire",
-      "skeleton": "bone",
-      "pixie": "heal",
-      "mana-moth": "mana",
-      "will-o-wisp": "battle-focus-will-o-wisp",
-      "golden-retriever": "coins",
-      "shield-scarab": "parry",
-      "library-owl": "battle-focus-companion-library-owl",
-      "fox": "beast",
-      "hedgehog": "parry"
-    }
-  },
   "destinationCoverage": [
     "Normal Combat",
     "Elite Combat",
@@ -192,160 +38,6 @@
     "gold": ["gainGold", "shopBuy", "card:tithe"],
     "thorns": ["thorns", "card:briar-shield"]
   },
-  "sequences": [
-    {
-      "id": "slash",
-      "title": "Card play → impact",
-      "note": "Illustrative listening timeline; not a recording or exact reproduction of game timing. Current mode omits unused/silent registrations.",
-      "steps": [
-        {
-          "mapping": "card:slash",
-          "at": 0
-        },
-        {
-          "mapping": "enemyHit",
-          "at": 0.28
-        }
-      ]
-    },
-    {
-      "id": "ice",
-      "title": "Frostbolt → impact → Frozen",
-      "note": "Illustrative listening timeline; not a recording or exact reproduction of game timing. Current mode omits unused/silent registrations.",
-      "steps": [
-        {
-          "mapping": "card:frostbolt",
-          "at": 0
-        },
-        {
-          "mapping": "enemyHit",
-          "at": 0.3
-        },
-        {
-          "mapping": "freezeProc",
-          "at": 0.65
-        }
-      ]
-    },
-    {
-      "id": "block",
-      "title": "Block → absorb a hit",
-      "note": "Illustrative listening timeline; not a recording or exact reproduction of game timing. Current mode omits unused/silent registrations.",
-      "steps": [
-        {
-          "mapping": "card:block",
-          "at": 0
-        },
-        {
-          "mapping": "blockAbsorb",
-          "at": 1.2
-        }
-      ]
-    },
-    {
-      "id": "turn",
-      "title": "End Turn → enemy hit → new hand",
-      "note": "Illustrative listening timeline; not a recording or exact reproduction of game timing. Current mode omits unused/silent registrations.",
-      "steps": [
-        {
-          "mapping": "endTurn",
-          "at": 0
-        },
-        {
-          "mapping": "card:slash",
-          "at": 0.8
-        },
-        {
-          "mapping": "playerHit",
-          "at": 1.1
-        },
-        {
-          "mapping": "drawTransfer",
-          "at": 1.8
-        },
-        {
-          "mapping": "drawTransfer",
-          "at": 2
-        },
-        {
-          "mapping": "drawTransfer",
-          "at": 2.2
-        }
-      ]
-    },
-    {
-      "id": "purchase",
-      "title": "Browse → purchase → leave",
-      "note": "Illustrative listening timeline; not a recording or exact reproduction of game timing. Current mode omits unused/silent registrations.",
-      "steps": [
-        {
-          "mapping": "shop-select",
-          "at": 0
-        },
-        {
-          "mapping": "shopBuy",
-          "at": 0.7
-        },
-        {
-          "mapping": "navigate",
-          "at": 2
-        }
-      ]
-    },
-    {
-      "id": "craft",
-      "title": "Recipe → craft → equip",
-      "note": "Illustrative listening timeline; not a recording or exact reproduction of game timing. Current mode omits unused/silent registrations.",
-      "steps": [
-        {
-          "mapping": "craft-select",
-          "at": 0
-        },
-        {
-          "mapping": "craft",
-          "at": 0.8
-        },
-        {
-          "mapping": "gearMove",
-          "at": 2
-        }
-      ]
-    },
-    {
-      "id": "rewards",
-      "title": "Victory → Gold → claim reward",
-      "note": "Illustrative listening timeline; not a recording or exact reproduction of game timing. Current mode omits unused/silent registrations.",
-      "steps": [
-        {
-          "mapping": "victory",
-          "at": 0
-        },
-        {
-          "mapping": "gainGold",
-          "at": 1.2
-        },
-        {
-          "mapping": "reward-claim",
-          "at": 4.5
-        }
-      ]
-    },
-    {
-      "id": "brew",
-      "title": "Select ingredient → brew Potion",
-      "note": "Illustrative listening timeline; not a recording or exact reproduction of game timing. Current mode omits unused/silent registrations.",
-      "steps": [
-        {
-          "mapping": "transmute-select",
-          "at": 0
-        },
-        {
-          "mapping": "camp-brew",
-          "at": 0.8
-        }
-      ]
-    }
-  ],
   "battleFocus": [
     "card:avatar",
     "card:exorcism",
@@ -358,5 +50,110 @@
   ],
   "sharedChoices": {
     "card:will-o-wisp-companion": "companion:will-o-wisp"
+  },
+  "familiesByContentType": {
+    "cards": {
+      "blade": ["slash", "stab", "serrated-edge", "sunder", "ice-pick", "claim-bounty"],
+      "heal": ["cleanse", "heal", "smelling-salts", "stitch-up", "soothing-balm"],
+      "transition": ["haste", "shadowstep", "feint", "decoy"],
+      "poison": ["poison-dagger", "venom-fangs", "caustic-jab", "poison-trap", "fester"],
+      "fire": [
+        "fireball",
+        "burning-blade",
+        "cauterize",
+        "sunburst",
+        "kindling",
+        "phoenix-feather",
+        "cinderbloom",
+        "combustion",
+        "molten-bulwark",
+        "bellows-blast",
+        "slow-fuse",
+        "rekindle",
+        "pass-the-flame"
+      ],
+      "bleed": ["fangs", "hemorrhage", "rend", "predators-focus"],
+      "ice": [
+        "frostbolt",
+        "ray-of-frost",
+        "stargaze",
+        "blizzard",
+        "cold-snap",
+        "glacial-ward",
+        "crystal-bulwark",
+        "quench",
+        "flash-freeze"
+      ],
+      "forge": ["anvil", "forge-armor", "smiths-kit"],
+      "heavy": ["bash", "shield-bash", "pounce", "maul", "blackjack", "gut-punch"],
+      "parry": ["block", "stand-firm"],
+      "equip": ["plate-mail"],
+      "battle-focus-card-tithe": ["blessed-aegis", "tithe", "judgment"],
+      "battle-focus-card-exorcism": ["exorcism", "purifying-light"],
+      "battle-focus-card-sanctified-plate": ["sanctified-plate"],
+      "battle-focus-card-avatar": ["avatar"],
+      "holy": ["smite", "holy-radiance"],
+      "wish": ["wish"],
+      "battle-focus-card-wishing-well": ["wishing-well"],
+      "battle-focus-card-prayer": ["prayer"],
+      "earth": ["meteor", "earthquake"],
+      "dice": ["roll-the-dice"],
+      "lightning": ["lightning-bolt"],
+      "coins": ["steal", "golden-plate", "coin-offering"],
+      "nature": [
+        "bloodthorn",
+        "grasping-vines",
+        "briar-shield",
+        "thorn-mail",
+        "spiked-shield",
+        "thorn-whip",
+        "thorn-volley",
+        "blood-brambles"
+      ],
+      "beast": ["pack-tactics", "sniff-out"],
+      "bow": [
+        "fire-arrow",
+        "ice-shot",
+        "venom-arrow",
+        "serrated-arrowhead",
+        "concussive-shot",
+        "lightning-arrow",
+        "bounty-shot",
+        "sap-arrow",
+        "gamblers-shot",
+        "astral-arrow",
+        "hook-arrow"
+      ],
+      "potion": [
+        "mixed-potion",
+        "health-potion",
+        "mana-potion",
+        "panacea-potion",
+        "stoneskin-potion",
+        "acid-potion",
+        "luck-potion",
+        "wishing-potion"
+      ],
+      "food": ["apple", "bread", "mana-berries"],
+      "mana": ["mana-crystals", "pixie-dust", "mana-shield", "crack-crystal", "reserve"],
+      "dark": ["blood-offering", "faustian-bargain", "dark-pact"],
+      "wood": ["porcupine-quill"]
+    },
+    "companions": {
+      "canine": ["wolf"],
+      "poison": ["lizard-scout"],
+      "ice": ["frost-whelp"],
+      "heavy": ["bear"],
+      "bleed": ["panther"],
+      "fire": ["phoenix"],
+      "bone": ["skeleton"],
+      "heal": ["pixie"],
+      "mana": ["mana-moth"],
+      "battle-focus-will-o-wisp": ["will-o-wisp"],
+      "coins": ["golden-retriever"],
+      "parry": ["shield-scarab", "hedgehog"],
+      "battle-focus-companion-library-owl": ["library-owl"],
+      "beast": ["fox"]
+    }
   }
 }

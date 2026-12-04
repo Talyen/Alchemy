@@ -1,3 +1,7 @@
+export declare const ASSET_SCHEMA_VERSION: number;
+export declare const MANIFEST_BASENAME: string;
+export declare function bossIdleTransformSettings(asset: { width: number }): Readonly<Record<string, unknown>>;
+
 export declare const ART_PRESETS: Readonly<Record<string, Readonly<{ width: number; quality: number }>>>;
 export declare const VALIDATION_CONCURRENCY: number;
 export declare const LOW_MEMORY_ASSETS: boolean;

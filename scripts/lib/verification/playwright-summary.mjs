@@ -229,9 +229,8 @@ export function summarizePlaywrightReport(report, options = {}) {
   if (root.stats !== undefined && (!root.stats || typeof root.stats !== "object" || Array.isArray(root.stats)))
     runnerErrors.push("Invalid Playwright report: stats must be an object");
   const count = (key, fallback) => {
-    if (!hasStats) return fallback;
     const value = stats[key];
-    if (value === undefined) return 0;
+    if (value === undefined) return fallback;
     if (Number.isSafeInteger(value) && value >= 0) return value;
     runnerErrors.push(`Invalid Playwright report: stats.${key} must be a non-negative integer`);
     return 0;

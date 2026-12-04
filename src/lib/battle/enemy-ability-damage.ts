@@ -197,8 +197,11 @@ export function applyAbilityDamage(
   let nextState = state;
   for (const id of activatedTraits) nextState = recordEnemyAbilityActivation(nextState, id);
   const trait = (id: string) => hasEnemyTrait(nextState, id);
-  const reduction = Math.min(context.attackReduction, prepareEnemyDamage(nextState, damage, hitPower).attemptedDamage);
-  context.attackReduction -= reduction;
+  let reduction = 0;
+  if (context.attackReduction !== 0) {
+    reduction = Math.min(context.attackReduction, prepareEnemyDamage(nextState, damage, hitPower).attemptedDamage);
+    context.attackReduction -= reduction;
+  }
   const result = resolveEnemyAttackHit(nextState, damage, combatTexts, {
     flatReduction: reduction,
     canDodge: true,

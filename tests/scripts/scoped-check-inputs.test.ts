@@ -5,6 +5,7 @@ import path from "node:path";
 import { expect, it } from "vitest";
 import { resolveSelectedPaths, parseChangedPathsArgs } from "../../scripts/lib/verification/changed-paths.mjs";
 import { captureSourceDigest } from "../../scripts/check.mjs";
+import { captureVerificationInputs } from "../../scripts/lib/verification/verification-cache.mjs";
 
 function fixture() {
   const root = createTemporaryDirectory("scoped-check-");
@@ -23,6 +24,31 @@ function fixture() {
   return { root, git, digest };
 }
 const createTemporaryDirectory = temporaryDirectories();
+
+it("tracks a directory replaced by a file in both source digests and verification reuse", () => {
+  const { root } = fixture();
+  fs.writeFileSync(path.join(root, ".gitignore"), "node_modules/\n");
+  fs.mkdirSync(path.join(root, "node_modules"));
+  fs.writeFileSync(path.join(root, "node_modules/.package-lock.json"), "{}");
+  fs.rmSync(path.join(root, "owned"), { recursive: true });
+  fs.writeFileSync(path.join(root, "owned"), "replacement");
+  const snapshot = () => {
+    const paths = resolveSelectedPaths(root, parseChangedPathsArgs(["--diff"]));
+    expect(paths).toEqual(expect.arrayContaining(["owned", "owned/a.ts"]));
+    return [
+      captureSourceDigest({ rootDir: root, paths, inputs: [] }).hash,
+      captureSourceDigest({ rootDir: root }).hash,
+      captureVerificationInputs(root, {}),
+    ];
+  };
+  const before = snapshot();
+  expect(before[2]).toMatch(/^[0-9a-f]{64}$/u);
+  expect(snapshot()).toEqual(before);
+  fs.writeFileSync(path.join(root, "owned"), "edited replacement");
+  const after = snapshot();
+  expect(after[2]).toMatch(/^[0-9a-f]{64}$/u);
+  after.forEach((value, index) => expect(value).not.toBe(before[index]));
+});
 
 it("accepts unrelated edits and identical content while guarding owned membership, modes and dependencies", () => {
   const { root, digest } = fixture();

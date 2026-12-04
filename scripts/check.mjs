@@ -32,17 +32,14 @@ function gitOutput(args, rootDir = ROOT) {
 }
 
 function hashPath(relativePath, rootDir) {
+  const filename = path.join(rootDir, relativePath);
   try {
-    const stats = fs.lstatSync(path.join(rootDir, relativePath));
-    if (stats.isSymbolicLink()) return `symlink:${stats.mode}:${fs.readlinkSync(path.join(rootDir, relativePath))}`;
+    const stats = fs.lstatSync(filename);
+    if (stats.isSymbolicLink()) return `symlink:${stats.mode}:${fs.readlinkSync(filename)}`;
     if (!stats.isFile()) return `other:${stats.mode.toString(8)}`;
-    return crypto
-      .createHash("sha256")
-      .update(String(stats.mode))
-      .update(fs.readFileSync(path.join(rootDir, relativePath)))
-      .digest("hex");
+    return crypto.createHash("sha256").update(String(stats.mode)).update(fs.readFileSync(filename)).digest("hex");
   } catch (error) {
-    if (error.code === "ENOENT") return "missing";
+    if (error.code === "ENOENT" || error.code === "ENOTDIR") return "missing";
     throw error;
   }
 }

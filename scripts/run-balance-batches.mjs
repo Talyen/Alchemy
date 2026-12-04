@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileS
 import { resolve } from "node:path";
 import { withReportServer } from "./lib/vite-report-server.mjs";
 import { readBalanceShards } from "./lib/balance-shards.mjs";
+import { balanceReportFiles, writeReportFiles } from "./lib/balance-report-runner.mjs";
 import { holdBalanceLock } from "./lib/balance-lock.mjs";
 
 const root = resolve(import.meta.dirname, "..");
@@ -221,11 +222,7 @@ await withReportServer(async (server) => {
   const findings = api.evaluateBalanceFindings(model, options);
   if (sourceHash() !== identity.sourceHash) throw new Error("Source changed before report generation");
   const reportDir = resolve(checkpoint, "report");
-  mkdirSync(reportDir, { recursive: true });
-  writeFileSync(resolve(reportDir, "matrix.html"), api.renderBalanceReportHtml(model, options));
-  writeFileSync(resolve(reportDir, "matrix.json"), api.renderBalanceReportJson(model, options));
-  writeFileSync(resolve(reportDir, "balance-findings.html"), api.renderBalanceFindingsHtml(findings, model));
-  writeFileSync(resolve(reportDir, "balance-findings.json"), api.renderBalanceFindingsJson(findings, model, options));
+  writeReportFiles(balanceReportFiles(api, model, findings, options, reportDir));
   timing.reportMs += performance.now() - reportStart;
   console.info(
     `Balance report complete: ${findings.findings.length}/${findings.totalBeforeCap} findings at ${reportDir}`,

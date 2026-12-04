@@ -54,6 +54,7 @@ export function measureSegments(
   sample: FrameSampleRaw,
   actions: JourneyAction[],
   requirements: SegmentRequirement[],
+  onSample?: (name: string, sample: FrameSampleRaw) => void,
 ): SegmentResult[] {
   return requirements.flatMap((requirement) => {
     const actionCount = actions.filter((action) => action.segment === requirement.name).length;
@@ -61,6 +62,7 @@ export function measureSegments(
     if (requirement.optional && !entered && actionCount === 0) return [];
     const segmentSample = extractSegmentSample(sample, requirement.name);
     const metrics = computeMetrics(segmentSample, { minFrames: requirement.minFrames });
+    onSample?.(requirement.name, segmentSample);
     const valid = metrics.valid && actionCount >= requirement.minActions;
     return [
       {

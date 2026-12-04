@@ -39,7 +39,8 @@ it.each(
     (invalid) => ({ invalid }),
   ),
 )("preflights the full selection without deleting earlier valid plans: %j", ({ invalid }) => {
-  const { plansDir } = fixture();
+  const { plansDir, write } = fixture();
+  write("README.md", "complete");
   const names = invalid.length ? ["Complete.md", ...invalid] : [];
   const before = fs.readdirSync(plansDir);
   expect(() => finishTerminalPlans({ plansDir, names })).toThrow();
@@ -55,6 +56,29 @@ it("rejects duplicate statuses and symlinked plans without deleting selected wor
   fs.symlinkSync(path.join(plansDir, "Complete.md"), path.join(plansDir, "Linked.md"));
   expect(() => finishTerminalPlans({ plansDir, names: ["Complete.md", "Linked.md"] })).toThrow("regular file");
   expect(fs.existsSync(path.join(plansDir, "Complete.md"))).toBe(true);
+});
+
+it("finishes a named Markdown plan with spaces without removing its neighbors", () => {
+  const { plansDir, write } = fixture();
+  const name = "Release checklist.md";
+  write(name, "complete");
+  const before = fs.readdirSync(plansDir);
+  expect(finishTerminalPlans({ plansDir, names: [name], dryRun: true })).toEqual([path.join("Docs/Plans", name)]);
+  expect(fs.readdirSync(plansDir)).toEqual(before);
+  finishTerminalPlans({ plansDir, names: [name] });
+  expect(fs.readdirSync(plansDir)).toEqual(before.filter((file) => file !== name));
+});
+
+it("refuses creation and completion through a symlinked plan directory", () => {
+  const { plansDir } = fixture();
+  const linkedDir = path.join(createTemporaryDirectory("alchemy-plan-link-"), "Plans");
+  fs.symlinkSync(plansDir, linkedDir, "dir");
+  const before = fs.readdirSync(plansDir);
+  expect(() => createPlan("New", "2026-10-05", linkedDir)).toThrow("Plan directory must not be a symlink");
+  expect(() => finishTerminalPlans({ plansDir: linkedDir, names: ["Complete.md"] })).toThrow(
+    "Plan directory must not be a symlink",
+  );
+  expect(fs.readdirSync(plansDir)).toEqual(before);
 });
 
 it("requires blocked reasons, valid dates and safe scaffold names", () => {

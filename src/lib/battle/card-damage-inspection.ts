@@ -6,7 +6,7 @@ import {
   type BattleCardEffect,
   type CompanionDefinition,
 } from "@/lib/game-data";
-import { resolveInspectedCardPlay } from "./card-play";
+import { prepareInspectedCardPlay } from "./card-play";
 import { battleSnapshot } from "./battle-snapshot";
 import { applyEnemyAbility } from "./enemy-turn-attack";
 import { getEncounterEnemyAbility } from "./enemy-description";
@@ -55,16 +55,19 @@ export function inspectBattleCardOutcomes(
   side: "player" | "enemy" | "companion" = "player",
 ): ReadonlyMap<string, InspectedPackets> {
   const sourceAddresses = new Map<BattleCardEffect, string>();
-  function copyEffect(effect: BattleCardEffect, path: number[]): BattleCardEffect {
+  function copyEffect(effect: BattleCardEffect, address: string): BattleCardEffect {
     // One identity per occurrence, even if authored arrays share effect objects.
-    const copy = mapEffectChildren({ ...effect }, (child, index) => copyEffect(child, [...path, index]));
-    sourceAddresses.set(copy, path.join("."));
+    const copy = mapEffectChildren({ ...effect }, (child, index) => copyEffect(child, `${address}.${index}`), false);
+    sourceAddresses.set(copy, address);
     return copy;
   }
-  const resolutionCard = { ...card, effects: card.effects.map((effect, index) => copyEffect(effect, [index])) };
+  const resolutionCard = { ...card, effects: card.effects.map((effect, index) => copyEffect(effect, String(index))) };
   const baseState = battleSnapshot(snapshot);
   const enemyAbility = side === "enemy" && isEnemyAbilityCard(resolutionCard);
-  const handIndex = enemyAbility ? -1 : snapshot.hand.indexOf(card);
+  const play =
+    side === "companion" || enemyAbility
+      ? undefined
+      : prepareInspectedCardPlay(baseState, resolutionCard, snapshot.hand.indexOf(card));
   const resolved = inspectResolutionOutcomes(resolutionCard, (rng, observer) => {
     // Only admission is hypothetical. Production owns payment and every consequence.
     const state = {
@@ -73,9 +76,9 @@ export function inspectBattleCardOutcomes(
       observer,
       sampleWishOptions: () => ({ cards: [], deferred: true }),
     };
-    if (side === "companion") resolveInspectedCompanionAction(state, resolutionCard);
+    if (play) play(state);
     else if (enemyAbility) applyEnemyAbility(state, resolutionCard, []);
-    else resolveInspectedCardPlay(state, resolutionCard, handIndex);
+    else resolveInspectedCompanionAction(state, resolutionCard);
   });
   const outcomes = new Map<string, InspectedPackets>();
   for (const [effect, result] of resolved) outcomes.set(sourceAddresses.get(effect)!, result);

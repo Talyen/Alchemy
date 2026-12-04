@@ -76,7 +76,11 @@ ${pairedRows(rows, kind)}
 </tbody></table></div>`;
 }
 
-export function renderBalanceReportHtml(model: BalanceReportModel, options: ReportRunOptions): string {
+export function renderBalanceReportHtml(
+  model: BalanceReportModel,
+  options: ReportRunOptions,
+  findingsHref = "../balance-findings.html",
+): string {
   const methodology = reportMethodologyLines(options)
     .map((line) => `<li>${escapeHtml(line)}</li>`)
     .join("\n");
@@ -132,7 +136,7 @@ export function renderBalanceReportHtml(model: BalanceReportModel, options: Repo
   return renderReportPage({
     title: "Balance Report",
     body: `<h1>Balance Report</h1>
-<p class="meta"><a href="../balance-findings.html">Findings summary</a> (preferred). This page is the full matrix — do not use it as the default read.</p>
+<p class="meta"><a href="${escapeHtml(findingsHref)}">Findings summary</a> (preferred). This page is the full matrix — do not use it as the default read.</p>
 <p class="meta">mode=${escapeHtml(meta.samplingMode ?? "custom")} | policy=${escapeHtml(meta.policy)} | loadout=${escapeHtml(meta.loadoutMode)} | iterations=${meta.iterations} | pairedIterations=${meta.pairedIterations} | cardDeckSamples=${meta.cardDeckSamples} | deckSeeds=${meta.deckSeeds}</p>
 
 <h2>Simulation Methodology</h2>

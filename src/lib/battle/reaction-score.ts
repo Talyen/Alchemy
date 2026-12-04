@@ -3,6 +3,8 @@ import {
   ENEMY_STATUS_DISPLAY_ORDER,
   PLAYER_STATUS_DISPLAY_ORDER,
   harmfulPlayerStatusIds,
+  isAttackEffect,
+  visitBattleCardEffects,
   type BattleCard,
   type BattleCardEffect,
 } from "@/lib/game-data";
@@ -214,11 +216,8 @@ function projectEffects(
             ),
           ].filter((branch) => branch.probability > 0);
         if (effect.kind === "damage" || effect.kind === "random-damage") {
-          const pool = effect.damageTypePool?.length
-            ? effect.damageTypePool
-            : effect.kind === "damage"
-              ? [effect.damageType]
-              : DAMAGE_TYPES;
+          if (effect.kind === "damage" && !effect.damageTypePool?.length) return [projectHit(path, card, effect)];
+          const pool = effect.damageTypePool?.length ? effect.damageTypePool : DAMAGE_TYPES;
           if (effect.kind === "damage") {
             return pool.map((damageType) =>
               projectHit({ ...path, probability: path.probability / pool.length }, card, { ...effect, damageType }),
@@ -357,17 +356,37 @@ function projectEffects(
   return paths;
 }
 
-export function scoreAvailableReactions(card: BattleCard, snapshot: BattleSnapshot, manaAtStart?: number): number {
+export function scoreAvailableReactions(
+  card: BattleCard,
+  snapshot: BattleSnapshot,
+  manaAtStart = snapshot.mana,
+  manaAfterPayment = snapshot.mana,
+): number {
+  // Projections can add status stacks, but only natural ticks and crowd-control
+  // procs earn reaction damage. Neither occurs during this scoring projection.
+  const { reactions } = snapshot;
+  if (
+    reactions.shatterDamage === 0 &&
+    reactions.frostfireDamage === 0 &&
+    reactions.ruptureDamage === 0 &&
+    reactions.naturalBurnDamage === 0 &&
+    reactions.naturalPoisonDamage === 0 &&
+    reactions.naturalBleedDamage === 0
+  )
+    return 0;
+  // Only hits can earn a reaction payoff; utility keeps its separate nominal score.
+  if (!visitBattleCardEffects(card.effects, (effect) => isAttackEffect(effect) || effect.kind === "companion-action"))
+    return 0;
   const playTwice = snapshot.flags.playNextCardTwice;
-  const initial = playTwice ? { ...snapshot, flags: { ...snapshot.flags, playNextCardTwice: false } } : snapshot;
-  let paths = projectEffects(
-    [{ state: { ...initial, rng: unexpectedScoringRoll }, score: 0, probability: 1 }],
-    card,
-    card.effects,
-    manaAtStart ?? snapshot.mana,
-  );
+  const initial = {
+    ...snapshot,
+    mana: manaAfterPayment,
+    flags: playTwice ? { ...snapshot.flags, playNextCardTwice: false } : snapshot.flags,
+    rng: unexpectedScoringRoll,
+  };
+  let paths = projectEffects([{ state: initial, score: 0, probability: 1 }], card, card.effects, manaAtStart);
   if (playTwice) {
-    paths = projectEffects(paths, { ...card, consume: false }, card.effects, manaAtStart ?? snapshot.mana);
+    paths = projectEffects(paths, { ...card, consume: false }, card.effects, manaAtStart);
   }
   return paths.reduce((sum, path) => sum + path.score * path.probability, 0);
 }
