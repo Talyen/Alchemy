@@ -89,14 +89,7 @@ it("converts pre-payment Mana when a conversion card is discounted", () => {
 it("keeps next-hit Poison through a failed chance and spends it on only the first actual packet", () => {
   const uncertain = makeTestCard({
     id: "uncertain",
-    effects: [
-      {
-        kind: "chance",
-        probability: 0.5,
-        successEffects: [cardEffect.damage("physical", 2)],
-        failureEffects: [cardEffect.heal(1)],
-      },
-    ],
+    effects: [cardEffect.chance(0.5, [cardEffect.damage("physical", 2)], [cardEffect.heal(1)])],
   });
   const attack = makeDamageCard("physical", [2, 2], { id: "two-hits" });
   const state = makeState({ hand: [uncertain, attack], rng: () => 0.99, flags: { nextHitPoison: true } });

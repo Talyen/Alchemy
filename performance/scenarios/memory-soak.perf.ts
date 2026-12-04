@@ -1,3 +1,4 @@
+import { minimumMeasuredFrames, measurementDuration } from "../scenario-contracts";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -15,7 +16,7 @@ import type { ScenarioRunResult } from "../report";
 import { installRuntimeResourceProbe, requireSettledResources } from "../runtime-resources";
 import { collectRuntimeSnapshot, expect, test } from "../fixtures";
 
-const MEASURE_MS = Number.parseInt(process.env.PERF_MEASURE_MS ?? "1800000", 10);
+const MEASURE_MS = measurementDuration(1_800_000);
 const MIN_CYCLES = Number.parseInt(process.env.PERF_SOAK_MIN_CYCLES ?? "20", 10);
 
 async function settleSave(page: Page) {
@@ -157,7 +158,7 @@ test.describe("memory-soak", () => {
       segments: [{ name: "armory-cycle", minActions: MIN_CYCLES, minFrames: 180 }],
       warmup: false,
       timeoutMs: MEASURE_MS + 120_000,
-      minFrames: Number.parseInt(process.env.PERF_MIN_FRAMES ?? "500", 10),
+      minFrames: minimumMeasuredFrames(500),
       collectRuntimeSamples: () => samples,
       collectObservations: async () => ({ cycles: Math.max(0, samples.length - 1), measureMs: MEASURE_MS }),
       setup: async (page) => {

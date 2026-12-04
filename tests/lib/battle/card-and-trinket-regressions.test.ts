@@ -98,12 +98,7 @@ describe("player-facing card and trinket regressions", () => {
   );
 
   it("Rooted reacts once to a repeated Nature card whose damage is inside a chance branch", () => {
-    const card = makeEffectCard({
-      kind: "chance",
-      probability: 0.5,
-      successEffects: [cardEffect.damage("nature", 2)],
-      failureEffects: [cardEffect.heal(2)],
-    });
+    const card = makeEffectCard(cardEffect.chance(0.5, [cardEffect.damage("nature", 2)], [cardEffect.heal(2)]));
     const state = regressionBattle({
       hand: [card],
       flags: { playNextCardTwice: true },

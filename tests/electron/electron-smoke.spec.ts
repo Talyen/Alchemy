@@ -16,7 +16,7 @@ import { assertNoOverflow, assertReachableControlsInViewport, waitForLayoutSettl
 import { DEVICE_DISPLAY_RANGES } from "../../src/lib/settings-values";
 import { desktop } from "../playwright-tags";
 import { unpackCatalogs } from "../../src/lib/localization/catalog-format.mjs";
-import packed from "../../src/lib/localization/locales/runtime.json" with { type: "json" };
+import { bundledCatalogs as packed } from "../fixtures/localization";
 import languages from "../../src/lib/localization/locales/languages.json" with { type: "json" };
 
 const catalogs = unpackCatalogs(packed);

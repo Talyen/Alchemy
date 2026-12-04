@@ -1,5 +1,5 @@
 import { installCatalogs, localization } from "@/lib/localization/runtime";
-import catalogs from "@/lib/localization/locales/runtime.json";
+import { bundledCatalogs as catalogs } from "../../../../../fixtures/localization";
 import { createElement, StrictMode, type PropsWithChildren } from "react";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";

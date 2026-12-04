@@ -12,7 +12,7 @@ import {
 import { MenuPage } from "../../pages/menu-page";
 import { slow } from "../../playwright-tags";
 import { CONTENT_REFERENCE_VIEWPORT } from "../../../src/lib/game-constants/ui-layout";
-import packed from "../../../src/lib/localization/locales/runtime.json" with { type: "json" };
+import { bundledCatalogs as packed } from "../../fixtures/localization";
 
 // Representative CSS viewports cover narrow, standard, ultrawide, and 4K layouts.
 const VIEWPORTS = [

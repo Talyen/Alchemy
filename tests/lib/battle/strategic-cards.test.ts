@@ -196,14 +196,7 @@ describe("strategic cards", () => {
     const legacy: BattleCard = {
       ...cardById.maul!,
       descriptionLines: ["50% chance: Deal 3 Stun damage", "Otherwise: Deal 3 Bleed damage"],
-      effects: [
-        {
-          kind: "chance",
-          probability: 0.5,
-          successEffects: [cardEffect.damage("stun", 3)],
-          failureEffects: [cardEffect.damage("bleed", 3)],
-        },
-      ],
+      effects: [cardEffect.chance(0.5, [cardEffect.damage("stun", 3)], [cardEffect.damage("bleed", 3)])],
     };
     const restored = hydrateCard(BattleCardSchema.parse(JSON.parse(JSON.stringify(legacy))));
     const first = applyNumericCorruption(restored, getEditableCorruptionTargets(restored)[0]!, 1);

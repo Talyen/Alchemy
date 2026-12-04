@@ -36,18 +36,11 @@ describe("corrupted effects in battle", () => {
     const card = makeTestCard({
       descriptionLines: ["Conditional aid"],
       effects: [
-        {
-          kind: "chance",
-          probability: 0.5,
-          successEffects: [cardEffect.heal(1)],
-          failureEffects: [
-            {
-              kind: "repeat-over-turns",
-              remainingTurns: 2,
-              effects: [cardEffect.playerStatus("block", 1), cardEffect.damage("poison", 1)],
-            },
-          ],
-        },
+        cardEffect.chance(
+          0.5,
+          [cardEffect.heal(1)],
+          [cardEffect.repeatOverTurns(2, [cardEffect.playerStatus("block", 1), cardEffect.damage("poison", 1)])],
+        ),
       ],
     });
     const before = structuredClone(card);

@@ -86,11 +86,9 @@ describe("combat admission, reward, and autoplay regressions", () => {
   });
 
   it("does not count next-turn packets as immediate damage or protection", () => {
-    const delayed = makeEffectCard({
-      kind: "repeat-over-turns",
-      remainingTurns: 1,
-      effects: [cardEffect.damage("stun", 2), cardEffect.playerStatus("block", 4)],
-    });
+    const delayed = makeEffectCard(
+      cardEffect.repeatOverTurns(1, [cardEffect.damage("stun", 2), cardEffect.playerStatus("block", 4)]),
+    );
     const state = regressionBattle();
     expect(getImmediateDamage(delayed, state)).toBe(0);
     expect(getImmediateDefense(delayed, state)).toBe(0);

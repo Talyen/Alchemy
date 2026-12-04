@@ -161,7 +161,7 @@ it.skipIf(process.platform === "win32")(
         "scripts/lyrics-trial/managed-env.py",
         "src/lib/localization/catalog-format.mjs",
         "src/lib/localization/locales/languages.json",
-        "src/lib/localization/locales/runtime.json",
+        "scripts/localization/runtime-asset.mjs",
       ]) {
         const target = path.join(root, relative);
         fs.mkdirSync(path.dirname(target), { recursive: true });

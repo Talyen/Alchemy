@@ -202,12 +202,11 @@ describe("inspection follows guaranteed hit rewards", () => {
     const block: BattleCardEffect = { kind: "player-status", status: "block", amount: 4 };
     compare(
       makeEffectCard(
-        {
-          kind: "chance",
-          probability: 0.5,
-          successEffects: [block, cardEffect.playerStatus("thorns", 1)],
-          failureEffects: [block, cardEffect.playerStatus("thorns", 2)],
-        },
+        cardEffect.chance(
+          0.5,
+          [block, cardEffect.playerStatus("thorns", 1)],
+          [block, cardEffect.playerStatus("thorns", 2)],
+        ),
         cardEffect.damage("physical", 0, { equalToBlock: true }),
       ),
       {},

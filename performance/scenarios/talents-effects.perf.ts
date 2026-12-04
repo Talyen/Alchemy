@@ -1,16 +1,14 @@
 import { MenuPage } from "../../tests/pages/menu-page";
 import { delay } from "../delay";
 import { expect, test } from "../fixtures";
-import { talentCategoryButtonName } from "../scenario-contracts";
-
-const MEASURE_MS = Number.parseInt(process.env.PERF_MEASURE_MS ?? "15000", 10);
+import { talentCategoryButtonName, minimumMeasuredFrames, measurementDuration } from "../scenario-contracts";
 
 test.describe("talents-effects", () => {
   test("talent tree hover, node states, and keyword transitions", async ({ measureScenario }) => {
     await measureScenario({
       scenario: "talents-effects",
       profile: "continuous",
-      minFrames: Number.parseInt(process.env.PERF_MIN_FRAMES ?? "250", 10),
+      minFrames: minimumMeasuredFrames(),
       setup: async (page) => {
         const menu = new MenuPage(page);
         await menu.gotoWithUnlockedMeta({ talentXP: { physical: 500, burn: 500, freeze: 500, mana: 500 } });
@@ -18,7 +16,7 @@ test.describe("talents-effects", () => {
       },
       interact: async (page, phase) => {
         const keywords = ["Physical", "Burn", "Freeze", "Mana"];
-        const deadline = Date.now() + MEASURE_MS;
+        const deadline = Date.now() + measurementDuration();
         let index = 0;
         while (Date.now() < deadline) {
           await phase("talent-keyword-swap");

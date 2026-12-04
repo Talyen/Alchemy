@@ -1,7 +1,7 @@
 import { useGameTranslation } from "@/components/use-game-translation";
 import { act, render, screen, fireEvent, cleanup, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import catalogs from "@/lib/localization/locales/runtime.json";
+import { bundledCatalogs as catalogs } from "../../fixtures/localization";
 import { installCatalogs, localization, text, pseudolocalize } from "@/lib/localization/runtime";
 import { initializeLanguage, resolveLocale, setLanguagePreference } from "@/lib/localization/language";
 import { CardTitle, DescriptionLines } from "@/features/alchemy/shared/ui/cards/card-description-ui";

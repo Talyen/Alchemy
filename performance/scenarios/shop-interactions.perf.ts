@@ -1,16 +1,15 @@
+import { minimumMeasuredFrames, measurementDuration } from "../scenario-contracts";
 import { ShopPage } from "../../tests/pages/shop-page";
 import { startAtDestination } from "../../tests/e2e/battle-setup";
 import { delay } from "../delay";
 import { expect, test } from "../fixtures";
-
-const MEASURE_MS = Number.parseInt(process.env.PERF_MEASURE_MS ?? "15000", 10);
 
 test.describe("shop-interactions", () => {
   test("shop card-grid hover and refresh transitions", async ({ measureScenario }) => {
     await measureScenario({
       scenario: "shop-interactions",
       profile: "transition",
-      minFrames: Number.parseInt(process.env.PERF_MIN_FRAMES ?? "250", 10),
+      minFrames: minimumMeasuredFrames(),
       setup: async (page) => {
         await startAtDestination(page, { runGold: 9999 }, { forceDestination: "Card Shop" });
         await page.getByRole("button", { name: "Card Shop" }).click();
@@ -18,7 +17,7 @@ test.describe("shop-interactions", () => {
       },
       interact: async (page, phase) => {
         const shop = new ShopPage(page);
-        const deadline = Date.now() + MEASURE_MS;
+        const deadline = Date.now() + measurementDuration();
         let index = 0;
         let refreshed = false;
 

@@ -111,26 +111,11 @@ describe("card flight follows the dominant direct result", () => {
     const card = makeEffectCard(block(4), { kind: "random-damage", minAmount: 1, maxAmount: 8 });
     expect(getBattleCardAnimationTarget(card, patchBattleState())).toBe("player");
     expect(getBattleCardAnimationTarget(makeEffectCard({ kind: "next-hit-crit" }), patchBattleState())).toBe("player");
-    const chance = makeEffectCard({
-      kind: "chance",
-      probability: 0.5,
-      successEffects: [block(2)],
-      failureEffects: [hit(20)],
-    });
+    const chance = makeEffectCard(cardEffect.chance(0.5, [block(2)], [hit(20)]));
     expect(getBattleCardAnimationTarget(chance, patchBattleState())).toBe("player");
-    const impossibleBranch = makeEffectCard({
-      kind: "chance",
-      probability: 0,
-      successEffects: [block(100)],
-      failureEffects: [hit(6)],
-    });
+    const impossibleBranch = makeEffectCard(cardEffect.chance(0, [block(100)], [hit(6)]));
     expect(getBattleCardAnimationTarget(impossibleBranch, patchBattleState())).toBe("enemy");
-    const failureOnly = makeEffectCard(block(2), {
-      kind: "chance",
-      probability: 0,
-      successEffects: [],
-      failureEffects: [hit(6)],
-    });
+    const failureOnly = makeEffectCard(block(2), cardEffect.chance(0, [], [hit(6)]));
     expect(getBattleCardAnimationTarget(failureOnly, patchBattleState())).toBe("enemy");
     const pooled = makeEffectCard(cardEffect.playerStatus("block", 4, { statusPool: ["block", "armor"] }), hit(6));
     expect(getBattleCardAnimationTarget(pooled, patchBattleState())).toBe("enemy");

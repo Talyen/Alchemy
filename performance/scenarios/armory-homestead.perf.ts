@@ -1,22 +1,21 @@
+import { minimumMeasuredFrames, measurementDuration } from "../scenario-contracts";
 import { openArmory, selectArmorySlot } from "../../tests/e2e/armory";
 import { HomesteadPage } from "../../tests/pages/homestead-page";
 import { largeArmoryInventory } from "../scenario-data";
 import { delay } from "../delay";
 import { expect, test } from "../fixtures";
 
-const MEASURE_MS = Number.parseInt(process.env.PERF_MEASURE_MS ?? "15000", 10);
-
 test.describe("armory-homestead", () => {
   test("armory inventory, homestead tabs, and shared menu transitions", async ({ measureScenario }) => {
     await measureScenario({
       scenario: "armory-homestead",
       profile: "transition",
-      minFrames: Number.parseInt(process.env.PERF_MIN_FRAMES ?? "250", 10),
+      minFrames: minimumMeasuredFrames(),
       setup: async (page) => {
         await openArmory(page, { inventory: largeArmoryInventory() });
       },
       interact: async (page, phase) => {
-        const deadline = Date.now() + MEASURE_MS;
+        const deadline = Date.now() + measurementDuration();
         const slots = ["main-hand", "off-hand", "body", "left-accessory", "right-accessory"] as const;
         const homestead = new HomesteadPage(page);
         let index = 0;

@@ -9,7 +9,7 @@ import { makeTestCard } from "../../../../../fixtures/battle";
 import { installDisabledAnimationsForTests } from "../../../../../helpers/animation-test";
 import { installReadyArtworkForTests, waitForArtwork } from "../../../../../helpers/artwork-test";
 import { installCatalogs, localization } from "@/lib/localization/runtime";
-import catalogs from "@/lib/localization/locales/runtime.json";
+import { bundledCatalogs as catalogs } from "../../../../../fixtures/localization";
 
 installFocusInputForTests(true);
 

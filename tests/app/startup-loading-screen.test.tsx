@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { installCatalogs, localization } from "@/lib/localization/runtime";
-import catalogs from "@/lib/localization/locales/runtime.json";
+import { bundledCatalogs as catalogs } from "../fixtures/localization";
 import { localizeStartupSplash, syncStartupSplash } from "@/app/startup-splash";
 import { applyInitialAnimationPreference } from "@/startup";
 

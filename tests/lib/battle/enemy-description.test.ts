@@ -1,3 +1,4 @@
+import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { describe, expect, it } from "vitest";
 import { enemyById, getEnemyAbilityCard, getEnemyAbilities, type EnemyAbilityEffect } from "@/lib/game-data";
 import {
@@ -44,18 +45,14 @@ describe("encounter enemy descriptions", () => {
 
   it("scales nested grants and flat removal while preserving chance, percentages and factors", () => {
     const result = display([
-      {
-        kind: "chance",
-        probability: 0.5,
-        successEffects: [
-          { kind: "player-status", status: "block", amount: 4 },
-          { kind: "heal", amount: 4 },
-        ],
-        failureEffects: [
+      cardEffect.chance(
+        0.5,
+        [cardEffect.playerStatus("block", 4), cardEffect.heal(4)],
+        [
           { kind: "remove-enemy-armor", amount: 4 },
           { kind: "multiply-enemy-status", status: "freeze", factor: 2 },
         ],
-      },
+      ),
     ]);
     expect(result.effects[0]).toEqual({
       kind: "chance",
@@ -78,15 +75,7 @@ describe("encounter enemy descriptions", () => {
       difficultyModifiers: [{ kind: "increase-enemy-physical-damage", amount: 3 }],
     };
     const conditional = display(
-      [
-        {
-          kind: "damage",
-          damageType: "physical",
-          amount: 4,
-          damageTypeIfTargetFrozen: "freeze",
-          amountIfTargetFrozen: 8,
-        },
-      ],
+      [cardEffect.damage("physical", 4, { damageTypeIfTargetFrozen: "freeze", amountIfTargetFrozen: 8 })],
       ctx,
     );
     expect(conditional.effects[0]).toMatchObject({

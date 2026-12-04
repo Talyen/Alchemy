@@ -460,7 +460,7 @@ function classifyVerificationPaths(paths) {
   // Test/tooling-only changes do not affect those catalogs; integration and
   // pre-push still select this gate for every changed localization input.
   const localization = codePaths.some((filePath) =>
-    /^(?:src\/.*\.[cm]?[jt]sx?$|src\/lib\/localization\/|scripts\/localization(?:[./])|steam\/|public\/fonts\/|package(?:-lock)?\.json$|vite\.config\.ts$)/u.test(
+    /^(?:src\/.*\.[cm]?[jt]sx?$|src\/lib\/localization\/|scripts\/localization(?:[./])|Website\/game-catalog\.json$|steam\/|public\/fonts\/|package(?:-lock)?\.json$|vite\.config\.ts$)/u.test(
       filePath,
     ),
   );
