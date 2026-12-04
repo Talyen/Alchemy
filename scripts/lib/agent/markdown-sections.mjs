@@ -120,14 +120,22 @@ function headingPlainText(raw) {
     .trim();
 }
 
+function* markdownHeadings(lines) {
+  for (const { line, index } of unfencedLines(lines)) {
+    const match = /^ {0,3}(#{1,6})(?=[ \t]|$)(.*)$/u.exec(line);
+    if (!match) continue;
+    // Closing hashes need preceding whitespace. A title such as "C#" keeps its hash.
+    const title = match[2].replace(/[ \t]+#+[ \t]*$/u, "").trim();
+    yield { index, level: match[1].length, title };
+  }
+}
+
 /** GitHub-style slugs for every heading outside fenced blocks, with `-N` dedup suffixes. */
 export function headingSlugs(source) {
   const slugs = new Set();
   const seen = new Map();
-  for (const { line } of unfencedLines(source.split("\n"))) {
-    const match = /^(#{1,6})\s+(.+?)\s*#*\s*$/u.exec(line);
-    if (!match?.[2]) continue;
-    const base = githubHeadingSlug(headingPlainText(match[2]));
+  for (const { title } of markdownHeadings(source.split(/\r?\n/u))) {
+    const base = githubHeadingSlug(headingPlainText(title));
     if (!base) continue;
     let count = seen.get(base) ?? 0;
     let slug = count === 0 ? base : `${base}-${count}`;
@@ -142,17 +150,17 @@ export function headingSlugs(source) {
 export function readDocumentSection(rootDir, relativePath, heading = null) {
   const source = fs.readFileSync(path.join(rootDir, relativePath), "utf8");
   const lines = source.split(/\r?\n/u);
-  const headings = Array.from(unfencedLines(lines)).flatMap(({ line, index }) => {
-    const match = /^(#{1,6})\s+(.+?)\s*#*\s*$/u.exec(line);
-    return match ? [{ index, level: match[1].length, title: match[2] }] : [];
-  });
   let start = 0;
   let end = lines.length;
   if (heading) {
+    const headings = Array.from(markdownHeadings(lines));
     const selected = headings.find((entry) => entry.title === heading);
     if (!selected) throw new Error(`Context heading is missing: ${relativePath} -> ${heading}`);
     start = selected.index;
     end = headings.find((entry) => entry.index > start && entry.level <= selected.level)?.index ?? lines.length;
   }
-  return { path: relativePath, heading, start: start + 1, end, text: lines.slice(start, end).join("\n") };
+  const text = lines.slice(start, end).join("\n");
+  // A final newline belongs to the text but does not start another physical line.
+  if (end === lines.length && source.endsWith("\n")) end--;
+  return { path: relativePath, heading, start: start + 1, end, text };
 }
