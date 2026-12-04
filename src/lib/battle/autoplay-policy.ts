@@ -4,8 +4,8 @@ import { isCcControlled, isStunFreezeBuildupBlocked } from "./crowd-control-poli
 import { retainedPlayerBlock, poisonStacksLostToDecay } from "./status-helpers";
 import { canDrawKeywordCard } from "./draw";
 import { effectivePlayerHealingAmount, overflowBlockGain, phoenixFeatherRevivalHealth } from "./health-state";
-import { projectEnemyDotDamage } from "./dot-resolve";
-import { scoreAvailableReactions } from "./reaction-score";
+import { scoreProjectedPayoffs } from "./reaction-score";
+import { cardHealingAmount } from "./card-utility-resolution";
 import { resolveConditionalCardDamage } from "./conditional-card-damage";
 import type { BattleSnapshot } from "./types/state-types";
 import {
@@ -17,6 +17,7 @@ import {
   type BattleCardEffect,
   type DamageType,
 } from "@/lib/game-data";
+import { HALF_DIVISOR, PERCENT_DENOMINATOR } from "@/lib/game-constants";
 import { getPlayerDodgeChance } from "./dodge";
 import { paceCombatMagnitude } from "./fight-pacing";
 import {
@@ -26,7 +27,7 @@ import {
   resistedEnemyStatusDelta,
 } from "./status-state";
 import { getEnemyPurgeTargets } from "./enemy-purge";
-import { halveRounded } from "./amount-helpers";
+import { blockSpentOnHit, cardPotionMultiplier, halveRounded } from "./amount-helpers";
 import { getAttackAmountWithForge, getForgeBonusForDamage } from "./player-damage-base";
 import { computeAdditionalCardPayment, computeCardPayment } from "./card-cost-rules";
 import { createCompanionActionCard } from "./companion-scaling";
@@ -35,10 +36,15 @@ import { AUTOPLAY_EFFECT_SCORE } from "./autoplay-weights";
 import { nominalCardValue } from "./autoplay-draft-policy";
 export { AUTOPLAY_EFFECT_SCORE } from "./autoplay-weights";
 
-function scoreEffects(effects: readonly BattleCardEffect[], state: BattleSnapshot, manaAfterPayment: number): number {
+function scoreEffects(
+  effects: readonly BattleCardEffect[],
+  state: BattleSnapshot,
+  manaAfterPayment: number,
+  card?: BattleCard,
+): number {
   let total = 0;
   for (const effect of effects) {
-    total += scoreEffect(effect, state, manaAfterPayment);
+    total += scoreEffect(effect, state, manaAfterPayment, card);
   }
   return total;
 }
@@ -72,11 +78,7 @@ function scoreDamageEffect(effect: Extract<BattleCardEffect, { kind: "damage" }>
     Number(effect.doubleIfEnemyBleeding === true && bleeding) +
     Number(effect.doubleIfEnemyBurning === true && burning) +
     (effect.tripleIfEnemyNotBurning === true && !burning ? 2 : 0);
-  const base = scoreDamageBase(effect, state) * (1 + bonus);
-  const detonation =
-    (effect.detonateAllBurn ? projectEnemyDotDamage(state, "burn") : 0) +
-    (effect.detonateAllBleed ? projectEnemyDotDamage(state, "bleed") : 0);
-  return base + detonation;
+  return scoreDamageBase(effect, state) * (1 + bonus);
 }
 
 function playerStatusAmount(
@@ -109,7 +111,12 @@ function activeCompanionEffects(state: BattleSnapshot): BattleCardEffect[] {
   return state.activeCompanion ? createCompanionActionCard(state, state.activeCompanion).effects : [];
 }
 
-function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaAfterPayment: number): number {
+function scoreEffect(
+  effect: BattleCardEffect,
+  state: BattleSnapshot,
+  manaAfterPayment: number,
+  card?: BattleCard,
+): number {
   switch (effect.kind) {
     case "damage":
       return scoreDamageEffect(effect, state);
@@ -120,7 +127,8 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaAfterP
     case "player-status":
       return playerStatusDefense(effect, state) * AUTOPLAY_EFFECT_SCORE.defense;
     case "heal": {
-      const amount = effectivePlayerHealingAmount(state, effect.amount);
+      const base = card ? cardHealingAmount(state, card, effect, cardPotionMultiplier(state, card)) : effect.amount;
+      const amount = effectivePlayerHealingAmount(state, base);
       const restored = Math.min(amount, Math.max(0, state.playerMaxHealth - state.playerHealth));
       const block = playerStatusDelta(state, "block", overflowBlockGain(state, amount - restored));
       return restored + block * AUTOPLAY_EFFECT_SCORE.defense;
@@ -131,11 +139,11 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaAfterP
     }
     case "chance":
       return (
-        effect.probability * scoreEffects(effect.successEffects, state, manaAfterPayment) +
-        (1 - effect.probability) * scoreEffects(effect.failureEffects, state, manaAfterPayment)
+        effect.probability * scoreEffects(effect.successEffects, state, manaAfterPayment, card) +
+        (1 - effect.probability) * scoreEffects(effect.failureEffects, state, manaAfterPayment, card)
       );
     case "repeat-over-turns":
-      return effect.remainingTurns * scoreEffects(effect.effects, state, manaAfterPayment);
+      return effect.remainingTurns * scoreEffects(effect.effects, state, manaAfterPayment, card);
     case "draw-cards":
       return Math.min(effect.amount, state.deck.length + state.discard.length) * AUTOPLAY_EFFECT_SCORE.draw;
     case "random-draw": {
@@ -181,10 +189,9 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaAfterP
       return effect.companionIfAbsent && state.activeCompanion ? 0 : effect.amount * AUTOPLAY_EFFECT_SCORE.wish;
     case "remove-player-status":
       return state.playerStatuses[effect.status] > 0 ? AUTOPLAY_EFFECT_SCORE.cleanse : 0;
-    case "cleanse-player-status-to-damage": {
-      const stacks = state.playerStatuses[effect.status] ?? 0;
-      return stacks > 0 ? stacks + getForgeBonusForDamage(state, effect.damageType) : 0;
-    }
+    case "cleanse-player-status-to-damage":
+      // Scored after preceding effects by the ordered attack projection.
+      return 0;
     case "remove-enemy-block":
       return Math.min(effect.amount, state.enemyMitigation.block);
     case "halve-next-enemy-attack":
@@ -239,9 +246,19 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaAfterP
     case "lose-health":
     case "next-hit-poison":
     case "next-archery-free":
-    case "dodge-next-attack":
       return 0;
+    case "dodge-next-attack":
+      return state.playerHealth <= state.playerMaxHealth / HALF_DIVISOR ? additionalDodgeChance(effect, state) : 0;
   }
+}
+
+function additionalDodgeChance(
+  effect: Extract<BattleCardEffect, { kind: "dodge-next-attack" }>,
+  state: BattleSnapshot,
+): number {
+  if (state.flags.dodgeNextAttack) return 0;
+  const existing = Math.max(getPlayerDodgeChance(state), state.flags.dodgeNextAttackChance) / PERCENT_DENOMINATOR;
+  return Math.max(0, (effect.probability ?? 1) - existing);
 }
 
 type ImmediateAccumulator = (total: number, effect: BattleCardEffect, state: BattleSnapshot) => number;
@@ -253,17 +270,29 @@ function sumImmediateEffects(
   state: BattleSnapshot,
   accumulate: ImmediateAccumulator,
 ): number {
-  return effects.reduce((total, effect) => {
-    if (effect.kind === "chance")
-      return (
-        total +
-        effect.probability * sumImmediateEffects(effect.successEffects, state, accumulate) +
-        (1 - effect.probability) * sumImmediateEffects(effect.failureEffects, state, accumulate)
-      );
-    if (effect.kind === "companion-action")
-      return total + effect.amount * sumImmediateEffects(activeCompanionEffects(state), state, accumulate);
-    return accumulate(total, effect, state);
-  }, 0);
+  let total = 0;
+  for (const [index, effect] of effects.entries()) {
+    if (effect.kind === "chance") {
+      total += effect.probability * sumImmediateEffects(effect.successEffects, state, accumulate);
+      total += (1 - effect.probability) * sumImmediateEffects(effect.failureEffects, state, accumulate);
+      continue;
+    }
+    if (effect.kind === "companion-action") {
+      total += effect.amount * sumImmediateEffects(activeCompanionEffects(state), state, accumulate);
+      continue;
+    }
+    total = accumulate(total, effect, state);
+    if (index === effects.length - 1) break;
+    if (effect.kind === "player-status" && effect.status === "block" && !effect.statusPool) {
+      const block = state.playerStatuses.block + playerStatusDefense(effect, state);
+      state = { ...state, playerStatuses: { ...state.playerStatuses, block } };
+    } else if (effect.kind === "damage" && effect.spendBlock && effect.equalToBlock) {
+      const block =
+        state.playerStatuses.block - blockSpentOnHit(state.playerStatuses.block, effect.equalToBlockPercent);
+      state = { ...state, playerStatuses: { ...state.playerStatuses, block } };
+    }
+  }
+  return total;
 }
 
 function accumulateDamage(total: number, effect: BattleCardEffect, state: BattleSnapshot): number {
@@ -276,13 +305,19 @@ function accumulateDamage(total: number, effect: BattleCardEffect, state: Battle
     : total;
 }
 
-function accumulateDefense(total: number, effect: BattleCardEffect, state: BattleSnapshot): number {
+function accumulateDefense(total: number, effect: BattleCardEffect, state: BattleSnapshot, card: BattleCard): number {
   if (effect.kind === "player-status") {
     if (effect.status === "phoenixFeather" && state.playerStatuses.phoenixFeather === 0) return total + effect.amount;
     return total + playerStatusDefense(effect, state);
   }
-  if (effect.kind === "damage" && effect.reduceNextHitOnContact)
-    return total + Math.max(0, effect.reduceNextHitOnContact - state.flags.gutPunchReduction);
+  if (effect.kind === "damage") {
+    const reduction = Math.max(0, (effect.reduceNextHitOnContact ?? 0) - state.flags.gutPunchReduction);
+    const spent =
+      effect.spendBlock && effect.equalToBlock
+        ? blockSpentOnHit(state.playerStatuses.block, effect.equalToBlockPercent)
+        : 0;
+    return total + reduction - spent;
+  }
   if (effect.kind === "transfer-burn")
     return total + (state.playerStatuses.burn > 0 ? AUTOPLAY_EFFECT_SCORE.cleanse : 0);
   if (
@@ -294,19 +329,10 @@ function accumulateDefense(total: number, effect: BattleCardEffect, state: Battl
     effect.kind === "weaken-next-hit" ||
     effect.kind === "halve-next-enemy-attack"
   )
-    return total + scoreEffect(effect, state, state.mana);
+    return total + scoreEffect(effect, state, state.mana, card);
   if (effect.kind === "cleanse-player-status-to-damage")
     return total + (state.playerStatuses[effect.status] > 0 ? AUTOPLAY_EFFECT_SCORE.cleanse : 0);
-  return effect.kind === "dodge-next-attack"
-    ? total +
-        (state.flags.dodgeNextAttack
-          ? 0
-          : Math.max(
-              0,
-              (effect.probability ?? 1) -
-                Math.max(getPlayerDodgeChance(state), state.flags.dodgeNextAttackChance) / 100,
-            ))
-    : total;
+  return effect.kind === "dodge-next-attack" ? total + additionalDodgeChance(effect, state) : total;
 }
 
 function withPaidThorns(
@@ -324,7 +350,7 @@ export function getImmediateDamage(card: BattleCard, state?: BattleSnapshot): nu
         card.effects,
         withPaidThorns(state, computeAdditionalCardPayment(state, card)),
         accumulateDamage,
-      )
+      ) + scoreProjectedPayoffs(card, state, "card")
     : nominalCardValue(card.effects).damage;
 }
 
@@ -335,7 +361,7 @@ export function getImmediateDefense(card: BattleCard, state?: BattleSnapshot): n
       const remainingMana = current.mana - computeCardPayment(current, card).manaCost;
       return total + scoreEffect(effect, current, remainingMana);
     }
-    return accumulateDefense(total, effect, current);
+    return accumulateDefense(total, effect, current, card);
   });
 }
 
@@ -350,8 +376,8 @@ export function getEffectiveDamageScore(card: BattleCard, state: BattleSnapshot)
       : state;
   const manaAfterPayment = state.mana - manaCost;
   return (
-    scoreEffects(card.effects, withPaidThorns(paid, additional), manaAfterPayment) +
-    scoreAvailableReactions(card, paid, state.mana, manaAfterPayment)
+    scoreEffects(card.effects, withPaidThorns(paid, additional), manaAfterPayment, card) +
+    scoreProjectedPayoffs(card, paid, "both", state.mana, manaAfterPayment)
   );
 }
 

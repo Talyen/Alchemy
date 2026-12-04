@@ -7,6 +7,7 @@ import {
   getCombatTextAccessibleLabel,
 } from "@/features/alchemy/shared/utils/battle";
 import { cardById, enemyBestiary, keywordDefinitions } from "@/lib/game-data";
+import { augmentDefinitions } from "@/features/alchemy/shared/augment-definitions";
 import { endPlayerTurn } from "@/lib/battle/enemy-turn";
 import { makeTestCard } from "../../../../fixtures/battle";
 
@@ -17,6 +18,13 @@ function makeProductionBattleState() {
 }
 
 describe("getPlayerStatusChips", () => {
+  it("labels the Leech prepared by Predator's Focus with its card name", () => {
+    const card = cardById["predators-focus"]!;
+    const state = applyCardEffects(makeProductionBattleState(), card, []);
+    expect(getPlayerStatusChips(state)).toContainEqual({ id: "nextHitLeech", value: 1, hideValue: true });
+    expect(augmentDefinitions.nextHitLeech.label).toBe(card.title);
+    expect(augmentDefinitions.nextHitCrit.label).toBe("Critical Hit");
+  });
   it("surfaces armed CombatFlags as badge-less buff chips", () => {
     const state = makeProductionBattleState();
     state.flags.playNextCardTwice = true;

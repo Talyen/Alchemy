@@ -7,7 +7,13 @@ import { rollBattleChance } from "./chance-roll";
 import { getBattleOutcome } from "./battle-outcome";
 
 export function applyTurnStartPurge(state: BattleState, combatTexts: CombatTextEvent[]): BattleState {
-  if (getBattleOutcome(state) !== null || !rollBattleChance(state.gearEffects.turnStartPurgeChance, state))
+  const chance = state.gearEffects.turnStartPurgeChance;
+  if (
+    chance <= 0 ||
+    getBattleOutcome(state) !== null ||
+    !getEnemyPurgeTargets(state, 1).length ||
+    !rollBattleChance(chance, state)
+  )
     return state;
   return applyEnemyPurge(state, 1, combatTexts);
 }

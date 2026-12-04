@@ -174,8 +174,8 @@ describe("autoplay policy", () => {
     ],
     ["ordinary hit", damage("physical", 5), {}, 5, 5],
     ["ordinary Forge", damage("physical", 5), { playerStatuses: { forge: 3 } }, 5, 8],
-    ["Burn detonation", damage("burn", 1, { detonateAllBurn: true }), { enemyStatuses: { burn: 8 } }, 1, 9],
-    ["Bleed detonation", damage("bleed", 2, { detonateAllBleed: true }), { enemyStatuses: { bleed: 6 } }, 2, 8],
+    ["Burn detonation", damage("burn", 1, { detonateAllBurn: true }), { enemyStatuses: { burn: 8 } }, 1, 10],
+    ["Bleed detonation", damage("bleed", 2, { detonateAllBleed: true }), { enemyStatuses: { bleed: 6 } }, 2, 10],
     ["empty cleanse damage", { kind: "cleanse-player-status-to-damage", status: "burn", damageType: "holy" }, {}, 1, 0],
     [
       "stored cleanse damage",

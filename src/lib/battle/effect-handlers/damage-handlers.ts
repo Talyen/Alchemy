@@ -3,7 +3,7 @@ import { resolveConditionalCardDamage } from "../conditional-card-damage";
 import { checkHealthThresholds } from "../status-player";
 import { DAMAGE_TYPES, harmfulPlayerStatusIds } from "@/lib/game-data";
 import { getBattleRng, pickRandom, rngInt } from "@/lib/rng";
-import { applyPotionMultiplier, scalePercent } from "../amount-helpers";
+import { applyPotionMultiplier, blockSpentOnHit } from "../amount-helpers";
 import { dealDamageToEnemy } from "../damage";
 import { dealSelfDamage, mitigatePlayerStatusDamage } from "../status-helpers";
 import { addPlayerStatus, setPlayerStatus } from "../status-state";
@@ -23,7 +23,7 @@ export const DAMAGE_HANDLERS = {
     }
     if (effect.spendBlock && effect.equalToBlock) {
       const block = state.playerStatuses.block;
-      const spent = Math.min(block, Math.max(0, scalePercent(block, effect.equalToBlockPercent ?? 100)));
+      const spent = blockSpentOnHit(block, effect.equalToBlockPercent);
       const before = state;
       state = setPlayerStatus(state, "block", block - spent);
       if (spent > 0) emitDamageText(combatTexts, "player", "block", spent, { impact: false, feedback: "secondary" });
