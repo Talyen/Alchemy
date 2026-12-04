@@ -39,7 +39,7 @@ describe("CombatTextRail", () => {
   it.each([
     { stat: "freeze", text: "Frozen", signal: undefined, icons: 1, label: "Frozen" },
     { stat: "armor", text: "Purged", signal: "purge", icons: 2, label: "Purged Armor" },
-    { stat: "nextHitCrit", text: "", signal: "prepared", icons: 2, label: "Predator's Focus prepared" },
+    { stat: "nextHitCrit", text: "", signal: "prepared", icons: 2, label: "Critical Hit prepared" },
     { stat: "phoenixFeather", text: "Revived", signal: undefined, icons: 1, label: "Revived" },
   ] as const)(
     "renders $stat notices as icons with readable accessible labels",

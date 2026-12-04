@@ -122,14 +122,18 @@ describe("detonation combat feedback", () => {
     const surviving = resolve(100);
     expect(surviving.result.enemyHealth).toBe(67);
     expect(surviving.damage).toMatchObject([
+      { amount: 2, stat: "block", feedback: "secondary" },
       { amount: 30, stat: "burn" },
       { amount: 3, stat: "physical" },
     ]);
     const lethal = resolve(2);
     expect(lethal.result.enemyHealth).toBe(0);
     expect(lethal.result.enemyStatuses.burn).toBe(30);
-    expect(lethal.damage).toMatchObject([{ amount: 3, healthLost: 2, stat: "physical" }]);
-    expect(lethal.damage[0]).not.toHaveProperty("detonation");
+    expect(lethal.damage).toMatchObject([
+      { amount: 2, stat: "block", feedback: "secondary" },
+      { amount: 3, healthLost: 2, stat: "physical" },
+    ]);
+    expect(lethal.damage.every((entry) => !("detonation" in entry))).toBe(true);
   });
 
   it("does not confuse a direct receipt, natural tick or arbitrary secondary proc with a detonation", () => {

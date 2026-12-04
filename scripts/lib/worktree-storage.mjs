@@ -12,7 +12,7 @@ export const storagePolicy = {
   markers: [
     ["package.json", "--check --outputs-only"],
     ["package.json", "npm run assets:check:outputs"],
-    ["scripts/check-prepared-assets.mjs", "outputsOnly ? checkAssetOutputs"],
+    ["scripts/check-prepared-assets.mjs", "checkPreparedAssets({ outputsOnly = false }"],
   ],
 };
 const POLICY = storagePolicy;
