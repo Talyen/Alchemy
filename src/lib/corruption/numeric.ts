@@ -83,11 +83,12 @@ export function applyNumericCorruption(card: BattleCard, target: CorruptionTarge
   }
   const next = updateCardNumericValue(card, target, nextValue);
   if (next === card) return card;
-  const description = getCardDescription(next).map((line) => ({
-    ...line,
-    parts: line.parts.map((part) =>
-      typeof part !== "string" && part.id === target.id ? { ...part, corrupted: true } : part,
-    ),
-  }));
-  return withCardDescription({ ...next, corrupted: true }, description);
+  // updateCardNumericValue owns this copy. Corruption marks affect styling only.
+  for (const line of next.description!) {
+    for (const part of line.parts) {
+      if (typeof part !== "string" && part.id === target.id) part.corrupted = true;
+    }
+  }
+  next.corrupted = true;
+  return next;
 }

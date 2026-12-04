@@ -34,13 +34,21 @@ function rankAffinityPool(
   const poolSize = Math.floor(
     Math.min(count * REWARD_SELECTION_CONFIG.affinityPoolMultiplier, shuffledCandidates.length),
   );
-  // Stable sorting preserves shuffled ties and the subsequent run RNG position.
-  const scored = shuffledCandidates.map((card) => ({ card, score: scoreCard(card) }));
-  scored.sort((a, b) => b.score - a.score);
-  // The shuffled array is private to this selection; reuse it for the ranked pool.
-  let resultLength = 0;
-  for (; resultLength < poolSize; resultLength++) shuffledCandidates[resultLength] = scored[resultLength]!.card;
-  shuffledCandidates.length = resultLength;
+  // Keep shuffled tie order. Only the first poolSize cards of a score can make the cut.
+  const cardsByScore = new Map<number, BattleCard[]>();
+  for (const card of shuffledCandidates) {
+    const score = scoreCard(card);
+    const tied = cardsByScore.get(score);
+    if (!tied) cardsByScore.set(score, [card]);
+    else if (tied.length < poolSize) tied.push(card);
+  }
+  shuffledCandidates.length = 0;
+  for (const score of [...cardsByScore.keys()].sort((a, b) => b - a)) {
+    for (const card of cardsByScore.get(score)!) {
+      if (shuffledCandidates.length >= poolSize) return shuffledCandidates;
+      shuffledCandidates.push(card);
+    }
+  }
   return shuffledCandidates;
 }
 

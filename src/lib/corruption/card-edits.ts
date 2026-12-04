@@ -44,10 +44,10 @@ export function addCorruptionEffect(
 ): BattleCard {
   const first = placement === "first";
   const effects = first ? [effect, ...card.effects] : [...card.effects, effect];
-  const description = mapCardDescriptionReferences(getCardDescription(card), (reference) => ({
-    ...reference,
-    effectIndex: reference.effectIndex + (first ? 1 : 0),
-  }));
+  const previous = getCardDescription(card);
+  const description = first
+    ? mapCardDescriptionReferences(previous, (reference) => ({ ...reference, effectIndex: reference.effectIndex + 1 }))
+    : previous;
   const added = mapCardDescriptionReferences(
     createEffectDescription([effect]),
     (reference) => ({
