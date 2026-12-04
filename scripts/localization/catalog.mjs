@@ -7,6 +7,19 @@ export const TARGETS = Object.keys(languages).filter((locale) => locale !== "en"
 export const digest = (value) => crypto.createHash("sha256").update(JSON.stringify(value)).digest("hex");
 export const ordered = (value) =>
   Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+// displayText indexes by English. Preserve every ID when the same English
+// could resolve through different translations or interpolation values.
+export function pruneLiteralAliases(messages, discovered) {
+  for (const entries of Map.groupBy(Object.entries(messages), ([, message]) => message.text).values()) {
+    if (entries.length < 2) continue;
+    const bindings = new Set(entries.map(([id, message]) => JSON.stringify([message.aliasOf ?? id, message.values])));
+    if (bindings.size !== 1) continue;
+    const removable = ([id, message]) => discovered[id] === message && message.aliasOf;
+    const retained = entries.find((entry) => !removable(entry)) ?? entries[0];
+    for (const entry of entries) if (entry !== retained && removable(entry)) delete messages[entry[0]];
+  }
+}
+
 const parameters = (value) => [...value.matchAll(/{{\s*([a-zA-Z][\w]*)\s*}}/g)].map((m) => m[1]).sort();
 export function tags(value) {
   const stack = [];

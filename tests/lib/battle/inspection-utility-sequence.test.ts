@@ -1,3 +1,4 @@
+import { chance, damage } from "@/lib/game-data/cards/card-effects";
 import { describe, expect, it, vi } from "vitest";
 import { getBattleCardDescriptionInspection, inspectBattleCardOutcomes } from "@/lib/battle/card-damage-inspection";
 import { inspectedDamage } from "../../fixtures/inspection";
@@ -40,15 +41,12 @@ describe("damage inspection follows utility effect execution", () => {
   it.each([0, 1])("carries the certain Chance branch at probability %s into the following hit", (probability) => {
     compare(
       [
-        {
-          kind: "chance",
+        chance(
           probability,
-          successEffects:
-            probability === 1 ? [{ kind: "restore-mana", amount: 2 }] : [{ kind: "lose-mana", amount: 9 }],
-          failureEffects:
-            probability === 0 ? [{ kind: "restore-mana", amount: 2 }] : [{ kind: "lose-mana", amount: 9 }],
-        },
-        { kind: "damage", damageType: "burn", amount: 1 },
+          probability === 1 ? [{ kind: "restore-mana", amount: 2 }] : [{ kind: "lose-mana", amount: 9 }],
+          probability === 0 ? [{ kind: "restore-mana", amount: 2 }] : [{ kind: "lose-mana", amount: 9 }],
+        ),
+        damage("burn", 1),
       ],
       { talentEffects: { burnDamagePerMana: 100 } },
       [5],
@@ -57,11 +55,7 @@ describe("damage inspection follows utility effect execution", () => {
 
   it("arms Leech before projecting healing and later low-Health damage", () => {
     compare(
-      [
-        { kind: "next-hit-leech" },
-        { kind: "damage", damageType: "physical", amount: 2 },
-        { kind: "damage", damageType: "physical", amount: 2 },
-      ],
+      [{ kind: "next-hit-leech" }, damage("physical", 2), damage("physical", 2)],
       { playerHealth: 19, playerMaxHealth: 40, talentEffects: { physicalDamageBelowHalfHealthPercent: 100 } },
       [4, 2],
     );
@@ -69,10 +63,7 @@ describe("damage inspection follows utility effect execution", () => {
 
   it("carries Thunderstone's guaranteed Mana refund into the following hit", () => {
     compare(
-      [
-        { kind: "damage", damageType: "stun", amount: 50 },
-        { kind: "damage", damageType: "burn", amount: 1 },
-      ],
+      [damage("stun", 50), damage("burn", 1)],
       {
         trinketEffects: { thunderstoneDamageOnStun: 2 },
         gearEffects: { manaOnNatureDamageChance: 100 },
@@ -85,10 +76,7 @@ describe("damage inspection follows utility effect execution", () => {
 
   it("settles Mana Crystal loss damage before the next hit", () => {
     compare(
-      [
-        { kind: "lose-max-mana", amount: 1 },
-        { kind: "damage", damageType: "physical", amount: 2, tripleIfEnemyNotBurning: true },
-      ],
+      [{ kind: "lose-max-mana", amount: 1 }, damage("physical", 2, { tripleIfEnemyNotBurning: true })],
       { maxMana: 4, talentEffects: { burnDamageOnManaCrystalLoss: 4 } },
       [2],
       6,
@@ -100,7 +88,7 @@ describe("damage inspection follows utility effect execution", () => {
       [
         { kind: "summon-companion", companionId: "mana-moth" },
         { kind: "companion-action", amount: 1 },
-        { kind: "damage", damageType: "burn", amount: 1 },
+        damage("burn", 1),
       ],
       { talentEffects: { burnDamagePerMana: 100 }, encounterBenefits: eagerPack ? ["eager-pack"] : [] },
       [eagerPack ? 6 : 4],
@@ -112,7 +100,7 @@ describe("damage inspection follows utility effect execution", () => {
       [
         { kind: "wish", amount: 1 },
         { kind: "remove-enemy-armor", halve: true },
-        { kind: "damage", damageType: "stun", amount: 2, ignoreArmor: true },
+        damage("stun", 2, { ignoreArmor: true }),
       ],
       {
         enemyMitigation: { armor: 8 },
@@ -122,11 +110,7 @@ describe("damage inspection follows utility effect execution", () => {
     );
     // Sunder strips half of Forge as enemy Armor once per card after a Physical hit.
     compare(
-      [
-        { kind: "damage", damageType: "physical", amount: 2 },
-        { kind: "damage", damageType: "physical", amount: 2 },
-        { kind: "damage", damageType: "stun", amount: 2, ignoreArmor: true },
-      ],
+      [damage("physical", 2), damage("physical", 2), damage("stun", 2, { ignoreArmor: true })],
       {
         playerStatuses: { forge: 4 },
         enemyMitigation: { armor: 5 },
@@ -137,10 +121,7 @@ describe("damage inspection follows utility effect execution", () => {
       12,
     );
     compare(
-      [
-        { kind: "lose-health", amount: 2 },
-        { kind: "damage", damageType: "physical", amount: 6 },
-      ],
+      [{ kind: "lose-health", amount: 2 }, damage("physical", 6)],
       {
         playerHealth: 21,
         playerMaxHealth: 40,

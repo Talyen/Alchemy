@@ -1,3 +1,4 @@
+import { careerConfig } from "../fixtures/career";
 import { beforeEach, describe, expect, it } from "vitest";
 import { HALF_DIVISOR } from "@/lib/game-constants";
 import { createCareerActor } from "@/app/playthrough/actor";
@@ -8,7 +9,6 @@ import { recordBrewingObservation, recordBrewingCommit, summarizeBrewing } from 
 import { comparePlaythroughReports } from "@/app/playthrough/report";
 import { strengthenPotion } from "@/lib/alchemist/brewing";
 import { brewCandidates, shouldPreserveConsumable, potionPurchaseScore } from "@/app/playthrough/brewing-policy";
-import type { CareerConfig } from "@/app/playthrough/types";
 import { cardSlotKeyOf } from "@/features/alchemy/run-loop/shop/shop-commands-core";
 import {
   initializeAlchemyVisitForTest as initializeAlchemyVisit,
@@ -38,19 +38,7 @@ import { defaultGameSession as session } from "@/app/application-session";
 import { resetAllTestStores } from "../helpers/run-domain-store-test";
 import { resetStorageIoForTests } from "@/features/alchemy/shared/storage/io";
 
-const config: CareerConfig = {
-  seed: 42,
-  hero: "knight",
-  mode: "campaign",
-  difficulty: "difficulty-1",
-  runs: 1,
-  horizon: 12,
-  maxSteps: 10000,
-  maxTurns: 100,
-  policy: "archetype",
-  combatPolicy: "greedy-effective-damage",
-  brewing: "on",
-};
+const config = careerConfig({ seed: 42, horizon: 12, maxSteps: 10000, brewing: "on" });
 const cards = (...ids: string[]) => ids.map((id) => cloneBattleCard(cardById[id]!));
 
 beforeEach(async () => {

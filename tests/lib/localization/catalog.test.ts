@@ -2,6 +2,7 @@ import { packCatalogs, unpackCatalogs } from "../../../src/lib/localization/cata
 import { describe, expect, it } from "vitest";
 import {
   sourceHash,
+  pruneLiteralAliases,
   validateResults,
   resolveAliases,
   relatedTerms,
@@ -19,6 +20,27 @@ const valid = () => ({
   text: "Verursache <damage>{{amount}}</damage> Schaden",
   sourceHash: sourceHash(message, glossary, "de"),
   reviewed: true,
+});
+
+it("prunes interchangeable source locations and preserves named IDs and distinct translation bindings", () => {
+  const literal = { text: "Gain 1", context: "Source literal", aliasOf: "gain", values: { amount: 1 } };
+  const discovered = { first: literal, second: { ...literal } };
+  const rawOnly = { ...discovered };
+  pruneLiteralAliases(rawOnly, discovered);
+  expect(Object.keys(rawOnly)).toEqual(["first"]);
+
+  const named = { ...discovered, explicit: { ...literal }, catalog: { ...literal } };
+  pruneLiteralAliases(named, discovered);
+  expect(Object.keys(named)).toEqual(["explicit", "catalog"]);
+
+  for (const distinct of [
+    { ...literal, aliasOf: "reward" },
+    { ...literal, values: { amount: 2 } },
+  ]) {
+    const ambiguous = { ...discovered, distinct };
+    pruneLiteralAliases(ambiguous, discovered);
+    expect(Object.keys(ambiguous)).toEqual(["first", "second", "distinct"]);
+  }
 });
 
 it("reports stale and incomplete packets without attesting semantic review", () => {

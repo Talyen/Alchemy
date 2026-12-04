@@ -1,3 +1,4 @@
+import { careerConfig } from "../fixtures/career";
 import { runCareer } from "@/app/playthrough/career";
 import { createCareerRuntime } from "@/app/playthrough/career-runtime";
 import { createPlaythroughFixture } from "@/app/playthrough/fixtures";
@@ -18,19 +19,7 @@ describe("career runtime ownership", () => {
     try {
       await expect(
         runCareer(
-          {
-            seed: 5,
-            hero: "knight",
-            mode: "campaign",
-            difficulty: "difficulty-1",
-            runs: 1,
-            horizon: 1,
-            maxSteps: 10,
-            maxTurns: 10,
-            policy: "archetype",
-            combatPolicy: "greedy-effective-damage",
-            initialSave,
-          },
+          careerConfig({ seed: 5, horizon: 1, maxSteps: 10, maxTurns: 10, initialSave }),
           undefined,
           undefined,
           undefined,
@@ -47,20 +36,14 @@ describe("career runtime ownership", () => {
     const application = readGameplayState(defaultGameSession);
     const originalNow = Date.now;
     const originalUUID = globalThis.crypto.randomUUID;
-    const base: CareerConfig = {
+    const base = careerConfig({
       seed: 5,
-      hero: "knight",
       mode: "labyrinth",
-      difficulty: "difficulty-1",
-      runs: 1,
       horizon: 3,
       maxSteps: 1000,
-      maxTurns: 100,
-      policy: "archetype",
-      combatPolicy: "greedy-effective-damage",
       brewing: "on",
       initialSave: createPlaythroughFixture("economy-v1", defaultGameSession),
-    };
+    });
     const other: CareerConfig = { ...base, seed: 8, mode: "wildwood", resumeAt: 7 };
     const expected = [await runCareer(base), await runCareer(other)];
     const concurrent = await Promise.all([runCareer(base), runCareer(other)]);
