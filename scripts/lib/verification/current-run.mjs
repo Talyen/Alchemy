@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { runGit } from "../repository-paths.mjs";
+import { readGitStatus, runGit } from "../repository-paths.mjs";
 
 function slug(value) {
   return String(value ?? "")
@@ -60,26 +60,14 @@ function gitOutput(rootDir, args) {
   return result.status === 0 ? result.stdout : "";
 }
 
-/**
- * Paths reported by `git status --short --untracked-files=all`. Rename entries
- * emit the new path as the entry and the original path as a following
- * NUL-delimited field; both paths are kept for risk selection. Returns null when git
- * itself fails so callers can distinguish "clean tree" from "could not ask".
- */
+/** A failed inventory must remain distinguishable from a clean checkout. */
 export function changedGitPaths(rootDir) {
-  const result = runGit(rootDir, ["status", "--short", "--untracked-files=all", "-z"]);
-  if (result.status !== 0) return null;
-  const fields = (result.stdout ?? "").split("\0");
-  const paths = [];
-  for (let i = 0; i < fields.length; i += 1) {
-    const entry = fields[i];
-    if (!entry.trim()) continue;
-    paths.push(entry.length >= 3 && entry[2] === " " ? entry.slice(3) : entry);
-    // Moving out of a high-risk subsystem must retain its verification gates.
-    const status = entry.slice(0, 2);
-    if (/[RC]/.test(status) && fields[i + 1]) paths.push(fields[++i]);
+  try {
+    const paths = readGitStatus(rootDir).flatMap(({ file, from }) => (from ? [file, from] : [file]));
+    return [...new Set(paths)];
+  } catch {
+    return null;
   }
-  return [...new Set(paths)];
 }
 
 function sourceState(rootDir, commit) {
