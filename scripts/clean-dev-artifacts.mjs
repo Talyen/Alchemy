@@ -65,7 +65,7 @@ function printHelp() {
   console.log(`Usage: node scripts/clean-dev-artifacts.mjs [options]
 
 Removes rebuildable Alchemy caches. Evidence, tool environments and builds require explicit selectors.
-For expiry of rebuildable diff inventories only, use npm run prune:transient instead.
+Preview artifacts eligible for automatic expiry with npm run prune:transient -- --dry-run.
 
 Options:
   --builds             Also remove ${BUILD_ARTIFACT_DIRS.join(" + ")}
