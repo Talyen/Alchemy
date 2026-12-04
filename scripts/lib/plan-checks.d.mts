@@ -5,3 +5,4 @@ export interface PlanMetadataResult {
 }
 
 export function parsePlanMetadata(source: string): PlanMetadataResult;
+export function listPlanNames(plansDir: string): string[];
