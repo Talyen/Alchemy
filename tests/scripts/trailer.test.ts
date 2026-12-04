@@ -66,6 +66,7 @@ describe("trailer edit admission and synchronization", () => {
   it("keeps Motion's native fade on the gameplay clock when compositor time is far ahead", async () => {
     let now = 1000;
     class NativeAnimation {
+      playbackRate = 1;
       currentTime = 0;
       playState = "running";
       nativeStart = 0;
@@ -501,4 +502,57 @@ it("admits ordered card inspection without allowing ambiguous target sources", (
   recipe.clips[0].actions[0].target.role = "button";
   recipe.clips[0].actions[0].target.name = "Play Bash";
   expect(() => parseRecipe(recipe)).toThrow("Specify one");
+});
+
+it("records one cue when an already-playing sound is played again", async () => {
+  let now = 0;
+  const fakeWindow = {
+    Audio: class {
+      src = "http://localhost/sounds/chime.mp3";
+      volume = 1;
+      pause() {}
+    },
+  };
+  vi.stubGlobal("window", fakeWindow);
+  vi.stubGlobal("performance", { now: () => now });
+  try {
+    installCaptureRuntime();
+    const state = (fakeWindow as typeof fakeWindow & { __trailerCapture: { start: number; sounds: unknown[] } })
+      .__trailerCapture;
+    state.start = 0;
+    const sound = new fakeWindow.Audio() as InstanceType<typeof fakeWindow.Audio> & { play(): Promise<void> };
+    await sound.play();
+    now = 300;
+    await sound.play();
+    now = 500;
+    sound.pause();
+    expect(state.sounds).toEqual([{ src: "/sounds/chime.mp3", at: 0, end: 0.5, volume: 1, offset: 0 }]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it("samples animation time at its playback rate", async () => {
+  const animations = [0, 0.5, 2, -1].map((playbackRate) => ({
+    currentTime: 300,
+    playbackRate,
+    pause() {},
+    finish: vi.fn(),
+    effect: { getComputedTiming: () => ({ endTime: 800 }) },
+  }));
+  const capture = {
+    start: 0,
+    initialized: true,
+    animations: new Map(animations.map((a) => [a, { at: 0, base: 300 }])),
+  };
+  vi.stubGlobal("window", { __trailerCapture: capture });
+  vi.stubGlobal("document", { getAnimations: () => animations, querySelectorAll: () => [] });
+  vi.stubGlobal("performance", { now: () => 300 });
+  try {
+    await sampleVisualTime(300);
+    expect(animations.map((a) => a.currentTime)).toEqual([300, 450, 900, 0]);
+    expect(animations.map((a) => a.finish.mock.calls.length)).toEqual([0, 0, 1, 1]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

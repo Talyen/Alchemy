@@ -123,3 +123,20 @@ describe("git-release", () => {
     expect(resolvePatchNoteRange(root, null)).toEqual({ since: "v0.1.1", until: "HEAD" });
   });
 });
+
+it("ignores non-release tags when finding the patch note boundary", () => {
+  const root = gitRepo();
+  commitFile(root, "game.txt", "feat: start game");
+  git(root, "git tag v1.0.0");
+  commitFile(root, "game.txt", "fix: restore health");
+  git(root, "git tag v1-playtest");
+  expect(latestVersionTag(root)).toBe("v1.0.0");
+});
+
+it("keeps Git filenames literal for patch note classification", () => {
+  const root = gitRepo();
+  const file = "Docs/Café notes.md";
+  commitFile(root, file, "fix: refine documentation");
+  git(root, "git commit --allow-empty -qm 'test: empty commit'");
+  expect(getCommitsSinceTag(root, null)?.map((commit) => commit.files)).toEqual([[], [file]]);
+});
