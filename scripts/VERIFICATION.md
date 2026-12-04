@@ -146,7 +146,8 @@ Outer test runners set `ALCHEMY_RUN_ID` once and pass it to child commands; CI d
 - Open `reports/current-run.md` for the latest run. To find recent failures, use `npm run runs:show -- --status failed --last 10`. Each row points to the first available primary file. If only some files remain, the row gives the available count. If all are missing, it shows the first recorded path.
 - Do not paste complete logs, traces, snapshots, generated bundles, or report directories into agent context when the digest identifies a narrower file or test.
 - Preview automatic expiry with `npm run prune:transient -- --dry-run`. To inspect what an explicit reset of reports and test evidence would remove, use `npm run clean -- --reports --dry-run`. The [cleanup policy](./README.md#cleanup-clean--explicit-reset-prunetransient--expiry) lists retention periods and protected evidence.
-- Browser CI retains JSON results on every run and detailed diagnostics for failures or retries. Retention and other artifact policies are owned by the workflows; see the [E2E diagnostic contract](../tests/e2e/README.md#tags).
+- `npm run ci:summarize -- --all` records Vitest and Playwright in one run. A failure in either report marks the run failed. A missing report marks an otherwise passing run incomplete (`missing-report`). The summary shows counts for each readable report and a combined count when both reports supply counts.
+- Browser CI retains JSON results on every run and detailed diagnostics for failures or retries. When a partial Playwright report omits an outcome count, the summary counts the matching tests listed in the report. Retention and other artifact policies are owned by the workflows; see the [E2E diagnostic contract](../tests/e2e/README.md#tags).
 
 GitHub CLI is optional for requested PR/CI work; do not run `gh auth login`.
 
