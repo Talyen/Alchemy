@@ -5,7 +5,7 @@ import { commandExposure, tailOutput, writeDiagnosticLog } from "./lib/compact-o
 import {
   diagnosticIdentity,
   failureDigestRelativePath,
-  writeFailureIndex,
+  reportFailureIndex,
 } from "./lib/verification/playwright-diagnostics.mjs";
 import { runCommand } from "./lib/run-command.mjs";
 import {
@@ -36,12 +36,13 @@ function main(argv = process.argv.slice(2)) {
   const extraArgs = argv.filter((arg) => arg !== "--verbose" && arg !== "--reuse-timings");
   let result;
   let reportFailed;
-  const existingReport = path.join(reportsDir, "e2e-results.json");
+  let diagnosticRunId = runId;
+  const reportPath = path.join(reportsDir, "e2e-results.json");
   if (reuseTimings && extraArgs.length) throw new Error("--reuse-timings cannot be combined with Playwright arguments");
   const auditReportPath = path.join(reportsDir, "e2e-audit-report.md");
   fs.rmSync(auditReportPath, { force: true });
   if (reuseTimings) {
-    const age = Date.now() - (fs.statSync(existingReport, { throwIfNoEntry: false })?.mtimeMs ?? -Infinity);
+    const age = Date.now() - (fs.statSync(reportPath, { throwIfNoEntry: false })?.mtimeMs ?? -Infinity);
     if (age < 0 || age >= 60 * 60 * 1000) {
       const summary = "--reuse-timings requires an E2E report less than one hour old; no tests were executed.";
       writeCurrentRun({
@@ -49,17 +50,17 @@ function main(argv = process.argv.slice(2)) {
         runId,
         status: "failed",
         command: auditCommand,
-        artifacts: [{ path: existingReport, role: "secondary" }],
+        artifacts: [{ path: reportPath, role: "secondary" }],
         summary,
       });
       throw new Error(summary);
     }
-    console.log(`Reusing ${existingReport}; no tests executed.`);
-    result = { status: 0, output: `Reused ${existingReport}`, elapsedMs: 0 };
+    console.log(`Reusing ${reportPath}; no tests executed.`);
+    result = { status: 0, output: `Reused ${reportPath}`, elapsedMs: 0 };
   } else {
     console.log("Running Playwright test suite; a compact summary will be shown when it finishes...");
     // A failed launch must not pick up a report left by an earlier run.
-    fs.rmSync(existingReport, { force: true });
+    fs.rmSync(reportPath, { force: true });
     result = runCommand("npm", ["run", "test:e2e:timings", "--", ...extraArgs], {
       logPath: path.join(reportsDir, "runs", runId, "e2e-audit-command.log"),
     });
@@ -77,7 +78,6 @@ function main(argv = process.argv.slice(2)) {
     console.error(`Full command output: ${path.relative(process.cwd(), logPath)}`);
   }
 
-  const reportPath = path.join(reportsDir, "e2e-results.json");
   const e2eCommandExposure = commandExposure({
     key: reuseTimings ? "e2e-report-analysis" : "test:e2e:timings",
     label: reuseTimings ? "existing E2E report analysis" : "Playwright E2E timings",
@@ -105,6 +105,7 @@ function main(argv = process.argv.slice(2)) {
     const rawData = fs.readFileSync(reportPath, "utf-8");
     const data = JSON.parse(rawData);
     const summary = summarizePlaywrightReport(data);
+    diagnosticRunId = summary.timings.runId ?? runId;
     reportFailed = summary.failed;
     if (reportFailed) console.error(formatPlaywrightSummaryMarkdown(summary));
 
@@ -145,7 +146,7 @@ function main(argv = process.argv.slice(2)) {
           line: test.line,
           project: test.project,
         });
-        const digestPath = failureDigestRelativePath(runId, identity.id);
+        const digestPath = failureDigestRelativePath(diagnosticRunId, identity.id);
         const diagnosticLine = fs.existsSync(path.resolve(digestPath))
           ? `- **Failure Diagnostics:** [${digestPath}](${linkFromReport(digestPath)})`
           : "- **Failure Diagnostics:** No bounded digest was produced for this test; use the error below.";
@@ -215,7 +216,7 @@ function main(argv = process.argv.slice(2)) {
   }
 
   const failed = result.status !== 0 || reportFailed;
-  const failureIndex = writeFailureIndex(process.cwd());
+  const failureIndex = reportFailureIndex(process.cwd(), diagnosticRunId);
   writeCurrentRun({
     rootDir: process.cwd(),
     status: failed ? "failed" : "passed",

@@ -158,3 +158,28 @@ export function writeFailureIndex(rootDir, runId = ensureRunId("playwright")) {
   fs.renameSync(temporaryPath, indexPath);
   return { indexPath, failures };
 }
+
+// A saved report may arrive with only its published index and Markdown digests.
+// Rebuild the current run's index from worker records, but read a prior run's in place.
+export function reportFailureIndex(rootDir, reportRunId) {
+  const currentRunId = ensureRunId("playwright");
+  if (!reportRunId || reportRunId === currentRunId) return writeFailureIndex(rootDir, currentRunId);
+
+  const runId = normalizeRunId(reportRunId);
+  const indexPath = path.join(rootDir, "test-results", "failures", runId, "index.json");
+  let failures = [];
+  try {
+    const index = JSON.parse(fs.readFileSync(indexPath, "utf8"));
+    if (index?.runId === runId && Array.isArray(index.failures)) {
+      failures = index.failures.filter(
+        (record) =>
+          typeof record?.id === "string" &&
+          /^[a-z0-9-]+$/u.test(record.id) &&
+          record.digestPath === failureDigestRelativePath(runId, record.id),
+      );
+    }
+  } catch (error) {
+    if (error.code !== "ENOENT" && !(error instanceof SyntaxError)) throw error;
+  }
+  return { indexPath, failures };
+}
