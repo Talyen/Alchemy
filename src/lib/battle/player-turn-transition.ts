@@ -4,7 +4,7 @@ import { emitNoticeText, emitDamageText } from "./combat-text-events";
 import { resolveSecondaryAction } from "./action-context";
 import { resolvePendingBattleReactions } from "./enemy-attack-damage";
 import { getEnemyTraitSet, getLabyrinthThornsTrait, hasEncounterBenefit } from "./encounter-trait-state";
-import { LABYRINTH_MODIFIER_CONFIG, PERCENT_DENOMINATOR } from "../game-constants";
+import { LABYRINTH_MODIFIER_CONFIG } from "../game-constants";
 import { processArcheryEchoes } from "./unique-card-effects";
 import { CARDS_PER_TURN } from "../game-constants";
 import {
@@ -22,7 +22,7 @@ import { settleEmergencyWishForEmptyDraw } from "./reward-draw";
 import { resolveScheduledCardEffects } from "./effect-handlers";
 import { decrementCcSkipTurns } from "./status-cc";
 import { isCcControlled } from "./crowd-control-policy";
-import { decayHalvedStatus, keepsBlockBetweenTurns } from "./status-helpers";
+import { decayHalvedStatus, retainedPlayerBlock } from "./status-helpers";
 import { PER_TURN_UNIQUE_GEAR_RESET } from "./unique-gear-state";
 import { getBattleRng } from "@/lib/rng";
 import type { BattleState, CombatTextEvent, PendingTurnStartPulse } from "./types";
@@ -96,17 +96,6 @@ export interface PlayerTurnTransitionOptions {
 }
 
 function resetPlayerTurnState(state: BattleState, options?: PlayerTurnTransitionOptions): BattleState {
-  const block = state.playerStatuses.block;
-  const fullManaRetention = state.gearEffects.fullManaBlockRetentionPercent;
-  const manaAtTurnEnd = options?.manaAtTurnEnd ?? state.mana;
-  const maxManaAtTurnEnd = options?.maxManaAtTurnEnd ?? state.maxMana;
-  const endedAtFullMana = maxManaAtTurnEnd > 0 && manaAtTurnEnd >= maxManaAtTurnEnd;
-  const protectedBlock = Math.min(block, manaAtTurnEnd * state.gearEffects.blockProtectedPerUnspentMana);
-  const ordinaryBlock = protectedBlock + decayHalvedStatus(block - protectedBlock);
-  const retainedBlock =
-    fullManaRetention > 0 && endedAtFullMana
-      ? Math.max(ordinaryBlock, Math.round((block * fullManaRetention) / PERCENT_DENOMINATOR))
-      : ordinaryBlock;
   return {
     ...state,
     turn: state.turn + 1,
@@ -119,7 +108,9 @@ function resetPlayerTurnState(state: BattleState, options?: PlayerTurnTransition
       thorns: hasEncounterBenefit(state, "bramblecoat")
         ? Math.max(state.playerStatuses.thorns, LABYRINTH_MODIFIER_CONFIG.playerThornsMinimum)
         : state.playerStatuses.thorns,
-      block: options?.hasteTurn || keepsBlockBetweenTurns(state) ? block : retainedBlock,
+      block: options?.hasteTurn
+        ? state.playerStatuses.block
+        : retainedPlayerBlock(state, options?.manaAtTurnEnd, options?.maxManaAtTurnEnd),
     },
     cardsPlayedThisTurn: 0,
     uniqueGear: {

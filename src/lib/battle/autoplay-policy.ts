@@ -1,7 +1,8 @@
 import { applyPersistentDamageReduction, scaleReceivedPlayerDamage } from "./damage-modifiers";
 import { getEnemyTraitSet } from "./encounter-trait-state";
 import { isStunFreezeBuildupBlocked } from "./crowd-control-policy";
-import { decayHalvedStatus, keepsBlockBetweenTurns, poisonStacksLostToDecay } from "./status-helpers";
+import { retainedPlayerBlock, poisonStacksLostToDecay } from "./status-helpers";
+import { canDrawKeywordCard } from "./draw";
 import { phoenixFeatherRevivalHealth } from "./health-state";
 import { projectEnemyDotDamage } from "./dot-resolve";
 import { scoreAvailableReactions } from "./reaction-score";
@@ -175,9 +176,7 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaAfterP
     case "weaken-next-hit":
       return Math.max(0, effect.amount - state.flags.gutPunchReduction) * AUTOPLAY_EFFECT_SCORE.defense;
     case "keep-block":
-      return keepsBlockBetweenTurns(state)
-        ? 0
-        : state.playerStatuses.block - decayHalvedStatus(state.playerStatuses.block);
+      return state.playerStatuses.block - retainedPlayerBlock(state, manaAfterPayment);
     case "prevent-stun-or-freeze": {
       if (state.flags.preventStunOrFreeze) return 0;
       const traits = getEnemyTraitSet(state);
@@ -210,7 +209,7 @@ function scoreEffect(effect: BattleCardEffect, state: BattleSnapshot, manaAfterP
     case "choose-discard-card":
       return state.discard.some((card) => cardHasKeyword(card, effect.keyword)) ? AUTOPLAY_EFFECT_SCORE.draw : 0;
     case "draw-keyword-card":
-      return state.deck.some((card) => cardHasKeyword(card, effect.keyword)) ? AUTOPLAY_EFFECT_SCORE.draw : 0;
+      return canDrawKeywordCard(state, effect.keyword) ? AUTOPLAY_EFFECT_SCORE.draw : 0;
     case "purge-enemy":
       return Number(nextEnemyPurgeTarget(state) !== undefined);
     case "spend-card-resource":

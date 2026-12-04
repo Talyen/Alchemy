@@ -39,6 +39,22 @@ export function keepsBlockBetweenTurns(state: Pick<BattleState, "flags" | "encou
   );
 }
 
+export function retainedPlayerBlock(
+  state: Pick<BattleState, "playerStatuses" | "flags" | "encounterBenefits" | "gearEffects" | "mana" | "maxMana">,
+  manaAtTurnEnd = state.mana,
+  maxManaAtTurnEnd = state.maxMana,
+) {
+  const block = state.playerStatuses.block;
+  if (keepsBlockBetweenTurns(state)) return block;
+  const fullManaRetention = state.gearEffects.fullManaBlockRetentionPercent;
+  const endedAtFullMana = maxManaAtTurnEnd > 0 && manaAtTurnEnd >= maxManaAtTurnEnd;
+  const protectedBlock = Math.min(block, manaAtTurnEnd * state.gearEffects.blockProtectedPerUnspentMana);
+  const ordinaryBlock = protectedBlock + decayHalvedStatus(block - protectedBlock);
+  return fullManaRetention > 0 && endedAtFullMana
+    ? Math.max(ordinaryBlock, Math.round((block * fullManaRetention) / PERCENT_DENOMINATOR))
+    : ordinaryBlock;
+}
+
 export function poisonStacksLostToDecay(
   state: Pick<
     BattleState,
