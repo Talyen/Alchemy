@@ -80,26 +80,31 @@ function installedBattleCue(id: string, title: string, family: string) {
   });
 }
 
-function acceptedUiAction(
-  id: string,
-  title: string,
-  family: string,
-  options: Pick<Details, "group" | "screens"> & Partial<Details>,
-) {
-  return action(id, title, family, {
-    trigger: `Accepted action: ${title}.`,
-    current: `uiSounds.${id}`,
-    evidence: [
-      "src/lib/audio/sound-registry.ts",
-      "src/features/alchemy/run-loop/shop/shop-commands-core.ts",
-      "src/features/alchemy/meta/screens/armory/armory-overlays.tsx",
-    ],
-    ...options,
-  });
+function acceptedUiActions(group: string) {
+  return (id: string, title: string, family: string, screens: string[], options: Partial<Details> = {}) =>
+    action(id, title, family, {
+      group,
+      screens,
+      trigger: `Accepted action: ${title}.`,
+      current: `uiSounds.${id}`,
+      evidence: [
+        "src/lib/audio/sound-registry.ts",
+        "src/features/alchemy/run-loop/shop/shop-commands-core.ts",
+        "src/features/alchemy/meta/screens/armory/armory-overlays.tsx",
+      ],
+      ...options,
+    });
 }
+
+const navigation = acceptedUiActions("Navigation");
+const service = acceptedUiActions("Services");
+const progression = acceptedUiActions("Progression");
+const shopScreens = ["shop", "alchemist", "trinket-shop", "equipment-shop"];
 
 const registrationNote =
   "Registry entries marked unused are proposals for activation, not evidence that this cue currently plays.";
+
+const registeredCue = { note: registrationNote };
 
 export const actions = [
   action("navigate", "Menus, Back, Continue and screen navigation", "click", {
@@ -241,15 +246,9 @@ export const actions = [
   }),
   battleOutcome("stunProc", "Stunned", "heavy"),
   battleOutcome("freezeProc", "Frozen", "ice"),
-  battleOutcome("burnTick", "Burn damage over time", "fire", {
-    note: registrationNote,
-  }),
-  battleOutcome("poisonTick", "Poison damage over time", "poison", {
-    note: registrationNote,
-  }),
-  battleOutcome("bleedTick", "Bleed damage over time", "bleed-tick-soft-impact", {
-    note: registrationNote,
-  }),
+  battleOutcome("burnTick", "Burn damage over time", "fire", registeredCue),
+  battleOutcome("poisonTick", "Poison damage over time", "poison", registeredCue),
+  battleOutcome("bleedTick", "Bleed damage over time", "bleed-tick-soft-impact", registeredCue),
   battleOutcome("playerHeal", "Hero restores Health", "heal"),
   battleOutcome("consumeCard", "Consume a card", "shuffle", {
     currentState: "registered-unused",
@@ -260,12 +259,8 @@ export const actions = [
     note: registrationNote,
   }),
   battleOutcome("drawTransfer", "Card enters hand", "paper", { priority: "P1" }),
-  battleOutcome("endTurn", "End Turn acknowledgment", "toggle-off", {
-    note: registrationNote,
-  }),
-  battleOutcome("wishAppear", "Wish choices appear", "wish", {
-    note: registrationNote,
-  }),
+  battleOutcome("endTurn", "End Turn acknowledgment", "toggle-off", registeredCue),
+  battleOutcome("wishAppear", "Wish choices appear", "wish", registeredCue),
   battleOutcome("gainGold", "Gold is gained", "coins"),
   battleOutcome("deathsDoor", "Death’s Door / boss-route warning", "danger", { screens: ["battle", "destination"] }),
   battleOutcome("sliceDeath", "Enemy dies", "death"),
@@ -291,75 +286,33 @@ export const actions = [
   }),
   battleStatus("haste", "Haste extra turn", "transition", { current: "battleEventSounds.haste" }),
   battleStatus("no-effect", "Accepted action has no effect", "quiet"),
-  acceptedUiAction("gearMove", "Move or equip Gear", "equip", {
-    group: "Navigation",
-    screens: ["armory"],
-  }),
-  acceptedUiAction("cardHover", "Card hover / focus", "quiet", {
-    group: "Navigation",
-    screens: ["battle", "collection"],
-    currentState: "silent",
-  }),
-  acceptedUiAction("cardDrag", "Card drag begins", "paper", {
-    group: "Navigation",
-    screens: ["battle"],
-    currentState: "registered-unused",
-  }),
-  acceptedUiAction("shopBuy", "Successful paid purchase", "coins", {
-    group: "Services",
-    screens: ["shop", "alchemist", "trinket-shop", "equipment-shop"],
-    priority: "P1",
-  }),
-  acceptedUiAction("shopRefresh", "Successful shop refresh", "shuffle", {
-    group: "Services",
-    screens: ["shop", "alchemist", "trinket-shop", "equipment-shop"],
-  }),
-  acceptedUiAction("shopRemove", "Successful Card Shop removal", "shuffle", {
-    group: "Services",
-    screens: ["shop"],
-    currentState: "silent",
-  }),
-  acceptedUiAction("campfireRest", "Rest at Campfire", "rest", {
-    group: "Services",
-    screens: ["campfire"],
-    currentState: "registered-unused",
-  }),
-  acceptedUiAction("alchemistMix", "Mix or strengthen a Potion", "brew", {
-    group: "Services",
-    screens: ["alchemist"],
-    priority: "P1",
-  }),
-  acceptedUiAction("talentUnlock", "Talent unlock and shared progression cue", "progress", {
-    group: "Progression",
-    screens: ["talents", "homestead", "rewards", "armory", "mystery"],
-  }),
-  acceptedUiAction("collectionPage", "Collection page turn", "page", {
-    group: "Navigation",
-    screens: ["collection"],
-    currentState: "silent",
-  }),
-  acceptedUiAction("musicBoxMystery", "Mystery entry or successful Corruption", "wish", {
-    group: "Navigation",
-    screens: ["mystery", "corruption"],
-  }),
-  acceptedUiAction("packOpen", "Open a pack", "shuffle", {
-    group: "Progression",
-    screens: ["rewards"],
-    currentState: "registered-unused",
-  }),
-  acceptedUiAction("salvage", "Successful Gear salvage", "salvage", {
-    group: "Progression",
-    screens: ["armory"],
-    priority: "P1",
-  }),
+  navigation("gearMove", "Move or equip Gear", "equip", ["armory"]),
+  navigation("cardHover", "Card hover / focus", "quiet", ["battle", "collection"], { currentState: "silent" }),
+  navigation("cardDrag", "Card drag begins", "paper", ["battle"], { currentState: "registered-unused" }),
+  service("shopBuy", "Successful paid purchase", "coins", shopScreens, { priority: "P1" }),
+  service("shopRefresh", "Successful shop refresh", "shuffle", shopScreens),
+  service("shopRemove", "Successful Card Shop removal", "shuffle", ["shop"], { currentState: "silent" }),
+  service("campfireRest", "Rest at Campfire", "rest", ["campfire"], { currentState: "registered-unused" }),
+  service("alchemistMix", "Mix or strengthen a Potion", "brew", ["alchemist"], { priority: "P1" }),
+  progression("talentUnlock", "Talent unlock and shared progression cue", "progress", [
+    "talents",
+    "homestead",
+    "rewards",
+    "armory",
+    "mystery",
+  ]),
+  navigation("collectionPage", "Collection page turn", "page", ["collection"], { currentState: "silent" }),
+  navigation("musicBoxMystery", "Mystery entry or successful Corruption", "wish", ["mystery", "corruption"]),
+  progression("packOpen", "Open a pack", "shuffle", ["rewards"], { currentState: "registered-unused" }),
+  progression("salvage", "Successful Gear salvage", "salvage", ["armory"], { priority: "P1" }),
   committedSelection("shop-free", "Free purchase or free service success", "coins", {
     group: "Services",
-    screens: ["shop", "alchemist", "trinket-shop", "equipment-shop"],
+    screens: shopScreens,
     evidence: ["src/features/alchemy/run-loop/shop/shop-commands-core.ts"],
   }),
   committedSelection("shop-select", "Inspect/select a shop offering or service ingredient", "click", {
     group: "Services",
-    screens: ["shop", "alchemist", "trinket-shop", "equipment-shop"],
+    screens: shopScreens,
     current: "uiSounds.shopSelect",
     currentState: "silent",
     evidence: ["src/features/alchemy/run-loop/shop/ui/purchasable-shop-item.tsx"],

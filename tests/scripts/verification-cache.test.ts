@@ -143,4 +143,6 @@ it("supports managed linked dependencies while invalidating mutations and refusi
   expect(createVerificationCache(root, [command], options).read(command)).toBeNull();
   fs.symlinkSync(path.join(root, ".gitignore"), path.join(installed, "external"));
   expect(captureVerificationInputs(root, {})).toBeNull();
+  fs.unlinkSync(path.join(root, ".gitignore"));
+  expect(captureVerificationInputs(root, {})).toBeNull();
 });

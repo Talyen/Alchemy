@@ -5,32 +5,22 @@ import frostwarden from "./lyrics/frostwarden.json";
 import ironBear from "./lyrics/iron-bear.json";
 import seraph from "./lyrics/seraph.json";
 import stoneTitan from "./lyrics/stone-titan.json";
+import { decodeLyricLine, type LyricWord } from "./lyric-timing.mjs";
 import { MUSIC_CATALOG } from "./music-catalog";
 
-export interface LyricWord {
-  readonly text: string;
-  readonly start: number;
-  readonly end: number;
-}
+export type { LyricWord } from "./lyric-timing.mjs";
 
-// Store phrase text once and interleave start/end times to keep eager timing data compact.
-const tracks = new Map<string, ReadonlyArray<readonly LyricWord[]>>(
-  Object.entries({
-    "blight-treant": blightTreant,
-    "blood-countess": bloodCountess,
-    "forge-golem": forgeGolem,
-    frostwarden: frostwarden,
-    "iron-bear": ironBear,
-    seraph: seraph,
-    "stone-titan": stoneTitan,
-  }).map(([key, { lines }]) => [
-    key,
-    lines.map(({ text, timings }) =>
-      text
-        .split(" ")
-        .map((word, index) => ({ text: word, start: timings[index * 2] ?? 0, end: timings[index * 2 + 1] ?? 0 })),
-    ),
-  ]),
+const snapshots = {
+  "blight-treant": blightTreant,
+  "blood-countess": bloodCountess,
+  "forge-golem": forgeGolem,
+  frostwarden,
+  "iron-bear": ironBear,
+  seraph,
+  "stone-titan": stoneTitan,
+};
+const tracks = new Map(
+  Object.entries(snapshots).map(([id, { lines }]) => [id, lines.map((line) => decodeLyricLine(line).words)] as const),
 );
 
 export function getMusicLyrics(key: string): ReadonlyArray<readonly LyricWord[]> | undefined {

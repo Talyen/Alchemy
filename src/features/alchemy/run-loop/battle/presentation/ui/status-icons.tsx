@@ -42,8 +42,7 @@ function StatusChipShell({
   statusId?: StatusChip["id"];
 }) {
   useGameTranslation();
-  const { triggerRef, visible, onMouseEnter, onMouseLeave, onFocusCapture, onBlurCapture } =
-    useHoverVisible<HTMLButtonElement>();
+  const { triggerRef, visible, hoverProps } = useHoverVisible<HTMLButtonElement>();
 
   return (
     <div className="status-chip-pop relative flex items-center justify-center">
@@ -53,10 +52,7 @@ function StatusChipShell({
         className={cn("relative flex h-9 w-9 items-center justify-center", buttonClassName)}
         aria-label={ariaLabel}
         data-combat-status-id={statusId}
-        onMouseEnter={onMouseEnter}
-        onMouseLeave={onMouseLeave}
-        onFocusCapture={onFocusCapture}
-        onBlurCapture={onBlurCapture}
+        {...hoverProps}
       >
         {icon}
       </button>

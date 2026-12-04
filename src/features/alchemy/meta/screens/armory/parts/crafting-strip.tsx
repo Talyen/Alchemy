@@ -30,7 +30,7 @@ export function CraftingStrip({
   onToggleSalvageMode: () => void;
 }) {
   const i18n = useGameTranslation();
-  const { triggerRef, visible, onMouseEnter, onMouseLeave, onFocusCapture, onBlurCapture } = useHoverVisible();
+  const { triggerRef, visible, hoverProps } = useHoverVisible();
 
   return (
     <div data-testid="armory-crafting-strip" className="mt-4 w-full">
@@ -49,13 +49,7 @@ export function CraftingStrip({
             onSelect={() => onSelectCurrency(currency.id)}
           />
         ))}
-        <div
-          ref={triggerRef}
-          onMouseEnter={onMouseEnter}
-          onMouseLeave={onMouseLeave}
-          onFocusCapture={onFocusCapture}
-          onBlurCapture={onBlurCapture}
-        >
+        <div ref={triggerRef} {...hoverProps}>
           <PortaledTooltip triggerRef={triggerRef} visible={visible} className="armory-inventory-tooltip !shadow-none">
             <TooltipHeader>{i18n.text("ui.crafting-strip.3", "Salvage")}</TooltipHeader>
             <TooltipBody>

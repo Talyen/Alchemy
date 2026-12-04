@@ -79,7 +79,9 @@ Substitute each song's supplied sheet and original recording. Section/singer lab
 and sound directions are excluded. Phrase matching requires evidence for content
 words even in short phrases; repeated grammar alone cannot establish a match.
 [Snapshot export](./snapshot.py) records media/lyric hashes, model, method, duration
-and coverage. It rejects empty, non-finite, overlapping, zero-duration or out-of-bounds
+and coverage. Contiguous words share timestamps in a `[phrase, boundaries]` row. A phrase with an internal
+pause uses `{text, timings}` with a start and end for each word. The trailer export always uses paired times.
+The exporter rejects empty, non-finite, overlapping, zero-duration or out-of-bounds
 word intervals. `--allow-incomplete` excludes the whole invalid phrase and records
 it in `rejectedTimingPhrases`; raw evidence retains the rejected words. Preview the
 exported snapshot to judge exactly what the game would display.

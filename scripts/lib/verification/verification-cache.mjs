@@ -29,27 +29,27 @@ const VOLATILE_ENV =
 // Gate skip flags are not volatile: a receipt never weakens another profile.
 
 function fileIdentity(filename, hash, rootDir, dependenciesDir) {
+  const relative = path.relative(rootDir, filename);
+  let stat;
   try {
-    const stat = fs.lstatSync(filename, { bigint: true });
-    hash.update(
-      `${path.relative(rootDir, filename)}\0${stat.mode}:${stat.size}:${stat.mtimeNs}:${stat.ctimeNs}:${stat.ino}\0`,
-    );
-    if (stat.isSymbolicLink()) {
-      const target = fs.realpathSync(filename);
-      if (
-        !dependenciesDir ||
-        !target.startsWith(`${dependenciesDir}${path.sep}`) ||
-        /node_modules[/\\]\.(?:cache|vite)/u.test(target)
-      )
-        throw new Error("Linked input outside installed dependencies");
-      hash.update(fs.readlinkSync(filename));
-    }
-    return stat;
+    stat = fs.lstatSync(filename, { bigint: true });
   } catch (error) {
-    if (error.code !== "ENOENT") throw error;
-    hash.update(`${path.relative(rootDir, filename)}\0missing\0`);
+    if (error.code !== "ENOENT" && error.code !== "ENOTDIR") throw error;
+    hash.update(`${relative}\0missing\0`);
     return null;
   }
+  hash.update(`${relative}\0${stat.mode}:${stat.size}:${stat.mtimeNs}:${stat.ctimeNs}:${stat.ino}\0`);
+  if (stat.isSymbolicLink()) {
+    const target = fs.realpathSync(filename);
+    if (
+      !dependenciesDir ||
+      !target.startsWith(`${dependenciesDir}${path.sep}`) ||
+      /node_modules[/\\]\.(?:cache|vite)/u.test(target)
+    )
+      throw new Error("Linked input outside installed dependencies");
+    hash.update(fs.readlinkSync(filename));
+  }
+  return stat;
 }
 
 export function captureVerificationInputs(rootDir, env = process.env) {

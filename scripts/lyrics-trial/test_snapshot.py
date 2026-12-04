@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from snapshot import merge_recovery, write_snapshot
+from snapshot import expand_line, merge_recovery, pack_line, write_snapshot
 
 
 def alignment():
@@ -72,6 +72,10 @@ class SnapshotTests(unittest.TestCase):
             merge_recovery(original, {'start': 0, 'end': 4}, [{'text': 'Recovered', 'timings': [2, 4]}])
         self.assertEqual(original['lines'], [{'text': 'Other line', 'timings': [1, 2, 2, 3]}])
 
+    def test_preserves_pauses_inside_a_phrase(self):
+        line = {'text': 'two words', 'timings': [1, 2, 3, 4]}
+        self.assertEqual(expand_line(pack_line(line)), line)
+
     def test_failed_alignment_preserves_existing_snapshot(self):
         with TemporaryDirectory() as directory:
             output = Path(directory)/'snapshot.json'
@@ -85,7 +89,7 @@ class SnapshotTests(unittest.TestCase):
             output = Path(directory)/'snapshot.json'
             write_snapshot(alignment(), output, allow_incomplete=True)
             snapshot = json.loads(output.read_text())
-            self.assertEqual(snapshot['lines'], [
+            self.assertEqual([expand_line(line) for line in snapshot['lines']], [
                 {'text': 'First', 'timings': [0, 1]},
                 {'text': 'Last', 'timings': [3, 4]},
             ])

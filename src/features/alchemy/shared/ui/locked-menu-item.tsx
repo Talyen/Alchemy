@@ -34,19 +34,12 @@ export function LockedMenuItem({
   size = "default",
   variant = "ghost",
 }: LockedMenuItemProps) {
-  const { wrapperRef, visible, onMouseEnter, onMouseLeave, onFocusCapture, onBlurCapture } = useHoverVisible({
+  const { wrapperRef, visible, hoverProps } = useHoverVisible({
     focusWithinGuard: true,
   });
 
   return (
-    <div
-      ref={wrapperRef}
-      className="relative overflow-visible"
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-      onFocusCapture={onFocusCapture}
-      onBlurCapture={onBlurCapture}
-    >
+    <div ref={wrapperRef} className="relative overflow-visible" {...hoverProps}>
       <Button
         variant={variant}
         size={size}

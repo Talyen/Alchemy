@@ -7,7 +7,7 @@ import { useInteractiveCard } from "./use-interactive-card";
  */
 export function useChooserHover(scope: string, itemId: string, locked: boolean) {
   const { shimmerActive, shimmerToken, onHoverStart, onHoverEnd } = useInteractiveCard(scope, itemId);
-  const { triggerRef, visible, onMouseEnter, onMouseLeave, onFocusCapture, onBlurCapture } = useHoverVisible({
+  const { triggerRef, visible, hoverProps } = useHoverVisible({
     ...(!locked ? { onHoverStart } : {}),
     onHoverEnd,
   });
@@ -15,10 +15,8 @@ export function useChooserHover(scope: string, itemId: string, locked: boolean) 
   return {
     triggerRef,
     visible,
-    onMouseEnter,
-    onMouseLeave,
-    onFocusCapture,
-    onBlurCapture,
+    hoverProps,
+    ...hoverProps,
     shimmerActive: locked ? false : shimmerActive,
     shimmerToken: locked ? undefined : shimmerToken,
   };

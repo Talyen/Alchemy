@@ -38,8 +38,7 @@ export function KeywordTag({
   selected,
 }: KeywordTagProps) {
   const i18n = useGameTranslation();
-  const { triggerRef, visible, onMouseEnter, onMouseLeave, onFocusCapture, onBlurCapture } =
-    useHoverVisible<HTMLButtonElement>();
+  const { triggerRef, visible, hoverProps } = useHoverVisible<HTMLButtonElement>();
 
   const reducedMotion = useReducedMotionPreference();
   const def = keywordDefinitions[keywordId];
@@ -84,10 +83,7 @@ export function KeywordTag({
       aria-pressed={onSelect ? selected : undefined}
       disabled={disabled}
       onClick={onSelect}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-      onFocusCapture={onFocusCapture}
-      onBlurCapture={onBlurCapture}
+      {...hoverProps}
     >
       <span className={onSelect ? undefined : "cursor-help"}>{i18n.displayText(tag)}</span>
       {choice && selected && !reducedMotion ? (

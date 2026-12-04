@@ -71,11 +71,13 @@ export function changedGitPaths(rootDir) {
 }
 
 function sourceState(rootDir, commit) {
-  const rawPaths = changedGitPaths(rootDir) ?? [];
+  const rawPaths = changedGitPaths(rootDir);
+  const dirtyPaths = rawPaths?.slice(0, 20) ?? [];
   return {
     commit: commit === undefined ? gitOutput(rootDir, ["rev-parse", "HEAD"]).trim() || null : commit,
-    dirtyPaths: rawPaths.slice(0, 20),
-    omittedDirtyPaths: Math.max(0, rawPaths.length - 20),
+    dirtyPathCount: rawPaths?.length ?? null,
+    dirtyPaths,
+    omittedDirtyPaths: rawPaths ? rawPaths.length - dirtyPaths.length : 0,
   };
 }
 
@@ -163,7 +165,7 @@ function renderRunMarkdown(payload) {
     `- Generated: ${payload.generatedAt}`,
     ...(payload.commit ? [`- Commit: \`${payload.commit}\``] : []),
     ...(countText ? [`- Counts: ${countText}`] : []),
-    `- Dirty paths at generation: ${payload.dirtyPaths.length + payload.omittedDirtyPaths}`,
+    `- Dirty paths at generation: ${payload.dirtyPathCount ?? "unavailable (Git status failed)"}`,
     ...payload.dirtyPaths.map((dirtyPath) => `  - \`${dirtyPath}\``),
     ...(payload.omittedDirtyPaths > 0 ? [`  - _…and ${payload.omittedDirtyPaths} more_`] : []),
     ...(payload.commandExposures.length > 0

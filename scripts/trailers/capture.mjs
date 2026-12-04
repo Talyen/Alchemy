@@ -1,3 +1,4 @@
+import { expandLyricLine } from "../../src/lib/audio/lyric-timing.mjs";
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import { performance } from "node:perf_hooks";
@@ -651,6 +652,7 @@ export async function captureRecipe({
     const musicSource = path.resolve(root, assets.music);
     const lyricsSource = path.resolve(root, `src/lib/audio/lyrics/${recipe.music.boss}.json`);
     const lyrics = JSON.parse(fs.readFileSync(lyricsSource, "utf8"));
+    lyrics.lines = lyrics.lines.map(expandLyricLine);
     if (lyrics.audioSha256 !== hashFile(musicSource))
       throw new Error("Lyric snapshot does not match soundtrack recording");
     fs.mkdirSync(path.join(out, "assets"), { recursive: true });

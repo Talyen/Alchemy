@@ -52,30 +52,18 @@ const CharacterCard = memo(function CharacterCard({
   tooltipPlacement: "above" | "below";
 }) {
   const i18n = useGameTranslation();
-  const {
-    triggerRef,
-    visible,
-    onMouseEnter,
-    onMouseLeave,
-    onFocusCapture,
-    onBlurCapture,
-    shimmerActive,
-    shimmerToken,
-  } = useChooserHover("character-select", id, isLocked);
+  const { triggerRef, visible, hoverProps, shimmerActive, shimmerToken } = useChooserHover(
+    "character-select",
+    id,
+    isLocked,
+  );
   const char = characters[id];
   const art = characterArt[char.id];
   const shineColors = getHeroCardShineColors(id);
 
   return (
     <div className="flex min-w-0 flex-col items-center gap-2">
-      <div
-        ref={triggerRef}
-        className={cn("relative min-w-0", chooserHeroArtWidthClass)}
-        onMouseEnter={onMouseEnter}
-        onMouseLeave={onMouseLeave}
-        onFocusCapture={onFocusCapture}
-        onBlurCapture={onBlurCapture}
-      >
+      <div ref={triggerRef} className={cn("relative min-w-0", chooserHeroArtWidthClass)} {...hoverProps}>
         <Surface
           as="button"
           ariaLabel={i18n.displayText(
