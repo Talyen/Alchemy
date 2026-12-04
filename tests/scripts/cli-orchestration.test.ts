@@ -293,6 +293,44 @@ describe("CLI evidence preservation", () => {
     expect(fs.readFileSync(evidence, "utf8")).toBe("previous run");
   });
 
+  it("reports every interrupted seed and recovers only the recorded journal prefix", () => {
+    const directory = fixture();
+    const attempt = { step: 0, action: { kind: "rest" }, before: "before" };
+    const settled = { ...attempt, after: "after" };
+    const pending = { ...attempt, step: 1 };
+    const journal = [attempt, settled, pending].map((entry) => JSON.stringify(entry));
+    journal.push('{"step":', JSON.stringify({ ...attempt, step: 2 }));
+    const result = probe(
+      "run-playthrough.mjs",
+      ["--out", directory, "--seeds", "42,43"],
+      directory,
+      `const spawn = cp.spawn;
+       cp.spawn = (command, args, options) => {
+         if (args[0] !== 'scripts/run-playthrough-worker.mjs') return spawn(command, args, options);
+         const [, input, output, journal] = args;
+         const { config } = JSON.parse(fs.readFileSync(input, 'utf8'));
+         if (config.seed === 42) {
+           fs.writeFileSync(output + '.start', '{"version":');
+         } else {
+           fs.writeFileSync(output + '.start', JSON.stringify({ version: 1, config, runtimeInputs: { clock: 123 } }));
+           fs.writeFileSync(journal, ${JSON.stringify(journal.join("\n"))});
+         }
+         return spawn(command, ['-e', 'process.exitCode = 1'], options);
+       };`,
+    );
+    expect(result.status).toBe(1);
+    expect(result.stdout, result.stderr).toContain("Careers: 0/2 completed");
+    const replayHints = result.stderr.split("\n").filter((line) => line.startsWith("Replay:"));
+    expect(replayHints).toEqual([
+      `Replay: npm run balance:playthrough:replay -- --bundle ${path.join(directory, "career-1-43.json")}`,
+    ]);
+    const report = JSON.parse(fs.readFileSync(path.join(directory, "playthrough.json"), "utf8"));
+    expect(report.incomplete).toBe(2);
+    expect(report.results[0]).toMatchObject({ config: { seed: 42 }, status: "incomplete", journal: [] });
+    expect(report.results[1]).toMatchObject({ config: { seed: 43 }, runtimeInputs: { clock: 123 } });
+    expect(report.results[1].journal).toEqual([settled, pending]);
+  });
+
   it("reads one starting save for a batch of seeds", () => {
     const directory = fixture();
     const save = path.join(directory, "save.json");

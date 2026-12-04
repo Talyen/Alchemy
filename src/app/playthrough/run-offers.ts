@@ -27,7 +27,7 @@ import { offerBrewingChoices, type BrewingObservation } from "./brewing-offers";
 import { scoreCombatCards } from "./combat-policy";
 import { scoreStarterDraftCard } from "./draft-policy";
 import { hasImprovingBrew } from "./brewing-policy";
-import { scoreArchetypeRemoval, scoreStrategyCard } from "./archetype-policy";
+import { createStrategyScorer } from "./archetype-policy";
 import type { OfferChoice } from "./choice-catalog";
 import type { createPlaythroughController } from "./controller";
 import type { CareerConfig, PlayerChoice } from "./types";
@@ -51,7 +51,9 @@ export function offerRunChoices(
   const session = readRunSession(gameSession);
   const profile = readRunProfile(gameSession);
   const screen = readActiveRunScreen(gameSession);
-  const affinity = (card: BattleCard) => scoreStrategyCard(config.policy, config.hero, card, run.runDeck);
+  let scorer: ReturnType<typeof createStrategyScorer> | undefined;
+  const affinity = (card: BattleCard) =>
+    (scorer ??= createStrategyScorer(config.policy, config.hero, run.runDeck)).card(card);
   if (
     config.mode !== "campaign" &&
     run.roomsEncountered >= config.horizon &&
@@ -237,13 +239,7 @@ export function offerRunChoices(
       });
       if (!activity.data.removeUsed && run.runDeck.length > 10 && actions.getRemoveCardPrice() <= profile.gold)
         run.runDeck.forEach((card, index) =>
-          offer(
-            "remove-card",
-            card.id,
-            config.policy === "archetype" ? scoreArchetypeRemoval(config.hero, card, run.runDeck) : 2 - affinity(card),
-            () => actions.removeCard(index),
-            index,
-          ),
+          offer("remove-card", card.id, 2 - affinity(card), () => actions.removeCard(index), index),
         );
       offer("shop-continue", "continue", 0, () => flow.advanceToNextDestination(activity.kind));
       break;
@@ -293,7 +289,7 @@ export function offerRunChoices(
             card.id,
             config.brewing === undefined
               ? affinity(card)
-              : scoreStarterDraftCard(config.policy, config.hero, card, run.runDeck),
+              : scoreStarterDraftCard(config.policy, config.hero, card, run.runDeck, affinity(card)),
             () => (wildwood ? flow.handleWildwoodDraftPick(card.id) : flow.handleStarterDraftPick(card.id)),
             index,
           ),

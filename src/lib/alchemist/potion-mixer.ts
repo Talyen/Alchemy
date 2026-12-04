@@ -10,7 +10,7 @@ import {
   carryCardDescriptionMarks,
   getCardDescription,
   mapCardDescriptionReferences,
-  renderCardDescription,
+  renderCardDescriptionLines,
   mixedPotion,
   isPotionCard,
   visitBattleCardEffects,
@@ -71,7 +71,7 @@ function prepareMixedPotion(cardA: BattleCard, cardB: BattleCard): BattleCard | 
   return cloneBattleCard({
     id: `${MIXED_POTION_CARD_ID}-crafted`,
     title: MIXED_POTION_TITLE,
-    descriptionLines: renderCardDescription(effects, description).descriptionLines,
+    descriptionLines: renderCardDescriptionLines(effects, description),
     description,
     art: mixedPotion,
     cost: MIXED_POTION_COST,

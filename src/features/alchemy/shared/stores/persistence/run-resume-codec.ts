@@ -44,8 +44,7 @@ function pickActiveRunProgress(run: ActiveRunProgressFields): ActiveRunProgressF
   return progress;
 }
 
-function projectActivity(session: RunSessionFields): RunResumeProjection["activity"] {
-  const activity = session.activity;
+function projectActivity(activity: RunActivity): RunResumeProjection["activity"] {
   switch (activity.kind) {
     case "inactive":
     case "idle":
@@ -57,10 +56,12 @@ function projectActivity(session: RunSessionFields): RunResumeProjection["activi
       return { kind: "battle", data: { battleState: persisted } };
     }
     case "rewards": {
+      const reward = serializePendingReward(activity.data.state, activity.data.companionCards);
+      if (reward) return { kind: "rewards", data: reward };
       const { choices: _choices, ...defaults } = createEmptyRewardState();
       return {
         kind: "rewards",
-        data: serializePendingReward(activity.data.state, activity.data.companionCards) ?? {
+        data: {
           ...defaults,
           rewardType: "card",
           choiceIds: [],
@@ -102,23 +103,67 @@ function projectActivity(session: RunSessionFields): RunResumeProjection["activi
       throw new Error("Unknown run activity");
   }
 }
-/** Shared save projection: preserve borrowed branches so comparison skips unchanged data. */
-export function projectRunResumeSnapshot(source: RunResumeSource): RunResumeProjection | null {
-  const { run, session } = source;
-  if (session.activity.kind === "inactive") return null;
-  const progress = pickActiveRunProgress(run);
-  const labyrinth = progress.contentSystemType === "labyrinth";
+function projectSessionFields(mode: ActiveRunProgressFields["contentSystemType"], session: RunSessionFields) {
+  const labyrinth = mode === "labyrinth";
   return {
-    ...progress,
     labyrinthMap: labyrinth ? session.labyrinthMap : null,
     labyrinthPendingNode: labyrinth ? session.activeLabyrinthPendingNode : null,
     activeLabyrinthModifiers: labyrinth ? session.activeLabyrinthModifiers : [],
     activeLabyrinthRewardModifiers: labyrinth ? session.activeLabyrinthRewardModifiers : [],
-    wildwoodDraft: progress.contentSystemType === "wildwood" ? session.wildwoodDraft : null,
-    starterDraftChoices: progress.contentSystemType === "wildwood" ? null : session.starterDraftChoices,
-    activity: projectActivity(session),
+    wildwoodDraft: mode === "wildwood" ? session.wildwoodDraft : null,
+    starterDraftChoices: mode === "wildwood" ? null : session.starterDraftChoices,
   };
 }
+
+export function projectRunResumeSnapshot({ run, session }: RunResumeSource): RunResumeProjection | null {
+  if (session.activity.kind === "inactive") return null;
+  return {
+    ...pickActiveRunProgress(run),
+    ...projectSessionFields(run.contentSystemType, session),
+    activity: projectActivity(session.activity),
+  };
+}
+
+// Projections are acyclic save data. Identity skips borrowed immutable branches;
+// structural comparison handles derived wire objects and ID arrays without JSON
+// serialization or a second field/activity classification.
+function saveValuesEqual(previous: unknown, next: unknown): boolean {
+  if (Object.is(previous, next)) return true;
+  if (previous === null || next === null || typeof previous !== "object" || typeof next !== "object") return false;
+  if (Array.isArray(previous)) {
+    if (!Array.isArray(next) || previous.length !== next.length) return false;
+    return previous.every((item, index) => saveValuesEqual(item, next[index]));
+  }
+  if (Array.isArray(next)) return false;
+  const keys = Object.keys(previous);
+  if (keys.length !== Object.keys(next).length) return false;
+  return keys.every(
+    (key) => Object.hasOwn(next, key) && saveValuesEqual(Reflect.get(previous, key), Reflect.get(next, key)),
+  );
+}
+
+/** Compare the same persisted fields, projecting only branches touched by a command. */
+export function runResumeInputsEqual(previous: RunResumeSource, next: RunResumeSource): boolean {
+  if (previous.run === next.run && previous.session === next.session) return true;
+  const before = previous.session.activity;
+  const after = next.session.activity;
+  if (before.kind === "inactive" || after.kind === "inactive") return before.kind === after.kind;
+  if (before.kind !== after.kind) return false;
+  if (
+    previous.run !== next.run &&
+    !ACTIVE_RUN_PROGRESS_KEYS.every((key) => saveValuesEqual(previous.run[key], next.run[key]))
+  )
+    return false;
+  if (previous.session === next.session) return true;
+  return (
+    saveValuesEqual(
+      projectSessionFields(previous.run.contentSystemType, previous.session),
+      projectSessionFields(next.run.contentSystemType, next.session),
+    ) &&
+    (before === after || saveValuesEqual(projectActivity(before), projectActivity(after)))
+  );
+}
+
 /** Strict wire encoding stays separate from projecting construction-only commands. */
 export function encodeRunResumeSnapshot(source: RunResumeSource): ActiveRunData {
   const projection = projectRunResumeSnapshot(source);

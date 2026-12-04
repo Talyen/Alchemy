@@ -1,4 +1,10 @@
-import { temporaryDirectories, runNode, copyFixtureFiles, playwrightSuite } from "../helpers/script-fixtures";
+import {
+  temporaryDirectories,
+  runNode,
+  copyFixtureScripts,
+  copyFixtureFiles,
+  playwrightSuite,
+} from "../helpers/script-fixtures";
 import { createCleanup } from "@/lib/cleanup";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -123,9 +129,36 @@ describe("script execution reliability", () => {
     expect(result.output).toBe("龍✨\n龍✨");
   });
 
+  it("validates the storage report destination before scanning and writes valid reports relative to the checkout", () => {
+    const root = repository();
+    const caller = fixture();
+    copyFixtureScripts(root);
+    const reports = path.join(root, "reports");
+    fs.mkdirSync(reports);
+    fs.mkdirSync(path.join(reports, "directory"));
+    fs.writeFileSync(path.join(reports, "file"), "existing");
+    fs.symlinkSync(caller, path.join(reports, "link"), "junction");
+    const run = (output: string) =>
+      runNode([path.join(root, "scripts/storage-report.mjs"), "--json", output], { cwd: caller });
+    for (const output of ["outside.json", "reports/directory", "reports/file/nested.json", "reports/link/out.json"]) {
+      const result = run(output);
+      expect(result.status, result.stderr).toBe(2);
+      expect(result.stdout).not.toContain("[storage]");
+    }
+    expect(fs.readdirSync(caller)).toEqual([]);
+    expect(fs.readFileSync(path.join(reports, "file"), "utf8")).toBe("existing");
+    const result = run("reports/storage/baseline.json");
+    expect(result.status, result.stderr).toBe(0);
+    expect(JSON.parse(fs.readFileSync(path.join(reports, "storage/baseline.json"), "utf8"))).toMatchObject({
+      version: 1,
+      sourceCommit: git(root, "rev-parse", "HEAD"),
+      areas: { reports: { files: 1, bytes: 8 } },
+    });
+  });
+
   it("rejects unsupported generation arguments before rewriting release files", () => {
     const root = repository();
-    fs.cpSync(path.join(ROOT, "scripts"), path.join(root, "scripts"), { recursive: true });
+    copyFixtureScripts(root);
     copyFixtureFiles(root, [".versionrc.json"]);
     copyFixtureFiles(root, ["game-edition.mjs"]);
     fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ version: "1.2.3" }));
@@ -580,7 +613,7 @@ describe("script execution reliability", () => {
 
   it("rejects unsupported optimizer arguments before preparing assets", () => {
     const root = fixture();
-    fs.cpSync(path.join(ROOT, "scripts"), path.join(root, "scripts"), { recursive: true });
+    copyFixtureScripts(root);
     fs.symlinkSync(path.join(ROOT, "node_modules"), path.join(root, "node_modules"), "junction");
     for (const script of ["optimize-assets.mjs", "optimize-music.mjs", "optimize-sounds.mjs"]) {
       for (const arg of ["--chek", "unexpected"]) {
@@ -595,7 +628,7 @@ describe("script execution reliability", () => {
 
   it("keeps direct optimizer checks read-only when outputs are missing, current or stale", () => {
     const root = fixture();
-    fs.cpSync(path.join(ROOT, "scripts"), path.join(root, "scripts"), { recursive: true });
+    copyFixtureScripts(root);
     fs.symlinkSync(path.join(ROOT, "node_modules"), path.join(root, "node_modules"), "junction");
     const source = path.join(root, "assets/sources/Music/theme.ogg");
     fs.mkdirSync(path.dirname(source), { recursive: true });
@@ -635,7 +668,7 @@ describe("script execution reliability", () => {
 
   it("generates icons from the repository master and records outputs that verify without sources", async () => {
     const root = fixture();
-    fs.cpSync(path.join(ROOT, "scripts"), path.join(root, "scripts"), { recursive: true });
+    copyFixtureScripts(root);
     fs.symlinkSync(path.join(ROOT, "node_modules"), path.join(root, "node_modules"), "junction");
     const registry = path.join(root, "scripts/assets/icon-assets.mjs");
     fs.writeFileSync(

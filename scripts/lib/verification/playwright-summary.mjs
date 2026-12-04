@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { ensureRunId } from "./current-run.mjs";
+import { ensureRunId, normalizeRunId } from "./current-run.mjs";
 import { diagnosticIdentity, failureDigestRelativePath } from "./playwright-diagnostics.mjs";
 import { formatRouteHintLine, routeHintForPath } from "../agent/route-hints.mjs";
 import { MAX_SUMMARY_FAILURES, firstSummaryLine, formatSummaryMarkdown } from "./report-summary.mjs";
@@ -129,7 +129,7 @@ export function summarizePlaywrightTimings(report) {
       Number.isFinite(setupStart) && Number.isFinite(testStart) && testStart >= setupStart
         ? testStart - setupStart
         : null,
-    runId: metadata.runId ?? null,
+    runId: typeof metadata.runId === "string" ? normalizeRunId(metadata.runId) || null : null,
     commit: metadata.commit ?? null,
     workflowRun: metadata.workflowRun ?? null,
     attempt: metadata.attempt ?? null,
@@ -196,9 +196,10 @@ export function formatPlaywrightShardTimings(reports) {
 export function summarizePlaywrightReport(report, options = {}) {
   const maxFailures = Math.max(0, Math.trunc(options.maxFailures ?? MAX_SUMMARY_FAILURES) || 0);
   const rootDir = options.rootDir ?? process.cwd();
-  const runId = options.runId ?? ensureRunId("playwright");
   const root = report && typeof report === "object" ? /** @type {Record<string, unknown>} */ (report) : {};
   const stats = root.stats && typeof root.stats === "object" ? /** @type {Record<string, unknown>} */ (root.stats) : {};
+  const timings = summarizePlaywrightTimings(root);
+  const runId = options.runId ?? timings.runId ?? ensureRunId("playwright");
   const failures = [];
   const collected = collectPlaywrightTests(root);
   for (const test of collected.allTests) {
@@ -253,7 +254,7 @@ export function summarizePlaywrightReport(report, options = {}) {
     total: hasStats ? Object.values(counts).reduce((sum, value) => sum + value, 0) : collected.totalTests,
     ...counts,
     failures,
-    timings: summarizePlaywrightTimings(root),
+    timings,
   };
 }
 

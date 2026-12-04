@@ -3,7 +3,7 @@ import { useGameTranslation } from "@/components/use-game-translation";
 import { cn } from "@/lib/utils";
 import { playUISound } from "@/lib/audio";
 import { CircleQuestionMark, MoveRight } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useReducedMotionPreference } from "@/components/ui/use-reduced-motion-preference";
 import type { BattleCard } from "@/lib/game-data";
@@ -56,20 +56,36 @@ export function TransmutationScreen({
   const keyboardInput = useRef(false);
   const restoreFocus = useRef(false);
   const selection = visit.transmutation;
-  const canExchange = (card: BattleCard, index: number) =>
-    canTransmuteCard(selection?.choices ?? [], card, index, runDeck);
-  const available = runDeck.some(canExchange);
+  const choices = selection?.choices;
+  const canExchange = useCallback(
+    (card: BattleCard, index: number) => !!choices && canTransmuteCard(choices, card, index, runDeck),
+    [choices, runDeck],
+  );
   const completed = visit.completed;
-  const staleSource = !!selection?.source && !completed && !isTransmutationSourceCurrent(visit, runDeck);
+  const available = useMemo(() => !completed && runDeck.some(canExchange), [completed, runDeck, canExchange]);
+  const staleSource = useMemo(
+    () => !!visit.transmutation?.source && !visit.completed && !isTransmutationSourceCurrent(visit, runDeck),
+    [visit, runDeck],
+  );
   const source = staleSource ? null : selection?.source;
   const keyword = source ? selection?.keyword : null;
-  const offers = getTransmutationOffers(visit);
+  const sourceIndex = selection?.sourceIndex ?? undefined;
   const locked = completed || isProgressSavePending();
   const showResult = completed && resultSaved && !!visit.result;
+  const eligibleChoices = useMemo(
+    () =>
+      source && !showResult
+        ? choices?.filter((choice) => canTransmuteCard([choice], source, sourceIndex, runDeck))
+        : undefined,
+    [source, showResult, choices, sourceIndex, runDeck],
+  );
   const phase = showResult ? "result" : !source ? "source" : "preview";
   const previewKey = `${selection?.sourceIndex}:${selection?.offerIndex}`;
-  const preview =
-    selection?.offerIndex === null || selection?.offerIndex === undefined ? undefined : offers[selection.offerIndex];
+  const offerIndex = selection?.offerIndex;
+  const preview = useMemo(
+    () => (source && !showResult && offerIndex != null ? getTransmutationOffers(visit)[offerIndex] : undefined),
+    [source, showResult, offerIndex, visit],
+  );
   const previousPhase = useRef(phase);
 
   useLayoutEffect(() => {
@@ -148,7 +164,7 @@ export function TransmutationScreen({
       selection?.sourceIndex === null ||
       selection?.sourceIndex === undefined ||
       selection.offerIndex === null ||
-      !offers[selection.offerIndex]
+      !preview
     )
       return;
     committingRef.current = true;
@@ -302,20 +318,18 @@ export function TransmutationScreen({
               role="group"
               aria-label={i18n.text("ui.transmutation-screen.6", "Alterations")}
             >
-              {selection?.choices
-                .filter((choice) => canTransmuteCard([choice], source, selection?.sourceIndex ?? undefined, runDeck))
-                .map((choice) => (
-                  <KeywordTag
-                    key={choice.keyword}
-                    keywordId={choice.keyword}
-                    pill
-                    choice
-                    iconOnly
-                    selected={keyword === choice.keyword}
-                    disabled={locked}
-                    onSelect={() => select({ kind: "keyword", keyword: choice.keyword })}
-                  />
-                ))}
+              {eligibleChoices?.map((choice) => (
+                <KeywordTag
+                  key={choice.keyword}
+                  keywordId={choice.keyword}
+                  pill
+                  choice
+                  iconOnly
+                  selected={keyword === choice.keyword}
+                  disabled={locked}
+                  onSelect={() => select({ kind: "keyword", keyword: choice.keyword })}
+                />
+              ))}
             </div>
           </>
         )}
@@ -331,12 +345,7 @@ export function TransmutationScreen({
                 locked ||
                 !keyword ||
                 !preview ||
-                !canTransmuteCard(
-                  selection?.choices.filter((choice) => choice.keyword === preview.transmuted) ?? [],
-                  source,
-                  selection?.sourceIndex ?? undefined,
-                  runDeck,
-                )
+                !eligibleChoices?.some((choice) => choice.keyword === preview.transmuted)
               }
               onClick={confirm}
             >

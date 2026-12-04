@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
-import { writeFailureIndex } from "./lib/verification/playwright-diagnostics.mjs";
+import { reportFailureIndex } from "./lib/verification/playwright-diagnostics.mjs";
 import { writeCurrentRun } from "./lib/verification/current-run.mjs";
 import {
   formatPlaywrightSummaryMarkdown,
@@ -40,6 +40,7 @@ function playwrightResult(data) {
     markdown: formatPlaywrightSummaryMarkdown(result),
     summary: `Playwright: ${result.expected} passed, ${result.unexpected} failed.`,
     counts: { passed: result.expected, failed: result.unexpected, skipped: result.skipped, flaky: result.flaky },
+    diagnosticRunId: result.timings.runId,
     retainDiagnostics: result.failed || result.flaky > 0 || result.failures.length > 0,
     digests: result.failures.flatMap((failure) => (failure.digestPath ? [failure.digestPath] : [])),
   };
@@ -68,7 +69,7 @@ function playwrightArtifacts(reportPath, result) {
     const retain = result.retainDiagnostics ?? true;
     fs.appendFileSync(process.env.GITHUB_OUTPUT, `retain-diagnostics=${retain}\n`);
   }
-  const index = writeFailureIndex(process.cwd());
+  const index = reportFailureIndex(process.cwd(), result.diagnosticRunId);
   const primary = [...(result.digests ?? [])];
   if (index.failures.length) primary.push(path.relative(process.cwd(), index.indexPath));
   return [

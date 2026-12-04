@@ -468,6 +468,61 @@ describe("current-run pointer", () => {
 });
 
 describe("Playwright failure diagnostics", () => {
+  it.each([
+    ["ci-summarize.mjs", "--playwright", "reports/e2e-results.json"],
+    ["analyze-e2e.mjs", "--reuse-timings"],
+  ])("%s links a saved report to the original diagnostics under a fresh analysis run", (script, ...args) => {
+    const root = temporaryRoot("pw-saved-report-");
+    const file = "tests/e2e/resume.spec.ts";
+    const title = "resumes the run";
+    const sourceRun = "original-tests";
+    const analysisRun = "report-analysis";
+    const diagnostic = buildFailureDiagnostic({
+      rootDir: root,
+      runId: sourceRun,
+      file,
+      title,
+      line: 9,
+      project: "chromium",
+      status: "failed",
+      duration: 10,
+    });
+    const { digestPath, recordPath } = writeFailureDiagnostic(root, diagnostic);
+    // A downloaded index and digest can be read without the worker's intermediate records.
+    fs.unlinkSync(recordPath);
+    const indexPath = path.join(path.dirname(digestPath), "index.json");
+    const originalIndex = fs.readFileSync(indexPath, "utf8");
+    const relativeDigest = path.relative(root, digestPath).split(path.sep).join("/");
+    fs.mkdirSync(path.join(root, "reports"));
+    fs.writeFileSync(
+      path.join(root, "reports/e2e-results.json"),
+      JSON.stringify({
+        config: { metadata: { runId: sourceRun } },
+        suites: [playwrightSuite({ file, title, line: 9 }, [{ projectName: "chromium", status: "unexpected" }])],
+      }),
+    );
+    const result = runNode([path.resolve("scripts", script), ...args], {
+      cwd: root,
+      env: { ...process.env, ALCHEMY_RUN_ID: analysisRun, GITHUB_STEP_SUMMARY: "", GITHUB_OUTPUT: "" },
+    });
+    const audit = script === "analyze-e2e.mjs";
+    expect(result.status, result.stderr).toBe(audit ? 1 : 0);
+    const markdown = audit ? fs.readFileSync(path.join(root, "reports/e2e-audit-report.md"), "utf8") : result.stdout;
+    expect(markdown).toContain(relativeDigest);
+    const receipt = JSON.parse(fs.readFileSync(path.join(root, "reports/current-run.json"), "utf8"));
+    expect(receipt).toMatchObject({ runId: analysisRun, status: "failed" });
+    expect(receipt.artifacts).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ path: relativeDigest, role: "primary" }),
+        expect.objectContaining({
+          path: path.posix.join(path.posix.dirname(relativeDigest), "index.json"),
+          role: "primary",
+        }),
+      ]),
+    );
+    expect(fs.readFileSync(indexPath, "utf8")).toBe(originalIndex);
+  });
+
   it("keeps suite-qualified failures distinct and links each JSON result to its exact digest", () => {
     const root = temporaryRoot("pw-suite-identity-");
     const runId = "qualified-test-run";
