@@ -85,9 +85,11 @@ ALCHEMY_BALANCE_MODE=full \
 
 The supervisor holds a checkpoint-specific lock, waits up to 15 minutes for each
 lane admission, and retries an admission timeout after five minutes. Each lease is
-limited to five minutes, with a four-minute soft batch deadline. It stops after
-three timeouts with no checkpoint progress so the cause can be investigated; an individual
-fight or core matchup can still overrun that deadline. Paired groups checkpoint
+limited to five minutes, with a four-minute soft batch deadline. The supervisor
+stops after three consecutive unfinished leases without checkpoint progress.
+Only a change to resumable checkpoint data resets the count. Waiting for
+admission uses no lease. An individual fight or core matchup can overrun the
+soft deadline. Paired groups checkpoint
 completed variants, so an interrupted group resumes without rerunning those
 variants; its shared reference is recomputed on resume. Completed groups and
 partial variants are bound to the same source and options. The batch prints setup,
@@ -174,15 +176,16 @@ npm run balance:playthrough:compare -- --manifest reports/baseline/playthrough.j
 npm run test:playthrough
 ```
 
-`--out` defaults to `reports/playthrough`. The directory contains the agent-facing
-`reports/playthrough/agent-summary.json` and `reports/playthrough/agent-summary.md`, the detailed JSON report, interactive
+Ordinary runs write to `reports/playthrough/`, replays to `reports/playthrough-replay/`,
+and comparisons to `reports/playthrough-comparison/`. Use `--out` to choose another directory.
+Each directory contains the agent-facing `agent-summary.json` and `agent-summary.md`, the detailed JSON report, interactive
 HTML details, individual career bundles, initial checkpoints, and append-only
 attempted/completed action journals. Agents should read the summary first: it
 contains actionable observations, supporting aggregate evidence, confidence and
 limitations, recommended next experiments, and bounded selectors for retrieving
 raw evidence. The journals and full career JSON remain forensic artifacts rather
-than routine report output. `--save` accepts a shipping save;
-`--manifest` reruns the exact configuration list in a prior report. Comparison
+than routine report output. With `--save`, every requested seed starts from the
+same snapshot of the shipping save. `--manifest` reruns the exact configuration list in a prior report. Comparison
 accepts a previously generated report, rather than checking out a Git revision.
 Run that baseline in the desired checkout first. This keeps checkout management
 independent of simulation and preserves local work.

@@ -28,7 +28,7 @@ export function hasArmoryCriteria(filters: ArmoryInventoryFilters, isTrinket: bo
 }
 
 function normalizeSearch(value: string): string {
-  return value.toLowerCase().replace(/[‘’]/g, "'").replace(/\s+/g, " ");
+  return value.normalize().toLowerCase().replace(/[‘’]/g, "'").replace(/\s+/g, " ");
 }
 
 /** One screen/language lifetime; inventory revisions replace immutable item references. */
@@ -81,6 +81,9 @@ export function createArmoryInventoryMatcher(translate: typeof displayText = dis
   return { matches };
 }
 
-export const ARMORY_FILTER_KEYWORDS = Object.values(keywordDefinitions)
-  .map(({ id, label }) => ({ id, label }))
-  .sort((left, right) => left.label.localeCompare(right.label));
+export function getArmoryFilterKeywords(locale: string, translate: typeof displayText) {
+  const compare = new Intl.Collator(locale).compare;
+  return Object.values(keywordDefinitions)
+    .map(({ id, label }) => ({ id, label: translate(label) }))
+    .sort((left, right) => compare(left.label, right.label));
+}

@@ -22,6 +22,7 @@ export const {
   readMusicPlayback,
   syncMusicSettings,
   isMusicPaused,
+  resumeMusic,
   playMusicImmediate,
   playMusic,
   pauseAllMusic,

@@ -112,6 +112,7 @@ export function addEnemyStatus(
   if (
     status === "poison" &&
     traitAdjustedDelta > 0 &&
+    nextState.enemyMitigation.armor > 0 &&
     rollPercent(nextState.gearEffects.poisonArmorShredChance, getBattleRng(nextState))
   ) {
     const armorBefore = nextState.enemyMitigation.armor;

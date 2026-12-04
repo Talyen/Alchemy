@@ -1,4 +1,4 @@
-import { getImmediateDamage, getImmediateDefense } from "@/lib/battle";
+import { nominalCardValue } from "@/lib/battle";
 import { characters, getCardKeywordView, type BattleCard, type CharacterId, type KeywordId } from "@/lib/game-data";
 
 function keywordProfile(deck: readonly BattleCard[]): Map<KeywordId, number> {
@@ -23,11 +23,9 @@ function deckSynergy(profile: Map<KeywordId, number>, keywords: readonly Keyword
  */
 export function scoreArchetypeCard(hero: CharacterId, card: BattleCard, deck: readonly BattleCard[]): number {
   const keywords = getCardKeywordView(card);
-  const profile = keywordProfile(deck);
   const affinity = heroAffinity(hero, keywords);
-  const synergy = deckSynergy(profile, keywords);
-  const immediateDamage = getImmediateDamage(card);
-  const immediateDefense = getImmediateDefense(card);
+  const synergy = keywords.length ? deckSynergy(keywordProfile(deck), keywords) : 0;
+  const { damage: immediateDamage, defense: immediateDefense } = nominalCardValue(card.effects);
   const utility = characters[hero].keywords.length
     ? immediateDamage * 0.05 + immediateDefense * 0.08
     : immediateDamage + immediateDefense * 0.75;

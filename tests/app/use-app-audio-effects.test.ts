@@ -6,7 +6,7 @@ import {
   isMusicPaused,
   isNonPlayerAudioHost,
   playMusic,
-  playMusicImmediate,
+  resumeMusic,
   setMasterVolume,
   setMusicVolume,
   setMuted,
@@ -38,7 +38,7 @@ vi.mock("@/lib/audio", async (importOriginal) => ({
   setSfxVolume: vi.fn(),
   preloadAllSounds: vi.fn(),
   playMusic: vi.fn(),
-  playMusicImmediate: vi.fn(),
+  resumeMusic: vi.fn(),
   isMusicPaused: vi.fn(() => false),
   invalidateCacheForKey: vi.fn(),
   isNonPlayerAudioHost: vi.fn(() => false),
@@ -71,7 +71,7 @@ describe("useAppAudioEffects mute-in-background", () => {
     vi.mocked(setMusicVolume).mockClear();
     vi.mocked(setSfxVolume).mockClear();
     vi.mocked(playMusic).mockClear();
-    vi.mocked(playMusicImmediate).mockClear();
+    vi.mocked(resumeMusic).mockClear();
     vi.mocked(invalidateCacheForKey).mockClear();
     vi.mocked(isMusicPaused).mockReturnValue(false);
     vi.mocked(isNonPlayerAudioHost).mockReturnValue(false);
@@ -183,7 +183,7 @@ describe("useAppAudioEffects mute-in-background", () => {
     vi.mocked(isNonPlayerAudioHost).mockReturnValue(false);
     act(() => window.dispatchEvent(new Event("focus")));
     expect(setMuted).toHaveBeenLastCalledWith(false);
-    expect(playMusic).toHaveBeenCalledExactlyOnceWith(MUSIC_KEYS.BOSS_FORGE_GOLEM);
+    expect(resumeMusic).toHaveBeenCalledExactlyOnceWith(MUSIC_KEYS.BOSS_FORGE_GOLEM);
   });
 
   it("syncs settings percentages as fractional volumes", () => {
@@ -261,13 +261,13 @@ describe("useAppAudioEffects mute-in-background", () => {
     vi.mocked(isMusicPaused).mockReturnValue(true);
     const hasFocus = vi.spyOn(Document.prototype, "hasFocus").mockReturnValue(true);
     renderAudio(true);
-    vi.mocked(playMusicImmediate).mockClear();
+    vi.mocked(resumeMusic).mockClear();
 
     act(() => {
       window.dispatchEvent(new Event("pointerdown", { bubbles: true }));
     });
 
-    expect(playMusicImmediate).toHaveBeenCalledWith(MUSIC_KEYS.MENU);
+    expect(resumeMusic).toHaveBeenCalledWith(MUSIC_KEYS.MENU);
     hasFocus.mockRestore();
   });
 
@@ -278,12 +278,12 @@ describe("useAppAudioEffects mute-in-background", () => {
     act(() => window.dispatchEvent(new Event("pointerdown")));
     // A blocked first attempt leaves the music paused for the next gesture.
     act(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" })));
-    expect(playMusicImmediate).toHaveBeenCalledTimes(2);
+    expect(resumeMusic).toHaveBeenCalledTimes(2);
     vi.mocked(isMusicPaused).mockReturnValue(false);
     act(() => window.dispatchEvent(new Event("pointerdown")));
     vi.mocked(isMusicPaused).mockReturnValue(true);
     act(() => window.dispatchEvent(new Event("pointerdown")));
-    expect(playMusicImmediate).toHaveBeenCalledTimes(2);
+    expect(resumeMusic).toHaveBeenCalledTimes(2);
     hasFocus.mockRestore();
   });
 });

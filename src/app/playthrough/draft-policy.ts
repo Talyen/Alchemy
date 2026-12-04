@@ -1,4 +1,4 @@
-import { getImmediateDamage, getImmediateDefense } from "@/lib/battle";
+import { nominalCardValue } from "@/lib/battle";
 import { companionLibrary, visitBattleCardEffects, type BattleCard, type CharacterId } from "@/lib/game-data";
 import { scoreStrategyCard } from "./archetype-policy";
 import type { CareerConfig } from "./types";
@@ -24,12 +24,21 @@ export function scoreStarterDraftCard(
   const base = scoreStrategyCard(policy, hero, card, deck);
   if (policy !== "archetype" || hero !== "wildcard") return base;
 
-  const attacks = deck.reduce((count, entry) => count + Number(!entry.consume && getImmediateDamage(entry) > 0), 0);
-  const attackBonus = !card.consume && getImmediateDamage(card) > 0 ? Math.max(0, 12 - attacks * 6) : 0;
-  const hasDefense = deck.some((entry) => !entry.consume && getImmediateDefense(entry) > 0);
-  const defenseBonus = !hasDefense && !card.consume && getImmediateDefense(card) > 0 ? 6 : 0;
   const companion = summonedCompanion(card);
-  if (!companion) return base + attackBonus + defenseBonus;
+  if (!companion) {
+    if (card.consume) return base;
+    const { damage, defense } = nominalCardValue(card.effects);
+    let attackBonus = damage > 0 ? 12 : 0;
+    let defenseBonus = defense > 0 ? 6 : 0;
+    for (const entry of deck) {
+      if (attackBonus === 0 && defenseBonus === 0) break;
+      if (entry.consume) continue;
+      const value = nominalCardValue(entry.effects);
+      if (attackBonus > 0 && value.damage > 0) attackBonus -= 6;
+      if (value.defense > 0) defenseBonus = 0;
+    }
+    return base + attackBonus + defenseBonus;
+  }
 
   const summons = deck.reduce((count, entry) => count + Number(Boolean(summonedCompanion(entry))), 0);
   const action = { ...card, effects: companion.turnStartEffects };

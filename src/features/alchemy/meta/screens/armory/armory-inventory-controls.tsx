@@ -1,6 +1,6 @@
 import { useGameTranslation } from "@/components/use-game-translation";
 
-import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { ArrowDownWideNarrow, Search, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ESCAPE_PRIORITY } from "@/app/escape-stack";
@@ -10,7 +10,7 @@ import { useModalEscapeDismiss } from "@/features/alchemy/shared/ui/dialogs/use-
 import { useHoverVisible } from "@/features/alchemy/shared/ui/use-hover-visible";
 import { PortaledTooltip } from "@/features/alchemy/shared/ui/tooltips/portaled-tooltip";
 import { cn } from "@/lib/utils";
-import { ARMORY_FILTER_KEYWORDS, type ArmoryInventoryFilters } from "./armory-inventory-filtering";
+import { getArmoryFilterKeywords, type ArmoryInventoryFilters } from "./armory-inventory-filtering";
 import { ArmoryInventoryMenu } from "./armory-inventory-menu";
 import type { ArmorySortOption } from "./armory-ordering";
 
@@ -57,6 +57,7 @@ export function ArmoryInventoryControls({
   onBrowse: () => void;
 }) {
   const i18n = useGameTranslation();
+  const keywords = useMemo(() => getArmoryFilterKeywords(i18n.locale, i18n.displayText), [i18n]);
   const [menu, setMenu] = useState<"filter" | "sort" | null>(null);
   const [searchExpanded, setSearchExpanded] = useState(Boolean(filters.search));
   const searchRef = useRef<HTMLInputElement>(null);
@@ -182,7 +183,7 @@ export function ArmoryInventoryControls({
           )}
         >
           <div className="grid grid-cols-2 gap-1">
-            {ARMORY_FILTER_KEYWORDS.map(({ id, label }) => (
+            {keywords.map(({ id, label }) => (
               <label
                 key={id}
                 className="flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm hover:bg-muted/60"
@@ -193,7 +194,7 @@ export function ArmoryInventoryControls({
                   onChange={() => onFiltersChange({ ...filters, keywords: toggleValue(filters.keywords, id) })}
                   className="h-4 w-4 shrink-0 accent-primary"
                 />
-                {i18n.displayText(label)}
+                {label}
               </label>
             ))}
           </div>

@@ -3,69 +3,79 @@ import { resolveEdition } from "../../../game-edition.mjs";
 import { mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { execFileSync } from "node:child_process";
+import { UsageError } from "../script-run.mjs";
 import { runCommandAsync } from "../run-command.mjs";
 import { withReportServer } from "../vite-report-server.mjs";
 import { createHash } from "node:crypto";
 import { REPO_ROOT, runGit } from "../repository-paths.mjs";
 
-export async function runPlaythrough() {
-  const args = process.argv.slice(2);
-  const arg = (key, fallback) => {
-    const i = args.indexOf(`--${key}`);
-    return i < 0 ? fallback : args[i + 1];
-  };
+const PLAYTHROUGH_OPTIONS = new Set([
+  "--out",
+  "--bundle",
+  "--manifest",
+  "--seeds",
+  "--hero",
+  "--mode",
+  "--difficulty",
+  "--resume-at",
+  "--runs",
+  "--horizon",
+  "--max-steps",
+  "--max-turns",
+  "--policy",
+  "--combat-policy",
+  "--save",
+  "--fixture",
+  "--timeout",
+  "--baseline",
+  "--brewing",
+  "--comparison",
+]);
+
+export function parsePlaythroughArgs(args = process.argv.slice(2)) {
+  const options = {};
+  for (let index = 0; index < args.length; index += 2) {
+    const flag = args[index];
+    const value = args[index + 1];
+    if (!PLAYTHROUGH_OPTIONS.has(flag)) throw new UsageError(`Unknown playthrough option: ${flag}`);
+    if (!value || value.startsWith("--")) throw new UsageError(`${flag} requires a value`);
+    options[flag.slice(2)] ??= value;
+  }
+  return options;
+}
+
+export async function runPlaythrough(options = parsePlaythroughArgs()) {
+  const {
+    bundle: bundlePath,
+    manifest: manifestPath,
+    save,
+    fixture,
+    baseline,
+    brewing,
+    comparison = "exact",
+  } = options;
   const integer = (key, fallback) => {
-    const n = Number(arg(key, fallback));
+    const n = Number(options[key] ?? fallback);
     if (!Number.isSafeInteger(n) || n < 1) throw new Error(`--${key} must be a positive integer`);
     return n;
   };
-  const known = new Set([
-    "out",
-    "bundle",
-    "manifest",
-    "seeds",
-    "hero",
-    "mode",
-    "difficulty",
-    "resume-at",
-    "runs",
-    "horizon",
-    "max-steps",
-    "max-turns",
-    "policy",
-    "combat-policy",
-    "save",
-    "fixture",
-    "timeout",
-    "baseline",
-    "brewing",
-    "comparison",
-  ]);
-  for (let index = 0; index < args.length; index += 2) {
-    const key = args[index]?.replace(/^--/, "");
-    if (!known.has(key) || !args[index + 1] || args[index + 1].startsWith("--"))
-      throw new Error(`Invalid option or missing value: ${args[index]}`);
-  }
-  if (process.env.npm_lifecycle_event === "balance:playthrough:replay" && !arg("bundle", null))
+  if (process.env.npm_lifecycle_event === "balance:playthrough:replay" && !bundlePath)
     throw new Error("Replay requires --bundle <career.json>");
-  if (process.env.npm_lifecycle_event === "balance:playthrough:compare" && !arg("baseline", null))
+  if (process.env.npm_lifecycle_event === "balance:playthrough:compare" && !baseline)
     throw new Error("Comparison requires --baseline <playthrough.json>");
-  if (arg("bundle", null) && (arg("fixture", null) || arg("manifest", null) || arg("save", null)))
-    throw new Error("Replay cannot replace its starting state");
-  if (arg("save", null) && arg("fixture", null)) throw new Error("Choose either --save or --fixture");
-  const brewing = arg("brewing", null);
-  if (brewing !== null && !["on", "off"].includes(brewing)) throw new Error("--brewing must be on or off");
-  const comparison = arg("comparison", "exact");
+  if (bundlePath && (fixture || manifestPath || save)) throw new Error("Replay cannot replace its starting state");
+  if (save && fixture) throw new Error("Choose either --save or --fixture");
+  if (brewing !== undefined && !["on", "off"].includes(brewing)) throw new Error("--brewing must be on or off");
   if (!["exact", "brewing"].includes(comparison)) throw new Error("--comparison must be exact or brewing");
-  if (comparison === "brewing" && !arg("baseline", null)) throw new Error("Brewing comparison requires --baseline");
-  if (arg("bundle", null) && brewing !== null) throw new Error("Replay cannot replace its brewing setting");
-  const baselineReport = arg("baseline", null) ? JSON.parse(readFileSync(arg("baseline"), "utf8")) : null;
-  const defaultDirectory = arg("bundle", null)
+  if (comparison === "brewing" && !baseline) throw new Error("Brewing comparison requires --baseline");
+  if (bundlePath && brewing !== undefined) throw new Error("Replay cannot replace its brewing setting");
+  const baselineReport = baseline ? JSON.parse(readFileSync(baseline, "utf8")) : null;
+  const defaultDirectory = bundlePath
     ? "reports/playthrough-replay"
     : baselineReport
       ? "reports/playthrough-comparison"
       : "reports/playthrough";
-  const reportDir = resolve(arg("out", defaultDirectory));
+  const reportDir = resolve(options.out ?? defaultDirectory);
   const requestedTimeoutMs = integer("timeout", 120) * 1000;
   const timeoutMs = process.env.CI ? 0 : requestedTimeoutMs;
   const hash = createHash("sha256").update(`edition:${resolveEdition(process.env.ALCHEMY_EDITION)}`);
@@ -94,35 +104,37 @@ export async function runPlaythrough() {
   };
   if (comparison === "brewing" && baselineReport?.codeIdentity?.sourceHash !== codeIdentity.sourceHash)
     throw new Error("Brewing comparison requires the same code/content identity");
-  const bundlePath = arg("bundle", null);
   const bundle = bundlePath ? JSON.parse(readFileSync(bundlePath, "utf8")) : null;
   if (bundle && bundle.version !== 1) throw new Error("Unsupported replay bundle version");
   if (bundle?.codeIdentity && bundle.codeIdentity.sourceHash !== codeIdentity.sourceHash)
     console.info("Code/content differs from the bundle: this replay is a regression experiment.");
-  const manifestPath = arg("manifest", null);
-  const configs = manifestPath
-    ? JSON.parse(readFileSync(manifestPath, "utf8")).manifest
-    : bundle
-      ? [bundle.config]
-      : String(arg("seeds", "1"))
-          .split(",")
-          .map((seed) => ({
-            seed: /^\d+$/.test(seed.trim()) ? Number(seed) : NaN,
-            hero: arg("hero", "knight"),
-            mode: arg("mode", "campaign"),
-            difficulty: arg("difficulty", "difficulty-1"),
-            ...(arg("resume-at", null) ? { resumeAt: integer("resume-at", 1) } : {}),
-            runs: integer("runs", 2),
-            horizon: integer("horizon", 12),
-            maxSteps: integer("max-steps", 10000),
-            maxTurns: integer("max-turns", 100),
-            policy: arg("policy", "archetype"),
-            combatPolicy: arg("combat-policy", "greedy-effective-damage"),
-            brewing: brewing ?? "on",
-            ...(arg("save", null) ? { initialSave: JSON.parse(readFileSync(arg("save"), "utf8")) } : {}),
-          }));
+  let configs;
+  if (manifestPath) {
+    configs = JSON.parse(readFileSync(manifestPath, "utf8")).manifest;
+  } else if (bundle) {
+    configs = [bundle.config];
+  } else {
+    const careerOptions = {
+      hero: options.hero ?? "knight",
+      mode: options.mode ?? "campaign",
+      difficulty: options.difficulty ?? "difficulty-1",
+      ...(options["resume-at"] ? { resumeAt: integer("resume-at", 1) } : {}),
+      runs: integer("runs", 2),
+      horizon: integer("horizon", 12),
+      maxSteps: integer("max-steps", 10000),
+      maxTurns: integer("max-turns", 100),
+      policy: options.policy ?? "archetype",
+      combatPolicy: options["combat-policy"] ?? "greedy-effective-damage",
+      brewing: brewing ?? "on",
+      ...(save ? { initialSave: JSON.parse(readFileSync(save, "utf8")) } : {}),
+    };
+    configs = (options.seeds ?? "1").split(",").map((seed) => ({
+      seed: /^\d+$/.test(seed.trim()) ? Number(seed) : NaN,
+      ...careerOptions,
+    }));
+  }
   if (!Array.isArray(configs) || configs.length === 0) throw new Error("Scenario manifest must not be empty");
-  if (manifestPath && brewing !== null) for (const config of configs) config.brewing = brewing;
+  if (manifestPath && brewing !== undefined) for (const config of configs) config.brewing = brewing;
   // Seeds become report filenames before the worker validates gameplay options.
   // Check the complete batch before writing or replacing any replay evidence.
   for (const config of configs)
@@ -140,7 +152,7 @@ export async function runPlaythrough() {
       JSON.stringify({
         config,
         codeIdentity,
-        fixture: arg("fixture", null),
+        fixture: fixture ?? null,
         ...(bundle ? { replay: bundle.journal, runtimeInputs: bundle.runtimeInputs } : {}),
       }),
     );
@@ -265,11 +277,10 @@ export async function runPlaythrough() {
         agentSummary,
       ),
     );
-    if (arg("baseline", null)) {
-      const baseline = baselineReport;
+    if (baseline) {
       writeFileSync(
         resolve(reportDir, "comparison.json"),
-        JSON.stringify(comparePlaythroughReports(baseline.results, results, comparison), null, 2),
+        JSON.stringify(comparePlaythroughReports(baselineReport.results, results, comparison), null, 2),
       );
     }
   });

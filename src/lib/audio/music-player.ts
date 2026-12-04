@@ -195,6 +195,12 @@ export function createMusicPlayer(deps: MusicPlayerDependencies) {
     else activateTrack(track, 1);
   }
 
+  function resumeMusic(screenKey: string): void {
+    const preview = bossPreviewKey;
+    playMusicImmediate(preview ?? screenKey);
+    bossPreviewKey = preview;
+  }
+
   function playMusic(key: string): void {
     if (!Object.hasOwn(MUSIC_CATALOG, key)) return;
     bossPreviewKey = null;
@@ -256,7 +262,6 @@ export function createMusicPlayer(deps: MusicPlayerDependencies) {
   function pauseAllMusic(): void {
     playAttempt = null;
     cancelTransition();
-    bossPreviewKey = null;
     if (playback.phase !== "idle") playback = { phase: "paused", track: playback.track };
     for (const { element } of musicTracks.values()) {
       pauseTrack(element);
@@ -309,7 +314,7 @@ export function createMusicPlayer(deps: MusicPlayerDependencies) {
   function endBossPreview(): void {
     if (bossPreviewKey === null) return;
     bossPreviewKey = null;
-    playMusic(MUSIC_KEYS.MENU);
+    if (playback.phase !== "paused") playMusic(MUSIC_KEYS.MENU);
   }
 
   function readMusicPlayback(): { key: string; currentTime: number; audible: boolean } | null {
@@ -322,6 +327,7 @@ export function createMusicPlayer(deps: MusicPlayerDependencies) {
     readMusicPlayback,
     syncMusicSettings,
     isMusicPaused,
+    resumeMusic,
     playMusicImmediate,
     playMusic,
     pauseAllMusic,
