@@ -15,10 +15,7 @@
         {
           "at": 0.5,
           "kind": "hover",
-          "target": {
-            "role": "button",
-            "name": "Play Sunder"
-          }
+          "target": "Play Sunder"
         },
         {
           "at": 1.85,
@@ -36,10 +33,7 @@
         {
           "at": 0.5,
           "kind": "hover",
-          "target": {
-            "role": "button",
-            "name": "Select Knight"
-          }
+          "target": "Select Knight"
         }
       ]
     },
@@ -51,10 +45,7 @@
         {
           "at": 0.5,
           "kind": "hover",
-          "target": {
-            "role": "button",
-            "name": "Select Wizard"
-          }
+          "target": "Select Wizard"
         }
       ]
     },
@@ -160,10 +151,7 @@
         {
           "at": 0.5,
           "kind": "hover",
-          "target": {
-            "role": "button",
-            "name": "Card Shop"
-          }
+          "target": "Card Shop"
         }
       ]
     },
@@ -202,10 +190,7 @@
         {
           "at": 0.5,
           "kind": "hover",
-          "target": {
-            "role": "button",
-            "name": "Brew"
-          }
+          "target": "Brew"
         }
       ]
     },
@@ -232,10 +217,7 @@
         {
           "at": 0.5,
           "kind": "hover",
-          "target": {
-            "role": "button",
-            "name": "Combat chamber, reachable, enterable"
-          }
+          "target": "Combat chamber, reachable, enterable"
         }
       ]
     },
@@ -247,10 +229,7 @@
         {
           "at": 0.5,
           "kind": "hover",
-          "target": {
-            "role": "button",
-            "name": "The Labyrinth"
-          }
+          "target": "The Labyrinth"
         }
       ]
     },
@@ -262,18 +241,12 @@
         {
           "at": 0.5,
           "kind": "hover",
-          "target": {
-            "role": "button",
-            "name": "Longsword"
-          }
+          "target": "Longsword"
         },
         {
           "at": 2,
           "kind": "click",
-          "target": {
-            "role": "button",
-            "name": "Longsword"
-          }
+          "target": "Longsword"
         },
         {
           "at": 2.6,
@@ -289,10 +262,7 @@
         {
           "at": 0.5,
           "kind": "hover",
-          "target": {
-            "role": "button",
-            "name": "Greatsword"
-          }
+          "target": "Greatsword"
         }
       ]
     },
@@ -304,10 +274,7 @@
         {
           "at": 0.5,
           "kind": "hover",
-          "target": {
-            "role": "button",
-            "name": "Select Burn Talents"
-          }
+          "target": "Select Burn Talents"
         }
       ]
     },
@@ -386,20 +353,7 @@
       "scene": "boss",
       "duration": 4.5,
       "hero": "druid",
-      "actions": [
-        {
-          "at": 0.5,
-          "kind": "hover",
-          "target": {
-            "selector": "[aria-label^=\"Play \"]:not([disabled]):not(.hand-card-unplayable)"
-          }
-        },
-        {
-          "at": 1.85,
-          "kind": "play-card",
-          "moveDuration": 0
-        }
-      ],
+      "actions": "wizard-battle",
       "boss": "blight-treant",
       "lyrics": false
     },
@@ -408,20 +362,7 @@
       "scene": "boss",
       "duration": 4.5,
       "hero": "wizard",
-      "actions": [
-        {
-          "at": 0.5,
-          "kind": "hover",
-          "target": {
-            "selector": "[aria-label^=\"Play \"]:not([disabled]):not(.hand-card-unplayable)"
-          }
-        },
-        {
-          "at": 1.85,
-          "kind": "play-card",
-          "moveDuration": 0
-        }
-      ],
+      "actions": "wizard-battle",
       "boss": "seraph",
       "lyrics": false
     },
@@ -429,20 +370,7 @@
       "id": "titan-knight",
       "scene": "boss",
       "duration": 4.5,
-      "actions": [
-        {
-          "at": 0.5,
-          "kind": "hover",
-          "target": {
-            "selector": "[aria-label^=\"Play \"]:not([disabled]):not(.hand-card-unplayable)"
-          }
-        },
-        {
-          "at": 1.85,
-          "kind": "play-card",
-          "moveDuration": 0
-        }
-      ],
+      "actions": "wizard-battle",
       "boss": "stone-titan",
       "lyrics": false
     },
@@ -450,21 +378,7 @@
       "id": "countess-finale",
       "scene": "boss",
       "duration": 4.5,
-      "actions": [
-        {
-          "at": 0.5,
-          "kind": "hover",
-          "target": {
-            "role": "button",
-            "name": "Play Sunder"
-          }
-        },
-        {
-          "at": 1.85,
-          "kind": "play-card",
-          "moveDuration": 0
-        }
-      ],
+      "actions": "countess-hook",
       "boss": "blood-countess"
     }
   ],

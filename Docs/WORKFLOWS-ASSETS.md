@@ -313,7 +313,7 @@ Asset constants own transform settings, schema salt and managed directories.
 Source freshness hashes bytes in bounded chunks with those settings and salt;
 size and modification time never substitute for content. Bump the salt only
 when intentionally invalidating all asset caches. Receipts retain source/settings,
-selection and output identity.
+selection and output identity. Each line in a prepared manifest identifies one output, so a diff shows which files changed.
 
 Full preparation runs art, sound, music and boss idle pipelines concurrently (except the low-memory
 profile), settles all started workers and reports every failure. Art success may

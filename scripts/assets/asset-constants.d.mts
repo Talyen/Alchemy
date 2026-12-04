@@ -1,5 +1,11 @@
 export declare const ASSET_SCHEMA_VERSION: number;
 export declare const MANIFEST_BASENAME: string;
+export function artTransformSettings(asset: {
+  width: number;
+  quality: number;
+  lossless?: boolean;
+  requiresTransparency?: boolean;
+}): Record<string, unknown>;
 export declare function bossIdleTransformSettings(asset: { width: number }): Readonly<Record<string, unknown>>;
 
 export declare const ART_PRESETS: Readonly<Record<string, Readonly<{ width: number; quality: number }>>>;

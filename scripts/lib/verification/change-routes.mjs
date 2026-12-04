@@ -32,6 +32,7 @@ export const SHARED_BUILD_PATTERNS = Object.freeze([
   "src/lib/localization/**",
   "scripts/localization*",
   "scripts/localization/**",
+  "scripts/lib/json-records.mjs",
   "scripts/build-verified.mjs",
   "scripts/check-bundle-budget.mjs",
   "scripts/lib/verification/bundle-budget.mjs",
@@ -125,6 +126,7 @@ const ROUTES = Object.freeze([
       "scripts/lib/repo-package.mjs",
       "scripts/lib/script-run.mjs",
       "scripts/lib/write-text-if-changed.mjs",
+      "scripts/lib/json-records.mjs",
       "desktop/icons/**",
       "src/assets/optimized/**",
       "src/assets/boss-idles/**",
@@ -460,7 +462,7 @@ function classifyVerificationPaths(paths) {
   // Test/tooling-only changes do not affect those catalogs; integration and
   // pre-push still select this gate for every changed localization input.
   const localization = codePaths.some((filePath) =>
-    /^(?:src\/.*\.[cm]?[jt]sx?$|src\/lib\/localization\/|scripts\/localization(?:[./])|Website\/game-catalog\.json$|steam\/|public\/fonts\/|package(?:-lock)?\.json$|vite\.config\.ts$)/u.test(
+    /^(?:src\/.*\.[cm]?[jt]sx?$|src\/lib\/localization\/|scripts\/(?:localization(?:[./])|lib\/json-records\.mjs$)|Website\/game-catalog\.json$|steam\/|public\/fonts\/|package(?:-lock)?\.json$|vite\.config\.ts$)/u.test(
       filePath,
     ),
   );

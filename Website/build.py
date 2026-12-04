@@ -19,12 +19,13 @@ author = "Ryan McIntire"
 locales = repo / "src/lib/localization/locales"
 languages = json.loads((locales / "languages.json").read_text())
 catalog = json.loads((root / "game-catalog.json").read_text())
+selection = json.loads((repo / "scripts/localization/website-selection.json").read_text())
 hero_ids = ("knight", "rogue", "ranger", "wizard", "alchemist", "warlock", "druid", "wildcard")
 companion_ids = ("wolf", "lizard-scout", "frost-whelp", "bear", "panther", "phoenix", "skeleton",
                  "pixie", "mana-moth", "will-o-wisp", "golden-retriever", "shield-scarab", "library-owl", "fox", "hedgehog")
 roster = {
-    "heroes": [(f"catalog.characters.{hero}.name", hero) for hero in hero_ids],
-    "companions": [(f"catalog.cardLibrary.{companion}-companion.title",
+    "heroes": [(hero, hero) for hero in hero_ids],
+    "companions": [(companion,
                     ("risen-skeleton" if companion == "skeleton" else companion) + "-companion")
                    for companion in companion_ids],
 }
@@ -32,15 +33,7 @@ other_trailers = (
     ("ranger-and-blight-treant", "trailerRanger"),
     ("warlock-and-seraph", "trailerWarlock"),
 )
-soundtrack = (
-    ("blood-countess", "The Blood Countess - Boss Track.mp3", "One More Heartbeat"),
-    ("blight-treant", "The Blight Treant.mp3", "A Second Scar"),
-    ("seraph", "The Seraph - Be Not Afraid - Boss Song.mp3", "Be Not Afraid"),
-    ("forge-golem", "The Forge Golem.mp3", "Rust Is My Crown"),
-    ("frostwarden", "The Frostwarden.mp3", "What Freezes You"),
-    ("iron-bear", "The Iron Bear.mp3", "A Stronger Shape"),
-    ("stone-titan", "The Stone Titan - Stone Reclaims - Boss Song.mp3", "Stone Reclaims"),
-)
+soundtrack = selection["soundtrack"]
 boss_art = {key: optimized / ((key if key == "iron-bear" else "the-" + key) + ".webp") for key, _, _ in soundtrack}
 press_art = (
     ("logo", "alchemy-logo.webp", "logo", "png"),
@@ -60,9 +53,7 @@ press_gallery = (
 )
 press_order = tuple(number for _, _, group in press_gallery for number in group)
 home_detail_shots = (12, 13)
-catalog_keys = catalog["messages"].keys() | catalog["aliases"].keys()
-card_count = sum(key.startswith("catalog.cardLibrary.") and key.endswith(".title") for key in catalog_keys)
-trinket_count = sum(key.startswith("catalog.trinketLibrary.") and key.endswith(".title") for key in catalog_keys)
+card_count, trinket_count = catalog["counts"]["cards"], catalog["counts"]["trinkets"]
 stats = ((card_count, "cards"), (6, "reactions"), (200, "talents"), (len(hero_ids), "heroes"), (trinket_count, "trinkets"), (len(companion_ids), "companions"))
 press_stat_groups = (
     ("combat", ("cards", "reactions"), ("fireball", "frostbolt", "blackjack")),
@@ -76,10 +67,7 @@ homestead_features = (
     ("Bonds", "companion-sanctuary"),
 )
 damage_types = ("Burn", "Freeze", "Stun", "Poison", "Bleed", "Physical", "Holy", "Nature")
-example_cards = (
-    "fireball", "frostbolt", "blackjack", "poison-dagger", "mana-potion",
-    "fangs", "stab", "blessed-aegis", "lightning-bolt", "hedgehog-companion",
-)
+example_cards = selection["cards"]
 other_keywords = ("Mana", "Health", "Block", "Armor", "Forge", "Dodge", "Thorns",
                   "Archery", "Consume", "Wish", "Leech", "Gold", "Companion")
 keyword_ids = {name: name.lower() for name in (*damage_types, *other_keywords)} | {"Stunned": "stun"}
@@ -93,8 +81,8 @@ reactions = (
     ("Venomflash", "Poison", "Burn"),
 )
 assert set(languages) == set(copy) and len(press_order) == len(screens) and set(press_order) == screens.keys()
-assert set(hero_ids) == {key.split(".")[2] for key in (*catalog["messages"], *catalog["aliases"]) if key.startswith("catalog.characters.") and key.endswith(".name")}
-assert set(companion_ids) == {key.split(".")[2] for key in catalog["aliases"] if key.startswith("catalog.companionLibrary.") and key.endswith(".title")}
+assert set(hero_ids) == catalog["heroes"].keys()
+assert set(companion_ids) == catalog["companions"].keys()
 assert all(set(t) == set(copy["en"]) and len(t["screenshotCaptions"]) == max(screens) for t in copy.values())
 
 icons = {
@@ -251,23 +239,18 @@ def keyword_text(t, lang, text):
 
 
 def card_example(t, card, lang):
-    key = f"catalog.cardLibrary.{card}"
-    title = catalog_name(key + ".title", lang)
+    example = catalog["cards"][card]
+    title = catalog_name(example["title"], lang)
     locale = catalog["languages"].index(lang)
     effects = []
-    for alias, message in catalog["aliases"].items():
-        if alias.startswith(key + ".line"):
-            translations = catalog["messages"][message["id"]]
-            # The tag numbers identify the same keywords even when the translation reorders or inflects them.
-            colors = {index: keyword_ids[word] for index, word in re.findall(r"<keyword(\d+)>(.*?)</keyword\1>", translations[0])}
-            line = escape(translations[locale])
-            line = re.sub(r"\{\{(\w+)\}\}", lambda match: escape(str(message["values"][match[1]])), line)
-            effects.append(re.sub(
-                r"&lt;keyword(\d+)&gt;(.*?)&lt;/keyword\1&gt;",
-                lambda match: f'<strong class="keyword-term kw-{colors[match[1]]}">{match[2]}</strong>',
-                line,
-            ))
-    assert effects, f"Missing card effects: {card}"
+    for translations in example["lines"]:
+        # Tag numbers preserve keyword identity when a translation reorders or inflects the words.
+        colors = {index: keyword_ids[word] for index, word in re.findall(r"<keyword(\d+)>(.*?)</keyword\1>", translations[0])}
+        effects.append(re.sub(
+            r"&lt;keyword(\d+)&gt;(.*?)&lt;/keyword\1&gt;",
+            lambda match: f'<strong class="keyword-term kw-{colors[match[1]]}">{match[2]}</strong>',
+            escape(translations[locale]),
+        ))
     description = "".join(f"<p>{line}</p>" for line in effects)
     with Image.open(optimized / f"{card}.webp") as original:
         width, height = original.size
@@ -361,10 +344,8 @@ def steam_status(t):
     return f'<span class="steam">{prefix}{logo}{suffix}</span>'
 
 
-def catalog_name(key, lang):
-    if key in catalog["aliases"]:
-        key = catalog["aliases"][key]["id"]
-    text = catalog["messages"][key][catalog["languages"].index(lang)]
+def catalog_name(translations, lang):
+    text = translations[catalog["languages"].index(lang)]
     return escape(re.sub(r"</?keyword[0-9]+>", "", text), quote=True)
 
 
@@ -374,7 +355,7 @@ def roster_section(t, lang):
         entries = "".join(
             f'<li><div class="hover-frame">'
             f'{img("/media/roster/"+art+".webp", width=288, height=360, loading="lazy")}'
-            f'</div><span>{catalog_name(name, lang)}</span></li>' for name, art in people
+            f'</div><span>{catalog_name(catalog[group][name], lang)}</span></li>' for name, art in people
         )
         grid = f'<ul class="roster-grid">{entries}</ul>'
         intro = f'<p class="section-intro">{keyword_text(t, lang, t["companionsIntro"])}</p>' if group == "companions" else ""
@@ -420,7 +401,7 @@ def size(url):
 def soundtrack_section(t, lang, *, press=False):
     tracks = []
     for key, _, song in soundtrack:
-        name = catalog_name(f"catalog.enemyBestiary.{key}.title", lang)
+        name = catalog_name(catalog["enemies"][key], lang)
         subtitle = f'<p lang="en">{song}</p>' if song else ""
         url = f"/media/soundtrack/{key}.mp3"
         with Image.open(boss_art[key]) as original:

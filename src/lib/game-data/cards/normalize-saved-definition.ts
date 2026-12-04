@@ -31,6 +31,22 @@ function occurrences(parts: readonly string[], text: string): number {
   return count;
 }
 
+function savedProse(card: BattleCard) {
+  return card.description?.flatMap((line) => line.parts.filter((part) => typeof part === "string"));
+}
+
+function replaceSavedClause(card: BattleCard, oldClause: string, newClause: string): NormalizationResult {
+  const replace = (text: string) => text.replaceAll(oldClause, newClause);
+  const description = card.description?.map((line) => ({
+    ...line,
+    parts: line.parts.map((part) => (typeof part === "string" ? replace(part) : part)),
+  }));
+  const updated = description
+    ? withCardDescription(card, description)
+    : { ...card, descriptionLines: card.descriptionLines.map(replace) };
+  return { card: updated, outcome: "normalized" };
+}
+
 /** Transmutation appends its Dodge outside any existing branches or scheduled effects. */
 function hasLegacyElusiveDodge(card: BattleCard): boolean {
   const effect = card.effects.at(-1);
@@ -42,26 +58,10 @@ function normalizeElusive(card: BattleCard): NormalizationResult {
   const oldClause = "Dodge the next attack";
   const effect = { kind: "dodge-next-attack" as const, probability: ELUSIVE_DODGE_PROBABILITY };
   const newClause = clause(effect)!;
-  const prose = card.description?.flatMap((line) => line.parts.filter((part) => typeof part === "string"));
+  const prose = savedProse(card);
   if (occurrences(card.descriptionLines, oldClause) !== 1 || (prose && occurrences(prose, oldClause) !== 1))
     return { card, outcome: "ambiguous", reason: "Saved Elusive wording does not identify its appended Dodge" };
-  const updated = {
-    ...card,
-    effects: [...card.effects.slice(0, -1), effect],
-    descriptionLines: card.descriptionLines.map((line) => line.replaceAll(oldClause, newClause)),
-  };
-  return {
-    card: card.description
-      ? withCardDescription(
-          updated,
-          card.description.map((line) => ({
-            ...line,
-            parts: line.parts.map((part) => (typeof part === "string" ? part.replaceAll(oldClause, newClause) : part)),
-          })),
-        )
-      : updated,
-    outcome: "normalized",
-  };
+  return replaceSavedClause({ ...card, effects: [...card.effects.slice(0, -1), effect] }, oldClause, newClause);
 }
 
 /** Older Transmutation previews generated ordinary Gold wording. Keep all other saved clauses and marks. */
@@ -148,12 +148,7 @@ function normalizeShieldBash(card: BattleCard): NormalizationResult {
   const newClause = clause({ ...effect, spendBlock: true });
   if (!oldClause || !newClause)
     return { card, outcome: "ambiguous", reason: "Scaling clause has an unsupported description shape" };
-  const prose: string[] | undefined = card.description ? [] : undefined;
-  if (prose) {
-    for (const line of card.description!) {
-      for (const part of line.parts) if (typeof part === "string") prose.push(part);
-    }
-  }
+  const prose = savedProse(card);
   const oldCount = occurrences(card.descriptionLines, oldClause);
   const newCount = occurrences(card.descriptionLines, newClause);
   if (oldCount + newCount !== 1 || (prose && occurrences(prose, oldClause) + occurrences(prose, newClause) !== 1))
@@ -163,22 +158,9 @@ function normalizeShieldBash(card: BattleCard): NormalizationResult {
 
   const update = (candidate: BattleCardEffect): BattleCardEffect =>
     candidate === effect ? { ...effect, spendBlock: true } : mapEffectChildren(candidate, update);
-  const updated = {
-    ...card,
-    definitionVersion: SHIELD_BASH_SPEND_VERSION,
-    effects: card.effects.map(update),
-    descriptionLines: card.descriptionLines.map((line) => line.replaceAll(oldClause, newClause)),
-  };
-  return {
-    card: card.description
-      ? withCardDescription(
-          updated,
-          card.description.map((line) => ({
-            ...line,
-            parts: line.parts.map((part) => (typeof part === "string" ? part.replaceAll(oldClause, newClause) : part)),
-          })),
-        )
-      : updated,
-    outcome: "normalized",
-  };
+  return replaceSavedClause(
+    { ...card, definitionVersion: SHIELD_BASH_SPEND_VERSION, effects: card.effects.map(update) },
+    oldClause,
+    newClause,
+  );
 }

@@ -20,10 +20,7 @@
           "at": 0.8,
           "kind": "hover",
           "moveDuration": 0.45,
-          "target": {
-            "role": "button",
-            "name": "Select Knight"
-          }
+          "target": "Select Knight"
         }
       ],
       "lyrics": false
@@ -82,10 +79,7 @@
           "at": 0.8,
           "kind": "hover",
           "moveDuration": 0.45,
-          "target": {
-            "role": "button",
-            "name": "Combat chamber, reachable, enterable"
-          }
+          "target": "Combat chamber, reachable, enterable"
         }
       ],
       "lyrics": false
@@ -98,19 +92,13 @@
         {
           "at": 0.8,
           "kind": "hover",
-          "target": {
-            "role": "button",
-            "name": "Longsword"
-          },
+          "target": "Longsword",
           "moveDuration": 0.45
         },
         {
           "at": 2.6,
           "kind": "click",
-          "target": {
-            "role": "button",
-            "name": "Longsword"
-          }
+          "target": "Longsword"
         },
         {
           "at": 3.0,
@@ -211,21 +199,7 @@
       "scene": "boss",
       "duration": 5.5,
       "hero": "wizard",
-      "actions": [
-        {
-          "at": 0.8,
-          "kind": "hover",
-          "moveDuration": 0.45,
-          "target": {
-            "selector": "[aria-label^=\"Play \"]:not([disabled]):not(.hand-card-unplayable)"
-          }
-        },
-        {
-          "at": 2.6,
-          "kind": "play-card",
-          "moveDuration": 0
-        }
-      ],
+      "actions": "treant-druid",
       "boss": "seraph",
       "lyrics": false
     },
@@ -233,21 +207,7 @@
       "id": "titan-knight",
       "scene": "boss",
       "duration": 5.5,
-      "actions": [
-        {
-          "at": 0.8,
-          "kind": "hover",
-          "moveDuration": 0.45,
-          "target": {
-            "selector": "[aria-label^=\"Play \"]:not([disabled]):not(.hand-card-unplayable)"
-          }
-        },
-        {
-          "at": 2.6,
-          "kind": "play-card",
-          "moveDuration": 0
-        }
-      ],
+      "actions": "treant-druid",
       "boss": "stone-titan",
       "lyrics": false
     },
@@ -261,10 +221,7 @@
         {
           "at": 0.8,
           "kind": "hover",
-          "target": {
-            "role": "button",
-            "name": "Play Sunder"
-          },
+          "target": "Play Sunder",
           "moveDuration": 0.45
         },
         {
@@ -294,10 +251,7 @@
         {
           "at": 0.5,
           "kind": "hover",
-          "target": {
-            "role": "button",
-            "name": "Brew"
-          }
+          "target": "Brew"
         }
       ],
       "lyrics": false

@@ -40,10 +40,7 @@
           "at": [14.2, 31.2, 48.2, 65.2, 82.2],
           "kind": "click",
           "moveDuration": 0.45,
-          "target": {
-            "role": "button",
-            "name": "End Turn"
-          }
+          "target": "End Turn"
         }
       ]
     }

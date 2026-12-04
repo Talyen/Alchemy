@@ -19,7 +19,7 @@ const camera = z
   })
   .strict();
 const move = z.object({ from: camera, to: camera }).strict();
-const target = z
+const targetFields = z
   .object({
     role: z.enum(["button", "tab", "heading"]).optional(),
     name: z.string().min(1).optional(),
@@ -39,6 +39,10 @@ const target = z
         1,
     "Specify one role/name, testId, selector, or cardPriority target",
   );
+const target = z.preprocess(
+  (value) => (typeof value === "string" ? { role: "button", name: value } : value),
+  targetFields,
+);
 const actionTime = z.number().nonnegative();
 const action = z
   .object({
@@ -135,7 +139,7 @@ const recipeSchema = z
             checkpoint: z.string().optional(),
             seed: z.number().int().min(0).max(4294967295).default(42),
             duration: z.number().positive().max(120),
-            actions: z.array(action).transform(expandActionTimes).default([]),
+            actions: z.union([identifier, z.array(action).transform(expandActionTimes)]).default([]),
             prepare: z.array(target).optional(),
           })
           .strict(),
@@ -166,10 +170,15 @@ export function parseRecipe(value) {
   const frames = (seconds) => Math.round(seconds * fps);
   if (recipe.endCard.duration > 0 && frames(recipe.endCard.duration) === 0)
     throw new Error("End card shorter than one frame");
-  const ids = new Set();
+  const clipsById = new Map();
   for (const clip of recipe.clips) {
-    if (ids.has(clip.id)) throw new Error(`Duplicate clip: ${clip.id}`);
-    ids.add(clip.id);
+    if (clipsById.has(clip.id)) throw new Error(`Duplicate clip: ${clip.id}`);
+    if (typeof clip.actions === "string") {
+      const previous = clipsById.get(clip.actions);
+      if (!previous) throw new Error(`${clip.id}: actions must reference an earlier clip: ${clip.actions}`);
+      clip.actions = globalThis.structuredClone(previous.actions);
+    }
+    clipsById.set(clip.id, clip);
     if (clip.scene === "boss" && !clip.boss) throw new Error(`${clip.id}: boss scene needs boss`);
     if (clip.scene === "checkpoint" && !clip.checkpoint)
       throw new Error(`${clip.id}: checkpoint scene needs checkpoint`);
@@ -181,7 +190,7 @@ export function parseRecipe(value) {
       throw new Error(`${clip.id}: action outside clip samples`);
   }
   for (const [index, shot] of recipe.shots.entries()) {
-    const clip = recipe.clips.find((c) => c.id === shot.clip);
+    const clip = clipsById.get(shot.clip);
     if (!clip) throw new Error(`Unknown clip: ${shot.clip}`);
     const shotFrames = frames(shot.duration);
     if (shotFrames < 1) throw new Error(`${shot.clip}: shot shorter than one frame`);

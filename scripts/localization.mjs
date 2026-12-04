@@ -1,3 +1,5 @@
+import { websiteCatalog } from "./localization/website-catalog.mjs";
+import { serializeRecords } from "./lib/json-records.mjs";
 import { packCatalogs, unpackCatalogs } from "../src/lib/localization/catalog-format.mjs";
 import { isDeepStrictEqual } from "node:util";
 import { randomUUID } from "node:crypto";
@@ -10,7 +12,6 @@ import { digestFile, runtimeDigest, runtimeFile } from "./localization/runtime-a
 import { extractMessages } from "./localization/extract.mjs";
 import {
   TARGETS,
-  ordered,
   sourceHash,
   validateResults,
   validateTranslation,
@@ -27,13 +28,6 @@ const directory = path.join(ROOT, "src/lib/localization/locales");
 const read = (file) => JSON.parse(fs.readFileSync(path.join(directory, file + ".json"), "utf8"));
 const serialize = (value) => JSON.stringify(value, null, 2) + "\n";
 const shellQuote = (value) => `'${value.replaceAll("'", "'\\''")}'`;
-// One message per line keeps metadata diffs readable without expanding every field.
-const serializeRecords = (value) =>
-  "{\n" +
-  Object.entries(ordered(value))
-    .map(([id, entry]) => `  ${JSON.stringify(id)}: ${JSON.stringify(entry)}`)
-    .join(",\n") +
-  "\n}\n";
 const serializeRuntime = (value) =>
   `{
   "version": ${value.version},
@@ -96,24 +90,6 @@ function steamExports(messages, locales) {
   }
   return { store: serialize(store), presence: `"lang"\n{\n${presence.join("\n")}\n}\n` };
 }
-// The standalone Python site uses these catalog names and card descriptions.
-// Follow aliases so the website can build with just its own portable resource.
-function websiteCatalog({ version, languages, messages, aliases }) {
-  const websiteMessages = {};
-  const websiteAliases = {};
-  function include(id) {
-    if (Object.hasOwn(websiteAliases, id) || Object.hasOwn(websiteMessages, id)) return;
-    if (Object.hasOwn(aliases, id)) {
-      websiteAliases[id] = aliases[id];
-      include(aliases[id].id);
-    } else websiteMessages[id] = messages[id];
-  }
-  const websiteField =
-    /^catalog\.(?:cardLibrary\.[^.]+\.(?:title|line\d+)|(?:enemyBestiary|companionLibrary|trinketLibrary)\.[^.]+\.title|characters\.[^.]+\.name)$/u;
-  for (const id of [...Object.keys(messages), ...Object.keys(aliases)]) if (websiteField.test(id)) include(id);
-  return { version, languages, messages: websiteMessages, aliases: websiteAliases };
-}
-
 function cacheRuntime(contents) {
   fs.mkdirSync(path.dirname(runtimeFile), { recursive: true });
   if (!fs.existsSync(runtimeFile) || fs.readFileSync(runtimeFile, "utf8") !== contents)
@@ -136,7 +112,7 @@ function compileOutputs(context) {
     runtime,
     files: {
       [digestFile]: runtimeDigest(runtime) + "\n",
-      "Website/game-catalog.json": serializeRuntime(websiteCatalog(packed)),
+      "Website/game-catalog.json": websiteCatalog(packed),
       "steam/localized-store-copy.json": steam.store,
       "steam/rich-presence.vdf": steam.presence,
     },

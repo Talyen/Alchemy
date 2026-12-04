@@ -1,347 +1,71 @@
 {
-  "blight-treant-idle-1-1280.mp4": {
-    "hash": "99a69bc242051875598e047387ec3aae",
-    "outputHash": "b58dc3be0440469ad19021837256530c",
-    "selectionHash": "45a92559cf9474a90ca947eeffadf1b6d8c69330c96279dd90ad278a97965ad4"
-  },
-  "blight-treant-idle-1-640.mp4": {
-    "hash": "d216400cc7abfc5e28345fb24738d20c",
-    "outputHash": "585cb5e6e2fcf79788b27c33c28db598",
-    "selectionHash": "ec735872be06f94184aad9efcc551d7269c96fbdc4967accab037c0dc74efa81"
-  },
-  "blight-treant-idle-1.mp4": {
-    "hash": "12a1559a60e3cc50a31be3a1ad529a05",
-    "outputHash": "27fb01a4cccb2c92982651de968c3e66",
-    "selectionHash": "84e450c5e6f186b750c20b1f35568856480f61770ade0933b1d16d22b5299653"
-  },
-  "blight-treant-idle-2-1280.mp4": {
-    "hash": "3c3c633a46a4dc35b42bda15b8af4221",
-    "outputHash": "e5c83846b8694269829ab94597999d1a",
-    "selectionHash": "ca2da7352a82461ec5ab6b664af2ad2f6c362edb9c6b9da4ef954deb31ac802d"
-  },
-  "blight-treant-idle-2-640.mp4": {
-    "hash": "e9cb8e1ae012fe29fc38d6b35de32cff",
-    "outputHash": "8e163cbafb8ca04a42bc43435d461301",
-    "selectionHash": "d4bd688c0dbb39683e0c18eb79cbc00627958f9f78e551ed7d690abdb5cc2b53"
-  },
-  "blight-treant-idle-2.mp4": {
-    "hash": "97c220262f44a47b5fc0cb0d43709246",
-    "outputHash": "a3ae672f0a68d08b69e6eb9a7785c4ba",
-    "selectionHash": "cf2bdfff5ea45c3216bb4644ce6f8c6df140d6f1f18df614c980e2c19d13065a"
-  },
-  "blight-treant-idle-3-1280.mp4": {
-    "hash": "d847f669b81b93a1224f0d5f090a2ab7",
-    "outputHash": "00ec88a5c334a3007623f45b01d6c97f",
-    "selectionHash": "82a6d8faf94af39753740166e6e0ecf30e9ec9ba71eea488c53836cf856b639f"
-  },
-  "blight-treant-idle-3-640.mp4": {
-    "hash": "700f5b0545590dee44d5f46b74473d04",
-    "outputHash": "b8ead1ea17e1c8d9271cc871c9fd39a5",
-    "selectionHash": "367e2b40408690e680056e2ef21be5debed11d9d0714c45c624d4d2ffbcda939"
-  },
-  "blight-treant-idle-3.mp4": {
-    "hash": "f9b2a99f503bcb845f9b2eb8f3145c79",
-    "outputHash": "48e9b4c9c55502b69eb2305ec370e0b7",
-    "selectionHash": "b663b6eeaa76af6cd596e260a2520f707e6f6eced8923309a2ffbf63522af733"
-  },
-  "blood-countess-idle-1-1280.mp4": {
-    "hash": "d8ff445b56e8362647e76fe4b526787b",
-    "outputHash": "51de82b9a4075e0df78ecf3362065a9a",
-    "selectionHash": "7ce9f3c7f81caccf1c0709fe9827f824523fe46727ead8f87bcd76d5c7d09059"
-  },
-  "blood-countess-idle-1-640.mp4": {
-    "hash": "3ee36ef339cb03559a0080eab5e18746",
-    "outputHash": "6b4e309564f09488147e0dcea2d798b7",
-    "selectionHash": "32c19d25c25101bf5c835653b80cec64abb339973765c797d2b228a4c6976828"
-  },
-  "blood-countess-idle-1.mp4": {
-    "hash": "07c333deeb870ceddb317c2f7927947f",
-    "outputHash": "1bfce1067a1680fe8a48805ef3030916",
-    "selectionHash": "d1add87a80fc8893829ad4e9cb9593f153a07ab095973c54c9d7b3d13ddae577"
-  },
-  "blood-countess-idle-2-1280.mp4": {
-    "hash": "5456cb281720278a6ba7a83cd24a819a",
-    "outputHash": "1d8724db2194310ad5c880eff0d11916",
-    "selectionHash": "7e7bd9f0405778c6fdf9442fb10ac3eacf8b948dd7cfeb00f24729c79accb191"
-  },
-  "blood-countess-idle-2-640.mp4": {
-    "hash": "41fb106784e61f92a435dd62aa808e02",
-    "outputHash": "01a1157598226af22945aba611ab1c5c",
-    "selectionHash": "ff730bfa3785d081447672c03d049321808a56eed7932d8df517e60a4398f0be"
-  },
-  "blood-countess-idle-2.mp4": {
-    "hash": "89c9726341d99ad5b08c177d54f325fc",
-    "outputHash": "4331091cae99504452aab94684e88317",
-    "selectionHash": "d1f9ae79da5544ffd6c87a59dd47538a251254ac3fa41bc7929462cae2a269dc"
-  },
-  "blood-countess-idle-3-1280.mp4": {
-    "hash": "0506288e5039bedcc19dfcb7a40ee09c",
-    "outputHash": "c23347439213034d66c0e21543b4a5ac",
-    "selectionHash": "cdbf5facd69ca03e0aabe1e3bc19822aa72864df60810f0af715ce37743aea37"
-  },
-  "blood-countess-idle-3-640.mp4": {
-    "hash": "5831118e6f4e0084027e79eaa20b9b53",
-    "outputHash": "c92939f5a32e0926186dec2d713419dd",
-    "selectionHash": "7f8155065cb7df7ce582d0e11778ae45c3ce4e44b6d0e2848e1bd6e1a21b7f40"
-  },
-  "blood-countess-idle-3.mp4": {
-    "hash": "3225e9c5c61b9d1aeff5fae8971f69fd",
-    "outputHash": "ad2dc0a687d50eb7a16ee939b25842f9",
-    "selectionHash": "72987a969210802e4356bfc835f586713fa33edc4b4474beed1d363c84d58800"
-  },
-  "blood-countess-idle-4-1280.mp4": {
-    "hash": "3f452c92a915c3823ee615e28c8d5bb5",
-    "outputHash": "0280c3bf7f2988f53f086058f037535a",
-    "selectionHash": "9762c9d35f4f09ad45cbc4798de3777aa3a574f74e0b99e4087c1ce3e18119a6"
-  },
-  "blood-countess-idle-4-640.mp4": {
-    "hash": "98bc8982ab95027e9d3452aaed137138",
-    "outputHash": "1adfc73944859d15ca57445c00e87243",
-    "selectionHash": "5f07dec77ba513712c30700ecad9b3e026b0117e79a07121b506acab65f0e1e8"
-  },
-  "blood-countess-idle-4.mp4": {
-    "hash": "064ec133cefe5f8a1df36d506907d90e",
-    "outputHash": "5f5b7873646852cd1dc586d8563f2182",
-    "selectionHash": "5a48470e8e66465fda503b3fbbb6648fd874b95b3989a4d06156a470c131cc24"
-  },
-  "blood-countess-idle-5-1280.mp4": {
-    "hash": "550ff93a22390ca191b4b001ab031304",
-    "outputHash": "00455710546dd079e0f3712030d2baa3",
-    "selectionHash": "4f5ddb3c69c649847e58f8d843b042f9f697d2ac6affd64f8c5116ab5a9a2037"
-  },
-  "blood-countess-idle-5-640.mp4": {
-    "hash": "4bcddcd326b538bdf5c36e3a68ec0bbb",
-    "outputHash": "c3b450c8dcff7d6deb572e054dcaa45c",
-    "selectionHash": "7c5476efbe512539400468840d60a4347816d4bea3747b51b13921e089347273"
-  },
-  "blood-countess-idle-5.mp4": {
-    "hash": "cc72bb99a663cfb56c715df2491c60d6",
-    "outputHash": "bd2764dd08bea619be1670ebb898f711",
-    "selectionHash": "407642edf3dded057538d2aae3be31071115f4611376cc58907743509a0cce2e"
-  },
-  "forge-golem-idle-1-1280.mp4": {
-    "hash": "41cce53abca6f0c85e06110fbf9ab576",
-    "outputHash": "68d2391ed1bd4e429cd9ff7de866d138",
-    "selectionHash": "75859e7d6326b3298f861a79b769ec47e5e29f82eb7444bce8d7ac17cd1fa4a3"
-  },
-  "forge-golem-idle-1-640.mp4": {
-    "hash": "cea556b9fb1e8ccfb3004797d6156085",
-    "outputHash": "cb98232e69510e5f7badd44e354ce113",
-    "selectionHash": "ceb2897cb33dc47fd72e531459142cf27f33761d446a641eccd972934126dce8"
-  },
-  "forge-golem-idle-1.mp4": {
-    "hash": "add2dd65a01ae0eea11c2707b18e2f80",
-    "outputHash": "e9e7fa6d119d42df83dd4ff217643c25",
-    "selectionHash": "778c73d2a077a532a0021b852ecb0d226d1f4efbad57e39ecb0146a1e98f0817"
-  },
-  "forge-golem-idle-2-1280.mp4": {
-    "hash": "2b095ce703eca76868b215ba0283cab5",
-    "outputHash": "eb722aa879f61ff064fda0f245a93a3b",
-    "selectionHash": "d7cc183172ac47a719a99af4a4ff8e3c25d5358d07e9dad6fd4e5fe409b6a39f"
-  },
-  "forge-golem-idle-2-640.mp4": {
-    "hash": "8958c12d775f7ce74dce352b4f576080",
-    "outputHash": "96c6dec5e5323bc0a4637090d53de4b2",
-    "selectionHash": "5ba006442218bbec0ee15ca4a79f320b46fb34e96e71f6b0734c96dcc6fa9813"
-  },
-  "forge-golem-idle-2.mp4": {
-    "hash": "6820e77691879a156cfd70b4a08bc822",
-    "outputHash": "b1a26e5fd65f6f6fafa6e229e573df3b",
-    "selectionHash": "356ed78633803b0b94c7f630a4f603639718eff24ce98220881f037153e26492"
-  },
-  "forge-golem-idle-3-1280.mp4": {
-    "hash": "81e985088b9966c9b8ae07ed82449270",
-    "outputHash": "45e0e9ecb71daa51b58cbdd111345ff5",
-    "selectionHash": "fc3a89b73d4b1efb3d108bbac880b4218c510ba2c6021cde4398981426bf1884"
-  },
-  "forge-golem-idle-3-640.mp4": {
-    "hash": "be1f2f1c27e507aad4e95c4e869e8998",
-    "outputHash": "0baab040f87b634719e57a4a99c9c38f",
-    "selectionHash": "7bdead3bd6e8a1e2b46abdb72d5ad2e82fc6974a759c5b67a9f20cea4ee21ed2"
-  },
-  "forge-golem-idle-3.mp4": {
-    "hash": "3a050513ac313b94a72ad650ce4a305b",
-    "outputHash": "59a44490754f8ac8d9e1f559d15b1674",
-    "selectionHash": "6964bd23f9aae2658559174bb82faa2be0da5946b7d0746a741b51e847b284f1"
-  },
-  "frostwarden-idle-1-1280.mp4": {
-    "hash": "4237355309b8d5d2f317c7e41983f7fd",
-    "outputHash": "499d95ecb9e567167899c0ca6824cc42",
-    "selectionHash": "53e0221e69ce16203fd17b8902e0982c7d9f25f0550275c2cac4330582514691"
-  },
-  "frostwarden-idle-1-640.mp4": {
-    "hash": "3a938aafd0cdf81742d351187b5fbe7c",
-    "outputHash": "6e0a5d7dea27c81ad9cfce464171096c",
-    "selectionHash": "2124bba81e4481280a162916e78b331700a13f0bb643e5576e07126c8d2d56ea"
-  },
-  "frostwarden-idle-1.mp4": {
-    "hash": "7acf8230a3983929b7d276342cfab3b5",
-    "outputHash": "a2024ea3636023348bea2b109ffca2c9",
-    "selectionHash": "caa9ff05cfbbac508a6f1323c525055ff7b233167b43eb5f52b236cb43293eb9"
-  },
-  "frostwarden-idle-2-1280.mp4": {
-    "hash": "d27026bc2cff47fcc9287d1baccba14a",
-    "outputHash": "68114c0deeeb214b74b2c1bf3557e955",
-    "selectionHash": "9d2f466ab482e7ea142fea972b0f8a778427cc850ae0cc192b74cd70392fa827"
-  },
-  "frostwarden-idle-2-640.mp4": {
-    "hash": "260c65c7a78f4af6bc30716b6e14e04f",
-    "outputHash": "c2ff37810431f5107e851c03a03e1687",
-    "selectionHash": "ac338f2a7dd7dcb475cb9504672e79a1fb5a4e50c71cd341c9d0126cd555b4a4"
-  },
-  "frostwarden-idle-2.mp4": {
-    "hash": "eac7e7643e3be258cacaa1425e9974b0",
-    "outputHash": "8c5d9cbf8798c6590e801504be685123",
-    "selectionHash": "93d78947ae3e03006887d15949a43acabe14cd96c498d7926cd8f6f70623c0eb"
-  },
-  "frostwarden-idle-3-1280.mp4": {
-    "hash": "d324eb509f99e7c651c66de37a8317f9",
-    "outputHash": "0210a79689cc126eef8f5acd37b650df",
-    "selectionHash": "e7401adaeb9c723a2f2e791fa1a9fc762b7f56d973b6d4732bef580e91baccba"
-  },
-  "frostwarden-idle-3-640.mp4": {
-    "hash": "fce4d2e1f93e43338dcd4bff5b7394e7",
-    "outputHash": "b5fbc99afe2716b450d941e0f83ce480",
-    "selectionHash": "0e25879e52ac438712436e81232790b38d8882421f3fbd9d25a8db70135c5333"
-  },
-  "frostwarden-idle-3.mp4": {
-    "hash": "dd8f151b4d5308b8160e066052d8432d",
-    "outputHash": "ae97c850795bf2c249050c4b06e5f6a8",
-    "selectionHash": "490e44eadbed421fc72ec47b8d07f3476a169af8c440c11cccb7fe707c1664bf"
-  },
-  "iron-bear-idle-1-1280.mp4": {
-    "hash": "2bf3815dff185b01374605dda54e6f56",
-    "outputHash": "0874c738aa8c498f4cc79ffd572a1417",
-    "selectionHash": "20b6917d09c781afd460521a39f26b92e036f0c397760c732c617237b231d354"
-  },
-  "iron-bear-idle-1-640.mp4": {
-    "hash": "149bcb462bb5e493c948b9c3a306b77c",
-    "outputHash": "0ff2069c2bbd9bde47ae8ae912ced61f",
-    "selectionHash": "de61457eb52167b3f12119327c5f989bc9c8ea8403590a315cb5af9bf9baf2ee"
-  },
-  "iron-bear-idle-1.mp4": {
-    "hash": "584eaaa346914cfac3a4365518aaf63b",
-    "outputHash": "1bd1cf4a84ed8d6af67de17ef59f0f40",
-    "selectionHash": "f77b19c9d374ea551259b022293e919c511216ae50a8d3651cb7d9b697b63506"
-  },
-  "iron-bear-idle-2-1280.mp4": {
-    "hash": "ced7ca9113ff3bd172d2427986dae7b2",
-    "outputHash": "7901097dd45f834cb6776aa1b585f753",
-    "selectionHash": "515bb852d7adb8a1f3ad0eddb9e969c0f96c9fac50be347a472b0f3d3c869600"
-  },
-  "iron-bear-idle-2-640.mp4": {
-    "hash": "abead64e9ff6c6a9167203e5b1b7abac",
-    "outputHash": "fff486bee30ef44b8a736fdc0d17ed2e",
-    "selectionHash": "805ccb960a1fa217f7bf11697d328186344fadbf8b43bbe7216646d91bd7a5b1"
-  },
-  "iron-bear-idle-2.mp4": {
-    "hash": "1e609d15af485100c16e8cece1255eb9",
-    "outputHash": "c94f5f53fab07a20852477cdfad1c72b",
-    "selectionHash": "cfa43e96391084b7f68ab042c61b2db7a3d45d017fcee08b9ee41943468499a5"
-  },
-  "iron-bear-idle-3-1280.mp4": {
-    "hash": "c6cbf107dacdd286319008a7293a808e",
-    "outputHash": "56770b67261bf9966f36b0acea1cc9e7",
-    "selectionHash": "35677ce5351d1c25497f651c9a5baa782c85cc1cbb0f671c6a6684fe8362a574"
-  },
-  "iron-bear-idle-3-640.mp4": {
-    "hash": "a3275db710c82f1c5e592ac9fc2e3eb4",
-    "outputHash": "0e7574b2589026b5c03c4baef539c50b",
-    "selectionHash": "4bdd4ce6289e71e7fc7befd63c0e69200fc2deda938d7c73d906ff07c7184f9f"
-  },
-  "iron-bear-idle-3.mp4": {
-    "hash": "e400fcaa51ae4789718a20d44c3ae8f0",
-    "outputHash": "0d4938de0689dd5e91b5ef620c4458c0",
-    "selectionHash": "cf50df1d106c08ed5e4c826ec1f7acd178e70f552ab11dce4c3979d1661664fe"
-  },
-  "seraph-idle-1-1280.mp4": {
-    "hash": "2a8e068857062f3be820b02b395cc05f",
-    "outputHash": "12c487eedf549abb158a2e97d655632d",
-    "selectionHash": "a9e456f02fadb489be5ad7c901d54adfab2b6e11815be990499077d89f0ef824"
-  },
-  "seraph-idle-1-640.mp4": {
-    "hash": "42cd02a7760a350c03af11eac69b9662",
-    "outputHash": "7edea622657f28ce6dd0973b2ed3e6cb",
-    "selectionHash": "f7812f6b2e114e04eb506f57c317f7964f30f576772c3ec593ce98a923d7198f"
-  },
-  "seraph-idle-1.mp4": {
-    "hash": "bd344651d2c080b2374c62ce693e03d5",
-    "outputHash": "eb81ab75458440b81006447dd140b455",
-    "selectionHash": "b5b431fa7e47c51d30fd8d2b908fa2c5885463f1d15abc8454a7ec9389ea6a36"
-  },
-  "seraph-idle-2-1280.mp4": {
-    "hash": "2fa267eb213b372bf844d373d28b7892",
-    "outputHash": "525c7edc5df47ef50c005048b915d069",
-    "selectionHash": "3d2febf0dd2991fd2f5b9bb74386ebb3287e4f17b504e3451aa9b0792dee9857"
-  },
-  "seraph-idle-2-640.mp4": {
-    "hash": "7dbf9f3e807676619bfcaea8ad23dc68",
-    "outputHash": "b997a9cef39e792d8d3e057c0bf4041d",
-    "selectionHash": "e8b9b3dc9af2342102501cfd6723feb4dfcfe1d9d371f0c081ae672e5d0e43ed"
-  },
-  "seraph-idle-2.mp4": {
-    "hash": "32bafcb87ee2d9748995cac1df7e3eb9",
-    "outputHash": "45de2e59b67dcb79d6e834a25e54a921",
-    "selectionHash": "a8390ebbffd32fa210dbd2e89bef0200e1ddea10bfb33bb032ff83d0f2f39518"
-  },
-  "seraph-idle-3-1280.mp4": {
-    "hash": "e7b9ef617fda3e7a7d56e2f41f793fa5",
-    "outputHash": "bfcc801e0087c75ca3268e4dd635469c",
-    "selectionHash": "c16bcf0c30a7eae3ea6af3bff0f2a788395ba3db5abee2f4929f393aa652c8cc"
-  },
-  "seraph-idle-3-640.mp4": {
-    "hash": "4614c44686a2d55a34638bf82052ccc9",
-    "outputHash": "7f8f180fdd973b31b884a9838ac9ea95",
-    "selectionHash": "1132442e87d5f29ca94a642e7145a8ff1c156b06109898437daf1f0fcff025a8"
-  },
-  "seraph-idle-3.mp4": {
-    "hash": "7a83a121bde5909a5c8aa86382a051e2",
-    "outputHash": "ec509b68ad2d84c089fd4c877f217893",
-    "selectionHash": "4fc10e171a2cb76803868cabfc5e515b33680d6322129436701e28353ffcc64b"
-  },
-  "stone-titan-idle-1-1280.mp4": {
-    "hash": "1f07886da521d4397ce7d01a77cb38c5",
-    "outputHash": "4a9dd045a0584b47341250b456f7dfd6",
-    "selectionHash": "c4b5ad229e1105b305ea8cef3aedeb8eb80a64fa0aa8e8e4281f4472b267a80a"
-  },
-  "stone-titan-idle-1-640.mp4": {
-    "hash": "feafb889f800ae20fb3d6c937c22c2b4",
-    "outputHash": "b328d461f0394a2223477e6736e5180a",
-    "selectionHash": "40b47781dc04b3e74c2814302ffde155ee78ea4dc22a79a5b6934e4535a443da"
-  },
-  "stone-titan-idle-1.mp4": {
-    "hash": "59bd5df6e7d39d3b441d8090cd975d31",
-    "outputHash": "23362899749822b2ebf1be119ea268f4",
-    "selectionHash": "f508ea84acc90c0d6fa7d2c88eae0f1dcb51f0f95449227be0b77ba33841ebb1"
-  },
-  "stone-titan-idle-2-1280.mp4": {
-    "hash": "078611c25dbc0acc47834c48e0c83d90",
-    "outputHash": "995c93f0f08aa91752121a79d55aa7d1",
-    "selectionHash": "af5086f4f7397cfd0437a1cd0598d19459193fd8e0d5e728e15e013f94ae109c"
-  },
-  "stone-titan-idle-2-640.mp4": {
-    "hash": "13e00bafb259b09889a10877ea6865cd",
-    "outputHash": "8c344fb66b930d67991dd2c01729b705",
-    "selectionHash": "b845d472ed53bd47bd790789972504009424323896f4c1367d6d545f2e746efc"
-  },
-  "stone-titan-idle-2.mp4": {
-    "hash": "5828c8023f7c7c83d16f144e1831cf59",
-    "outputHash": "41013b9c56e10431ffc34613b751eacd",
-    "selectionHash": "07d4d04e5740cb25e1dffb5df31e7b82f3d8d10aa9672ce126bdfa69998a56dc"
-  },
-  "stone-titan-idle-3-1280.mp4": {
-    "hash": "a93082089f4d945eac420dc27f473dcd",
-    "outputHash": "a6f2e6850163a3d7a86af4c849b86aa6",
-    "selectionHash": "fd510f2494b80ea34db6b1917849cbdcfbedf7347e921e7eb19e8e65fe030ab2"
-  },
-  "stone-titan-idle-3-640.mp4": {
-    "hash": "57ca19558662563ffb050decdf0692b0",
-    "outputHash": "234700cccc1c0aefaa86d91b5ed90d5f",
-    "selectionHash": "ba8a0047389060c42a9b2fcac1ef447f96b401e0819fa5c726aceab0ca99c594"
-  },
-  "stone-titan-idle-3.mp4": {
-    "hash": "2a1d522b7010d42c53fdbcd85f2201c1",
-    "outputHash": "5cd0f321bb11f2529916a6634a007f3e",
-    "selectionHash": "f8cd28145f8f6054d721ca352bcbfdf9ac934743349a390627abc526bb00f733"
-  }
+  "blight-treant-idle-1-1280.mp4": {"hash":"99a69bc242051875598e047387ec3aae","outputHash":"b58dc3be0440469ad19021837256530c","selectionHash":"45a92559cf9474a90ca947eeffadf1b6d8c69330c96279dd90ad278a97965ad4"},
+  "blight-treant-idle-1-640.mp4": {"hash":"d216400cc7abfc5e28345fb24738d20c","outputHash":"585cb5e6e2fcf79788b27c33c28db598","selectionHash":"ec735872be06f94184aad9efcc551d7269c96fbdc4967accab037c0dc74efa81"},
+  "blight-treant-idle-1.mp4": {"hash":"12a1559a60e3cc50a31be3a1ad529a05","outputHash":"27fb01a4cccb2c92982651de968c3e66","selectionHash":"84e450c5e6f186b750c20b1f35568856480f61770ade0933b1d16d22b5299653"},
+  "blight-treant-idle-2-1280.mp4": {"hash":"3c3c633a46a4dc35b42bda15b8af4221","outputHash":"e5c83846b8694269829ab94597999d1a","selectionHash":"ca2da7352a82461ec5ab6b664af2ad2f6c362edb9c6b9da4ef954deb31ac802d"},
+  "blight-treant-idle-2-640.mp4": {"hash":"e9cb8e1ae012fe29fc38d6b35de32cff","outputHash":"8e163cbafb8ca04a42bc43435d461301","selectionHash":"d4bd688c0dbb39683e0c18eb79cbc00627958f9f78e551ed7d690abdb5cc2b53"},
+  "blight-treant-idle-2.mp4": {"hash":"97c220262f44a47b5fc0cb0d43709246","outputHash":"a3ae672f0a68d08b69e6eb9a7785c4ba","selectionHash":"cf2bdfff5ea45c3216bb4644ce6f8c6df140d6f1f18df614c980e2c19d13065a"},
+  "blight-treant-idle-3-1280.mp4": {"hash":"d847f669b81b93a1224f0d5f090a2ab7","outputHash":"00ec88a5c334a3007623f45b01d6c97f","selectionHash":"82a6d8faf94af39753740166e6e0ecf30e9ec9ba71eea488c53836cf856b639f"},
+  "blight-treant-idle-3-640.mp4": {"hash":"700f5b0545590dee44d5f46b74473d04","outputHash":"b8ead1ea17e1c8d9271cc871c9fd39a5","selectionHash":"367e2b40408690e680056e2ef21be5debed11d9d0714c45c624d4d2ffbcda939"},
+  "blight-treant-idle-3.mp4": {"hash":"f9b2a99f503bcb845f9b2eb8f3145c79","outputHash":"48e9b4c9c55502b69eb2305ec370e0b7","selectionHash":"b663b6eeaa76af6cd596e260a2520f707e6f6eced8923309a2ffbf63522af733"},
+  "blood-countess-idle-1-1280.mp4": {"hash":"d8ff445b56e8362647e76fe4b526787b","outputHash":"51de82b9a4075e0df78ecf3362065a9a","selectionHash":"7ce9f3c7f81caccf1c0709fe9827f824523fe46727ead8f87bcd76d5c7d09059"},
+  "blood-countess-idle-1-640.mp4": {"hash":"3ee36ef339cb03559a0080eab5e18746","outputHash":"6b4e309564f09488147e0dcea2d798b7","selectionHash":"32c19d25c25101bf5c835653b80cec64abb339973765c797d2b228a4c6976828"},
+  "blood-countess-idle-1.mp4": {"hash":"07c333deeb870ceddb317c2f7927947f","outputHash":"1bfce1067a1680fe8a48805ef3030916","selectionHash":"d1add87a80fc8893829ad4e9cb9593f153a07ab095973c54c9d7b3d13ddae577"},
+  "blood-countess-idle-2-1280.mp4": {"hash":"5456cb281720278a6ba7a83cd24a819a","outputHash":"1d8724db2194310ad5c880eff0d11916","selectionHash":"7e7bd9f0405778c6fdf9442fb10ac3eacf8b948dd7cfeb00f24729c79accb191"},
+  "blood-countess-idle-2-640.mp4": {"hash":"41fb106784e61f92a435dd62aa808e02","outputHash":"01a1157598226af22945aba611ab1c5c","selectionHash":"ff730bfa3785d081447672c03d049321808a56eed7932d8df517e60a4398f0be"},
+  "blood-countess-idle-2.mp4": {"hash":"89c9726341d99ad5b08c177d54f325fc","outputHash":"4331091cae99504452aab94684e88317","selectionHash":"d1f9ae79da5544ffd6c87a59dd47538a251254ac3fa41bc7929462cae2a269dc"},
+  "blood-countess-idle-3-1280.mp4": {"hash":"0506288e5039bedcc19dfcb7a40ee09c","outputHash":"c23347439213034d66c0e21543b4a5ac","selectionHash":"cdbf5facd69ca03e0aabe1e3bc19822aa72864df60810f0af715ce37743aea37"},
+  "blood-countess-idle-3-640.mp4": {"hash":"5831118e6f4e0084027e79eaa20b9b53","outputHash":"c92939f5a32e0926186dec2d713419dd","selectionHash":"7f8155065cb7df7ce582d0e11778ae45c3ce4e44b6d0e2848e1bd6e1a21b7f40"},
+  "blood-countess-idle-3.mp4": {"hash":"3225e9c5c61b9d1aeff5fae8971f69fd","outputHash":"ad2dc0a687d50eb7a16ee939b25842f9","selectionHash":"72987a969210802e4356bfc835f586713fa33edc4b4474beed1d363c84d58800"},
+  "blood-countess-idle-4-1280.mp4": {"hash":"3f452c92a915c3823ee615e28c8d5bb5","outputHash":"0280c3bf7f2988f53f086058f037535a","selectionHash":"9762c9d35f4f09ad45cbc4798de3777aa3a574f74e0b99e4087c1ce3e18119a6"},
+  "blood-countess-idle-4-640.mp4": {"hash":"98bc8982ab95027e9d3452aaed137138","outputHash":"1adfc73944859d15ca57445c00e87243","selectionHash":"5f07dec77ba513712c30700ecad9b3e026b0117e79a07121b506acab65f0e1e8"},
+  "blood-countess-idle-4.mp4": {"hash":"064ec133cefe5f8a1df36d506907d90e","outputHash":"5f5b7873646852cd1dc586d8563f2182","selectionHash":"5a48470e8e66465fda503b3fbbb6648fd874b95b3989a4d06156a470c131cc24"},
+  "blood-countess-idle-5-1280.mp4": {"hash":"550ff93a22390ca191b4b001ab031304","outputHash":"00455710546dd079e0f3712030d2baa3","selectionHash":"4f5ddb3c69c649847e58f8d843b042f9f697d2ac6affd64f8c5116ab5a9a2037"},
+  "blood-countess-idle-5-640.mp4": {"hash":"4bcddcd326b538bdf5c36e3a68ec0bbb","outputHash":"c3b450c8dcff7d6deb572e054dcaa45c","selectionHash":"7c5476efbe512539400468840d60a4347816d4bea3747b51b13921e089347273"},
+  "blood-countess-idle-5.mp4": {"hash":"cc72bb99a663cfb56c715df2491c60d6","outputHash":"bd2764dd08bea619be1670ebb898f711","selectionHash":"407642edf3dded057538d2aae3be31071115f4611376cc58907743509a0cce2e"},
+  "forge-golem-idle-1-1280.mp4": {"hash":"41cce53abca6f0c85e06110fbf9ab576","outputHash":"68d2391ed1bd4e429cd9ff7de866d138","selectionHash":"75859e7d6326b3298f861a79b769ec47e5e29f82eb7444bce8d7ac17cd1fa4a3"},
+  "forge-golem-idle-1-640.mp4": {"hash":"cea556b9fb1e8ccfb3004797d6156085","outputHash":"cb98232e69510e5f7badd44e354ce113","selectionHash":"ceb2897cb33dc47fd72e531459142cf27f33761d446a641eccd972934126dce8"},
+  "forge-golem-idle-1.mp4": {"hash":"add2dd65a01ae0eea11c2707b18e2f80","outputHash":"e9e7fa6d119d42df83dd4ff217643c25","selectionHash":"778c73d2a077a532a0021b852ecb0d226d1f4efbad57e39ecb0146a1e98f0817"},
+  "forge-golem-idle-2-1280.mp4": {"hash":"2b095ce703eca76868b215ba0283cab5","outputHash":"eb722aa879f61ff064fda0f245a93a3b","selectionHash":"d7cc183172ac47a719a99af4a4ff8e3c25d5358d07e9dad6fd4e5fe409b6a39f"},
+  "forge-golem-idle-2-640.mp4": {"hash":"8958c12d775f7ce74dce352b4f576080","outputHash":"96c6dec5e5323bc0a4637090d53de4b2","selectionHash":"5ba006442218bbec0ee15ca4a79f320b46fb34e96e71f6b0734c96dcc6fa9813"},
+  "forge-golem-idle-2.mp4": {"hash":"6820e77691879a156cfd70b4a08bc822","outputHash":"b1a26e5fd65f6f6fafa6e229e573df3b","selectionHash":"356ed78633803b0b94c7f630a4f603639718eff24ce98220881f037153e26492"},
+  "forge-golem-idle-3-1280.mp4": {"hash":"81e985088b9966c9b8ae07ed82449270","outputHash":"45e0e9ecb71daa51b58cbdd111345ff5","selectionHash":"fc3a89b73d4b1efb3d108bbac880b4218c510ba2c6021cde4398981426bf1884"},
+  "forge-golem-idle-3-640.mp4": {"hash":"be1f2f1c27e507aad4e95c4e869e8998","outputHash":"0baab040f87b634719e57a4a99c9c38f","selectionHash":"7bdead3bd6e8a1e2b46abdb72d5ad2e82fc6974a759c5b67a9f20cea4ee21ed2"},
+  "forge-golem-idle-3.mp4": {"hash":"3a050513ac313b94a72ad650ce4a305b","outputHash":"59a44490754f8ac8d9e1f559d15b1674","selectionHash":"6964bd23f9aae2658559174bb82faa2be0da5946b7d0746a741b51e847b284f1"},
+  "frostwarden-idle-1-1280.mp4": {"hash":"4237355309b8d5d2f317c7e41983f7fd","outputHash":"499d95ecb9e567167899c0ca6824cc42","selectionHash":"53e0221e69ce16203fd17b8902e0982c7d9f25f0550275c2cac4330582514691"},
+  "frostwarden-idle-1-640.mp4": {"hash":"3a938aafd0cdf81742d351187b5fbe7c","outputHash":"6e0a5d7dea27c81ad9cfce464171096c","selectionHash":"2124bba81e4481280a162916e78b331700a13f0bb643e5576e07126c8d2d56ea"},
+  "frostwarden-idle-1.mp4": {"hash":"7acf8230a3983929b7d276342cfab3b5","outputHash":"a2024ea3636023348bea2b109ffca2c9","selectionHash":"caa9ff05cfbbac508a6f1323c525055ff7b233167b43eb5f52b236cb43293eb9"},
+  "frostwarden-idle-2-1280.mp4": {"hash":"d27026bc2cff47fcc9287d1baccba14a","outputHash":"68114c0deeeb214b74b2c1bf3557e955","selectionHash":"9d2f466ab482e7ea142fea972b0f8a778427cc850ae0cc192b74cd70392fa827"},
+  "frostwarden-idle-2-640.mp4": {"hash":"260c65c7a78f4af6bc30716b6e14e04f","outputHash":"c2ff37810431f5107e851c03a03e1687","selectionHash":"ac338f2a7dd7dcb475cb9504672e79a1fb5a4e50c71cd341c9d0126cd555b4a4"},
+  "frostwarden-idle-2.mp4": {"hash":"eac7e7643e3be258cacaa1425e9974b0","outputHash":"8c5d9cbf8798c6590e801504be685123","selectionHash":"93d78947ae3e03006887d15949a43acabe14cd96c498d7926cd8f6f70623c0eb"},
+  "frostwarden-idle-3-1280.mp4": {"hash":"d324eb509f99e7c651c66de37a8317f9","outputHash":"0210a79689cc126eef8f5acd37b650df","selectionHash":"e7401adaeb9c723a2f2e791fa1a9fc762b7f56d973b6d4732bef580e91baccba"},
+  "frostwarden-idle-3-640.mp4": {"hash":"fce4d2e1f93e43338dcd4bff5b7394e7","outputHash":"b5fbc99afe2716b450d941e0f83ce480","selectionHash":"0e25879e52ac438712436e81232790b38d8882421f3fbd9d25a8db70135c5333"},
+  "frostwarden-idle-3.mp4": {"hash":"dd8f151b4d5308b8160e066052d8432d","outputHash":"ae97c850795bf2c249050c4b06e5f6a8","selectionHash":"490e44eadbed421fc72ec47b8d07f3476a169af8c440c11cccb7fe707c1664bf"},
+  "iron-bear-idle-1-1280.mp4": {"hash":"2bf3815dff185b01374605dda54e6f56","outputHash":"0874c738aa8c498f4cc79ffd572a1417","selectionHash":"20b6917d09c781afd460521a39f26b92e036f0c397760c732c617237b231d354"},
+  "iron-bear-idle-1-640.mp4": {"hash":"149bcb462bb5e493c948b9c3a306b77c","outputHash":"0ff2069c2bbd9bde47ae8ae912ced61f","selectionHash":"de61457eb52167b3f12119327c5f989bc9c8ea8403590a315cb5af9bf9baf2ee"},
+  "iron-bear-idle-1.mp4": {"hash":"584eaaa346914cfac3a4365518aaf63b","outputHash":"1bd1cf4a84ed8d6af67de17ef59f0f40","selectionHash":"f77b19c9d374ea551259b022293e919c511216ae50a8d3651cb7d9b697b63506"},
+  "iron-bear-idle-2-1280.mp4": {"hash":"ced7ca9113ff3bd172d2427986dae7b2","outputHash":"7901097dd45f834cb6776aa1b585f753","selectionHash":"515bb852d7adb8a1f3ad0eddb9e969c0f96c9fac50be347a472b0f3d3c869600"},
+  "iron-bear-idle-2-640.mp4": {"hash":"abead64e9ff6c6a9167203e5b1b7abac","outputHash":"fff486bee30ef44b8a736fdc0d17ed2e","selectionHash":"805ccb960a1fa217f7bf11697d328186344fadbf8b43bbe7216646d91bd7a5b1"},
+  "iron-bear-idle-2.mp4": {"hash":"1e609d15af485100c16e8cece1255eb9","outputHash":"c94f5f53fab07a20852477cdfad1c72b","selectionHash":"cfa43e96391084b7f68ab042c61b2db7a3d45d017fcee08b9ee41943468499a5"},
+  "iron-bear-idle-3-1280.mp4": {"hash":"c6cbf107dacdd286319008a7293a808e","outputHash":"56770b67261bf9966f36b0acea1cc9e7","selectionHash":"35677ce5351d1c25497f651c9a5baa782c85cc1cbb0f671c6a6684fe8362a574"},
+  "iron-bear-idle-3-640.mp4": {"hash":"a3275db710c82f1c5e592ac9fc2e3eb4","outputHash":"0e7574b2589026b5c03c4baef539c50b","selectionHash":"4bdd4ce6289e71e7fc7befd63c0e69200fc2deda938d7c73d906ff07c7184f9f"},
+  "iron-bear-idle-3.mp4": {"hash":"e400fcaa51ae4789718a20d44c3ae8f0","outputHash":"0d4938de0689dd5e91b5ef620c4458c0","selectionHash":"cf50df1d106c08ed5e4c826ec1f7acd178e70f552ab11dce4c3979d1661664fe"},
+  "seraph-idle-1-1280.mp4": {"hash":"2a8e068857062f3be820b02b395cc05f","outputHash":"12c487eedf549abb158a2e97d655632d","selectionHash":"a9e456f02fadb489be5ad7c901d54adfab2b6e11815be990499077d89f0ef824"},
+  "seraph-idle-1-640.mp4": {"hash":"42cd02a7760a350c03af11eac69b9662","outputHash":"7edea622657f28ce6dd0973b2ed3e6cb","selectionHash":"f7812f6b2e114e04eb506f57c317f7964f30f576772c3ec593ce98a923d7198f"},
+  "seraph-idle-1.mp4": {"hash":"bd344651d2c080b2374c62ce693e03d5","outputHash":"eb81ab75458440b81006447dd140b455","selectionHash":"b5b431fa7e47c51d30fd8d2b908fa2c5885463f1d15abc8454a7ec9389ea6a36"},
+  "seraph-idle-2-1280.mp4": {"hash":"2fa267eb213b372bf844d373d28b7892","outputHash":"525c7edc5df47ef50c005048b915d069","selectionHash":"3d2febf0dd2991fd2f5b9bb74386ebb3287e4f17b504e3451aa9b0792dee9857"},
+  "seraph-idle-2-640.mp4": {"hash":"7dbf9f3e807676619bfcaea8ad23dc68","outputHash":"b997a9cef39e792d8d3e057c0bf4041d","selectionHash":"e8b9b3dc9af2342102501cfd6723feb4dfcfe1d9d371f0c081ae672e5d0e43ed"},
+  "seraph-idle-2.mp4": {"hash":"32bafcb87ee2d9748995cac1df7e3eb9","outputHash":"45de2e59b67dcb79d6e834a25e54a921","selectionHash":"a8390ebbffd32fa210dbd2e89bef0200e1ddea10bfb33bb032ff83d0f2f39518"},
+  "seraph-idle-3-1280.mp4": {"hash":"e7b9ef617fda3e7a7d56e2f41f793fa5","outputHash":"bfcc801e0087c75ca3268e4dd635469c","selectionHash":"c16bcf0c30a7eae3ea6af3bff0f2a788395ba3db5abee2f4929f393aa652c8cc"},
+  "seraph-idle-3-640.mp4": {"hash":"4614c44686a2d55a34638bf82052ccc9","outputHash":"7f8f180fdd973b31b884a9838ac9ea95","selectionHash":"1132442e87d5f29ca94a642e7145a8ff1c156b06109898437daf1f0fcff025a8"},
+  "seraph-idle-3.mp4": {"hash":"7a83a121bde5909a5c8aa86382a051e2","outputHash":"ec509b68ad2d84c089fd4c877f217893","selectionHash":"4fc10e171a2cb76803868cabfc5e515b33680d6322129436701e28353ffcc64b"},
+  "stone-titan-idle-1-1280.mp4": {"hash":"1f07886da521d4397ce7d01a77cb38c5","outputHash":"4a9dd045a0584b47341250b456f7dfd6","selectionHash":"c4b5ad229e1105b305ea8cef3aedeb8eb80a64fa0aa8e8e4281f4472b267a80a"},
+  "stone-titan-idle-1-640.mp4": {"hash":"feafb889f800ae20fb3d6c937c22c2b4","outputHash":"b328d461f0394a2223477e6736e5180a","selectionHash":"40b47781dc04b3e74c2814302ffde155ee78ea4dc22a79a5b6934e4535a443da"},
+  "stone-titan-idle-1.mp4": {"hash":"59bd5df6e7d39d3b441d8090cd975d31","outputHash":"23362899749822b2ebf1be119ea268f4","selectionHash":"f508ea84acc90c0d6fa7d2c88eae0f1dcb51f0f95449227be0b77ba33841ebb1"},
+  "stone-titan-idle-2-1280.mp4": {"hash":"078611c25dbc0acc47834c48e0c83d90","outputHash":"995c93f0f08aa91752121a79d55aa7d1","selectionHash":"af5086f4f7397cfd0437a1cd0598d19459193fd8e0d5e728e15e013f94ae109c"},
+  "stone-titan-idle-2-640.mp4": {"hash":"13e00bafb259b09889a10877ea6865cd","outputHash":"8c344fb66b930d67991dd2c01729b705","selectionHash":"b845d472ed53bd47bd790789972504009424323896f4c1367d6d545f2e746efc"},
+  "stone-titan-idle-2.mp4": {"hash":"5828c8023f7c7c83d16f144e1831cf59","outputHash":"41013b9c56e10431ffc34613b751eacd","selectionHash":"07d4d04e5740cb25e1dffb5df31e7b82f3d8d10aa9672ce126bdfa69998a56dc"},
+  "stone-titan-idle-3-1280.mp4": {"hash":"a93082089f4d945eac420dc27f473dcd","outputHash":"a6f2e6850163a3d7a86af4c849b86aa6","selectionHash":"fd510f2494b80ea34db6b1917849cbdcfbedf7347e921e7eb19e8e65fe030ab2"},
+  "stone-titan-idle-3-640.mp4": {"hash":"57ca19558662563ffb050decdf0692b0","outputHash":"234700cccc1c0aefaa86d91b5ed90d5f","selectionHash":"ba8a0047389060c42a9b2fcac1ef447f96b401e0819fa5c726aceab0ca99c594"},
+  "stone-titan-idle-3.mp4": {"hash":"2a1d522b7010d42c53fdbcd85f2201c1","outputHash":"5cd0f321bb11f2529916a6634a007f3e","selectionHash":"f8cd28145f8f6054d721ca352bcbfdf9ac934743349a390627abc526bb00f733"}
 }

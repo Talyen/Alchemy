@@ -1,65 +1,47 @@
 import { copyFile } from "node:fs/promises";
-import path from "node:path";
 
-import { resolveAssetSource, requireAssetSources } from "./assets/asset-sources.mjs";
-import { selectionHash, processFreshEntry } from "./assets/asset-manifest-cache.mjs";
-import {
-  ASSET_SCHEMA_VERSION,
-  MANIFEST_BASENAME,
-  MUSIC_COPY_CONCURRENCY,
-  MUSIC_SETTINGS,
-} from "./assets/asset-constants.mjs";
+import { requireAssetSources } from "./assets/asset-sources.mjs";
+import { MUSIC_COPY_CONCURRENCY, MUSIC_SETTINGS } from "./assets/asset-constants.mjs";
 import { musicAssets, validateMusicRegistry } from "./assets/music-assets.mjs";
 import {
   ensureOutputDir,
   resolvePipelinePaths,
   runManifestPipeline,
-  writeStagedOutput,
+  prepareSelectedAsset,
+  runOptimizerCli,
 } from "./assets/asset-pipeline-runner.mjs";
-import { runPipelineScript, UsageError } from "./lib/script-run.mjs";
-import { parseKnownFlags } from "./lib/cli-args.mjs";
 
 const { outputDir, manifestPath } = resolvePipelinePaths(import.meta.url, {
   managedKey: "music",
 });
 
-const SCHEMA_VERSION = ASSET_SCHEMA_VERSION;
-
 export async function optimizeMusic({ check = false } = {}) {
-  const files = musicAssets;
-  if (files.length === 0) {
+  if (musicAssets.length === 0) {
     const msg = "No music selected in music-assets.mjs.";
     console.error(msg);
     return { ok: false, error: msg };
   }
-  await validateMusicRegistry(files);
-  await requireAssetSources(files);
+  await validateMusicRegistry(musicAssets);
+  await requireAssetSources(musicAssets);
 
   await ensureOutputDir(outputDir, { check });
 
   const result = await runManifestPipeline({
-    entries: files,
+    entries: musicAssets,
     manifestPath,
     outputDir,
-    manifestBasename: MANIFEST_BASENAME,
     label: "music file",
     concurrency: MUSIC_COPY_CONCURRENCY,
     processEntry: async (file, storedEntry) => {
-      const sourcePath = resolveAssetSource(file.source);
-      const outputPath = path.join(outputDir, file.target);
-
-      const { fresh, entry } = await processFreshEntry(
-        sourcePath,
-        outputPath,
+      const { fresh, entry } = await prepareSelectedAsset(
+        file,
         MUSIC_SETTINGS,
-        SCHEMA_VERSION,
-        storedEntry,
-        () => writeStagedOutput(outputPath, (temporaryPath) => copyFile(sourcePath, temporaryPath)),
-        { check },
+        { outputDir, storedEntry, check },
+        (source, staged) => copyFile(source, staged),
       );
       return {
         message: `${file.target} ${fresh ? "already up to date" : "copied"}`,
-        entry: { ...entry, selectionHash: selectionHash(file, MUSIC_SETTINGS) },
+        entry,
       };
     },
     check,
@@ -71,8 +53,4 @@ export async function optimizeMusic({ check = false } = {}) {
   return { ok: true };
 }
 
-runPipelineScript(import.meta.url, "Music optimization", () => {
-  const { flags, rest } = parseKnownFlags(process.argv.slice(2), { check: {} });
-  if (rest.length) throw new UsageError(`Unexpected optimization arguments: ${rest.join(", ")}`);
-  return optimizeMusic({ check: flags.has("check") });
-});
+runOptimizerCli(import.meta.url, "Music optimization", optimizeMusic);

@@ -15,12 +15,12 @@ import {
   MANIFEST_BASENAME,
   MUSIC_SETTINGS,
   bossIdleTransformSettings,
+  artTransformSettings,
   CURATED_SOUND_SETTINGS,
   MP3_FALLBACK_SETTINGS,
   soundTransformSettings,
 } from "./asset-constants.mjs";
 import { commitManifest, loadManifest, computeOutputHash, selectionHash } from "./asset-manifest-cache.mjs";
-import { artTransformSettings } from "../optimize-assets.mjs";
 import { requireAssetSources } from "./asset-sources.mjs";
 
 export async function preflightSelectedSources() {
@@ -40,7 +40,8 @@ export async function checkAssetOutputs(rootDir) {
   await validateSoundAssetRegistry();
   await validateMusicRegistry(musicAssets);
   await validateBossIdleRegistry();
-  const oggs = [...generatedSoundAssets.map(({ target }) => target), ...curatedSoundFiles];
+  const generatedOggs = new Set(generatedSoundAssets.map(({ target }) => target));
+  const oggs = [...generatedOggs, ...curatedSoundFiles];
   const selections = {
     bossIdles: bossIdleAssets.map((asset) => ({ asset, settings: bossIdleTransformSettings(asset) })),
     art: art.map((asset) => ({ asset, settings: artTransformSettings(asset) })),
@@ -73,7 +74,10 @@ export async function checkAssetOutputs(rootDir) {
       if (!entry.outputHash || (await computeOutputHash(path.join(outputDir, asset.target))) !== entry.outputHash) {
         throw new Error(`Prepared output bytes changed: ${asset.target}. Regenerate assets locally.`);
       }
-      if (kind === "sounds" && entry.owner !== soundEntryOwner(asset.target.replace(/\.mp3$/u, ".ogg"))) {
+      if (
+        kind === "sounds" &&
+        entry.owner !== soundEntryOwner(asset.target.replace(/\.mp3$/u, ".ogg"), generatedOggs)
+      ) {
         throw new Error(`Prepared sound ownership changed: ${asset.target}`);
       }
     }

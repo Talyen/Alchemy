@@ -2,13 +2,23 @@ import os from "node:os";
 
 export const ASSET_SCHEMA_VERSION = 4;
 
-export const SHARP_DEFAULTS = Object.freeze({
+const SHARP_DEFAULTS = Object.freeze({
   alphaQuality: 90,
   effort: 6,
   fit: "inside",
   withoutEnlargement: true,
   format: "webp",
 });
+
+export function artTransformSettings({ width, quality, lossless = false, requiresTransparency = false }) {
+  return {
+    width,
+    quality,
+    ...SHARP_DEFAULTS,
+    ...(lossless ? { lossless: true } : {}),
+    ...(requiresTransparency ? { requiresTransparency: true } : {}),
+  };
+}
 
 const profile = process.env.ALCHEMY_ASSET_PROFILE ?? "default";
 if (!["default", "low-memory"].includes(profile)) throw new Error(`Unknown ALCHEMY_ASSET_PROFILE: ${profile}`);
@@ -66,8 +76,8 @@ export const ART_PRESETS = Object.freeze({
   gear: Object.freeze({ width: 420, quality: 82 }),
 });
 
-export const LOUDNORM_FILTER = "loudnorm=I=-16:TP=-1.5:LRA=11";
-export const VORBIS_QUALITY = "4";
+const LOUDNORM_FILTER = "loudnorm=I=-16:TP=-1.5:LRA=11";
+const VORBIS_QUALITY = "4";
 export const MP3_FALLBACK_SETTINGS = Object.freeze({
   codec: "libmp3lame",
   quality: "4",

@@ -34,73 +34,49 @@
           "at": [14.2, 45.8],
           "kind": "click",
           "moveDuration": 0.45,
-          "target": {
-            "role": "button",
-            "name": "End Turn"
-          }
+          "target": "End Turn"
         },
         {
           "at": 24.6,
           "kind": "hover",
           "moveDuration": 0.4,
-          "target": {
-            "role": "button",
-            "name": "Play Anvil"
-          }
+          "target": "Play Anvil"
         },
         {
           "at": 31,
           "kind": "hover",
           "moveDuration": 0.4,
-          "target": {
-            "role": "button",
-            "name": "Play Plate Mail"
-          }
+          "target": "Play Plate Mail"
         },
         {
           "at": [39.6, 78.5],
           "kind": "hover",
           "moveDuration": 0.4,
-          "target": {
-            "role": "button",
-            "name": "Play Shield Bash"
-          }
+          "target": "Play Shield Bash"
         },
         {
           "at": 43,
           "kind": "hover",
           "moveDuration": 0.4,
-          "target": {
-            "role": "button",
-            "name": "Play Bash"
-          }
+          "target": "Play Bash"
         },
         {
           "at": 53,
           "kind": "hover",
           "moveDuration": 0.4,
-          "target": {
-            "role": "button",
-            "name": "Play Sunder"
-          }
+          "target": "Play Sunder"
         },
         {
           "at": 59.6,
           "kind": "hover",
           "moveDuration": 0.4,
-          "target": {
-            "role": "button",
-            "name": "Play Spiked Shield"
-          }
+          "target": "Play Spiked Shield"
         },
         {
           "at": 67.1,
           "kind": "hover",
           "moveDuration": 0.4,
-          "target": {
-            "role": "button",
-            "name": "Play Block"
-          }
+          "target": "Play Block"
         }
       ]
     }

@@ -37,10 +37,7 @@
         {
           "at": [10.5, 24.5, 38.5, 52.5],
           "kind": "click",
-          "target": {
-            "role": "button",
-            "name": "End Turn"
-          }
+          "target": "End Turn"
         }
       ]
     }

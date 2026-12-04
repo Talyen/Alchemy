@@ -25,10 +25,7 @@
           "at": 1.25,
           "kind": "hover",
           "moveDuration": 0.25,
-          "target": {
-            "role": "button",
-            "name": "Play Block"
-          }
+          "target": "Play Block"
         },
         {
           "at": [2.3833333333333333, 4.166666666666667, 6.383333333333334, 9.116666666666667],
@@ -39,28 +36,19 @@
           "at": 3.1166666666666667,
           "kind": "hover",
           "moveDuration": 0.25,
-          "target": {
-            "role": "button",
-            "name": "Play Spiked Shield"
-          }
+          "target": "Play Spiked Shield"
         },
         {
           "at": 5.116666666666666,
           "kind": "hover",
           "moveDuration": 0.25,
-          "target": {
-            "role": "button",
-            "name": "Play Shield Bash"
-          }
+          "target": "Play Shield Bash"
         },
         {
           "at": 8.033333333333333,
           "kind": "hover",
           "moveDuration": 0.25,
-          "target": {
-            "role": "button",
-            "name": "Play Sunder"
-          }
+          "target": "Play Sunder"
         }
       ]
     }

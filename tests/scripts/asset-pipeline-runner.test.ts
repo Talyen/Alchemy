@@ -9,6 +9,7 @@ import {
   resolvePipelinePaths,
   resolveRootDir,
   runManifestPipeline,
+  writeStagedOutput,
 } from "../../scripts/assets/asset-pipeline-runner.mjs";
 
 const makeTempDir = temporaryDirectories("alchemy-runner-");
@@ -43,6 +44,19 @@ it("ensureOutputDir creates the directory for mutating runs but never in check m
   const untouched = path.join(dir, "check-only");
   await expect(ensureOutputDir(untouched, { check: true })).resolves.toBeUndefined();
   await expect(readdir(untouched)).rejects.toMatchObject({ code: "ENOENT" });
+});
+
+it("keeps the published output readable while a replacement is being encoded", async () => {
+  const dir = makeTempDir();
+  const output = path.join(dir, "clip.mp3");
+  await writeFile(output, "previous");
+  await writeStagedOutput(output, async (staged) => {
+    expect(path.extname(staged)).toBe(".mp3");
+    await writeFile(staged, "replacement");
+    expect(await readFile(output, "utf8")).toBe("previous");
+  });
+  expect(await readFile(output, "utf8")).toBe("replacement");
+  expect(await readdir(dir)).toEqual(["clip.mp3"]);
 });
 
 describe("runManifestPipeline", () => {

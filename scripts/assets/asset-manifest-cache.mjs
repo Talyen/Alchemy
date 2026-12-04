@@ -3,6 +3,7 @@ import { readFile, readdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import { createReadStream } from "node:fs";
 
+import { serializeRecords } from "../lib/json-records.mjs";
 import { writeTextIfChanged } from "../lib/write-text-if-changed.mjs";
 import { ASSET_SCHEMA_VERSION, MANIFEST_BASENAME } from "./asset-constants.mjs";
 import { mapPool } from "../lib/map-pool.mjs";
@@ -119,7 +120,7 @@ export async function commitManifest(
   { outputDir, manifestBasename = MANIFEST_BASENAME, label = "asset", check = false },
 ) {
   if (check) {
-    const expected = `${JSON.stringify(sortManifest(nextManifest), null, 2)}\n`;
+    const expected = serializeRecords(normalizeManifest(nextManifest));
     let actual;
     try {
       actual = await readFile(manifestPath, "utf8");
@@ -180,17 +181,7 @@ export async function loadManifest(manifestPath) {
   try {
     const raw = await readFile(manifestPath, "utf8");
     const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      /** @type {Record<string, ManifestEntry>} */
-      const entries = {};
-      for (const [key, value] of Object.entries(parsed)) {
-        const entry = normalizeManifestEntry(value);
-        if (entry) {
-          entries[key] = entry;
-        }
-      }
-      return entries;
-    }
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return normalizeManifest(parsed);
   } catch (error) {
     if (!(error instanceof SyntaxError) && error.code !== "ENOENT") throw error;
   }
@@ -217,19 +208,13 @@ export async function isOutputFresh(outputPath, storedEntry, expectedHash) {
   }
 }
 
-/**
- * Build a sorted manifest containing only the provided entries.
- * @param {Record<string, ManifestEntry>} entries
- * @returns {Record<string, ManifestEntry>}
- */
-function sortManifest(entries) {
-  /** @type {Record<string, ManifestEntry>} */
-  const sorted = {};
-  for (const key of Object.keys(entries).sort()) {
-    const entry = normalizeManifestEntry(entries[key]);
-    if (entry) sorted[key] = entry;
-  }
-  return sorted;
+function normalizeManifest(entries) {
+  return Object.fromEntries(
+    Object.entries(entries).flatMap(([key, value]) => {
+      const entry = normalizeManifestEntry(value);
+      return entry ? [[key, entry]] : [];
+    }),
+  );
 }
 
 /**
@@ -239,9 +224,7 @@ function sortManifest(entries) {
  * @returns {Promise<boolean>} true if the file was written
  */
 export async function writeManifestIfChanged(manifestPath, entries) {
-  const sorted = sortManifest(entries);
-  const content = `${JSON.stringify(sorted, null, 2)}\n`;
-  return writeTextIfChanged(manifestPath, content);
+  return writeTextIfChanged(manifestPath, serializeRecords(normalizeManifest(entries)));
 }
 
 /**
@@ -305,7 +288,7 @@ export async function processManifestEntries({
   const results = await mapPool(entries, concurrency, async (item) => {
     const key = keyOf(item);
     try {
-      const result = await processEntry(item, previousManifest[key]);
+      const result = await processEntry(item, Object.hasOwn(previousManifest, key) ? previousManifest[key] : undefined);
       return { item, key, ...result, failed: false };
     } catch (error) {
       if (!handleError) throw error;
@@ -314,7 +297,7 @@ export async function processManifestEntries({
   });
 
   /** @type {Record<string, ManifestEntry>} */
-  const nextManifest = {};
+  const nextManifest = Object.create(null);
   for (const result of results) {
     if (!result.entry) continue;
     nextManifest[result.key] = result.entry;

@@ -76,6 +76,9 @@ direction. For example, `{"kind":"play-card","moveDuration":0,"at":[1.8,4.2]}`
 plays the inspected card twice. The parser expands repeated directions in time
 order. Actions at the same time keep their declaration order.
 
+A button can be addressed by name, for example `"target": "End Turn"`.
+Set `actions` to the ID of an earlier clip to replay its complete sequence on the new clip’s clock.
+
 Use `"shots": "full-clips"` to play every clip once, at normal speed, in declared
 order. An explicit shot list controls trims, repeats, framing and transitions.
 

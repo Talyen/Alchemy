@@ -93,6 +93,7 @@ describe("asset-manifest-cache", () => {
     const dir = makeTempDir();
     const manifestPath = path.join(dir, ".asset-hashes.json");
     const entries = {
+      ["__proto__"]: { hash: "reserved-key" },
       "a.webp": { hash: "abc" },
       "b.webp": { hash: "def" },
     };

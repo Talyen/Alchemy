@@ -306,6 +306,9 @@ describe("trailer edit admission and synchronization", () => {
     const duplicate = structuredClone(authored);
     duplicate.clips.push(duplicate.clips[0]);
     expect(() => parseRecipe(duplicate)).toThrow("Duplicate clip");
+    const forward = structuredClone(authored);
+    forward.clips[0].actions = forward.clips[1].id;
+    expect(() => parseRecipe(forward)).toThrow("earlier clip");
     const target = structuredClone(authored);
     target.clips[0].actions[0].target = { role: "button", name: "Play", selector: "button" };
     expect(() => parseRecipe(target)).toThrow("Specify one");
@@ -349,6 +352,8 @@ describe("trailer edit admission and synchronization", () => {
       [2, "hover"],
       [2, "play-card"],
     ]);
+    expect(recipe.clips[1].actions).toEqual(recipe.clips[0].actions);
+    expect(recipe.clips[1].actions[0]).not.toBe(recipe.clips[0].actions[0]);
     expect(recipe.shots.map(({ clip, duration, in: start }) => [clip, duration, start])).toEqual(
       recipe.clips.map(({ id, duration }) => [id, duration, 0]),
     );

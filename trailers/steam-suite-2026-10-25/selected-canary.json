@@ -17,10 +17,7 @@
         {
           "at": 0.7,
           "kind": "hover",
-          "target": {
-            "role": "button",
-            "name": "Play Sunder"
-          },
+          "target": "Play Sunder",
           "moveDuration": 0.4
         },
         {

@@ -3,8 +3,11 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { commitManifest, processManifestEntries } from "./asset-manifest-cache.mjs";
-import { MANAGED_DIRS, MANIFEST_BASENAME } from "./asset-constants.mjs";
+import { commitManifest, processManifestEntries, processFreshEntry, selectionHash } from "./asset-manifest-cache.mjs";
+import { ASSET_SCHEMA_VERSION, MANAGED_DIRS, MANIFEST_BASENAME } from "./asset-constants.mjs";
+import { resolveAssetSource } from "./asset-sources.mjs";
+import { parseKnownFlags } from "../lib/cli-args.mjs";
+import { runPipelineScript, UsageError } from "../lib/script-run.mjs";
 import { failedResult, targetErrorHandler } from "../lib/process-helpers.mjs";
 
 /**
@@ -48,6 +51,34 @@ export async function writeStagedOutput(outputPath, transform) {
   } finally {
     await rm(temporaryPath, { force: true });
   }
+}
+
+/** Prepare a selected output and bind its receipt to the same settings used by the transform. */
+export async function prepareSelectedAsset(
+  asset,
+  settings,
+  { outputDir, storedEntry, check, sourcePath = resolveAssetSource(asset.source) },
+  transform,
+) {
+  const outputPath = path.join(outputDir, asset.target);
+  const { fresh, entry } = await processFreshEntry(
+    sourcePath,
+    outputPath,
+    settings,
+    ASSET_SCHEMA_VERSION,
+    storedEntry,
+    () => writeStagedOutput(outputPath, (temporaryPath) => transform(sourcePath, temporaryPath, settings)),
+    { check },
+  );
+  return { fresh, entry: { ...entry, selectionHash: selectionHash(asset, settings) } };
+}
+
+export function runOptimizerCli(url, label, optimize) {
+  runPipelineScript(url, label, () => {
+    const { flags, rest } = parseKnownFlags(process.argv.slice(2), { check: {} });
+    if (rest.length) throw new UsageError(`Unexpected optimization arguments: ${rest.join(", ")}`);
+    return optimize({ check: flags.has("check") });
+  });
 }
 
 /**

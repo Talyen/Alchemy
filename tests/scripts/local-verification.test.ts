@@ -152,6 +152,7 @@ it("checks localization inputs but skips tooling-only and test-only edits", asyn
     ["src/lib/game-data/cards/library/archery.ts", true],
     ["src/lib/localization/locales/fr.json", true],
     ["Website/game-catalog.json", true],
+    ["scripts/lib/json-records.mjs", true],
     ["steam/store-copy.source.json", true],
   ] as const) {
     const calls: string[] = [];

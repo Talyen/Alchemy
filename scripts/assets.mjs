@@ -1,8 +1,6 @@
 #!/usr/bin/env node
 import { isMainModule } from "./lib/is-main-module.mjs";
-import { prepareAssets } from "./prepare-assets.mjs";
 import { checkPreparedAssets } from "./check-prepared-assets.mjs";
-import { runAllOptimizePipelines } from "./assets/optimize-pipelines.mjs";
 import { syncGenerated } from "./sync-generated.mjs";
 
 function printHelp() {
@@ -68,6 +66,7 @@ export async function runAssetCommand(options) {
     return;
   }
   if (options.mode === "--optimize") {
+    const { runAllOptimizePipelines } = await import("./assets/optimize-pipelines.mjs");
     await runAllOptimizePipelines(options.check ? { check: true } : undefined);
     return;
   }
@@ -75,6 +74,7 @@ export async function runAssetCommand(options) {
     await checkPreparedAssets({ outputsOnly: options.outputsOnly });
     return;
   }
+  const { prepareAssets } = await import("./prepare-assets.mjs");
   await prepareAssets();
 }
 

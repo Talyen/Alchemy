@@ -4,41 +4,21 @@ import sharp from "sharp";
 
 import { gearAssets } from "./assets/gear-assets.mjs";
 import { resolveAssetSource, requireAssetSources } from "./assets/asset-sources.mjs";
-import { selectionHash } from "./assets/asset-manifest-cache.mjs";
 import { staticAssets, validateAssetRegistry } from "./assets/asset-manifest.mjs";
-import { processFreshEntry } from "./assets/asset-manifest-cache.mjs";
-import {
-  ART_TRANSFORM_CONCURRENCY,
-  ASSET_SCHEMA_VERSION,
-  MANIFEST_BASENAME,
-  SHARP_DEFAULTS,
-  LOW_MEMORY_ASSETS,
-} from "./assets/asset-constants.mjs";
+import { ART_TRANSFORM_CONCURRENCY, artTransformSettings, LOW_MEMORY_ASSETS } from "./assets/asset-constants.mjs";
 import {
   ensureOutputDir,
   resolvePipelinePaths,
   runManifestPipeline,
-  writeStagedOutput,
+  prepareSelectedAsset,
+  runOptimizerCli,
 } from "./assets/asset-pipeline-runner.mjs";
-import { runPipelineScript, UsageError } from "./lib/script-run.mjs";
-import { parseKnownFlags } from "./lib/cli-args.mjs";
 
 const { outputDir, manifestPath } = resolvePipelinePaths(import.meta.url, {
   managedKey: "art",
 });
 
-const SCHEMA_VERSION = ASSET_SCHEMA_VERSION;
-const TRANSFORM_CONCURRENCY = ART_TRANSFORM_CONCURRENCY;
-
-export function artTransformSettings({ width, quality, lossless = false, requiresTransparency = false }) {
-  return {
-    width,
-    quality,
-    ...SHARP_DEFAULTS,
-    ...(lossless ? { lossless: true } : {}),
-    ...(requiresTransparency ? { requiresTransparency: true } : {}),
-  };
-}
+export { artTransformSettings };
 
 function applyArtTransform(image, settings) {
   return image
@@ -77,19 +57,14 @@ async function optimizeAsset(asset, storedEntry, check) {
   // must fail with its specific reason even in check mode, where a stale
   // output would otherwise report a generic staleness error first.
   if (asset.requiresTransparency) await validateTransparency(sourcePath, `Source ${asset.source}`);
-  const { fresh, entry } = await processFreshEntry(
-    sourcePath,
-    outputPath,
+  const { fresh, entry } = await prepareSelectedAsset(
+    asset,
     settings,
-    SCHEMA_VERSION,
-    storedEntry,
-    () =>
-      writeStagedOutput(outputPath, async (temporaryPath) => {
-        // Validate staged bytes before replacing the last usable prepared image.
-        await applyArtTransform(sharp(sourcePath), settings).toFile(temporaryPath);
-        if (asset.requiresTransparency) await validateTransparency(temporaryPath, `Prepared ${asset.target}`);
-      }),
-    { check },
+    { sourcePath, outputDir, storedEntry, check },
+    async (source, temporaryPath) => {
+      await applyArtTransform(sharp(source), settings).toFile(temporaryPath);
+      if (asset.requiresTransparency) await validateTransparency(temporaryPath, `Prepared ${asset.target}`);
+    },
   );
   // Fresh-hit output re-validation is intentional tamper-evidence (pinned by
   // art-transparency.test.ts): committed outputs are binary blobs reviewers
@@ -98,7 +73,7 @@ async function optimizeAsset(asset, storedEntry, check) {
   if (fresh && asset.requiresTransparency) await validateTransparency(outputPath, `Prepared ${asset.target}`);
   return {
     message: `${asset.target} ${fresh ? "already up to date" : "optimized"}`,
-    entry: { ...entry, selectionHash: selectionHash(asset, settings) },
+    entry,
   };
 }
 
@@ -117,9 +92,8 @@ export async function optimizeAssets({ check = false } = {}) {
     entries: allAssets,
     manifestPath,
     outputDir,
-    manifestBasename: MANIFEST_BASENAME,
     label: "optimized asset",
-    concurrency: TRANSFORM_CONCURRENCY,
+    concurrency: ART_TRANSFORM_CONCURRENCY,
     processEntry: (asset, storedEntry) => optimizeAsset(asset, storedEntry, check),
     check,
     skipLabel: "art manifest write and orphan sweep",
@@ -132,8 +106,4 @@ export async function optimizeAssets({ check = false } = {}) {
   return { ok: true };
 }
 
-runPipelineScript(import.meta.url, "Asset optimization", () => {
-  const { flags, rest } = parseKnownFlags(process.argv.slice(2), { check: {} });
-  if (rest.length) throw new UsageError(`Unexpected optimization arguments: ${rest.join(", ")}`);
-  return optimizeAssets({ check: flags.has("check") });
-});
+runOptimizerCli(import.meta.url, "Asset optimization", optimizeAssets);

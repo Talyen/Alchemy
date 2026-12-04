@@ -15,7 +15,8 @@ release-notes/
 src/lib/validation/metadata.generated.ts
 src/lib/game-data/assets.generated.ts
 package-lock.json
-# Message records use deterministic one-record-per-line formatting from i18n:extract.
+# Generated catalogs and asset manifests store one record per line.
+**/.asset-hashes.json
 .cache/localization/
 Website/game-catalog.json
 src/lib/localization/locales/de.json

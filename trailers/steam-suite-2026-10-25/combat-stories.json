@@ -34,10 +34,7 @@
           "at": 11.8,
           "kind": "click",
           "moveDuration": 0.4,
-          "target": {
-            "role": "button",
-            "name": "End Turn"
-          }
+          "target": "End Turn"
         }
       ]
     },
@@ -74,10 +71,7 @@
           "at": 11.8,
           "kind": "click",
           "moveDuration": 0.4,
-          "target": {
-            "role": "button",
-            "name": "End Turn"
-          }
+          "target": "End Turn"
         }
       ]
     }
