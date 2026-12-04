@@ -27,8 +27,9 @@ reachability. Bare paths and command arguments still need source review.
    that pointed to the plan. Preserve unresolved work and pending approvals.
 2. Mark only task-owned plans complete or cancelled and refresh their date.
 3. Run `npm run finish:plans -- PlanName.md` (multiple names are supported).
-   `--dry-run` previews deletion. The command requires named terminal plans and
-   validates the entire selection before removing any file.
+   Copy filenames as listed in this directory and quote any that contain spaces.
+   `--dry-run` previews deletion. The command validates the entire selection
+   before removing any file.
 4. Run the [task gate](../../CONTRIBUTING.md#what-to-run-when-you-change). Include deleted plans and repaired links
    when selecting paths explicitly. The gate runs the documentation and plan checks for that selection.
 

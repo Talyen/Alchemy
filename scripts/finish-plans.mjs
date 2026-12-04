@@ -2,19 +2,17 @@
 /** Delete explicitly selected terminal plans after moving durable guidance to its owner. */
 import fs from "node:fs";
 import path from "node:path";
-import { parsePlanMetadata } from "./lib/plan-checks.mjs";
-import { PLANS_DIR } from "./lib/plan-contract.mjs";
+import { listPlanNames, parsePlanMetadata } from "./lib/plan-checks.mjs";
+import { rejectSymlinkedPlanDirectory, PLANS_DIR } from "./lib/plan-contract.mjs";
 import { defineScript } from "./lib/script-run.mjs";
 
 export function finishTerminalPlans({ plansDir = PLANS_DIR, names = [], dryRun = false } = {}) {
   if (!names.length) throw new Error("Name the completed or cancelled plans to finish");
-  if (fs.lstatSync(plansDir).isSymbolicLink()) throw new Error("Plan directory must not be a symlink");
+  rejectSymlinkedPlanDirectory(plansDir);
+  const planNames = new Set(listPlanNames(plansDir));
   const selected = [...new Set(names)].map((name) => {
-    if (!/^[A-Za-z0-9._-]+\.md$/u.test(name) || name === "README.md")
-      throw new Error(`Expected a plan filename such as ExamplePlan.md: ${name}`);
+    if (!planNames.has(name)) throw new Error(`Plan not found or not a regular file: ${name}`);
     const file = path.join(plansDir, name);
-    const stats = fs.lstatSync(file, { throwIfNoEntry: false });
-    if (!stats?.isFile() || stats.isSymbolicLink()) throw new Error(`Plan not found or not a regular file: ${name}`);
     const parsed = parsePlanMetadata(fs.readFileSync(file, "utf8"));
     if (parsed.errors.length) throw new Error(`${name}: ${parsed.errors.join("; ")}`);
     if (!["complete", "cancelled"].includes(parsed.metadata.status))
