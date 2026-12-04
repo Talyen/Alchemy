@@ -181,7 +181,7 @@ describe("CLI launch paths", () => {
 });
 
 describe("CLI validation before side effects", () => {
-  it.each(["dist-desktop.mjs", "steam-upload.mjs", "sync-steam-appid.mjs"])(
+  it.each(["dist-desktop.mjs", "verify-desktop-package.mjs", "steam-upload.mjs", "sync-steam-appid.mjs"])(
     "%s help needs no package or release credentials",
     (script) => {
       const result = probe(
@@ -194,6 +194,25 @@ describe("CLI validation before side effects", () => {
       expect(result.stdout).toContain("Usage:");
     },
   );
+
+  it.each([
+    ["build-verified.mjs", ["--desktop", "--mode", "production"], "Conflicting build modes"],
+    ["build-verified.mjs", ["--mode"], "requires a value"],
+    ["dist-desktop.mjs", ["--biuld"], "Unknown option"],
+    ["verify-desktop-package.mjs", ["extra"], "Unexpected"],
+  ] as const)("%s rejects invalid arguments before acquiring the artifact lock", (script, args, message) => {
+    const result = probe(
+      script,
+      [...args],
+      fixture(),
+      `
+      const { default: net } = await import("node:net");
+      net.createServer = () => { throw new Error("unexpected artifact lock"); };
+    `,
+    );
+    expect(result.status, result.stderr).toBe(2);
+    expect(result.stderr).toContain(message);
+  });
 
   it("rejects unsupported icon generation arguments before reading sources or writing icons", () => {
     const result = probe(

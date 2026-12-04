@@ -3,7 +3,7 @@ import { releaseEdition, assertPackageEdition } from "./lib/release/game-edition
 import { mkdirSync, writeFileSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { assertSupportedTargets, targetToBuilderFlag } from "./lib/release/desktop-artifact.mjs";
+import { assertSupportedTargets, targetPlatform, targetToBuilderFlag } from "./lib/release/desktop-artifact.mjs";
 import { runStreamCommand } from "./lib/run-command.mjs";
 import { resolveSentryRelease } from "./lib/release/sentry-release.mjs";
 import { validateDesktopBuildConfig } from "./lib/release/desktop-build-config.mjs";
@@ -13,9 +13,13 @@ import { defineScript, UsageError } from "./lib/script-run.mjs";
 import { measureStorage } from "./lib/storage-footprint.mjs";
 import { beginBuildAttempt, finishBuildAttempt, promotePackageAttempt } from "./lib/build-retention.mjs";
 
-function main(argv = process.argv.slice(2)) {
+function parseArgs(argv = process.argv.slice(2)) {
   const { flags, rest } = parseKnownFlags(argv, { build: {}, dir: {}, help: { short: "h" } });
   if (rest.length) throw new UsageError(`Unexpected packaging arguments: ${rest.join(", ")}`);
+  return flags;
+}
+
+function main(flags) {
   if (flags.has("help")) {
     console.log(
       "Usage: node scripts/dist-desktop.mjs [--build] [--dir]\nValidate the prepared desktop renderer and its bundle budget, then package it. --build first syncs the App ID and builds. --dir creates only the unpacked application. Publishing stays disabled.",
@@ -24,8 +28,7 @@ function main(argv = process.argv.slice(2)) {
   }
   const root = join(dirname(fileURLToPath(import.meta.url)), "..");
   const selected = releaseEdition();
-  const config = JSON.parse(readFileSync(join(root, "steam/platforms.json"), "utf8"));
-  const targets = config.targets ?? ["win"];
+  const { targets } = JSON.parse(readFileSync(join(root, "steam/platforms.json"), "utf8"));
   assertSupportedTargets(targets);
   const { sentryDsn, sentryUploadEnabled, steamAppId, azureFields } = validateDesktopBuildConfig();
   if (flags.has("build")) {
@@ -68,7 +71,7 @@ function main(argv = process.argv.slice(2)) {
   if (budget.error) throw budget.error;
   if (budget.status !== 0) return budget.status ?? 1;
   for (const target of targets) {
-    const nativeTarget = { win: "win32-x64", linux: "linux-x64", mac: `darwin-${process.arch}` }[target];
+    const nativeTarget = `${targetPlatform(target)}-${target === "mac" ? process.arch : "x64"}`;
     const native = runStreamCommand(process.execPath, ["scripts/ensure-steamworks.mjs", "--target", nativeTarget], {
       cwd: root,
     });
@@ -98,11 +101,7 @@ function main(argv = process.argv.slice(2)) {
     mkdirSync(join(root, "steam/build"), { recursive: true });
     const builderConfigPath = join(root, "steam/build", `electron-${selected.edition}.json`);
     writeFileSync(builderConfigPath, JSON.stringify(builderConfig));
-    const builderArgs = ["--publish", "never"];
-    builderArgs.push("--config", builderConfigPath);
-    for (const target of targets) {
-      builderArgs.push(targetToBuilderFlag(target));
-    }
+    const builderArgs = ["--publish", "never", "--config", builderConfigPath, ...targets.map(targetToBuilderFlag)];
     if (packageDir) {
       builderArgs.push("--dir");
       // electron-builder's --dir bypasses target.arch and otherwise uses the host CPU.
@@ -178,6 +177,7 @@ function main(argv = process.argv.slice(2)) {
   }
 }
 
-defineScript(import.meta.url, () => main(), {
+defineScript(import.meta.url, main, {
+  preflight: parseArgs,
   artifacts: !process.argv.includes("--help") && !process.argv.includes("-h"),
 });

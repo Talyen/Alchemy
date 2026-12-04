@@ -197,6 +197,35 @@ function packageRenderer(
   });
 }
 
+it.each([
+  [{}, "non-empty target list"],
+  [{ targets: ["constructor"] }, "Unsupported desktop target"],
+  [{ targets: [["win"]] }, "Unsupported desktop target"],
+] as const)("rejects an invalid packaging target list before starting the build (%j)", (config, error) => {
+  const root = packagingFixture("full");
+  writeFileSync(join(root, "steam/platforms.json"), JSON.stringify(config));
+  const result = packageRenderer(root, "full", false, ["--build"]);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(error);
+  expect(result.stdout).toBe("");
+});
+
+it("forwards each selected platform to the native dependency check and packager", () => {
+  const root = packagingFixture("full");
+  writeFileSync(join(root, "steam/platforms.json"), JSON.stringify({ targets: ["linux", "mac"] }));
+  const result = packageRenderer(root, "full");
+  expect(result.status, result.stderr).toBe(0);
+  const commands = result.stdout
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line));
+  expect(commands.slice(1, 3)).toEqual([
+    ["scripts/ensure-steamworks.mjs", "--target", "linux-x64"],
+    ["scripts/ensure-steamworks.mjs", "--target", `darwin-${process.arch}`],
+  ]);
+  expect(commands[3]).toEqual(expect.arrayContaining(["--linux", "--mac"]));
+});
+
 it.each(["--dr", "unexpected", "--dir=false"])(
   "rejects packaging argument %s before builds, writes or signing",
   (arg) => {
