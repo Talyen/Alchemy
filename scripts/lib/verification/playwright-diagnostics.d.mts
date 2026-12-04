@@ -52,3 +52,5 @@ export function writeFailureIndex(
   indexPath: string;
   failures: Array<{ id: string; runId: string; digestPath: string; bytes: number }>;
 };
+
+export function reportFailureIndex(rootDir: string, reportRunId?: string | null): ReturnType<typeof writeFailureIndex>;
