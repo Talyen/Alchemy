@@ -133,8 +133,12 @@ export async function renderRecipe({
       const missing = selected.filter((range) => !verified(range));
       if (missing.length) {
         const publicDir = path.join(renderDir, "public");
-        fs.mkdirSync(publicDir);
-        fs.cpSync(path.join(out, "assets"), path.join(publicDir, "assets"), { recursive: true });
+        for (const file of [capture.assets.logo, capture.assets.font]) {
+          const source = checkedAsset(out, file);
+          const destination = path.join(publicDir, path.relative(out, source));
+          fs.mkdirSync(path.dirname(destination), { recursive: true });
+          fs.copyFileSync(source, destination);
+        }
         const serveUrl = await bundle({
           entryPoint: path.join(root, "scripts/trailers/renderer/index.jsx"),
           publicDir,

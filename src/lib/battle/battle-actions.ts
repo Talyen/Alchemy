@@ -4,7 +4,7 @@ import { createBattleEventRecorder } from "./battle-event-recorder";
 import { battleSnapshot } from "./battle-snapshot";
 import { getBattleOutcome } from "./battle-outcome";
 import { canPlayCard, playBattleCardResolved, type CardPlayOptions } from "./card-play";
-import { resolveTurnSequence, type ResolvedBattleTurn } from "./enemy-turn";
+import { resolveTurnSequence, type BattleTurnFrame, type ResolvedBattleTurn } from "./enemy-turn";
 import { chooseWishCard, reconcileDiscardChoice } from "./wish";
 import type { BattleResolutionContext, BattleSnapshot, CombatTextEvent, CompanionActionCue } from "./types";
 
@@ -26,12 +26,28 @@ export type ResolvedBattleAction =
   | { kind: "accepted"; action: "wish"; resolution: ResolvedPlayerAction }
   | { kind: "accepted"; action: "end-turn"; resolution: ResolvedBattleTurn };
 
+type TurnSummaryAction =
+  | Extract<ResolvedBattleAction, { kind: "rejected" }>
+  | { kind: "accepted"; action: "end-turn"; resolution: ReturnType<typeof resolveTurnSequence> };
+
 /** The engine owns action acceptance for every host, before binding or drawing RNG. */
+export function resolveBattleAction(
+  snapshot: BattleSnapshot,
+  action: Extract<BattleAction, { kind: "end-turn" }>,
+  context: BattleResolutionContext,
+  detail: "summary",
+): TurnSummaryAction;
 export function resolveBattleAction(
   snapshot: BattleSnapshot,
   action: BattleAction,
   context: BattleResolutionContext,
-): ResolvedBattleAction {
+): ResolvedBattleAction;
+export function resolveBattleAction(
+  snapshot: BattleSnapshot,
+  action: BattleAction,
+  context: BattleResolutionContext,
+  detail?: "summary",
+): ResolvedBattleAction | TurnSummaryAction {
   const reject = (reason: string): ResolvedBattleAction => ({ kind: "rejected", state: snapshot, reason });
   const outcome = getBattleOutcome(snapshot);
   if (snapshot.turnPhase !== "player" && !(action.kind === "wish" && outcome === "victory"))
@@ -81,15 +97,14 @@ export function resolveBattleAction(
       if (snapshot.wishOptions || outcome !== null) return reject("Turn completion is unavailable");
       if (action.maxTurns !== undefined && (!Number.isInteger(action.maxTurns) || action.maxTurns <= 0))
         return reject("Turn budget must be a positive integer");
-      return {
-        kind: "accepted",
-        action: "end-turn",
-        resolution: resolveTurnSequence(
-          snapshot,
-          { ...context, rng: getBattleRng(context) },
-          action.maxTurns === undefined ? undefined : { maxTurns: action.maxTurns },
-        ),
-      };
+      const frames: BattleTurnFrame[] | undefined = detail === "summary" ? undefined : [];
+      const summary = resolveTurnSequence(
+        snapshot,
+        { ...context, rng: getBattleRng(context) },
+        action.maxTurns,
+        frames,
+      );
+      return { kind: "accepted", action: "end-turn", resolution: frames ? { state: summary.state, frames } : summary };
     }
   }
 }
