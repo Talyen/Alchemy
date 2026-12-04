@@ -1,15 +1,14 @@
+import { minimumMeasuredFrames, measurementDuration } from "../scenario-contracts";
 import { MenuPage } from "../../tests/pages/menu-page";
 import { delay } from "../delay";
 import { expect, test } from "../fixtures";
-
-const MEASURE_MS = Number.parseInt(process.env.PERF_MEASURE_MS ?? "15000", 10);
 
 test.describe("collection-tabs", () => {
   test("collection tab swaps and tile hover", async ({ measureScenario }) => {
     await measureScenario({
       scenario: "collection-tabs",
       profile: "transition",
-      minFrames: Number.parseInt(process.env.PERF_MIN_FRAMES ?? "250", 10),
+      minFrames: minimumMeasuredFrames(),
       setup: async (page) => {
         const menu = new MenuPage(page);
         await menu.gotoWithUnlockedMeta({
@@ -21,7 +20,7 @@ test.describe("collection-tabs", () => {
       },
       interact: async (page, phase) => {
         const tabs = ["Bestiary", "Trinkets", "Uniques", "Cards", "Heroes"];
-        const deadline = Date.now() + MEASURE_MS;
+        const deadline = Date.now() + measurementDuration();
         let index = 0;
         while (Date.now() < deadline) {
           await phase("collection-tab-swap");

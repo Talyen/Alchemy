@@ -24,6 +24,7 @@ function parse(code, filename) {
 const sourceFiles = () =>
   fs
     .readdirSync(path.join(ROOT, "src"), { recursive: true })
+    .map((file) => file.split(path.sep).join("/"))
     .filter((file) => /\.[jt]sx?$/.test(file) && !file.startsWith("lib/localization/"))
     .sort();
 const isTextAttribute = (name) =>

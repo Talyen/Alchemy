@@ -87,14 +87,7 @@ describe("battle measurements", () => {
 
 it("only counts attacks and triggers attack riders on a damaging Chance branch", () => {
   const card = makeEnemyTestCard({
-    effects: [
-      {
-        kind: "chance",
-        probability: 0.5,
-        successEffects: [{ kind: "damage", damageType: "physical", amount: 2 }],
-        failureEffects: [{ kind: "player-status", status: "block", amount: 1 }],
-      },
-    ],
+    effects: [cardEffect.chance(0.5, [cardEffect.damage("physical", 2)], [cardEffect.playerStatus("block", 1)])],
   });
   const base = patchBattleState({
     battleMetrics: metrics(),

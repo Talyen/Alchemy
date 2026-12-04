@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ErrorLogViewer } from "@/features/alchemy/meta/screens/options/error-log-viewer";
 import { useErrorLogStore } from "@/features/alchemy/shared/stores/react/error-log-store";
 import { installCatalogs, localization } from "@/lib/localization/runtime";
-import catalogs from "@/lib/localization/locales/runtime.json";
+import { bundledCatalogs as catalogs } from "../../../../../fixtures/localization";
 import { installDisabledAnimationsForTests } from "../../../../../helpers/animation-test";
 
 describe("ErrorLogViewer", () => {

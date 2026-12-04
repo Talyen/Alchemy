@@ -2,7 +2,7 @@ import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { REACTION_DEFINITIONS, type CombatTextEvent, type ReactionId } from "@/lib/battle";
 import { unpackCatalogs } from "@/lib/localization/catalog-format.mjs";
-import bundledCatalogs from "@/lib/localization/locales/runtime.json";
+import { bundledCatalogs } from "../../../../../../fixtures/localization";
 import languages from "@/lib/localization/locales/languages.json";
 import { installCatalogs, localization } from "@/lib/localization/runtime";
 import { prepareCombatFeedback } from "@/features/alchemy/run-loop/battle/combat-feedback-model";

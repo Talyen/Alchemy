@@ -1,3 +1,4 @@
+import { minimumMeasuredFrames, measurementDuration } from "../scenario-contracts";
 import { BattlePage } from "../../tests/pages/battle-page";
 import { seedRandom } from "../../tests/e2e/rng";
 import { test } from "../fixtures";
@@ -6,14 +7,12 @@ import { startPerfBattle } from "../battle-setup";
 import { playDenseHand, runMeasuredEndTurn } from "../battle-helpers";
 import { delay } from "../delay";
 
-const MEASURE_MS = Number.parseInt(process.env.PERF_MEASURE_MS ?? "30000", 10);
-
 test.describe("battle-effects", () => {
   test("battle-effects sustained FX", async ({ measureScenario }) => {
     await measureScenario({
       scenario: "battle-effects",
       profile: "continuous",
-      minFrames: Number.parseInt(process.env.PERF_MIN_FRAMES ?? "300", 10),
+      minFrames: minimumMeasuredFrames(300),
       setup: async (page) => {
         await seedRandom(page, 42);
         await startPerfBattle(page, effectHeavyDeck(), {
@@ -24,7 +23,7 @@ test.describe("battle-effects", () => {
       },
       interact: async (page, phase) => {
         const battle = new BattlePage(page);
-        const deadline = Date.now() + MEASURE_MS;
+        const deadline = Date.now() + measurementDuration(30_000);
         while (Date.now() < deadline) {
           if (await battle.isBattleOver()) break;
 

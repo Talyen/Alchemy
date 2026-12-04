@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import languages from "../../src/lib/localization/locales/languages.json" with { type: "json" };
-import packed from "../../src/lib/localization/locales/runtime.json" with { type: "json" };
+import { readRuntimeAsset } from "./runtime-asset.mjs";
 import { unpackCatalogs } from "../../src/lib/localization/catalog-format.mjs";
 import { FONTTOOLS_VERSION, FONT_REQUIREMENTS, requiredFontText, missingGlyphs } from "./font.mjs";
 
@@ -43,7 +43,7 @@ const cache = args[1] ? path.resolve(args[1]) : path.join(root, "reports/localiz
 fs.mkdirSync(cache, { recursive: true });
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "alchemy-fonts-"));
 try {
-  const catalogs = unpackCatalogs(packed);
+  const catalogs = unpackCatalogs(JSON.parse(readRuntimeAsset().toString("utf8")));
   const generated = [];
   for (const requirement of FONT_REQUIREMENTS) {
     const source = path.join(cache, requirement.file);

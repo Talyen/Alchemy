@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import { createTranslationReader, displayText, installCatalogs, localization } from "@/lib/localization/runtime";
-import catalogs from "@/lib/localization/locales/runtime.json";
+import { bundledCatalogs as catalogs } from "../../fixtures/localization";
 
 afterEach(async () => {
   cleanup();

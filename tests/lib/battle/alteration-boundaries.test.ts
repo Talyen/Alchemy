@@ -12,12 +12,7 @@ it("keeps random buff pools out of flat-Block jackpots and Consume removal", () 
 });
 it("removes nested Companion summons without Consume talent rewards", () => {
   const state = makeState({ playerHealth: 10 });
-  const card = makeEffectCard({
-    kind: "chance",
-    probability: 1,
-    successEffects: [{ kind: "summon-companion", companionId: "wolf" }],
-    failureEffects: [],
-  });
+  const card = makeEffectCard(cardEffect.chance(1, [{ kind: "summon-companion", companionId: "wolf" }]));
   const result = handlePostPlayCardDestination(withBattleState(state, { talentEffects: { healOnConsume: 3 } }), card);
   expect(result.playerHealth).toBe(10);
   expect(result.exhausted).toContain(card);

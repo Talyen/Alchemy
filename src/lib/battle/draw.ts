@@ -1,6 +1,6 @@
 import type { BattleCard } from "@/lib/game-data";
 import { cardHasKeyword } from "./card-classification";
-import { getBattleRng, rngInt, shuffle, takeRandomItem } from "@/lib/rng";
+import { getBattleRng, rngInt, shuffle, shuffleInPlace, takeRandomItem } from "@/lib/rng";
 import type { BattleState, CombatTextEvent } from "./types";
 import { emitStatusText } from "./combat-text-events";
 import { MAX_HAND_SIZE } from "../game-constants";
@@ -59,7 +59,7 @@ function refillDeck(
   for (const card of discard) {
     (canDrawFromDiscard(card, reserved) ? drawable : held).push(card);
   }
-  return drawable.length > 0 ? { deck: shuffle(drawable, rng), discard: held } : { deck, discard };
+  return drawable.length > 0 ? { deck: shuffleInPlace(drawable, rng), discard: held } : { deck, discard };
 }
 
 /** Keep offered recovery instances in discard until the player can choose. */
@@ -102,6 +102,13 @@ export function deliverPendingHandCards(state: BattleState): BattleState {
 
 function receiveHandCard(state: BattleState, card: BattleCard) {
   const received = { ...card, uid: state.nextCardUid };
+  if (state.pendingHandCards.length === 0 && state.hand.length < MAX_HAND_SIZE) {
+    return {
+      hand: [...state.hand, received],
+      pendingHandCards: state.pendingHandCards,
+      nextCardUid: state.nextCardUid + 1,
+    };
+  }
   return {
     ...distributeHandCards(state.hand, [...state.pendingHandCards, received]),
     nextCardUid: state.nextCardUid + 1,
@@ -177,7 +184,7 @@ export function takeRandomCardFromDeck(
 
 export function drawFromState(state: BattleState, amount: number) {
   const reserved = reservedDiscardUids(state);
-  if (amount > 0 && hasDrawableCard(state, reserved)) state.observer?.unknownDraw();
+  if (state.observer && amount > 0 && hasDrawableCard(state, reserved)) state.observer.unknownDraw();
   return drawCards(
     state.deck,
     state.discard,

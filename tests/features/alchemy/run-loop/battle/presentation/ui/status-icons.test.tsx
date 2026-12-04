@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import catalogs from "@/lib/localization/locales/runtime.json";
+import { bundledCatalogs as catalogs } from "../../../../../../fixtures/localization";
 import { installCatalogs, localization } from "@/lib/localization/runtime";
 import { StatusIcon } from "@/features/alchemy/run-loop/battle/presentation/ui/status-icons";
 import { resolveStunTrigger } from "@/lib/battle/stun-leech-resolution";

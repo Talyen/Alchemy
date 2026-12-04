@@ -72,6 +72,8 @@ formatted by `i18n:extract` and checked by `i18n:check`. They store only
 canonical entries with their source hashes, review status and plural forms.
 Identical-message and numeric aliases are expanded during compilation and validation;
 they never duplicate translations or review metadata in the authored locale files.
+The reviewed locale files and extracted English produce the runtime asset. The repository tracks its SHA-256 digest. Builds, tests and font tools regenerate missing or damaged bytes in the checkout’s `.cache/localization/` directory. The Python website build reads a smaller generated catalog containing roster names and card descriptions. Both outputs are checked against the same compiler.
+
 The generated runtime asset stores each canonical message and shared alias only
 once, with a fixed language order and exact English overrides where keyword
 canonicalization changes case. `catalog-format.mjs` validates and expands this

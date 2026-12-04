@@ -52,13 +52,7 @@ describe("card context regressions", () => {
     const card: BattleCard = {
       ...cardById["concussive-shot"]!,
       consume: true,
-      effects: [
-        {
-          kind: "repeat-over-turns",
-          remainingTurns: 1,
-          effects: [cardEffect.heal(4), cardEffect.damage("physical", 2)],
-        },
-      ],
+      effects: [cardEffect.repeatOverTurns(1, [cardEffect.heal(4), cardEffect.damage("physical", 2)])],
     };
     const played = playBattleCardResolved(
       patchBattleState({

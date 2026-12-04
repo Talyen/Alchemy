@@ -13,12 +13,8 @@ import { makeEffectCard } from "../../fixtures/cards";
 const blockHit: BattleCardEffect = { kind: "damage", damageType: "physical", amount: 0, equalToBlock: true };
 const hit: BattleCardEffect = cardEffect.damage("physical", 6);
 const block = (amount: number): BattleCardEffect => ({ kind: "player-status", status: "block", amount });
-const chance = (successEffects: BattleCardEffect[], failureEffects: BattleCardEffect[]): BattleCardEffect => ({
-  kind: "chance",
-  probability: 0.5,
-  successEffects,
-  failureEffects,
-});
+const chance = (successEffects: BattleCardEffect[], failureEffects: BattleCardEffect[]): BattleCardEffect =>
+  cardEffect.chance(0.5, successEffects, failureEffects);
 
 describe("inspection resolves correlated production outcomes", () => {
   it.each(["corrupted", "distilled"] as const)("preserves %s marks when an exact magnitude becomes a range", (mark) => {

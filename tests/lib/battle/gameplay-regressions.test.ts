@@ -85,14 +85,7 @@ describe("gameplay regressions", () => {
   it("Bloomwoven ignores Nature damage in an unselected chance branch", () => {
     const card = makeTestCard({
       cost: 0,
-      effects: [
-        {
-          kind: "chance",
-          probability: 0,
-          successEffects: [cardEffect.damage("nature", 5)],
-          failureEffects: [],
-        },
-      ],
+      effects: [cardEffect.chance(0, [cardEffect.damage("nature", 5)])],
     });
     const state = regressionBattle({
       mana: 0,

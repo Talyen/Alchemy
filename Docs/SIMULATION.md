@@ -85,9 +85,11 @@ ALCHEMY_BALANCE_MODE=full \
 
 The supervisor holds a checkpoint-specific lock, waits up to 15 minutes for each
 lane admission, and retries an admission timeout after five minutes. Each lease is
-limited to five minutes, with a four-minute soft batch deadline. It stops after
-three timeouts with no checkpoint progress so the cause can be investigated; an individual
-fight or core matchup can still overrun that deadline. Paired groups checkpoint
+limited to five minutes, with a four-minute soft batch deadline. The supervisor
+stops after three consecutive unfinished leases without checkpoint progress.
+Only a change to resumable checkpoint data resets the count. Waiting for
+admission uses no lease. An individual fight or core matchup can overrun the
+soft deadline. Paired groups checkpoint
 completed variants, so an interrupted group resumes without rerunning those
 variants; its shared reference is recomputed on resume. Completed groups and
 partial variants are bound to the same source and options. The batch prints setup,

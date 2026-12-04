@@ -2,6 +2,7 @@ import { performance } from "node:perf_hooks";
 import { spawn, execFileSync } from "node:child_process";
 import { readdirSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { createInterface } from "node:readline";
 import { setTimeout as delay } from "node:timers/promises";
 import { holdBalanceLock } from "./lib/balance-lock.mjs";
 
@@ -25,7 +26,8 @@ function checkpointProgress(dir) {
   let progress = "";
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = resolve(dir, entry.name);
-    if (entry.isDirectory()) progress += checkpointProgress(path);
+    // The report is rendered again on retry. Only resumable data counts as progress.
+    if (entry.isDirectory() && entry.name !== "report") progress += checkpointProgress(path);
     else if (entry.isFile() && entry.name.endsWith(".json")) {
       const stat = statSync(path);
       progress += `${path}:${stat.size}:${stat.mtimeMs};`;
@@ -35,8 +37,8 @@ function checkpointProgress(dir) {
 }
 let child;
 let stopped = false;
-let lastTimeoutProgress;
-let unchangedTimeouts = 0;
+let progress = checkpointProgress(checkpoint);
+let stalledLeases = 0;
 const abort = new globalThis.AbortController();
 for (const signal of ["SIGINT", "SIGTERM"])
   process.once(signal, () => {
@@ -47,7 +49,6 @@ for (const signal of ["SIGINT", "SIGTERM"])
 
 while (!stopped) {
   let complete = false;
-  let outputTail = "";
   let admissionRecorded = false;
   const queueStarted = performance.now();
   child = spawn(
@@ -70,14 +71,13 @@ while (!stopped) {
       stdio: ["ignore", "pipe", "inherit"],
     },
   );
-  child.stdout.on("data", (chunk) => {
-    process.stdout.write(chunk);
-    outputTail = (outputTail + chunk.toString()).slice(-500);
-    if (!admissionRecorded && outputTail.includes("Heavy lane admitted")) {
+  child.stdout.pipe(process.stdout, { end: false });
+  createInterface({ input: child.stdout, crlfDelay: Infinity }).on("line", (line) => {
+    if (!admissionRecorded && line.startsWith("Heavy lane admitted ")) {
       console.info(`[balance timings] laneWaitMs=${Math.round(performance.now() - queueStarted)}`);
       admissionRecorded = true;
     }
-    if (outputTail.includes("Balance report complete:")) complete = true;
+    if (line.startsWith("Balance report complete:")) complete = true;
   });
   const code = await new Promise((resolveExit, reject) => {
     child.once("error", reject);
@@ -94,18 +94,15 @@ while (!stopped) {
     } catch (error) {
       if (error.name !== "AbortError") throw error;
     }
-  } else if (code === 124) {
-    const progress = checkpointProgress(checkpoint);
-    unchangedTimeouts = progress === lastTimeoutProgress ? unchangedTimeouts + 1 : 0;
-    lastTimeoutProgress = progress;
-    if (unchangedTimeouts >= 2)
-      throw new Error("Three batch timeouts without checkpoint progress; investigation required");
-    console.error("Batch timed out; retrying with the same deadline and checkpoint.");
-  } else if (code !== 0) {
-    throw new Error(`Balance batch failed with exit status ${code}; checkpoint preserved`);
-  } else {
-    unchangedTimeouts = 0;
-    lastTimeoutProgress = undefined;
+    continue;
   }
+  if (code !== 0 && code !== 124)
+    throw new Error(`Balance batch failed with exit status ${code}; checkpoint preserved`);
+  const nextProgress = checkpointProgress(checkpoint);
+  stalledLeases = nextProgress === progress ? stalledLeases + 1 : 0;
+  progress = nextProgress;
+  if (stalledLeases >= 3)
+    throw new Error("Three consecutive batches without checkpoint progress; investigation required");
+  if (code === 124) console.error("Batch timed out; retrying with the same deadline and checkpoint.");
 }
 if (stopped) process.exitCode = 130;

@@ -18,7 +18,7 @@ video_path = "/media/knight-and-blood-countess.mp4"
 author = "Ryan McIntire"
 locales = repo / "src/lib/localization/locales"
 languages = json.loads((locales / "languages.json").read_text())
-catalog = json.loads((locales / "runtime.json").read_text())
+catalog = json.loads((root / "game-catalog.json").read_text())
 hero_ids = ("knight", "rogue", "ranger", "wizard", "alchemist", "warlock", "druid", "wildcard")
 companion_ids = ("wolf", "lizard-scout", "frost-whelp", "bear", "panther", "phoenix", "skeleton",
                  "pixie", "mana-moth", "will-o-wisp", "golden-retriever", "shield-scarab", "library-owl", "fox", "hedgehog")

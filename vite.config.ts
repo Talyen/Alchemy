@@ -6,6 +6,7 @@ import tailwind from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { reactCompilerPlugin } from "./scripts/lib/vite-react-compiler.mjs";
 import { defineConfig, type Plugin } from "vite";
+import { readRuntimeAsset } from "./scripts/localization/runtime-asset.mjs";
 import { resolveDevPort } from "./scripts/lib/dev-port.mjs";
 import { CHUNK_SIZE_WARNING_KB } from "./scripts/lib/verification/bundle-budget.mjs";
 import { VITE_ALIAS_PATH, VITE_ALIAS_TARGET } from "./scripts/lib/vite-aliases.mjs";
@@ -19,6 +20,7 @@ import { resolveEdition, editionPolicy } from "./game-edition.mjs";
 const devPort = resolveDevPort(process.env);
 
 export default defineConfig(async ({ mode, command }) => {
+  readRuntimeAsset();
   const edition = resolveEdition(process.env.ALCHEMY_EDITION);
   const policy = editionPolicy(edition);
   const desktopConfig = mode === "desktop" && command === "build" ? validateDesktopBuildConfig() : undefined;

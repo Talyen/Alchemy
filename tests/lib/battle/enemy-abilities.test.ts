@@ -127,12 +127,7 @@ describe("enemy repertoire", () => {
       expect(isEnemyAbilityCard(cardById[id])).toBe(false);
       expect(() => useAbility(enemyState(), id)).toThrow("Unsupported enemy ability");
     }
-    const card = makeEffectCard({
-      kind: "chance",
-      probability: 0.5,
-      successEffects: [cardEffect.damage("physical", 3)],
-      failureEffects: [cardEffect.gainGold(3)],
-    });
+    const card = makeEffectCard(cardEffect.chance(0.5, [cardEffect.damage("physical", 3)], [cardEffect.gainGold(3)]));
     expect(() => applyEnemyAbility(enemyState(), card, [])).toThrow("Unsupported enemy ability");
     expect(enemyAbilityDealsDamage(cardById.maul)).toBe(true);
     expect(enemyAbilityDealsDamage(cardById.block)).toBe(false);

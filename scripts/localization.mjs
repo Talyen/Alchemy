@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import languages from "../src/lib/localization/locales/languages.json" with { type: "json" };
 import promoCopy from "./assets/demo-promo-copy.json" with { type: "json" };
+import { digestFile, runtimeDigest, runtimeFile } from "./localization/runtime-asset.mjs";
 import { extractMessages } from "./localization/extract.mjs";
 import {
   TARGETS,
@@ -95,6 +96,30 @@ function steamExports(messages, locales) {
   }
   return { store: serialize(store), presence: `"lang"\n{\n${presence.join("\n")}\n}\n` };
 }
+// The standalone Python site uses these catalog names and card descriptions.
+// Follow aliases so the website can build with just its own portable resource.
+function websiteCatalog({ version, languages, messages, aliases }) {
+  const websiteMessages = {};
+  const websiteAliases = {};
+  function include(id) {
+    if (Object.hasOwn(websiteAliases, id) || Object.hasOwn(websiteMessages, id)) return;
+    if (Object.hasOwn(aliases, id)) {
+      websiteAliases[id] = aliases[id];
+      include(aliases[id].id);
+    } else websiteMessages[id] = messages[id];
+  }
+  const websiteField =
+    /^catalog\.(?:cardLibrary\.[^.]+\.(?:title|line\d+)|(?:enemyBestiary|companionLibrary|trinketLibrary)\.[^.]+\.title|characters\.[^.]+\.name)$/u;
+  for (const id of [...Object.keys(messages), ...Object.keys(aliases)]) if (websiteField.test(id)) include(id);
+  return { version, languages, messages: websiteMessages, aliases: websiteAliases };
+}
+
+function cacheRuntime(contents) {
+  fs.mkdirSync(path.dirname(runtimeFile), { recursive: true });
+  if (!fs.existsSync(runtimeFile) || fs.readFileSync(runtimeFile, "utf8") !== contents)
+    writeAtomically(runtimeFile, contents);
+}
+
 function compileOutputs(context) {
   const entries = reviewedEntries(context);
   const catalogs = Object.fromEntries(
@@ -102,13 +127,16 @@ function compileOutputs(context) {
   );
   const { messages } = context;
   const packed = packCatalogs(catalogs, messages);
+  const runtime = serializeRuntime(packed);
   const steam = steamExports(messages, catalogs);
   return {
     entries,
     catalogs,
     packed,
+    runtime,
     files: {
-      "src/lib/localization/locales/runtime.json": serializeRuntime(packed),
+      [digestFile]: runtimeDigest(runtime) + "\n",
+      "Website/game-catalog.json": serializeRuntime(websiteCatalog(packed)),
       "steam/localized-store-copy.json": steam.store,
       "steam/rich-presence.vdf": steam.presence,
     },
@@ -164,7 +192,7 @@ function savePacket(packetFile, packets, savedPacket) {
 
 async function main() {
   const command = process.argv[2];
-  if (!["extract", "tasks", "apply", "check", "prepare", "finish", "status"].includes(command))
+  if (!["extract", "tasks", "apply", "check", "prepare", "finish", "status", "runtime"].includes(command))
     throw new Error(
       "Usage: localization.mjs prepare [tasks.json]|status [tasks.json]|finish <tasks.json>|extract|tasks|apply <results.json>|check",
     );
@@ -212,7 +240,12 @@ async function main() {
   }
   Object.assign(catalogs, updated);
   const outputs = compileOutputs(context);
+  if (command === "runtime") {
+    cacheRuntime(outputs.runtime);
+    return;
+  }
   if (command !== "check") {
+    cacheRuntime(outputs.runtime);
     for (const [locale, entries] of Object.entries(updated))
       writeAtomically(path.join(directory, locale + ".json"), serializeRecords(entries));
     for (const [file, contents] of Object.entries(outputs.files)) writeAtomically(path.join(ROOT, file), contents);
@@ -220,7 +253,10 @@ async function main() {
     else console.log(`Applied reviewed translations for ${Object.keys(updated).join(", ") || "no pending locales"}`);
   }
   if (packets) savePacket(packetFile, packets, savedPacket);
-  if (command === "finish" || command === "check") checkCatalogs(context, issues, outputs);
+  if (command === "finish" || command === "check") {
+    checkCatalogs(context, issues, outputs);
+    if (command === "check") cacheRuntime(outputs.runtime);
+  }
 }
 
 function checkCatalogs({ messages, catalogs: translationsByLocale }, issues, { entries, catalogs, packed, files }) {

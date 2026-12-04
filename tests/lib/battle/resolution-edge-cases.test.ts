@@ -124,12 +124,9 @@ it("does not draw or announce a Companion after opening gear wins combat", () =>
 });
 
 it("a utility Chance branch preserves Brawler's pending attack penalty", () => {
-  const card = makeEffectCard({
-    kind: "chance",
-    probability: 0.5,
-    successEffects: [cardEffect.damage("physical", 4)],
-    failureEffects: [cardEffect.playerStatus("block", 1)],
-  });
+  const card = makeEffectCard(
+    cardEffect.chance(0.5, [cardEffect.damage("physical", 4)], [cardEffect.playerStatus("block", 1)]),
+  );
   const state = regressionBattle({ flags: { enemyBrawlerDamagePenalty: true } });
   const result = applyEnemyAbility(state, card, []);
   expectBattleState(result, { enemyMitigation: { block: 1 }, flags: { enemyBrawlerDamagePenalty: true } });

@@ -62,12 +62,9 @@ describe("effect resolution boundaries", () => {
       currentEnemy: { traits: [{ id: "cinder-skin", title: "Cinder Skin", description: "" }] },
       gearEffects: { stunOnArmorLostToAttack: 2 },
     });
-    const card = makeEffectCard({
-      kind: "chance",
-      probability: 1,
-      successEffects: [{ kind: "remove-enemy-armor", removeAll: true }, cardEffect.heal(20)],
-      failureEffects: [],
-    });
+    const card = makeEffectCard(
+      cardEffect.chance(1, [{ kind: "remove-enemy-armor", removeAll: true }, cardEffect.heal(20)]),
+    );
     const next = applyEnemyAbility(state, card, []);
     expectBattleState(next, { playerHealth: 0, enemyHealth: 88 });
   });

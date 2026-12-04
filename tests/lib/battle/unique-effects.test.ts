@@ -124,12 +124,7 @@ it.each([
 describe("damageOnlyEffects", () => {
   it("keeps damage order and chance branches while leaving the source tree untouched", () => {
     const damage: BattleCardEffect = cardEffect.damage("physical", 3);
-    const chance: BattleCardEffect = {
-      kind: "chance",
-      probability: 0.5,
-      successEffects: [cardEffect.heal(2), damage],
-      failureEffects: [cardEffect.drawCards(1)],
-    };
+    const chance: BattleCardEffect = cardEffect.chance(0.5, [cardEffect.heal(2), damage], [cardEffect.drawCards(1)]);
     const source: BattleCardEffect[] = [damage, { kind: "heal", amount: 1 }, chance, damage];
     const before = structuredClone(source);
     const filtered = damageOnlyEffects(source);
@@ -143,11 +138,7 @@ describe("damageOnlyEffects", () => {
     const support: BattleCardEffect = { kind: "draw-cards", amount: 1 };
     const source: BattleCardEffect[] = [
       { kind: "repeat-over-turns", remainingTurns: 2, effects: [support] },
-      {
-        kind: "repeat-over-turns",
-        remainingTurns: 3,
-        effects: [{ kind: "chance", probability: 0.2, successEffects: [support], failureEffects: [damage, support] }],
-      },
+      cardEffect.repeatOverTurns(3, [cardEffect.chance(0.2, [support], [damage, support])]),
     ];
     const before = structuredClone(source);
     expect(damageOnlyEffects(source)).toEqual([

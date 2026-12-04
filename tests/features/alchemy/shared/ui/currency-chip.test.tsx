@@ -5,7 +5,7 @@ import { CurrencyChip } from "@/features/alchemy/shared/ui/currency-chip";
 import { CRAFTING_CURRENCY_LIST } from "@/lib/gear";
 
 import { installCatalogs, localization } from "@/lib/localization/runtime";
-import catalogs from "@/lib/localization/locales/runtime.json";
+import { bundledCatalogs as catalogs } from "../../../../fixtures/localization";
 
 afterEach(async () => {
   cleanup();

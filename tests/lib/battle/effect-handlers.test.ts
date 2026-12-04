@@ -204,12 +204,9 @@ describe("effect selection", () => {
   ])("resolves only the selected chance branch (%s)", (roll, enemyHealth, gold) => {
     const rng = vi.fn(() => 0.99).mockReturnValueOnce(roll);
     const state = patchBattleState({ gold: 10, rng });
-    const card = makeEffectCard({
-      kind: "chance",
-      probability: 0.5,
-      successEffects: [{ kind: "random-damage", minAmount: 3, maxAmount: 3 }],
-      failureEffects: [cardEffect.gainGold(3)],
-    });
+    const card = makeEffectCard(
+      cardEffect.chance(0.5, [{ kind: "random-damage", minAmount: 3, maxAmount: 3 }], [cardEffect.gainGold(3)]),
+    );
     const texts: CombatTextEvent[] = [];
     const result = applyCardEffects(state, card, texts);
     expect(result.enemyHealth).toBe(enemyHealth);

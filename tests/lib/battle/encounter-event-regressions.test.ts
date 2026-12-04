@@ -88,12 +88,7 @@ describe("encounter event regressions", () => {
       consume: false,
       descriptionLines: ["Deal 3 Random damage or gain 3 Gold"],
       effects: [
-        {
-          kind: "chance",
-          probability: 0.5,
-          successEffects: [{ kind: "random-damage", minAmount: 3, maxAmount: 3 }],
-          failureEffects: [cardEffect.gainGold(3)],
-        },
+        cardEffect.chance(0.5, [{ kind: "random-damage", minAmount: 3, maxAmount: 3 }], [cardEffect.gainGold(3)]),
       ],
     };
     const result = playBattleCardResolved(

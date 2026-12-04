@@ -5,7 +5,7 @@ import { BossLyrics } from "@/features/alchemy/run-loop/screens/battle-screen/bo
 import { readMusicPlayback } from "@/lib/audio";
 import { MUSIC_KEYS } from "@/lib/game-constants";
 import { installCatalogs, localization } from "@/lib/localization/runtime";
-import catalogs from "@/lib/localization/locales/runtime.json";
+import { bundledCatalogs as catalogs } from "../../../../../fixtures/localization";
 import { useSettingsStore } from "@/features/alchemy/shared/stores/react/settings-store";
 
 vi.mock("@/lib/audio", async (importOriginal) => ({

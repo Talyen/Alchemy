@@ -4,7 +4,14 @@ import { readCombatFlag } from "./action-context";
 import { resolvePendingBattleReactions } from "./enemy-attack-damage";
 import { emitDamageText } from "./combat-text-events";
 import { harmfulPlayerStatusIds, type BattleCard, type BattleCardEffect } from "@/lib/game-data";
-import type { BattleResolution, BattleState, BattleSnapshot, CombatFlags, CombatTextEvent } from "./types";
+import type {
+  BattleResolution,
+  BattleResolutionContext,
+  BattleState,
+  BattleSnapshot,
+  CombatFlags,
+  CombatTextEvent,
+} from "./types";
 import { getBattleOutcome, isPlayerDefeated } from "./battle-outcome";
 import { processEncounterTraitCardAction } from "./encounter-trait-events";
 import { deliverPendingHandCards } from "./draw";
@@ -147,6 +154,17 @@ export function canPlayCard(
   }
   previews.set(key, playable);
   return playable;
+}
+
+/** Validate before binding RNG, then use that payment for the action on the same snapshot. */
+export function prepareCardPlay(snapshot: BattleSnapshot, cardId: string, index: number, options?: CardPlayOptions) {
+  const card = getHandCard(snapshot, cardId, index);
+  const payment = card && validateCardPlay(snapshot, card, index, options);
+  if (!card || !payment) return null;
+  return {
+    card,
+    resolve: (context: BattleResolutionContext) => resolveCardPlay({ ...snapshot, ...context }, card, index, payment),
+  };
 }
 
 export function playBattleCardResolved(

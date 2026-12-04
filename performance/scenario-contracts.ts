@@ -16,3 +16,19 @@ export function requirePositiveFiniteObservation(name: string, value: unknown): 
   }
   return value;
 }
+
+function measurementSetting(key: "PERF_MEASURE_MS" | "PERF_MIN_FRAMES", fallback: number): number {
+  const raw = process.env[key];
+  if (raw === undefined) return fallback;
+  const value = Number(raw);
+  if (!Number.isSafeInteger(value) || value < 1) throw new Error(`${key} must be a positive integer`);
+  return value;
+}
+
+export function measurementDuration(defaultMs = 15_000): number {
+  return measurementSetting("PERF_MEASURE_MS", defaultMs);
+}
+
+export function minimumMeasuredFrames(defaultFrames = 250): number {
+  return measurementSetting("PERF_MIN_FRAMES", defaultFrames);
+}

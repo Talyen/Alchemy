@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GameModeSelectScreen } from "@/features/alchemy/meta/screens/game-mode-select-screen";
 import { installCatalogs, localization, text, displayText } from "@/lib/localization/runtime";
-import catalogs from "@/lib/localization/locales/runtime.json";
+import { bundledCatalogs as catalogs } from "../../../../fixtures/localization";
 import { installDisabledAnimationsForTests } from "../../../../helpers/animation-test";
 import { installFocusInputForTests } from "../../../../helpers/focus-input-test";
 

@@ -65,14 +65,7 @@ describe("combat interaction regressions", () => {
   it("a damaging second automatic play triggers Holy Retribution after a utility first play", () => {
     const card = makeTestCard({
       tags: ["burn"],
-      effects: [
-        {
-          kind: "chance",
-          probability: 0.5,
-          successEffects: [cardEffect.damage("burn", 1)],
-          failureEffects: [cardEffect.gainGold(1)],
-        },
-      ],
+      effects: [cardEffect.chance(0.5, [cardEffect.damage("burn", 1)], [cardEffect.gainGold(1)])],
     });
     const rng = vi
       .fn(() => 0.99)

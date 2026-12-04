@@ -3,7 +3,7 @@ import path from "node:path";
 import { expect, type Page } from "@playwright/test";
 import { withSavedGame } from "./save-injection";
 import { unpackCatalogs } from "../../src/lib/localization/catalog-format.mjs";
-import packed from "../../src/lib/localization/locales/runtime.json" with { type: "json" };
+import { bundledCatalogs as packed } from "../fixtures/localization";
 import { pseudolocalize } from "../../src/lib/localization/pseudolocalize";
 import { assertNoOverflow, assertReachableControlsInViewport, waitForLayoutSettled } from "./layout-assertions";
 
