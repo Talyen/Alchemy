@@ -24,6 +24,7 @@ import {
 import {
   decodeRunResumeSnapshot,
   encodeRunResumeSnapshot,
+  runResumeInputsEqual,
 } from "@/features/alchemy/shared/stores/persistence/run-resume-codec";
 import { createInitialActiveRunFields } from "@/features/alchemy/shared/stores/session/run-state-init";
 import { readActiveRun, readBattle, readRunSession } from "@/features/alchemy/shared/stores/session/run-reads";
@@ -50,6 +51,21 @@ beforeEach(() => {
 });
 
 describe("encodeRunResumeSnapshot", () => {
+  it.each(["campaign", "labyrinth", "wildwood"] as const)("compares only the saved session fields for %s", (mode) => {
+    const run = { ...readActiveRun(defaultGameSession), contentSystemType: mode };
+    const session = readRunSession(defaultGameSession);
+    const before = { run, session };
+    expect(runResumeInputsEqual(before, { run: { ...run, runDeck: structuredClone(run.runDeck) }, session })).toBe(
+      true,
+    );
+    expect(runResumeInputsEqual(before, { run, session: { ...session, activeLabyrinthModifiers: ["tempered"] } })).toBe(
+      mode !== "labyrinth",
+    );
+    expect(
+      runResumeInputsEqual(before, { run, session: { ...session, starterDraftChoices: getStartingDeck("knight") } }),
+    ).toBe(mode === "wildwood");
+  });
+
   it("copies only persisted active-run fields", () => {
     const runDeck = getStartingDeck("knight");
     setRunProgress({

@@ -8,7 +8,7 @@ import { REPO_ROOT } from "./lib/repository-paths.mjs";
 import { beginBuildAttempt, finishBuildAttempt } from "./lib/build-retention.mjs";
 import { releaseEdition } from "./lib/release/game-edition.mjs";
 
-async function main(argv = process.argv.slice(2)) {
+function parseBuildArgs(argv = process.argv.slice(2)) {
   const modes = [];
   let live = false;
   for (let index = 0; index < argv.length; index += 1) {
@@ -40,43 +40,35 @@ async function main(argv = process.argv.slice(2)) {
     viteForward.shift();
   }
 
-  if (!argv.includes("--help") && !argv.includes("-h")) {
-    if (isDesktop) validateDesktopBuildConfig();
-
-    // These read-only checks are independent. Settle both before building or
-    // reporting failures so a rejected check never leaves background work behind.
-    const checks = await Promise.allSettled([
-      runTaskCommand("node", ["scripts/localization.mjs", "check"], { cwd: REPO_ROOT }).then((result) => {
-        if (result.status !== 0) throw new Error("Localization is not current; run npm run i18n:tasks.");
-      }),
-      syncGenerated({ check: true }),
-    ]);
-    const failures = checks.filter((result) => result.status === "rejected").map((result) => result.reason);
-    if (failures.length > 0) throw new AggregateError(failures, failures.map(String).join("\n"));
-  }
-
   const viteArgs = ["build"];
-  if (isDesktop && modes.length === 0) {
-    viteArgs.push("--mode", "desktop");
-  }
-  if (viteForward.length > 0) {
-    viteArgs.push(...viteForward);
-  }
+  if (isDesktop && modes.length === 0) viteArgs.push("--mode", "desktop");
+  viteArgs.push(...viteForward);
+  return { viteArgs, isDesktop, live, help: argv.includes("--help") || argv.includes("-h") };
+}
 
-  if (argv.includes("--help") || argv.includes("-h")) {
-    const result = await runTaskCommand("npx", ["vite", ...viteArgs], {
-      cwd: REPO_ROOT,
-      env: { ...process.env },
-      live,
-    });
+async function build({ viteArgs, isDesktop, live, help }) {
+  if (help) {
+    const result = await runTaskCommand("npx", ["vite", ...viteArgs], { cwd: REPO_ROOT, live });
     return result.status ?? 1;
   }
+  if (isDesktop) validateDesktopBuildConfig();
+
+  // These read-only checks are independent. Settle both before building or
+  // reporting failures so a rejected check never leaves background work behind.
+  const checks = await Promise.allSettled([
+    runTaskCommand("node", ["scripts/localization.mjs", "check"], { cwd: REPO_ROOT }).then((result) => {
+      if (result.status !== 0) throw new Error("Localization is not current; run npm run i18n:tasks.");
+    }),
+    syncGenerated({ check: true }),
+  ]);
+  const failures = checks.filter((result) => result.status === "rejected").map((result) => result.reason);
+  if (failures.length > 0) throw new AggregateError(failures, failures.map(String).join("\n"));
+
   const attempt = beginBuildAttempt(REPO_ROOT, { kind: "build", target: releaseEdition().rendererDirectory });
   let success = false;
   try {
     const result = await runTaskCommand("npx", ["vite", ...viteArgs], {
       cwd: REPO_ROOT,
-      env: { ...process.env },
       label: isDesktop ? "desktop build" : "web build",
       live,
     });
@@ -90,7 +82,11 @@ async function main(argv = process.argv.slice(2)) {
   }
 }
 
-export { main as runBuildVerified };
-defineScript(import.meta.url, () => main(), {
+export async function runBuildVerified(argv) {
+  return build(parseBuildArgs(argv));
+}
+
+defineScript(import.meta.url, build, {
+  preflight: parseBuildArgs,
   artifacts: !process.argv.includes("--help") && !process.argv.includes("-h"),
 });

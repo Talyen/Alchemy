@@ -10,7 +10,7 @@ import { addGoldWithCombatText, applyHealingWithCombatText } from "./player-rewa
 import { processCompanionTurnStart } from "./companion";
 import { purgeOnePlayerBenefit } from "./player-purge";
 import { halveRounded } from "./amount-helpers";
-import { takeRandomCardFromDeck, drawKeywordCard } from "./draw";
+import { hasDrawableCard, takeRandomCardFromDeck, drawKeywordCard } from "./draw";
 import { tryDodgeEnemyAttackPacket } from "./dodge";
 import { applyDodgeTalentStatuses } from "./dodge-talent-rewards";
 import { applyArmorReward, applyBlockDepletionRewards, applyBlockReward } from "./status-player";
@@ -28,7 +28,7 @@ function applyDodgeDrawAndPlay(state: BattleState, combatTexts: CombatTextEvent[
   if (state.gearEffects.dodgeDrawAndPlay <= 0) return state;
   if (state.enemyHealth <= 0 || state.playerHealth <= 0) return state;
 
-  if (!rollBattleChance(REACTIVE_REWARD_CHANCES.bladedance, state)) return state;
+  if (!hasDrawableCard(state) || !rollBattleChance(REACTIVE_REWARD_CHANCES.bladedance, state)) return state;
   const drawn = takeRandomCardFromDeck(state, (card) => computeAdditionalCardPayment(state, card)?.affordable ?? true);
   if (!drawn) return state;
   const additional = computeAdditionalCardPayment(state, drawn.card);

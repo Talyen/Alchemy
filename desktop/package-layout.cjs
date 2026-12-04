@@ -1,41 +1,37 @@
 const path = require("node:path");
 const { readdirSync } = require("node:fs");
 
-const TARGET_PREFIXES = Object.freeze({ win: "win", linux: "linux", mac: "mac" });
+const TARGET_PLATFORMS = Object.freeze({ win: "win32", linux: "linux", mac: "darwin" });
 
 function targetPlatform(target) {
-  if (target === "win") return "win32";
-  if (target === "linux") return "linux";
-  if (target === "mac") return "darwin";
-  throw new Error(`Unsupported desktop target: ${target}`);
+  if (typeof target !== "string" || !Object.hasOwn(TARGET_PLATFORMS, target))
+    throw new Error(`Unsupported desktop target: ${target}`);
+  return TARGET_PLATFORMS[target];
 }
 
 function unpackedDirectoryName(target) {
-  if (!(target in TARGET_PREFIXES)) throw new Error(`Unsupported desktop target: ${target}`);
-  return `${TARGET_PREFIXES[target]}-unpacked`;
+  targetPlatform(target);
+  return `${target}-unpacked`;
 }
 
 function assertSupportedTargets(targets) {
   if (!Array.isArray(targets) || targets.length === 0) {
     throw new Error("Desktop packaging requires a non-empty target list in steam/platforms.json.");
   }
-  for (const target of targets) unpackedDirectoryName(target);
+  for (const target of targets) targetPlatform(target);
 }
 
 function targetFromUnpackedName(name) {
-  const target = Object.keys(TARGET_PREFIXES).find((key) => name.startsWith(TARGET_PREFIXES[key]));
+  const target = Object.keys(TARGET_PLATFORMS).find((key) => name.startsWith(key));
   if (!target) throw new Error(`Unsupported unpacked directory name: ${name}`);
   return target;
 }
 
-function unpackedDirectoryMatches(name, target) {
-  return name === unpackedDirectoryName(target) || name.startsWith(`${TARGET_PREFIXES[target]}-`);
-}
-
 function resolveUnpackedDirectory(outputRoot, { target } = {}) {
+  if (target) targetPlatform(target);
   const entries = readdirSync(outputRoot, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && entry.name.endsWith("-unpacked"))
-    .filter((entry) => !target || unpackedDirectoryMatches(entry.name, target));
+    .filter((entry) => !target || entry.name.startsWith(`${target}-`));
   if (entries.length === 0) {
     throw new Error(
       target

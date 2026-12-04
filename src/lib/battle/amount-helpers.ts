@@ -25,6 +25,10 @@ export function scalePercent(value: number, percent: number, denominator = PERCE
   return Math.round((value * percent) / denominator);
 }
 
+export function blockSpentOnHit(block: number, percent = PERCENT_DENOMINATOR): number {
+  return Math.min(block, Math.max(0, scalePercent(block, percent)));
+}
+
 export function applyPercentBonus(value: number, percent: number, denominator = PERCENT_DENOMINATOR): number {
   if (percent <= 0) return value;
   return Math.round(value * (1 + percent / denominator));

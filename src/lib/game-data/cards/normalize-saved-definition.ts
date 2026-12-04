@@ -1,7 +1,7 @@
 import type { BattleCard, BattleCardEffect } from "../types";
 import { createEffectDescription, isGoldTheftCard } from "../effect-description";
 import { mapEffectChildren, visitBattleCardEffects } from "../effect-tree";
-import { carryCardDescriptionMarks, renderCardDescription, withCardDescription } from "../card-description-model";
+import { carryCardDescriptionMarks, renderCardDescriptionLines, withCardDescription } from "../card-description-model";
 import { getCardDescription } from "../effect-metadata";
 import { BattleCardEffectSchema } from "../effects/registry";
 import { REND_FIXED_BLEED_VERSION, SHIELD_BASH_SPEND_VERSION } from "./card-definition-versions";
@@ -70,8 +70,8 @@ function normalizeTransmutedTheft(card: BattleCard): NormalizationResult {
     return { card, outcome: "unchanged" };
   const generic = createEffectDescription(card.effects);
   const corrected = createEffectDescription(card.effects, card.id);
-  const oldLines = renderCardDescription(card.effects, generic).descriptionLines;
-  const newLines = renderCardDescription(card.effects, corrected).descriptionLines;
+  const oldLines = renderCardDescriptionLines(card.effects, generic);
+  const newLines = renderCardDescriptionLines(card.effects, corrected);
   const index = oldLines.findIndex((line, i) => line !== newLines[i] && card.descriptionLines.includes(line));
   if (index === -1) return { card, outcome: "unchanged" };
   const savedIndex = card.descriptionLines.indexOf(oldLines[index]!);
@@ -116,7 +116,7 @@ function normalizeRend(card: BattleCard): NormalizationResult {
     card.descriptionLines[lineIndex] !== retiredLine ||
     occurrences(card.descriptionLines, retiredLine) !== 1 ||
     (!card.description &&
-      renderCardDescription(card.effects, description).descriptionLines.join("\n") !== card.descriptionLines.join("\n"))
+      renderCardDescriptionLines(card.effects, description).join("\n") !== card.descriptionLines.join("\n"))
   )
     return { card, outcome: "ambiguous", reason: "Saved Rend does not identify one matching Bleed bonus" };
 

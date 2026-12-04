@@ -132,9 +132,9 @@ export function scheduleCardEffects(
   return { ...state, pendingTurnStartEffects: [...state.pendingTurnStartEffects, { ...pulse, sourceCard }] };
 }
 
-/** Card-specific healing modifiers belong to live resolution, not nominal autoplay utility. */
+/** Apply card modifiers before ordinary healing bonuses and the Health cap. */
 export function cardHealingAmount(
-  state: BattleState,
+  state: Pick<BattleState, "talentEffects" | "gearEffects">,
   card: BattleCard,
   effect: Extract<BattleCardEffect, { kind: "heal" }>,
   potionMult: number,

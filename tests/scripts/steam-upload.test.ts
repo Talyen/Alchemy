@@ -1,4 +1,4 @@
-import { runNode, copyFixtureFiles } from "../helpers/script-fixtures";
+import { runNode, copyFixtureFiles, copyFixtureScripts } from "../helpers/script-fixtures";
 import { createCleanup } from "@/lib/cleanup";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -7,7 +7,6 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createServer } from "node:net";
 import {
-  cpSync,
   existsSync,
   mkdtempSync,
   mkdirSync,
@@ -30,7 +29,7 @@ beforeEach(() => {
   // The CLI resolves paths from its script location. Copy its dependency closure
   // into a temporary root so package fixtures and cleanup never touch real builds.
   fixtureRoot = realpathSync(mkdtempSync(join(tmpdir(), "alchemy-steam-upload-fixture-")));
-  cpSync(join(ROOT, "scripts"), join(fixtureRoot, "scripts"), { recursive: true });
+  copyFixtureScripts(fixtureRoot);
   copyFixtureFiles(fixtureRoot, [
     "desktop/package-layout.cjs",
     "game-edition.mjs",

@@ -2,7 +2,7 @@ import { capitalizeWord } from "@/lib/utils";
 import { CONSUME_DESCRIPTION_LINE } from "@/lib/game-constants";
 import { visitBattleCardEffects } from "./effect-tree";
 import { createEffectDescription } from "./effect-description";
-import { renderCardDescription, type CardDescription } from "./card-description-model";
+import { renderCardDescriptionLines, type CardDescription } from "./card-description-model";
 import { DAMAGE_TYPES } from "./types";
 import type { BattleCard, BattleCardEffect, KeywordId } from "./types";
 
@@ -97,7 +97,7 @@ const PRESENTATION: { [K in LeafEffectKind]: EffectPresentation<K> } = {
 export { createEffectDescription } from "./effect-description";
 
 export function describeCardEffects(effects: readonly BattleCardEffect[]): string[] {
-  return renderCardDescription(effects, createEffectDescription(effects)).descriptionLines;
+  return renderCardDescriptionLines(effects, createEffectDescription(effects));
 }
 
 /** Build the shared keyword and Consume trailer in its authored order. */

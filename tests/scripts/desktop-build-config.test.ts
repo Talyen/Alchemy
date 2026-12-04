@@ -1,8 +1,8 @@
-import { temporaryDirectories, runNode, copyFixtureFiles } from "../helpers/script-fixtures";
+import { temporaryDirectories, runNode, copyFixtureScripts, copyFixtureFiles } from "../helpers/script-fixtures";
 import { packCatalogs } from "../../src/lib/localization/catalog-format.mjs";
 import languages from "../../src/lib/localization/locales/languages.json";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { validateDesktopBuildConfig } from "../../scripts/lib/release/desktop-build-config.mjs";
@@ -111,7 +111,7 @@ function packagingFixture(edition: "full" | "demo", html = '<script type="module
 
   const repo = new URL("../..", import.meta.url);
   // Keep all packaging writes in a temporary project, including generated config.
-  cpSync(new URL("scripts", repo), join(root, "scripts"), { recursive: true });
+  copyFixtureScripts(root);
   copyFixtureFiles(root, [
     "package.json",
     "game-edition.mjs",
@@ -196,6 +196,35 @@ function packageRenderer(
     env: { ...env, CI_RELEASE: "false", ALCHEMY_EDITION: edition, ALCHEMY_PACKAGE_DIR: viaEnvironment ? "1" : "0" },
   });
 }
+
+it.each([
+  [{}, "non-empty target list"],
+  [{ targets: ["constructor"] }, "Unsupported desktop target"],
+  [{ targets: [["win"]] }, "Unsupported desktop target"],
+] as const)("rejects an invalid packaging target list before starting the build (%j)", (config, error) => {
+  const root = packagingFixture("full");
+  writeFileSync(join(root, "steam/platforms.json"), JSON.stringify(config));
+  const result = packageRenderer(root, "full", false, ["--build"]);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(error);
+  expect(result.stdout).toBe("");
+});
+
+it("forwards each selected platform to the native dependency check and packager", () => {
+  const root = packagingFixture("full");
+  writeFileSync(join(root, "steam/platforms.json"), JSON.stringify({ targets: ["linux", "mac"] }));
+  const result = packageRenderer(root, "full");
+  expect(result.status, result.stderr).toBe(0);
+  const commands = result.stdout
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line));
+  expect(commands.slice(1, 3)).toEqual([
+    ["scripts/ensure-steamworks.mjs", "--target", "linux-x64"],
+    ["scripts/ensure-steamworks.mjs", "--target", `darwin-${process.arch}`],
+  ]);
+  expect(commands[3]).toEqual(expect.arrayContaining(["--linux", "--mac"]));
+});
 
 it.each(["--dr", "unexpected", "--dir=false"])(
   "rejects packaging argument %s before builds, writes or signing",

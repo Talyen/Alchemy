@@ -2,7 +2,7 @@ import type { GameSession } from "../session/game-session-types";
 import { type GameplayState } from "../session/gameplay-state-reads";
 import { PROFILE_SAVE_KEYS } from "../session/profile-store-types";
 import { RUN_PROFILE_SAVE_KEYS } from "./run-profile-save-fields";
-import { projectRunResumeSnapshot } from "./run-resume-codec";
+import { runResumeInputsEqual } from "./run-resume-codec";
 import { sessionRuntime } from "../session/session-runtime";
 import { SETTINGS_SAVE_KEYS } from "@/lib/validation";
 
@@ -37,25 +37,7 @@ export function subscribePersistenceCommits(listener: () => void, gameSession: G
 }
 
 function fieldsEqual<T extends object>(previous: T, next: T, keys: ReadonlyArray<keyof T>): boolean {
-  return keys.every((key) => Object.is(previous[key], next[key]));
-}
-
-// Projections are acyclic save data. Identity skips borrowed immutable branches;
-// structural comparison handles derived wire objects and ID arrays without JSON
-// serialization or a second field/activity classification.
-function saveValuesEqual(previous: unknown, next: unknown): boolean {
-  if (Object.is(previous, next)) return true;
-  if (previous === null || next === null || typeof previous !== "object" || typeof next !== "object") return false;
-  if (Array.isArray(previous)) {
-    if (!Array.isArray(next) || previous.length !== next.length) return false;
-    return previous.every((item, index) => saveValuesEqual(item, next[index]));
-  }
-  if (Array.isArray(next)) return false;
-  const keys = Object.keys(previous);
-  if (keys.length !== Object.keys(next).length) return false;
-  return keys.every(
-    (key) => Object.hasOwn(next, key) && saveValuesEqual(Reflect.get(previous, key), Reflect.get(next, key)),
-  );
+  return previous === next || keys.every((key) => Object.is(previous[key], next[key]));
 }
 
 const persistedComparisonCache = new WeakMap<GameplayState, WeakMap<GameplayState, boolean>>();
@@ -64,10 +46,9 @@ function computeGameplayPersistedInputsEqual(previous: GameplayState, next: Game
   if (!fieldsEqual(previous.runProfile, next.runProfile, RUN_PROFILE_SAVE_KEYS)) return false;
   if (!Object.is(previous.gear, next.gear)) return false;
   if (!fieldsEqual(previous.profile, next.profile, PROFILE_SAVE_KEYS)) return false;
-  if (previous.run.activeRun === next.run.activeRun && previous.session === next.session) return true;
-  return saveValuesEqual(
-    projectRunResumeSnapshot({ run: previous.run.activeRun, session: previous.session }),
-    projectRunResumeSnapshot({ run: next.run.activeRun, session: next.session }),
+  return runResumeInputsEqual(
+    { run: previous.run.activeRun, session: previous.session },
+    { run: next.run.activeRun, session: next.session },
   );
 }
 

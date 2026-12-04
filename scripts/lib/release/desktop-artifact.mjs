@@ -18,8 +18,6 @@ export function steamContentRoot(root, env = process.env) {
 
 /** platforms.json owns the target list; this owns the target-to-builder-flag mapping. */
 export function targetToBuilderFlag(target) {
-  if (target === "win") return "--win";
-  if (target === "linux") return "--linux";
-  if (target === "mac") return "--mac";
-  throw new Error(`Unsupported desktop target: ${target}`);
+  targetPlatform(target);
+  return `--${target}`;
 }

@@ -16,11 +16,10 @@ import {
   plantFarm,
 } from "@/features/alchemy/shared/stores/commands/meta-commands";
 import {
-  canUnlockTalent,
+  getUnlockableTalents,
   isCharacterUnlocked,
   isGameModeUnlocked,
   isProgressionFeatureUnlocked,
-  talentPool,
 } from "@/lib/game-data";
 import {
   canApplyCraftingCurrency,
@@ -36,7 +35,7 @@ import { canBondCompanion, companionTierItems } from "@/lib/homestead/companions
 import { buildings, farmPlots, researchUpgrades } from "@/lib/homestead/data";
 import { canUpgradeTierItem } from "@/lib/homestead/upgrades";
 import type { createSeededRng } from "@/lib/rng";
-import { scoreStrategyKeyword } from "./archetype-policy";
+import { createStrategyScorer } from "./archetype-policy";
 import type { OfferChoice } from "./choice-catalog";
 import type { createPlaythroughController } from "./controller";
 import type { CareerConfig } from "./types";
@@ -54,8 +53,6 @@ export function offerMetaChoices(
   gameSession: GameSession,
 ): void {
   const profile = readRunProfile(gameSession);
-  const keywordAffinity = (keyword: Parameters<typeof scoreStrategyKeyword>[2]) =>
-    scoreStrategyKeyword(config.policy, config.hero, keyword, readActiveRun(gameSession).runDeck);
   const finished = readProfileStore(gameSession).finishedRunCharacters;
   if (!isCharacterUnlocked(config.hero, finished) || !isGameModeUnlocked(config.mode, finished))
     throw new Error(
@@ -77,11 +74,14 @@ export function offerMetaChoices(
         offer("bond", item.id, 3, () => bondCompanion(item.id, gameSession));
   }
   if (isProgressionFeatureUnlocked("talents", finished)) {
-    for (const talent of talentPool)
-      if (canUnlockTalent(talent.keywordId, talent.id, profile.talentXP, profile.unlockedTalents).ok)
-        offer("talent", talent.id, 3 + keywordAffinity(talent.keywordId), () =>
+    const talents = getUnlockableTalents(profile.talentXP, profile.unlockedTalents);
+    if (talents.length) {
+      const scorer = createStrategyScorer(config.policy, config.hero, readActiveRun(gameSession).runDeck);
+      for (const talent of talents)
+        offer("talent", talent.id, 3 + scorer.keyword(talent.keywordId), () =>
           purchaseTalent(talent.keywordId, talent.id, gameSession),
         );
+    }
   }
   const gear = readGearState(gameSession);
   const inventory = flattenGearInventories(gear.inventories);

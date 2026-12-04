@@ -80,7 +80,7 @@ then installs the browser-process copies before enabling their fuse. The build w
 Packaged Windows startup: `smoke-desktop.mjs` resolves the artifact and invokes
 `smoke-desktop.ps1` for native accessibility verification (see [RELEASE](../Docs/RELEASE.md#packaged-windows-startup-check)).
 
-[`steam/platforms.json`](../steam/platforms.json) must declare at least one desktop target; `package.json` build blocks own per-platform packaging configuration. Sentry release and desktop sourcemap mode are owned by `lib/release/sentry-release.mjs`; chunk splitting is owned by `lib/vite-chunks.mjs`. Vite uses only Rolldown chunk groups.
+[`steam/platforms.json`](../steam/platforms.json) must list at least one of `win`, `linux`, or `mac` in `targets`. The `package.json` build blocks own per-platform packaging configuration. Sentry release and desktop sourcemap mode are owned by `lib/release/sentry-release.mjs`; chunk splitting is owned by `lib/vite-chunks.mjs`. Vite uses only Rolldown chunk groups.
 
 ## Audits (periodic sweep, not a push gate)
 
@@ -196,7 +196,8 @@ outcome is uncertain.
 
 `npm run storage:report -- --json reports/storage/baseline.json` records logical
 file sizes for shared Git/dependencies, checkout assets, reports and existing build
-outputs. It never builds or deletes anything. Shared roots are resolved explicitly;
+outputs without building or deleting anything. The optional JSON destination must
+be a file under `reports/` with no symlinks in its path. Shared roots are resolved explicitly;
 nested links are excluded. Areas overlap and APFS clones/compression can change
 physical disk use, so do not sum the rows or call them measured free space.
 `check:bundle` enforces shipping media and complete renderer budgets as well as

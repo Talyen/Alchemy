@@ -8,6 +8,7 @@ import {
   type BattleCard,
   type BattleCardEffect,
 } from "@/lib/game-data";
+import { BLEED_STATUS_MULTIPLIER } from "../game-constants";
 import { gainMana } from "./resource-state";
 import { createPlayerResourceResolver } from "./player-resource-resolution";
 import { createCardUtilityHandlers } from "./card-utility-resolution";
@@ -26,7 +27,13 @@ import {
   REACTION_DETONATIONS,
 } from "./elemental-reactions";
 import { projectEnemyDotDamage } from "./dot-resolve";
-import { addPlayerStatus, getPlayerCleanseTargets, setEnemyStatus, setPlayerStatus } from "./status-state";
+import {
+  addEnemyStatus,
+  addPlayerStatus,
+  getPlayerCleanseTargets,
+  setEnemyStatus,
+  setPlayerStatus,
+} from "./status-state";
 import { dealSelfDamage } from "./status-helpers";
 import { FLAG_DEFINITIONS } from "./combat-flags";
 import type { BattleSnapshot, BattleState } from "./types";
@@ -35,13 +42,15 @@ type DamageEffect = Extract<BattleCardEffect, { kind: "damage" }>;
 interface Projection {
   state: BattleState;
   score: number;
+  /** Damage from native detonations and converting a cleansed status into a hit. */
+  cardPayoff: number;
   probability: number;
 }
 function unexpectedScoringRoll(): never {
   throw new Error("Reaction scoring must not roll randomness");
 }
 
-function projectHit(path: Projection, card: BattleCard, effect: DamageEffect): Projection {
+function projectHit(path: Projection, card: BattleCard, effect: DamageEffect, fromCleanse = false): Projection {
   const before = path.state;
   if (before.enemyHealth <= 0 || before.playerHealth <= 0) return path;
   const selected = resolveConditionalCardDamage(
@@ -78,7 +87,9 @@ function projectHit(path: Projection, card: BattleCard, effect: DamageEffect): P
   let state = { ...resolved.nextState, enemyHealth: candidate.enemyHealth - healthDamage };
   // Project certain direct status additions, never chance riders or CC procs.
   const stat = consumed.packet.damageType;
-  if ((stat === "burn" || stat === "poison" || stat === "bleed") && healthDamage > 0) {
+  if (stat === "bleed" && healthDamage > 0) {
+    state = addEnemyStatus(state, "bleed", resolved.modifiedDamage * BLEED_STATUS_MULTIPLIER);
+  } else if ((stat === "burn" || stat === "poison") && healthDamage > 0) {
     state = {
       ...state,
       enemyStatuses: {
@@ -87,6 +98,7 @@ function projectHit(path: Projection, card: BattleCard, effect: DamageEffect): P
       },
     };
   }
+  const beforeDetonation = state.enemyHealth;
   if (selected.detonateAllBurn) {
     const detonated = projectEnemyDotDamage(state, "burn");
     state = { ...setEnemyStatus(state, "burn", 0), enemyHealth: Math.max(0, state.enemyHealth - detonated) };
@@ -95,6 +107,7 @@ function projectHit(path: Projection, card: BattleCard, effect: DamageEffect): P
     const detonated = projectEnemyDotDamage(state, "bleed");
     state = { ...setEnemyStatus(state, "bleed", 0), enemyHealth: Math.max(0, state.enemyHealth - detonated) };
   }
+  const cardPayoff = beforeDetonation - state.enemyHealth + (fromCleanse ? healthDamage : 0);
   const payoff = getAttackReactionPayoff(before, state, consumed.packet.damageType, healthDamage, shatter);
   let score = shatter ? before.enemyMitigation.block : 0;
   if (payoff && state.enemyHealth > 0) {
@@ -108,7 +121,7 @@ function projectHit(path: Projection, card: BattleCard, effect: DamageEffect): P
       enemyHealth: Math.max(0, state.enemyHealth - damage),
     };
   }
-  return { ...path, state, score: path.score + score };
+  return { ...path, state, score: path.score + score, cardPayoff: path.cardPayoff + cardPayoff };
 }
 
 /** Random-type cards can have many equivalent paths; merge them before the next effect. */
@@ -148,6 +161,7 @@ function mergeProjections(paths: Projection[]): Projection[] {
         ...prior,
         probability,
         score: (prior.score * prior.probability + path.score * path.probability) / probability,
+        cardPayoff: (prior.cardPayoff * prior.probability + path.cardPayoff * path.probability) / probability,
       });
     }
   }
@@ -254,12 +268,17 @@ function projectEffects(
             { manaAtStart },
           );
           return [
-            projectHit({ ...path, state: cleansedState }, card, {
-              kind: "damage",
-              damageType: effect.damageType,
-              amount: stacks,
-              ...(effect.lifesteal ? { lifesteal: true } : {}),
-            }),
+            projectHit(
+              { ...path, state: cleansedState },
+              card,
+              {
+                kind: "damage",
+                damageType: effect.damageType,
+                amount: stacks,
+                ...(effect.lifesteal ? { lifesteal: true } : {}),
+              },
+              true,
+            ),
           ];
         }
         if (effect.kind === "multiply-enemy-status") {
@@ -356,24 +375,35 @@ function projectEffects(
   return paths;
 }
 
-export function scoreAvailableReactions(
+export function scoreProjectedPayoffs(
   card: BattleCard,
   snapshot: BattleSnapshot,
+  include: "reactions" | "card" | "both",
   manaAtStart = snapshot.mana,
   manaAfterPayment = snapshot.mana,
 ): number {
   // Projections can add status stacks, but only natural ticks and crowd-control
   // procs earn reaction damage. Neither occurs during this scoring projection.
   const { reactions } = snapshot;
-  if (
+  const noReactions =
     reactions.shatterDamage === 0 &&
     reactions.frostfireDamage === 0 &&
     reactions.ruptureDamage === 0 &&
     reactions.naturalBurnDamage === 0 &&
     reactions.naturalPoisonDamage === 0 &&
-    reactions.naturalBleedDamage === 0
-  )
-    return 0;
+    reactions.naturalBleedDamage === 0;
+  if (include === "card" || noReactions) {
+    if (
+      include === "reactions" ||
+      !visitBattleCardEffects(
+        card.effects,
+        (effect) =>
+          effect.kind === "cleanse-player-status-to-damage" ||
+          (effect.kind === "damage" && (effect.detonateAllBleed === true || effect.detonateAllBurn === true)),
+      )
+    )
+      return 0;
+  }
   // Only hits can earn a reaction payoff; utility keeps its separate nominal score.
   if (!visitBattleCardEffects(card.effects, (effect) => isAttackEffect(effect) || effect.kind === "companion-action"))
     return 0;
@@ -384,9 +414,26 @@ export function scoreAvailableReactions(
     flags: playTwice ? { ...snapshot.flags, playNextCardTwice: false } : snapshot.flags,
     rng: unexpectedScoringRoll,
   };
-  let paths = projectEffects([{ state: initial, score: 0, probability: 1 }], card, card.effects, manaAtStart);
+  let paths = projectEffects(
+    [{ state: initial, score: 0, cardPayoff: 0, probability: 1 }],
+    card,
+    card.effects,
+    manaAtStart,
+  );
+  const cardPayoff =
+    include === "reactions" ? 0 : paths.reduce((sum, path) => sum + path.probability * path.cardPayoff, 0);
+  if (include === "card") return cardPayoff;
   if (playTwice) {
     paths = projectEffects(paths, { ...card, consume: false }, card.effects, manaAtStart);
   }
-  return paths.reduce((sum, path) => sum + path.score * path.probability, 0);
+  return paths.reduce((sum, path) => sum + path.probability * path.score, cardPayoff);
+}
+
+export function scoreAvailableReactions(
+  card: BattleCard,
+  state: BattleSnapshot,
+  manaAtStart = state.mana,
+  manaAfterPayment = state.mana,
+): number {
+  return scoreProjectedPayoffs(card, state, "reactions", manaAtStart, manaAfterPayment);
 }

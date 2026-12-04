@@ -173,17 +173,25 @@ export function carryCardDescriptionMarks(previous: CardDescription, description
   }));
 }
 
-export function renderCardDescription(effects: readonly BattleCardEffect[], description: CardDescription) {
-  const magnitudes: RenderedCardMagnitude[] = [];
+type MessagePart = Parameters<typeof buildDescriptionMessage>[0][number];
+
+interface DescriptionDetails {
+  magnitudes: RenderedCardMagnitude[];
+  localizedParts: Array<Array<string | MessagePart>>;
+}
+
+function collectDescriptionLines(
+  effects: readonly BattleCardEffect[],
+  description: CardDescription,
+  details?: DescriptionDetails,
+): string[] {
   const identities = new Map<string, CardMagnitude>();
-  type MessagePart = Parameters<typeof buildDescriptionMessage>[0][number];
-  const localizedParts: Array<Array<string | MessagePart>> = [];
-  const descriptionLines = description.map(({ parts }, lineIndex) => {
-    const messageParts: Array<string | MessagePart> = [];
+  return description.map(({ parts }, lineIndex) => {
+    const messageParts: Array<string | MessagePart> | undefined = details ? [] : undefined;
     let line = "";
     for (const part of parts) {
       if (typeof part === "string") {
-        messageParts.push(part);
+        messageParts?.push(part);
         line += part;
         continue;
       }
@@ -195,13 +203,27 @@ export function renderCardDescription(effects: readonly BattleCardEffect[], desc
         throw new Error("Card magnitude identity references different effect fields");
       identities.set(part.id, part);
       const text = formatMagnitude(value, part.format);
-      messageParts.push({ text, magnitudeId: part.id });
-      magnitudes.push({ id: part.id, magnitude: part, value, lineIndex });
+      messageParts?.push({ text, magnitudeId: part.id });
+      details?.magnitudes.push({ id: part.id, magnitude: part, value, lineIndex });
       line += text;
     }
-    localizedParts.push(messageParts);
+    if (messageParts) details?.localizedParts.push(messageParts);
     return line;
   });
+}
+
+/** Render and validate the same bindings when only plain text is needed. */
+export function renderCardDescriptionLines(
+  effects: readonly BattleCardEffect[],
+  description: CardDescription,
+): string[] {
+  return collectDescriptionLines(effects, description);
+}
+
+export function renderCardDescription(effects: readonly BattleCardEffect[], description: CardDescription) {
+  const magnitudes: RenderedCardMagnitude[] = [];
+  const localizedParts: DescriptionDetails["localizedParts"] = [];
+  const descriptionLines = collectDescriptionLines(effects, description, { magnitudes, localizedParts });
   let localizedLines: Array<ReturnType<typeof buildDescriptionMessage>> | undefined;
   return {
     descriptionLines,
@@ -215,11 +237,11 @@ export function renderCardDescription(effects: readonly BattleCardEffect[], desc
 }
 
 export function withCardDescription(card: BattleCard, description: CardDescription): BattleCard {
-  const rendered = renderCardDescription(card.effects, description);
+  const descriptionLines = renderCardDescriptionLines(card.effects, description);
   return {
     ...card,
     description: mapCardDescriptionReferences(description, (reference) => reference),
-    descriptionLines: rendered.descriptionLines,
+    descriptionLines,
   };
 }
 

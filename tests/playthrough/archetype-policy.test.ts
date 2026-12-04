@@ -1,7 +1,7 @@
 import { makeTestCard } from "../fixtures/cards";
 import { describe, expect, it } from "vitest";
 import { cardById, type BattleCard } from "@/lib/game-data";
-import { scoreArchetypeCard, scoreStrategyCard, scoreStrategyKeyword } from "@/app/playthrough/archetype-policy";
+import { createStrategyScorer } from "@/app/playthrough/archetype-policy";
 import { scoreStarterDraftCard } from "@/app/playthrough/draft-policy";
 
 function card(id: string, tags: BattleCard["tags"]): BattleCard {
@@ -13,9 +13,8 @@ describe("adaptive archetype policy", () => {
     const poison = card("poison", ["poison"]);
     const burn = card("burn", ["burn"]);
 
-    expect(scoreArchetypeCard("wildcard", poison, [poison])).toBeGreaterThan(
-      scoreArchetypeCard("wildcard", burn, [poison]),
-    );
+    const scorer = createStrategyScorer("archetype", "wildcard", [poison]);
+    expect(scorer.card(poison)).toBeGreaterThan(scorer.card(burn));
   });
 
   it("uses immediate utility while Wildcard has no established deck profile", () => {
@@ -23,9 +22,8 @@ describe("adaptive archetype policy", () => {
     const directDamage = card("direct-damage", []);
     directDamage.effects = [{ kind: "damage", damageType: "physical", amount: 10 }];
 
-    expect(scoreArchetypeCard("wildcard", directDamage, [])).toBeGreaterThan(
-      scoreArchetypeCard("wildcard", lowUtility, []),
-    );
+    const scorer = createStrategyScorer("archetype", "wildcard", []);
+    expect(scorer.card(directDamage)).toBeGreaterThan(scorer.card(lowUtility));
   });
 
   it("avoids exhausting a blank-slate deck with consumables", () => {
@@ -33,20 +31,18 @@ describe("adaptive archetype policy", () => {
     const consumable = card("consumable", []);
     consumable.consume = true;
 
-    expect(scoreArchetypeCard("wildcard", reusable, [])).toBeGreaterThan(
-      scoreArchetypeCard("wildcard", consumable, []),
-    );
+    const scorer = createStrategyScorer("archetype", "wildcard", []);
+    expect(scorer.card(reusable)).toBeGreaterThan(scorer.card(consumable));
   });
 
   it("preserves hero affinity while adding deck-conditioned scoring", () => {
     const block = card("block", ["block"]);
     const burn = card("burn", ["burn"]);
 
-    expect(scoreArchetypeCard("knight", block, [])).toBeGreaterThan(scoreArchetypeCard("knight", burn, []));
-    expect(scoreStrategyCard("minimalist", "knight", block, [burn])).toBe(1);
-    expect(scoreStrategyKeyword("archetype", "knight", "block", [])).toBeGreaterThan(
-      scoreStrategyKeyword("archetype", "knight", "burn", []),
-    );
+    const scorer = createStrategyScorer("archetype", "knight", []);
+    expect(scorer.card(block)).toBeGreaterThan(scorer.card(burn));
+    expect(createStrategyScorer("minimalist", "knight", [burn]).card(block)).toBe(1);
+    expect(scorer.keyword("block")).toBeGreaterThan(scorer.keyword("burn"));
   });
 });
 
@@ -68,7 +64,7 @@ describe("Wildcard starter deck roles", () => {
     const deck = [cardById["wolf-companion"]!, cardById["pack-tactics"]!];
     const offers = [cardById["fox-companion"]!, cardById["venom-arrow"]!, cardById["gamblers-shot"]!];
     const before = JSON.stringify({ deck, offers });
-    const legacy = offers.map((entry) => scoreStrategyCard("archetype", "wildcard", entry, deck));
+    const legacy = offers.map(createStrategyScorer("archetype", "wildcard", deck).card);
     expect(legacy[0]).toBeGreaterThan(Math.max(legacy[1]!, legacy[2]!));
     const scores = offers.map((entry) => scoreStarterDraftCard("archetype", "wildcard", entry, deck));
     expect(scores[1]).toBeGreaterThan(scores[0]!);
@@ -82,9 +78,8 @@ describe("Wildcard starter deck roles", () => {
     );
     const gold = cardById["golden-retriever-companion"]!;
     const damage = cardById["phoenix-companion"]!;
-    expect(scoreStrategyCard("archetype", "wildcard", gold, deck)).toBe(
-      scoreStrategyCard("archetype", "wildcard", damage, deck),
-    );
+    const scorer = createStrategyScorer("archetype", "wildcard", deck);
+    expect(scorer.card(gold)).toBe(scorer.card(damage));
     expect(scoreStarterDraftCard("archetype", "wildcard", damage, deck)).toBeGreaterThan(
       scoreStarterDraftCard("archetype", "wildcard", gold, deck),
     );
@@ -95,10 +90,10 @@ describe("Wildcard starter deck roles", () => {
     for (const entry of [cardById["fox-companion"]!, cardById["concussive-shot"]!]) {
       for (const policy of ["random", "minimalist"] as const)
         expect(scoreStarterDraftCard(policy, "wildcard", entry, deck)).toBe(
-          scoreStrategyCard(policy, "wildcard", entry, deck),
+          createStrategyScorer(policy, "wildcard", deck).card(entry),
         );
       expect(scoreStarterDraftCard("archetype", "ranger", entry, deck)).toBe(
-        scoreStrategyCard("archetype", "ranger", entry, deck),
+        createStrategyScorer("archetype", "ranger", deck).card(entry),
       );
     }
   });

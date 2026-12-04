@@ -19,6 +19,62 @@ function readyBattle(patch: Parameters<typeof patchBattleState>[0]) {
 }
 
 describe("autoplay effect regressions", () => {
+  it("counts Bleed from Hemorrhage itself when choosing a detonation", () => {
+    const state = readyBattle({ hand: [cardById.stab!, cardById.hemorrhage!] });
+    expect(playBattleCardResolved(state, "hemorrhage", 1).state.enemyHealth).toBe(96);
+    expect(findBestPlayableHandCard(state)?.card.id).toBe("hemorrhage");
+  });
+
+  it("counts Exorcism's own Burn before the Holy hit", () => {
+    const state = readyBattle({
+      playerStatuses: { forge: 8 },
+      talentEffects: { forgeHolyDamagePercent: 25 },
+      hand: [cardById.exorcism!, cardById["fire-arrow"]!],
+    });
+    expect(playBattleCardResolved(state, "exorcism", 0).state.enemyHealth).toBe(97);
+    expect(findBestPlayableHandCard(state)?.card.id).toBe("exorcism");
+  });
+
+  it("does not rely on Shield Bash for protection when it spends more Block than it grants", () => {
+    const state = readyBattle({
+      playerHealth: 8,
+      playerStatuses: { block: 16 },
+      hand: [cardById["shield-bash"]!, cardById.block!],
+    });
+    expect(playBattleCardResolved(state, "shield-bash", 0).state.playerStatuses.block).toBe(9);
+    expect(findBestPlayableHandCard(state)?.card.id).toBe("block");
+  });
+
+  it("prefers a guaranteed Dodge over Feint when both are the only defenses and the draw pile is empty", () => {
+    const state = readyBattle({ playerHealth: 2, hand: [cardById.feint!, cardById.decoy!], deck: [], discard: [] });
+    expect(playBattleCardResolved(state, "decoy", 1).state.flags.dodgeNextAttack).toBe(true);
+    expect(findBestPlayableHandCard(state)?.card.id).toBe("decoy");
+  });
+
+  it("includes Distillation when choosing a healing Potion", () => {
+    const potion = cardById["health-potion"]!;
+    const state = readyBattle({
+      playerHealth: 20,
+      talentEffects: { potionPotency: 1.1 },
+      hand: [makeDamageCard("physical", 8), potion],
+    });
+    expect(playBattleCardResolved(state, potion.id, 1).state.playerHealth).toBe(29);
+    expect(findBestPlayableHandCard(state)?.card.id).toBe(potion.id);
+  });
+
+  it("includes the Deep Wounds room bonus in a prepared Rupture", () => {
+    const card = cardById["serrated-arrowhead"]!;
+    const state = readyBattle({
+      encounterBenefits: ["deep-wounds"],
+      enemyStatuses: { bleed: 10 },
+      enemyCC: { stunSkipTurns: 1 },
+      reactions: { naturalBleedDamage: 10, ruptureDamage: 2 },
+      hand: [makeDamageCard("physical", 17), card],
+    });
+    expect(playBattleCardResolved(state, card.id, 1).state.enemyHealth).toBe(82);
+    expect(findBestPlayableHandCard(state)?.card.id).toBe(card.id);
+  });
+
   it("preserves a large Block stack with Stand Firm at low Health", () => {
     const state = readyBattle({
       playerHealth: 10,

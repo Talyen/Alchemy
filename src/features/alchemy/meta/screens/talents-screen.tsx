@@ -1,6 +1,6 @@
 import { useGameTranslation } from "@/components/use-game-translation";
 
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { RotateCcw } from "lucide-react";
 
 import {
@@ -31,6 +31,12 @@ import { useCaptureEscapeCancel } from "../../shared/ui/dialogs/use-modal-escape
 
 const TALENT_PANE_CLASS = "col-start-1 row-start-1 flex w-full flex-col items-center";
 
+const EMPTY_UNLOCKED_IDS: string[] = [];
+
+function handleUnlockTalentBegin() {
+  playUISound("talentUnlock");
+}
+
 export function TalentsScreen({
   talentXP,
   unlockedTalents,
@@ -51,24 +57,34 @@ export function TalentsScreen({
   const [hoveredOverviewKeyword, setHoveredOverviewKeyword] = useState<KeywordId | null>(null);
   const [hoveredTalent, setHoveredTalent] = useState<TalentDefinition | null>(null);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
-  const keywordIds = getTalentTreeKeywordIds();
-  const hasAllocatedTalents = Object.values(unlockedTalents).some((talents) => (talents?.length ?? 0) > 0);
-  const unspentPointsByKeyword = new Map(
-    keywordIds.map((keywordId) => [
-      keywordId,
-      countUnspentTalentPoints(
-        computeTalentPoints(talentXP[keywordId] ?? 0),
-        unlockedTalents[keywordId]?.length ?? 0,
-        countImplementedTalents(keywordId),
+  const [keywordIds] = useState(getTalentTreeKeywordIds);
+  const hasAllocatedTalents = useMemo(
+    () => Object.values(unlockedTalents).some((talents) => (talents?.length ?? 0) > 0),
+    [unlockedTalents],
+  );
+  const unspentPointsByKeyword = useMemo(
+    () =>
+      new Map(
+        keywordIds.map((keywordId) => [
+          keywordId,
+          countUnspentTalentPoints(
+            computeTalentPoints(talentXP[keywordId] ?? 0),
+            unlockedTalents[keywordId]?.length ?? 0,
+            countImplementedTalents(keywordId),
+          ),
+        ]),
       ),
-    ]),
+    [keywordIds, talentXP, unlockedTalents],
   );
   const selectedKeywordDef = selectedKeyword ? keywordDefinitions[selectedKeyword] : undefined;
   // Keep both panes in the grid so its height cannot change during navigation.
   const treeKeyword = selectedKeyword ?? "block";
-  const unlockedIds = unlockedTalents[treeKeyword] ?? [];
-  const allTalentsForKeyword = getTalentsForKeyword(treeKeyword);
-  const allocatableIds = new Set(getAllocatableTalentChoices(treeKeyword, unlockedIds).map((talent) => talent.id));
+  const unlockedIds = unlockedTalents[treeKeyword] ?? EMPTY_UNLOCKED_IDS;
+  const allTalentsForKeyword = useMemo(() => getTalentsForKeyword(treeKeyword), [treeKeyword]);
+  const allocatableIds = useMemo(
+    () => new Set(getAllocatableTalentChoices(treeKeyword, unlockedIds).map((talent) => talent.id)),
+    [treeKeyword, unlockedIds],
+  );
   const unspentPoints = selectedKeyword ? (unspentPointsByKeyword.get(selectedKeyword) ?? 0) : 0;
   const plasmaKeywordIds =
     selectedKeyword === null
@@ -80,15 +96,17 @@ export function TalentsScreen({
         : null;
   usePlasmaInteraction(plasmaKeywordIds ? getPlasmaColorPair(plasmaKeywordIds) : null, plasmaKeywordIds !== null);
 
-  function handleUnlockTalent(talentId: string) {
-    if (selectedKeyword) {
-      onUnlockTalent(selectedKeyword, talentId);
-    }
-  }
+  const handleSelectKeyword = useCallback((keyword: KeywordId) => {
+    setHoveredOverviewKeyword(null);
+    setSelectedKeyword(keyword);
+  }, []);
 
-  function handleUnlockTalentBegin() {
-    playUISound("talentUnlock");
-  }
+  const handleUnlockTalent = useCallback(
+    (talentId: string) => {
+      if (selectedKeyword) onUnlockTalent(selectedKeyword, talentId);
+    },
+    [selectedKeyword, onUnlockTalent],
+  );
 
   function handleReset() {
     onResetTalents();
@@ -132,10 +150,7 @@ export function TalentsScreen({
           <TalentOverviewGrid
             keywordIds={keywordIds}
             unspentPointsByKeyword={unspentPointsByKeyword}
-            onSelectKeyword={(kw) => {
-              setHoveredOverviewKeyword(null);
-              setSelectedKeyword(kw);
-            }}
+            onSelectKeyword={handleSelectKeyword}
             onHoverKeyword={setHoveredOverviewKeyword}
           />
         </div>

@@ -2,8 +2,8 @@ import { normalizeUnlockedTalents } from "./compute";
 import type { KeywordId } from "../types";
 import { countImplementedTalents, getAllocatableTalentChoices, getTalentTreeKeywordView } from "./choices";
 import { computeTalentPoints, countUnspentTalentPoints, type TalentXP } from "./progression";
-import { getTalentById } from "./talent-pool-definitions";
-import type { UnlockedTalents } from "./types";
+import { getTalentById, talentPool } from "./talent-pool-definitions";
+import type { TalentDefinition, UnlockedTalents } from "./types";
 
 export type UnlockTalentFailureReason =
   | "unknown-talent"
@@ -14,15 +14,31 @@ export type UnlockTalentFailureReason =
 
 export type UnlockTalentResult = { ok: true } | { ok: false; reason: UnlockTalentFailureReason };
 
+function* treesWithUnspentPoints(talentXP: TalentXP, unlockedTalents: UnlockedTalents) {
+  let normalized: UnlockedTalents | undefined;
+  for (const keywordId of getTalentTreeKeywordView()) {
+    const points = computeTalentPoints(talentXP[keywordId] ?? 0);
+    if (!points) continue;
+    const unlockedIds = unlockedTalents[keywordId]?.length
+      ? ((normalized ??= normalizeUnlockedTalents(unlockedTalents))[keywordId] ?? [])
+      : [];
+    if (countUnspentTalentPoints(points, unlockedIds.length, countImplementedTalents(keywordId)) > 0)
+      yield { keywordId, unlockedIds };
+  }
+}
+
 /** A menu/indicator predicate; spending a point still goes through canUnlockTalent. */
 export function hasUnspentTalentPoint(talentXP: TalentXP, unlockedTalents: UnlockedTalents): boolean {
-  let normalized: UnlockedTalents | undefined;
-  return getTalentTreeKeywordView().some((keywordId) => {
-    const points = computeTalentPoints(talentXP[keywordId] ?? 0);
-    if (points === 0) return false;
-    normalized ??= normalizeUnlockedTalents(unlockedTalents);
-    return countUnspentTalentPoints(points, normalized[keywordId]?.length ?? 0, countImplementedTalents(keywordId)) > 0;
-  });
+  return !treesWithUnspentPoints(talentXP, unlockedTalents).next().done;
+}
+
+export function getUnlockableTalents(talentXP: TalentXP, unlockedTalents: UnlockedTalents): TalentDefinition[] {
+  const eligible = new Set<TalentDefinition>();
+  for (const { keywordId, unlockedIds } of treesWithUnspentPoints(talentXP, unlockedTalents)) {
+    for (const talent of getAllocatableTalentChoices(keywordId, unlockedIds)) eligible.add(talent);
+  }
+  // Seeded choices use catalog order, which can differ from the tree overview.
+  return eligible.size ? talentPool.filter((talent) => eligible.has(talent)) : [];
 }
 
 function canUnlockNormalizedTalent(

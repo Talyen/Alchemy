@@ -85,16 +85,20 @@ export function orderTypesForPositions(
     improved = false;
     for (let index = 0; index < slots.length; index += 1) {
       const first = slots[index]!;
+      let firstConflicts = conflictsAt(first);
       for (let next = index + 1; next < slots.length; next += 1) {
         const second = slots[next]!;
         if (seated[first] === seated[second]) continue;
         const firstType = seated[first];
         const secondType = seated[second];
         if (firstType === undefined || secondType === undefined) continue;
-        const before = conflictsAt(first) + conflictsAt(second);
+        const before = firstConflicts + conflictsAt(second);
+        if (before === 0) continue;
         seated[first] = secondType;
         seated[second] = firstType;
-        if (conflictsAt(first) + conflictsAt(second) < before) {
+        const swappedFirstConflicts = conflictsAt(first);
+        if (swappedFirstConflicts + conflictsAt(second) < before) {
+          firstConflicts = swappedFirstConflicts;
           improved = true;
         } else {
           seated[first] = firstType;
