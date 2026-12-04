@@ -48,7 +48,10 @@ describe("encounter enemy descriptions", () => {
       {
         kind: "chance",
         probability: 0.5,
-        successEffects: [cardEffect.playerStatus("block", 4), cardEffect.heal(4)],
+        successEffects: [
+          { kind: "player-status", status: "block", amount: 4 },
+          { kind: "heal", amount: 4 },
+        ],
         failureEffects: [
           { kind: "remove-enemy-armor", amount: 4 },
           { kind: "multiply-enemy-status", status: "freeze", factor: 2 },
