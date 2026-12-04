@@ -1,3 +1,10 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { temporaryDirectories } from "../../helpers/script-fixtures";
+import { balanceReportFiles, writeReportFiles } from "../../../scripts/lib/balance-report-runner.mjs";
+import { evaluateBalanceFindings } from "@/lib/balance/findings";
+import { renderBalanceFindingsHtml, renderBalanceFindingsJson } from "@/lib/balance/findings-render";
 import { describe, expect, it } from "vitest";
 import { renderBalanceReportHtml } from "@/lib/balance/report-html";
 import { renderBalanceReportJson } from "@/lib/balance/report-json";
@@ -97,6 +104,37 @@ describe("report rendering and methodology", () => {
     ],
     anomalyMetrics: [{ field: "maxPlayerBurn", values: { early: 50, mid: 120, late: 250 } }],
   };
+
+  const temporaryDirectory = temporaryDirectories();
+
+  it.each(["standard", "checkpoint"])("links the rendered %s findings and matrix to each other", (layout) => {
+    const dir = temporaryDirectory("alchemy-report-links-");
+    const matrixDir = layout === "standard" ? join(dir, "balance-full") : dir;
+    const findings = evaluateBalanceFindings(model, options);
+    const renderers = {
+      renderBalanceReportHtml,
+      renderBalanceReportJson,
+      renderBalanceFindingsHtml,
+      renderBalanceFindingsJson,
+    };
+    writeReportFiles(balanceReportFiles(renderers, model, findings, { ...options, mode: "full" }, dir, matrixDir));
+
+    for (const [from, to] of [
+      [join(dir, "balance-findings.html"), join(matrixDir, "matrix.html")],
+      [join(matrixDir, "matrix.html"), join(dir, "balance-findings.html")],
+    ] as const) {
+      const href = readFileSync(from, "utf8").match(/<a href="([^"]+)"/u)?.[1];
+      expect(href).toBeDefined();
+      expect(new URL(href!, pathToFileURL(from)).href).toBe(pathToFileURL(to).href);
+    }
+    const notice = (file: string) => JSON.parse(readFileSync(file, "utf8")).agentNotice;
+    expect(notice(join(dir, "balance-findings.json"))).toContain(
+      layout === "standard" ? "balance-full/matrix.json" : "Use matrix.json",
+    );
+    expect(notice(join(matrixDir, "matrix.json"))).toContain(
+      layout === "standard" ? "../balance-findings.json" : "See balance-findings.json",
+    );
+  });
 
   it("keeps distinct tier measurements under matching headers in every rate table", () => {
     const rates = {

@@ -156,9 +156,9 @@ export function createCanvasLifecycle({
     const currentDpr = typeof devicePixelRatio !== "undefined" ? devicePixelRatio : 1;
     if (!ro || currentDpr !== lastDpr) {
       resize();
+      // Resize callbacks may dispose this lifetime or deactivate its owner.
+      if (isPaused()) return;
     }
-    // Resize callbacks may dispose this lifetime or deactivate its owner.
-    if (isPaused()) return;
     if (lifecycle.logicalWidth === 0 || lifecycle.logicalHeight === 0) {
       // Without an observer, keep checking layout until the mount becomes visible.
       lastTime = now;

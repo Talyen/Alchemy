@@ -139,14 +139,15 @@ function resolveEnemyTurn(
   // Status ticks can trigger control; choose the action only after ticking once.
   const skipped = skippedAtStart || isCcControlled(enemyTurnStartState.enemyCC);
   const result = resolveEnemyPostTickResolution(enemyTurnStartState, enemyResolutionCombatTexts, skipped);
+  let expired = result.state;
+  if (state.pendingTurnStartEffects.length && expired.pendingTurnStartEffects.length) {
+    const kept = expired.pendingTurnStartEffects.filter(
+      (pulse) => pulse.trigger !== "enemy-attack" || !state.pendingTurnStartEffects.includes(pulse),
+    );
+    if (kept.length !== expired.pendingTurnStartEffects.length) expired = { ...expired, pendingTurnStartEffects: kept };
+  }
   // Playback consumes the phase batches, so next-turn rewards must also join
   // the final phase rather than existing only in the combined engine result.
-  const expired = {
-    ...result.state,
-    pendingTurnStartEffects: result.state.pendingTurnStartEffects.filter(
-      (pulse) => pulse.trigger !== "enemy-attack" || !state.pendingTurnStartEffects.includes(pulse),
-    ),
-  };
   const finalized = finalizePlayerTurn(expired, enemyResolutionCombatTexts, {
     manaAtTurnEnd,
     maxManaAtTurnEnd,
@@ -241,38 +242,39 @@ function snapshotTurn(turn: EndPlayerTurnResolution): EndPlayerTurnResolution<Ba
 export function resolveTurnSequence(
   snapshot: BattleSnapshot,
   context: BattleResolutionContext,
-  options?: { maxTurns: number },
-): ResolvedBattleTurn {
+  maxTurns = Infinity,
+  frames?: BattleTurnFrame[],
+): { state: BattleSnapshot; turns: number } {
   let state: BattleState = { ...snapshot, ...context };
-  const frames: BattleTurnFrame[] = [];
+  let turns = 0;
   // Balance fights have a round budget, including forced skips. Live commands
   // omit it and continue until player input is possible or combat ends.
-  while (getBattleOutcome(state) === null && frames.length < (options?.maxTurns ?? Infinity)) {
-    const before = battleSnapshot(state);
-    const { hooks: turnHooks, events: turnEvents } = createBattleEventRecorder(context);
-    const turn = endPlayerTurn({ ...state, ...turnHooks });
+  while (getBattleOutcome(state) === null && turns < maxTurns) {
+    const before = state;
+    const turnRecorder = frames && createBattleEventRecorder(context);
+    const turn = endPlayerTurn(turnRecorder ? { ...state, ...turnRecorder.hooks } : state);
+    turns++;
     state = turn.state;
     let companion: BattleTurnFrame["companion"] = null;
     if (!turn.playerTurnSkipped && getBattleOutcome(state) === null && state.activeCompanion) {
       const id = state.activeCompanion.id;
       const texts: CombatTextEvent[] = [];
-      const { hooks, events } = createBattleEventRecorder(context);
-      state = processCompanionTurnStart({ ...state, ...hooks }, texts);
-      companion = {
-        id,
-        texts,
-        state: battleSnapshot(state),
-        actions: events.companionActions,
-        drawnCardUids: events.drawnCardUids,
-      };
+      const recorder = frames && createBattleEventRecorder(context);
+      state = processCompanionTurnStart(recorder ? { ...state, ...recorder.hooks } : state, texts);
+      if (recorder) {
+        companion = {
+          id,
+          texts,
+          state: battleSnapshot(state),
+          actions: recorder.events.companionActions,
+          drawnCardUids: recorder.events.drawnCardUids,
+        };
+      }
     }
-    frames.push({
-      before,
-      turn: snapshotTurn(turn),
-      companion,
-      ...turnEvents,
-    });
+    if (frames && turnRecorder) {
+      frames.push({ before: battleSnapshot(before), turn: snapshotTurn(turn), companion, ...turnRecorder.events });
+    }
     if (!turn.playerTurnSkipped || state.wishOptions) break;
   }
-  return { state: battleSnapshot(state), frames };
+  return { state: battleSnapshot(state), turns };
 }

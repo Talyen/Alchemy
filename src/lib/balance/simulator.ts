@@ -166,17 +166,22 @@ function runSimTurn(
   if (tracking.anomalies) sampleAnomalies(state, [], tracking.anomalies);
   if (getBattleOutcome(state) !== null) return { state, turns: 1 };
 
-  const action = resolveBattleAction(state, { kind: "end-turn", maxTurns: remainingTurns }, { rng: combatRng });
+  const endTurn = { kind: "end-turn" as const, maxTurns: remainingTurns };
+  const context = { rng: combatRng };
+  if (!tracking.anomalies) {
+    const action = resolveBattleAction(state, endTurn, context, "summary");
+    if (action.kind === "rejected") throw new Error("Simulation could not complete its turn");
+    return action.resolution;
+  }
+  const action = resolveBattleAction(state, endTurn, context);
   if (action.kind === "rejected" || action.action !== "end-turn")
     throw new Error("Simulation could not complete its turn");
   const resolution = action.resolution;
-  if (tracking.anomalies) {
-    for (const frame of resolution.frames) {
-      if (frame.turn.kind !== "haste") sampleAnomalies(frame.turn.enemyTurnStartState, [], tracking.anomalies);
-      if (frame.turn.afterAbilityState) sampleAnomalies(frame.turn.afterAbilityState, [], tracking.anomalies);
-      sampleAnomalies(frame.turn.state, frame.turn.combatTexts, tracking.anomalies);
-      if (frame.companion) sampleAnomalies(frame.companion.state, frame.companion.texts, tracking.anomalies);
-    }
+  for (const frame of resolution.frames) {
+    if (frame.turn.kind !== "haste") sampleAnomalies(frame.turn.enemyTurnStartState, [], tracking.anomalies);
+    if (frame.turn.afterAbilityState) sampleAnomalies(frame.turn.afterAbilityState, [], tracking.anomalies);
+    sampleAnomalies(frame.turn.state, frame.turn.combatTexts, tracking.anomalies);
+    if (frame.companion) sampleAnomalies(frame.companion.state, frame.companion.texts, tracking.anomalies);
   }
   return { state: resolution.state, turns: resolution.frames.length };
 }

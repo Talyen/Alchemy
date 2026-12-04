@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isMainModule } from "./lib/is-main-module.mjs";
-import { PLANS_DIR } from "./lib/plan-contract.mjs";
+import { rejectSymlinkedPlanDirectory, PLANS_DIR } from "./lib/plan-contract.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const NAME_PATTERN = /^[A-Za-z0-9._-]+$/u;
@@ -38,16 +38,11 @@ Keep durable rules in their canonical owner. For test selection and task-owned h
 `;
 }
 
-function utcDate(offsetDays = 0) {
-  const date = new Date();
-  date.setUTCDate(date.getUTCDate() + offsetDays);
-  return date.toISOString().slice(0, 10);
-}
-
-export function createPlan(name, now = utcDate(), plansDir = PLANS_DIR) {
+export function createPlan(name, now = new Date().toISOString().slice(0, 10), plansDir = PLANS_DIR) {
   const safeName = safePlanName(name);
   const target = path.join(plansDir, `${safeName}.md`);
   fs.mkdirSync(plansDir, { recursive: true });
+  rejectSymlinkedPlanDirectory(plansDir);
   try {
     fs.writeFileSync(target, planTemplate(safeName, now), { encoding: "utf8", flag: "wx" });
   } catch (error) {

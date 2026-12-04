@@ -7,14 +7,13 @@ async function* pngFrames(stream) {
   const iterator = stream[Symbol.asyncIterator]();
   let chunk = Buffer.alloc(0);
   let offset = 0;
-  const read = async (length) => {
-    const parts = [];
+  const readInto = async (parts, length) => {
     let remaining = length;
     while (remaining > 0) {
       if (offset === chunk.length) {
         const next = await iterator.next();
         if (next.done) {
-          if (remaining === length) return null;
+          if (remaining === length) return false;
           throw new Error("Truncated source PNG");
         }
         chunk = next.value;
@@ -25,22 +24,21 @@ async function* pngFrames(stream) {
       offset += take;
       remaining -= take;
     }
-    return parts.length === 1 ? parts[0] : Buffer.concat(parts, length);
+    return true;
   };
   while (true) {
-    const signature = await read(8);
-    if (!signature) return;
-    const parts = [signature];
+    const parts = [];
+    if (!(await readInto(parts, 8))) return;
     let length = 8;
     while (true) {
-      const header = await read(8);
-      if (!header) throw new Error("Truncated source PNG header");
+      const headerParts = [];
+      if (!(await readInto(headerParts, 8))) throw new Error("Truncated source PNG header");
+      const header = headerParts.length === 1 ? headerParts[0] : Buffer.concat(headerParts, 8);
+      parts.push(header);
       const size = header.readUInt32BE(0);
       length += size + 12;
       if (length > 64 * 1024 * 1024) throw new Error("Oversized source PNG");
-      const payload = await read(size + 4);
-      if (!payload) throw new Error("Truncated source PNG payload");
-      parts.push(header, payload);
+      if (!(await readInto(parts, size + 4))) throw new Error("Truncated source PNG payload");
       if (header.toString("ascii", 4, 8) === "IEND") break;
     }
     yield Buffer.concat(parts, length);

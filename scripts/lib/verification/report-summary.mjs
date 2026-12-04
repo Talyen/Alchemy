@@ -53,9 +53,15 @@ export function formatSummaryMarkdown({
 /** Read-and-parse a JSON report file; null when the file is absent. */
 export function readJsonReport(reportPath) {
   const resolved = path.resolve(reportPath);
-  if (!fs.existsSync(resolved)) return null;
+  let source;
   try {
-    return { resolved, data: JSON.parse(fs.readFileSync(resolved, "utf8")) };
+    source = fs.readFileSync(resolved, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  }
+  try {
+    return { resolved, data: JSON.parse(source) };
   } catch (error) {
     throw new SyntaxError(
       `Invalid JSON in report ${resolved}: ${error instanceof Error ? error.message : String(error)}`,

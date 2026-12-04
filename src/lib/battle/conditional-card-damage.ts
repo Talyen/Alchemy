@@ -8,6 +8,8 @@ export function resolveConditionalCardDamage(
   targetFrozen: boolean,
   targetBleeding: boolean,
 ): DamageEffect {
+  if (!("damageTypeIfTargetFrozen" in effect || "amountIfTargetFrozen" in effect || "bonusIfTargetBleeding" in effect))
+    return effect;
   const { damageTypeIfTargetFrozen, amountIfTargetFrozen, bonusIfTargetBleeding, ...resolved } = effect;
   if (damageTypeIfTargetFrozen && targetFrozen) {
     resolved.damageType = damageTypeIfTargetFrozen;

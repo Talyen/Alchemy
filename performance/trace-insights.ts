@@ -33,13 +33,21 @@ export interface TraceInsight {
   slowFrames: SlowFrameInsight[];
 }
 
+function isTraceEvent(value: unknown): value is TraceEvent {
+  return value !== null && typeof value === "object";
+}
+
 export function summarizeTrace(parsed: unknown, sample: FrameSampleRaw): TraceInsight {
   const raw = Array.isArray(parsed) ? parsed : (parsed as { traceEvents?: unknown } | null)?.traceEvents;
   if (!Array.isArray(raw)) return { status: "unavailable", reason: "Unrecognized trace format", slowFrames: [] };
-  const events = raw.filter((event): event is TraceEvent => event !== null && typeof event === "object");
-  const start = events.find((event) => event.name === "alchemy-perf-window-start" && Number.isFinite(event.ts));
+  const events: unknown[] = raw;
+  const start = events.find(
+    (event): event is TraceEvent =>
+      isTraceEvent(event) && event.name === "alchemy-perf-window-start" && Number.isFinite(event.ts),
+  );
   const end = events.find(
-    (event) =>
+    (event): event is TraceEvent =>
+      isTraceEvent(event) &&
       event.name === "alchemy-perf-window-end" &&
       event.pid === start?.pid &&
       event.tid === start?.tid &&
@@ -56,6 +64,13 @@ export function summarizeTrace(parsed: unknown, sample: FrameSampleRaw): TraceIn
   ) {
     return { status: "unavailable", reason: "Missing measured-window trace markers", slowFrames: [] };
   }
+  const gaps = (sample.frameGaps ?? [])
+    .filter((gap) => Number.isFinite(gap.startTime) && Number.isFinite(gap.duration) && gap.duration > 20)
+    .sort((a, b) => b.duration - a.duration)
+    .slice(0, 20);
+  if (!gaps.length) return { status: "available", slowFrames: [] };
+  const firstFrameStart = Math.min(...gaps.map((gap) => gap.startTime));
+  const lastFrameEnd = Math.max(...gaps.map((gap) => gap.startTime + gap.duration));
   const origin = start.ts;
   const slices: Slice[] = [];
   const stack: TraceEvent[] = [];
@@ -64,10 +79,13 @@ export function summarizeTrace(parsed: unknown, sample: FrameSampleRaw): TraceIn
     const from = Math.max(event.ts, origin);
     const to = Math.min(endUs, end.ts!);
     if (to <= from) return;
+    const sliceStart = (from - origin) / 1000;
+    const sliceEnd = (to - origin) / 1000;
+    if (sliceEnd <= firstFrameStart || sliceStart >= lastFrameEnd) return;
     const data = event.args?.data;
     slices.push({
-      start: (from - origin) / 1000,
-      end: (to - origin) / 1000,
+      start: sliceStart,
+      end: sliceEnd,
       name: event.name ?? "unknown",
       category: classify(event.name ?? "", event.cat ?? ""),
       source: [data?.functionName, data?.url, data?.lineNumber === undefined ? undefined : `line ${data.lineNumber}`]
@@ -76,7 +94,14 @@ export function summarizeTrace(parsed: unknown, sample: FrameSampleRaw): TraceIn
     });
   };
   for (const event of events
-    .filter((event) => event.pid === start.pid && event.tid === start.tid && Number.isFinite(event.ts))
+    .filter(
+      (event): event is TraceEvent =>
+        isTraceEvent(event) &&
+        event.pid === start.pid &&
+        event.tid === start.tid &&
+        Number.isFinite(event.ts) &&
+        (event.ph === "B" || event.ph === "E" || (event.ph === "X" && typeof event.dur === "number")),
+    )
     .sort((a, b) => a.ts! - b.ts!)) {
     if (event.ph === "X" && typeof event.dur === "number") append(event, event.ts! + event.dur);
     else if (event.ph === "B") stack.push(event);
@@ -85,25 +110,21 @@ export function summarizeTrace(parsed: unknown, sample: FrameSampleRaw): TraceIn
       if (begin) append(begin, event.ts!);
     }
   }
-  const slowFrames = (sample.frameGaps ?? [])
-    .filter((gap) => Number.isFinite(gap.startTime) && Number.isFinite(gap.duration) && gap.duration > 20)
-    .sort((a, b) => b.duration - a.duration)
-    .slice(0, 20)
-    .map((gap): SlowFrameInsight => {
-      const from = gap.startTime;
-      const to = from + gap.duration;
-      return {
-        timeMs: from,
-        gapMs: gap.duration,
-        phases: [
-          ...new Set([
-            phaseAtTime(sample.phaseMarks, from),
-            ...sample.phaseMarks.filter((mark) => mark.time > from && mark.time < to).map((mark) => mark.phase),
-          ]),
-        ],
-        ...attributeFrame(slices, from, to, gap.duration),
-      };
-    });
+  const slowFrames = gaps.map((gap): SlowFrameInsight => {
+    const from = gap.startTime;
+    const to = from + gap.duration;
+    return {
+      timeMs: from,
+      gapMs: gap.duration,
+      phases: [
+        ...new Set([
+          phaseAtTime(sample.phaseMarks, from),
+          ...sample.phaseMarks.filter((mark) => mark.time > from && mark.time < to).map((mark) => mark.phase),
+        ]),
+      ],
+      ...attributeFrame(slices, from, to, gap.duration),
+    };
+  });
   return { status: "available", slowFrames };
 }
 

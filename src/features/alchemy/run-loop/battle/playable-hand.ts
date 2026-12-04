@@ -24,53 +24,57 @@ export function handHasAutoplayCard(state: BattleSnapshot): boolean {
   return state.hand.some((card, index) => card && canAutoplayCard(state, card, index, PLAYABLE_HAND_OPTIONS));
 }
 
-/**
- * Greedy autoplay pick: highest effective-damage score wins, with ties going
- * to the leftmost card. At half health or below, the pick is restricted to
- * defensive cards when any are playable (deterministic form of the balance
- * simulator's defensive bias — no RNG draw, so the run stream is untouched).
- */
+/** A preferred card beats an ordinary card. Score only competing cards in the same tier. */
+function bestAutoplayIndex(
+  state: BattleSnapshot,
+  cards: readonly BattleCard[],
+  priorityOf: (card: BattleCard, index: number) => "preferred" | "ordinary" | undefined,
+): number {
+  let bestIndex = -1;
+  let bestPriority: "preferred" | "ordinary" | undefined;
+  let bestScore: number | undefined;
+  for (let index = 0; index < cards.length; index++) {
+    const card = cards[index];
+    if (!card) continue;
+    const priority = priorityOf(card, index);
+    if (!priority || (bestPriority === "preferred" && priority === "ordinary")) continue;
+    if (priority !== bestPriority) {
+      bestIndex = index;
+      bestPriority = priority;
+      bestScore = undefined;
+      continue;
+    }
+    bestScore ??= getEffectiveDamageScore(cards[bestIndex]!, state);
+    const score = getEffectiveDamageScore(card, state);
+    if (score > bestScore) {
+      bestIndex = index;
+      bestScore = score;
+    }
+  }
+  return bestIndex;
+}
+
+/** At half Health or below, prefer defense. Equal scores retain hand order. */
 export function findBestPlayableHandCard(
   state: BattleSnapshot,
   options: CardPlayOptions = PLAYABLE_HAND_OPTIONS,
 ): { card: BattleCard; index: number } | null {
-  let best: { card: BattleCard; index: number } | null = null;
-  let bestScore = -Infinity;
-  let hasDefense = false;
   const seekDefense = state.playerHealth <= state.playerMaxHealth / HALF_DIVISOR;
-  for (let index = 0; index < state.hand.length; index++) {
-    const card = state.hand[index];
-    if (!card) continue;
-    if (!canAutoplayCard(state, card, index, options)) continue;
-    const defensive = seekDefense && getImmediateDefense(card, state) > 0;
-    if (hasDefense && !defensive) continue;
-    const score = getEffectiveDamageScore(card, state);
-    if (!best || (defensive && !hasDefense) || score > bestScore) {
-      best = { card, index };
-      bestScore = score;
-      hasDefense = defensive;
-    }
-  }
-  return best;
+  const index = bestAutoplayIndex(state, state.hand, (card, index) => {
+    if (!canAutoplayCard(state, card, index, options)) return;
+    return seekDefense && getImmediateDefense(card, state) > 0 ? "preferred" : "ordinary";
+  });
+  return index < 0 ? null : { card: state.hand[index]!, index };
 }
 
 /** Prefer safe Wish choices, retaining offer order on equal scores. */
 export function findBestWishChoice(state: BattleSnapshot): BattleCard | null {
-  let best: BattleCard | null = null;
-  let bestScore = -Infinity;
-  let hasSafeChoice = false;
-  for (const card of state.wishOptions ?? []) {
-    if (!card) continue;
-    const safe = !hasPotentialLethalSelfCost(card, state);
-    if (hasSafeChoice && !safe) continue;
-    const score = getEffectiveDamageScore(card, state);
-    if (!best || (safe && !hasSafeChoice) || score > bestScore) {
-      best = card;
-      bestScore = score;
-      hasSafeChoice = safe;
-    }
-  }
-  return best;
+  const cards = state.wishOptions;
+  if (!cards?.length) return null;
+  const index = bestAutoplayIndex(state, cards, (card) =>
+    hasPotentialLethalSelfCost(card, state) ? "ordinary" : "preferred",
+  );
+  return cards[index] ?? null;
 }
 
 export function getHandCardKey(card: BattleCard, index?: number): string {

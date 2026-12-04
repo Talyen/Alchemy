@@ -61,13 +61,16 @@ and the generated report's methodology.
 
 For a resumable sweep, `balance:sim:batch` saves each completed core matchup or
 paired group atomically under `reports/balance-batches/`. Repeat the command until
-it writes the complete report in `reports/balance-batches/report/`. Set
-`ALCHEMY_BALANCE_BATCH_GROUPS` to a positive group count (default 10) to bound each
-invocation. A group is indivisible, so this is not a time guarantee. Set
-`ALCHEMY_BALANCE_CHECKPOINT` to use a different directory. Checkpoints bind the
-source, edition and report options; changed inputs require a fresh directory.
-Interrupted groups are recomputed; completed groups remain usable. Heavy local
-runs still require the resource admission described in Contributing.
+it writes the complete report in `reports/balance-batches/report/`. Open
+`balance-findings.html` in that directory to review findings and follow the
+link to the full matrix.
+
+`ALCHEMY_BALANCE_BATCH_GROUPS` limits how many new groups an invocation completes
+(default 10). Set `ALCHEMY_BALANCE_BATCH_MS` for a soft time limit. On resume,
+the runner skips completed groups and reuses saved variants from partial paired
+groups. Set `ALCHEMY_BALANCE_CHECKPOINT` to choose a different directory.
+Changed source, edition or report options require a fresh checkpoint.
+Heavy local runs require the resource admission described in Contributing.
 Only one process may use a checkpoint at a time. A process killed without cleanup
 can leave `.lock`; inspect the recorded PID and remove it only after confirming its
 owner is no longer active. Never remove a live or ambiguous lock.

@@ -38,11 +38,9 @@ export const DAMAGE_HANDLERS = {
       const picked = pickRandom(effect.damageTypePool, getBattleRng(state));
       if (picked) damageType = picked;
     }
-    const adjustedEffect = {
-      ...effect,
-      damageType,
-      amount: applyPotionMultiplier(effect.amount, potionMult),
-    };
+    const amount = applyPotionMultiplier(effect.amount, potionMult);
+    const adjustedEffect =
+      damageType === effect.damageType && Object.is(amount, effect.amount) ? effect : { ...effect, damageType, amount };
     return dealDamageToEnemy(
       state,
       card,

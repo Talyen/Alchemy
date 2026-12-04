@@ -155,17 +155,13 @@ function percentile(sortedAscending: number[], p: number): number {
   return sortedAscending[lower]! * (1 - weight) + sortedAscending[upper]! * weight;
 }
 
-function mean(values: number[]): number {
-  if (values.length === 0) return 0;
-  return values.reduce((sum, value) => sum + value, 0) / values.length;
-}
-
 /** 1% low FPS = 1000 / mean(slowest 1% of frame times). */
 function lowFps(frameTimesAscending: number[], percent: number): number {
   if (frameTimesAscending.length === 0) return 0;
   const count = Math.max(1, Math.ceil(frameTimesAscending.length * (percent / 100)));
-  const slowest = frameTimesAscending.slice(-count);
-  const avg = mean(slowest);
+  let sum = 0;
+  for (let i = frameTimesAscending.length - count; i < frameTimesAscending.length; i++) sum += frameTimesAscending[i]!;
+  const avg = sum / count;
   return avg > 0 ? 1000 / avg : 0;
 }
 
@@ -217,16 +213,14 @@ function sampleHitches(sample: FrameSampleRaw, frameGaps: FrameGapSample[]): Hit
 export function computeMetrics(sample: FrameSampleRaw, options: { minFrames?: number } = {}): FrameMetrics {
   const minFrames = options.minFrames ?? MIN_FRAMES_DEFAULT;
   const frameGaps = extractValidGaps(sample);
-  const frameTimes = frameGaps.map((g) => g.duration);
-  const sorted = [...frameTimes].sort((a, b) => a - b);
-  const longTasks = sampleLongTasks(sample).sort((a, b) => b.duration - a.duration);
-  const hitchEvents = sampleHitches(sample, frameGaps);
-  if (frameTimes.length === 0) {
+  if (frameGaps.length === 0) {
     return emptyMetrics(Number.isFinite(sample.durationMs) ? Math.max(0, sample.durationMs) : 0, "no frame samples");
   }
-  const invalidReason = sampleInvalidReason(sample, frameTimes.length, minFrames);
+  const invalidReason = sampleInvalidReason(sample, frameGaps.length, minFrames);
+  const longTasks = sampleLongTasks(sample).sort((a, b) => b.duration - a.duration);
+  const hitchEvents = sampleHitches(sample, frameGaps);
   return {
-    ...buildMetrics(sorted, frameTimes, longTasks, hitchEvents, sample.durationMs),
+    ...buildMetrics(frameGaps, longTasks, hitchEvents, sample.durationMs),
     valid: invalidReason === undefined,
     ...(invalidReason ? { invalidReason } : {}),
   };
@@ -260,23 +254,32 @@ function emptyMetrics(durationMs: number, reason: string): FrameMetrics {
 }
 
 function buildMetrics(
-  sorted: number[],
-  frameTimes: number[],
+  frameGaps: FrameGapSample[],
   longTasks: LongTaskSample[],
   hitchEvents: HitchEvent[],
   durationMs: number,
 ): Omit<FrameMetrics, "valid" | "invalidReason"> {
-  const framesOver20ms = frameTimes.filter((t) => t > 20).length;
-  const framesOver33ms = frameTimes.filter((t) => t > 33.3).length;
-  const hitchesOver50ms = frameTimes.filter((t) => t >= 50).length;
-  const stallsOver100ms = frameTimes.filter((t) => t >= 100).length;
-  const worstFrameGaps = [...sorted].reverse().slice(0, 10);
-  const sampledDuration = frameTimes.reduce((sum, d) => sum + d, 0);
+  const sorted: number[] = [];
+  let sampledDuration = 0;
+  let framesOver20ms = 0;
+  let framesOver33ms = 0;
+  let hitchesOver50ms = 0;
+  let stallsOver100ms = 0;
+  for (const { duration } of frameGaps) {
+    sorted.push(duration);
+    sampledDuration += duration;
+    if (duration > 20) framesOver20ms++;
+    if (duration > 33.3) framesOver33ms++;
+    if (duration >= 50) hitchesOver50ms++;
+    if (duration >= 100) stallsOver100ms++;
+  }
+  sorted.sort((a, b) => a - b);
+  const worstFrameGaps = sorted.slice(-10).reverse();
   const measuredDuration = Number.isFinite(durationMs) && durationMs > 0 ? durationMs : sampledDuration;
-  const averageFps = sampledDuration > 0 ? (frameTimes.length / sampledDuration) * 1000 : 0;
+  const averageFps = sampledDuration > 0 ? (frameGaps.length / sampledDuration) * 1000 : 0;
 
   return {
-    frameCount: frameTimes.length,
+    frameCount: frameGaps.length,
     durationMs: measuredDuration,
     averageFps,
     p50FrameTime: percentile(sorted, 50),
@@ -286,9 +289,9 @@ function buildMetrics(
     onePercentLowFps: lowFps(sorted, 1),
     pointOnePercentLowFps: lowFps(sorted, 0.1),
     framesOver20ms,
-    framesOver20msPct: (framesOver20ms / frameTimes.length) * 100,
+    framesOver20msPct: (framesOver20ms / frameGaps.length) * 100,
     framesOver33ms,
-    framesOver33msPct: (framesOver33ms / frameTimes.length) * 100,
+    framesOver33msPct: (framesOver33ms / frameGaps.length) * 100,
     hitchesOver50ms,
     stallsOver100ms,
     longTasksOver50ms: longTasks.length,

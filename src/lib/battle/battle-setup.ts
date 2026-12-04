@@ -22,7 +22,7 @@ import { getBattleOutcome } from "./battle-outcome";
 import { settleEmergencyWishForEmptyDraw } from "./reward-draw";
 import { computeTrinketManifest } from "../trinkets";
 import { applyDrawResult, drawCards, drawKeywordCard, reservedDiscardUids } from "./draw";
-import { defaultBattleState } from "./battle-setup-defaults";
+import { createBattleBaseState } from "./battle-setup-defaults";
 import { initializeEnemyState } from "./battle-enemy-setup";
 import { shuffle, getBattleRng } from "@/lib/rng";
 import { resolveFollowUpHit } from "./follow-up-hit-resolution";
@@ -98,22 +98,15 @@ export function drawOpeningHand(state: BattleState, combatTexts: CombatTextEvent
 }
 
 function resolveStartingEnemyMitigation(
-  traits: BestiaryEntry["traits"],
+  traits: ReadonlySet<string>,
   startingArmor: number,
   startingBlock: number,
 ): EnemyMitigation {
-  let hasFortress = false;
-  let hasWhitehot = false;
-  traits.some((trait) => {
-    if (trait.id === "iron-fortress") hasFortress = true;
-    else if (trait.id === "whitehot") hasWhitehot = true;
-    return hasFortress && hasWhitehot;
-  });
   return {
     ...EMPTY_ENEMY_MITIGATION,
-    armor: startingArmor + (hasFortress ? LABYRINTH_MODIFIER_CONFIG.fortressArmor : 0),
+    armor: startingArmor + (traits.has("iron-fortress") ? LABYRINTH_MODIFIER_CONFIG.fortressArmor : 0),
     block: startingBlock,
-    forge: hasWhitehot ? LABYRINTH_MODIFIER_CONFIG.whitehotForge : 0,
+    forge: traits.has("whitehot") ? LABYRINTH_MODIFIER_CONFIG.whitehotForge : 0,
   };
 }
 
@@ -170,7 +163,12 @@ export function createBattleStartState(
   const openingBlock = startBlock + battleGearEffects.startBlock + (battleTalents.manaBulwarkActive ? mana : 0);
   const traits = getEnemyTraitSet({ currentEnemy: battleEnemy });
   const legacyEnemyThornsReady = traits.has("thorns");
-  const baseState = defaultBattleState();
+  const baseState = createBattleBaseState({
+    currentEnemy: battleEnemy,
+    talentEffects: battleTalents,
+    trinketEffects,
+    gearEffects: battleGearEffects,
+  });
   const state: BattleState = {
     ...baseState,
     ...(trackMetrics
@@ -187,7 +185,7 @@ export function createBattleStartState(
     enemyMaxHealth,
     enemyRegeneration,
     roomScalingMultiplier,
-    enemyMitigation: resolveStartingEnemyMitigation(battleEnemy.traits, startingArmor, startingEnemyBlock),
+    enemyMitigation: resolveStartingEnemyMitigation(traits, startingArmor, startingEnemyBlock),
     playerStatuses: {
       ...baseState.playerStatuses,
       phoenixFeather: encounterBenefits.includes("phoenix-nest") ? 1 : 0,
@@ -201,10 +199,6 @@ export function createBattleStartState(
       thorns: getLabyrinthThornsTrait(traits)?.minimum ?? (legacyEnemyThornsReady ? 1 : 0),
     },
     activeCompanion: startCompanion ? (companionLibrary[startCompanionId] ?? companionLibrary["wolf"]) : null,
-    currentEnemy: battleEnemy,
-    talentEffects: battleTalents,
-    trinketEffects,
-    gearEffects: battleGearEffects,
     flags: { ...baseState.flags, legacyEnemyThornsReady },
     discoveredCardIds: battleDiscovered,
     difficultyModifiers: battleDiffs,

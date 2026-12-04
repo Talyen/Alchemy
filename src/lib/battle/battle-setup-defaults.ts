@@ -13,6 +13,29 @@ import { createUniqueGearBattleState } from "./unique-gear-state";
 export const defaultTalentEffects: TalentEffectManifest = createEmptyTalentEffectManifest();
 
 export function defaultBattleState(): BattleState {
+  return createBattleBaseState({
+    currentEnemy: {
+      id: "skeleton",
+      title: "Skeleton",
+      subtitle: "Placeholder — no battle should render this",
+      descriptionLines: ["This enemy should never appear in an active battle."],
+      art: "",
+      enemyType: "normal",
+      traits: [],
+      abilityIds: ["slash", "bash", "block"],
+    },
+    talentEffects: createEmptyTalentEffectManifest(),
+    trinketEffects: { ...defaultTrinketEffects },
+    gearEffects: createEmptyGearEffectManifest(),
+  });
+}
+
+export function createBattleBaseState({
+  currentEnemy,
+  talentEffects,
+  trinketEffects,
+  gearEffects,
+}: Pick<BattleState, "currentEnemy" | "talentEffects" | "trinketEffects" | "gearEffects">): BattleState {
   return {
     deck: [],
     hand: [],
@@ -72,19 +95,10 @@ export function defaultBattleState(): BattleState {
     wishQueue: [],
     queuedDiscardChoices: [],
     activeCompanion: null,
-    currentEnemy: {
-      id: "skeleton",
-      title: "Skeleton",
-      subtitle: "Placeholder — no battle should render this",
-      descriptionLines: ["This enemy should never appear in an active battle."],
-      art: "",
-      enemyType: "normal",
-      traits: [],
-      abilityIds: ["slash", "bash", "block"],
-    },
-    talentEffects: createEmptyTalentEffectManifest(),
-    trinketEffects: { ...defaultTrinketEffects },
-    gearEffects: createEmptyGearEffectManifest(),
+    currentEnemy,
+    talentEffects,
+    trinketEffects,
+    gearEffects,
     flags: createInitialFlags(),
     reactions: createElementalReactionState(),
     uniqueGear: createUniqueGearBattleState(),

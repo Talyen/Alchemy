@@ -35,7 +35,7 @@ describe("Oxlint policies", () => {
       {
         filePath: "src/lib/battle/card-damage-inspection.ts",
         code: [
-          'import { resolveInspectedCardPlay } from "./card-play";',
+          'import { prepareInspectedCardPlay } from "./card-play";',
           'import { applyEnemyAbility } from "./enemy-turn-attack";',
           'import { computeCardAttackPower } from "./damage-calc";',
           'import { addEnemyStatus } from "./status-state";',

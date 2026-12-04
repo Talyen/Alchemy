@@ -15,86 +15,101 @@ import { defineScript } from "./lib/script-run.mjs";
 const DEFAULT_VITEST_REPORT = "reports/vitest-timings.json";
 const DEFAULT_PLAYWRIGHT_REPORT = "reports/playwright-results.json";
 
-function publishCiSummary({ rootDir = process.cwd(), markdown, status, command, artifacts, summary, counts }) {
-  const run = writeCurrentRun({ rootDir, status, command, artifacts, summary, counts });
+function publishCiSummary({ markdown, ...record }) {
+  const run = writeCurrentRun({ rootDir: process.cwd(), ...record });
   const output = process.env.GITHUB_STEP_SUMMARY;
   const pointer = `${markdown}\n_Run: \`${run.runId}\` · Current pointer: \`reports/current-run.md\`_\n`;
   if (output) fs.appendFileSync(output, pointer);
   else process.stdout.write(pointer);
 }
 
-function publishReport(reportPath, { summarize, format, heading, command, toSummary, toCounts, extra }) {
-  const read = readJsonReport(reportPath);
-  const summary = read ? summarize(read.data) : null;
-  const markdown = summary ? format(summary) : missingReportMarkdown(heading, reportPath);
-  const base = {
-    rootDir: process.cwd(),
-    markdown,
-    status: summary ? (summary.failed ? "failed" : "passed") : "missing-report",
-    command: process.env.GITHUB_JOB ? `${command} (${process.env.GITHUB_JOB})` : command,
-    summary: summary ? toSummary(summary) : `${heading.replace(/^##\s*/, "")} report missing.`,
-    counts: summary ? toCounts(summary) : undefined,
+function vitestResult(data) {
+  const result = summarizeVitestReport(data);
+  return {
+    status: result.failed ? "failed" : "passed",
+    markdown: formatVitestSummaryMarkdown(result),
+    summary: `Vitest: ${result.numPassedTests}/${result.numTotalTests} passed.`,
+    counts: { passed: result.numPassedTests, failed: result.numFailedTests, skipped: result.numPendingTests },
   };
-  if (extra) return extra({ read, reportPath, summary, base });
+}
+
+function playwrightResult(data) {
+  const result = summarizePlaywrightReport(data);
+  return {
+    status: result.failed ? "failed" : "passed",
+    markdown: formatPlaywrightSummaryMarkdown(result),
+    summary: `Playwright: ${result.expected} passed, ${result.unexpected} failed.`,
+    counts: { passed: result.expected, failed: result.unexpected, skipped: result.skipped, flaky: result.flaky },
+    retainDiagnostics: result.failed || result.flaky > 0 || result.failures.length > 0,
+    digests: result.failures.flatMap((failure) => (failure.digestPath ? [failure.digestPath] : [])),
+  };
+}
+
+function readResult(reportPath, name, summarize) {
+  let input;
+  try {
+    input = readJsonReport(reportPath);
+  } catch (error) {
+    const message = error.message;
+    console.error(message);
+    process.exitCode = 1;
+    return { status: "failed", markdown: `## ${name}\n\n${message}\n`, summary: `${name} report unreadable.` };
+  }
+  if (input) return summarize(input.data);
+  return {
+    status: "missing-report",
+    markdown: missingReportMarkdown(`## ${name}`, reportPath),
+    summary: `${name} report missing.`,
+  };
+}
+
+function playwrightArtifacts(reportPath, result) {
+  if (process.env.GITHUB_OUTPUT) {
+    const retain = result.retainDiagnostics ?? true;
+    fs.appendFileSync(process.env.GITHUB_OUTPUT, `retain-diagnostics=${retain}\n`);
+  }
+  const index = writeFailureIndex(process.cwd());
+  const primary = [...(result.digests ?? [])];
+  if (index.failures.length) primary.push(path.relative(process.cwd(), index.indexPath));
+  return [
+    ...primary,
+    { path: reportPath, role: primary.length ? "secondary" : "primary" },
+    { path: "playwright-report", role: "secondary" },
+    { path: "test-results", role: "secondary" },
+  ];
+}
+
+function publishTestReports({ vitest, playwright, vitestPath, playwrightPath }) {
+  const reports = [];
+  if (vitest) {
+    reports.push({ ...readResult(vitestPath, "Vitest", vitestResult), command: "vitest", artifacts: [vitestPath] });
+  }
+  if (playwright) {
+    const result = readResult(playwrightPath, "Playwright", playwrightResult);
+    reports.push({ ...result, command: "playwright", artifacts: playwrightArtifacts(playwrightPath, result) });
+  }
+
+  const command = reports.map((report) => report.command).join(" + ");
+  // Put the report explaining the overall outcome first in run-history evidence.
+  const priority = ["failed", "missing-report", "passed"];
+  const byOutcome = reports.toSorted((a, b) => priority.indexOf(a.status) - priority.indexOf(b.status));
+  // An incomplete input cannot contribute a reliable count to a combined total.
+  let counts;
+  if (reports.every((report) => report.counts)) {
+    counts = {};
+    for (const report of reports) {
+      for (const [key, value] of Object.entries(report.counts)) counts[key] = (counts[key] ?? 0) + value;
+    }
+  }
   publishCiSummary({
-    ...base,
-    artifacts: [path.relative(process.cwd(), read?.resolved ?? path.resolve(reportPath))],
-  });
-}
-
-function publishVitest(reportPath) {
-  publishReport(reportPath, {
-    summarize: summarizeVitestReport,
-    format: formatVitestSummaryMarkdown,
-    heading: "## Vitest",
-    command: "vitest",
-    toSummary: (summary) => `Vitest: ${summary.numPassedTests}/${summary.numTotalTests} passed.`,
-    toCounts: (summary) => ({
-      passed: summary.numPassedTests,
-      failed: summary.numFailedTests,
-      skipped: summary.numPendingTests,
-    }),
-  });
-}
-
-function publishPlaywright(reportPath) {
-  publishReport(reportPath, {
-    summarize: summarizePlaywrightReport,
-    format: formatPlaywrightSummaryMarkdown,
-    heading: "## Playwright",
-    command: "playwright",
-    toSummary: (summary) => `Playwright: ${summary.expected} passed, ${summary.unexpected} failed.`,
-    toCounts: (summary) => ({
-      passed: summary.expected,
-      failed: summary.unexpected,
-      skipped: summary.skipped,
-      flaky: summary.flaky,
-    }),
-    extra: ({ read, reportPath: inputPath, summary, base }) => {
-      const resolved = read?.resolved ?? path.resolve(inputPath);
-      if (process.env.GITHUB_OUTPUT) {
-        fs.appendFileSync(
-          process.env.GITHUB_OUTPUT,
-          `retain-diagnostics=${!summary || summary.failed || summary.flaky > 0}\n`,
-        );
-      }
-      const failureIndex = writeFailureIndex(process.cwd());
-      const exactDigests = (summary?.failures ?? [])
-        .map((failure) => failure.digestPath)
-        .filter((filePath) => typeof filePath === "string" && fs.existsSync(path.resolve(filePath)));
-      publishCiSummary({
-        ...base,
-        artifacts: [
-          ...exactDigests.map((filePath) => ({ path: filePath, role: "primary" })),
-          ...(failureIndex.failures.length > 0
-            ? [{ path: path.relative(process.cwd(), failureIndex.indexPath), role: "primary" }]
-            : []),
-          { path: path.relative(process.cwd(), resolved), role: "secondary" },
-          { path: "playwright-report", role: "secondary" },
-          { path: "test-results", role: "secondary" },
-        ],
-      });
-    },
+    command: process.env.GITHUB_JOB ? `${command} (${process.env.GITHUB_JOB})` : command,
+    status: byOutcome[0].status,
+    counts,
+    markdown: reports.map((report) => report.markdown).join("\n"),
+    summary: reports
+      .map((report) => (reports.length === 1 ? report.summary : `[${report.status}] ${report.summary}`))
+      .join(" "),
+    artifacts: byOutcome.flatMap((report) => report.artifacts),
   });
 }
 
@@ -102,7 +117,7 @@ function printHelp() {
   console.log(`Usage: node scripts/ci-summarize.mjs [vitest|playwright] [reportPath]
   --vitest [path]      Summarize Vitest (default ${DEFAULT_VITEST_REPORT})
   --playwright [path]  Summarize Playwright (default ${DEFAULT_PLAYWRIGHT_REPORT})
-  --all [vitestPath] [playwrightPath]  Summarize both (defaults as above)
+  --all [vitestPath] [playwrightPath]  Record both reports in one run (defaults as above)
   --playwright-shards <paths...>  Compare all downloaded shards from one hosted job
   --help               Show this help`);
 }
@@ -203,9 +218,7 @@ function main() {
     });
     return;
   }
-  const { vitest, playwright, vitestPath, playwrightPath } = parseSummaryArgs(args);
-  if (vitest) publishVitest(vitestPath);
-  if (playwright) publishPlaywright(playwrightPath);
+  publishTestReports(parseSummaryArgs(args));
 }
 
 defineScript(import.meta.url, () => main(), { artifacts: true });

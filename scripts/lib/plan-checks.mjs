@@ -39,22 +39,23 @@ export function parsePlanMetadata(source) {
   return { metadata, errors, updated };
 }
 
-function planFiles() {
-  if (!fs.existsSync(PLANS_DIR)) return [];
+export function listPlanNames(plansDir) {
+  if (!fs.existsSync(plansDir)) return [];
   return fs
-    .readdirSync(PLANS_DIR, { withFileTypes: true })
+    .readdirSync(plansDir, { withFileTypes: true })
     .filter((entry) => entry.isFile() && entry.name.endsWith(".md") && entry.name !== "README.md")
-    .map((entry) => path.join(PLANS_DIR, entry.name))
+    .map((entry) => entry.name)
     .sort();
 }
 
 function checkPlans({ final = false, today = new Date() } = {}) {
   const failures = [];
   const warnings = [];
-  const plans = planFiles();
+  const plans = listPlanNames(PLANS_DIR);
   if (!fs.existsSync(path.join(PLANS_DIR, "README.md"))) failures.push("Docs/Plans/README.md is missing");
 
-  for (const planPath of plans) {
+  for (const name of plans) {
+    const planPath = path.join(PLANS_DIR, name);
     const relative = path.relative(ROOT, planPath);
     const result = parsePlanMetadata(fs.readFileSync(planPath, "utf8"));
     if (result.errors.length > 0) {

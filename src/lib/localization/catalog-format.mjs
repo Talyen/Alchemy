@@ -10,8 +10,12 @@ export function packCatalogs(catalogs, source) {
   const aliases = {};
   /** @type {Record<string, Array<string | null>>} */
   const messages = {};
-  const ids = [...new Set(Object.values(catalogs).flatMap((entries) => Object.keys(entries)))].sort();
-  for (const id of ids) {
+  /** @type {Set<string>} */
+  const ids = new Set();
+  for (const locale of languages) {
+    for (const id of Object.keys(catalogs[locale])) ids.add(id);
+  }
+  for (const id of [...ids].sort()) {
     const message = Object.hasOwn(source, id) ? source[id] : undefined;
     if (message?.aliasOf) {
       const parent = catalogs.en?.[message.aliasOf];
@@ -87,21 +91,24 @@ function validatePackedCatalogs(value) {
 export function unpackCatalogs(value) {
   validatePackedCatalogs(value);
   const { languages, messages, aliases } = value;
+  const messageIds = Object.keys(messages);
+  const aliasIds = Object.keys(aliases);
   return Object.fromEntries(
     languages.map((locale, index) => {
       /** @type {Map<string, string>} */
       const entries = new Map();
-      for (const [id, row] of Object.entries(messages)) {
-        const text = row[index];
+      for (const id of messageIds) {
+        const text = messages[id][index];
         if (typeof text === "string") entries.set(id, text);
       }
       /** @type {Set<string>} */
       const visiting = new Set();
       /** @type {Set<string>} */
-      const resolved = new Set();
+      const missing = new Set();
       /** @param {string} id @returns {string | undefined} */
       function resolve(id) {
-        if (entries.has(id) || resolved.has(id)) return entries.get(id);
+        const known = entries.get(id);
+        if (known !== undefined || missing.has(id)) return known;
         if (!Object.hasOwn(aliases, id)) {
           if (!Object.hasOwn(messages, id)) throw new Error(`Missing bundled localization alias target: ${id}`);
           return undefined;
@@ -111,7 +118,6 @@ export function unpackCatalogs(value) {
         const alias = aliases[id];
         const parent = resolve(alias.id);
         visiting.delete(id);
-        resolved.add(id);
         const text =
           locale === "en" && alias.english !== undefined
             ? alias.english
@@ -119,9 +125,10 @@ export function unpackCatalogs(value) {
               ? undefined
               : aliasText(parent, alias.values);
         if (text !== undefined) entries.set(id, text);
+        else missing.add(id);
         return text;
       }
-      for (const id of Object.keys(aliases)) resolve(id);
+      for (const id of aliasIds) resolve(id);
       return [locale, Object.fromEntries(entries)];
     }),
   );

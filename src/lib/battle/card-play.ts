@@ -162,36 +162,39 @@ export function playBattleCardResolved(
 }
 
 /** Hypothetical admission only. The same payment and action recipe owns all consequences. */
-export function resolveInspectedCardPlay(
-  state: BattleState & { observer: NonNullable<BattleState["observer"]> },
-  card: BattleCard,
-  handIndex: number,
-): BattleResolution {
-  // These nominal capacities cannot depend on unknown drawn identities. Record
-  // their shared production scaling before a draw stops the inspected action.
-  const potionMultiplier = cardPotionMultiplier(state, card);
-  const observeIndependent = (effects: readonly BattleCardEffect[]) => {
+export function prepareInspectedCardPlay(snapshot: BattleSnapshot, card: BattleCard, handIndex: number) {
+  // All replay alternatives start from this snapshot, before the first random decision.
+  const payment = computeCardPayment(snapshot, card);
+  const potionMultiplier = cardPotionMultiplier(snapshot, card);
+  const amounts: Array<{ effect: BattleCardEffect; amount: number }> = [];
+  // These nominal capacities are known even when a draw interrupts the action.
+  function collectAmounts(effects: readonly BattleCardEffect[]) {
     for (const effect of effects) {
       if (effect.kind === "chance") {
-        observeIndependent(effect.successEffects);
-        observeIndependent(effect.failureEffects);
-      } else if (effect.kind === "wish" || effect.kind === "draw-cards" || effect.kind === "companion-action")
-        state.observer.descriptionMagnitude?.("amount", applyPotionMultiplier(effect.amount, potionMultiplier), effect);
-      else if (
-        (effect.kind === "remove-harmful-status" && !effect.removeAll && effect.amount !== undefined) ||
-        (effect.kind === "remove-enemy-armor" && !effect.removeAll && !effect.halve && effect.amount !== undefined)
-      )
-        state.observer.descriptionMagnitude?.("amount", applyPotionMultiplier(effect.amount, potionMultiplier), effect);
-      else if (effect.kind === "gain-gold")
-        state.observer.descriptionMagnitude?.(
-          "amount",
-          scaleGoldReward(applyPotionMultiplier(effect.amount, potionMultiplier), state.gearEffects),
+        collectAmounts(effect.successEffects);
+        collectAmounts(effect.failureEffects);
+      } else if (
+        (effect.kind === "wish" ||
+          effect.kind === "draw-cards" ||
+          effect.kind === "companion-action" ||
+          (effect.kind === "remove-harmful-status" && !effect.removeAll) ||
+          (effect.kind === "remove-enemy-armor" && !effect.removeAll && !effect.halve)) &&
+        effect.amount !== undefined
+      ) {
+        amounts.push({ effect, amount: applyPotionMultiplier(effect.amount, potionMultiplier) });
+      } else if (effect.kind === "gain-gold") {
+        amounts.push({
           effect,
-        );
+          amount: scaleGoldReward(applyPotionMultiplier(effect.amount, potionMultiplier), snapshot.gearEffects),
+        });
+      }
     }
+  }
+  collectAmounts(card.effects);
+  return (state: BattleState & { observer: NonNullable<BattleState["observer"]> }): BattleResolution => {
+    for (const { effect, amount } of amounts) state.observer.descriptionMagnitude?.("amount", amount, effect);
+    return resolveCardPlay(state, card, handIndex, payment);
   };
-  observeIndependent(card.effects);
-  return resolveCardPlay(state, card, handIndex, computeCardPayment(state, card));
 }
 
 function resolveCardPlay(
@@ -204,10 +207,7 @@ function resolveCardPlay(
   const enemyWasAlive = state.enemyHealth > 0;
   // An Emergency Wish is a nested action; its retaliation precedes the interrupted hit's healing.
   const previousEmptyDraw = state.onEmptyDraw;
-  state = {
-    ...state,
-    onEmptyDraw: previousEmptyDraw ?? resolveEmptyDraw,
-  };
+  if (!previousEmptyDraw) state = { ...state, onEmptyDraw: resolveEmptyDraw };
 
   const freeMana =
     payment.effectiveCost > 0 &&
@@ -219,19 +219,19 @@ function resolveCardPlay(
 
   const existingPlayTwice = readCombatFlag(costState, "playNextCardTwice");
   const playTwice = existingPlayTwice || shouldElementalTalentRepeat(costState, card);
-  const prepared = prepareUniqueCardPlay(costState, card, manaSpent, index);
-  const paymentState = {
-    ...prepared.state,
-    playerStatuses: {
-      ...prepared.state.playerStatuses,
-      block: Math.max(0, prepared.state.playerStatuses.block - blockCost),
-    },
-  };
+  const prepared = prepareUniqueCardPlay(costState, card, manaSpent, index, previousEmptyDraw !== undefined);
+  const paymentState = prepared.state;
+  const block = Math.max(0, paymentState.playerStatuses.block - blockCost);
   if (blockCost > 0) emitDamageText(combatTexts, "player", "block", blockCost, { impact: false });
   let stripped: BattleState = {
     ...paymentState,
     hand: paymentState.hand.filter((_, handIndex) => handIndex !== index),
-    flags: { ...paymentState.flags, playNextCardTwice: false },
+    playerStatuses: Object.is(block, paymentState.playerStatuses.block)
+      ? paymentState.playerStatuses
+      : { ...paymentState.playerStatuses, block },
+    flags: paymentState.flags.playNextCardTwice
+      ? { ...paymentState.flags, playNextCardTwice: false }
+      : paymentState.flags,
     cardsPlayedThisTurn: Math.min(Number.MAX_SAFE_INTEGER, paymentState.cardsPlayedThisTurn + 1),
     mana: paymentState.mana - manaSpent,
   };
@@ -245,7 +245,7 @@ function resolveCardPlay(
     playTwice,
     guaranteedCrit: prepared.critical,
     lastArcheryDamagePercent: prepared.lastArcheryDamagePercent,
-    damageEffects: prepared.damageEffects,
+    ...(prepared.damageEffects && { damageEffects: prepared.damageEffects }),
     manaAtStart: paymentState.mana,
     ...(payment.additional?.resource === "thorns" ? { thornsPaid: payment.additional.amount } : {}),
   });
