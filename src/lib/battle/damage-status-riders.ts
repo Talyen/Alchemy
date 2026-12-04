@@ -56,6 +56,7 @@ function applyGearBurnBleedMirrorLeech(
 
 function applyBurnStatusRider(
   state: BattleState,
+  eligibility: BattleState,
   actualDamage: number,
   combatTexts: CombatTextEvent[],
   attackLeechBlock?: AttackLeechBlockBudget,
@@ -69,7 +70,7 @@ function applyBurnStatusRider(
     actualDamage,
     "bleed",
     combatTexts,
-    state.enemyStatuses.burn > 0 && state.enemyStatuses.bleed > 0,
+    eligibility.enemyStatuses.burn > 0 && eligibility.enemyStatuses.bleed > 0,
     attackLeechBlock,
   );
 }
@@ -126,6 +127,7 @@ export function applyPoisonTalentRiders(
 
 function applyBleedStatusRider(
   state: BattleState,
+  eligibility: BattleState,
   effect: Extract<BattleCardEffect, { kind: "damage" }>,
   actualDamage: number,
   combatTexts: CombatTextEvent[],
@@ -156,7 +158,7 @@ function applyBleedStatusRider(
     actualDamage,
     "burn",
     combatTexts,
-    state.enemyStatuses.burn > 0 && state.enemyStatuses.bleed > 0,
+    eligibility.enemyStatuses.burn > 0 && eligibility.enemyStatuses.bleed > 0,
     attackLeechBlock,
   );
   return resolveBleedGoldReward(nextState, healthDamage, combatTexts);
@@ -320,7 +322,13 @@ export function applyDamageStatuses(
 ) {
   switch (effect.damageType) {
     case "burn":
-      return applyBurnStatusRider(state, actualDamage, combatTexts, options.attackLeechBlock);
+      return applyBurnStatusRider(
+        state,
+        options.eligibility ?? state,
+        actualDamage,
+        combatTexts,
+        options.attackLeechBlock,
+      );
     case "poison":
       return applyPoisonStatusRider(
         state,
@@ -334,6 +342,7 @@ export function applyDamageStatuses(
     case "bleed":
       return applyBleedStatusRider(
         state,
+        options.eligibility ?? state,
         effect,
         actualDamage,
         combatTexts,
