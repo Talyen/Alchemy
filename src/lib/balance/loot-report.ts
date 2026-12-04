@@ -1,7 +1,7 @@
 import { ACTS_PER_RUN, DESTINATIONS_PER_ACT, LOOT_DEPTH_CURVES, LOOT_SOURCE_WEIGHTS } from "@/lib/game-constants";
 import { trinketLibrary, type DifficultyId } from "@/lib/game-data";
 import { getRewardLootAvailability, uniqueItemList } from "@/lib/gear";
-import { isLootEligible, resolveLootWeights, rollLootGearRarity, rollLootGroup, type LootSource } from "@/lib/loot";
+import { isLootEligible, prepareLootRolls, resolveLootWeights, type LootSource } from "@/lib/loot";
 import { createRunStreamRng, hashStringToUint32 } from "@/lib/rng";
 import { escapeHtml, renderReportPage } from "./report-layout";
 
@@ -106,10 +106,11 @@ function measureCell(
     available: getRewardLootAvailability(ownedUniqueIds, { trinkets: trinketCount > 0 }),
   });
   const rng = createRunStreamRng(hashStringToUint32(`loot-v2:${source}:${depth}:${account}:${collection}`), "rewards");
+  const rolls = prepareLootRolls(weights);
   const choiceCount = source === "mystery" ? 1 : 3;
   const remainingUniques = uniqueItemList.length - ownedUniqueIds.size;
   for (let sample = 0; sample < samples; sample += 1) {
-    const group = rollLootGroup(weights, rng);
+    const group = rolls.group(rng);
     let premium = false;
     if (group === "trinket") {
       result.offeredPerScreen.trinket += Math.min(3, trinketCount);
@@ -120,7 +121,7 @@ function measureCell(
       // rolls stop once the screen has offered every remaining unique.
       let offeredUniques = 0;
       for (let choice = 0; choice < choiceCount; choice += 1) {
-        const rarity = rollLootGearRarity(weights, rng, offeredUniques < remainingUniques ? {} : { unique: false });
+        const rarity = rolls.gearRarity(rng, offeredUniques < remainingUniques);
         if (rarity === "astral" || rarity === "unique") {
           result.offeredPerScreen[rarity] += 1;
           premium = true;

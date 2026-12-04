@@ -16,6 +16,18 @@ export function getCombatMaterialLoot(
   progressionBand: number,
   rng: () => number,
 ): MaterialInventory {
+  const loot = emptyInventory();
+  accumulateCombatMaterialLoot(loot, enemyType, progressionBand, rng);
+  return loot;
+}
+
+/** Add one payout to a caller-owned inventory, including repeated samples for balance reports. */
+export function accumulateCombatMaterialLoot(
+  totals: MaterialInventory,
+  enemyType: string,
+  progressionBand: number,
+  rng: () => number,
+): void {
   const bandIndex = Math.min(2, Math.max(0, Math.floor(progressionBand) - 1));
   const quantities =
     enemyType === "boss"
@@ -24,12 +36,10 @@ export function getCombatMaterialLoot(
         ? COMBAT_MATERIAL_QUANTITIES.elite
         : COMBAT_MATERIAL_QUANTITIES.normal;
   const quantity = quantities[bandIndex]!;
-  const loot = emptyInventory();
   for (let remaining = quantity; remaining > 0; remaining -= COMBAT_MATERIAL_BUNDLE_SIZE) {
     const material = MATERIAL_IDS[rngInt(rng, MATERIAL_IDS.length)]!;
-    loot[material] += Math.min(COMBAT_MATERIAL_BUNDLE_SIZE, remaining);
+    totals[material] += Math.min(COMBAT_MATERIAL_BUNDLE_SIZE, remaining);
   }
-  return loot;
 }
 
 const MATERIAL_FIND_KEYS = {
