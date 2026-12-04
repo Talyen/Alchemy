@@ -51,10 +51,9 @@ export function applyGearCcPhysicalDamage(
   combatTexts: CombatTextEvent[],
 ): BattleState {
   if (gearDamage <= 0) return state;
-  const enemyWasAlive = state.enemyHealth > 0;
   return dealEnemyScaledDamage(state, gearDamage, "physical", combatTexts, {
     multiplier: getEnemyDamageMultiplier(state, "physical") * gearFrozenDamageMultiplier(state),
     riders: (nextState, _finalDamage, texts) =>
-      applyHitEpilogue(nextState, state.enemyHealth, enemyWasAlive, texts, undefined, state.playerStatuses.forge),
+      applyHitEpilogue(nextState, state.enemyHealth, texts, undefined, state.playerStatuses.forge),
   });
 }

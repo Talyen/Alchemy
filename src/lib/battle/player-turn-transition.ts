@@ -185,13 +185,16 @@ function performDrawAndResetPhase(
   );
   // Enemy-phase deliveries and overflow queues have not had a playable turn yet.
   const returningFlightUids: number[] = [];
-  if (state.uniqueGear.returningFlightUids.length > 0) {
+  if (state.uniqueGear.returningFlightUids.length > 0 || returningUid !== null) {
     const eligibleUids = new Set<number | undefined>();
     for (const card of state.hand) eligibleUids.add(card.uid);
     for (const card of state.pendingHandCards) eligibleUids.add(card.uid);
     for (const uid of state.uniqueGear.returningFlightUids) {
       if (eligibleUids.has(uid)) returningFlightUids.push(uid);
     }
+    // An enemy-phase draw may have already delivered the last arrow with a fresh UID.
+    if (returningUid !== null && eligibleUids.has(returningUid) && !returningFlightUids.includes(returningUid))
+      returningFlightUids.push(returningUid);
   }
   if (deferredReturn) returningFlightUids.push(returningUid);
   if (returningFlightUid !== null) returningFlightUids.push(returningFlightUid);

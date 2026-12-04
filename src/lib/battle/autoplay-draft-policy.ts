@@ -19,20 +19,26 @@ export function nominalCardValue(effects: readonly BattleCardEffect[]): { damage
       damage += success.damage * weight + failure.damage * (1 - weight);
       defense += success.defense * weight + failure.defense * (1 - weight);
     } else if (effect.kind === "damage") {
+      const base = effect.damageFromThornsPaid ? Number(effect.damageFromThornsPaid) : effect.amount;
       damage +=
         effect.equalToBlock ||
         effect.equalToArmor ||
         effect.forgeBonusPercent !== undefined ||
         effect.detonateAllBurn ||
         effect.detonateAllBleed
-          ? Math.max(effect.amount, 1)
-          : effect.amount;
+          ? Math.max(base, 1)
+          : base;
     } else if (effect.kind === "trap-enemy-attack") damage += effect.amount;
     else if (effect.kind === "random-damage") damage += (effect.minAmount + effect.maxAmount) / 2;
     else if (effect.kind === "cleanse-player-status-to-damage") {
       damage++;
       defense += AUTOPLAY_EFFECT_SCORE.cleanse;
-    } else if (effect.kind === "heal") defense += effect.amount;
+    } else if (
+      effect.kind === "heal" ||
+      effect.kind === "heal-after-damage" ||
+      effect.kind === "heal-from-cleansed-bleed"
+    )
+      defense += effect.amount;
     else if (effect.kind === "player-status") {
       const amount = effect.addManaCrystalScaling
         ? effect.amount + (effect.perManaCrystal ?? 0)

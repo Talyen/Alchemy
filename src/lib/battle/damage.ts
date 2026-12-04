@@ -208,13 +208,21 @@ export function dealDamageToEnemy(
     return awardArcheryKill(damageState, card, combatTexts);
 
   if (state.observer) {
-    const power = computeCardAttackPower(damageState, packet, card, { ...context, baseDamageBonus }, false).damage;
+    const power = computeCardAttackPower(
+      damageState,
+      packet,
+      card,
+      { ...context, baseDamageBonus },
+      false,
+      beforePurge,
+    ).damage;
     const armorBonus = kingbreakerArmorDamage(damageState, packet.damageType, context?.damageMultiplier);
     observeAttackPower(state, packet, power + armorBonus);
     const description = context?.descriptionDamage;
     const authored = description?.effect;
     const rulePower = (ruleState: BattleState, rulePacket: DamageEffect) =>
-      computeCardAttackPower(ruleState, rulePacket, card, { ...context, baseDamageBonus }, false).damage + armorBonus;
+      computeCardAttackPower(ruleState, rulePacket, card, { ...context, baseDamageBonus }, false, beforePurge).damage +
+      armorBonus;
     // A conditional operand is evaluated at this effect's actual ordered state.
     // Only its condition changes; prior hits, costs, preparations and rewards stay.
     if (authored?.damageTypeIfTargetFrozen === authored?.damageType && authored?.amountIfTargetFrozen !== undefined) {
@@ -312,6 +320,8 @@ export function dealDamageToEnemy(
       baseDamageBonus,
       enemyHitFlatBonus: haloBonus,
     },
+    "random",
+    beforePurge,
   );
   const viper =
     context?.origin === "played-card" &&

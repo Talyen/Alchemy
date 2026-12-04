@@ -46,13 +46,6 @@ export function resolveTypedEnemyHit(
   next = applyElementalDamageManaRestore(next, effect.damageType, facts.healthDamage, combatTexts);
   reportEnemyHitDamage(facts, effect.damageType, combatTexts);
   // Shared closer: thresholds then kill payouts (same as other hit paths).
-  next = applyHitEpilogue(
-    next,
-    facts.previousHealth,
-    facts.enemyWasAlive,
-    combatTexts,
-    undefined,
-    state.playerStatuses.forge,
-  );
+  next = applyHitEpilogue(next, facts.previousHealth, combatTexts, undefined, state.playerStatuses.forge);
   return { facts, state: next };
 }

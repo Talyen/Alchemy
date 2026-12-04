@@ -19,7 +19,6 @@ export function clampHealth(current: number, delta: number, max: number): number
 export interface EnemyHitHealth {
   state: BattleState;
   previousHealth: number;
-  enemyWasAlive: boolean;
   resolvedDamage: number;
   healthDamage: number;
   killed: boolean;
@@ -51,7 +50,6 @@ export function damageEnemyHealth(state: BattleState, damage: number): EnemyHitH
         : {}),
     },
     previousHealth,
-    enemyWasAlive: previousHealth > 0,
     resolvedDamage: damage,
     healthDamage: Math.max(0, previousHealth - enemyHealth),
     killed: previousHealth > 0 && enemyHealth <= 0,

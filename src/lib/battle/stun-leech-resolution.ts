@@ -207,7 +207,6 @@ function applyStunTrinketEffects(state: BattleState, combatTexts?: CombatTextEve
   let nextState = state;
   if (nextState.trinketEffects.thunderstoneDamageOnStun > 0) {
     const previousHealth = nextState.enemyHealth;
-    const enemyWasAlive = previousHealth > 0;
     nextState = dealEnemyScaledDamage(
       nextState,
       nextState.trinketEffects.thunderstoneDamageOnStun,
@@ -229,14 +228,7 @@ function applyStunTrinketEffects(state: BattleState, combatTexts?: CombatTextEve
           let rewarded = applyNatureManaRefund(leeched, finalDamage, texts);
           rewarded = applyLuckyCloverGold(rewarded, healthDamage, texts);
           rewarded = applyNatureGoldReward(rewarded, healthDamage, texts);
-          return applyHitEpilogue(
-            rewarded,
-            previousHealth,
-            enemyWasAlive,
-            texts,
-            undefined,
-            state.playerStatuses.forge,
-          );
+          return applyHitEpilogue(rewarded, previousHealth, texts, undefined, state.playerStatuses.forge);
         },
       },
     );
@@ -314,7 +306,6 @@ export function resolveStunFollowUpHit(
     return applyHitEpilogue(
       nextState,
       hit.facts.previousHealth,
-      hit.facts.enemyWasAlive,
       combatTexts,
       undefined,
       afterMods.playerStatuses.forge,

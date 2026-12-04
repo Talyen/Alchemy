@@ -1,6 +1,6 @@
 import { makeDamageCard } from "../../fixtures/cards";
 import { expect, it } from "vitest";
-import { applyGearKillRewards } from "@/lib/battle/player-rewards";
+import { payKillPayouts } from "@/lib/battle/player-rewards";
 import type { CombatTextEvent } from "@/lib/battle/types";
 import {
   makeStateWithFailedRolls as makeState,
@@ -33,10 +33,10 @@ it("kill rewards scale Gold, restore Health and include the Burn-specific reward
     gearEffects: { healOnKill: 3, healOnBurnEnemyDefeated: 4, goldOnKill: 4, goldGainPercent: 50 },
   });
   const texts: CombatTextEvent[] = [];
-  const result = applyGearKillRewards(state, true, texts);
+  const result = payKillPayouts(state, true, texts);
   expect(result.playerHealth).toBe(17);
   const unburned = { ...state, enemyStatuses: { ...state.enemyStatuses, burn: 0 } };
-  expect(applyGearKillRewards(unburned, true, []).playerHealth).toBe(13);
+  expect(payKillPayouts(unburned, true, []).playerHealth).toBe(13);
   expect(result.gold).toBe(11);
   expect(texts).toContainEqual(expect.objectContaining({ kind: "heal" }));
   expect(texts).toContainEqual(expect.objectContaining({ stat: "gold", amount: 6 }));

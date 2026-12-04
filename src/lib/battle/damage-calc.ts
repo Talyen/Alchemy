@@ -172,6 +172,7 @@ export function computeCardAttackPower(
     "origin" | "baseDamageBonus" | "damageMultiplier" | "lastArcheryDamagePercent"
   >,
   includeEnemyTraits = true,
+  eligibility = state,
 ) {
   const encounter = resolveEncounterFirstHit(state, effect, context?.origin === "played-card");
   state = encounter.state;
@@ -193,9 +194,9 @@ export function computeCardAttackPower(
     card &&
     !companionAttack &&
     state.gearEffects.leechDamageBelowHalfHealthPercent > 0 &&
-    state.playerHealth < state.playerMaxHealth / HALF_DIVISOR &&
-    !hasEnemyTrait(state, "hollow-frame") &&
-    hasGuaranteedAttackLeech(state, effect)
+    eligibility.playerHealth < eligibility.playerMaxHealth / HALF_DIVISOR &&
+    !hasEnemyTrait(eligibility, "hollow-frame") &&
+    hasGuaranteedAttackLeech(eligibility, effect)
       ? 1 + state.gearEffects.leechDamageBelowHalfHealthPercent / PERCENT_DENOMINATOR
       : 1;
   const scaledDamage = Math.round(baseDamage * totalMultiplier * encounter.multiplier * lastWord * bloodHunger);
@@ -210,8 +211,9 @@ export function computeCardDamageToEnemy(
   card?: BattleCard,
   context?: CardEffectResolutionContext,
   criticalMode: "random" | "prepared-only" = "random",
+  eligibility = state,
 ) {
-  const power = computeCardAttackPower(state, effect, card, context);
+  const power = computeCardAttackPower(state, effect, card, context, true, eligibility);
   const stateAfterFirst = power.state;
   const nextHitCrit = readCombatFlag(stateAfterFirst, "nextHitCrit");
   const physicalCritReady = effect.damageType === "physical" && readCombatFlag(stateAfterFirst, "nextPhysicalCrit");

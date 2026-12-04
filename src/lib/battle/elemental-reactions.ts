@@ -137,14 +137,7 @@ function resolveElementalReactionDamage(
       reactionId: payoff.id,
       healthLost: hit.healthDamage,
     });
-    next = applyHitEpilogue(
-      next,
-      hit.previousHealth,
-      hit.enemyWasAlive,
-      texts,
-      state.enemyStatuses,
-      state.playerStatuses.forge,
-    );
+    next = applyHitEpilogue(next, hit.previousHealth, texts, state.enemyStatuses, state.playerStatuses.forge);
   }
   switch (payoff.id) {
     case "shatter":

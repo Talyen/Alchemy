@@ -21,7 +21,7 @@ import {
   settleBattleVictory,
   settlePendingBattleMaterials,
 } from "@/features/alchemy/shared/stores/commands/run-session-write-port";
-import { getBattleOutcome, type BattleSnapshot } from "@/lib/battle";
+import { getBattleOutcomeForSettlement, type BattleSnapshot } from "@/lib/battle";
 import type { ContentSystemId } from "@/lib/content-systems/types";
 import { CONTENT_SYSTEMS } from "@/lib/content-systems/types";
 import { getOwnedUniqueDefinitionIds } from "@/lib/gear";
@@ -64,11 +64,9 @@ export function commitVictoryRewards(
 }
 
 export function createVictoryCommand(gameSession: GameSession) {
-  function computeVictoryResult(draft: RunTransaction) {
+  function computeVictoryResult(draft: RunTransaction, battleState: BattleSnapshot) {
     const runState = draft.run.activeRun;
     const runProfile = draft.runProfile;
-    if (draft.session.activity.kind !== "battle") throw new Error("Victory requires an active battle");
-    const battleState = snapshotTransactionValue(draft.session.activity.data.battleState);
     const rewardTraits =
       runState.contentSystemType === CONTENT_SYSTEMS.WILDWOOD
         ? (draft.session.wildwoodDraft?.currentRewardTraitIds ?? [])
@@ -114,10 +112,10 @@ export function createVictoryCommand(gameSession: GameSession) {
       (draft) => {
         if (draft.session.activity.kind !== "battle") return rejectCommand("There is no active battle to finish", null);
         const state = draft.session.activity.data.battleState;
-        if (getBattleOutcome(state) !== "victory" || state.wishOptions)
+        if (getBattleOutcomeForSettlement(state) !== "victory")
           return rejectCommand("Battle victory is not ready to settle", null);
-        const committedResult = computeVictoryResult(draft);
-        const battleState = snapshotTransactionValue(draft.session.activity.data.battleState);
+        const battleState = snapshotTransactionValue(state);
+        const committedResult = computeVictoryResult(draft, battleState);
         const runState = draft.run.activeRun;
         const goldGained = commitVictoryRewards(
           draft,

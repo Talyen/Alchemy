@@ -75,14 +75,7 @@ function resolveReflectedHolyHit(state: BattleState, blockLost: number, combatTe
   );
   nextState = applyHolyDamageRiders(nextState, undefined, facts, combatTexts);
   nextState = applyElementalDamageManaRestore(nextState, "holy", facts.healthDamage, combatTexts);
-  return applyHitEpilogue(
-    nextState,
-    facts.previousHealth,
-    facts.enemyWasAlive,
-    combatTexts,
-    preDamageStatuses,
-    state.playerStatuses.forge,
-  );
+  return applyHitEpilogue(nextState, facts.previousHealth, combatTexts, preDamageStatuses, state.playerStatuses.forge);
 }
 
 function applyArcheryDetonate(state: BattleState, combatTexts: CombatTextEvent[]): BattleState {
@@ -143,9 +136,7 @@ function resolveCardHit(
   const { previousHealth } = facts;
   onDamageDealt?.(facts.healthDamage);
   let nextState =
-    effect.goldOnKill && facts.enemyWasAlive && hit.state.enemyHealth <= 0
-      ? addGoldWithCombatText(hit.state, effect.goldOnKill, combatTexts)
-      : hit.state;
+    effect.goldOnKill && facts.killed ? addGoldWithCombatText(hit.state, effect.goldOnKill, combatTexts) : hit.state;
   if (
     card?.tags?.includes("archery") &&
     !companionAttack &&
@@ -240,13 +231,6 @@ function resolveCardHit(
       nextState = addForgeToPlayer(nextState, state.talentEffects.forgeOnPhysicalVsFrozen, combatTexts);
   }
 
-  nextState = applyHitEpilogue(
-    nextState,
-    previousHealth,
-    facts.enemyWasAlive,
-    combatTexts,
-    undefined,
-    prePurgeState.playerStatuses.forge,
-  );
+  nextState = applyHitEpilogue(nextState, previousHealth, combatTexts, undefined, prePurgeState.playerStatuses.forge);
   return nextState;
 }

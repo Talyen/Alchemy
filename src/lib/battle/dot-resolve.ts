@@ -15,8 +15,7 @@ import {
   getPoisonDamageMultiplierAgainstBleeding,
   getBleedLowHealthDamageMultiplier,
 } from "./status-helpers";
-import { processEncounterTraitHealthThreshold } from "./encounter-trait-health-threshold";
-import { payKillPayouts } from "./player-rewards";
+import { applyHitEpilogue } from "./player-rewards";
 import { resolveBleedGoldReward } from "./bonus-effects";
 import { emitDamageText } from "./combat-text-events";
 import { payPendingBleedLeech } from "./stun-leech-resolution";
@@ -72,7 +71,6 @@ function applyResolvedDotDamage(
   const poisonPulse = pulses.find((pulse) => pulse.status === "poison");
   const hit = damageEnemyHealth(state, finalDamage);
   onDamageDealt?.(hit.healthDamage);
-  const previousHealth = hit.previousHealth;
   const shredded = poisonPulse
     ? applyPoisonDamageArmorRider(hit.state, poisonPulse.finalDamage, combatTexts)
     : hit.state;
@@ -97,8 +95,7 @@ function applyResolvedDotDamage(
     nextState = applyElementalDamageManaRestore(nextState, pulse.status, pulse.healthDamage, combatTexts);
   }
   if (applyRiders) nextState = applyRiders(nextState, hit);
-  nextState = processEncounterTraitHealthThreshold(previousHealth, nextState, combatTexts);
-  return payKillPayouts(nextState, hit.enemyWasAlive, combatTexts, state.enemyStatuses, state.playerStatuses.forge);
+  return applyHitEpilogue(nextState, hit.previousHealth, combatTexts, state.enemyStatuses, state.playerStatuses.forge);
 }
 
 export function dealEnemyDotTick(
