@@ -33,14 +33,20 @@ import {
   talentTreeGroups,
 } from "@/lib/balance/report-sweeps";
 
+const singleSample = {
+  iterations: 1,
+  pairedIterations: 1,
+  cardDeckSamples: 1,
+  deckSeeds: 1,
+  policy: "random-playable",
+  loadoutMode: "bare",
+} as const;
+
 it("covers every tree and removes each combat talent from a matched full-tree fight", () => {
   const options = {
-    iterations: 1,
+    ...singleSample,
     pairedIterations: 2,
-    cardDeckSamples: 1,
     deckSeeds: 2,
-    policy: "random-playable" as const,
-    loadoutMode: "bare" as const,
   };
   const treeGroups = [...talentTreeGroups(options, "tree")];
   const memberGroups = [...talentTreeGroups(options, "member")];
@@ -134,12 +140,9 @@ describe("runCardSweepInClass", () => {
 
   it("isolates every affix with matched battles across all tiers", { timeout: ciTimeout(15_000) }, () => {
     const rows = runAffixSweep({
-      iterations: 1,
+      ...singleSample,
       pairedIterations: 2,
-      cardDeckSamples: 1,
       deckSeeds: 2,
-      policy: "random-playable",
-      loadoutMode: "bare",
     });
     expect(rows.map((row) => row.id).sort()).toEqual(gearAffixList.map((affix) => affix.id).sort());
     const groups = new Map<number, BalanceBatchConfig[]>();
@@ -160,12 +163,7 @@ describe("runCardSweepInClass", () => {
 
   it("runs each full base deck once per tier and character", () => {
     runCardSweepInClass({
-      iterations: 1,
-      pairedIterations: 1,
-      cardDeckSamples: 1,
-      deckSeeds: 1,
-      policy: "random-playable",
-      loadoutMode: "bare",
+      ...singleSample,
       appliesFightPacing: false,
     });
 
@@ -189,17 +187,7 @@ describe("runCardSweepInClass", () => {
   });
 
   it("groups every isolated card variant against a shared baseline per sample", () => {
-    runCardSweepIsolated(
-      {
-        iterations: 1,
-        pairedIterations: 1,
-        cardDeckSamples: 1,
-        deckSeeds: 1,
-        policy: "random-playable",
-        loadoutMode: "bare",
-      },
-      "skeleton",
-    );
+    runCardSweepIsolated(singleSample, "skeleton");
 
     const calls = simulateWinSeries.mock.calls.map(([config]) => config as BalanceBatchConfig);
     expect(calls).toHaveLength(3 * (1 + cardLibrary.length));
@@ -230,12 +218,10 @@ describe("runCardSweepInClass", () => {
   it("keeps three matched iterations for quick card comparisons", () => {
     const options = {
       mode: "quick" as const,
+      ...singleSample,
       iterations: 12,
       pairedIterations: 5,
       cardDeckSamples: 15,
-      deckSeeds: 1,
-      policy: "random-playable" as const,
-      loadoutMode: "bare" as const,
     };
     const isolated = runCardSweepIsolated(options, "mimic");
     expect(new Set(simulateWinSeries.mock.calls.map(([config]) => config.iterations))).toEqual(new Set([3]));
@@ -247,14 +233,7 @@ describe("runCardSweepInClass", () => {
   });
 
   it("pairs each trinket against an empty-trinket baseline with matched fight seeds", () => {
-    const rows = runTrinketSweep({
-      iterations: 1,
-      pairedIterations: 1,
-      cardDeckSamples: 1,
-      deckSeeds: 1,
-      policy: "random-playable",
-      loadoutMode: "bare",
-    });
+    const rows = runTrinketSweep(singleSample);
 
     expect(rows.map((row) => row.id).sort()).toEqual(trinketLibrary.map((t) => t.id).sort());
     for (const row of rows) {
@@ -265,14 +244,7 @@ describe("runCardSweepInClass", () => {
   });
 
   it("isolates talent effects in talent sweeps", () => {
-    const rows = runTalentSweep({
-      iterations: 1,
-      pairedIterations: 1,
-      cardDeckSamples: 1,
-      deckSeeds: 1,
-      policy: "random-playable",
-      loadoutMode: "bare",
-    });
+    const rows = runTalentSweep(singleSample);
 
     expect(rows.length).toBeGreaterThan(0);
     const calls = simulateWinSeries.mock.calls.map(([config]) => config as BalanceBatchConfig);
@@ -287,14 +259,7 @@ describe("runCardSweepInClass", () => {
   });
 
   it("isolates companion summons in companion sweeps", () => {
-    const rows = runCompanionSweep({
-      iterations: 1,
-      pairedIterations: 1,
-      cardDeckSamples: 1,
-      deckSeeds: 1,
-      policy: "random-playable",
-      loadoutMode: "bare",
-    });
+    const rows = runCompanionSweep(singleSample);
 
     expect(rows.map((row) => row.id).sort()).toEqual(Object.keys(companionLibrary).sort());
     const calls = simulateWinSeries.mock.calls.map(([config]) => config as BalanceBatchConfig);
@@ -311,14 +276,7 @@ describe("runCardSweepInClass", () => {
   });
 
   it("isolates gear base items against default gear effects in gear sweeps", () => {
-    const rows = runGearSweep({
-      iterations: 1,
-      pairedIterations: 1,
-      cardDeckSamples: 1,
-      deckSeeds: 1,
-      policy: "random-playable",
-      loadoutMode: "bare",
-    });
+    const rows = runGearSweep(singleSample);
 
     expect(rows.map((row) => row.id).sort()).toEqual(gearBaseItemList.map((item) => item.id).sort());
     const calls = simulateWinSeries.mock.calls.map(([config]) => config as BalanceBatchConfig);

@@ -2,46 +2,35 @@
 import fs from "node:fs";
 import { devNull } from "node:os";
 import path from "node:path";
-import { runGit, toRepoRelative } from "./lib/repository-paths.mjs";
+import { readGitStatus, REPO_ROOT, runGit, toRepoRelative } from "./lib/repository-paths.mjs";
 import { defineScript } from "./lib/script-run.mjs";
 import { INLINE_ARGS_BYTES } from "./lib/verification/selection-budgets.mjs";
 
-const ROOT = path.resolve(import.meta.dirname, "..");
 const GENERATED =
   /(?:^assets\/sources\/[^/]+\/|^src\/assets\/(?:optimized|boss-idles)\/|^public\/(?:sounds|Music)\/|\.generated\.|(?:^|\/)\.asset-hashes\.json$|(?:^|\/)package-lock\.json$)/u;
 
 function git(root, args, accepted = [0]) {
-  // Status may refresh index metadata; a review must not take optional write locks.
   const result = runGit(root, ["--no-optional-locks", "--literal-pathspecs", "--no-pager", ...args]);
   if (result.error || !accepted.includes(result.status))
     throw new Error(result.error?.message || result.stderr.trim() || "Git diff failed");
   return result.stdout;
 }
 
-function inventory(root) {
-  const fields = git(root, ["status", "--porcelain=v1", "-z", "--untracked-files=all"]).split("\0");
-  const entries = [];
-  for (let index = 0; index < fields.length; index++) {
-    const field = fields[index];
-    if (!field) continue;
-    const status = field.slice(0, 2);
-    const file = field.slice(3);
-    const from = /[RC]/u.test(status) ? fields[++index] : undefined;
-    entries.push({ status, file, from });
-  }
-  return entries;
+function statusLabel({ status, file, from }) {
+  return `${status} ${JSON.stringify(file)}${from ? ` <- ${JSON.stringify(from)}` : ""}`;
 }
 
 /** Match small ordinary files without staging or scanning large unrelated untracked artifacts. */
 function exactUnstagedMoves(root, entries) {
   const deleted = entries.filter((entry) => entry.status === " D" && !GENERATED.test(entry.file));
+  const moves = new Map();
+  if (!deleted.length) return moves;
   const added = entries.filter((entry) => {
     if (entry.status !== "??" || GENERATED.test(entry.file)) return false;
     const stats = fs.lstatSync(path.join(root, entry.file), { throwIfNoEntry: false });
     return stats?.isFile() && stats.size <= 256_000;
   });
-  const moves = new Map();
-  if (!deleted.length || !added.length) return moves;
+  if (!added.length) return moves;
   if (Buffer.byteLength(JSON.stringify([...deleted, ...added].map((entry) => entry.file))) > INLINE_ARGS_BYTES)
     return moves;
   const sources = new Map();
@@ -70,13 +59,13 @@ function exactUnstagedMoves(root, entries) {
 
 /** Complete status is retained even when path selection or output limits hide patches. */
 export function reviewDiff(
-  root = ROOT,
+  root = REPO_ROOT,
   { paths = [], full = false, statusOnly = false, summaryOnly = false, budget = null } = {},
 ) {
   if (statusOnly && summaryOnly) throw new Error("Choose --status or --summary");
   budget ??= statusOnly || summaryOnly ? 4_000 : 12_000;
   const selected = paths.map((file) => toRepoRelative(root, file));
-  const entries = inventory(root);
+  const entries = readGitStatus(root);
   const moves = full || statusOnly ? new Map() : exactUnstagedMoves(root, entries);
   const destinations = new Map([...moves].map(([file, from]) => [from, file]));
   const isSelected = ({ file, from }) =>
@@ -90,7 +79,7 @@ export function reviewDiff(
     const entry = { ...original, from: original.from ?? moves.get(original.file) };
     const names = [entry.file, entry.from].filter(Boolean);
     if (!isSelected(entry)) continue;
-    const label = `${entry.status} ${JSON.stringify(entry.file)}${entry.from ? ` <- ${JSON.stringify(entry.from)}` : ""}`;
+    const label = statusLabel(entry);
     if (statusOnly) {
       if (selected.length) patches.push(label);
       continue;
@@ -124,9 +113,7 @@ export function reviewDiff(
   const directory = path.join(root, "reports", "agent-diff");
   fs.mkdirSync(directory, { recursive: true });
   const report = path.join(fs.mkdtempSync(path.join(directory, "review-")), "diff.txt");
-  const status = entries.map(
-    ({ status, file, from }) => `${status} ${JSON.stringify(file)}${from ? ` <- ${JSON.stringify(from)}` : ""}`,
-  );
+  const status = entries.map(statusLabel);
   const selectedHeading = statusOnly ? "Selected status:" : "Selected patches:";
   const header = ["Complete working-tree inventory:", ...status, ""];
   const hasIndex = !statusOnly && patches.length > 0;
@@ -143,6 +130,7 @@ export function reviewDiff(
     ...patches,
   ];
   fs.writeFileSync(report, blocks.join("\n") + "\n");
+  if (!entries.length) return { text: `Working tree clean. Inventory: ${report}`, report };
   const directories = new Map();
   for (const entry of entries) {
     const directory = entry.file.includes("/") ? `${entry.file.split("/")[0]}/` : "(root)";
@@ -184,7 +172,7 @@ export function reviewDiff(
   return { text: lines.join("\n") + footer, report };
 }
 
-export function main(argv = process.argv.slice(2), root = ROOT) {
+export function main(argv = process.argv.slice(2), root = REPO_ROOT) {
   try {
     if (argv.includes("--help")) {
       console.log(

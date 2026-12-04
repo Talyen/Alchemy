@@ -393,8 +393,9 @@ describe("script execution reliability", () => {
     fs.renameSync(path.join(root, old), path.join(root, next));
     git(root, "add", ".");
     fs.writeFileSync(path.join(root, " spaced.ts"), "untracked");
+    git(root, "config", "color.status", "always");
     const selected = changedGitPaths(root);
-    expect(selected).toEqual(expect.arrayContaining([old, next, " spaced.ts"]));
+    expect(selected?.sort()).toEqual([old, next, " spaced.ts"].sort());
     expect(resolveRoutePlan(selected ?? []).commands.map((command) => command.key)).toContain("unit-save");
   });
 

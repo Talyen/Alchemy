@@ -1,3 +1,4 @@
+import { chance, damage, playerStatus, repeatOverTurns } from "@/lib/game-data/cards/card-effects";
 import { describe, expect, it } from "vitest";
 import {
   cardHasDamageType,
@@ -17,20 +18,11 @@ describe("card classification", () => {
       const card = makeTestCard({
         effects: [
           { kind: "heal", amount: 1 },
-          {
-            kind: "chance",
-            probability: 0.5,
-            successEffects: [{ kind: "gain-gold", amount: 1 }],
-            failureEffects: [
-              {
-                kind: "damage",
-                damageType: "physical",
-                amount: 2,
-                damageTypeIfTargetFrozen: "burn",
-                amountIfTargetFrozen: 4,
-              },
-            ],
-          },
+          chance(
+            0.5,
+            [{ kind: "gain-gold", amount: 1 }],
+            [damage("physical", 2, { damageTypeIfTargetFrozen: "burn", amountIfTargetFrozen: 4 })],
+          ),
         ],
       });
       if (first === "target") expect(getBattleCardPlayTarget(card)).toBe("player");
@@ -47,7 +39,7 @@ describe("card classification", () => {
     expect(isAttackCard(card)).toBe(false);
     expect(cardHasDamageType(card, "burn")).toBe(false);
     const costVariant = { ...card, cost: 0 };
-    card.effects = [{ kind: "damage", damageType: "burn", amount: 2 }];
+    card.effects = [damage("burn", 2)];
     expect(isAttackCard(card)).toBe(true);
     expect(cardHasDamageType(card, "burn")).toBe(true);
     expect(isAttackCard(costVariant)).toBe(false);
@@ -66,7 +58,7 @@ describe("card classification", () => {
 
   it("uses the listed types of a direct damage pool even when its base type differs", () => {
     const card = makeTestCard({
-      effects: [{ kind: "damage", amount: 2, damageType: "physical", damageTypePool: ["burn", "freeze"] }],
+      effects: [damage("physical", 2, { damageTypePool: ["burn", "freeze"] })],
     });
     expect(DAMAGE_TYPES.filter((type) => cardHasDamageType(card, type))).toEqual(["burn", "freeze"]);
   });
@@ -80,18 +72,13 @@ describe("card classification", () => {
   });
 
   it("recognizes cleanse damage inside delayed and failed chance branches", () => {
-    const effect: BattleCardEffect = {
-      kind: "repeat-over-turns",
-      remainingTurns: 2,
-      effects: [
-        {
-          kind: "chance",
-          probability: 0.5,
-          successEffects: [{ kind: "heal", amount: 1 }],
-          failureEffects: [{ kind: "cleanse-player-status-to-damage", status: "burn", damageType: "nature" }],
-        },
-      ],
-    };
+    const effect: BattleCardEffect = repeatOverTurns(2, [
+      chance(
+        0.5,
+        [{ kind: "heal", amount: 1 }],
+        [{ kind: "cleanse-player-status-to-damage", status: "burn", damageType: "nature" }],
+      ),
+    ]);
     const card = makeTestCard({ effects: [effect] });
     expect(hasDamageEffect(card.effects)).toBe(true);
     expect(cardHasDamageType(card, "nature")).toBe(true);
@@ -104,14 +91,8 @@ describe("card classification", () => {
       effects: [
         { kind: "self-damage", damageType: "burn", amount: 1 },
         { kind: "remove-player-status", status: "poison" },
-        { kind: "player-status", status: "block", amount: 5 },
-        {
-          kind: "repeat-over-turns",
-          remainingTurns: 2,
-          effects: [
-            { kind: "chance", probability: 0.5, successEffects: [{ kind: "heal", amount: 1 }], failureEffects: [] },
-          ],
-        },
+        playerStatus("block", 5),
+        repeatOverTurns(2, [chance(0.5, [{ kind: "heal", amount: 1 }])]),
       ],
     });
     expect(isAttackCard(card)).toBe(false);
@@ -124,35 +105,18 @@ describe("card classification", () => {
 
 it("keeps the first nested target and refreshes it when the effects are replaced", () => {
   const card = makeTestCard({
-    effects: [
-      {
-        kind: "repeat-over-turns",
-        remainingTurns: 1,
-        effects: [
-          { kind: "chance", probability: 0.5, successEffects: [], failureEffects: [] },
-          { kind: "heal", amount: 1 },
-        ],
-      },
-      { kind: "damage", damageType: "physical", amount: 2 },
-    ],
+    effects: [repeatOverTurns(1, [chance(0.5, []), { kind: "heal", amount: 1 }]), damage("physical", 2)],
   });
   expect(getBattleCardPlayTarget(card)).toBe("player");
   const costVariant = { ...card, cost: 0 };
-  card.effects = [{ kind: "damage", damageType: "physical", amount: 2 }];
+  card.effects = [damage("physical", 2)];
   expect(getBattleCardPlayTarget(card)).toBe("enemy");
   expect(getBattleCardPlayTarget(costVariant)).toBe("player");
 });
 
 it("aims chance-card VFX from the failure branch when success has no target", () => {
   const card = makeTestCard({
-    effects: [
-      {
-        kind: "chance",
-        probability: 0.5,
-        successEffects: [],
-        failureEffects: [{ kind: "damage", damageType: "physical", amount: 3 }],
-      },
-    ],
+    effects: [chance(0.5, [], [damage("physical", 3)])],
   });
   expect(getBattleCardPlayTarget(card)).toBe("enemy");
 });
@@ -177,14 +141,14 @@ it("keeps mutable and frozen classifications equal across the card catalog", () 
 
 it.each([false, true])("reclassifies nested edits when the outer effect array is frozen: %s", (freezeOuter) => {
   const card = makeTestCard({
-    effects: [{ kind: "chance", probability: 0.5, successEffects: [{ kind: "heal", amount: 1 }], failureEffects: [] }],
+    effects: [chance(0.5, [{ kind: "heal", amount: 1 }])],
   });
   if (freezeOuter) Object.freeze(card.effects);
   expect(isAttackCard(card)).toBe(false);
   expect(getBattleCardPlayTarget(card)).toBe("player");
-  const chance = card.effects[0];
-  if (chance?.kind !== "chance") throw new Error("Expected chance");
-  chance.successEffects[0] = { kind: "damage", damageType: "burn", amount: 2 };
+  const firstEffect = card.effects[0];
+  if (firstEffect?.kind !== "chance") throw new Error("Expected chance");
+  firstEffect.successEffects[0] = damage("burn", 2);
   expect(isAttackCard(card)).toBe(true);
   expect(cardHasDamageType(card, "burn")).toBe(true);
   expect(getBattleCardPlayTarget(card)).toBe("enemy");

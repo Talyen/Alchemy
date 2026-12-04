@@ -1,3 +1,4 @@
+import { careerConfig } from "../fixtures/career";
 import { describe, expect, it } from "vitest";
 import { buildAgentPlaythroughSummary, renderAgentPlaythroughSummaryMarkdown } from "@/app/playthrough/agent-report";
 import {
@@ -14,18 +15,7 @@ import { summarizeProgress } from "@/app/playthrough/progress-telemetry";
 import type { CompletedCareer } from "@/app/playthrough/agent-report-types";
 import type { CareerResult } from "@/app/playthrough/types";
 
-const config: CareerResult["config"] = {
-  seed: 1,
-  hero: "knight",
-  mode: "campaign",
-  difficulty: "difficulty-1",
-  runs: 2,
-  horizon: 12,
-  maxSteps: 10000,
-  maxTurns: 100,
-  policy: "archetype",
-  combatPolicy: "greedy-effective-damage",
-};
+const config = careerConfig({ runs: 2, horizon: 12, maxSteps: 10000 });
 
 function career(overrides: Partial<CareerResult> = {}): CareerResult {
   return {

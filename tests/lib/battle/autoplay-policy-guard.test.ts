@@ -1,3 +1,4 @@
+import { chance, damage, playerStatus, repeatOverTurns } from "@/lib/game-data/cards/card-effects";
 import { describe, expect, it } from "vitest";
 import {
   AUTOPLAY_EFFECT_SCORE,
@@ -6,7 +7,7 @@ import {
   getImmediateDefense,
   pickHighestScoring,
 } from "@/lib/battle/autoplay-policy";
-import type { BattleCardEffect, DamageType } from "@/lib/game-data";
+import type { BattleCardEffect } from "@/lib/game-data";
 import { makeTestBattleState, type BattleStatePatch } from "../../fixtures/battle";
 import { makeTestCard } from "../../fixtures/cards";
 
@@ -26,11 +27,11 @@ describe("autoplay policy", () => {
   it("scores equal-to-resource damage with applicable Forge", () => {
     const blockCard = makeTestCard({
       cost: 0,
-      effects: [{ kind: "damage", damageType: "physical", amount: 0, equalToBlock: true }],
+      effects: [damage("physical", 0, { equalToBlock: true })],
     });
     const armorCard = makeTestCard({
       cost: 0,
-      effects: [{ kind: "damage", damageType: "physical", amount: 0, equalToArmor: true }],
+      effects: [damage("physical", 0, { equalToArmor: true })],
     });
     const state = makeTestBattleState({ playerStatuses: { block: 7, armor: 5, forge: 3 } });
     // Live base is resource + Forge (physical converts Forge at full value).
@@ -41,7 +42,7 @@ describe("autoplay policy", () => {
   it("counts equal-to-resource attacks in stateless heuristics and scores them live with state", () => {
     const blockCard = makeTestCard({
       cost: 0,
-      effects: [{ kind: "damage", damageType: "stun", amount: 0, equalToBlock: true, equalToBlockPercent: 50 }],
+      effects: [damage("stun", 0, { equalToBlock: true, equalToBlockPercent: 50 })],
     });
     // Draft and archetype heuristics have no snapshot: a zero-amount
     // equal-resource attack must still count as an attack.
@@ -87,7 +88,7 @@ describe("autoplay policy", () => {
     const card = makeTestCard({ cost: 0, effects: [{ kind: "dodge-next-attack" }, { kind: "draw-cards", amount: 1 }] });
     const state = makeTestBattleState({ deck: [makeTestCard()] });
     expect(getEffectiveDamageScore(card, state)).toBe(AUTOPLAY_EFFECT_SCORE.draw);
-    const attack = makeTestCard({ cost: 0, effects: [{ kind: "damage", damageType: "physical", amount: 1 }] });
+    const attack = makeTestCard({ cost: 0, effects: [damage("physical", 1)] });
     expect(
       pickHighestScoring(
         [
@@ -102,21 +103,15 @@ describe("autoplay policy", () => {
   it("preserves nested chance defense, including resource conversion and capped healing", () => {
     const card = makeTestCard({
       effects: [
-        { kind: "player-status", status: "block", amount: 2 },
-        {
-          kind: "chance",
-          probability: 0.5,
-          successEffects: [
-            { kind: "player-status", status: "block", amount: 0, convertCurrentMana: 2 },
-            {
-              kind: "chance",
-              probability: 0.25,
-              successEffects: [{ kind: "heal", amount: 20 }],
-              failureEffects: [{ kind: "player-status", status: "armor", amount: 4 }],
-            },
+        playerStatus("block", 2),
+        chance(
+          0.5,
+          [
+            playerStatus("block", 0, { convertCurrentMana: 2 }),
+            chance(0.25, [{ kind: "heal", amount: 20 }], [playerStatus("armor", 4)]),
           ],
-          failureEffects: [{ kind: "heal", amount: 5 }],
-        },
+          [{ kind: "heal", amount: 5 }],
+        ),
       ],
     });
     const state = makeTestBattleState({ mana: 3, playerHealth: 99, playerMaxHealth: 100 });
@@ -126,11 +121,6 @@ describe("autoplay policy", () => {
 
   // Independent expected values pin both draft estimates and live scores. Keep
   // resource scaling, rounding, conditional damage and pool averages visible here.
-  const hit = (
-    damageType: DamageType,
-    amount: number,
-    extra: Partial<Extract<BattleCardEffect, { kind: "damage" }>> = {},
-  ): BattleCardEffect => ({ kind: "damage", damageType, amount, ...extra });
   it.each<[string, BattleCardEffect, BattleStatePatch, number, number]>([
     ["odd random range", { kind: "random-damage", minAmount: 1, maxAmount: 4 }, {}, 2.5, 2.5],
     ["even random range", { kind: "random-damage", minAmount: 2, maxAmount: 4 }, {}, 3, 3],
@@ -143,25 +133,31 @@ describe("autoplay policy", () => {
     ],
     [
       "damage pool Forge",
-      hit("poison", 2, { damageTypePool: ["poison", "physical"] }),
+      damage("poison", 2, { damageTypePool: ["poison", "physical"] }),
       { playerStatuses: { forge: 4 } },
       2,
       4,
     ],
-    ["Burn against Burning", hit("burn", 7, { tripleIfEnemyNotBurning: true }), { enemyStatuses: { burn: 1 } }, 7, 7],
-    ["Burn against unburned", hit("burn", 7, { tripleIfEnemyNotBurning: true }), {}, 7, 21],
-    ["Bleed against unbleeding", hit("bleed", 5, { doubleIfEnemyBleeding: true }), {}, 5, 5],
+    [
+      "Burn against Burning",
+      damage("burn", 7, { tripleIfEnemyNotBurning: true }),
+      { enemyStatuses: { burn: 1 } },
+      7,
+      7,
+    ],
+    ["Burn against unburned", damage("burn", 7, { tripleIfEnemyNotBurning: true }), {}, 7, 21],
+    ["Bleed against unbleeding", damage("bleed", 5, { doubleIfEnemyBleeding: true }), {}, 5, 5],
     [
       "Bleed against Bleeding",
-      hit("bleed", 5, { doubleIfEnemyBleeding: true }),
+      damage("bleed", 5, { doubleIfEnemyBleeding: true }),
       { enemyStatuses: { bleed: 2 } },
       5,
       10,
     ],
-    ["ordinary hit", hit("physical", 5), {}, 5, 5],
-    ["ordinary Forge", hit("physical", 5), { playerStatuses: { forge: 3 } }, 5, 8],
-    ["Burn detonation", hit("burn", 1, { detonateAllBurn: true }), { enemyStatuses: { burn: 8 } }, 1, 9],
-    ["Bleed detonation", hit("bleed", 2, { detonateAllBleed: true }), { enemyStatuses: { bleed: 6 } }, 2, 8],
+    ["ordinary hit", damage("physical", 5), {}, 5, 5],
+    ["ordinary Forge", damage("physical", 5), { playerStatuses: { forge: 3 } }, 5, 8],
+    ["Burn detonation", damage("burn", 1, { detonateAllBurn: true }), { enemyStatuses: { burn: 8 } }, 1, 9],
+    ["Bleed detonation", damage("bleed", 2, { detonateAllBleed: true }), { enemyStatuses: { bleed: 6 } }, 2, 8],
     ["empty cleanse damage", { kind: "cleanse-player-status-to-damage", status: "burn", damageType: "holy" }, {}, 1, 0],
     [
       "stored cleanse damage",
@@ -172,19 +168,19 @@ describe("autoplay policy", () => {
     ],
     [
       "explicit Forge replaces the ordinary Burn conversion",
-      hit("burn", 1, { forgeBonusPercent: 50 }),
+      damage("burn", 1, { forgeBonusPercent: 50 }),
       { playerStatuses: { forge: 5 }, talentEffects: { forgeBurnDamagePercent: 100 } },
       1,
       4,
     ],
     [
       "Block attack averages Forge across its damage types",
-      hit("physical", 0, { equalToBlock: true, damageTypePool: ["physical", "nature"] }),
+      damage("physical", 0, { equalToBlock: true, damageTypePool: ["physical", "nature"] }),
       { playerStatuses: { forge: 4, block: 3 } },
       1,
       5,
     ],
-    ["empty Forge scaling", hit("physical", 0, { forgeBonusPercent: 50 }), {}, 1, 0],
+    ["empty Forge scaling", damage("physical", 0, { forgeBonusPercent: 50 }), {}, 1, 0],
   ])("preserves %s damage in drafting, immediate estimates and autoplay", (_name, effect, patch, nominal, live) => {
     const card = makeTestCard({ cost: 0, effects: [effect] });
     const state = makeTestBattleState(patch);
@@ -194,22 +190,8 @@ describe("autoplay policy", () => {
   });
 
   it.each<[string, BattleCardEffect, BattleStatePatch, number, number, number]>([
-    [
-      "empty Mana conversion",
-      { kind: "player-status", status: "block", amount: 0, convertCurrentMana: 2 },
-      { mana: 0 },
-      2,
-      0,
-      0,
-    ],
-    [
-      "funded Mana conversion",
-      { kind: "player-status", status: "block", amount: 0, convertCurrentMana: 2 },
-      { mana: 3 },
-      2,
-      6,
-      3,
-    ],
+    ["empty Mana conversion", playerStatus("block", 0, { convertCurrentMana: 2 }), { mana: 0 }, 2, 0, 0],
+    ["funded Mana conversion", playerStatus("block", 0, { convertCurrentMana: 2 }), { mana: 3 }, 2, 6, 3],
     ["empty targeted cleanse", { kind: "remove-player-status", status: "burn" }, {}, 3, 0, 0],
     ["targeted cleanse", { kind: "remove-player-status", status: "burn" }, { playerStatuses: { burn: 2 } }, 3, 3, 3],
     ["empty fixed cleanse", { kind: "remove-harmful-status", amount: 1 }, {}, 3, 0, 0],
@@ -259,30 +241,17 @@ describe("autoplay policy", () => {
 
   it("includes scheduled effects in draft estimates while immediate live estimates exclude them", () => {
     const card = makeTestCard({
-      effects: [
-        {
-          kind: "repeat-over-turns",
-          remainingTurns: 3,
-          effects: [hit("physical", 6), { kind: "player-status", status: "block", amount: 4 }],
-        },
-      ],
+      effects: [repeatOverTurns(3, [damage("physical", 6), playerStatus("block", 4)])],
     });
     expect(getImmediateDamage(card)).toBe(18);
     expect(getImmediateDefense(card)).toBe(12);
     expect(getImmediateDamage(card, makeTestBattleState())).toBe(0);
     expect(getImmediateDefense(card, makeTestBattleState())).toBe(0);
-    const chance = makeTestCard({
-      effects: [
-        {
-          kind: "chance",
-          probability: 0.5,
-          successEffects: [hit("physical", 6)],
-          failureEffects: [hit("physical", 2)],
-        },
-      ],
+    const chanceCard = makeTestCard({
+      effects: [chance(0.5, [damage("physical", 6)], [damage("physical", 2)])],
     });
-    expect(getImmediateDamage(chance)).toBe(4);
-    expect(getImmediateDamage(chance, makeTestBattleState())).toBe(4);
+    expect(getImmediateDamage(chanceCard)).toBe(4);
+    expect(getImmediateDamage(chanceCard, makeTestBattleState())).toBe(4);
   });
 });
 

@@ -7,6 +7,8 @@ export function runGit(
   options?: { uncached?: boolean; stdio?: unknown },
 ): { status: number | null; stdout: string; stderr: string; error?: Error };
 
+export function readGitStatus(rootDir: string): Array<{ status: string; file: string; from?: string }>;
+
 export function toRepoRelative(
   root: string,
   file: string,

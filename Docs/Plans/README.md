@@ -29,8 +29,8 @@ reachability. Bare paths and command arguments still need source review.
 3. Run `npm run finish:plans -- PlanName.md` (multiple names are supported).
    `--dry-run` previews deletion. The command requires named terminal plans and
    validates the entire selection before removing any file.
-4. Run `npm run docs:check` and the task-scoped `npm run check -- <paths>`, including
-   deleted plans and repaired links in the task-owned paths.
+4. Run the [task gate](../../CONTRIBUTING.md#what-to-run-when-you-change). Include deleted plans and repaired links
+   when selecting paths explicitly. The gate runs the documentation and plan checks for that selection.
 
 Other tasks' active or blocked plans may remain. Do not cancel them or change
 their metadata to make a handoff pass. `npm run docs:check:final` is an explicit,

@@ -1,176 +1,118 @@
 #!/usr/bin/env node
 /** Validate durable Markdown links, paths, commands, anchors, and reachability. */
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { dirname, extname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, extname, join, relative, resolve } from "node:path";
+import { REPO_ROOT as ROOT } from "./lib/repository-paths.mjs";
 import { validateContextCatalog } from "./lib/agent/agent-context.mjs";
 import { isMainModule } from "./lib/is-main-module.mjs";
-import { BUILD_ARTIFACT_DIRS } from "./lib/clean-dev-artifacts.mjs";
+import { BUILD_ARTIFACT_DIRS, TRANSIENT_ARTIFACT_DIRS } from "./lib/clean-dev-artifacts.mjs";
 import { extractMarkdownLinkTargets, headingSlugs } from "./lib/agent/markdown-sections.mjs";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const IGNORED_DIRECTORIES = new Set([
   ".git",
   ".worktrees",
   "node_modules",
   ...BUILD_ARTIFACT_DIRS,
   "dist-desktop",
-  "test-results",
-  "playwright-report",
-  "coverage",
-  "reports",
+  ...TRANSIENT_ARTIFACT_DIRS,
   "release-notes",
 ]);
 
-const markdownSourceCache = new Map();
-let repositoryFileCache = null;
+const MARKDOWN_EXTENSIONS = new Set([".md", ".mdx"]);
 
 /** Reachability exemption: active plans and agent-local workflows need no inbound owner links. */
 export function isReachabilityExempt(relativePath) {
   return relativePath.startsWith("Docs/Plans/") || relativePath.startsWith(".agents/");
 }
 
-function markdownFiles(directory = ROOT) {
-  return repositoryFiles(directory).filter((file) => [".md", ".mdx"].includes(extname(file)));
-}
-
-function readMarkdownSource(file) {
-  const cached = markdownSourceCache.get(file);
-  if (cached !== undefined) return cached;
-  const source = readFileSync(file, "utf8");
-  markdownSourceCache.set(file, source);
-  return source;
-}
-
-function repositoryFiles(directory = ROOT) {
-  if (directory === ROOT && repositoryFileCache) return repositoryFileCache;
-  const files = readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+function* markdownFiles(directory) {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const file = join(directory, entry.name);
     if (entry.isDirectory()) {
-      return IGNORED_DIRECTORIES.has(entry.name) ? [] : repositoryFiles(join(directory, entry.name));
+      if (!IGNORED_DIRECTORIES.has(entry.name)) yield* markdownFiles(file);
+    } else if (MARKDOWN_EXTENSIONS.has(extname(file))) {
+      yield file;
     }
-    return [join(directory, entry.name)];
-  });
-  if (directory === ROOT) repositoryFileCache = files;
-  return files;
-}
-
-function lineNumberAt(source, index) {
-  return source.slice(0, index).split("\n").length;
-}
-
-/**
- * One walk over every Markdown file: source, link
- * targets and documented npm scripts. The individual
- * contract checks below read from these facts instead of re-scanning sources.
- */
-const markdownFactsCache = new Map();
-function markdownFacts() {
-  const facts = [];
-  for (const file of markdownFiles()) {
-    let fact = markdownFactsCache.get(file);
-    if (!fact) {
-      const source = readMarkdownSource(file);
-      fact = {
-        file,
-        relative: file.slice(ROOT.length + 1).replaceAll("\\", "/"),
-        source,
-        links: extractMarkdownLinkTargets(source),
-        scripts: [...source.matchAll(/npm run ([a-zA-Z0-9:_-]+)/gu)],
-      };
-      markdownFactsCache.set(file, fact);
-    }
-    facts.push(fact);
   }
-  return facts;
 }
 
-export function checkLocalMarkdownLinks() {
+function localLink(file, { target, index }) {
+  const hash = target.indexOf("#");
+  try {
+    const pathname = decodeURIComponent(hash < 0 ? target : target.slice(0, hash));
+    const anchor = hash < 0 ? "" : decodeURIComponent(target.slice(hash + 1));
+    return { target, index, path: pathname ? resolve(dirname(file), pathname) : file, anchor };
+  } catch (error) {
+    if (!(error instanceof URIError)) throw error;
+    return { target, index, path: null, anchor: "" };
+  }
+}
+
+function markdownFacts(rootDir = ROOT) {
+  return Array.from(markdownFiles(resolve(rootDir)), (file) => {
+    const source = readFileSync(file, "utf8");
+    const links = extractMarkdownLinkTargets(source)
+      .filter(({ target }) => !/^(?:https?:|mailto:)/iu.test(target))
+      .map((link) => localLink(file, link));
+    return { file, relativePath: relative(rootDir, file).replaceAll("\\", "/"), source, links };
+  });
+}
+
+function finding({ relativePath, source }, index, target) {
+  const line = source.slice(0, index).split("\n").length;
+  return `${relativePath}:${line} -> ${target}`;
+}
+
+export function checkLocalMarkdownLinks(facts = markdownFacts()) {
   const broken = [];
-  for (const { file, source, links } of markdownFacts()) {
-    for (const { target, index } of links) {
-      if (/^(?:https?:|mailto:|#)/u.test(target)) continue;
-      const relativePath = target.split("#")[0];
-      if (!relativePath) continue;
-      const absolutePath = resolve(dirname(file), decodeURIComponent(relativePath));
-      if (!existsSync(absolutePath)) {
-        broken.push(`${file.slice(ROOT.length + 1)}:${lineNumberAt(source, index)} -> ${target}`);
-      }
+  for (const doc of facts) {
+    for (const link of doc.links) {
+      if (!link.path || !existsSync(link.path)) broken.push(finding(doc, link.index, link.target));
     }
   }
   return broken;
 }
 
-export function checkDocumentedNpmScripts() {
-  const packageJson = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+export function checkDocumentedNpmScripts(facts = markdownFacts()) {
+  const { scripts } = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
   const missing = [];
-  for (const { file, source, scripts } of markdownFacts()) {
-    for (const match of scripts) {
-      const script = match[1];
-      if (script && !packageJson.scripts[script]) {
-        missing.push(`${file.slice(ROOT.length + 1)}:${lineNumberAt(source, match.index)} -> ${script}`);
-      }
+  for (const doc of facts) {
+    for (const match of doc.source.matchAll(/npm (?:--silent )?run ([a-zA-Z0-9:_-]+)/gu)) {
+      if (!Object.hasOwn(scripts, match[1])) missing.push(finding(doc, match.index, match[1]));
     }
   }
   return missing;
 }
 
-export function checkMarkdownHeadingAnchors() {
-  const slugCache = new Map();
-  const slugsFor = (absolutePath) => {
-    const cached = slugCache.get(absolutePath);
-    if (cached) return cached;
-    const slugs = headingSlugs(markdownSourceCache.get(absolutePath) ?? readFileSync(absolutePath, "utf8"));
-    slugCache.set(absolutePath, slugs);
-    return slugs;
-  };
+export function checkMarkdownHeadingAnchors(facts = markdownFacts()) {
+  const sources = new Map(facts.map(({ file, source }) => [file, source]));
+  const slugs = new Map();
   const broken = [];
-  for (const { file, source, links } of markdownFacts()) {
-    for (const { target, index } of links) {
-      if (/^(?:https?:|mailto:)/u.test(target) || !target.includes("#")) continue;
-      const [relativePath, ...anchorParts] = target.split("#");
-      const anchor = decodeURIComponent(anchorParts.join("#"));
-      if (!anchor) continue;
-      const absolutePath = relativePath ? resolve(dirname(file), decodeURIComponent(relativePath)) : file;
-      if (!existsSync(absolutePath) || !absolutePath.endsWith(".md")) {
-        continue;
+  for (const doc of facts) {
+    for (const link of doc.links) {
+      if (!link.anchor || !MARKDOWN_EXTENSIONS.has(extname(link.path))) continue;
+      if (!slugs.has(link.path)) {
+        if (!sources.has(link.path) && !statSync(link.path, { throwIfNoEntry: false })?.isFile()) continue;
+        slugs.set(link.path, headingSlugs(sources.get(link.path) ?? readFileSync(link.path, "utf8")));
       }
-      if (!slugsFor(absolutePath).has(anchor)) {
-        broken.push(`${file.slice(ROOT.length + 1)}:${lineNumberAt(source, index)} -> ${target}`);
-      }
+      if (!slugs.get(link.path).has(link.anchor)) broken.push(finding(doc, link.index, link.target));
     }
   }
   return broken;
 }
 
-export function checkDurableDocumentReachability(rootDir = ROOT) {
-  const isExempt = isReachabilityExempt;
-  const documents = new Map();
-  for (const file of markdownFiles(rootDir)) {
-    const relativePath = file.slice(rootDir.length + 1).replaceAll("\\", "/");
-    if (isExempt(relativePath)) continue;
-    const targets = new Set();
-    for (const { target } of extractMarkdownLinkTargets(readMarkdownSource(file))) {
-      if (/^(?:https?:|mailto:|#)/u.test(target)) continue;
-      const absolutePath = resolve(dirname(file), decodeURIComponent(target.split("#")[0]));
-      if (!/\.(?:md|mdx)$/u.test(absolutePath)) continue;
-      const targetRelativePath = absolutePath.slice(rootDir.length + 1).replaceAll("\\", "/");
-      if (targetRelativePath !== relativePath && !isExempt(targetRelativePath)) targets.add(targetRelativePath);
-    }
-    documents.set(relativePath, targets);
-  }
-
-  const entryPoints = ["AGENTS.md", "README.md"];
-  const reachable = new Set(entryPoints);
-  const queue = [...reachable];
-  while (queue.length > 0) {
-    for (const next of documents.get(queue.pop() ?? "") ?? []) {
-      if (!reachable.has(next)) {
-        reachable.add(next);
-        queue.push(next);
-      }
+export function checkDurableDocumentReachability(rootDir = ROOT, facts = markdownFacts(rootDir)) {
+  const documents = new Map(
+    facts.filter((doc) => !isReachabilityExempt(doc.relativePath)).map((doc) => [doc.file, doc]),
+  );
+  const reachable = new Set(["AGENTS.md", "README.md"].map((name) => resolve(rootDir, name)));
+  // Set iteration visits newly added documents and skips links already followed.
+  for (const file of reachable) {
+    for (const link of documents.get(file)?.links ?? []) {
+      if (documents.has(link.path)) reachable.add(link.path);
     }
   }
-  return [...documents.keys()].filter((relativePath) => !reachable.has(relativePath));
+  return [...documents.values()].filter((doc) => !reachable.has(doc.file)).map((doc) => doc.relativePath);
 }
 
 export function checkSkillIndexCompleteness() {
@@ -203,20 +145,20 @@ export const DOCUMENTATION_CONTRACTS = [
   ["agent discovery catalog", () => validateContextCatalog(ROOT)],
 ];
 
-const DOCUMENTATION_ADVISORIES = [
-  ["durable document reachability", checkDurableDocumentReachability],
-  ["skill index completeness", checkSkillIndexCompleteness],
-];
-
-export function checkDocumentationContracts() {
-  return DOCUMENTATION_CONTRACTS.flatMap(([name, check]) => check().map((failure) => `${name}: ${failure}`));
+export function checkDocumentationContracts(facts = markdownFacts()) {
+  return DOCUMENTATION_CONTRACTS.flatMap(([name, check]) => check(facts).map((failure) => `${name}: ${failure}`));
 }
 
 export function reportDocumentationContracts() {
-  for (const [name, check] of DOCUMENTATION_ADVISORIES) {
-    for (const finding of check()) console.warn(`Documentation advisory — ${name}: ${finding}`);
+  const facts = markdownFacts();
+  const advisories = [
+    ["durable document reachability", checkDurableDocumentReachability(ROOT, facts)],
+    ["skill index completeness", checkSkillIndexCompleteness()],
+  ];
+  for (const [name, findings] of advisories) {
+    for (const message of findings) console.warn(`Documentation advisory — ${name}: ${message}`);
   }
-  const failures = checkDocumentationContracts();
+  const failures = checkDocumentationContracts(facts);
   if (failures.length > 0) {
     console.error("Documentation contracts failed:");
     for (const failure of failures) console.error(`- ${failure}`);

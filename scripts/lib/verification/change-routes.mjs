@@ -48,12 +48,7 @@ export const SHARED_BUILD_PATTERNS = Object.freeze([
   "scripts/lib/release/game-edition.mjs",
 ]);
 
-// Gate-level "documentation-only" definition: every Markdown file plus the
-// Docs/ and .agents/ trees. Mirrors the documentation route's
-// contract patterns below (including Docs/** for non-Markdown files under
-// Docs/) so check classification and verify routing agree — non-Markdown files
-// under Docs/ (images, archived plans) still skip code builds in check
-// classification.
+// Checker scripts also select the documentation route, while retaining their normal code checks.
 function isDocumentationPath(filePath) {
   return filePath.endsWith(".md") || /^(Docs|\.agents)\//u.test(filePath);
 }
@@ -77,7 +72,18 @@ const ROUTES = Object.freeze([
   ),
   route(
     "documentation",
-    ["*.md", "**/*.md", "Docs/**", ".agents/**"],
+    [
+      "**/*.md",
+      "**/*.mdx",
+      "Docs/**",
+      ".agents/**",
+      "scripts/check-docs.mjs",
+      "scripts/check-documentation-contract.mjs",
+      "scripts/lib/agent/agent-context.mjs",
+      "scripts/lib/agent/markdown-sections.mjs",
+      "scripts/lib/plan-checks.mjs",
+      "scripts/lib/plan-contract.mjs",
+    ],
     ["docs-check"],
     [doc("CONTRIBUTING.md", "What to run when you change…", "verification policy")],
     "CONTRIBUTING.md",

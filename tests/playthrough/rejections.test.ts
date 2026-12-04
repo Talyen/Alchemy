@@ -1,3 +1,4 @@
+import { careerConfig } from "../fixtures/career";
 import { createCareerActor } from "@/app/playthrough/actor";
 import { offerRunChoices } from "@/app/playthrough/run-offers";
 import { createChoiceCatalog } from "@/app/playthrough/choice-catalog";
@@ -73,18 +74,7 @@ describe("retained headless rejection and persistence contracts", () => {
       setRunDeck(draft, [cardById["wolf-companion"]!, cardById["pack-tactics"]!]);
       setStarterDraftChoices(draft, [cardById["fox-companion"]!, cardById["venom-arrow"]!]);
     });
-    const config = {
-      seed: 2,
-      hero: "wildcard",
-      mode: "campaign",
-      difficulty: "difficulty-1",
-      runs: 1,
-      horizon: 4,
-      maxSteps: 100,
-      maxTurns: 100,
-      policy: "archetype",
-      combatPolicy: "greedy-effective-damage",
-    } as const;
+    const config = careerConfig({ seed: 2, hero: "wildcard" });
     const before = stateDigest(defaultGameSession);
     const legacy = createCareerActor(config, undefined, defaultGameSession);
     const modern = createCareerActor({ ...config, brewing: "on" }, undefined, defaultGameSession);
@@ -109,18 +99,7 @@ describe("retained headless rejection and persistence contracts", () => {
       const choices = catalog.beginObservation();
       offerRunChoices(
         {
-          config: {
-            seed: 1,
-            hero: "knight",
-            mode: "campaign",
-            difficulty: "difficulty-1",
-            runs: 1,
-            horizon: 3,
-            maxSteps: 100,
-            maxTurns: 100,
-            policy: "archetype",
-            combatPolicy: "greedy-effective-damage",
-          },
+          config: careerConfig({ horizon: 3 }),
           controller,
           offer: catalog.offer,
           choices,
@@ -156,22 +135,7 @@ describe("retained headless rejection and persistence contracts", () => {
         wishQueue: [[cardById.block!]],
       }),
     );
-    const actor = createCareerActor(
-      {
-        seed: 143,
-        hero: "knight",
-        mode: "campaign",
-        difficulty: "difficulty-1",
-        runs: 1,
-        horizon: 4,
-        maxSteps: 100,
-        maxTurns: 100,
-        policy: "archetype",
-        combatPolicy: "greedy-effective-damage",
-      },
-      undefined,
-      defaultGameSession,
-    );
+    const actor = createCareerActor(careerConfig({ seed: 143 }), undefined, defaultGameSession);
     for (const id of ["slash", "block"]) {
       const choices = actor.observe();
       expect(choices.map((choice) => choice.kind)).toEqual(["wish"]);
@@ -202,22 +166,7 @@ describe("retained headless rejection and persistence contracts", () => {
         flags: { ...state.flags, recoveringDiscard: true },
       });
     });
-    const actor = createCareerActor(
-      {
-        seed: 143,
-        hero: "knight",
-        mode: "campaign",
-        difficulty: "difficulty-1",
-        runs: 1,
-        horizon: 4,
-        maxSteps: 100,
-        maxTurns: 100,
-        policy: "archetype",
-        combatPolicy: "greedy-effective-damage",
-      },
-      undefined,
-      defaultGameSession,
-    );
+    const actor = createCareerActor(careerConfig({ seed: 143 }), undefined, defaultGameSession);
     const choices = actor.observe();
     expect(choices.map(({ kind }) => kind)).toEqual(["wish", "wish"]);
     actor.execute(choices[1]!);
@@ -243,23 +192,7 @@ describe("retained headless rejection and persistence contracts", () => {
         deathsDoorActive: false,
       }),
     );
-    const actor = createCareerActor(
-      {
-        seed: 1,
-        hero: "warlock",
-        mode: "campaign",
-        difficulty: "difficulty-1",
-        runs: 1,
-        horizon: 4,
-        maxSteps: 100,
-        maxTurns: 100,
-        policy: "archetype",
-        combatPolicy: "greedy-effective-damage",
-        brewing: "on",
-      },
-      undefined,
-      defaultGameSession,
-    );
+    const actor = createCareerActor(careerConfig({ hero: "warlock", brewing: "on" }), undefined, defaultGameSession);
     const before = stateDigest(defaultGameSession);
     const choices = actor.observe();
     expect(choices.reduce((best, choice) => (choice.score > best.score ? choice : best)).kind).toBe("end-turn");
