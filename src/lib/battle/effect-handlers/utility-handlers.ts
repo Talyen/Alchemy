@@ -13,7 +13,7 @@ import { addEnemyStatus, setPlayerStatus } from "../status-state";
 import { dealSelfDamage } from "../status-helpers";
 import { getBattleOutcome } from "../battle-outcome";
 import { resolveFollowUpHit } from "../follow-up-hit-resolution";
-import { emitNoticeText } from "../combat-text-events";
+import { emitMultiplyText, emitNoticeText } from "../combat-text-events";
 import { getBattleRng, pickRandom } from "@/lib/rng";
 
 export const UTILITY_HANDLERS = createCardUtilityHandlers({
@@ -28,12 +28,11 @@ export const UTILITY_HANDLERS = createCardUtilityHandlers({
   healthCost: (state, amount, texts, fromCard) => {
     const cost = dealSelfDamage(state, amount, "health", texts);
     const next = checkHealthThresholds(state.playerHealth, cost.state.playerHealth, cost.state, texts);
-    return fromCard &&
-      cost.healthLost > 0 &&
-      next.trinketEffects.bleedOnCardHealthCost > 0 &&
-      getBattleOutcome(next) === null
-      ? addEnemyStatus(next, "bleed", next.trinketEffects.bleedOnCardHealthCost, { attackBuildup: false })
-      : next;
+    const bleed = next.trinketEffects.bleedOnCardHealthCost;
+    if (!fromCard || cost.healthLost <= 0 || bleed <= 0 || getBattleOutcome(next) !== null) return next;
+    const marked = addEnemyStatus(next, "bleed", bleed, { attackBuildup: false });
+    emitMultiplyText(texts, "enemy", "bleed", marked.enemyStatuses.bleed - next.enemyStatuses.bleed);
+    return marked;
   },
   crystalLoss: (state, amount, texts) =>
     resolveFollowUpHit(state, { source: "talent-fixed", damageType: "burn", amount }, texts),

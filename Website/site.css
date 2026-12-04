@@ -950,7 +950,7 @@ dialog::backdrop {
   width: max-content;
   max-width: min(20rem, calc(100vw - 24px));
   padding-block-end: 1.25rem;
-  pointer-events: none;
+  pointer-events: auto;
 }
 .card-tooltip[data-placement="below"] {
   padding-block: 1.25rem 0;

@@ -8,6 +8,7 @@ export {
   getBossMusicKey,
   invalidateCacheForKey,
   isMusicPaused,
+  resumeMusic,
   playMusic,
   playMusicImmediate,
   previewBossMusic,

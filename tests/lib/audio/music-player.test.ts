@@ -349,6 +349,16 @@ it("reset cancels callbacks and drops cached boss elements", () => {
   expect(boss.load).toHaveBeenCalledOnce();
 });
 
+it("resumes the selected Bestiary song after the host pauses music", () => {
+  player.previewBossMusic(MUSIC_KEYS.BOSS_FORGE_GOLEM);
+  player.pauseAllMusic();
+  player.resumeMusic(MUSIC_KEYS.MENU);
+  expect(player.readMusicPlayback()?.key).toBe(MUSIC_KEYS.BOSS_FORGE_GOLEM);
+  player.endBossPreview();
+  vi.advanceTimersByTime(5000);
+  expect(player.readMusicPlayback()?.key).toBe(MUSIC_KEYS.MENU);
+});
+
 it("dedupes previews, ignores unknown requests, and restores menu on preview end", () => {
   player.previewBossMusic(MUSIC_KEYS.BOSS_FORGE_GOLEM);
   player.previewBossMusic(MUSIC_KEYS.BOSS_FORGE_GOLEM);
@@ -361,7 +371,7 @@ it("dedupes previews, ignores unknown requests, and restores menu on preview end
   expect(elements).toHaveLength(2);
 });
 
-it("screen selection and pause end preview ownership", () => {
+it("ending a preview after switching screens or pausing does not restart music", () => {
   player.previewBossMusic(MUSIC_KEYS.BOSS_FORGE_GOLEM);
   player.playMusicImmediate(MUSIC_KEYS.BATTLE);
   player.endBossPreview();
