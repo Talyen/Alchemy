@@ -80,7 +80,7 @@ export const BattleCardSchema = z
       id: saved.id,
       ...(saved.definitionVersion !== undefined && { definitionVersion: saved.definitionVersion }),
       title: saved.title,
-      descriptionLines: bound?.rendered.descriptionLines ?? described.values ?? [],
+      descriptionLines: bound?.descriptionLines ?? described.values ?? [],
       ...(bound ? { description: bound.description } : {}),
       art: saved.art,
       cost,

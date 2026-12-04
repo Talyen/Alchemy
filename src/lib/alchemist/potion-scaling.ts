@@ -10,7 +10,7 @@ import {
   getCardEffect,
   isPotionCard,
   mapEffectChildren,
-  renderCardDescription,
+  renderCardDescriptionLines,
   type BattleCard,
   type BattleCardEffect,
   type CardDescription,
@@ -124,7 +124,7 @@ function rebuildScaledPotion(card: BattleCard, effects: BattleCardEffect[], dist
     ...card,
     effects,
     description,
-    descriptionLines: renderCardDescription(effects, description).descriptionLines,
+    descriptionLines: renderCardDescriptionLines(effects, description),
   });
 }
 
