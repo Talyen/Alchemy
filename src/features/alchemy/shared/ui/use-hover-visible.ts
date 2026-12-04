@@ -132,17 +132,21 @@ export function useHoverVisible<T extends HTMLElement = HTMLDivElement>(options?
     return () => window.clearTimeout(timer);
   }, [visible, mounted, holdMs]);
 
+  const hoverProps = {
+    onMouseEnter: handleHoverStart,
+    onMouseLeave: handleMouseLeave,
+    onFocusCapture: handleFocus,
+    onBlurCapture: handleBlur,
+  };
   return {
+    hoverProps,
+    ...hoverProps,
     triggerRef,
     wrapperRef,
     visible,
     mounted: holdMs > 0 ? mounted : visible,
     showPopup: holdMs > 0 ? (interactive === false || suspended ? false : visible || mounted) : visible,
-    onMouseEnter: handleHoverStart,
     onMouseMove: handleMouseMove,
-    onMouseLeave: handleMouseLeave,
-    onFocusCapture: handleFocus,
-    onBlurCapture: handleBlur,
     dismiss,
   };
 }

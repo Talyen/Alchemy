@@ -30,18 +30,11 @@ const OPTIONS_PLASMA_PAIR: PlasmaColorPair = { primary: "#a1a1aa", secondary: "#
 
 function MenuPlasmaHover({ colorPair, children }: { colorPair: PlasmaColorPair; children: ReactNode }) {
   useGameTranslation();
-  const { wrapperRef, visible, onMouseEnter, onMouseLeave, onFocusCapture, onBlurCapture } = useHoverVisible();
+  const { wrapperRef, visible, hoverProps } = useHoverVisible();
   usePlasmaInteraction(colorPair, visible);
 
   return (
-    <div
-      className="menu-nav-button"
-      ref={wrapperRef}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-      onFocusCapture={onFocusCapture}
-      onBlurCapture={onBlurCapture}
-    >
+    <div className="menu-nav-button" ref={wrapperRef} {...hoverProps}>
       {children}
     </div>
   );

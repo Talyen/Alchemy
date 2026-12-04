@@ -10,6 +10,28 @@ def normalized(text):
     return re.findall(r"[a-z]+", text.lower())
 
 
+def expand_line(line):
+    if isinstance(line, dict):
+        return line
+    text, bounds = line
+    if len(bounds) != len(text.split()) + 1:
+        raise ValueError('Lyric spelling and boundary counts disagree')
+    return {'text': text, 'timings': [time for pair in zip(bounds, bounds[1:]) for time in pair]}
+
+
+def pack_line(line):
+    times = line['timings']
+    if times[1:-1:2] == times[2::2]:
+        return [line['text'], [times[0], *times[1::2]]]
+    return line
+
+
+def save_snapshot(snapshot, destination):
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    packed = {**snapshot, 'lines': [pack_line(line) for line in snapshot['lines']]}
+    destination.write_text(json.dumps(packed, indent=2, ensure_ascii=False)+'\n')
+
+
 def validate_timeline(lines, duration):
     previous_end = 0
     for line in lines:
@@ -92,5 +114,4 @@ def write_snapshot(data, destination, allow_incomplete=False):
     snapshot['coverage']['rejectedTimingPhrases'] = len(rejected)
     if rejected:
         snapshot['rejectedTimingPhrases'] = rejected
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(json.dumps(snapshot, indent=2, ensure_ascii=False)+'\n')
+    save_snapshot(snapshot, destination)

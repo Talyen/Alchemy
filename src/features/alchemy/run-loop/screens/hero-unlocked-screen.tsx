@@ -23,8 +23,7 @@ export function HeroUnlockedScreen({
   const i18n = useGameTranslation();
   const button = useRef<HTMLButtonElement>(null);
   const { ref: portraitRef, pending: portraitPending } = useArtworkReady(characterId);
-  const { triggerRef, visible, onMouseEnter, onMouseLeave, onFocusCapture, onBlurCapture } =
-    useHoverVisible<HTMLButtonElement>();
+  const { triggerRef, visible, hoverProps } = useHoverVisible<HTMLButtonElement>();
   usePlasmaBaseline(getPlasmaColorPairForCharacter(characterId));
   useLayoutEffect(() => {
     focusControl(button.current);
@@ -41,11 +40,8 @@ export function HeroUnlockedScreen({
             aria-label={i18n.text("ui.hero-unlocked-screen.2", "Inspect {{value0}}", {
               value0: i18n.displayText(characters[characterId].name),
             })}
-            onClick={onMouseEnter}
-            onMouseEnter={onMouseEnter}
-            onMouseLeave={onMouseLeave}
-            onFocusCapture={onFocusCapture}
-            onBlurCapture={onBlurCapture}
+            onClick={hoverProps.onMouseEnter}
+            {...hoverProps}
             className="relative w-96 max-w-full rounded-shell-tooltip focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-pale"
           >
             <div ref={portraitRef} data-artwork-pending={portraitPending} className="hero-unlock-portrait w-full">

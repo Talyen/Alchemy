@@ -70,8 +70,11 @@ Will-o'-Wisp's Companion row owns its shared decision in the focused queue.
 
 [Families](./families.mts) own ordered recordings, excerpts and rationales. [Actions](./actions.mts)
 map game events to families. [Coverage](../../Docs/design/audio-review/coverage.json) owns
-content assignments and audition sequences. The [approved choices](../../Docs/design/audio-review/approved-choices.json)
-record installed selections. The command entry is `scripts/audio-review.mjs`.
+content assignments. [Audition sequences](./sequences.mts) schedule cues in seconds. The [approved choices](../../Docs/design/audio-review/approved-choices.json)
+group reviewed mappings by the selected library recording, retained cue, or silence.
+A summoning card defaults to its Companion’s review family. A separate card assignment can override it.
+The approval ledger preserves baseline recordings and registered-but-unused cues. Each original choice
+was reviewed with an empty note. Later revisions specify the replacement or silence and its reason. The command entry is `scripts/audio-review.mjs`.
 `core.mjs`, `media.mjs` and `server.mjs` in this directory own validation,
 conversion and serving. Generated mappings/report files retain source evidence
 and provenance; code occurrences alone do not prove execution or licensing.

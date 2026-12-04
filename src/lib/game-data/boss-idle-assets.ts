@@ -1,3 +1,5 @@
+import { bossIdleCatalog } from "./boss-idle-catalog";
+
 export interface BossIdleClip {
   readonly variants: readonly [
     { readonly width: 640; readonly src: string },
@@ -8,17 +10,6 @@ export interface BossIdleClip {
 
 // Eager URL imports register files without loading or decoding the videos.
 const videos = import.meta.glob<string>("/src/assets/boss-idles/*.mp4", { eager: true, import: "default" });
-
-// Explicit selection and order keep adding files from changing battle playback.
-const clipCounts = {
-  "forge-golem": 3,
-  frostwarden: 3,
-  "iron-bear": 3,
-  "blight-treant": 3,
-  "blood-countess": 5,
-  seraph: 3,
-  "stone-titan": 3,
-} as const;
 
 function clip(id: string, number: number): BossIdleClip {
   const name = `/src/assets/boss-idles/${id}-idle-${number}`;
@@ -38,8 +29,8 @@ function clip(id: string, number: number): BossIdleClip {
 
 // Battle presentation only: these URLs never join the startup image preload set.
 export const bossIdleClips: Readonly<Partial<Record<string, readonly BossIdleClip[]>>> = Object.fromEntries(
-  Object.entries(clipCounts).map(([id, count]) => [
+  Object.entries(bossIdleCatalog).map(([id, { clips }]) => [
     id,
-    Array.from({ length: count }, (_, index) => clip(id, index + 1)),
+    Array.from({ length: clips }, (_, index) => clip(id, index + 1)),
   ]),
 );

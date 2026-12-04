@@ -32,17 +32,9 @@ function InventoryIconButton({
   ...props
 }: ComponentProps<typeof ChromeIconButton> & { label: string }) {
   useGameTranslation();
-  const { triggerRef, visible, onMouseEnter, onMouseMove, onMouseLeave, onFocusCapture, onBlurCapture } =
-    useHoverVisible({ suspended: Boolean(expanded) });
+  const { triggerRef, visible, hoverProps, onMouseMove } = useHoverVisible({ suspended: Boolean(expanded) });
   return (
-    <div
-      ref={triggerRef}
-      onMouseEnter={onMouseEnter}
-      onMouseMove={onMouseMove}
-      onMouseLeave={onMouseLeave}
-      onFocusCapture={onFocusCapture}
-      onBlurCapture={onBlurCapture}
-    >
+    <div ref={triggerRef} {...hoverProps} onMouseMove={onMouseMove}>
       <ChromeIconButton ref={ref} aria-label={label} aria-expanded={expanded} active={active} {...props} />
       <PortaledTooltip triggerRef={triggerRef} visible={visible} width="w-max">
         {label}

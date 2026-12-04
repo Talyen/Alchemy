@@ -44,10 +44,7 @@ export function CompanionPanel({
   const {
     wrapperRef: triggerRef,
     visible,
-    onMouseEnter,
-    onMouseLeave,
-    onFocusCapture,
-    onBlurCapture,
+    hoverProps,
   } = useHoverVisible({
     focusWithinGuard: true,
   });
@@ -61,10 +58,7 @@ export function CompanionPanel({
       aria-label={i18n.text("ui.companion-panel.1", "Active companion: {{value0}}", {
         value0: i18n.displayText(companion.title),
       })}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-      onFocusCapture={onFocusCapture}
-      onBlurCapture={onBlurCapture}
+      {...hoverProps}
     >
       <CombatantStatusEffectPresentation keyword={ccKeyword}>
         <Surface
