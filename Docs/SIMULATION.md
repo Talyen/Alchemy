@@ -174,15 +174,16 @@ npm run balance:playthrough:compare -- --manifest reports/baseline/playthrough.j
 npm run test:playthrough
 ```
 
-`--out` defaults to `reports/playthrough`. The directory contains the agent-facing
-`reports/playthrough/agent-summary.json` and `reports/playthrough/agent-summary.md`, the detailed JSON report, interactive
+Ordinary runs write to `reports/playthrough/`, replays to `reports/playthrough-replay/`,
+and comparisons to `reports/playthrough-comparison/`. Use `--out` to choose another directory.
+Each directory contains the agent-facing `agent-summary.json` and `agent-summary.md`, the detailed JSON report, interactive
 HTML details, individual career bundles, initial checkpoints, and append-only
 attempted/completed action journals. Agents should read the summary first: it
 contains actionable observations, supporting aggregate evidence, confidence and
 limitations, recommended next experiments, and bounded selectors for retrieving
 raw evidence. The journals and full career JSON remain forensic artifacts rather
-than routine report output. `--save` accepts a shipping save;
-`--manifest` reruns the exact configuration list in a prior report. Comparison
+than routine report output. With `--save`, every requested seed starts from the
+same snapshot of the shipping save. `--manifest` reruns the exact configuration list in a prior report. Comparison
 accepts a previously generated report, rather than checking out a Git revision.
 Run that baseline in the desired checkout first. This keeps checkout management
 independent of simulation and preserves local work.

@@ -278,6 +278,51 @@ describe("CLI validation before side effects", () => {
 });
 
 describe("CLI evidence preservation", () => {
+  it("rejects a bare playthrough option before replacing evidence for the default seed", () => {
+    const directory = fixture();
+    const evidence = path.join(directory, "career-0-1.json");
+    fs.writeFileSync(evidence, "previous run");
+    const result = probe(
+      "run-playthrough.mjs",
+      ["--out", directory, "seeds", "42"],
+      directory,
+      `cp.spawn = () => { throw new Error("unexpected worker launch"); };`,
+    );
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain("seeds");
+    expect(fs.readFileSync(evidence, "utf8")).toBe("previous run");
+  });
+
+  it("reads one starting save for a batch of seeds", () => {
+    const directory = fixture();
+    const save = path.join(directory, "save.json");
+    fs.writeFileSync(save, '{"example":"starting save"}');
+    const result = probe(
+      "run-playthrough.mjs",
+      ["--out", directory, "--seeds", "42,43", "--save", save],
+      directory,
+      `const read = fs.readFileSync;
+       let saveReads = 0;
+       fs.readFileSync = (file, ...args) => {
+         if (file === ${JSON.stringify(save)}) saveReads++;
+         return read(file, ...args);
+       };
+       const spawn = cp.spawn;
+       let workers = 0;
+       cp.spawn = (command, _args, options) => {
+         if (++workers === 1) return spawn(command, ["-e", "process.exitCode = 1"], options);
+         console.log("Save reads: " + saveReads);
+         throw new Error("worker intercepted");
+       };`,
+    );
+    expect(result.stderr).toContain("worker intercepted");
+    expect(result.stdout).toContain("Save reads: 1\n");
+    for (const [index, seed] of [42, 43].entries()) {
+      const request = JSON.parse(fs.readFileSync(path.join(directory, `career-${index}-${seed}.input.json`), "utf8"));
+      expect(request.config).toMatchObject({ seed, initialSave: { example: "starting save" } });
+    }
+  });
+
   it("validates the entire seed manifest and timeout before replacing playthrough evidence", () => {
     const directory = fixture();
     const output = path.join(directory, "output");
