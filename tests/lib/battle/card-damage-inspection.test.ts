@@ -1,3 +1,4 @@
+import { chance, playerStatus } from "@/lib/game-data/cards/card-effects";
 import { describe, expect, it, vi } from "vitest";
 import { effectsCard } from "@/lib/game-data/cards/card-builders";
 import {
@@ -20,23 +21,19 @@ const hit = (amount = 6): BattleCardEffect => ({ kind: "damage", damageType: "ph
 
 describe("rule-preserving tooltip inspection", () => {
   it("inspects a failure-only Chance effect without rebuilding its authored description", () => {
-    const card = effectsCard(
-      "failure-only",
-      [{ kind: "chance", probability: 0, successEffects: [], failureEffects: [hit()] }],
-      {
-        art: "",
-        describe: () => [
-          {
-            role: "effect",
-            parts: [
-              "Otherwise deal ",
-              cardMagnitude({ effectIndex: 0, effectPath: [0], kind: "damage", field: "amount" }),
-              " Physical damage",
-            ],
-          },
-        ],
-      },
-    );
+    const card = effectsCard("failure-only", [chance(0, [], [hit()])], {
+      art: "",
+      describe: () => [
+        {
+          role: "effect",
+          parts: [
+            "Otherwise deal ",
+            cardMagnitude({ effectIndex: 0, effectPath: [0], kind: "damage", field: "amount" }),
+            " Physical damage",
+          ],
+        },
+      ],
+    });
     const state = patchBattleState({ hand: [card], flags: { nextHitPhysicalBonus: 4 } });
     expect(getBattleCardDescriptionInspection(card, state).descriptionLines).toEqual([
       "Otherwise deal 10 Physical damage",
@@ -120,14 +117,7 @@ describe("rule-preserving tooltip inspection", () => {
   });
 
   it("uses ordered production resource changes before a later fixed grant", () => {
-    const card = effectsCard(
-      "forge-then-block",
-      [
-        { kind: "player-status", status: "forge", amount: 2 },
-        { kind: "player-status", status: "block", amount: 5 },
-      ],
-      { art: "" },
-    );
+    const card = effectsCard("forge-then-block", [playerStatus("forge", 2), playerStatus("block", 5)], { art: "" });
     const state = patchBattleState({
       playerStatuses: { forge: 20 },
       talentEffects: { forgeBlockPercent: 25 },
@@ -205,9 +195,9 @@ describe("rule-preserving tooltip inspection", () => {
   });
 
   it.each([
-    { kind: "player-status", status: "block", amount: 0, perManaCrystal: 2 },
-    { kind: "player-status", status: "block", amount: 0, convertCurrentMana: 2 },
-    { kind: "player-status", status: "haste", amount: 1 },
+    playerStatus("block", 0, { perManaCrystal: 2 }),
+    playerStatus("block", 0, { convertCurrentMana: 2 }),
+    playerStatus("haste", 1),
   ] satisfies BattleCardEffect[])("keeps the authored $status formula or duration", (effect) => {
     const card = effectsCard("utility-rule", [effect], { art: "" });
     const result = getBattleCardDescriptionInspection(
@@ -223,11 +213,9 @@ describe("rule-preserving tooltip inspection", () => {
   });
 
   it("shows both known status-choice quantities and leaves the random choice unresolved", () => {
-    const card = effectsCard(
-      "utility-choice",
-      [{ kind: "player-status", status: "armor", amount: 3, statusPool: ["block", "armor"] }],
-      { art: "" },
-    );
+    const card = effectsCard("utility-choice", [playerStatus("armor", 3, { statusPool: ["block", "armor"] })], {
+      art: "",
+    });
     const state = patchBattleState({
       hand: [card],
       mana: 3,
@@ -254,14 +242,7 @@ describe("rule-preserving tooltip inspection", () => {
   });
 
   it("retains an authored utility value when an earlier draw makes its result unknown", () => {
-    const card = effectsCard(
-      "draw-block",
-      [
-        { kind: "draw-cards", amount: 1 },
-        { kind: "player-status", status: "block", amount: 5 },
-      ],
-      { art: "" },
-    );
+    const card = effectsCard("draw-block", [{ kind: "draw-cards", amount: 1 }, playerStatus("block", 5)], { art: "" });
     const state = patchBattleState({
       deck: [makeTestCard()],
       playerStatuses: { forge: 20 },
@@ -563,9 +544,7 @@ describe("battle damage inspection", () => {
   it("adjusts both chance branches without choosing one or changing utility descriptions", () => {
     const state = patchBattleState({ playerStatuses: { forge: 3 } });
     const card = makeTestCard({
-      effects: [
-        { kind: "chance", probability: 0.5, successEffects: [hit()], failureEffects: [{ kind: "heal", amount: 2 }] },
-      ],
+      effects: [chance(0.5, [hit()], [{ kind: "heal", amount: 2 }])],
     });
     expect(inspectedDamage(inspectBattleCardOutcomes(card, state).get("0.0"))).toBe(9);
     expect(getBattleCardDescriptionInspection(card, state).descriptionLines).toEqual([

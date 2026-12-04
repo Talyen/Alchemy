@@ -1,3 +1,4 @@
+import { careerConfig } from "../fixtures/career";
 import { ciTimeout } from "../helpers/ci-timeout";
 import { afterAll, describe, expect, it } from "vitest";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -8,19 +9,7 @@ import type { CareerConfig, CareerResult, JournalEntry } from "@/app/playthrough
 
 const directory = mkdtempSync(resolve(tmpdir(), "alchemy-playthrough-"));
 let serial = 0;
-const config: CareerConfig = {
-  seed: 1,
-  hero: "knight",
-  mode: "campaign",
-  difficulty: "difficulty-1",
-  runs: 2,
-  horizon: 3,
-  maxSteps: 10000,
-  maxTurns: 100,
-  policy: "archetype",
-  combatPolicy: "greedy-effective-damage",
-  brewing: "on",
-};
+const config = careerConfig({ runs: 2, horizon: 3, maxSteps: 10000, brewing: "on" });
 function career(overrides: Partial<CareerConfig> = {}, fixture?: string, replay?: JournalEntry[], timeout = 30000) {
   const prefix = resolve(directory, String(serial++));
   writeFileSync(`${prefix}.input`, JSON.stringify({ config: { ...config, ...overrides }, fixture, replay }));

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import babel from "@babel/core";
 import { withReportServer } from "../lib/vite-report-server.mjs";
-import { ordered, digest, tags, relatedTerms } from "./catalog.mjs";
+import { ordered, digest, tags, relatedTerms, pruneLiteralAliases } from "./catalog.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 function walk(node, callback, parent) {
@@ -63,13 +63,24 @@ const textProperties = new Set([
   "benefitDescription",
   "nonCombatBenefitDescription",
 ]);
+function propertySources(expression, code) {
+  return Object.fromEntries(
+    expression.properties
+      .filter((property) => property.type === "ObjectProperty")
+      .map(({ key, value }) => [key.name ?? key.value, code.slice(value.start, value.end)]),
+  );
+}
+
 export async function extractMessages() {
   const messages = {};
   const issues = [];
-  function add(id, text, context) {
+  // displayText callers use the English literal, so duplicate source locations can share an ID.
+  const discovered = {};
+  function add(id, text, context, registry = messages) {
     if (!/[a-zA-Z]{2}/.test(text) || /\.(?:webp|png|jpg|mp3|wav)$|^[\w/-]+\/$/.test(text)) return;
-    if (messages[id] && messages[id].text !== text) throw new Error(`Conflicting English message: ${id}`);
-    messages[id] = { text, context };
+    const previous = messages[id] ?? discovered[id];
+    if (previous && previous.text !== text) throw new Error(`Conflicting English message: ${id}`);
+    registry[id] = { text, context };
   }
   for (const file of sourceFiles()) {
     if (
@@ -129,14 +140,7 @@ export async function extractMessages() {
         const id = node.arguments[0].value;
         add(id, node.arguments[1].value, file);
         if (messages[id] && node.arguments[2]?.type === "ObjectExpression")
-          messages[id].parameters = Object.fromEntries(
-            node.arguments[2].properties
-              .filter((property) => property.type === "ObjectProperty")
-              .map((property) => [
-                property.key.name ?? property.key.value,
-                code.slice(property.value.start, property.value.end),
-              ]),
-          );
+          messages[id].parameters = propertySources(node.arguments[2], code);
         return false;
       }
       if (node.type === "JSXOpeningElement" && node.name.name === "GameMessage") {
@@ -150,14 +154,7 @@ export async function extractMessages() {
           if (parts?.type !== "JSXExpressionContainer" || parts.expression.type !== "ObjectExpression")
             issues.push(`${file}:${node.loc.start.line}: GameMessage needs explicit named parts`);
           else {
-            const slots = Object.fromEntries(
-              parts.expression.properties
-                .filter((property) => property.type === "ObjectProperty")
-                .map((property) => [
-                  property.key.name ?? property.key.value,
-                  code.slice(property.value.start, property.value.end),
-                ]),
-            );
+            const slots = propertySources(parts.expression, code);
             messages[id.value].slots = slots;
             if (JSON.stringify([...new Set(tags(value.value))].sort()) !== JSON.stringify(Object.keys(slots).sort()))
               issues.push(`${file}:${node.loc.start.line}: message tags and part bindings differ`);
@@ -187,6 +184,7 @@ export async function extractMessages() {
               `content.${file.replace(/\.[^.]+$/, "").replaceAll("/", ".")}.${node.key.name ?? node.key.value}.${digest(value.value).slice(0, 12)}`,
               value.value,
               `${file}: ${node.key.name ?? node.key.value}`,
+              discovered,
             );
       }
       // Label tables and conditional UI labels also remain English in data.
@@ -214,10 +212,12 @@ export async function extractMessages() {
           `labels.${file.replace(/\.[^.]+$/, "").replaceAll("/", ".")}.${digest(node.value).slice(0, 12)}`,
           node.value,
           file,
+          discovered,
         );
       }
     });
   }
+  for (const [id, literal] of Object.entries(discovered)) messages[id] ??= literal;
   let keywordAliases = [];
   await withReportServer(async (server) => {
     const data = await server.ssrLoadModule("/src/lib/game-data/index.ts");
@@ -422,11 +422,13 @@ export async function extractMessages() {
   const terms = [...new Set(Object.values(glossary).flatMap((entries) => Object.keys(entries)))];
   for (const message of Object.values(messages)) message.terms = relatedTerms(message.text, terms, keywordAliases);
   const canonical = new Map();
-  for (const [id, message] of Object.entries(ordered(messages))) {
+  const sorted = ordered(messages);
+  for (const [id, message] of Object.entries(sorted)) {
     if (message.aliasOf || message.plural) continue;
     const previous = canonical.get(message.text);
     if (previous) message.aliasOf = previous;
     else canonical.set(message.text, id);
   }
-  return { messages: ordered(messages), issues };
+  pruneLiteralAliases(sorted, discovered);
+  return { messages: sorted, issues };
 }

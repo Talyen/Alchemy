@@ -47,9 +47,10 @@ Inspection sorts translated card titles with the selected language's collator;
 equal titles keep a fixed tie-break order without changing saved card order.
 
 English messages are extracted from explicit UI calls, content fields, and the
-registered card/Gear catalogs. Existing content text has source-derived lookup
-keys; use descriptive explicit IDs for new UI messages and preserve them when
-rewording. Content-only changes still require extraction. Generated card templates
+registered card/Gear catalogs. Repeated raw English literals share a lookup
+key when their translations and interpolation values agree. Explicit IDs,
+catalog IDs and reviewed translation owners are always retained.
+Use descriptive explicit IDs for new UI messages and preserve them when rewording. Content-only changes still require extraction. Generated card templates
 are enumerated with representative magnitude forms without using gameplay RNG.
 
 Structured card descriptions retain effect references and stable magnitude IDs.
