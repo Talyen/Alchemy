@@ -1,5 +1,6 @@
 import { getBattleRng } from "@/lib/rng";
 import type { BattleCard } from "@/lib/game-data";
+import { createBattleEventRecorder } from "./battle-event-recorder";
 import { battleSnapshot } from "./battle-snapshot";
 import { getBattleOutcome } from "./battle-outcome";
 import { canPlayCard, playBattleCardResolved, type CardPlayOptions } from "./card-play";
@@ -47,21 +48,9 @@ export function resolveBattleAction(
         !canPlayCard(snapshot, card, action.index, action.options)
       )
         return reject("Card play is unavailable");
-      const companionActions: CompanionActionCue[] = [];
-      const drawnCardUids: number[] = [];
+      const { hooks, events } = createBattleEventRecorder(context);
       const result = playBattleCardResolved(
-        {
-          ...snapshot,
-          rng: getBattleRng(context),
-          onCardsDrawn: (uids) => {
-            drawnCardUids.push(...uids);
-            context.onCardsDrawn?.(uids);
-          },
-          onCompanionAction: (cue) => {
-            companionActions.push(cue);
-            context.onCompanionAction?.(cue);
-          },
-        },
+        { ...snapshot, rng: getBattleRng(context), ...hooks },
         card.id,
         action.index,
         action.options,
@@ -73,8 +62,7 @@ export function resolveBattleAction(
         resolution: {
           state: battleSnapshot(reconcileDiscardChoice(result.state)),
           combatTexts: result.combatTexts,
-          companionActions,
-          drawnCardUids,
+          ...events,
         },
       };
     }
@@ -86,12 +74,11 @@ export function resolveBattleAction(
       );
       if (!matching?.length || (snapshot.flags.recoveringDiscard && matching.length > 1))
         return reject("Card choice is unavailable");
-      const combatTexts: CombatTextEvent[] = [];
       const state = chooseWishCard({ ...snapshot, rng: getBattleRng(context) }, action.cardId, action.cardUid);
-      return { kind: "accepted", action: "wish", resolution: { state: battleSnapshot(state), combatTexts } };
+      return { kind: "accepted", action: "wish", resolution: { state: battleSnapshot(state), combatTexts: [] } };
     }
     case "end-turn": {
-      if (snapshot.wishOptions || getBattleOutcome(snapshot) !== null) return reject("Turn completion is unavailable");
+      if (snapshot.wishOptions || outcome !== null) return reject("Turn completion is unavailable");
       if (action.maxTurns !== undefined && (!Number.isInteger(action.maxTurns) || action.maxTurns <= 0))
         return reject("Turn budget must be a positive integer");
       return {
