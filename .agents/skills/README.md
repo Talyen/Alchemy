@@ -1,10 +1,9 @@
 # Local skill routing
 
-Skills add focused context for specialized workflows; ordinary implementation rarely needs one. [AGENTS.md](../../AGENTS.md#find-the-owner) covers owner routing and [task lifecycle](../../AGENTS.md#task-lifecycle).
+Skills add focused context for specialized workflows; ordinary implementation and contract design rarely need one. [AGENTS.md](../../AGENTS.md#find-the-owner) covers owner routing, cross-boundary contracts and [task lifecycle](../../AGENTS.md#task-lifecycle).
 
 | When                                                                             | Skill                                           |
 | -------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Designing or structurally revising a contract across a feature boundary          | [`architect`](./architect/SKILL.md)             |
 | Designing or reviewing player-facing UI, layout, visual polish, copy, or artwork | [`frontend-design`](./frontend-design/SKILL.md) |
 | Writing or debugging Alchemy Playwright tests, fixtures, or page objects         | [`playwright-e2e`](./playwright-e2e/SKILL.md)   |
 | Changing player-facing text, game content wording, or Steam copy                 | [`localization`](./localization/SKILL.md)       |

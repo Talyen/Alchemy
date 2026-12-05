@@ -19,6 +19,7 @@ Alchemy is a fantasy roguelite deckbuilder. Use plain language and player-facing
 - [Assets](./Docs/WORKFLOWS-ASSETS.md), [Gear](./Docs/ARMORY.md), [unique items](./Docs/UNIQUE_ITEMS.md).
 - [UI](./Docs/UI.md), [audio](./Docs/AUDIO.md), [performance](./Docs/PERFORMANCE.md).
 - [Verification/tests](./CONTRIBUTING.md), [commands](./Docs/COMMANDS.md), [publishing](./Docs/RELEASE.md), [Steam demo](./Docs/STEAM_DEMO.md).
+- Cross-boundary contracts (capability ports, store schemas, persistence contracts, screen-controller props): extend the existing owner unless a distinct consumer or invariant needs a new boundary; type valid states around how consumers read, write and handle failure; make async completion, cancellation and stale-callback ownership explicit; follow [MIGRATIONS.md](./src/features/alchemy/shared/storage/MIGRATIONS.md), [command atomicity](./Docs/RUN_STATE.md#command-atomicity) and [transaction lifetime](./Docs/RUN_STATE.md#transaction-reads-and-lifetime); update owner and consumers together.
 - Otherwise, use `npm --silent run context`, [Agent discovery](./Docs/AGENT_DISCOVERY.md), or the [documentation map](./README.md#documentation).
 - Always give `rg` a path (`.` for the root); without one it waits on stdin in agent shells until timeout.
 

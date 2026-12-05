@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { statSync } from "node:fs";
+import { lstatSync } from "node:fs";
 import path from "node:path";
 
 export const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
@@ -76,7 +76,7 @@ export function expandRepositoryPaths(rootDir, paths) {
   const selected = new Set();
   for (const file of paths) {
     const relative = toRepoRelative(rootDir, file);
-    if (!statSync(path.resolve(rootDir, relative), { throwIfNoEntry: false })?.isDirectory()) {
+    if (!lstatSync(path.resolve(rootDir, relative), { throwIfNoEntry: false })?.isDirectory()) {
       selected.add(relative);
       continue;
     }
