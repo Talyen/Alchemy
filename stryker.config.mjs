@@ -38,5 +38,17 @@ export default {
   // they assert against Stryker's instrumented sandbox copies instead of real
   // behavior. They provide no mutant-killing coverage and always fail there,
   // so keep them out of the sandbox; CI still runs them normally.
-  ignorePatterns: ["dist", "coverage", "reports", "test-results", "playwright-report", "tests/architecture/**"],
+  // Also exclude agent metadata directories/symlinks (.claude/skills is a
+  // directory symlink that causes EISDIR when Stryker copies sandbox files).
+  ignorePatterns: [
+    "dist",
+    "coverage",
+    "reports",
+    "test-results",
+    "playwright-report",
+    "tests/architecture/**",
+    ".agents",
+    ".claude",
+    "CLAUDE.md",
+  ],
 };

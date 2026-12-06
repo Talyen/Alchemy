@@ -10,21 +10,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lock = JSON.parse(fs.readFileSync(path.join(root, "package-lock.json"), "utf8"));
 const targets = {
   glob: {
-    "7.2.3": [
-      ["glob.js", "var rawGlob = pn._glob", "var rawGlob = pn.pattern"],
-      ["glob.js", "m = !e.match(pn)", "m = !pn.test(e)"],
-      ["glob.js", "m = e.match(pn)", "m = pn.test(e)"],
-      ["sync.js", "var rawGlob = pn._glob", "var rawGlob = pn.pattern"],
-      ["sync.js", "m = !e.match(pn)", "m = !pn.test(e)"],
-      ["sync.js", "m = e.match(pn)", "m = pn.test(e)"],
-    ],
-    "14.0.6": [],
+    "14.0.7": [],
   },
   "@electron/asar": {
-    "3.4.1": [
-      ["lib/asar.js", '__importDefault(require("minimatch"))', '__importDefault(require("minimatch").minimatch)'],
-    ],
-    "4.3.1": [],
+    "4.3.4": [],
   },
   "dir-compare": {
     "4.2.0": [
@@ -66,7 +55,7 @@ for (const [location, entry] of Object.entries(lock.packages)) {
   const patches = targets[name][version];
   if (version !== entry.version || !patches) throw new Error(`Unsupported ${name} at ${location}: ${version}`);
   const requireFromPackage = createRequire(path.join(directory, "package.json"));
-  const [dependency, expectedVersion] = name === "node-gyp" ? ["tar", "8.0.2"] : ["minimatch", "11.0.8"];
+  const [dependency, expectedVersion] = name === "node-gyp" ? ["tar", "8.0.2"] : ["minimatch", "11.0.10"];
   const dependencyVersion = JSON.parse(
     fs.readFileSync(requireFromPackage.resolve(`${dependency}/package.json`), "utf8"),
   ).version;

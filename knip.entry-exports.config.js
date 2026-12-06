@@ -17,6 +17,7 @@ export default {
     // Public barrel exports retained for test and external consumers.
     "src/lib/battle/index.ts": ["exports"],
     "src/lib/game-data/cards.ts": ["exports"],
+    "src/lib/audio/lyric-timing.d.mts": ["exports", "types"],
     "src/lib/localization/catalog-format.d.mts": ["exports", "types"],
   },
 };

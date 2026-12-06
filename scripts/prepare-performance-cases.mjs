@@ -35,11 +35,13 @@ const fixture =
     ? "performance-random-account-v1"
     : scenario === "trinket-journey"
       ? "trinket-v1"
-      : ["meta-journey", "crafting-journey"].includes(scenario)
-        ? "economy-v1"
-        : selected.hero !== "knight" || selected.mode !== "campaign" || selected.difficulty !== "difficulty-1"
-          ? "unlocked-v1"
-          : null;
+      : scenario === "crafting-journey"
+        ? "crafting-v1"
+        : scenario === "meta-journey"
+          ? "economy-v1"
+          : selected.hero !== "knight" || selected.mode !== "campaign" || selected.difficulty !== "difficulty-1"
+            ? "unlocked-v1"
+            : null;
 
 async function runWorker(label, checkpointAt) {
   const input = path.join(workDir, `${label}.input.json`);

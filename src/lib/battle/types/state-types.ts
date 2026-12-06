@@ -113,7 +113,7 @@ export interface BattleSnapshot {
 
 type CombatTextTarget = "player" | "enemy";
 type CombatTextKind = "damage" | "heal" | "status" | "multiply" | "notice";
-export type CombatTextStat =
+type CombatTextStat =
   | DamageType
   | PlayerStatusId
   | EnemyStatusId

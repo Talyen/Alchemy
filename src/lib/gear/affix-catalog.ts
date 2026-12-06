@@ -1,5 +1,5 @@
 import type { AffixRowInput } from "./affix-definition";
-export { formatAffixDescription, type GearAffixAspect } from "./affix-definition";
+export { formatAffixDescription } from "./affix-definition";
 import { gearAffixRows as affixRows, type GearAffixId, type GearAffixEffectKey } from "./affix-rows";
 export type { GearAffixId } from "./affix-rows";
 

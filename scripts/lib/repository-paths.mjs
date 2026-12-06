@@ -70,13 +70,22 @@ export function listRepositoryFiles(rootDir) {
   return [...new Set(result.stdout.split("\0").filter(Boolean))].sort();
 }
 
+function isExistingDirectory(filePath) {
+  try {
+    return lstatSync(filePath, { throwIfNoEntry: false })?.isDirectory() ?? false;
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === "ENOTDIR") return false;
+    throw error;
+  }
+}
+
 /** Expand directories from Git's inventory, retaining deleted files for risk selection. */
 export function expandRepositoryPaths(rootDir, paths) {
   let inventory;
   const selected = new Set();
   for (const file of paths) {
     const relative = toRepoRelative(rootDir, file);
-    if (!lstatSync(path.resolve(rootDir, relative), { throwIfNoEntry: false })?.isDirectory()) {
+    if (!isExistingDirectory(path.resolve(rootDir, relative))) {
       selected.add(relative);
       continue;
     }
