@@ -9,7 +9,7 @@ Alchemy is a fantasy roguelite deckbuilder. Use plain language and player-facing
 - Verify in the task checkout using [CONTRIBUTING](./CONTRIBUTING.md#what-to-run-when-you-change) (lightweight task gate by default; follow resource coordination rules for heavier local runs).
 - Commit only task-owned paths using Conventional Commits and the `User-Facing` trailer ([release policy](./Docs/RELEASE.md#patch-notes-and-commit-messages)).
 - `integrate` merges `main`, validates, and cleans up the worktree automatically (`--keep-worktree` retains it; `finish` retries blocked cleanup).
-- Preserve unrelated work in every checkout. Local commits and integration are authorized; pushes, PRs, releases, and destructive cleanup require an explicit request.
+- Preserve unrelated work in every checkout. Agents are authorized to commit, integrate, push, and manage worktrees and branches at will without asking for approval (run pushes in the dedicated main checkout). Public releases and publication still require an explicit request.
 
 ## Find the owner
 
@@ -26,7 +26,7 @@ Alchemy is a fantasy roguelite deckbuilder. Use plain language and player-facing
 ## High-risk invariants
 
 - Keep every shipped language in sync for player-facing text changes (use [localization](./.agents/skills/localization/SKILL.md) after finalizing wording). Never use em dashes in public-facing text.
-- Visually review rendered UI changes with `npm run agent:browser` ([visual review](./Docs/UI_VISUAL_REVIEW.md), [UI copy conventions](./Docs/UI.md#show-dont-tell)).
+- Visually review rendered UI changes with `npm run agent:browser` ([visual review](./Docs/UI_VISUAL_REVIEW.md), [UI copy conventions](./Docs/UI.md#show-dont-tell)). When making any visual change, show a screenshot, video clip, or link/instructions to run and view the change locally.
 - Outside `shared/stores/`, mutate run state through capability ports, intent commands, `dispatchRunSessionCommand()`, and `run-session-write-port.ts` ([examples](./Docs/RUN_STATE.md#common-implementation-paths)).
 - Pass run/battle controllers through route/shell props. Only `AppScreenChromeProvider` and `CardDescriptionProvider` are allowed providers; presentation state may use `ui-store`.
 - `BattleState` is immutable. Gameplay uses seeded `world` RNG and `Math.round` for combat magnitudes. Shared tuning belongs in `src/lib/game-constants/`; content magnitudes stay with definitions.

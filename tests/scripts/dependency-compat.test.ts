@@ -35,36 +35,20 @@ afterEach(() => {
 });
 
 describe("patched dependency consumers", () => {
-  it.each(copies("glob", "7.2.3"))("traverses, filters and calls back with legacy glob at %s", async (directory) => {
-    const glob = load(directory);
+  it.each(copies("@electron/asar", "4.3.4"))("creates and unpacks an ASAR at %s", async (directory) => {
+    const asar =
+      directory === path.join(root, "node_modules/@electron/asar")
+        ? await import(pathToFileURL(path.join(directory, "lib/asar.js")).href)
+        : load(directory);
     const cwd = fixture();
-    const options = { cwd, ignore: "nested/b.txt" };
-    const callbackResult = await new Promise<string[]>((resolve, reject) => {
-      glob("**/*.txt", options, (error: Error | null, matches: string[]) => (error ? reject(error) : resolve(matches)));
-    });
-    expect(callbackResult.sort()).toEqual(["a.txt"]);
-    expect(glob.sync("**/*.txt", { cwd }).sort()).toEqual(["a.txt", "nested/b.txt"]);
-    expect(glob.sync(".*", { cwd })).toEqual([".hidden.txt"]);
-    expect(glob.sync("{a,nested/b}.txt", { cwd }).sort()).toEqual(["a.txt", "nested/b.txt"]);
+    const archive = path.join(cwd, "..", `${path.basename(cwd)}.asar`);
+    tempDirs.push(archive, `${archive}.unpacked`);
+    const stream = await asar.createPackageWithOptions(cwd, archive, { unpack: "*.node" });
+    if (stream && !stream.closed) await finished(stream);
+    expect(asar.extractFile(archive, "a.txt").toString()).toBe("alpha");
+    expect(asar.extractFile(archive, "nested/b.txt").toString()).toBe("bravo");
+    expect(fs.readFileSync(path.join(`${archive}.unpacked`, "nested", "addon.node"), "utf8")).toBe("native");
   });
-
-  it.each([...copies("@electron/asar", "3.4.1"), ...copies("@electron/asar", "4.3.1")])(
-    "creates and unpacks an ASAR at %s",
-    async (directory) => {
-      const asar =
-        directory === path.join(root, "node_modules/@electron/asar")
-          ? await import(pathToFileURL(path.join(directory, "lib/asar.js")).href)
-          : load(directory);
-      const cwd = fixture();
-      const archive = path.join(cwd, "..", `${path.basename(cwd)}.asar`);
-      tempDirs.push(archive, `${archive}.unpacked`);
-      const stream = await asar.createPackageWithOptions(cwd, archive, { unpack: "*.node" });
-      if (stream && !stream.closed) await finished(stream);
-      expect(asar.extractFile(archive, "a.txt").toString()).toBe("alpha");
-      expect(asar.extractFile(archive, "nested/b.txt").toString()).toBe("bravo");
-      expect(fs.readFileSync(path.join(`${archive}.unpacked`, "nested", "addon.node"), "utf8")).toBe("native");
-    },
-  );
 
   it("rejects an unexpected legacy package source during installation", () => {
     const cwd = fixture();
@@ -74,20 +58,26 @@ describe("patched dependency consumers", () => {
       path.join(root, "scripts/patch-dependency-compat.mjs"),
       path.join(cwd, "scripts/patch-dependency-compat.mjs"),
     );
-    const globDirectory = path.join(cwd, "node_modules/glob");
-    fs.mkdirSync(globDirectory);
-    fs.copyFileSync(path.join(copies("glob", "7.2.3")[0]!, "package.json"), path.join(globDirectory, "package.json"));
+    const compareDirectory = path.join(cwd, "node_modules/dir-compare");
+    fs.mkdirSync(path.join(compareDirectory, "build/src/FilterHandler"), { recursive: true });
+    fs.copyFileSync(
+      path.join(copies("dir-compare", "4.2.0")[0]!, "package.json"),
+      path.join(compareDirectory, "package.json"),
+    );
     const minimatchDirectory = path.join(cwd, "node_modules/minimatch");
     fs.mkdirSync(minimatchDirectory);
     fs.writeFileSync(
       path.join(minimatchDirectory, "package.json"),
-      JSON.stringify({ name: "minimatch", version: "11.0.8" }),
+      JSON.stringify({ name: "minimatch", version: "11.0.10" }),
     );
     fs.writeFileSync(
       path.join(cwd, "package-lock.json"),
-      JSON.stringify({ packages: { "node_modules/glob": { version: "7.2.3" } } }),
+      JSON.stringify({ packages: { "node_modules/dir-compare": { version: "4.2.0" } } }),
     );
-    fs.writeFileSync(path.join(cwd, "node_modules/glob/glob.js"), "changed upstream source");
+    fs.writeFileSync(
+      path.join(compareDirectory, "build/src/FilterHandler/defaultFilterHandler.js"),
+      "changed upstream source",
+    );
     const result = spawnSync(process.execPath, [path.join(cwd, "scripts/patch-dependency-compat.mjs")], {
       encoding: "utf8",
     });
@@ -106,12 +96,8 @@ describe("patched dependency consumers", () => {
     expect(new filelist.FileList().include(path.join(cwd, "**/*.txt")).toArray().sort()).toEqual(
       [path.join(cwd, "a.txt"), path.join(cwd, "nested/b.txt")].map((file) => file.replaceAll("\\", "/")).sort(),
     );
-    const rimraf = load(path.join(root, "node_modules/rimraf"));
-    await new Promise<void>((resolve, reject) => {
-      rimraf(path.join(cwd, "**/*.txt").replaceAll("\\", "/"), (error: Error | null) =>
-        error ? reject(error) : resolve(),
-      );
-    });
+    const { rimraf } = load(path.join(root, "node_modules/rimraf"));
+    await rimraf(path.join(cwd, "**/*.txt").replaceAll("\\", "/"), { glob: true });
     expect(fs.existsSync(path.join(cwd, "a.txt"))).toBe(false);
     expect(fs.existsSync(path.join(cwd, "nested/b.txt"))).toBe(false);
     expect(fs.existsSync(path.join(cwd, ".hidden.txt"))).toBe(true);

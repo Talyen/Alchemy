@@ -164,6 +164,7 @@ jobs:
   coverage:
     name: Unit coverage
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -175,12 +176,12 @@ jobs:
 
       - run: mkdir -p reports
       - name: Unit tests with coverage and deeper interaction sequences
-        run: npm run test:coverage
+        run: npx vitest run --coverage --reporter=github-actions
         env:
           ALCHEMY_INTERACTION_TIER: nightly
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
-        if: failure()
+        if: failure() || cancelled()
         with:
           name: coverage-report
           path: |
@@ -188,6 +189,7 @@ jobs:
             reports/runs/
             reports/compact/
           retention-days: 7
+          if-no-files-found: ignore
 
       - name: Retain interaction seed manifests
         if: always()
