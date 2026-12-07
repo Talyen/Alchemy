@@ -109,7 +109,7 @@ export function useAppAudioEffects({
   }, [screen]);
 
   useEffect(() => {
-    preloadAllSounds();
+    if (isDesktop()) preloadAllSounds();
 
     function removeGestureListeners() {
       window.removeEventListener("pointerdown", resumeOnGesture, true);

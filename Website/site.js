@@ -276,10 +276,6 @@ if (!("CommandEvent" in globalThis)) {
   });
 }
 
-const connection = globalThis.navigator?.connection;
-const constrainedNetwork = Boolean(
-  connection?.saveData || connection?.effectiveType === "slow-2g" || connection?.effectiveType === "2g",
-);
 const preloadRank = { none: 0, metadata: 1, auto: 2 };
 
 function promotePreload(media, target) {
@@ -292,37 +288,19 @@ function promotePreload(media, target) {
   }
 }
 
-const priorityVideos = document.querySelectorAll('video[data-preload="priority"]');
-if (priorityVideos.length && !constrainedNetwork) {
-  for (const video of priorityVideos) {
-    for (const eventName of ["pointerenter", "focus"]) {
-      video.addEventListener(eventName, () => promotePreload(video, "auto"), { once: true });
-    }
-  }
-}
-
 const lazyVideos = document.querySelectorAll('video[data-preload="lazy"]');
-if (lazyVideos.length) {
-  if ("IntersectionObserver" in globalThis) {
-    const videoObserver = new globalThis.IntersectionObserver(
-      (entries, observer) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          promotePreload(entry.target, "metadata");
-          observer.unobserve(entry.target);
-        }
-      },
-      { rootMargin: "350px 0px" },
-    );
-    for (const video of lazyVideos) videoObserver.observe(video);
-  }
-  if (!constrainedNetwork) {
-    for (const video of lazyVideos) {
-      for (const eventName of ["pointerenter", "focus"]) {
-        video.addEventListener(eventName, () => promotePreload(video, "auto"), { once: true });
+if (lazyVideos.length && "IntersectionObserver" in globalThis) {
+  const videoObserver = new globalThis.IntersectionObserver(
+    (entries, observer) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        promotePreload(entry.target, "metadata");
+        observer.unobserve(entry.target);
       }
-    }
-  }
+    },
+    { rootMargin: "350px 0px" },
+  );
+  for (const video of lazyVideos) videoObserver.observe(video);
 }
 
 for (const track of document.querySelectorAll(".track")) {

@@ -1,4 +1,5 @@
 """Build the public static site from the reviewed game copy and press assets."""
+import hashlib
 import json
 import re
 import shutil
@@ -426,7 +427,7 @@ def soundtrack_section(t, lang, *, press=False):
         tracks.append(f'''<li class="track hover-frame">
 {img(f"/media/bosses/{key}.webp", loading="lazy", width=width, height=height)}
 <div class="track-body"><div><h3 id="track-{key}">{name}</h3>{subtitle}</div>
-<audio aria-labelledby="track-{key}" controls controlslist="nodownload" preload="metadata" src="{url}"></audio>
+<audio aria-labelledby="track-{key}" controls controlslist="nodownload" preload="none" src="{url}"></audio>
 {download}</div></li>''')
     tone = "charcoal" if press else "ink"
     return f'''<section class="{tone} block" id="soundtrack" aria-labelledby="soundtrack-title"><div class="shell">
@@ -494,7 +495,7 @@ def press_page(t, lang):
 </div></section></main>{gallery_dialog(t)}'''
 
 
-def render(lang, press):
+def render(lang, press, *, css_path="/site.css", js_path="/site.js"):
     t = {k: escape(v, quote=True) if isinstance(v, str) else v for k,v in copy[lang].items()}
     path = route(lang,press)
     canonical = domain + path
@@ -505,7 +506,7 @@ def render(lang, press):
         f'<a href="{route(lang)}">{t["navHome"]}</a><a href="#contact">{t["contact"]}</a>'
         if press else f'<a href="{route(lang,True)}">{t["pressKit"]}</a><a href="{route(lang,True)}#contact">{t["contact"]}</a>'
     )
-    return f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171416"><title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canonical}">{alternates}<link rel="alternate" hreflang="x-default" href="{domain+route("en",press)}"><meta property="og:title" content="{title}"><meta property="og:type" content="website"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{domain}/media/social.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/media/favicon.png"><link rel="preload" href="/media/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/site.css"><script type="module" src="/site.js"></script></head><body>{header(t,lang,press)}{press_page(t,lang) if press else home_page(t,lang)}<footer><div class="shell footer-inner">{brand(route(lang))}<span>© {author}</span>{footer_nav}<p class="steam-legal">{t["steamLegal"]}</p></div></footer></body></html>'''
+    return f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171416"><title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canonical}">{alternates}<link rel="alternate" hreflang="x-default" href="{domain+route("en",press)}"><meta property="og:title" content="{title}"><meta property="og:type" content="website"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{domain}/media/social.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/media/favicon.png"><link rel="preload" href="/media/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{css_path}"><script type="module" src="{js_path}"></script></head><body>{header(t,lang,press)}{press_page(t,lang) if press else home_page(t,lang)}<footer><div class="shell footer-inner">{brand(route(lang))}<span>© {author}</span>{footer_nav}<p class="steam-legal">{t["steamLegal"]}</p></div></footer></body></html>'''
 
 
 def prepare_site_art():
@@ -535,8 +536,21 @@ def prepare_site_art():
     music.mkdir()
     bosses = dist / "media/bosses"
     bosses.mkdir()
+    ffmpeg = shutil.which("ffmpeg")
     for slug, name, _ in soundtrack:
-        shutil.copy2(repo / "public/Music" / name, music / f"{slug}.mp3")
+        source_mp3 = repo / "public/Music" / name
+        target_mp3 = music / f"{slug}.mp3"
+        if ffmpeg:
+            subprocess.run(
+                [
+                    ffmpeg, "-v", "error", "-y", "-i", str(source_mp3),
+                    "-vn", "-map_metadata", "-1", "-fflags", "+bitexact",
+                    "-c:a", "libmp3lame", "-b:a", "160k", str(target_mp3),
+                ],
+                check=True,
+            )
+        else:
+            shutil.copy2(source_mp3, target_mp3)
         shutil.copyfile(boss_art[slug], bosses / f"{slug}.webp")
 
 
@@ -552,13 +566,24 @@ def build():
         shutil.copytree(root/folder, dist/folder, ignore=shutil.ignore_patterns("details") if folder == "media" else None)
     shutil.copy2(optimized/"alchemy-logo.webp",dist/"media/alchemy-logo.webp")
     prepare_site_art()
-    for asset in ["site.css","site.js","vercel.json"]:
-        shutil.copy2(root/asset,dist/asset)
+    assets_dir = dist / "assets"
+    assets_dir.mkdir()
+    hashed_assets = {}
+    for asset in ("site.css", "site.js"):
+        source = root / asset
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()[:10]
+        stem, suffix = source.stem, source.suffix
+        hashed_name = f"{stem}.{digest}{suffix}"
+        shutil.copy2(source, assets_dir / hashed_name)
+        hashed_assets[asset] = f"/assets/{hashed_name}"
+    shutil.copy2(root / "vercel.json", dist / "vercel.json")
     for lang in languages:
         for press in (False,True):
             target = dist / route(lang,press).strip("/")
             target.mkdir(parents=True,exist_ok=True)
-            (target/"index.html").write_text(render(lang,press))
+            (target/"index.html").write_text(
+                render(lang, press, css_path=hashed_assets["site.css"], js_path=hashed_assets["site.js"])
+            )
             if press:
                 (target/"facts.txt").write_text(facts(copy[lang],lang))
     (dist/"robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {domain}/sitemap.xml\n")

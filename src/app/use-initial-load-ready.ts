@@ -6,6 +6,7 @@ import { allGameArt, essentialGameArt } from "@/lib/game-data";
 import { preloadImagesInBatches } from "@/lib/preload/image";
 import { shouldSkipStartupLoadingGate } from "@/features/alchemy/shared/utils";
 import { markStartupReady } from "@/lib/performance/startup-marks";
+import { isDesktop } from "@/lib/platform";
 
 const essentialArtSet = new Set(essentialGameArt);
 const deferredGearArt = allGameArt.filter((src) => !essentialArtSet.has(src));
@@ -34,7 +35,7 @@ export function useInitialLoadReady({
     const loadLifetime = new AbortController();
 
     function preloadDeferredGearArt() {
-      if (cancelled || deferredGearArt.length === 0) return;
+      if (cancelled || deferredGearArt.length === 0 || !isDesktop()) return;
       void preloadImagesInBatches(deferredGearArt, IMAGE_PRELOAD_BATCH_SIZE, undefined, loadLifetime.signal).catch(
         (error: unknown) => {
           logError("Deferred art preload failed", "other", { error: String(error) });

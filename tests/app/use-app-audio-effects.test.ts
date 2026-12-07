@@ -6,6 +6,7 @@ import {
   isMusicPaused,
   isNonPlayerAudioHost,
   playMusic,
+  preloadAllSounds,
   resumeMusic,
   setMasterVolume,
   setMusicVolume,
@@ -14,6 +15,7 @@ import {
 } from "@/lib/audio";
 import { MUSIC_KEYS } from "@/lib/game-constants";
 import type { Screen } from "@/lib/routing";
+import { isDesktop } from "@/lib/platform";
 import { useSettingsStore } from "@/features/alchemy/shared/stores/react/settings-store";
 
 const battleActive = vi.hoisted(() => ({ value: false, enemyId: "skeleton", enemyType: "normal" }));
@@ -27,6 +29,11 @@ vi.mock("@/features/alchemy/shared/stores/session/run-reads", () => ({
 
 vi.mock("@/features/alchemy/shared/stores/react/use-run-reads", () => ({
   useHasActiveBattle: () => battleActive.value,
+}));
+
+vi.mock("@/lib/platform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/platform")>()),
+  isDesktop: vi.fn(() => false),
 }));
 
 vi.mock("@/lib/audio", async (importOriginal) => ({
@@ -71,10 +78,12 @@ describe("useAppAudioEffects mute-in-background", () => {
     vi.mocked(setMusicVolume).mockClear();
     vi.mocked(setSfxVolume).mockClear();
     vi.mocked(playMusic).mockClear();
+    vi.mocked(preloadAllSounds).mockClear();
     vi.mocked(resumeMusic).mockClear();
     vi.mocked(invalidateCacheForKey).mockClear();
     vi.mocked(isMusicPaused).mockReturnValue(false);
     vi.mocked(isNonPlayerAudioHost).mockReturnValue(false);
+    vi.mocked(isDesktop).mockReturnValue(false);
     Object.defineProperty(document, "hidden", { configurable: true, value: false });
   });
 
@@ -82,6 +91,16 @@ describe("useAppAudioEffects mute-in-background", () => {
     unmountAudio?.();
     unmountAudio = undefined;
     Object.defineProperty(document, "hidden", { configurable: true, value: false });
+  });
+
+  it("preloads all sounds only on desktop builds", () => {
+    const web = renderAudio(true);
+    expect(preloadAllSounds).not.toHaveBeenCalled();
+    web.unmount();
+
+    vi.mocked(isDesktop).mockReturnValue(true);
+    renderAudio(true);
+    expect(preloadAllSounds).toHaveBeenCalledTimes(1);
   });
 
   it("mutes on blur while the page is still visible", () => {

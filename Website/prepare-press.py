@@ -63,9 +63,8 @@ else:
     with logo.open("wb") as output:
         subprocess.run(["git", "show", "HEAD:" + logo_path], cwd=repo, stdout=output, check=True)
 targets = [*files.values(), *details, logo]
-screenshots_zip = downloads / "alchemy-screenshots.zip"
 press_zip = downloads / "alchemy-press-kit.zip"
-archives = {press_zip, screenshots_zip}
+archives = {press_zip}
 for old in downloads.rglob("*"):
     if old.is_file() and old not in targets and old not in archives:
         old.unlink()
@@ -86,8 +85,6 @@ def bundle_files(archive, members):
 
 
 press_members = {target.relative_to(downloads): target for target in targets}
-screenshot_members = {name: source for name, source in press_members.items()
-                      if source.parent in (screenshots, detail_dir) or source.name == "screenshot-captions.txt"}
 
 media = website / "media"
 trailers = Path("trailers")
@@ -101,4 +98,3 @@ for slug in ("ranger-and-blight-treant", "warlock-and-seraph"):
         press_members[name] = media / name
 
 bundle_files(press_zip, press_members)
-bundle_files(screenshots_zip, screenshot_members)
