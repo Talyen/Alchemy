@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { runCheck } from "../../scripts/check.mjs";
@@ -9,6 +8,9 @@ import { filterPlanCommands } from "../../scripts/verify-changed.mjs";
 import { resolveCheckPlan } from "../../scripts/lib/verification/check-plan.mjs";
 import { resolveRoutePlan } from "../../scripts/lib/verification/change-routes.mjs";
 import { normalizeRunId } from "../../scripts/lib/verification/current-run.mjs";
+import { temporaryDirectories } from "../helpers/script-fixtures";
+
+const temporaryDirectory = temporaryDirectories();
 
 let runId: string;
 
@@ -170,18 +172,14 @@ it("checks localization inputs but skips tooling-only and test-only edits", asyn
 });
 
 it("reports large formatting and lint selections as deferred", () => {
-  const root = mkdtempSync(join(tmpdir(), "alchemy-check-plan-"));
-  try {
-    const files = Array.from({ length: 51 }, (_, index) => `file-${index}.ts`);
-    for (const file of files) writeFileSync(join(root, file), "export {};\n");
-    const plan = resolveCheckPlan(files, { rootDir: root });
-    for (const key of ["local-format", "local-lint"]) {
-      expect(plan.steps.find((step) => step.key === key)).toMatchObject({
-        enabled: false,
-        reason: expect.stringContaining("deferred to CI"),
-      });
-    }
-  } finally {
-    rmSync(root, { recursive: true, force: true });
+  const root = temporaryDirectory("alchemy-check-plan-");
+  const files = Array.from({ length: 51 }, (_, index) => `file-${index}.ts`);
+  for (const file of files) writeFileSync(join(root, file), "export {};\n");
+  const plan = resolveCheckPlan(files, { rootDir: root });
+  for (const key of ["local-format", "local-lint"]) {
+    expect(plan.steps.find((step) => step.key === key)).toMatchObject({
+      enabled: false,
+      reason: expect.stringContaining("deferred to CI"),
+    });
   }
 });

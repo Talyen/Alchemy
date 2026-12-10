@@ -1,8 +1,8 @@
 import { createRequire } from "node:module";
-import { mkdtemp, mkdir, readFile, writeFile, unlink, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
-import { afterEach, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
+import { temporaryDirectories } from "../helpers/script-fixtures";
 
 const require = createRequire(import.meta.url);
 const {
@@ -13,14 +13,10 @@ const {
 } = require("../../desktop/save-profile.cjs");
 const { createDesktopSaveStorage } = require("../../desktop/save-storage.cjs");
 const { isSavePayload } = require("../../desktop/security.cjs");
-const directories: string[] = [];
-afterEach(async () => {
-  await Promise.all(directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })));
-});
+const temporaryDirectory = temporaryDirectories();
 
 it("isolates Steam accounts, offline progress and receipts while preserving attributable legacy saves", async () => {
-  const base = await mkdtemp(path.join(tmpdir(), "alchemy-accounts-"));
-  directories.push(base);
+  const base = temporaryDirectory("alchemy-accounts-");
   const legacy = JSON.stringify({ steamAccountId: "111", lastSavedAt: 200, gold: 90 });
   await writeFile(path.join(base, "save.json"), legacy);
   const alice = saveProfileDirectory(base, "111");
@@ -59,8 +55,7 @@ it("isolates Steam accounts, offline progress and receipts while preserving attr
 });
 
 it("never lets a newer legacy backup replace an established account profile", async () => {
-  const base = await mkdtemp(path.join(tmpdir(), "alchemy-accounts-"));
-  directories.push(base);
+  const base = temporaryDirectory("alchemy-accounts-");
   const directory = saveProfileDirectory(base, "111");
   await mkdir(directory, { recursive: true });
   await writeFile(path.join(directory, "save.json"), "established progress");
@@ -71,8 +66,7 @@ it("never lets a newer legacy backup replace an established account profile", as
 });
 
 it("retains local progress when its initialization receipt cannot be preserved", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "alchemy-clear-receipt-"));
-  directories.push(directory);
+  const directory = temporaryDirectory("alchemy-clear-receipt-");
   const slots = createSaveSlots(directory, ["save.json", "save-recovery.json"]);
   await writeFile(slots.primary.file, "acknowledged progress");
   const store = createDesktopSaveStorage({

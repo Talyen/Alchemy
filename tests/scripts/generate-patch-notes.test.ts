@@ -1,8 +1,8 @@
 import { execFileSync, execSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { temporaryDirectories } from "../helpers/script-fixtures";
 import { generatePatchNotesMarkdown, parseGeneratePatchNotesArgs } from "../../scripts/generate-patch-notes.mjs";
 import { parseReleaseArgs } from "../../scripts/lib/release/release-runner.mjs";
 import {
@@ -185,17 +185,10 @@ describe("generate-patch-notes", () => {
 });
 
 describe("generate-patch-notes from git", () => {
-  const tempDirs: string[] = [];
-
-  afterEach(() => {
-    for (const dir of tempDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
+  const temporaryDirectory = temporaryDirectories();
 
   it("bumps and tags a release without a changelog while preserving player notes", () => {
-    const root = mkdtempSync(join(tmpdir(), "alchemy-release-without-changelog-"));
-    tempDirs.push(root);
+    const root = temporaryDirectory("alchemy-release-without-changelog-");
     const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
     git("init", "-q");
     git("config", "user.email", "test@example.com");
@@ -227,8 +220,7 @@ describe("generate-patch-notes from git", () => {
   });
 
   it("writes sectioned notes from git commits and omits infra-only feats", () => {
-    const root = mkdtempSync(join(tmpdir(), "alchemy-patch-notes-"));
-    tempDirs.push(root);
+    const root = temporaryDirectory("alchemy-patch-notes-");
     execSync("git init -q && git config user.email test@example.com && git config user.name test", {
       cwd: root,
       shell: "/bin/sh",

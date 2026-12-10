@@ -1,10 +1,10 @@
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { preview, type PreviewServer } from "vite";
+import { temporaryDirectories } from "../helpers/script-fixtures";
 
 vi.mock("vite", async (importOriginal) => {
   const actual = await importOriginal<typeof import("vite")>();
@@ -65,13 +65,9 @@ describe("production build resources", () => {
 });
 
 describe("smoke preview server ownership", () => {
-  const roots: string[] = [];
-  afterEach(() => {
-    for (const root of roots.splice(0)) fs.rmSync(root, { recursive: true, force: true });
-  });
+  const temporaryDirectory = temporaryDirectories("smoke-preview-");
   function buildFixture() {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "smoke-preview-"));
-    roots.push(root);
+    const root = temporaryDirectory();
     fs.mkdirSync(path.join(root, "dist"));
     fs.writeFileSync(path.join(root, "dist/index.html"), '<script src="/app.js"></script>');
     fs.writeFileSync(path.join(root, "dist/app.js"), 'console.log("app")');

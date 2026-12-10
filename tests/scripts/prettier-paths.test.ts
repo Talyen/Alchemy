@@ -1,8 +1,10 @@
-import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PRETTIER_NEVER_FORMAT_RE, filterPrettierPaths } from "../../scripts/lib/verification/prettier-paths.mjs";
+import { temporaryDirectories } from "../helpers/script-fixtures";
+
+const temporaryDirectory = temporaryDirectories();
 
 describe("prettier-paths", () => {
   it("filters staged paths to Prettier-relevant files", () => {
@@ -37,16 +39,12 @@ describe("prettier-paths", () => {
   });
 
   it("skips symlinks, which Prettier rejects when named explicitly", () => {
-    const dir = mkdtempSync(join(tmpdir(), "prettier-paths-"));
-    try {
-      const target = join(dir, "AGENTS.md");
-      const link = join(dir, "CLAUDE.md");
-      writeFileSync(target, "# Rules\n");
-      symlinkSync("AGENTS.md", link);
-      expect(filterPrettierPaths([target, link])).toEqual([target]);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+    const dir = temporaryDirectory("prettier-paths-");
+    const target = join(dir, "AGENTS.md");
+    const link = join(dir, "CLAUDE.md");
+    writeFileSync(target, "# Rules\n");
+    symlinkSync("AGENTS.md", link);
+    expect(filterPrettierPaths([target, link])).toEqual([target]);
   });
 
   it("keeps the staged-path skip subset in sync with .prettierignore", () => {

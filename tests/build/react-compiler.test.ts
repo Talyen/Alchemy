@@ -1,9 +1,9 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { createServer, mergeConfig } from "vite";
 import { expect, it, vi } from "vitest";
 import configuration from "../../vite.config";
+import { temporaryDirectories } from "../helpers/script-fixtures";
+
+const temporaryDirectory = temporaryDirectories();
 
 it("compiles TypeScript hooks and TSX components through the application Vite pipeline", async () => {
   // Vitest intentionally disables the compiler in the app config; exercise the
@@ -18,29 +18,25 @@ it("compiles TypeScript hooks and TSX components through the application Vite pi
   } finally {
     vi.unstubAllEnvs();
   }
-  const cacheDir = await mkdtemp(join(tmpdir(), "alchemy-compiler-test-"));
+  const cacheDir = temporaryDirectory("alchemy-compiler-test-");
+  const server = await createServer(
+    mergeConfig(config, {
+      cacheDir,
+      configFile: false,
+      server: { middlewareMode: true, preTransformRequests: false },
+      optimizeDeps: { noDiscovery: true, include: [] },
+    }),
+  );
   try {
-    const server = await createServer(
-      mergeConfig(config, {
-        cacheDir,
-        configFile: false,
-        server: { middlewareMode: true, preTransformRequests: false },
-        optimizeDeps: { noDiscovery: true, include: [] },
-      }),
-    );
-    try {
-      for (const path of [
-        "/src/components/use-game-translation.ts",
-        "/src/features/alchemy/shared/ui/use-pagination.ts",
-        "/src/app/save-write-notice.tsx",
-      ]) {
-        const result = await server.transformRequest(path);
-        expect(result?.code, path).toMatch(/react[_/]compiler-runtime/);
-      }
-    } finally {
-      await server.close();
+    for (const path of [
+      "/src/components/use-game-translation.ts",
+      "/src/features/alchemy/shared/ui/use-pagination.ts",
+      "/src/app/save-write-notice.tsx",
+    ]) {
+      const result = await server.transformRequest(path);
+      expect(result?.code, path).toMatch(/react[_/]compiler-runtime/);
     }
   } finally {
-    await rm(cacheDir, { recursive: true, force: true });
+    await server.close();
   }
 });
