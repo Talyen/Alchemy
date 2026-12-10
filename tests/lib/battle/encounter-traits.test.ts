@@ -616,8 +616,13 @@ it("stops trait pulses when healing from Flesheater defeats Blood Countess", () 
     talentEffects: { cleanseBelowHealthPercent: 25 },
     trinketEffects: { sinEaterHealOnHarmfulStatusRemove: 6 },
   });
-  const result = processEncounterTraitActionDamage(state, []);
+  const texts: CombatTextEvent[] = [];
+  const result = processEncounterTraitActionDamage(state, texts);
   expectBattleState(result, { enemyHealth: 0, playerHealth: 15, playerStatuses: { poison: 0 } });
+  // Profane Blood's fixed 3 Holy overkills a 1-Health Countess; audio must hear the real loss.
+  expect(texts).toContainEqual(
+    expect.objectContaining({ target: "enemy", kind: "damage", stat: "holy", amount: 3, healthLost: 1 }),
+  );
 });
 
 it("Flesheater earns immediate Leech when Last Resort cleanses its Bleed and heals the hero", () => {

@@ -20,8 +20,12 @@ function applyBloodCountessHealingReaction(
 ): BattleState {
   if (restoredHealth <= 0 || state.enemyHealth <= 0 || !hasEnemyTrait(state, "blood-countess")) return state;
   const holyDamage = 3;
-  if (combatTexts) emitDamageText(combatTexts, "enemy", "holy", holyDamage);
   const hit = damageEnemyHealth(state, holyDamage);
+  if (combatTexts) {
+    emitDamageText(combatTexts, "enemy", "holy", holyDamage, {
+      ...(hit.healthDamage !== holyDamage ? { healthLost: hit.healthDamage } : {}),
+    });
+  }
   return applyHitEpilogue(
     recordEnemyAbilityActivation(decayEnemyArmor(hit.state), "blood-countess"),
     hit.previousHealth,
