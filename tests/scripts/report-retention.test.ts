@@ -1,22 +1,17 @@
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
-import { afterEach, expect, it } from "vitest";
+import { expect, it } from "vitest";
 import {
   confirmedExpiringRuns,
   reportRetentionPlan,
   writeRetentionReview,
 } from "../../scripts/lib/report-retention.mjs";
 import { pruneTransientArtifacts } from "../../scripts/prune-transient-artifacts.mjs";
+import { temporaryDirectories } from "../helpers/script-fixtures";
 
 const day = 86_400_000,
-  now = Date.now(),
-  roots: string[] = [];
-const fixture = () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "alchemy-retention-"));
-  roots.push(root);
-  return root;
-};
+  now = Date.now();
+const fixture = temporaryDirectories("alchemy-retention-");
 function run(root: string, id: string, status: string, age: number, extras = {}) {
   const directory = path.join(root, "reports/runs", id);
   fs.mkdirSync(directory, { recursive: true });
@@ -29,10 +24,6 @@ function run(root: string, id: string, status: string, age: number, extras = {})
     fs.utimesSync(path.join(directory, name), new Date(now - age), new Date(now - age));
   return directory;
 }
-afterEach(() => {
-  for (const root of roots.splice(0)) fs.rmSync(root, { recursive: true, force: true });
-});
-
 it("reviews old diagnostics without deleting and protects latest results, owners, pins and referenced baselines", () => {
   const root = fixture();
   const old = run(root, "old-pass", "passed", 2 * day);

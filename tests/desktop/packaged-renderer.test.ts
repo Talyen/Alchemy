@@ -1,11 +1,11 @@
 import { packCatalogs } from "../../src/lib/localization/catalog-format.mjs";
 import languages from "../../src/lib/localization/locales/languages.json";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createPackage } from "@electron/asar";
-import { afterEach, expect, it } from "vitest";
+import { expect, it } from "vitest";
+import { temporaryDirectories } from "../helpers/script-fixtures";
 import {
   verifyArchiveSecrets,
   verifyDesktopRenderer,
@@ -13,10 +13,7 @@ import {
   verifyWindowsExecutableArchitecture,
 } from "../../scripts/lib/release/release-checks.mjs";
 
-const directories: string[] = [];
-afterEach(async () => {
-  await Promise.all(directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })));
-});
+const temporaryDirectory = temporaryDirectories();
 
 const publicAssets = {
   "Music/Menu 1.mp3": "expected music bytes",
@@ -27,8 +24,7 @@ const publicAssets = {
 };
 
 async function archive(files: Record<string, string>, extraPublicFiles: Record<string, string> = {}) {
-  const root = await mkdtemp(path.join(tmpdir(), "alchemy-package-test-"));
-  directories.push(root);
+  const root = temporaryDirectory("alchemy-package-test-");
   const source = path.join(root, "source");
   const publicDirectory = path.join(root, "public");
   await mkdir(source);
@@ -48,8 +44,7 @@ async function archive(files: Record<string, string>, extraPublicFiles: Record<s
 }
 
 it("detects a split UTF-8 secret and reports the highest-priority match across the archive", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "alchemy-secret-scan-"));
-  directories.push(root);
+  const root = temporaryDirectory("alchemy-secret-scan-");
   const file = path.join(root, "app.asar");
   expect(() => verifyArchiveSecrets(file, {})).not.toThrow();
   const prefix = Buffer.alloc(1024 * 1024 - 1);
@@ -185,8 +180,7 @@ it("rejects an empty application script", async () => {
 });
 
 it("validates executable architecture rather than trusting package folder names", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "alchemy-pe-test-"));
-  directories.push(root);
+  const root = temporaryDirectory("alchemy-pe-test-");
   const executable = path.join(root, "Alchemy.exe");
   const bytes = Buffer.alloc(152);
   bytes.write("MZ");

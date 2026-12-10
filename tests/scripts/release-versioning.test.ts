@@ -1,22 +1,17 @@
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, expect, it } from "vitest";
+import { expect, it } from "vitest";
+import { temporaryDirectories } from "../helpers/script-fixtures";
 
 const root = join(import.meta.dirname, "../..");
-const directories: string[] = [];
-
-afterEach(() => {
-  for (const directory of directories.splice(0)) rmSync(directory, { recursive: true, force: true });
-});
+const temporaryDirectory = temporaryDirectories("alchemy-release-versioning-");
 
 it.each([
   { args: [], version: "1.1.0" },
   { args: ["--release-as", "patch"], version: "1.0.1" },
 ])("versions and tags a release without creating a changelog ($version)", ({ args, version }) => {
-  const directory = mkdtempSync(join(tmpdir(), "alchemy-release-versioning-"));
-  directories.push(directory);
+  const directory = temporaryDirectory();
   const git = (...gitArgs: string[]) =>
     execFileSync("git", ["-c", "core.hooksPath=/dev/null", ...gitArgs], { cwd: directory, encoding: "utf8" }).trim();
   git("init", "-q");

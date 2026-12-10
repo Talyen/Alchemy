@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defaultSaveData, type SaveLoadState } from "@/features/alchemy/shared/storage";
 import { isAlchemyDevBuild } from "@/features/alchemy/shared/utils";
 import { useAlchemyBootstrap } from "@/app/use-alchemy-bootstrap";
+import { deferred } from "../helpers/deferred";
 
 const mockPersistence = {
   configurePlatform: vi.fn().mockResolvedValue(undefined),
@@ -27,14 +28,6 @@ vi.mock("@/features/alchemy/shared/storage", async (importOriginal) => {
 vi.mock("@/features/alchemy/shared/utils", () => ({
   isAlchemyDevBuild: vi.fn(() => false),
 }));
-
-function deferred<T>() {
-  let resolve!: (value: T) => void;
-  const promise = new Promise<T>((resolvePromise) => {
-    resolve = resolvePromise;
-  });
-  return { promise, resolve };
-}
 
 describe("useAlchemyBootstrap", () => {
   let session: GameSession;

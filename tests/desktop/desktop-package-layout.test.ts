@@ -1,8 +1,8 @@
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { temporaryDirectories } from "../helpers/script-fixtures";
 
 const require = createRequire(import.meta.url);
 
@@ -34,17 +34,7 @@ interface AfterPackModule {
 
 const layout = require("../../desktop/package-layout.cjs") as PackageLayout;
 const afterPack = require("../../desktop/after-pack.cjs") as AfterPackModule;
-const temporaryDirectories: string[] = [];
-
-afterEach(async () => {
-  await Promise.all(temporaryDirectories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })));
-});
-
-async function temporaryDirectory() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "alchemy-desktop-layout-"));
-  temporaryDirectories.push(directory);
-  return directory;
-}
+const temporaryDirectory = temporaryDirectories("alchemy-desktop-layout-");
 
 function packContext(platform: string, executableName?: string): PackContext {
   return {
@@ -83,7 +73,7 @@ describe("desktop package layout", () => {
   });
 
   it("selects the requested unpacked directory including architecture-qualified names", async () => {
-    const root = await temporaryDirectory();
+    const root = temporaryDirectory();
     await mkdir(path.join(root, "mac-arm64-unpacked"));
     await mkdir(path.join(root, "win-unpacked"));
 
@@ -93,7 +83,7 @@ describe("desktop package layout", () => {
   });
 
   it("installs a browser-process snapshot beside every default snapshot", async () => {
-    const root = await temporaryDirectory();
+    const root = temporaryDirectory();
     const nested = path.join(root, "framework", "resources");
     await mkdir(nested, { recursive: true });
     await writeFile(path.join(root, "v8_context_snapshot.bin"), "root-snapshot");

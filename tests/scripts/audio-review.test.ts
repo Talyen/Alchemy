@@ -1,6 +1,5 @@
-import { mkdtemp, mkdir, readFile, readdir, writeFile, rm, symlink } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile, symlink } from "node:fs/promises";
 import path from "node:path";
-import { tmpdir } from "node:os";
 import { describe, expect, it, vi, afterEach } from "vitest";
 import {
   buildMappings,
@@ -16,81 +15,80 @@ import { serveReview } from "../../scripts/audio-review/server.mjs";
 import { createReviewPlayer, type ReviewAudio } from "../../scripts/audio-review/playback.mjs";
 import { importChoices, restoreChoices, buildChoicesExport } from "../../scripts/audio-review/choices.mjs";
 import { prepareReviewMedia } from "../../scripts/audio-review/media.mjs";
+import { temporaryDirectories } from "../helpers/script-fixtures";
+
+const temporaryDirectory = temporaryDirectories();
 
 it("shares identical excerpts across source IDs and fades their edges without silencing a late start", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "alchemy-audio-excerpt-"));
-  try {
-    const samples = 48_000;
-    const wave = Buffer.alloc(44 + samples * 2);
-    wave.write("RIFF", 0);
-    wave.writeUInt32LE(wave.length - 8, 4);
-    wave.write("WAVEfmt ", 8);
-    wave.writeUInt32LE(16, 16);
-    wave.writeUInt16LE(1, 20);
-    wave.writeUInt16LE(1, 22);
-    wave.writeUInt32LE(48_000, 24);
-    wave.writeUInt32LE(96_000, 28);
-    wave.writeUInt16LE(2, 32);
-    wave.writeUInt16LE(16, 34);
-    wave.write("data", 36);
-    wave.writeUInt32LE(samples * 2, 40);
-    for (let sample = 0; sample < samples; sample++) wave.writeInt16LE(8192, 44 + sample * 2);
-    const comment = Buffer.from("recording provenance ".repeat(64) + "\0");
-    const info = Buffer.alloc(20 + comment.length + (comment.length % 2));
-    info.write("LIST");
-    info.writeUInt32LE(info.length - 8, 4);
-    info.write("INFOICMT", 8);
-    info.writeUInt32LE(comment.length, 16);
-    comment.copy(info, 20);
-    const taggedWave = Buffer.concat([wave.subarray(0, 36), info, wave.subarray(36)]);
-    taggedWave.writeUInt32LE(taggedWave.length - 8, 4);
-    await writeFile(path.join(root, "constant.wav"), taggedWave);
-    await writeFile(path.join(root, "renamed.wav"), taggedWave);
-    const output = path.join(root, "previews");
-    const options = {
-      root,
-      libraryRoot: root,
-      output,
-      mappings: [
-        {
-          currentFiles: [],
-          candidates: [
-            { assetId: "constant", path: "constant.wav", start: 0.25, duration: 0.1, note: "fixture" },
-            { assetId: "renamed", path: "renamed.wav", start: 0.25, duration: 0.1, note: "same recording" },
-          ],
-        },
-      ],
-    };
-    const result = await prepareReviewMedia(options);
-    expect(result.failures).toEqual([]);
-    expect(result.media["renamed:0.25:0.1"]).toMatchObject({
-      id: "renamed:0.25:0.1",
-      sourcePath: path.join(root, "renamed.wav"),
-      available: true,
-      duration: 0.1,
-      original: result.media["constant:0.25:0.1"].original,
-      matched: result.media["constant:0.25:0.1"].matched,
-    });
-    const preview = await readFile(path.join(output, result.media["constant:0.25:0.1"].original!));
-    let offset = 12;
-    while (preview.toString("ascii", offset, offset + 4) !== "data") {
-      const size = preview.readUInt32LE(offset + 4);
-      offset += 8 + size + (size % 2);
-    }
-    const pcm = preview.subarray(offset + 8, offset + 8 + preview.readUInt32LE(offset + 4));
-    expect(pcm.length).toBe(4800 * 2 * 2);
-    expect(pcm.readInt16LE(0)).toBe(0);
-    expect(pcm.readInt16LE(2400 * 4)).toBeGreaterThan(5000);
-    expect(Math.abs(pcm.readInt16LE(pcm.length - 2))).toBeLessThan(100);
-    const cacheName = (await readdir(path.join(output, "media"))).find((file) => file.endsWith(".json"))!;
-    const cachePath = path.join(output, "media", cacheName);
-    const cached = JSON.parse(await readFile(cachePath, "utf8"));
-    cached.duration = (preview.length - 78) / (48000 * 2 * 2);
-    await writeFile(cachePath, JSON.stringify(cached));
-    expect(await prepareReviewMedia(options)).toEqual(result);
-  } finally {
-    await rm(root, { recursive: true, force: true });
+  const root = temporaryDirectory("alchemy-audio-excerpt-");
+  const samples = 48_000;
+  const wave = Buffer.alloc(44 + samples * 2);
+  wave.write("RIFF", 0);
+  wave.writeUInt32LE(wave.length - 8, 4);
+  wave.write("WAVEfmt ", 8);
+  wave.writeUInt32LE(16, 16);
+  wave.writeUInt16LE(1, 20);
+  wave.writeUInt16LE(1, 22);
+  wave.writeUInt32LE(48_000, 24);
+  wave.writeUInt32LE(96_000, 28);
+  wave.writeUInt16LE(2, 32);
+  wave.writeUInt16LE(16, 34);
+  wave.write("data", 36);
+  wave.writeUInt32LE(samples * 2, 40);
+  for (let sample = 0; sample < samples; sample++) wave.writeInt16LE(8192, 44 + sample * 2);
+  const comment = Buffer.from("recording provenance ".repeat(64) + "\0");
+  const info = Buffer.alloc(20 + comment.length + (comment.length % 2));
+  info.write("LIST");
+  info.writeUInt32LE(info.length - 8, 4);
+  info.write("INFOICMT", 8);
+  info.writeUInt32LE(comment.length, 16);
+  comment.copy(info, 20);
+  const taggedWave = Buffer.concat([wave.subarray(0, 36), info, wave.subarray(36)]);
+  taggedWave.writeUInt32LE(taggedWave.length - 8, 4);
+  await writeFile(path.join(root, "constant.wav"), taggedWave);
+  await writeFile(path.join(root, "renamed.wav"), taggedWave);
+  const output = path.join(root, "previews");
+  const options = {
+    root,
+    libraryRoot: root,
+    output,
+    mappings: [
+      {
+        currentFiles: [],
+        candidates: [
+          { assetId: "constant", path: "constant.wav", start: 0.25, duration: 0.1, note: "fixture" },
+          { assetId: "renamed", path: "renamed.wav", start: 0.25, duration: 0.1, note: "same recording" },
+        ],
+      },
+    ],
+  };
+  const result = await prepareReviewMedia(options);
+  expect(result.failures).toEqual([]);
+  expect(result.media["renamed:0.25:0.1"]).toMatchObject({
+    id: "renamed:0.25:0.1",
+    sourcePath: path.join(root, "renamed.wav"),
+    available: true,
+    duration: 0.1,
+    original: result.media["constant:0.25:0.1"].original,
+    matched: result.media["constant:0.25:0.1"].matched,
+  });
+  const preview = await readFile(path.join(output, result.media["constant:0.25:0.1"].original!));
+  let offset = 12;
+  while (preview.toString("ascii", offset, offset + 4) !== "data") {
+    const size = preview.readUInt32LE(offset + 4);
+    offset += 8 + size + (size % 2);
   }
+  const pcm = preview.subarray(offset + 8, offset + 8 + preview.readUInt32LE(offset + 4));
+  expect(pcm.length).toBe(4800 * 2 * 2);
+  expect(pcm.readInt16LE(0)).toBe(0);
+  expect(pcm.readInt16LE(2400 * 4)).toBeGreaterThan(5000);
+  expect(Math.abs(pcm.readInt16LE(pcm.length - 2))).toBeLessThan(100);
+  const cacheName = (await readdir(path.join(output, "media"))).find((file) => file.endsWith(".json"))!;
+  const cachePath = path.join(output, "media", cacheName);
+  const cached = JSON.parse(await readFile(cachePath, "utf8"));
+  cached.duration = (preview.length - 78) / (48000 * 2 * 2);
+  await writeFile(cachePath, JSON.stringify(cached));
+  expect(await prepareReviewMedia(options)).toEqual(result);
 });
 
 function fixture() {
@@ -209,40 +207,34 @@ describe("whole-game audio review coverage", () => {
 });
 
 it("reconstructs missing catalog metadata from preserved masters, and rejects false identities", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "alchemy-audio-catalog-"));
-  try {
-    await mkdir(path.join(root, "magic"));
-    const relative = "magic/purge__example_pack__abc123.flac";
-    await writeFile(path.join(root, relative), "master bytes");
-    const candidate = { assetId: "abc123", path: relative, start: 0, duration: 1, note: "Unheard" };
-    const result = await readLibraryCatalog(root, [candidate, candidate]);
-    expect(result.metadataSource).toBe("filenames-and-file-hashes");
-    expect(result.catalog).toHaveLength(1);
-    expect(result.catalog[0]).toMatchObject({
-      asset_id: "abc123",
-      path: relative,
-      original_names: "purge",
-      source_libraries: "example pack",
-      original_sha256: "",
-      review_required: "True",
-    });
-    expect(result.catalog[0].stored_sha256).toMatch(/^[a-f0-9]{64}$/);
-    await expect(readLibraryCatalog(root, [{ ...candidate, assetId: "false-id" }])).rejects.toThrow(
-      /identity mismatch/,
-    );
-    await expect(readLibraryCatalog(root, [{ ...candidate, path: "../master.flac" }])).rejects.toThrow(
-      /escapes its owner/,
-    );
-    await mkdir(path.join(root, "reference"));
-    await writeFile(path.join(root, "reference/catalog.csv"), "malformed");
-    await expect(readLibraryCatalog(root, [candidate])).rejects.toThrow(/Invalid library catalog/);
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
+  const root = temporaryDirectory("alchemy-audio-catalog-");
+  await mkdir(path.join(root, "magic"));
+  const relative = "magic/purge__example_pack__abc123.flac";
+  await writeFile(path.join(root, relative), "master bytes");
+  const candidate = { assetId: "abc123", path: relative, start: 0, duration: 1, note: "Unheard" };
+  const result = await readLibraryCatalog(root, [candidate, candidate]);
+  expect(result.metadataSource).toBe("filenames-and-file-hashes");
+  expect(result.catalog).toHaveLength(1);
+  expect(result.catalog[0]).toMatchObject({
+    asset_id: "abc123",
+    path: relative,
+    original_names: "purge",
+    source_libraries: "example pack",
+    original_sha256: "",
+    review_required: "True",
+  });
+  expect(result.catalog[0].stored_sha256).toMatch(/^[a-f0-9]{64}$/);
+  await expect(readLibraryCatalog(root, [{ ...candidate, assetId: "false-id" }])).rejects.toThrow(/identity mismatch/);
+  await expect(readLibraryCatalog(root, [{ ...candidate, path: "../master.flac" }])).rejects.toThrow(
+    /escapes its owner/,
+  );
+  await mkdir(path.join(root, "reference"));
+  await writeFile(path.join(root, "reference/catalog.csv"), "malformed");
+  await expect(readLibraryCatalog(root, [candidate])).rejects.toThrow(/Invalid library catalog/);
 });
 
 it("private preview serving serves seekable prepared media while rejecting arbitrary paths, writes, invalid ranges and symlink escapes", async () => {
-  const temporary = await mkdtemp(path.join(tmpdir(), "alchemy-audio-review-"));
+  const temporary = temporaryDirectory("alchemy-audio-review-");
   const directory = path.join(temporary, "board");
   await mkdir(path.join(directory, "media"), { recursive: true });
   await writeFile(path.join(directory, "index.html"), "board");
@@ -276,7 +268,6 @@ it("private preview serving serves seekable prepared media while rejecting arbit
       server.close(() => resolve());
       server.closeAllConnections();
     });
-    await rm(temporary, { recursive: true, force: true });
   }
 });
 

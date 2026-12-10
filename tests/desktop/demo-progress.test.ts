@@ -1,18 +1,14 @@
 import { createRequire } from "node:module";
-import { mkdtemp, writeFile, rm, readFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { temporaryDirectories } from "../helpers/script-fixtures";
 const require = createRequire(import.meta.url);
 const { createDemoProgressBridge, stampSaveOwner } = require("../../desktop/demo-progress.cjs");
-const directories: string[] = [];
-afterEach(async () => {
-  await Promise.all(directories.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
-});
+const temporaryDirectory = temporaryDirectories();
 async function fixture() {
-  const directory = await mkdtemp(path.join(tmpdir(), "alchemy-full-"));
-  const demoDirectory = await mkdtemp(path.join(tmpdir(), "alchemy-demo-"));
-  directories.push(directory, demoDirectory);
+  const directory = temporaryDirectory("alchemy-full-");
+  const demoDirectory = temporaryDirectory("alchemy-demo-");
   const files = new Map<string, string>();
   const client = {
     localplayer: { getSteamId: () => ({ steamId64: 123n }) },

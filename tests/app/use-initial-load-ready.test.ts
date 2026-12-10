@@ -5,6 +5,7 @@ import { FONT_PRELOAD_TIMEOUT_MS, IMAGE_PRELOAD_BATCH_SIZE, STARTUP_BAR_INCOMPLE
 import { shouldSkipStartupLoadingGate } from "@/features/alchemy/shared/utils";
 import { isDesktop } from "@/lib/platform";
 import { useInitialLoadReady } from "@/app/use-initial-load-ready";
+import { deferred } from "../helpers/deferred";
 
 vi.mock("@/lib/game-data", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/game-data")>()),
@@ -26,14 +27,6 @@ vi.mock("@/lib/platform", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/platform")>()),
   isDesktop: vi.fn(() => true),
 }));
-
-function deferred() {
-  let resolve = () => {};
-  const promise = new Promise<void>((resolvePromise) => {
-    resolve = resolvePromise;
-  });
-  return { promise, resolve };
-}
 
 async function advance(ms: number) {
   await act(async () => {

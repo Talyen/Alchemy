@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { setImmediate as nextEventLoopTurn } from "node:timers/promises";
 import { afterEach, expect, it, vi } from "vitest";
+import { deferred } from "../helpers/deferred";
 const require = createRequire(import.meta.url);
 const { createDesktopSaveStorage, registerSaveShutdown } = require("../../desktop/save-storage.cjs");
 const { isSavePayload, MAX_SAVE_PAYLOAD_BYTES } = require("../../desktop/security.cjs");
@@ -13,13 +14,6 @@ const directories: string[] = [];
 afterEach(async () => {
   await Promise.all(directories.splice(0).map((directory) => io.rm(directory, { recursive: true, force: true })));
 });
-function deferred() {
-  let resolve!: () => void;
-  const promise = new Promise<void>((done) => {
-    resolve = done;
-  });
-  return { promise, resolve };
-}
 async function fixture(holdWrite = false) {
   const directory = await io.mkdtemp(path.join(tmpdir(), "alchemy-disk-"));
   directories.push(directory);
