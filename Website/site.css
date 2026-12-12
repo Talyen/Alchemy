@@ -1301,9 +1301,28 @@ dialog::backdrop {
   .reaction-panel {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    gap: 18px;
+    gap: 6px 18px;
+  }
+  /* Keep the captions on their own row below the reaction equation. */
+  .ingredients {
+    grid-row: 1 / span 2;
+    grid-template-rows: subgrid;
+    align-self: stretch;
+  }
+  .join {
+    width: 16px;
+    height: 16px;
+    font-size: 0;
+    background:
+      linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
+      linear-gradient(currentColor 0 0) center / 2px 100% no-repeat;
+  }
+  .reaction-arrow,
+  .payoff {
+    grid-row: 1;
   }
   .ingredient img {
+    align-self: center;
     width: min(100%, 128px);
   }
   .reaction-arrow::before,
