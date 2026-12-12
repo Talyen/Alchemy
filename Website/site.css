@@ -1293,6 +1293,33 @@ dialog::backdrop {
   margin-inline: auto;
   color: #e0d0c2;
 }
+@media (min-width: 1800px) {
+  .reaction-board {
+    width: min(100%, 64rem);
+    grid-template-columns: 16rem minmax(0, 1fr);
+  }
+  .reaction-panel {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 18px;
+  }
+  .ingredient img {
+    width: min(100%, 128px);
+  }
+  .reaction-arrow::before,
+  .reaction-arrow::after {
+    display: none;
+  }
+  .reaction-arrow svg {
+    width: 32px;
+    height: 32px;
+    transform: none;
+  }
+  .payoff {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
 @media (max-width: 660px) {
   .glossary dl {
     grid-template-columns: repeat(2, minmax(0, 1fr));
