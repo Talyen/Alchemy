@@ -146,6 +146,7 @@ def brand(home):
 def header(t, lang, press):
     home = route(lang)
     press_url = route(lang, True)
+    code = lang.split("-")[0].upper()
     options = "".join(f'<li><a href="{route(k, press)}" lang="{k}" hreflang="{k}" {"aria-current=page" if k == lang else ""}>{v["name"]}</a></li>' for k, v in languages.items())
     destinations = (
         [(home, "navHome"), ("#trailer", "navTrailer"),
@@ -156,7 +157,7 @@ def header(t, lang, press):
     return f'''<a class="skip" href="#main">{t['skip']}</a><header class="mast"><div class="shell mast-inner">
 {brand(home)}<nav class="main-nav" aria-label="{t['navMain']}">{links}</nav>
 <details class="compact-nav"><summary aria-label="{t['navMain']}">{icon("menu")}</summary><nav aria-label="{t['navMain']}">{links}</nav></details>
-<details class="language"><summary aria-label="{t["language"]}">{icon("globe")}<span>{lang.split("-")[0].upper()}</span>{icon("chevron")}</summary><ul>{options}</ul></details></div></header>'''
+<details class="language"><summary aria-label="{code} {t["language"]}">{icon("globe")}<span>{code}</span>{icon("chevron")}</summary><ul>{options}</ul></details></div></header>'''
 
 
 def archive_link(url, label, variant="outline"):
@@ -473,7 +474,7 @@ def press_page(t, lang):
     for key, thumb, file, extension in press_art:
         url = f"/downloads/alchemy-{file}.{extension}"
         spec = art_spec(url, extension)
-        artwork.append(f'''<article><a class="art-download" href="{url}" download aria-label="{t["download"]} / {t[key]} ({spec})">
+        artwork.append(f'''<article><a class="art-download" href="{url}" download>
 <span class="art-frame {key}">{img("/media/"+thumb, loading="lazy")}</span>
 <h3>{t[key]}</h3><span class="art-spec file-spec">{spec}</span><span class="text-link">{icon("download")}{t["download"]}</span></a></article>''')
     return f'''<main id="main"><section class="press-hero" id="trailer"><div class="shell press-hero-inner">

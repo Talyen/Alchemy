@@ -201,6 +201,12 @@ footer a:hover {
 .language summary::-webkit-details-marker {
   display: none;
 }
+.language ul,
+.compact-nav nav {
+  max-height: calc(100dvh - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .language ul {
   position: absolute;
   z-index: 5;
