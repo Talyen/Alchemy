@@ -31,6 +31,7 @@ interface AppAudioEffectsOptions {
   sfxVolume: number;
   muteInBackground: boolean;
   screen: Screen;
+  initialLoadReady?: boolean;
 }
 
 function pickMusicKey(screen: Screen): string {
@@ -48,6 +49,7 @@ export function useAppAudioEffects({
   sfxVolume,
   muteInBackground,
   screen,
+  initialLoadReady = true,
 }: AppAudioEffectsOptions) {
   const screenRef = useRef(screen);
   const muteInBackgroundRef = useRef(muteInBackground);
@@ -87,9 +89,10 @@ export function useAppAudioEffects({
   }, []);
 
   useEffect(() => {
+    if (!initialLoadReady) return;
     setScreenAmbience(screen);
     return stopScreenAmbience;
-  }, [screen]);
+  }, [initialLoadReady, screen]);
 
   const hasActiveBattle = useHasActiveBattle();
   const lastBattleActiveRef = useRef(hasActiveBattle);
@@ -109,8 +112,10 @@ export function useAppAudioEffects({
   }, [screen]);
 
   useEffect(() => {
-    if (isDesktop()) preloadAllSounds();
+    if (initialLoadReady && isDesktop()) preloadAllSounds();
+  }, [initialLoadReady]);
 
+  useEffect(() => {
     function removeGestureListeners() {
       window.removeEventListener("pointerdown", resumeOnGesture, true);
       window.removeEventListener("keydown", resumeOnGesture, true);

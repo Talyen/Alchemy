@@ -273,6 +273,20 @@ function AppMainContent({
   );
 }
 
+function AppAudio({ initialLoadReady }: { initialLoadReady: boolean }) {
+  const settings = useAppSettings();
+  useAppAudioEffects({
+    masterVolume: settings.masterVolume,
+    musicVolume: settings.musicVolume,
+    sfxVolume: settings.sfxVolume,
+    muteInBackground: settings.muteInBackground,
+    screen: useActiveRunScreenValue(),
+    initialLoadReady,
+  });
+
+  return null;
+}
+
 function AppInner({ displayLayout }: { displayLayout: ReturnType<typeof useVirtualResolution> }) {
   const i18n = useGameTranslation();
   const settings = useAppSettings();
@@ -286,14 +300,6 @@ function AppInner({ displayLayout }: { displayLayout: ReturnType<typeof useVirtu
   useGlobalErrorHandlers();
 
   const screen = useActiveRunScreenValue();
-  useAppAudioEffects({
-    masterVolume: settings.masterVolume,
-    musicVolume: settings.musicVolume,
-    sfxVolume: settings.sfxVolume,
-    muteInBackground: settings.muteInBackground,
-    screen,
-  });
-
   const gameMenu = useGameMenuState();
   const run = useAlchemyRunController(defaultGameSession, battlePresentation);
   const characterId = useActiveRunCharacterId();
@@ -358,14 +364,15 @@ export default function App() {
     syncStartupSplash(startupProgress, bootstrapResult !== null && initialLoadReady);
   }, [bootstrapResult, initialLoadReady, startupProgress]);
 
-  if (!bootstrapResult || !initialLoadReady) {
+  if (!bootstrapResult) {
     return null;
   }
 
   return (
     <>
-      {bootstrapResult.importedDemoProgress ? <DemoImportNotice /> : null}
-      <AppInner displayLayout={displayLayout} />
+      <AppAudio initialLoadReady={initialLoadReady} />
+      {initialLoadReady && bootstrapResult.importedDemoProgress ? <DemoImportNotice /> : null}
+      {initialLoadReady && <AppInner displayLayout={displayLayout} />}
     </>
   );
 }

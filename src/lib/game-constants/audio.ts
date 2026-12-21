@@ -16,6 +16,7 @@ export const MUSIC_KEYS = {
 export const FADE_OUT_DURATION_MS = 300;
 export const FADE_IN_DELAY_MS = 600;
 export const FADE_IN_DURATION_MS = 1400;
+export const MENU_INTRO_FADE_MS = 2400;
 export const MUSIC_MASTER_GAIN = 0.7;
 
 export const SFX_UI_VOLUME = 0.6;

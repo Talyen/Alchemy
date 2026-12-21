@@ -74,7 +74,7 @@ Playback modules live together in `src/lib/audio/`; callers use `@/lib/audio`, b
 
 ### Loading and registration
 
-- `useAppAudioEffects` starts best-effort warming when the app shell mounts after the startup gate. UI sounds and the draw-transfer cue warm immediately; the remaining manifest warms in one input-idle callback. Startup does not wait for audio fetching or decoding. Battle initialization also warms the full battle event set, opening-hand cards, and enemy ability cards.
+- `useAppAudioEffects` starts menu playback after saved settings are restored, while the splash can still be visible. The first successful play starts a 2.4-second smooth fade from silence. Screen ambience and best-effort sound warming wait for the startup gate. UI sounds and the draw-transfer cue warm immediately; the remaining manifest warms in one input-idle callback. Startup does not wait for audio fetching or decoding. Battle initialization also warms the full battle event set, opening-hand cards, and enemy ability cards.
 - Sound warmups release stalled sources after 15 seconds. Completion, failure and reset clear that deadline; completed sources retain their warm cache, and late callbacks cannot revive abandoned work.
 - Crafted Mixed Potion IDs resolve to the base Potion sound for both playback and battle preloading.
 - Every card and companion has a nonempty focal registration, enforced by exact catalog coverage in `tests/lib/audio/sound-registry.test.ts`. Companion turns select from their actual resolved effects; summoning cards retain their authored arrival cue. Enemy turns use ability card cues, and Bestiary portrait clicks have no sound effect. Gold gain/spending remain distinct, and explicit UI/service silence remains intentional.

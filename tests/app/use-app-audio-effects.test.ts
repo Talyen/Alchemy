@@ -93,6 +93,30 @@ describe("useAppAudioEffects mute-in-background", () => {
     Object.defineProperty(document, "hidden", { configurable: true, value: false });
   });
 
+  it("starts music with restored volumes before warming effects, without restarting on reveal", () => {
+    vi.mocked(isDesktop).mockReturnValue(true);
+    const audio = renderHook(
+      (initialLoadReady: boolean) =>
+        useAppAudioEffects({
+          masterVolume: 40,
+          musicVolume: 0,
+          sfxVolume: 60,
+          muteInBackground: true,
+          screen: "menu",
+          initialLoadReady,
+        }),
+      { initialProps: false },
+    );
+    unmountAudio = audio.unmount;
+    expect(setMusicVolume).toHaveBeenCalledWith(0);
+    expect(setMusicVolume).toHaveBeenCalledBefore(vi.mocked(playMusic));
+    expect(playMusic).toHaveBeenCalledExactlyOnceWith(MUSIC_KEYS.MENU);
+    expect(preloadAllSounds).not.toHaveBeenCalled();
+    audio.rerender(true);
+    expect(playMusic).toHaveBeenCalledExactlyOnceWith(MUSIC_KEYS.MENU);
+    expect(preloadAllSounds).toHaveBeenCalledOnce();
+  });
+
   it("preloads all sounds only on desktop builds", () => {
     const web = renderAudio(true);
     expect(preloadAllSounds).not.toHaveBeenCalled();

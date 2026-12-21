@@ -2,6 +2,7 @@ import {
   FADE_IN_DELAY_MS,
   FADE_IN_DURATION_MS,
   FADE_OUT_DURATION_MS,
+  MENU_INTRO_FADE_MS,
   MUSIC_FADE_TICK_MS,
   MUSIC_KEYS,
 } from "../game-constants";
@@ -39,7 +40,7 @@ interface MusicTrackRecord {
 
 type MusicPlayback =
   | { phase: "idle" }
-  | { phase: "paused" | "playing"; track: MusicTrackRecord }
+  | { phase: "paused" | "playing" | "starting-menu"; track: MusicTrackRecord }
   | { phase: "fading-in"; track: MusicTrackRecord; timer: ReturnType<typeof setInterval> | null }
   | { phase: "fading-out"; track: MusicTrackRecord; destination: string; timer: ReturnType<typeof setInterval> | null };
 
@@ -89,7 +90,7 @@ export function createMusicPlayer(deps: MusicPlayerDependencies) {
     playback.track.element.muted = playback.phase === "paused" || !deps.canPlay() || deps.readSettings().muted;
   }
 
-  function playElement(el: MusicElement): void {
+  function playElement(el: MusicElement, onStarted?: () => void): void {
     const attempt = {};
     playAttempt = attempt;
     if (!deps.canPlay()) {
@@ -101,7 +102,9 @@ export function createMusicPlayer(deps: MusicPlayerDependencies) {
       if (playAttempt === attempt) reportFailure("Music playback blocked until user interaction");
     };
     try {
-      void Promise.resolve(el.play()).catch(reportPlayFailure);
+      void Promise.resolve(el.play()).then(() => {
+        if (playAttempt === attempt) onStarted?.();
+      }, reportPlayFailure);
     } catch {
       reportPlayFailure();
     }
@@ -167,6 +170,27 @@ export function createMusicPlayer(deps: MusicPlayerDependencies) {
     }
   }
 
+  // Keep the intro silent through buffering or a denied autoplay attempt.
+  // Navigation can replace this state before the play promise settles.
+  function startMenuIntro(track: MusicTrackRecord): void {
+    const state = { phase: "starting-menu", track } as const;
+    playback = state;
+    applyTrackVolume(track, 0);
+    track.element.muted = deps.readSettings().muted;
+    playElement(track.element, () => {
+      if (playback !== state) return;
+      rampVolume(
+        { phase: "fading-in", track, timer: null },
+        MENU_INTRO_FADE_MS,
+        0,
+        (progress) => applyTrackVolume(track, progress * progress * (3 - 2 * progress)),
+        () => {
+          playback = { phase: "playing", track };
+        },
+      );
+    });
+  }
+
   function fadeIn(track: MusicTrackRecord): void {
     activateTrack(track, 0);
     rampVolume(
@@ -196,6 +220,10 @@ export function createMusicPlayer(deps: MusicPlayerDependencies) {
   }
 
   function resumeMusic(screenKey: string): void {
+    if (!bossPreviewKey && screenKey === MUSIC_KEYS.MENU && playback.phase === "starting-menu") {
+      startMenuIntro(playback.track);
+      return;
+    }
     const preview = bossPreviewKey;
     playMusicImmediate(preview ?? screenKey);
     bossPreviewKey = preview;
@@ -216,8 +244,12 @@ export function createMusicPlayer(deps: MusicPlayerDependencies) {
         cancelTransition();
         activateTrack(playback.track, 1);
       } else if (playback.track.element.paused) {
-        syncMusicSettings();
-        playElement(playback.track.element);
+        if (playback.phase === "starting-menu") {
+          startMenuIntro(playback.track);
+        } else {
+          syncMusicSettings();
+          playElement(playback.track.element);
+        }
       }
       return;
     }
@@ -226,7 +258,8 @@ export function createMusicPlayer(deps: MusicPlayerDependencies) {
     else cancelTransition();
     if (playback.phase === "idle") {
       const track = resolveTrack(key);
-      if (track) fadeIn(track);
+      if (track && key === MUSIC_KEYS.MENU) startMenuIntro(track);
+      else if (track) fadeIn(track);
       return;
     }
     const outgoing = playback.track;

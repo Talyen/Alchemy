@@ -329,10 +329,10 @@ it("invalidating the outgoing track stops the transition and builds a fresh trac
   expect(elements.at(-1)?.paused).toBe(false);
 });
 
-it("invalidating an unrelated key preserves an incoming fade", () => {
+it("invalidating an unrelated key preserves an incoming fade", async () => {
   player.playMusic(MUSIC_KEYS.MENU);
   player.invalidateCacheForKey(MUSIC_KEYS.BATTLE);
-  vi.advanceTimersByTime(3000);
+  await vi.advanceTimersByTimeAsync(3000);
   expect(elements.at(-1)).toMatchObject({ paused: false, volume: 0.5 * MUSIC_MASTER_GAIN });
 });
 
@@ -406,7 +406,7 @@ it("ignores inherited catalog keys without interrupting playback or creating pre
   expect(menu).toMatchObject({ paused: false, volume: 0.5 * MUSIC_MASTER_GAIN });
 });
 
-it("owns tracks, settings, preview state, and cleanup independently for each player", () => {
+it("owns tracks, settings, preview state, and cleanup independently for each player", async () => {
   const other = createHarness();
   using _scopeCleanup = createCleanup(() => other.player.reset());
 
@@ -415,7 +415,7 @@ it("owns tracks, settings, preview state, and cleanup independently for each pla
   other.player.playMusic(MUSIC_KEYS.MENU);
   const otherMenu = other.elements[0]!;
   player.reset();
-  vi.advanceTimersByTime(3000);
+  await vi.advanceTimersByTimeAsync(3000);
   expect(elements[0]?.paused).toBe(true);
   expect(otherMenu).toMatchObject({ paused: false, volume: 0.2 * MUSIC_MASTER_GAIN });
   other.settings.muted = true;
@@ -516,4 +516,33 @@ it("retries a boss preview after its crossfade failed to initialize the requeste
   player.previewBossMusic(MUSIC_KEYS.BOSS_IRON_BEAR);
   vi.advanceTimersByTime(5000);
   expect(player.readMusicPlayback()?.key).toBe(MUSIC_KEYS.BOSS_IRON_BEAR);
+});
+
+it("starts the menu fade only when playback succeeds after a blocked attempt", async () => {
+  configureNextElement((element) => element.play.mockRejectedValueOnce(new Error("blocked")));
+  player.playMusic(MUSIC_KEYS.MENU);
+  const menu = elements[0]!;
+  await vi.advanceTimersByTimeAsync(4000);
+  expect(menu).toMatchObject({ paused: true, volume: 0 });
+  player.resumeMusic(MUSIC_KEYS.MENU);
+  expect(menu.volume).toBe(0);
+  await vi.advanceTimersByTimeAsync(300);
+  expect(menu.volume).toBeGreaterThan(0);
+  expect(menu.volume).toBeLessThan(0.05);
+  player.playMusic(MUSIC_KEYS.MENU);
+  vi.advanceTimersByTime(900);
+  expect(menu.volume).toBeCloseTo(0.25 * MUSIC_MASTER_GAIN);
+  vi.advanceTimersByTime(1200);
+  expect(menu.volume).toBeCloseTo(0.5 * MUSIC_MASTER_GAIN);
+  expect(menu.play).toHaveBeenCalledTimes(2);
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+it("ignores a late menu start after navigation", async () => {
+  player.playMusic(MUSIC_KEYS.MENU);
+  player.playMusic(MUSIC_KEYS.BATTLE);
+  await vi.advanceTimersByTimeAsync(3000);
+  expect(elements[0]).toMatchObject({ paused: true, volume: 0 });
+  expect(elements[1]).toMatchObject({ paused: false, volume: 0.5 * MUSIC_MASTER_GAIN });
+  expect(vi.getTimerCount()).toBe(0);
 });
