@@ -1,0 +1,67 @@
+name: Windows demo playtest
+on:
+  workflow_dispatch:
+    inputs:
+      full_app:
+        description: Full game Steam App ID for wishlists
+        required: true
+        type: string
+      demo_app:
+        description: Demo Steam App ID
+        required: true
+        type: string
+      demo_depot:
+        description: Demo Steam depot ID
+        required: true
+        type: string
+      recipient:
+        description: Base64 of the tester's binary OpenPGP public key export
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    env:
+      ALCHEMY_EDITION: demo
+      STEAM_APP_ID: ${{ inputs.full_app }}
+      STEAM_DEMO_APP_ID: ${{ inputs.demo_app }}
+      STEAM_DEMO_DEPOT_ID: ${{ inputs.demo_depot }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          sparse-checkout: |
+            /*
+            !/assets/sources/
+          sparse-checkout-cone-mode: false
+      - uses: ./.github/actions/setup
+        with:
+          native-steamworks: "true"
+      - name: Validate demo and wishlist IDs
+        shell: bash
+        run: |
+          CI_RELEASE=true node --input-type=module -e 'import {validateDesktopBuildConfig} from "./scripts/lib/release/desktop-build-config.mjs"; validateDesktopBuildConfig()'
+      - run: npm run ensure:electron
+      - run: npm run package:win
+      - run: npm run smoke:desktop
+      # Public repository. Only the encrypted test package may leave the runner.
+      - name: Encrypt the verified package for the tester
+        shell: bash
+        env:
+          PUBLIC_KEY: ${{ inputs.recipient }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$PUBLIC_KEY" | base64 --decode > recipient.gpg
+          7z a -tzip -mx=1 demo.zip release-desktop-demo/win-unpacked
+          gpg --batch --output demo.zip.gpg --recipient-file recipient.gpg --compress-algo none --encrypt demo.zip
+          sha256sum demo.zip
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: windows-demo-test
+          path: demo.zip.gpg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
