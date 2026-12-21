@@ -52,7 +52,8 @@ async function generate() {
 
   for (const size of sizes) {
     pngBuffers[size] = await sharp(masterPath)
-      .resize(size, size, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .resize(size, size, { fit: "contain", background: "#120d0a" })
+      .flatten({ background: "#120d0a" })
       .png({ compressionLevel: 9 })
       .toBuffer();
   }

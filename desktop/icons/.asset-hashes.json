@@ -1,15 +1,15 @@
 {
-  "desktop/icons/icon-1024.png": {"hash":"c1d6e4683030cd6417087a50fa7433dc","outputHash":"8c36cd6f23326ced3d0ce536e478f451","selectionHash":"73703ac398fe941c44e8dd44a83e0095f338a853451d8b1eb5717f346d9800a6"},
-  "desktop/icons/icon.ico": {"hash":"c1d6e4683030cd6417087a50fa7433dc","outputHash":"4f37536652ff239f3e47426938747670","selectionHash":"73703ac398fe941c44e8dd44a83e0095f338a853451d8b1eb5717f346d9800a6"},
-  "desktop/icons/icon.png": {"hash":"c1d6e4683030cd6417087a50fa7433dc","outputHash":"96534569e8043bb590a547d4b0d5e392","selectionHash":"73703ac398fe941c44e8dd44a83e0095f338a853451d8b1eb5717f346d9800a6"},
-  "public/apple-touch-icon.png": {"hash":"c1d6e4683030cd6417087a50fa7433dc","outputHash":"4188c13cd608218dc507c0494a80edd4","selectionHash":"73703ac398fe941c44e8dd44a83e0095f338a853451d8b1eb5717f346d9800a6"},
-  "public/favicon-16x16.png": {"hash":"c1d6e4683030cd6417087a50fa7433dc","outputHash":"34903dbcbb37bea1562960774e027562","selectionHash":"73703ac398fe941c44e8dd44a83e0095f338a853451d8b1eb5717f346d9800a6"},
-  "public/favicon-32x32.png": {"hash":"c1d6e4683030cd6417087a50fa7433dc","outputHash":"9ced3437b90fb181b7d8cc848339e431","selectionHash":"73703ac398fe941c44e8dd44a83e0095f338a853451d8b1eb5717f346d9800a6"},
-  "public/favicon-48x48.png": {"hash":"c1d6e4683030cd6417087a50fa7433dc","outputHash":"4fa5c53a7386b77ae3728ea806bc4241","selectionHash":"73703ac398fe941c44e8dd44a83e0095f338a853451d8b1eb5717f346d9800a6"},
-  "public/favicon.ico": {"hash":"c1d6e4683030cd6417087a50fa7433dc","outputHash":"6f41f6f0193fbd7afb95f47995e437e8","selectionHash":"73703ac398fe941c44e8dd44a83e0095f338a853451d8b1eb5717f346d9800a6"},
-  "public/icon-192.png": {"hash":"c1d6e4683030cd6417087a50fa7433dc","outputHash":"b70c64864812e17ac0b697fc1afba1e3","selectionHash":"73703ac398fe941c44e8dd44a83e0095f338a853451d8b1eb5717f346d9800a6"},
-  "public/icon-512.png": {"hash":"c1d6e4683030cd6417087a50fa7433dc","outputHash":"96534569e8043bb590a547d4b0d5e392","selectionHash":"73703ac398fe941c44e8dd44a83e0095f338a853451d8b1eb5717f346d9800a6"},
-  "public/icon-maskable-192.png": {"hash":"c1d6e4683030cd6417087a50fa7433dc","outputHash":"6a83176fb6a0b9ccb11dd9b0c1b0e294","selectionHash":"73703ac398fe941c44e8dd44a83e0095f338a853451d8b1eb5717f346d9800a6"},
-  "public/icon-maskable-512.png": {"hash":"c1d6e4683030cd6417087a50fa7433dc","outputHash":"9a2f645ec23abe49ada060997947b427","selectionHash":"73703ac398fe941c44e8dd44a83e0095f338a853451d8b1eb5717f346d9800a6"},
-  "public/site.webmanifest": {"hash":"c1d6e4683030cd6417087a50fa7433dc","outputHash":"14caa3c89b082311fabd332eca3d16d5","selectionHash":"73703ac398fe941c44e8dd44a83e0095f338a853451d8b1eb5717f346d9800a6"}
+  "desktop/icons/icon-1024.png": {"hash":"d8ef5ab4f513439211c932f78fa49c54","outputHash":"8a38eb36ee49edda94a1f507ce8b4265","selectionHash":"a5243372a4f1219fa7bfc04e0e76cf605852b3d245a93ec3ac4ec5fd2df2a82f"},
+  "desktop/icons/icon.ico": {"hash":"d8ef5ab4f513439211c932f78fa49c54","outputHash":"bd24a95903c5b24212b6bf747ee91beb","selectionHash":"a5243372a4f1219fa7bfc04e0e76cf605852b3d245a93ec3ac4ec5fd2df2a82f"},
+  "desktop/icons/icon.png": {"hash":"d8ef5ab4f513439211c932f78fa49c54","outputHash":"8d5006b855042535a7601ea9642eadf7","selectionHash":"a5243372a4f1219fa7bfc04e0e76cf605852b3d245a93ec3ac4ec5fd2df2a82f"},
+  "public/apple-touch-icon.png": {"hash":"d8ef5ab4f513439211c932f78fa49c54","outputHash":"4188c13cd608218dc507c0494a80edd4","selectionHash":"a5243372a4f1219fa7bfc04e0e76cf605852b3d245a93ec3ac4ec5fd2df2a82f"},
+  "public/favicon-16x16.png": {"hash":"d8ef5ab4f513439211c932f78fa49c54","outputHash":"1009b88ae186ba92c9f0961c40ab9864","selectionHash":"a5243372a4f1219fa7bfc04e0e76cf605852b3d245a93ec3ac4ec5fd2df2a82f"},
+  "public/favicon-32x32.png": {"hash":"d8ef5ab4f513439211c932f78fa49c54","outputHash":"8dff2d011a1af7202b3cfd6b0983c585","selectionHash":"a5243372a4f1219fa7bfc04e0e76cf605852b3d245a93ec3ac4ec5fd2df2a82f"},
+  "public/favicon-48x48.png": {"hash":"d8ef5ab4f513439211c932f78fa49c54","outputHash":"ccd010b6d086f3c4ee6379854587075f","selectionHash":"a5243372a4f1219fa7bfc04e0e76cf605852b3d245a93ec3ac4ec5fd2df2a82f"},
+  "public/favicon.ico": {"hash":"d8ef5ab4f513439211c932f78fa49c54","outputHash":"703d1e741e5a82754d53681ea3e567ac","selectionHash":"a5243372a4f1219fa7bfc04e0e76cf605852b3d245a93ec3ac4ec5fd2df2a82f"},
+  "public/icon-192.png": {"hash":"d8ef5ab4f513439211c932f78fa49c54","outputHash":"3a9015d5e89cbaef419ce880a8b5af31","selectionHash":"a5243372a4f1219fa7bfc04e0e76cf605852b3d245a93ec3ac4ec5fd2df2a82f"},
+  "public/icon-512.png": {"hash":"d8ef5ab4f513439211c932f78fa49c54","outputHash":"8d5006b855042535a7601ea9642eadf7","selectionHash":"a5243372a4f1219fa7bfc04e0e76cf605852b3d245a93ec3ac4ec5fd2df2a82f"},
+  "public/icon-maskable-192.png": {"hash":"d8ef5ab4f513439211c932f78fa49c54","outputHash":"6a83176fb6a0b9ccb11dd9b0c1b0e294","selectionHash":"a5243372a4f1219fa7bfc04e0e76cf605852b3d245a93ec3ac4ec5fd2df2a82f"},
+  "public/icon-maskable-512.png": {"hash":"d8ef5ab4f513439211c932f78fa49c54","outputHash":"9a2f645ec23abe49ada060997947b427","selectionHash":"a5243372a4f1219fa7bfc04e0e76cf605852b3d245a93ec3ac4ec5fd2df2a82f"},
+  "public/site.webmanifest": {"hash":"d8ef5ab4f513439211c932f78fa49c54","outputHash":"14caa3c89b082311fabd332eca3d16d5","selectionHash":"a5243372a4f1219fa7bfc04e0e76cf605852b3d245a93ec3ac4ec5fd2df2a82f"}
 }
