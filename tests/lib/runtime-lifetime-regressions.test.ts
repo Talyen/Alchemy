@@ -90,12 +90,15 @@ it("music selection failures preserve the current track and remain retryable", (
   player.reset();
 });
 
-it("a failed music fade scheduler cannot strand a track at zero volume", () => {
+it("a failed music fade scheduler cannot strand a track at zero volume", async () => {
   const { player, deps } = musicHarness();
   deps.schedule.mockImplementationOnce(() => {
     throw new Error("timer unavailable");
   });
   expect(() => player.playMusic(MUSIC_KEYS.MENU)).not.toThrow();
+  expect(player.readMusicPlayback()?.audible).toBe(false);
+  await Promise.resolve();
+  expect(deps.schedule).toHaveBeenCalledOnce();
   expect(player.readMusicPlayback()).toMatchObject({ key: MUSIC_KEYS.MENU, audible: true });
   player.reset();
 });
