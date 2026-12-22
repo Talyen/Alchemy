@@ -21,6 +21,10 @@ on:
       demo_depot:
         description: Demo Steam depot ID (required for demo)
         type: string
+      crash_reporting:
+        description: Enable Sentry and upload source maps for a private QA build from main
+        type: boolean
+        default: false
       recipient:
         description: Base64 of the tester's binary OpenPGP public key export
         required: true
@@ -53,7 +57,38 @@ jobs:
         run: |
           CI_RELEASE=true node --input-type=module -e 'import {validateDesktopBuildConfig} from "./scripts/lib/release/desktop-build-config.mjs"; validateDesktopBuildConfig()'
       - run: npm run ensure:electron
-      - run: npm run package:win
+      - name: Build ordinary private package
+        if: ${{ !inputs.crash_reporting }}
+        run: npm run package:win
+      - name: Build reporting-enabled private package
+        if: inputs.crash_reporting
+        shell: bash
+        env:
+          CI_RELEASE: "true"
+          SENTRY_RELEASE: alchemy-${{ inputs.edition }}-qa@${{ github.sha }}+${{ github.run_id }}.${{ github.run_attempt }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/main ]] || { echo "Reporting QA requires main"; exit 1; }
+          node --input-type=module <<'NODE'
+          import { validateDesktopBuildConfig } from "./scripts/lib/release/desktop-build-config.mjs";
+          if (!validateDesktopBuildConfig().sentryUploadEnabled) throw new Error("Missing Sentry configuration");
+          NODE
+          npm run package:win
+          node --input-type=module <<'NODE'
+          import { extractFile } from "@electron/asar";
+          import { releaseEdition } from "./scripts/lib/release/game-edition.mjs";
+          const archive = releaseEdition().packageDirectory + "/win-unpacked/resources/app.asar";
+          const metadata = JSON.parse(extractFile(archive, "package.json").toString());
+          if (metadata.sentryEnabled !== true || metadata.sentryDsn !== process.env.SENTRY_DSN.trim() ||
+              metadata.sentryRelease !== process.env.SENTRY_RELEASE) {
+            throw new Error("Packaged Sentry metadata does not match this QA build");
+          }
+          console.log("Verified crash reporting for", metadata.sentryRelease);
+          NODE
       - run: npm run smoke:desktop
       - run: npm run steam:upload:dry-run
       # Public repository. Only the encrypted test package may leave the runner.
