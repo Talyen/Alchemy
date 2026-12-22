@@ -177,7 +177,7 @@ hardware before changing the Steam listing or promoting a public build.
 - Windows 10/11 64-bit
 - 4 GB RAM
 - DirectX 11 GPU
-- ~500 MB disk
+- Allow 2 GB free disk space provisionally. The December 22 [Windows full test package](https://github.com/Talyen/Alchemy/actions/runs/51185860935) contains 1,013,815,802 bytes unpacked. The December 21 private demo ZIP contains 1,013,916,787 bytes unpacked. Measure both Steam installs before finalizing the requirement.
 
 ## Demo setup
 

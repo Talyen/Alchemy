@@ -1,11 +1,11 @@
 ---
 status: active
-updated: 2026-12-01
+updated: 2026-12-22
 ---
 
 # Alchemy press and creator shortlist
 
-December 2026 demo and early January 2027 full release remain internal targets while Steam verification is pending. The shortlist includes English, Brazilian Portuguese, Spain Spanish, French, Japanese, German, Polish and Italian pitches. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) for every trailer link and the [press kit](https://alchemythegame.com/press/) for the fact sheet, images and downloads.
+Hold all outreach until a date is confirmed and the owner approves sending. The shortlist includes English, Brazilian Portuguese, Spain Spanish, French, Japanese, German, Polish and Italian pitches. Use [Knight and Blood Countess](https://alchemythegame.com/press/#trailer) for every trailer link and the [press kit](https://alchemythegame.com/press/) for the fact sheet, images and downloads.
 
 ## Due diligence
 

@@ -1,6 +1,6 @@
 ---
 status: active
-updated: 2026-12-03
+updated: 2026-12-22
 ---
 
 # Alchemy pitch drafts
@@ -9,7 +9,7 @@ Unsent drafts for the [outreach shortlist](./SteamOutreachShortlist.md), includi
 
 ## Finish each message before sending
 
-- **Start after the store page and demo are live.** Hold every outreach draft, including full-game pitches and curator offers, until the full-game Steam page is public and the public demo installs and runs on Windows from an ordinary Steam account. Fill `[STEAM_DEMO_URL]` and `[STEAM_PAGE_URL]` with the public demo and full-game destinations. If both go to the same page, use one link and say where to download the demo. Use the matching store language and press kit where shown. Check the language against the build you are offering.
+- **Wait for a confirmed date and explicit approval to send.** Hold every outreach draft, including full-game pitches and curator offers, until the full-game Steam page is public and the public demo installs and runs on Windows from an ordinary Steam account. Fill `[STEAM_DEMO_URL]` and `[STEAM_PAGE_URL]` with the public demo and full-game destinations. If both go to the same page, use one link and say where to download the demo. Use the matching store language and press kit where shown. Check the language against the build you are offering.
 - **Give recipients the full Windows game.** Include a unique complimentary key in the first private pitch wherever the recipient accepts keys. For outreach before the full release, request Valve’s **Release State Override** keys for the full-game package and wait until a separate test key installs and launches on an ordinary account. A Default Release key can be redeemed early and unlocks play at public release. Use that type for new keys sent after launch. Keep actual keys in the private delivery tracker. The demo link is for recipients and their audience. [Steam keys](https://partner.steamgames.com/doc/features/keys)
 - **Public or links-only routes.** Use the offer in the draft and deliver the key through a verified private channel that accepts it. Where an existing key draft has to go through a public or unconfirmed form, replace its key and timing lines with a brief offer in the pitch’s language. Include the timing when you deliver the key. Follow a recipient’s specific submission instructions.
 - **Access and publication wording.** Replace every `[REVIEW_ACCESS_AND_TIMING]` line, including its localized variants, with the verified unlock and approved recording, streaming and publication terms in the pitch’s language. For confirmed immediate access and open coverage, use “You can play as soon as you redeem the key. You’re welcome to record, stream or publish from this build now.” For later access or a coverage restriction, give the exact date, time and time zone for each restriction. If the recipient needs to agree to an embargo before receiving a build, obtain agreement first or wait for open coverage.

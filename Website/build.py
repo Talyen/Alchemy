@@ -1,4 +1,5 @@
 """Build the public static site from the reviewed game copy and press assets."""
+import argparse
 import hashlib
 import json
 import re
@@ -14,6 +15,15 @@ dist = root / "dist"
 repo = root.parent
 optimized = repo / "src/assets/optimized"
 domain = "https://alchemythegame.com"
+# Enable by default only after verifying the public full-game page.
+wishlist_live = False
+
+
+def steam_url(placement):
+    return ("https://store.steampowered.com/app/5936180/"
+            f"?utm_source=alchemy&utm_medium=owned&utm_campaign=coming_soon&utm_content={placement}")
+
+
 email = "rymcintire@gmail.com"
 video_path = "/media/knight-and-blood-countess.mp4"
 author = "Ryan McIntire"
@@ -117,9 +127,10 @@ def caption(t, n):
 
 
 def facts(t, lang):
+    status = f'{t["wishlist"]} ({steam_url("facts")})' if wishlist_live else t["statusValue"]
     lines = [
         "Alchemy", t["factsDescription"], "",
-        f'{t["platform"]}: Windows (Steam)', f'{t["status"]}: {t["statusValue"]}',
+        f'{t["platform"]}: Windows (Steam)', f'{t["status"]}: {status}',
         f'{t["releaseLabel"]}: {t["releaseValue"]}',
         f'{t["format"]}: {t["singlePlayer"]}', f'{t["genreLabel"]}: {t["genre"]}',
         f'{t["languagesLabel"]}: {t["languagesValue"]}',
@@ -324,9 +335,12 @@ def press_stats(t, lang):
 
 
 def press_about(t, lang):
+    status = t["statusValue"]
+    if wishlist_live:
+        status = f'<a href="{escape(steam_url("press"))}">{t["wishlist"]}</a>'
     rows = (
         ("developer", author), ("releaseLabel", t["releaseValue"]), ("platform", "Windows (Steam)"),
-        ("genreLabel", t["genre"]), ("format", t["singlePlayer"]), ("status", t["statusValue"]),
+        ("genreLabel", t["genre"]), ("format", t["singlePlayer"]), ("status", status),
         ("languagesLabel", t["languagesValue"]),
     )
     facts_list = "".join(f'<div><dt>{t[label]}</dt><dd>{value}</dd></div>' for label, value in rows)
@@ -350,7 +364,11 @@ def homestead_section(t, lang):
 </div></section>'''
 
 
-def steam_status(t):
+def steam_status(t, placement):
+    if wishlist_live:
+        url = escape(steam_url(placement))
+        return f'<a class="steam button red" href="{url}">{t["wishlist"]}</a>'
+
     before, platform, after = t["steamSoon"].partition("Steam")
     assert platform, "The localized Steam status must include the platform name."
     logo = img("/media/steam-logo.png", "Steam", width=890, height=269)
@@ -387,7 +405,7 @@ def closing_band(t, lang):
     return f'''<section class="charcoal block closing-band" aria-labelledby="closing-title"><div class="shell closing-inner">
 <div class="section-title"><h2 id="closing-title">{t["closingHeading"]}</h2></div>
 <p class="section-intro">{t["closingIntro"]}</p>
-<div class="closing-actions">{steam_status(t)}<a class="button outline" href="{press}">{icon("film")}<span>{t["pressKit"]}</span></a><a class="button outline" href="mailto:{email}">{icon("mail")}<span>{t["contactAction"]}</span></a></div>
+<div class="closing-actions">{steam_status(t, "closing")}<a class="button outline" href="{press}">{icon("film")}<span>{t["pressKit"]}</span></a><a class="button outline" href="mailto:{email}">{icon("mail")}<span>{t["contactAction"]}</span></a></div>
 </div></section>'''
 
 
@@ -396,7 +414,7 @@ def home_page(t, lang):
     return f'''<main id="main"><section class="hero">
 <img class="hero-art" src="/media/hero.webp" alt="" fetchpriority="high" width="2400" height="775">
 <div class="shell hero-inner"><div class="hero-copy"><h1>{img("/media/alchemy-logo.webp","Alchemy",width=1200,height=896)}</h1><p class="genre">{t['genre']}</p><p class="pitch">{keyword_text(t, lang, t['heroPitch'])}</p>
-{steam_status(t)}</div>
+{steam_status(t, "hero")}</div>
 <div class="hero-media"><figure class="feature-film" id="trailer">{player(t, priority=True)}</figure>{trailer_switcher(t)}</div></div></section>
 {stat_band(t, lang)}
 <section class="ink block" id="modes"><div class="shell"><div class="section-title"><h2>{t['modesHeading']}</h2></div><div class="modes">
@@ -593,4 +611,8 @@ def build():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--wishlist", action="store_true", help="Preview the Coming Soon links locally")
+    args = parser.parse_args()
+    wishlist_live = wishlist_live or args.wishlist
     build()

@@ -14,8 +14,9 @@ not authorize publishing. Local execution follows
 
 ## Outstanding release prerequisites
 
-Steam ID verification and store setup are pending. Configure the demo and full
-App IDs, depots, shared Cloud and AI disclosure, then complete the physical
+Valve approved the demo store page and queued the demo build on December 21, 2026.
+See the [launch handoff](./Plans/SteamLaunch.md#december-22-handoff) for the review status.
+Verify both App IDs, depots, shared Cloud and AI disclosure, then complete the physical
 Steam acceptance, minimum-spec validation, packaged audio checks, copy review,
 Steamworks review and candidate sign-off below. The owner confirmed on December 1
 that development and player playtesting are complete for both editions. Publish
