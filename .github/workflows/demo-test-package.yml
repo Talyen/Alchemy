@@ -62,7 +62,7 @@ jobs:
         run: npm run package:win
       - name: Build reporting-enabled private package
         if: inputs.crash_reporting
-        shell: bash
+        shell: pwsh
         env:
           CI_RELEASE: "true"
           SENTRY_RELEASE: alchemy-${{ inputs.edition }}-qa@${{ github.sha }}+${{ github.run_id }}.${{ github.run_attempt }}
@@ -71,14 +71,15 @@ jobs:
           SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
           SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
         run: |
-          set -euo pipefail
-          [[ "$GITHUB_REF" == refs/heads/main ]] || { echo "Reporting QA requires main"; exit 1; }
-          node --input-type=module <<'NODE'
+          if ($env:GITHUB_REF -ne "refs/heads/main") { throw "Reporting QA requires main" }
+          @'
           import { validateDesktopBuildConfig } from "./scripts/lib/release/desktop-build-config.mjs";
           if (!validateDesktopBuildConfig().sentryUploadEnabled) throw new Error("Missing Sentry configuration");
-          NODE
+          '@ | node --input-type=module
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm run package:win
-          node --input-type=module <<'NODE'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
           import { extractFile } from "@electron/asar";
           import { releaseEdition } from "./scripts/lib/release/game-edition.mjs";
           const archive = releaseEdition().packageDirectory + "/win-unpacked/resources/app.asar";
@@ -88,7 +89,8 @@ jobs:
             throw new Error("Packaged Sentry metadata does not match this QA build");
           }
           console.log("Verified crash reporting for", metadata.sentryRelease);
-          NODE
+          '@ | node --input-type=module
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - run: npm run smoke:desktop
       - run: npm run steam:upload:dry-run
       # Public repository. Only the encrypted test package may leave the runner.
