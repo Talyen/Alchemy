@@ -1,18 +1,25 @@
-name: Windows demo playtest
+name: Windows private playtest
 on:
   workflow_dispatch:
     inputs:
+      edition:
+        description: Edition to package
+        required: true
+        type: choice
+        default: demo
+        options: [demo, full]
+      full_depot:
+        description: Full game depot ID (required for full)
+        type: string
       full_app:
-        description: Full game Steam App ID for wishlists
+        description: Full game Steam App ID
         required: true
         type: string
       demo_app:
-        description: Demo Steam App ID
-        required: true
+        description: Demo Steam App ID (required for demo)
         type: string
       demo_depot:
-        description: Demo Steam depot ID
-        required: true
+        description: Demo Steam depot ID (required for demo)
         type: string
       recipient:
         description: Base64 of the tester's binary OpenPGP public key export
@@ -26,7 +33,8 @@ jobs:
   package:
     runs-on: windows-latest
     env:
-      ALCHEMY_EDITION: demo
+      ALCHEMY_EDITION: ${{ inputs.edition }}
+      STEAM_DEPOT_ID: ${{ inputs.full_depot }}
       STEAM_APP_ID: ${{ inputs.full_app }}
       STEAM_DEMO_APP_ID: ${{ inputs.demo_app }}
       STEAM_DEMO_DEPOT_ID: ${{ inputs.demo_depot }}
@@ -40,13 +48,14 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           native-steamworks: "true"
-      - name: Validate demo and wishlist IDs
+      - name: Validate selected edition IDs
         shell: bash
         run: |
           CI_RELEASE=true node --input-type=module -e 'import {validateDesktopBuildConfig} from "./scripts/lib/release/desktop-build-config.mjs"; validateDesktopBuildConfig()'
       - run: npm run ensure:electron
       - run: npm run package:win
       - run: npm run smoke:desktop
+      - run: npm run steam:upload:dry-run
       # Public repository. Only the encrypted test package may leave the runner.
       - name: Encrypt the verified package for the tester
         shell: bash
@@ -55,13 +64,15 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s' "$PUBLIC_KEY" | base64 --decode > recipient.gpg
-          7z a -tzip -mx=1 demo.zip release-desktop-demo/win-unpacked
-          gpg --batch --output demo.zip.gpg --recipient-file recipient.gpg --compress-algo none --encrypt demo.zip
-          sha256sum demo.zip
+          output=release-desktop
+          if [[ "$ALCHEMY_EDITION" == demo ]]; then output=release-desktop-demo; fi
+          7z a -tzip -mx=1 "$ALCHEMY_EDITION.zip" "$output/win-unpacked"
+          gpg --batch --output "$ALCHEMY_EDITION.zip.gpg" --recipient-file recipient.gpg --compress-algo none --encrypt "$ALCHEMY_EDITION.zip"
+          sha256sum "$ALCHEMY_EDITION.zip"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: windows-demo-test
-          path: demo.zip.gpg
+          name: windows-${{ inputs.edition }}-test
+          path: ${{ inputs.edition }}.zip.gpg
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
