@@ -10,6 +10,8 @@ Alchemy is a fantasy roguelite deckbuilder. Use plain language and player-facing
 - Commit only task-owned paths using Conventional Commits and the `User-Facing` trailer ([release policy](./Docs/RELEASE.md#patch-notes-and-commit-messages)).
 - `integrate` merges `main`, validates, and cleans up the worktree automatically (`--keep-worktree` retains it; `finish` retries blocked cleanup).
 - Preserve unrelated work in every checkout. Agents are authorized to commit, integrate, push, and manage worktrees and branches at will without asking for approval (run pushes in the dedicated main checkout). Public releases and publication still require an explicit request.
+- For a UI follow-up, inspect any supplied markup directly. Compare the same screen, seed and viewport after the edit. Check the requested change and the surrounding controls that should stay put.
+- For performance work, measure a representative slow interaction first. Repeat it under the same conditions and report the before and after numbers alongside any change in behavior.
 
 ## Find the owner
 
