@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import type { ElectronApplication, Page } from "@playwright/test";
 import { launchElectronApp, getElectronMainWindow } from "./electron-helpers";
 import { MenuPage } from "../pages/menu-page";
-import { failOnRuntimeErrors, assertStageFitsViewport } from "../browser-helpers";
+import { failOnRuntimeErrors, assertStageFitsViewport, waitForLayoutSettled } from "../browser-helpers";
 import { exerciseControllerOptions } from "../e2e/controller-options";
 
 test.describe("isolated offline demo acceptance", () => {
@@ -66,6 +66,7 @@ test.describe("isolated offline demo acceptance", () => {
         await expect
           .poll(() => page.evaluate(() => ({ width: innerWidth, height: innerHeight })))
           .toEqual({ width: 1280, height: nativeHeight });
+        await waitForLayoutSettled(page);
         await assertStageFitsViewport(page);
         for (const name of ["Play", "Options", "Quit", "Wishlist on Steam"])
           await expect(page.getByRole("button", { name, exact: true })).toBeInViewport({ ratio: 0.99 });
