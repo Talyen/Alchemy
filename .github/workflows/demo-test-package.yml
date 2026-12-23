@@ -43,7 +43,7 @@ jobs:
       STEAM_DEMO_APP_ID: ${{ inputs.demo_app }}
       STEAM_DEMO_DEPOT_ID: ${{ inputs.demo_depot }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: |
             /*
@@ -106,7 +106,7 @@ jobs:
           7z a -tzip -mx=1 "$ALCHEMY_EDITION.zip" "$output/win-unpacked"
           gpg --batch --output "$ALCHEMY_EDITION.zip.gpg" --recipient-file recipient.gpg --compress-algo none --encrypt "$ALCHEMY_EDITION.zip"
           sha256sum "$ALCHEMY_EDITION.zip"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: windows-${{ inputs.edition }}-test
           path: ${{ inputs.edition }}.zip.gpg
