@@ -1305,12 +1305,19 @@ dialog::backdrop {
     grid-template-columns: 16rem minmax(0, 1fr);
   }
   .reaction-panel {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: auto auto minmax(0, 18.5rem);
     align-items: center;
-    gap: 6px 18px;
+    justify-content: center;
+    justify-items: start;
+    gap: 6px 12px;
+    padding-inline: 32px;
+    text-align: start;
   }
   /* Keep the captions on their own row below the reaction equation. */
   .ingredients {
+    width: auto;
+    grid-template-columns: 128px auto 128px;
+    gap: 6px 14px;
     grid-row: 1 / span 2;
     grid-template-rows: subgrid;
     align-self: stretch;
@@ -1327,6 +1334,9 @@ dialog::backdrop {
   .payoff {
     grid-row: 1;
   }
+  .reaction-arrow {
+    margin-block: 0;
+  }
   .ingredient img {
     align-self: center;
     width: min(100%, 128px);
@@ -1336,13 +1346,16 @@ dialog::backdrop {
     display: none;
   }
   .reaction-arrow svg {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
     transform: none;
   }
   .payoff {
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+  .payoff p {
+    margin-inline: 0;
   }
 }
 @media (max-width: 660px) {
