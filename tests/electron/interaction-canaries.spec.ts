@@ -304,6 +304,10 @@ test(
       ]);
       fs.rmdirSync(path.join(profile, "save.json.tmp"));
       fs.rmdirSync(path.join(profile, "save-recovery.json.tmp"));
+      const notice = page.getByRole("alert").filter({ hasText: "Couldn’t save" });
+      await expect(notice).toBeVisible();
+      await notice.getByRole("button", { name: "Retry", exact: true }).click();
+      await expect(notice).toHaveCount(0);
       await battle.endTurn();
       await expect.poll(() => savedActivityData(readSave(profile)?.activeRun, "battle")?.battleState.turn).toBe(3);
       const acknowledged = savedActivityData(readSave(profile)?.activeRun, "battle")!.battleState;
