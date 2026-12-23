@@ -1234,11 +1234,11 @@ dialog::backdrop {
   }
 }
 .ingredients {
+  --ingredient-size: 96px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 6px 8px;
+  grid-template-columns: minmax(0, var(--ingredient-size)) auto minmax(0, var(--ingredient-size));
+  gap: 4px 14px;
   align-items: center;
-  width: min(100%, 19rem);
 }
 .ingredient {
   display: grid;
@@ -1251,8 +1251,9 @@ dialog::backdrop {
   grid-column: 3;
 }
 .ingredient img {
-  width: min(100%, 96px);
-  height: auto;
+  width: var(--ingredient-size);
+  height: var(--ingredient-size);
+  max-width: 100%;
   aspect-ratio: 1;
   border: 1px solid color-mix(in srgb, var(--keyword-color) 55%, #3e3435);
   border-radius: 8px;
@@ -1265,15 +1266,19 @@ dialog::backdrop {
 }
 .join {
   grid-area: 1 / 2;
+  width: 16px;
+  height: 16px;
   color: var(--gold);
-  font-size: 24px;
-  line-height: 1;
+  font-size: 0;
+  background:
+    linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
+    linear-gradient(currentColor 0 0) center / 2px 100% no-repeat;
 }
 .reaction-arrow {
   display: flex;
   align-items: center;
   gap: 9px;
-  margin-block: 6px;
+  margin-block: 4px 2px;
   color: var(--gold);
 }
 .reaction-arrow::before,
@@ -1299,10 +1304,10 @@ dialog::backdrop {
   margin-inline: auto;
   color: #e0d0c2;
 }
-@media (min-width: 1800px) {
+@media (min-width: 1024px) {
   .reaction-board {
     width: min(100%, 64rem);
-    grid-template-columns: 16rem minmax(0, 1fr);
+    grid-template-columns: clamp(13.5rem, 18vw, 16rem) minmax(0, 1fr);
   }
   .reaction-panel {
     grid-template-columns: auto auto minmax(0, 18.5rem);
@@ -1310,25 +1315,17 @@ dialog::backdrop {
     justify-content: center;
     justify-items: start;
     gap: 6px 12px;
-    padding-inline: 32px;
+    padding-inline: clamp(20px, 2.5vw, 32px);
     text-align: start;
   }
   /* Keep the captions on their own row below the reaction equation. */
   .ingredients {
-    width: auto;
-    grid-template-columns: 128px auto 128px;
+    --ingredient-size: clamp(104px, 10vw, 128px);
+    grid-template-columns: var(--ingredient-size) auto var(--ingredient-size);
     gap: 6px 14px;
     grid-row: 1 / span 2;
     grid-template-rows: subgrid;
     align-self: stretch;
-  }
-  .join {
-    width: 16px;
-    height: 16px;
-    font-size: 0;
-    background:
-      linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
-      linear-gradient(currentColor 0 0) center / 2px 100% no-repeat;
   }
   .reaction-arrow,
   .payoff {
@@ -1339,7 +1336,6 @@ dialog::backdrop {
   }
   .ingredient img {
     align-self: center;
-    width: min(100%, 128px);
   }
   .reaction-arrow::before,
   .reaction-arrow::after {
@@ -1386,10 +1382,7 @@ dialog::backdrop {
     padding: 20px 14px;
   }
   .ingredients {
-    width: min(100%, 17rem);
-  }
-  .ingredient img {
-    width: min(100%, 80px);
+    --ingredient-size: 80px;
   }
 }
 
