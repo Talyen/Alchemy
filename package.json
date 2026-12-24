@@ -30,7 +30,7 @@
     "lyrics:tool": "python3 scripts/lyrics-trial/managed-env.py",
     "predev": "node scripts/dev.mjs prepare",
     "predev:local": "node scripts/prune-transient-artifacts.mjs && node scripts/stop-dev-server.mjs && npm run assets:check:outputs",
-    "predev:desktop": "npm run predev:local && node scripts/sync-steam-appid.mjs && npm run steam:build-native",
+    "predev:desktop": "npm run predev:local && node scripts/sync-steam-appid.mjs && npm run steam:build-native -- --optional",
     "dev": "node scripts/dev.mjs serve",
     "dev:local": "vite",
     "dev:checked": "cross-env ALCHEMY_ENABLE_CHECKER=1 npm run dev:local --",

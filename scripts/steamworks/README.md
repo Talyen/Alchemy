@@ -17,6 +17,8 @@ and the platform's native linker
 (MSVC on Windows, Xcode tools on macOS, or a C toolchain on Linux). It builds only
 the host architecture. It runs before desktop development and packaging; Windows
 depots must be packaged on Windows x64. Renderer-only builds do not need Rust.
+Desktop development passes `--optional`: without Rust, or with linked dependencies, it
+warns and runs the stock binding, which lacks the overlay pause. Packaging never does.
 Build output lives in a checkout-specific OS temporary directory; a binary-hash receipt
 allows unchanged installations to reuse their compiled binding. Shared worktree
 dependency links are never patched: install task-local dependencies first.

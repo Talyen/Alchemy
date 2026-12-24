@@ -42,6 +42,9 @@ function run(command, args, cwd, env = process.env) {
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`${command} failed (${result.status})`);
 }
+/** This checkout or machine cannot compile the binding, as opposed to a failed or untrusted build. */
+class MissingPrerequisiteError extends Error {}
+
 const sha256 = (data) => createHash("sha256").update(data).digest("hex");
 
 export async function ensureSteamworks() {
@@ -71,9 +74,12 @@ export async function ensureSteamworks() {
   const localModules = path.join(REPO_ROOT, "node_modules");
   const { realpath } = await import("node:fs/promises");
   if ((await realpath(localModules)) !== localModules) {
-    throw new Error(
+    throw new MissingPrerequisiteError(
       "Native patching needs task-local node_modules. Replace only this checkout's dependency symlink and run npm ci first.",
     );
+  }
+  if (runStreamCommand("cargo", ["--version"], { cwd: REPO_ROOT }).error) {
+    throw new MissingPrerequisiteError("Native patching needs Rust/Cargo. See scripts/steamworks/README.md.");
   }
   const work = path.join(tmpdir(), "alchemy-steamworks-native", sha256(REPO_ROOT).slice(0, 16));
   const source = path.join(work, "source");
@@ -128,12 +134,13 @@ export async function ensureSteamworks() {
 defineScript(import.meta.url, async () => {
   const { flags, values, rest } = parseKnownFlags(process.argv.slice(2), {
     target: { takesValue: true },
+    optional: {},
     help: { short: "h" },
   });
   if (rest.length) throw new UsageError(`Unexpected native build arguments: ${rest.join(", ")}`);
   if (flags.has("help")) {
     console.log(
-      "Usage: node scripts/ensure-steamworks.mjs [--target <platform-arch>]\nBuild and qualify the pinned native Steamworks overlay patches for this host. Requires Rust/Cargo and a native linker.",
+      "Usage: node scripts/ensure-steamworks.mjs [--target <platform-arch>] [--optional]\nBuild and qualify the pinned native Steamworks overlay patches for this host. Requires Rust/Cargo and a native linker. --optional keeps the stock binding when this machine cannot build, for local development only.",
     );
     return;
   }
@@ -143,5 +150,12 @@ defineScript(import.meta.url, async () => {
       `Native Steamworks target ${target} must be built on a matching host; current host is ${process.platform}-${process.arch}.`,
     );
   }
-  await ensureSteamworks();
+  try {
+    await ensureSteamworks();
+  } catch (error) {
+    if (!flags.has("optional") || !(error instanceof MissingPrerequisiteError)) throw error;
+    console.warn(
+      `${error.message}\nContinuing with the stock Steamworks binding; the Steam overlay will not pause play.`,
+    );
+  }
 });
