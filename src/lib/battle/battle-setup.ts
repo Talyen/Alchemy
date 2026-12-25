@@ -209,7 +209,9 @@ export function createBattleStartState(
   // Opening grants use the ordinary gain owners, without fight pacing. Forge
   // precedes Block so Tempered Guard sees the Forge already granted.
   let equipped = state;
-  const forge = openingForge + (equipped.encounterBenefits.includes("white-heat") ? 2 : 0);
+  const forge =
+    openingForge +
+    (equipped.encounterBenefits.includes("white-heat") ? LABYRINTH_MODIFIER_CONFIG.whiteHeatOpeningForge : 0);
   if (forge > 0) equipped = addForgeToPlayer(equipped, forge, combatTexts);
   if (openingArmor > 0) equipped = applyArmorReward(equipped, openingArmor, combatTexts);
   if (openingBlock > 0) equipped = applyBlockReward(equipped, openingBlock, combatTexts, { skipFightPacing: true });
