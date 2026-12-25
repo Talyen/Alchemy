@@ -205,7 +205,7 @@ JavaScript. Packaging records each output's bytes under `reports/storage/`.
 
 ## Worktree / git safety
 
-[AGENTS.md](../AGENTS.md) owns authorization and task isolation;
+[AGENTS.md](../AGENTS.md) owns [shipping permission](../AGENTS.md#shipping) and task isolation;
 [CONTRIBUTING](../CONTRIBUTING.md#what-to-run-when-you-change) owns verification.
 The ordinary sequence, from the original workspace, is:
 
@@ -269,8 +269,8 @@ at the same commit. Only its symbolic HEAD changes; staged, unstaged and untrack
 files and the index are preserved. Unfinished Git operations block setup.
 Setup rolls HEAD back if worktree creation fails and is idempotent after success.
 The original workspace can intentionally lag main. Read current committed source
-in the dedicated checkout; run task checks in task checkouts and separately
-authorized push/release commands in the dedicated main checkout.
+in the dedicated checkout; run task checks in task checkouts and push
+commands in the dedicated main checkout. Releases still need an explicit request.
 The original workspace's `npm run dev` delegates to the checkout owning local
 `main`; `scripts/dev.mjs` is a self-contained bootstrap that delegates both
 preparation and serving to main's current launcher. Use `npm run dev:local` for

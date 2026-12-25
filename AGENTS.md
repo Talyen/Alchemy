@@ -9,9 +9,20 @@ Alchemy is a fantasy roguelite deckbuilder. Use plain language and player-facing
 - Verify in the task checkout using [CONTRIBUTING](./CONTRIBUTING.md#what-to-run-when-you-change) (lightweight task gate by default; follow resource coordination rules for heavier local runs).
 - Commit only task-owned paths using Conventional Commits and the `User-Facing` trailer ([release policy](./Docs/RELEASE.md#patch-notes-and-commit-messages)).
 - `integrate` merges `main`, validates, and cleans up the worktree automatically (`--keep-worktree` retains it; `finish` retries blocked cleanup).
-- Preserve unrelated work in every checkout. Agents are authorized to commit, integrate, push, and manage worktrees and branches at will without asking for approval (run pushes in the dedicated main checkout). Public releases and publication still require an explicit request.
+- Preserve unrelated work in every checkout.
 - For a UI follow-up, inspect any supplied markup directly. Compare the same screen, seed and viewport after the edit. Check the requested change and the surrounding controls that should stay put.
 - For performance work, measure a representative slow interaction first. Repeat it under the same conditions and report the before and after numbers alongside any change in behavior.
+
+## Shipping
+
+The owner has approved shipping finished work for every task. Commit, merge into `main`, push `main` and clean up without asking, and don't end by offering to. This is explicit permission to push `main`, including from a session that starts on an assigned branch.
+
+- Ship once the task's checks pass. Hold when the owner says to wait, the work is unfinished, or it would break existing saves.
+- With the worktree layout, use `integrate`, then push from the dedicated main checkout. In a cloud session or other single checkout, commit on the assigned branch, fetch, merge `origin/main` if it moved and rerun the checks, then run `git push origin HEAD:main`.
+- Check the CI run for the pushed commit. If your change broke it, fix it or revert the commit, then push again.
+- Delete the worktrees and branches you created once they are merged. Open a pull request only when the owner asks for one.
+- Ask before force-pushing, rewriting pushed history, or deleting unmerged work you didn't create. Public releases, publication and store changes still require an explicit request.
+- Report what shipped in a line or two.
 
 ## Find the owner
 
