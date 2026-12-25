@@ -83,6 +83,7 @@ export const RUN_SCREEN_SELECTORS = {
     brewHealing: getCampfireBrewHealing(
       state.run.activeRun.runBoons,
       state.gear.equippedTrinkets[state.run.activeRun.characterId],
+      state.runProfile.effects.homesteadHealing,
     ),
   }),
   "labyrinth-map": (state: GameplayState) => ({
