@@ -66,12 +66,13 @@ passing automated checks does not establish complete screen-reader usability.
 `npm run test:visual` uses `playwright.visual.config.ts` and the shared fixtures
 to compare Battle, card inspection and English/German Options at 1920 × 1080.
 Seeded checkpoints, reduced motion and settled artwork/fonts make captures
-repeatable. The dedicated CI job uses macOS 15 and the lockfile's Playwright
-Chromium; Darwin baselines are committed under `tests/visual/baselines/darwin/`.
+repeatable. It is not part of ordinary CI: run it on a Mac, or start the manual
+`Visual Regression` workflow, when a change could affect those screens. The
+workflow uses macOS 15 and the lockfile's Playwright Chromium; Darwin baselines are committed under `tests/visual/baselines/darwin/`.
 Run a fresh web build first. For an intentional visual change, use
 `npm run test:visual -- --update-snapshots` on macOS, inspect every changed
 image, then rerun without updates. Never update baselines merely to clear a
-failure. Differences and failure diagnostics are retained by CI. Other OSes
+failure. Differences and failure diagnostics are retained by the workflow. Other OSes
 need separately reviewed baselines before running this visual suite. Local execution follows
 [CONTRIBUTING](../../CONTRIBUTING.md#what-to-run-when-you-change).
 
