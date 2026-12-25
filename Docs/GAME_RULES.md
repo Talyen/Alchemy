@@ -234,6 +234,7 @@ or another reward replaces the Armor.
 
 Every playable catalog card costs 1 Mana. Saved cards can have a different base cost.
 
+- **Discount stacking** — Mana discounts from different sources add together, down to a cost of zero, unless an effect says otherwise. Starcatcher adds to an unspent next-card discount.
 - **Discount order** — Flashpoint takes priority on a Burn card with a positive base cost. Apply Gear and encounter discounts before spending an armed discount. If a cost remains, use the first matching free-card allowance (Holy, Archery, then Nature) or, failing that, the armed flat reduction. A saved zero-cost card preserves these allowances.
 - **Overlapping discounts** — Quickdraw counts its first eligible positive-cost Archery card even when another effect makes it free. Returning Flight expires on the recovered card’s next play. Wildheart’s Favor spends its critical opportunity on a matching Nature card and preserves The Knight’s Answer when both apply.
 - **Mana and Block** — Check affordability before rolling Leyline Energy. [Winter’s Credit](./UNIQUE_ITEMS.md#combat-semantics) can cover a Freeze card’s Mana shortfall with Block. A successful Leyline roll waives both charges and preserves independent discounts. Effects that depend on Mana spent count only the Mana actually paid.
@@ -348,8 +349,8 @@ a queued reaction pipeline.
 `action-context.ts` owns execution scope. `readCombatFlag` consults the central
 eligibility policy in `combat-flags.ts`; `writeCombatFlag` prevents secondary
 actions from spending or replacing protected card bonuses. The underlying flags
-are never temporarily rewritten. A newly earned cost reduction keeps the greater
-of its prior and granted values. Nested scopes inherit repeat suppression and restore only execution metadata.
+are never temporarily rewritten. A number written during a secondary action never
+lowers a protected card bonus. Nested scopes inherit repeat suppression and restore only execution metadata.
 `battleSnapshot` strips that metadata alongside RNG; saved flag names, including
 the legacy `uniqueRepeatActive` field, remain readable.
 
