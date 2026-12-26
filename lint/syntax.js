@@ -6,6 +6,7 @@ import {
   BATTLE_NO_MATH_RANDOM,
   CLASSNAME_NO_TEMPLATE,
   GAMEPLAY_NO_MATH_RANDOM,
+  NO_REACT_LAZY,
   NO_UNOWNED_CONTEXT_CREATION,
   PREVIEW_NO_DEV_CONTROLS,
   restrictedImports,
@@ -25,6 +26,7 @@ function sourceBlock(files, extras = [], excludeFiles = []) {
         ...CLASSNAME_NO_TEMPLATE,
         ...AGGREGATE_NO_DIRECT_MUTATION,
         ...NO_UNOWNED_CONTEXT_CREATION,
+        ...NO_REACT_LAZY,
         ...extras,
       ),
     },
@@ -119,13 +121,21 @@ export const SYNTAX_CONFIGS = [
   {
     files: ["src/features/alchemy/shared/stores/**/*.{ts,tsx}"],
     rules: {
-      "alchemy/restricted-syntax": restrictedSyntax(...CLASSNAME_NO_TEMPLATE, ...NO_UNOWNED_CONTEXT_CREATION),
+      "alchemy/restricted-syntax": restrictedSyntax(
+        ...CLASSNAME_NO_TEMPLATE,
+        ...NO_UNOWNED_CONTEXT_CREATION,
+        ...NO_REACT_LAZY,
+      ),
     },
   },
   {
     files: CONTEXT_PROVIDERS,
     rules: {
-      "alchemy/restricted-syntax": restrictedSyntax(...CLASSNAME_NO_TEMPLATE, ...AGGREGATE_NO_DIRECT_MUTATION),
+      "alchemy/restricted-syntax": restrictedSyntax(
+        ...CLASSNAME_NO_TEMPLATE,
+        ...AGGREGATE_NO_DIRECT_MUTATION,
+        ...NO_REACT_LAZY,
+      ),
     },
   },
 ];

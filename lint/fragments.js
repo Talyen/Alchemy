@@ -45,6 +45,7 @@ export function layerImportsWithPaths(paths, ...fragments) {
 }
 
 export const BARREL_PATTERNS = [
+  "lib/audio",
   "lib/game-data",
   "lib/battle",
   "lib/validation",
@@ -321,6 +322,16 @@ export const NO_DIRECT_ASSET_IMPORT = importPattern(
   "Import art via @/lib/game-data (e.g. difficultyArt/craftingArt/characterArt) instead of @/assets/optimized directly. The barrel is the canonical import surface.",
 );
 
+export const NO_NODE_TOOLING_IMPORTS = importPattern(
+  ["@/app/playthrough", "@/app/playthrough/**", "**/app/playthrough", "**/app/playthrough/**"],
+  "src/app/playthrough is Node-only headless tooling and must not be imported by shipping application code.",
+);
+
+export const NO_BALANCE_TOOLING_IMPORTS = importPattern(
+  ["@/lib/balance", "@/lib/balance/**", "**/lib/balance", "**/lib/balance/**"],
+  "src/lib/balance is simulation tooling and must not be imported by shipping application code.",
+);
+
 /** Playwright esbuild cannot parse .webp barrels — flag value imports only.
  * Keep in sync with the generated barrel and eager catalog URL registry.
  * Architecture tests guard drift (see tests/architecture/asset-loading-contract.test.ts).
@@ -384,5 +395,18 @@ export const NO_UNOWNED_CONTEXT_CREATION = [
     selector: 'ImportDeclaration[source.value="react"] ImportSpecifier[imported.name="createContext"]',
     message:
       "Do not create React Contexts here. Allowed providers are AppScreenChromeProvider and CardDescriptionProvider; pass controllers via route/shell props.",
+  },
+];
+
+/** Screens and UI modules are statically imported — no React.lazy() code splitting. */
+export const NO_REACT_LAZY = [
+  {
+    selector: 'ImportDeclaration[source.value="react"] ImportSpecifier[imported.name="lazy"]',
+    message: "Do not use React.lazy(). All screens and game modules must be loaded statically upfront.",
+  },
+  {
+    selector:
+      'MemberExpression[object.name="React"]:matches([computed=false][property.name="lazy"], [computed=true][property.value="lazy"])',
+    message: "Do not use React.lazy(). All screens and game modules must be loaded statically upfront.",
   },
 ];

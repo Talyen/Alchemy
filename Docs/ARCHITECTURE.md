@@ -83,11 +83,11 @@ owns the editing sequence. These directory roles do not change the saved format.
 
 `shared/ui/tooltips/` owns tooltip placement, panels, and item popups; `shared/ui/inspection/` owns card and enemy inspection overlays and their grid/sorting helpers. `shared/ui/cards/` owns card rendering and selection used across screens. `shared/ui/dialogs/` owns modal shells, focus ownership/navigation, portal roots, and dialog dismissal; hooks without a cohesive subsystem stay directly in `shared/ui/`; battle-only panels and playback visuals live under `run-loop/battle/presentation/` (`ui/` for panels and effects). Unit tests mirror these owners. Collection-only presentation lives in `meta/screens/collection/`; shop purchase and service widgets live in `run-loop/shop/ui/`. Mystery outcome badges live beside their screens in `run-loop/screens/mystery/`; Options panels, controls, and the error-log viewer live in `meta/screens/options/`. Display scaling belongs to `shared/ui/use-virtual-resolution.ts`; the general latest-value ref hook belongs to `shared/ui/use-latest-ref.ts`. Import shared UI directly from its owning module rather than a catch-all barrel.
 
-Import lib catalogs through their Oxlint-enforced barrels (`@/lib/game-data`,
-`@/lib/battle`, `@/lib/validation`, `@/lib/content-validation`). Feature stores and
+Import lib catalogs through their Oxlint-enforced barrels (`@/lib/audio`,
+`@/lib/game-data`, `@/lib/battle`, `@/lib/validation`, `@/lib/content-validation`). Feature stores and
 screens use on-disk paths. Feature UI reads static catalogs through
 [`game-data-catalog.ts`](../src/features/alchemy/shared/config/game-data-catalog.ts),
-kept off the token `config/` barrel so layout imports stay catalog-free.
+kept off the token `config/` barrel (enforced by Oxlint and dependency-cruiser) so layout imports stay catalog-free.
 `content-validation/card-parity` is the sanctioned source deep-import exception;
 tests sit outside boundary lint and may import leaves.
 
@@ -278,6 +278,7 @@ Enforced in `oxlint.config.ts` (composition in `lint/fragments.js` + `lint/bound
 - Screens must not import `run-loop/battle` or `run-loop/navigation` orchestration (screens may import `run-loop/battle/presentation/` leaves)
 - `run-setup` ↛ `run-loop` and `run-loop` ↛ `run-setup` (shared helpers in `shared/run-flow/`)
 - `meta` ↛ `run-loop` / `run-setup`
+- Shipping renderer code must not import Node-only `app/playthrough/**` or simulation `lib/balance/**` tooling
 
 ## Boot and loading
 

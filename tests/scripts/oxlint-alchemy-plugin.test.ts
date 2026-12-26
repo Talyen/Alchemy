@@ -63,6 +63,28 @@ const cases = [
       "type StorageAPI = typeof localStorage; type WindowStorage = typeof window.localStorage;",
     ],
   },
+  {
+    rule: "no-gameplay-clock",
+    file: "src/lib/battle/card-play.ts",
+    denied: [
+      "Date.now();",
+      "new Date();",
+      'window["Date"].now();',
+      "globalThis.Date.now();",
+      "const { Date: Clock } = globalThis; Clock.now();",
+      "performance.now();",
+      'window.performance["now"]();',
+      "const { performance: perf } = globalThis; perf.now();",
+    ],
+    allowed: [
+      "const clock = { now: () => 1 }; clock.now();",
+      "function measure(Date: { now(): number }) { return Date.now(); }",
+      'import { Date } from "./clock"; Date.now();',
+      "function tick(performance: { now(): number }) { return performance.now(); }",
+      "type ClockType = typeof Date;",
+      "type PerfNow = typeof performance.now;",
+    ],
+  },
 ];
 for (const { rule, file, denied, allowed } of cases) {
   tester.run(rule, alchemyPlugin.rules[rule]!, {

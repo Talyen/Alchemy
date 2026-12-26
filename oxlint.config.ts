@@ -339,13 +339,36 @@ export default defineConfig({
     },
     {
       files: [
+        "src/lib/battle/**/*.{ts,tsx}",
+        "src/lib/gear/**/*.{ts,tsx}",
+        "src/lib/corruption/**/*.{ts,tsx}",
+        "src/lib/mystery/**/*.{ts,tsx}",
+        "src/lib/game-data/**/*.{ts,tsx}",
+        "src/lib/homestead/**/*.{ts,tsx}",
+        "src/lib/loot/**/*.{ts,tsx}",
+        "src/lib/alchemist/**/*.{ts,tsx}",
+      ],
+      rules: {
+        "alchemy/no-gameplay-clock": "error",
+      },
+    },
+    {
+      files: [
         "src/lib/mystery/**/*.{ts,tsx}",
         "src/lib/game-data/**/*.{ts,tsx}",
         "src/lib/gear/**/*.{ts,tsx}",
         "src/lib/content-systems/**/*.{ts,tsx}",
+        "src/lib/homestead/**/*.{ts,tsx}",
+        "src/lib/alchemist/**/*.{ts,tsx}",
         "src/features/alchemy/run-loop/screens/**/*.{ts,tsx}",
+        "src/features/alchemy/run-loop/battle/presentation/**/*.{ts,tsx}",
+        "src/features/alchemy/run-loop/shop/ui/**/*.{ts,tsx}",
         "src/features/alchemy/run-setup/screens/**/*.{ts,tsx}",
         "src/features/alchemy/meta/screens/**/*.{ts,tsx}",
+        "src/features/alchemy/shared/ui/**/*.{ts,tsx}",
+        "src/features/alchemy/shell/**/*.{ts,tsx}",
+        "src/components/**/*.{ts,tsx}",
+        "src/app/**/*.{ts,tsx}",
       ],
       rules: {
         "alchemy/no-em-dash": "error",

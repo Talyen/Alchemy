@@ -11,7 +11,9 @@ import {
   LIB_NO_FEATURES,
   LIB_NO_FRAMEWORK_PATHS,
   META_NO_RUN_LOOP,
+  NO_BALANCE_TOOLING_IMPORTS,
   NO_DIRECT_ASSET_IMPORT,
+  NO_NODE_TOOLING_IMPORTS,
   ORCHESTRATION_NO_SCREENS,
   RUN_LOOP_NO_RUN_SETUP,
   RUN_SETUP_NO_RUN_LOOP,
@@ -34,6 +36,8 @@ const SOURCE_IMPORT_PATTERNS = [
   WRITE_PORT_PATTERNS,
   NO_DIRECT_ASSET_IMPORT,
   ROOM_INITIALIZATION_ONLY,
+  NO_NODE_TOOLING_IMPORTS,
+  NO_BALANCE_TOOLING_IMPORTS,
 ];
 
 // Each effective scope composes its full policy once. Path-scoped rules replace,
@@ -73,13 +77,21 @@ const libPatterns = [
   DOMAIN_STORE_PATTERNS,
   WRITE_PORT_PATTERNS,
   NO_DIRECT_ASSET_IMPORT,
+  NO_NODE_TOOLING_IMPORTS,
+  NO_BALANCE_TOOLING_IMPORTS,
 ];
+const balanceLibPatterns = libPatterns.filter((patterns) => patterns !== NO_BALANCE_TOOLING_IMPORTS);
+const playthroughPatterns = SOURCE_IMPORT_PATTERNS.filter(
+  (patterns) => patterns !== NO_NODE_TOOLING_IMPORTS && patterns !== NO_BALANCE_TOOLING_IMPORTS,
+);
 const catalogPatterns = [
   [{ group: ["@/lib/game-data/*"], message: "Import from @/lib/game-data (barrel) instead of deep paths." }],
   GAME_DATA_NO_BATTLE,
   LIB_NO_FEATURES,
   DOMAIN_STORE_PATTERNS,
   WRITE_PORT_PATTERNS,
+  NO_NODE_TOOLING_IMPORTS,
+  NO_BALANCE_TOOLING_IMPORTS,
 ];
 const battlePatterns = [
   [{ group: ["@/lib/battle/*"], message: "Import from @/lib/battle (barrel) instead of deep paths." }],
@@ -87,6 +99,8 @@ const battlePatterns = [
   DOMAIN_STORE_PATTERNS,
   WRITE_PORT_PATTERNS,
   NO_DIRECT_ASSET_IMPORT,
+  NO_NODE_TOOLING_IMPORTS,
+  NO_BALANCE_TOOLING_IMPORTS,
 ];
 
 export const BOUNDARY_CONFIGS = [
@@ -154,7 +168,7 @@ export const BOUNDARY_CONFIGS = [
     ],
     LIB_NO_FRAMEWORK_PATHS,
   ),
-  scope(["src/lib/balance/**/*.ts"], libPatterns, [
+  scope(["src/lib/balance/**/*.ts"], balanceLibPatterns, [
     ...LIB_NO_FRAMEWORK_PATHS,
     {
       name: "@/lib/battle",
@@ -247,9 +261,21 @@ export const BOUNDARY_CONFIGS = [
   ),
   scope(["src/lib/game-data/assets.generated.ts"], catalogPatterns, LIB_NO_FRAMEWORK_PATHS),
   scope(
-    ["src/features/alchemy/shell/**/*.{ts,tsx}", "src/app/playthrough/controller.ts"],
-    [...SOURCE_IMPORT_PATTERNS, COMMAND_ONLY],
+    ["src/features/alchemy/shared/config/index.ts"],
+    [
+      ...SOURCE_IMPORT_PATTERNS,
+      [
+        {
+          group: ["./game-data-catalog", "**/game-data-catalog", "@/lib/game-data", "@/lib/game-data/**"],
+          message:
+            "shared/config/index.ts is a token-only barrel; keep game-data-catalog off it so layout imports stay catalog-free.",
+        },
+      ],
+    ],
   ),
+  scope(["src/app/playthrough/**/*.{ts,tsx}"], playthroughPatterns),
+  scope(["src/features/alchemy/shell/**/*.{ts,tsx}"], [...SOURCE_IMPORT_PATTERNS, COMMAND_ONLY]),
+  scope(["src/app/playthrough/controller.ts"], [...playthroughPatterns, COMMAND_ONLY]),
   scope(
     [
       "src/features/alchemy/run-loop/run/run-flow-*.ts",

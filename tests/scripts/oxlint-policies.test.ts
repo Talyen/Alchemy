@@ -502,3 +502,73 @@ it("keeps generic Gear mutation out of consumers while allowing domain commands"
     [1, 2],
   );
 });
+
+it("bans wall-clock reads in pure gameplay modules while allowing storage and UI seams", () => {
+  const code = ["Date.now();", "new Date();", "performance.now();"].join("\n");
+  checkPolicy("alchemy/no-gameplay-clock", [
+    { filePath: "src/lib/battle/card-play.ts", code, lines: [1, 2, 3] },
+    { filePath: "src/lib/gear/crafting.ts", code, lines: [1, 2, 3] },
+    { filePath: "src/lib/mystery/pool.ts", code, lines: [1, 2, 3] },
+    { filePath: "src/lib/validation/save-versions.ts", code, lines: [] },
+    { filePath: "src/features/alchemy/shared/storage/io.ts", code, lines: [] },
+  ]);
+});
+
+it("bans em dashes across shared UI, app shell, components, and content modules", () => {
+  const code = 'export const label = "Victory — Claim Reward";';
+  checkPolicy("alchemy/no-em-dash", [
+    { filePath: "src/features/alchemy/shared/ui/cards/card-tile.tsx", code, lines: [1] },
+    { filePath: "src/features/alchemy/run-loop/battle/presentation/ui/banner.tsx", code, lines: [1] },
+    { filePath: "src/features/alchemy/run-loop/shop/ui/shop-tile.tsx", code, lines: [1] },
+    { filePath: "src/components/ui/notice.tsx", code, lines: [1] },
+    { filePath: "src/app/save-write-notice.tsx", code, lines: [1] },
+    { filePath: "src/lib/homestead/data.ts", code, lines: [1] },
+    { filePath: "src/lib/balance/report-html.ts", code, lines: [] },
+  ]);
+});
+
+it("enforces the @/lib/audio barrel and keeps shared/config/index.ts catalog-free", () => {
+  checkPolicy("no-restricted-imports", [
+    {
+      filePath: "src/app/use-app-effects.ts",
+      code: ['import { playSfx } from "@/lib/audio/sfx";', 'import { playSound } from "@/lib/audio";'].join("\n"),
+      lines: [1],
+    },
+    {
+      filePath: "src/features/alchemy/shared/config/index.ts",
+      code: [
+        'export * from "./game-data-catalog";',
+        'export * from "@/lib/game-data";',
+        'export * from "./layout";',
+      ].join("\n"),
+      lines: [1, 2],
+    },
+  ]);
+});
+
+it("bans React.lazy across shipping source files, not only screen-routes", () => {
+  const code = [
+    'import { lazy } from "react";',
+    "const LazyScreen = React.lazy(() => import('./screen'));",
+    "export { lazy, LazyScreen };",
+  ].join("\n");
+  checkPolicy("alchemy/restricted-syntax", [
+    { filePath: "src/app/app-shell.tsx", code, lines: [1, 2] },
+    { filePath: "src/features/alchemy/shell/route-host.tsx", code, lines: [1, 2] },
+    { filePath: "src/features/alchemy/meta/screens/menu-screen.tsx", code, lines: [1, 2] },
+  ]);
+});
+
+it("isolates Node-only playthrough and balance tooling from shipping application code", () => {
+  const code = [
+    'import { runCareer } from "@/app/playthrough/career";',
+    'import { simulateBattle } from "@/lib/balance/simulator";',
+  ].join("\n");
+  checkPolicy("no-restricted-imports", [
+    { filePath: "src/app/app-shell.tsx", code, lines: [1, 2] },
+    { filePath: "src/features/alchemy/run-loop/run/run-flow.ts", code, lines: [1, 2] },
+    { filePath: "src/lib/battle/card-play.ts", code, lines: [1, 2] },
+    { filePath: "src/lib/balance/report.ts", code, lines: [1] },
+    { filePath: "src/app/playthrough/career-evidence.ts", code, lines: [] },
+  ]);
+});

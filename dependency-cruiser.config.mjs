@@ -93,6 +93,27 @@ export default {
         path: "^src/features/alchemy/shared/stores/(session/(gameplay-command|transaction-internal|readonly-view|boundary-data)|commands/(gear-session-command|gear-actions))\\.ts$",
       },
     },
+    {
+      name: "shared-config-barrel-stays-catalog-free",
+      severity: "error",
+      comment: "shared/config/index.ts is a token-only barrel; keep game-data-catalog and lib/game-data off it.",
+      from: { path: "^src/features/alchemy/shared/config/index\\.ts$" },
+      to: { path: "^src/(features/alchemy/shared/config/game-data-catalog\\.ts|lib/game-data/)" },
+    },
+    {
+      name: "no-playthrough-in-shipping-app",
+      severity: "error",
+      comment: "src/app/playthrough is Node-only headless tooling and must not be imported by shipping code.",
+      from: { pathNot: "^src/app/playthrough/" },
+      to: { path: "^src/app/playthrough/" },
+    },
+    {
+      name: "no-balance-in-shipping-app",
+      severity: "error",
+      comment: "src/lib/balance is simulation tooling and must not be imported by shipping code.",
+      from: { pathNot: "^src/(lib/balance|app/playthrough)/" },
+      to: { path: "^src/lib/balance/" },
+    },
   ].map((rule) => ({
     ...rule,
     // SWC retains erased type edges. Keep this graph gate on runtime dependencies;
