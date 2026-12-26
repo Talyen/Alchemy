@@ -39,11 +39,11 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("Playwright CI execution", () => {
-  it.each(["e2e", "electron", "performance"] as const)("does not limit the %s suite on CI", (preset) => {
+  it.each(["e2e", "electron", "performance"] as const)("bounds the %s suite timeouts on CI", (preset) => {
     vi.stubEnv("CI", "true");
     const config = createAlchemyPlaywrightConfig(preset);
-    expect(config.timeout).toBe(0);
-    expect(config.globalTimeout).toBe(0);
+    expect(config.timeout).toBeGreaterThan(0);
+    expect(config.globalTimeout).toBeGreaterThan(0);
   });
 });
 

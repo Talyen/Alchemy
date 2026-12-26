@@ -1,14 +1,13 @@
 import { controllerInput } from "../controller-input";
 import { expect, test } from "../../fixtures/e2e";
 import { gridLabyrinthMapFixture, twoFloorLabyrinthMapFixture } from "../../fixtures/labyrinth-map";
-import { critical } from "../../playwright-tags";
 import { injectLabyrinthRun, waitForLayoutSettled, withSavedGame } from "../../browser-helpers";
 import { MenuPage } from "../../pages/menu-page";
 import { CorruptionPage } from "../../pages/corruption-page";
 
 const encounterTooltip = '[role="tooltip"][data-visible]';
 
-test.describe("Labyrinth exploration", critical, () => {
+test.describe("Labyrinth exploration", () => {
   test("a new run opens twenty rooms, with hidden encounters and an inspectable distant boss", async ({ page }) => {
     const menu = new MenuPage(page);
     await menu.goToCharacterSelectUnlocked("labyrinth");

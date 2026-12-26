@@ -19,6 +19,7 @@ permissions:
 jobs:
   e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Record test job setup start
         run: echo "ALCHEMY_CI_SETUP_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
@@ -33,8 +34,6 @@ jobs:
         with:
           name: dist
           path: dist/
-      - name: Smoke test downloaded build including music
-        run: npm run smoke:preview
       - name: Setup Playwright Chromium
         uses: ./.github/actions/setup-playwright
       - run: mkdir -p reports

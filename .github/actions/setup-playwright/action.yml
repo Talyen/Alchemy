@@ -18,15 +18,21 @@ runs:
         restore-keys: |
           playwright-${{ runner.os }}-
 
-    - name: Install Playwright Chromium (with system deps)
-      if: inputs.install-deps == 'true'
-      shell: bash
-      run: npx playwright install --with-deps chromium
-
     - name: Install Playwright Chromium
-      if: inputs.install-deps == 'false'
+      if: steps.playwright-cache.outputs.cache-hit != 'true'
       shell: bash
       run: npx playwright install chromium
+
+    - name: Ensure Playwright Chromium system deps
+      if: inputs.install-deps == 'true'
+      shell: bash
+      run: |
+        chrome_bin=$(find ~/.cache/ms-playwright -maxdepth 4 -type f \( -name "chrome" -o -name "chrome-headless-shell" \) 2>/dev/null | head -n 1)
+        if [ -z "$chrome_bin" ] || ldd "$chrome_bin" 2>/dev/null | grep -q "not found"; then
+          npx playwright install-deps chromium
+        else
+          echo "All Chromium shared libraries present; skipping apt-get install-deps."
+        fi
 
     - name: Playwright install diagnostics
       if: failure()

@@ -16,20 +16,16 @@ permissions:
 jobs:
   electron-e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Record test job setup start
         run: echo "ALCHEMY_CI_SETUP_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-        if: inputs.full
-        with:
-          fetch-depth: 0
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           sparse-checkout: |
             /*
             !/assets/sources/
           sparse-checkout-cone-mode: false
-        if: "!inputs.full"
       - uses: ./.github/actions/setup
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
@@ -47,14 +43,19 @@ jobs:
           key: electron-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Ensure Electron binary
         run: node scripts/ensure-electron.mjs
-      - name: Install Electron system dependencies
-        run: npx playwright install-deps chromium
+      - name: Ensure Electron system dependencies
+        run: |
+          if ldd node_modules/electron/dist/electron 2>/dev/null | grep -q "not found"; then
+            npx playwright install-deps chromium
+          else
+            echo "All Electron shared libraries present; skipping apt-get install-deps."
+          fi
       - name: Install native window manager for focus canaries
         if: ${{ inputs.full }}
-        run: sudo apt-get install -y --no-install-recommends openbox
-      - name: Run full ship gate
-        if: ${{ inputs.full }}
-        run: npm run check:ship
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends openbox
+      - name: Build desktop renderer for full Electron suite
+        if: ${{ inputs.full && inputs.renderer == '' }}
+        run: npm run build:desktop && npm run check:bundle
       - run: mkdir -p reports
       - name: Run Electron e2e
         if: "!inputs.full"

@@ -18,7 +18,12 @@ concurrency:
 jobs:
   changes:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
+      code: ${{ steps.filter.outputs.code }}
+      scripts: ${{ steps.filter.outputs.scripts }}
+      localization: ${{ steps.filter.outputs.localization }}
+      demo: ${{ steps.filter.outputs.demo }}
       desktop: ${{ steps.filter.outputs.desktop }}
       desktop_renderer: ${{ steps.filter.outputs.desktop_renderer }}
       assets: ${{ steps.filter.outputs.assets }}
@@ -37,6 +42,59 @@ jobs:
         id: filter
         with:
           filters: |
+            code:
+              - "src/**"
+              - "tests/**"
+              - "scripts/**"
+              - "desktop/**"
+              - "public/**"
+              - "steam/**"
+              - "index.html"
+              - "package.json"
+              - "package-lock.json"
+              - "vite.config.ts"
+              - "vitest*.config.ts"
+              - "playwright*.config.ts"
+              - "tsconfig*.json"
+              - "game-edition.mjs"
+              - ".github/**"
+              - ".node-version"
+              - ".npmrc"
+              - "oxlint*"
+              - "dependency-cruiser.config.mjs"
+              - "knip*"
+            scripts:
+              - "scripts/**"
+              - "tests/scripts/**"
+              - "package.json"
+              - "package-lock.json"
+              - ".github/**"
+              - "vitest*.config.ts"
+              - "tsconfig*.json"
+              - "oxlint*"
+            localization:
+              - "src/lib/localization/**"
+              - "scripts/localization*"
+              - "scripts/localization/**"
+              - "src/features/alchemy/**"
+              - "src/app/**"
+              - "tests/e2e/specs/localization*"
+              - "game-edition.mjs"
+              - "package.json"
+              - "package-lock.json"
+              - ".github/**"
+            demo:
+              - "game-edition.mjs"
+              - "desktop/**"
+              - "steam/**"
+              - "src/lib/localization/**"
+              - "src/lib/platform*"
+              - "tests/e2e/specs/steam-demo.spec.ts"
+              - "tests/e2e/specs/localization-demo.spec.ts"
+              - "tests/electron/localization-demo.spec.ts"
+              - "package.json"
+              - "package-lock.json"
+              - ".github/**"
             desktop:
               - ".node-version"
               - ".npmrc"
@@ -190,19 +248,23 @@ jobs:
               - "src/lib/game-data/assets.generated.ts"
               - "src/lib/game-data/catalog-art.ts"
   lint:
+    needs: changes
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 1
           sparse-checkout: |
             /*
+            !/assets/sources/
           sparse-checkout-cone-mode: false
 
       - uses: ./.github/actions/setup
 
       # Reuse compiler analysis, never a pass/fail result: static checks always run.
       - name: Cache incremental TypeScript state
+        if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.code == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .cache/tsbuild/
@@ -211,7 +273,12 @@ jobs:
             tsbuild-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.node-version', 'package-lock.json', 'tsconfig*.json') }}-
 
       - name: Static checks
+        if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.code == 'true'
         run: npm run lint:ci
+
+      - name: Docs-only checks
+        if: github.event_name != 'workflow_dispatch' && needs.changes.outputs.code != 'true'
+        run: npm run docs:check && npm run format:check
 
       - name: Retain static failure diagnostics
         if: failure()
@@ -225,19 +292,23 @@ jobs:
           if-no-files-found: warn
 
   test:
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 1
           sparse-checkout: |
             /*
+            !/assets/sources/
           sparse-checkout-cone-mode: false
 
       - uses: ./.github/actions/setup
       - run: mkdir -p reports
       - name: Unit tests
-        run: npx vitest run --reporter=github-actions --reporter=json --outputFile=reports/vitest-timings.json
+        run: npx vitest run --exclude 'tests/scripts/**' --reporter=github-actions --reporter=json --outputFile=reports/vitest-timings.json
 
       - name: Summarize unit tests
         if: always()
@@ -254,21 +325,44 @@ jobs:
           retention-days: 1
           if-no-files-found: ignore
 
+  test-scripts:
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.scripts == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            /*
+            !/assets/sources/
+          sparse-checkout-cone-mode: false
+
+      - uses: ./.github/actions/setup
+      - name: Script and tooling tests
+        run: npx vitest run tests/scripts --reporter=github-actions
+
   build:
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.code == 'true'
     uses: ./.github/workflows/web-build.yml
     with:
       diagnostics: build-diagnostics-ci-build
 
   e2e:
-    needs: build
+    needs: [changes, build]
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.code == 'true'
     uses: ./.github/workflows/web-e2e.yml
     with:
       command: npm run test:e2e:critical
       artifact: playwright-report-critical
 
   localization:
-    needs: build
+    needs: [changes, build]
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.localization == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Record test job setup start
         run: echo "ALCHEMY_CI_SETUP_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
@@ -315,6 +409,8 @@ jobs:
           retention-days: 1
 
   localization-demo:
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.demo == 'true'
     uses: ./.github/workflows/demo-e2e.yml
     with:
       artifact: localization-demo-diagnostics
@@ -324,6 +420,7 @@ jobs:
     # Produces the complete renderer for Electron tests and Windows packaging.
     if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.desktop_renderer == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -362,6 +459,7 @@ jobs:
     needs: changes
     if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.assets == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
@@ -379,6 +477,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' || needs.changes.outputs.desktop == 'true') &&
       (needs.ship-gate.result == 'success' || needs.ship-gate.result == 'skipped')
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:

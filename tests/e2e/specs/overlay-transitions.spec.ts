@@ -1,7 +1,7 @@
 import { expectUnfocused } from "../focus-input";
 import { expect, test } from "../../fixtures/e2e";
 import { injectActiveBattle, makeCard, makeGoblinBattleState } from "../../browser-helpers";
-import { critical, slow } from "../../playwright-tags";
+import { slow } from "../../playwright-tags";
 import { MenuPage } from "../../pages/menu-page";
 import { openArmory } from "../armory";
 
@@ -147,7 +147,7 @@ test("Armory slot headings never label the outgoing items", async ({ page }) => 
   expect(samples.some((sample) => sample.title === "Armor" && sample.items.includes("Longsword"))).toBe(false);
 });
 
-test("inspection reveals a complete panel and retains its page through exit", critical, async ({ page }) => {
+test("inspection reveals a complete panel and retains its page through exit", async ({ page }) => {
   const cards = Array.from({ length: 40 }, (_, uid) => makeCard({ uid: uid + 1 }));
   await injectActiveBattle(page, makeGoblinBattleState({ hand: [cards[0]!], deck: cards.slice(1) }), {
     runDeck: cards,

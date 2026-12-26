@@ -13,6 +13,7 @@ permissions:
 jobs:
   demo-e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       ALCHEMY_EDITION: demo
       ALCHEMY_LOCALIZATION_LAYOUT_REVIEW: "1"
@@ -31,6 +32,14 @@ jobs:
       - run: npm run check:bundle
       - name: Qualify production demo and localized endings
         run: npm run test:e2e -- tests/e2e/specs/steam-demo.spec.ts tests/e2e/specs/localization-demo.spec.ts --grep "${{ inputs.full && '.*' || '@critical|@localization-smoke' }}"
+      - name: Cache Electron binary
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.cache/electron
+            node_modules/electron/dist
+            node_modules/electron/path.txt
+          key: electron-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Ensure Electron binary
         run: node scripts/ensure-electron.mjs
       - name: Qualify native localized quit and resume

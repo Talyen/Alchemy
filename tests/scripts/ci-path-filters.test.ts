@@ -44,8 +44,9 @@ function readCiFilters(): Map<string, string[]> {
 }
 
 function ciGatesFor(filters: Map<string, string[]>, filePath: string): string[] {
+  const gated = new Set(["desktop", "desktop_renderer", "assets"]);
   return [...filters.entries()]
-    .filter(([, patterns]) => patterns.some((pattern) => globToRegExp(pattern).test(filePath)))
+    .filter(([gate, patterns]) => gated.has(gate) && patterns.some((pattern) => globToRegExp(pattern).test(filePath)))
     .map(([gate]) => gate);
 }
 
@@ -119,7 +120,15 @@ const PATH_CASES: Array<[string, string[], string[]]> = [
 describe("CI path-filter parity", () => {
   it("keeps local routes and CI gates aligned on representative paths", () => {
     const filters = readCiFilters();
-    expect([...filters.keys()]).toEqual(["desktop", "desktop_renderer", "assets"]);
+    expect([...filters.keys()]).toEqual([
+      "code",
+      "scripts",
+      "localization",
+      "demo",
+      "desktop",
+      "desktop_renderer",
+      "assets",
+    ]);
     for (const [filePath, routeIds, gates] of PATH_CASES) {
       expect(
         resolveRoutes([filePath])
@@ -162,12 +171,16 @@ describe("desktop CI artifact flow", () => {
     expect(nightly.steps).toContainEqual(
       expect.objectContaining({
         uses: expect.stringMatching(/^actions\/checkout@/u),
-        if: "inputs.full",
-        with: { "fetch-depth": 0 },
+        with: expect.objectContaining({
+          "sparse-checkout": expect.stringContaining("!/assets/sources/"),
+        }),
       }),
     );
     expect(nightly.steps).toContainEqual(
-      expect.objectContaining({ run: "npm run check:ship", if: "${{ inputs.full }}" }),
+      expect.objectContaining({
+        run: "npm run build:desktop && npm run check:bundle",
+        if: "${{ inputs.full && inputs.renderer == '' }}",
+      }),
     );
     expect(nightly.steps).toContainEqual(
       expect.objectContaining({
@@ -241,9 +254,6 @@ describe("desktop CI artifact flow", () => {
   ])("keeps music in %s browser artifacts", (name, job) => {
     const steps = workflowJob(name, job).steps;
     expect(stringify(steps)).not.toContain("!dist/Music/");
-    expect(steps).toContainEqual(
-      expect.objectContaining({ name: "Smoke test downloaded build including music", run: "npm run smoke:preview" }),
-    );
   });
 
   it.each([

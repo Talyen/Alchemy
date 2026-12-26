@@ -37,7 +37,10 @@ export default defineConfig({
   },
   test: {
     ...timeouts,
-    maxWorkers: Math.min(VITEST_MAX_WORKERS, Math.max(1, availableParallelism() - 1)),
+    maxWorkers: Math.min(
+      VITEST_MAX_WORKERS,
+      Math.max(1, process.env.CI ? availableParallelism() : availableParallelism() - 1),
+    ),
     projects: [
       {
         extends: true,

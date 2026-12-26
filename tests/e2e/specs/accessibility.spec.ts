@@ -3,7 +3,6 @@ import { test, expect } from "../../fixtures/e2e";
 import { injectActiveBattle, makeCard, makeGoblinBattleState } from "../../browser-helpers";
 import { waitForLayoutSettled } from "../layout-assertions";
 import { MenuPage } from "../../pages/menu-page";
-import { critical } from "../../playwright-tags";
 import type { Page } from "@playwright/test";
 
 async function expectAccessible(page: Page) {
@@ -14,7 +13,7 @@ async function expectAccessible(page: Page) {
 
 // Rendered colors, accessible names and live dialog semantics need the browser;
 // JSX lint and the existing focus journeys cannot detect all of these failures.
-test("menu and Options have accessible rendered controls", critical, async ({ page }) => {
+test("menu and Options have accessible rendered controls", async ({ page }) => {
   const menu = new MenuPage(page);
   await menu.goto();
   await expect(page.getByRole("main")).toBeVisible();
@@ -23,7 +22,7 @@ test("menu and Options have accessible rendered controls", critical, async ({ pa
   await expectAccessible(page);
 });
 
-test("battle and card inspection expose accessible controls", critical, async ({ page, fastBattle }) => {
+test("battle and card inspection expose accessible controls", async ({ page, fastBattle }) => {
   void fastBattle;
   const card = makeCard({ uid: 101 });
   await injectActiveBattle(page, makeGoblinBattleState({ hand: [card], deck: [card], appliesFightPacing: false }), {

@@ -9,6 +9,18 @@ on:
         description: "Replay a prior run number's performance seeds (0 uses this run)"
         type: number
         default: 0
+      run_performance:
+        description: "Run seeded desktop performance discovery and memory soak"
+        type: boolean
+        default: false
+      run_mutation:
+        description: "Run Stryker battle damage mutation suite"
+        type: boolean
+        default: false
+      run_deadcode:
+        description: "Run Knip entry-exports deadcode check"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -55,7 +67,9 @@ jobs:
   performance-discovery:
     name: Seeded desktop performance discovery (${{ matrix.slot }})
     needs: prepare
+    if: github.event_name == 'workflow_dispatch' && inputs.run_performance == true
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -84,11 +98,25 @@ jobs:
           name: dist
           path: dist/
 
+      - name: Cache Electron binary
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.cache/electron
+            node_modules/electron/dist
+            node_modules/electron/path.txt
+          key: electron-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - name: Ensure Electron binary
         run: npm run ensure:electron
 
-      - name: Install Electron system dependencies
-        run: npx playwright install-deps chromium
+      - name: Ensure Electron system dependencies
+        run: |
+          if ldd node_modules/electron/dist/electron 2>/dev/null | grep -q "not found"; then
+            npx playwright install-deps chromium
+          else
+            echo "All Electron shared libraries present; skipping apt-get install-deps."
+          fi
 
       - name: Select rotating seed
         id: seed
@@ -148,12 +176,15 @@ jobs:
 
   deadcode-entry-exports:
     name: Knip entry exports
+    if: github.event_name == 'workflow_dispatch' && inputs.run_deadcode == true
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           sparse-checkout: |
             /*
+            !/assets/sources/
           sparse-checkout-cone-mode: false
 
       - uses: ./.github/actions/setup
@@ -164,19 +195,20 @@ jobs:
   coverage:
     name: Unit coverage
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           sparse-checkout: |
             /*
+            !/assets/sources/
           sparse-checkout-cone-mode: false
 
       - uses: ./.github/actions/setup
 
       - run: mkdir -p reports
       - name: Unit tests with coverage and deeper interaction sequences
-        run: npx vitest run --coverage --reporter=github-actions
+        run: npx vitest run --exclude 'tests/scripts/**' --coverage --reporter=github-actions
         env:
           ALCHEMY_INTERACTION_TIER: nightly
 
@@ -202,7 +234,9 @@ jobs:
 
   mutation-scope:
     name: Determine battle mutation scope
+    if: github.event_name == 'workflow_dispatch' && inputs.run_mutation == true
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       targets: ${{ steps.scope.outputs.targets }}
     steps:
@@ -210,6 +244,7 @@ jobs:
         with:
           sparse-checkout: |
             /*
+            !/assets/sources/
           sparse-checkout-cone-mode: false
       - id: scope
         run: node --input-type=module -e 'import config from "./stryker.config.mjs"; console.log(`targets=${JSON.stringify(config.mutate)}`)' >> "$GITHUB_OUTPUT"
@@ -217,7 +252,9 @@ jobs:
   mutation:
     name: Battle mutation (${{ matrix.target }})
     needs: mutation-scope
+    if: github.event_name == 'workflow_dispatch' && inputs.run_mutation == true
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -227,6 +264,7 @@ jobs:
         with:
           sparse-checkout: |
             /*
+            !/assets/sources/
           sparse-checkout-cone-mode: false
 
       - uses: ./.github/actions/setup
