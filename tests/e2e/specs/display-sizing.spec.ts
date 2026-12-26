@@ -52,6 +52,7 @@ test.describe("Responsive display sizes", slow, () => {
     await menu.goto();
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize(viewport);
+      await waitForLayoutSettled(page);
       await assertStageFitsViewport(page);
       await assertNoOverflow(page, `Menu ${viewport.width}`);
       await expect(menu.playBtn).toBeInViewport();
