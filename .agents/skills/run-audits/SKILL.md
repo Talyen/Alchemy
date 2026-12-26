@@ -15,6 +15,7 @@ description: Run user-requested Alchemy audits from Docs/Audits (either a named 
 ## Investigating and verifying
 
 - See the [discovery and confirmation contract](../../../Docs/Audits/README.md#discover-and-confirm) for evidence and coverage guidance, and the [test value policy](../../../CONTRIBUTING.md#test-value-and-coverage-strategy) when adding or retiring tests.
+- Check counterevidence and [intentional seams](../../../Docs/Audits/README.md#intentional-seams-do-not-collapse) before confirming a finding. Prioritize high-consequence defects (data loss, blocked flows, wrong outcomes) over cosmetic or style nits.
 - Pick probes that directly answer the audit question; `npm run audit:all` is an optional sweep, not a prerequisite for every audit.
 - Group connected findings by root cause and verify with the lightest check that matches the change.
 - Don't edit audit guides to log run results—put reusable rationale in the canonical owner doc and keep only unresolved product choices in `Docs/Audits/README.md`.

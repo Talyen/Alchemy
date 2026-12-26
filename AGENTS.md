@@ -1,31 +1,37 @@
 # Alchemy Agent Rules
 
-Alchemy is a fantasy roguelite deckbuilder. Use plain language and player-facing names; include code details when useful.
+Alchemy is a fantasy roguelite deckbuilder.
+
+## How to work
+
+- **Investigate before editing**: Read the actual implementation, callers, and nearby tests before changing code. Fix root causes in the owning layer rather than patching symptoms at one call site, and reuse existing helpers and patterns before inventing new ones.
+- **Bias toward action, clarify real ambiguity**: Execute clear or delegated tasks end-to-end without asking permission on routine steps. Pause to ask only when a consequential product, UX, or save-compatibility choice is genuinely ambiguous, and include a concrete recommendation.
+- **Keep scope tight and solutions simple**: Touch only what the task needs and preserve unrelated work in every checkout. Prefer deleting or simplifying over adding new flags, layers, or speculative abstractions.
+- **Diagnose failures; never hide them**: Read the error, digest, or trace before retrying. Never weaken assertions, skip gates, or add casts or suppressions just to make a check pass.
+- **Verify honestly and communicate concisely**: Lead with the outcome in plain language using player-facing names (include code details or links when useful). Distinguish clearly between what you ran, what you only inspected, and what is deferred to CI. Never imply an unrun check passed.
 
 ## Task lifecycle
 
 - Isolate task work in a worktree from the original workspace: `node scripts/agent-worktree.mjs create|status|integrate|finish --task <slug>` (never bypass `integrate`; see [worktree & Git safety](./scripts/README.md#worktree--git-safety)).
-- Read current `main` from `.worktrees/integration`. Run `npm ci` only when dependencies change.
+- Read current `main` from `.worktrees/integration` (the root workspace can lag `main`). Run `npm ci` only when dependencies change.
 - Verify in the task checkout using [CONTRIBUTING](./CONTRIBUTING.md#what-to-run-when-you-change) (lightweight task gate by default; follow resource coordination rules for heavier local runs).
 - Commit only task-owned paths using Conventional Commits and the `User-Facing` trailer ([release policy](./Docs/RELEASE.md#patch-notes-and-commit-messages)).
 - `integrate` merges `main`, validates, and cleans up the worktree automatically (`--keep-worktree` retains it; `finish` retries blocked cleanup).
-- Preserve unrelated work in every checkout.
-- For a UI follow-up, inspect any supplied markup directly. Compare the same screen, seed and viewport after the edit. Check the requested change and the surrounding controls that should stay put.
-- For performance work, measure a representative slow interaction first. Repeat it under the same conditions and report the before and after numbers alongside any change in behavior.
 
 ## Shipping
 
 The owner has approved shipping finished work for every task. Commit, merge into `main`, push `main` and clean up without asking, and don't end by offering to. This is explicit permission to push `main`, including from a session that starts on an assigned branch.
 
 - Ship once the task's checks pass. Hold when the owner says to wait, the work is unfinished, or it would break existing saves.
-- With the worktree layout, use `integrate`, then push from the dedicated main checkout. In a cloud session or other single checkout, commit on the assigned branch, fetch, merge `origin/main` if it moved and rerun the checks, then run `git push origin HEAD:main`.
+- With the worktree layout, use `integrate` (which cleans up the task worktree automatically), then push from `.worktrees/integration`. In a cloud session or other single checkout, commit on the assigned branch, fetch, merge `origin/main` if it moved and rerun the checks, then run `git push origin HEAD:main`.
 - Check the CI run for the pushed commit. If your change broke it, fix it or revert the commit, then push again.
-- Delete the worktrees and branches you created once they are merged. Open a pull request only when the owner asks for one.
+- Clean up any extra worktrees or temporary branches you created once merged (`integrate` retains `agent/<slug>` by default unless you remove it). Open a pull request only when the owner asks for one.
 - Ask before force-pushing, rewriting pushed history, or deleting unmerged work you didn't create. Public releases, publication and store changes still require an explicit request.
 - Report what shipped in a line or two.
 
 ## Find the owner
 
+- [Local skills](./.agents/skills/README.md) (UI design, localization, Playwright E2E, audits).
 - [Run state/persistence](./Docs/RUN_STATE.md), [run/save workflows](./Docs/RUN_WORKFLOWS.md), [save compatibility](./src/features/alchemy/shared/storage/MIGRATIONS.md).
 - [Architecture/controllers/boot](./Docs/ARCHITECTURE.md), [screen workflows](./Docs/WORKFLOWS.md).
 - [Content](./Docs/CONTENT_AUTHORING.md), [battle rules](./Docs/GAME_RULES.md), [effect handlers](./src/lib/game-data/effects/BATTLE_HANDLERS.md).
@@ -39,7 +45,8 @@ The owner has approved shipping finished work for every task. Commit, merge into
 ## High-risk invariants
 
 - Keep every shipped language in sync for player-facing text changes (use [localization](./.agents/skills/localization/SKILL.md) after finalizing wording). Never use em dashes in public-facing text.
-- Visually review rendered UI changes with `npm run agent:browser` ([visual review](./Docs/UI_VISUAL_REVIEW.md), [UI copy conventions](./Docs/UI.md#show-dont-tell)). When making any visual change, show a screenshot, video clip, or link/instructions to run and view the change locally.
+- Visually review rendered UI changes: inspect any supplied markup directly, capture a matched before/after with `npm run visual:scenario` (same screen, seed, viewport) or inspect interactively with `npm run agent:browser`, and check both the edited control and surrounding layout ([visual review](./Docs/UI_VISUAL_REVIEW.md), [UI copy conventions](./Docs/UI.md#show-dont-tell)). Show a screenshot, video clip, or local view instructions in your handoff.
+- Performance work: measure a representative slow interaction before and after under identical conditions and report both numbers alongside any behavior change.
 - Outside `shared/stores/`, mutate run state through capability ports, intent commands, `dispatchRunSessionCommand()`, and `run-session-write-port.ts` ([examples](./Docs/RUN_STATE.md#common-implementation-paths)).
 - Pass run/battle controllers through route/shell props. Only `AppScreenChromeProvider` and `CardDescriptionProvider` are allowed providers; presentation state may use `ui-store`.
 - `BattleState` is immutable. Gameplay uses seeded `world` RNG and `Math.round` for combat magnitudes. Shared tuning belongs in `src/lib/game-constants/`; content magnitudes stay with definitions.

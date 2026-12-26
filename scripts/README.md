@@ -327,8 +327,7 @@ Disposable roots are `node_modules/`, `dist/`, `dist-demo/`, `dist-desktop/`,
 and `.worktrees/`; move irreplaceable files from them into `reports/` before finish.
 
 The legacy `remove` command retains its explicit removal semantics; prefer
-`finish` for completed tasks. Never force-remove unfinished work or delete task
-branches. `scripts/bin/git` routes destructive Git operations through
+`finish` for completed tasks. Never force-remove unfinished work or delete unmerged branches you did not create (`integrate` and `finish` retain `agent/<slug>` by default; once merged, deleting a temporary branch you created is allowed under [Shipping](../AGENTS.md#shipping)). `scripts/bin/git` routes destructive Git operations through
 `git-safety-guard.mjs`; `setup-git-safety.mjs` installs the PATH hook. Failed safety
 inspection blocks the command without changing files, index, refs or stashes.
 

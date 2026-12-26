@@ -9,8 +9,9 @@ You can translate and review changed English directly in your current session as
 
 ## Workflow
 
-- Let English wording settle in the task worktree before translating.
+- Let English wording settle in the task worktree before translating. Never use em dashes in public-facing text.
 - Follow [runtime conventions](../../../Docs/LOCALIZATION.md#runtime-and-ownership) and the [prepare → translate → review → finish workflow](../../../Docs/LOCALIZATION.md#agent-workflow), batching affected messages across shipped locales and reusing unchanged translations.
+- During the semantic review pass, check the packet glossary, preserve named placeholders, semantic tags, and Steam tokens verbatim, and watch button or label length in verbose locales (such as German, Russian, and French).
 - Run freshness checks before integration. If English changes again (including during integration), refresh the packet and update translations in the task worktree rather than translating inside the integration lock or marking stale wording reviewed.
 
 ## Rollout notes

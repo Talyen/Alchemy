@@ -19,7 +19,7 @@ tailored to Alchemy's game screens, UI conventions, and visual review tools.
 
 ## Approach
 
-- Inspect the current rendered screen and reuse existing UI primitives where they fit so changes feel native to Alchemy.
-- For interaction changes or mockups, think through the player flow (entry, action, visible feedback, and cancellation or edge cases) and make the result easy to review in the rendered screen.
-- Compare candidate changes in matched game states, exercising affected interactions and checking localized layouts where relevant to the change.
-- Once player-facing text settles, use the [localization skill](../localization/SKILL.md) to keep translations in sync.
+- **Capture a baseline first**: Inspect the current rendered screen (and any user-supplied markup or screenshots) before editing. Capture a `before` render with `npm run visual:scenario` so you can compare the same screen, seed, and viewport after your change.
+- **Simplify before adding**: Reuse existing UI primitives so changes feel native to Alchemy, and follow [show, don't tell](../../../Docs/UI.md#show-dont-tell)—fix layout and hierarchy rather than adding helper text, badges, or extra chrome.
+- **Verify the full flow and blast radius**: Think through entry, action, visible feedback, hover/focus/disabled states, and cancellation or edge cases. After editing, compare matched renders, verify that surrounding controls stayed put, exercise affected interactions, and check localized or long-text layouts where relevant.
+- **Finish cleanly**: Once player-facing text settles, use the [localization skill](../localization/SKILL.md) to keep translations in sync. Include a screenshot, clip, or concrete view instructions in your handoff, and state clearly if rendering was blocked.
