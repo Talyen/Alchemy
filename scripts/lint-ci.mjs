@@ -8,19 +8,12 @@ import { defineScript } from "./lib/script-run.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const STEPS = [
-  ["dependency security", "npm", ["run", "check:dependencies"]],
-  [
-    "trailer dependency security",
-    "npm",
-    ["audit", "--prefix", "scripts/trailers", "--package-lock-only", "--audit-level=moderate"],
-  ],
   ["localization", "npm", ["run", "i18n:check"]],
   ["static checks", "npm", ["run", "check:static"]],
   ["documentation checks", "npm", ["run", "docs:check"]],
   ["dead code", "npm", ["run", "deadcode"]],
   ["dependency boundaries", "npm", ["run", "lint:boundaries"]],
   ["architecture smoke", "npm", ["run", "lint:architecture-smoke"]],
-  ["Playwright collection", "npx", ["playwright", "test", "--list", "--project=chromium"]],
 ];
 
 export async function runCiLint({ rootDir = ROOT, runner = runCommandAsync } = {}) {

@@ -23,6 +23,7 @@ runs:
       shell: bash
       env:
         ELECTRON_SKIP_BINARY_DOWNLOAD: ${{ inputs.skip-electron-download == 'true' && '1' || '' }}
+        LEFTHOOK: "0"
 
     - if: inputs.native-steamworks == 'true'
       run: rustup toolchain install 1.90.0 --profile minimal

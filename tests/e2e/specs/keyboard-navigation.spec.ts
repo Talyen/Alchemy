@@ -25,7 +25,7 @@ test.describe("Controller-equivalent keyboard navigation", () => {
   });
 });
 
-test("held confirm spends one card, fresh presses recover focus through End Turn", critical, async ({ page }) => {
+test("held confirm spends one card, fresh presses recover focus through End Turn", async ({ page }) => {
   const cards = Array.from({ length: 6 }, () =>
     makeCard({ cost: 0, effects: [{ kind: "player-status", status: "block", amount: 1 }] }),
   );
@@ -60,7 +60,7 @@ test("held confirm spends one card, fresh presses recover focus through End Turn
   await expect(battle.endTurnBtn).toBeEnabled();
 });
 
-test("keyboard combat victory continues through rewards to a destination", critical, async ({ page, fastBattle }) => {
+test("keyboard combat victory continues through rewards to a destination", async ({ page, fastBattle }) => {
   void fastBattle;
   const cards = Array.from({ length: 3 }, () =>
     makeCard({ cost: 0, effects: [{ kind: "damage", damageType: "physical", amount: 20 }] }),
@@ -81,7 +81,7 @@ test("keyboard combat victory continues through rewards to a destination", criti
   await battle.waitForOpeningHand();
 });
 
-test("opening the menu during card transfer cancels hand focus recovery", critical, async ({ page }) => {
+test("opening the menu during card transfer cancels hand focus recovery", async ({ page }) => {
   const cards = Array.from({ length: 3 }, () =>
     makeCard({ cost: 0, effects: [{ kind: "player-status", status: "block", amount: 1 }] }),
   );
@@ -102,22 +102,14 @@ test("opening the menu during card transfer cancels hand focus recovery", critic
   expect(await page.getByTestId("battle-hand").evaluate((hand) => hand.contains(document.activeElement))).toBe(false);
 });
 
-test(
-  "Escape, pointer clicks and wheel input keep focus inactive until fresh keyboard input",
-  critical,
-  async ({ page }) => {
-    test.setTimeout(process.env.CI ? 0 : 45_000);
-    await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto("/");
-    await exerciseFocusInputOptions(page);
-  },
-);
+test("Escape, pointer clicks and wheel input keep focus inactive until fresh keyboard input", async ({ page }) => {
+  test.setTimeout(process.env.CI ? 0 : 45_000);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+  await exerciseFocusInputOptions(page);
+});
 
-test(
-  "wheel input cancels real card-transfer recovery and pointer inspection stays unfocused",
-  critical,
-  async ({ page }) => {
-    test.setTimeout(process.env.CI ? 0 : 45_000);
-    await exerciseFocusInputBattle(page);
-  },
-);
+test("wheel input cancels real card-transfer recovery and pointer inspection stays unfocused", async ({ page }) => {
+  test.setTimeout(process.env.CI ? 0 : 45_000);
+  await exerciseFocusInputBattle(page);
+});

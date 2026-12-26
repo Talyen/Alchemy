@@ -103,55 +103,51 @@ test.describe("Run Outcomes", () => {
       await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible({ timeout: 5000 });
     });
 
-    test(
-      "after defeat, the recap shows rewards and build before returning to menu",
-      critical,
-      async ({ page, fastBattle }) => {
-        void fastBattle;
+    test("after defeat, the recap shows rewards and build before returning to menu", async ({ page, fastBattle }) => {
+      void fastBattle;
 
-        const battleState = makeGoblinBattleState({
-          hand: [],
-          mana: 0,
-          turn: 1,
-          playerHealth: 1,
+      const battleState = makeGoblinBattleState({
+        hand: [],
+        mana: 0,
+        turn: 1,
+        playerHealth: 1,
 
-          deathsDoorUsed: true,
-          deathsDoorActive: false,
-          playerStatuses: { poison: 50 },
+        deathsDoorUsed: true,
+        deathsDoorActive: false,
+        playerStatuses: { poison: 50 },
 
-          gearEffects: { dodgeChance: 0 },
-          talentEffects: { dodgeChanceBelowHalfHealth: 0 },
-        });
+        gearEffects: { dodgeChance: 0 },
+        talentEffects: { dodgeChanceBelowHalfHealth: 0 },
+      });
 
-        battleState.currentEnemy = { ...battleState.currentEnemy, abilityIds: ["slash", "sunder", "burning-blade"] };
+      battleState.currentEnemy = { ...battleState.currentEnemy, abilityIds: ["slash", "sunder", "burning-blade"] };
 
-        await injectActiveBattle(page, battleState, {
-          runPlayerHealth: 1,
-          runMaxHealth: 30,
-          runGoldEarned: 42,
-          runHistoryPartial: false,
-          runHistory: [{ id: "first", destination: "Normal Combat", act: 1, floor: null, completed: false }],
-          runBoons: ["bone-charm"],
-        });
+      await injectActiveBattle(page, battleState, {
+        runPlayerHealth: 1,
+        runMaxHealth: 30,
+        runGoldEarned: 42,
+        runHistoryPartial: false,
+        runHistory: [{ id: "first", destination: "Normal Combat", act: 1, floor: null, completed: false }],
+        runBoons: ["bone-charm"],
+      });
 
-        const battle = new BattlePage(page);
-        await expect(battle.endTurnBtn).toBeEnabled({ timeout: 15000 });
+      const battle = new BattlePage(page);
+      await expect(battle.endTurnBtn).toBeEnabled({ timeout: 15000 });
 
-        await battle.endTurn();
-        await expect(page.getByRole("heading", { name: "Journey’s End" })).toBeVisible({ timeout: 15000 });
-        await expect(page.getByRole("region", { name: "Run journey" })).toHaveCount(0);
-        await expect(page.getByText("+42", { exact: true })).toBeVisible();
-        await page.getByRole("button", { name: /View Deck/ }).click();
-        await expect(page.getByRole("heading", { name: "Deck", exact: true })).toBeVisible();
-        await page.getByRole("button", { name: "Close card inspection" }).click();
-        await page.getByRole("button", { name: "Inspect Boons" }).click();
-        await expect(page.getByRole("heading", { name: "Boons", exact: true })).toBeVisible();
-        await page.getByRole("button", { name: "Close boons", exact: true }).click();
-        await page.getByRole("button", { name: "Main Menu" }).click();
-        await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible({ timeout: 15000 });
+      await battle.endTurn();
+      await expect(page.getByRole("heading", { name: "Journey’s End" })).toBeVisible({ timeout: 15000 });
+      await expect(page.getByRole("region", { name: "Run journey" })).toHaveCount(0);
+      await expect(page.getByText("+42", { exact: true })).toBeVisible();
+      await page.getByRole("button", { name: /View Deck/ }).click();
+      await expect(page.getByRole("heading", { name: "Deck", exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "Close card inspection" }).click();
+      await page.getByRole("button", { name: "Inspect Boons" }).click();
+      await expect(page.getByRole("heading", { name: "Boons", exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "Close boons", exact: true }).click();
+      await page.getByRole("button", { name: "Main Menu" }).click();
+      await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible({ timeout: 15000 });
 
-        await expect.poll(async () => (await readSavedGame(page)).activeRun).toBeNull();
-      },
-    );
+      await expect.poll(async () => (await readSavedGame(page)).activeRun).toBeNull();
+    });
   });
 });

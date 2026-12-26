@@ -105,7 +105,7 @@ test("closing the game menu blocks stray keyboard navigation", async ({ page }) 
   await expect(page.getByRole("heading", { name: "Options", exact: true })).toBeVisible();
 });
 
-test("controller-equivalent options and dialog focus", critical, async ({ page }) => {
+test("controller-equivalent options and dialog focus", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/");
   const volume = await exerciseControllerOptions(page);

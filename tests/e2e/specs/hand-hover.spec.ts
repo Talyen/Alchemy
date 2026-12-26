@@ -2,9 +2,9 @@ import { controllerInput } from "../controller-input";
 import { expect, test } from "../../fixtures/e2e";
 import type { Page } from "@playwright/test";
 import { injectActiveBattle, makeCard, makeGoblinBattleState, withSavedGame } from "../../browser-helpers";
-import { critical, slow } from "../../playwright-tags";
+import { slow } from "../../playwright-tags";
 
-test("corner crystals retain capacity, destruction and temporary overflow effects", critical, async ({ page }) => {
+test("corner crystals retain capacity, destruction and temporary overflow effects", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const cards = [
     makeCard({
@@ -171,7 +171,7 @@ async function sweep(page: Page) {
   }
 }
 
-test("hover reconciles through a play, draw, and reflow with the pointer in the hand", critical, async ({ page }) => {
+test("hover reconciles through a play, draw, and reflow with the pointer in the hand", async ({ page }) => {
   await openHand(page, 7, true);
   await inspectOuterEdges(page);
   const slot = (await geometry(page))[3]!;

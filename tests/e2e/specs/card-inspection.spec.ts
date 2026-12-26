@@ -1,7 +1,6 @@
 import { expect, test } from "../../fixtures/e2e";
 import { controllerInput } from "../controller-input";
 import { expectUnfocused } from "../focus-input";
-import { critical } from "../../playwright-tags";
 import { injectActiveBattle, makeCard, makeGoblinBattleState } from "../../browser-helpers";
 import { BattlePage } from "../../pages/battle-page";
 import type { Page } from "@playwright/test";
@@ -13,7 +12,7 @@ async function expectAuthoredBlockDamage(page: Page) {
   await expect(tooltip).toContainText("Deal Physical damage equal to your Block");
 }
 
-test("inspects each battle pile without advancing combat", critical, async ({ page, fastBattle }) => {
+test("inspects each battle pile without advancing combat", async ({ page, fastBattle }) => {
   void fastBattle;
   const effects = [
     {

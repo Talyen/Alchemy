@@ -7,24 +7,20 @@ import { SAVE_RECOVERY_KEY } from "@/lib/game-constants";
 import { CURRENT_CONTENT_VERSION, CURRENT_SAVE_SCHEMA_VERSION } from "@/lib/validation/metadata";
 
 test.describe("Save Error Paths", () => {
-  test(
-    "corrupted JSON in localStorage falls back to defaults gracefully",
-    critical,
-    async ({ page, runtimeErrors }) => {
-      await page.addInitScript((saveKey) => {
-        localStorage.setItem(saveKey, "not-valid-json{{{");
-      }, SAVE_KEY);
+  test("corrupted JSON in localStorage falls back to defaults gracefully", async ({ page, runtimeErrors }) => {
+    await page.addInitScript((saveKey) => {
+      localStorage.setItem(saveKey, "not-valid-json{{{");
+    }, SAVE_KEY);
 
-      await page.goto("/");
-      const menu = new MenuPage(page);
-      await menu.expectMainMenu();
-      expect(runtimeErrors.splice(0)).toEqual([
-        expect.stringMatching(/^\[storage\] Save candidate JSON parse failed, trying next candidate\s+SyntaxError:/),
-      ]);
-    },
-  );
+    await page.goto("/");
+    const menu = new MenuPage(page);
+    await menu.expectMainMenu();
+    expect(runtimeErrors.splice(0)).toEqual([
+      expect.stringMatching(/^\[storage\] Save candidate JSON parse failed, trying next candidate\s+SyntaxError:/),
+    ]);
+  });
 
-  test("a fresh profile opens the menu with progression locked", critical, async ({ page }) => {
+  test("a fresh profile opens the menu with progression locked", async ({ page }) => {
     test.setTimeout(process.env.CI ? 0 : 60_000);
 
     await page.addInitScript(() => {

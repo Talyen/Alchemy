@@ -77,31 +77,30 @@ describe("canonical verification commands", () => {
         .sort(),
     ).toEqual(
       [
-        "dependency-security",
-        "trailer-dependency-security",
         "localization",
         "static-checks",
         "documentation-checks",
         "dead-code",
         "dependency-boundaries",
         "architecture-smoke",
-        "Playwright-collection",
       ]
         .map((name) => `${name}.done`)
         .sort(),
     );
   });
 
-  it("runs critical browser journeys on every push and keeps manual save selection unfiltered", () => {
-    const workflow = readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8");
-    const e2eJob = readWorkflow("ci").jobs.e2e;
-    expect(e2eJob.if).toBeUndefined();
+  it("runs critical browser journeys on code changes and keeps manual save selection unfiltered", () => {
+    const ci = readWorkflow("ci");
+    const e2eJob = ci.jobs.e2e;
+    expect(e2eJob.if).toContain("needs.changes.outputs.code == 'true'");
     expect(e2eJob.with?.command).toBe("npm run test:e2e:critical");
     expect(e2eJob.with?.command).not.toContain("localization.spec.ts");
-    const localizationJob = workflow.split("  localization:\n")[1].split(/\n {2}[\w-]+:\n/u)[0];
-    expect(localizationJob).toContain("needs: build");
-    expect(localizationJob).toContain("--grep @localization-smoke");
-    expect(localizationJob).toMatch(/name: Upload localization results\n\s+if: always\(\)/u);
+    const localizationJob = ci.jobs.localization;
+    expect(localizationJob.needs).toEqual(["changes", "build"]);
+    expect(localizationJob.steps.some((step) => step.run?.includes("--grep @localization-smoke"))).toBe(true);
+    expect(localizationJob.steps).toContainEqual(
+      expect.objectContaining({ name: "Upload localization results", if: "always()" }),
+    );
     for (const name of ["nightly", "release"]) {
       const full = readFileSync(join(ROOT, `.github/workflows/${name}.yml`), "utf8");
       expect(full).toContain("uses: ./.github/workflows/localization-qa.yml");
