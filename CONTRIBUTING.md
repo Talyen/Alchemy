@@ -42,7 +42,7 @@ Local verification, including broad units, compilation, builds, browser and Elec
 Run the task gate before handoff. Protected integration verifies the combined result
 outside the lock and revalidates the pinned commits under the lock; if main changes,
 it incorporates and checks again. Pre-push uses the same lightweight gate and
-requires a clean checkout. Finish requested push and CI follow-up before completion.
+requires a clean checkout. Finish the push and CI follow-up described in [Shipping](./AGENTS.md#shipping) before completion.
 
 For visible changes, [visual review](./Docs/UI_VISUAL_REVIEW.md) requires rendered
 comparison and affected interactions. Finalize text in the task worktree, then

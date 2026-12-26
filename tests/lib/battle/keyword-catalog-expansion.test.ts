@@ -117,6 +117,8 @@ describe("keyword catalog expansion", () => {
     });
     const wished = applyWishEffect(state, undefined, 1, []);
     expect(wished.flags.nextCardCostReduction).toBe(1);
+    const alreadyDiscounted = withBattleState(state, { flags: { nextCardCostReduction: 2 } });
+    expect(applyWishEffect(alreadyDiscounted, undefined, 1, []).flags.nextCardCostReduction).toBe(3);
     expect(wished.enemyHealth).toBeLessThan(30);
     const occupied = applyWishEffect({ ...state, hand: [makeTestCard()] }, undefined, 1, []);
     expect(occupied.flags.nextCardCostReduction).toBe(0);

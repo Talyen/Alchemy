@@ -13,6 +13,7 @@ export const LABYRINTH_MODIFIER_CONFIG = {
   fortressArmor: 12,
   shieldedArrivalBlock: 6,
   whitehotForge: 1,
+  whiteHeatOpeningForge: 2,
   attackBlockRemoval: 2,
   hiddenPurseGold: 15,
   trinketPriceMultiplier: 0.75,

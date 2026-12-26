@@ -49,7 +49,7 @@ export function createEnemyAbilityContext(state: BattleState, damaging: boolean)
   return {
     attackReduction: damaging
       ? state.flags.enemyAttackDamageReduction +
-        (state.enemyHealth < state.enemyMaxHealth / 2 && hasEnemyTrait(state, "cowardly") ? 1 : 0)
+        (state.enemyHealth < state.enemyMaxHealth / HALF_DIVISOR && hasEnemyTrait(state, "cowardly") ? 1 : 0)
       : 0,
     brawlerPenalty: damaging && state.flags.enemyBrawlerDamagePenalty,
     brawlerPenaltySpent: false,

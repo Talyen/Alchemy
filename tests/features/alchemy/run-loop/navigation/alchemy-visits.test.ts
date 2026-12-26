@@ -8,6 +8,8 @@ import {
   setRunProgress,
   setRunSession,
 } from "../../../../helpers/run-domain-store-test";
+import { readGameplayState } from "@/features/alchemy/shared/stores/session/gameplay-state-reads";
+import { RUN_SCREEN_SELECTORS } from "@/features/alchemy/shared/stores/session/run-screen-data";
 import { readBattle } from "@/features/alchemy/shared/stores/session/run-reads";
 import { patchBattleState } from "../../../../fixtures/battle";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -129,6 +131,21 @@ describe("alchemy visit transactions and resume", () => {
     initializeAlchemyVisit("campfire", defaultGameSession);
     expect(brewAtCampfire({ kind: "new", offerIndex: 0 }, defaultGameSession)).not.toBeNull();
     expect(readActiveRun(defaultGameSession).runPlayerHealth).toBe(14);
+  });
+
+  it.each([
+    [["camp-kettle"], 17],
+    [[], 10],
+  ])("adds the Culinary Arts bonus only to existing Brew healing (Boons %j)", (runBoons, healed) => {
+    mutateGameplayForTest((draft) => {
+      draft.runProfile.effects.homesteadHealing = 3;
+    });
+    setRunProgress({ runBoons, runDeck: [cardById.slash!, cardById["health-potion"]!] });
+    initializeAlchemyVisit("campfire", defaultGameSession);
+    const { brewHealing } = RUN_SCREEN_SELECTORS.campfire(readGameplayState(defaultGameSession));
+    expect(brewAtCampfire({ kind: "new", offerIndex: 0 }, defaultGameSession)).not.toBeNull();
+    expect(readActiveRun(defaultGameSession).runPlayerHealth).toBe(healed);
+    expect(brewHealing).toBe(healed - 10);
   });
 
   it("Herbal Hearth draws its Potion from the events stream, leaving rewards untouched", () => {

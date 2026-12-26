@@ -29,7 +29,8 @@ payment on an otherwise affordable play. It rolls only on a committed
 positive-Mana-cost play, preserves unused cost discounts on success, and never
 refunds Mana or previews a random free cost. A waived payment also spends no
 Block through Winter’s Credit. Unaffordable attempts cannot roll.
-Culinary adds flat healing to existing positive healing, including campfire rest;
+Culinary adds flat healing to existing positive healing, including campfire Rest
+and Camp Kettle’s Brew healing;
 Mycology adds flat Leech healing without granting Leech. Alchemy Lab adds flat
 Potion damage/healing, without increasing draw counts or Mana restoration.
 Shop removal and Potion mixing apply Homestead discounts in both the price and transaction.

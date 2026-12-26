@@ -8,7 +8,19 @@ import { temporaryDirectories } from "../helpers/script-fixtures";
 
 vi.mock("vite", async (importOriginal) => {
   const actual = await importOriginal<typeof import("vite")>();
-  return { ...actual, preview: vi.fn(actual.preview) };
+  // Vite probes for a free port, releases it, then binds it. Another test worker
+  // can claim it in between, so only requests for any free port try again.
+  const previewOnFreePort: typeof actual.preview = async (config) => {
+    for (let attemptsLeft = 4; ; attemptsLeft--) {
+      try {
+        return await actual.preview(config);
+      } catch (error) {
+        const lostPort = config?.preview?.port === 0 && String(error).includes("already in use");
+        if (!lostPort || attemptsLeft === 0) throw error;
+      }
+    }
+  };
+  return { ...actual, preview: vi.fn(previewOnFreePort) };
 });
 import { smokePreview, verifyBuildResources } from "../../scripts/smoke-preview.mjs";
 

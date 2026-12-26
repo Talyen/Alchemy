@@ -44,7 +44,11 @@ export function brewAtCampfire(operation: BrewOperation, gameSession: GameSessio
         discoverCardIds(draft, [MIXED_POTION_CARD_ID]);
       } else return rejectCommand("Alchemy action is unavailable", null);
       const run = draft.run.activeRun;
-      const healing = getCampfireBrewHealing(run.runBoons, draft.gear.equippedTrinkets[run.characterId]);
+      const healing = getCampfireBrewHealing(
+        run.runBoons,
+        draft.gear.equippedTrinkets[run.characterId],
+        draft.runProfile.effects.homesteadHealing,
+      );
       if (healing > 0) setRunPlayerHealth(draft, (health) => Math.min(run.runMaxHealth, health + healing));
       setAlchemyVisit(draft, "campfire", { ...visit, result, completed: true });
       return acceptCommand(result);
