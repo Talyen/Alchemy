@@ -16,15 +16,17 @@ export const APPLICATION_SESSION_ADAPTERS = Object.freeze([
   "src/features/alchemy/shared/stores/react/use-run-screen-data.ts",
 ]);
 
-function isGameSessionType(type, names) {
+const OWNED_SESSION_TYPES = new Set(["GameSession", "BattlePresentationStore"]);
+
+function isOwnedSessionType(type, names) {
   if (!type) return false;
   if (type.type === "TSTypeReference") {
     return type.typeName.type === "Identifier"
       ? names.has(type.typeName.name)
-      : type.typeName.right.name === "GameSession";
+      : OWNED_SESSION_TYPES.has(type.typeName.right.name);
   }
-  if (type.type === "TSImportType") return type.qualifier?.name === "GameSession";
-  if (type.type === "TSUnionType") return type.types.some((entry) => isGameSessionType(entry, names));
+  if (type.type === "TSImportType") return OWNED_SESSION_TYPES.has(type.qualifier?.name);
+  if (type.type === "TSUnionType") return type.types.some((entry) => isOwnedSessionType(entry, names));
   return false;
 }
 
@@ -35,18 +37,19 @@ export const sessionOwnership = {
     messages: {
       application:
         "Application singletons belong to shipping adapters. Pass a bound session capability or presentation store explicitly.",
-      required: "GameSession parameters must be required and have no fallback. Bind the session at composition.",
+      required:
+        "GameSession and BattlePresentationStore parameters must be required and have no fallback. Bind them at composition.",
     },
   },
   create(context) {
     const file = path.relative(context.cwd, context.filename).replaceAll("\\", "/");
     const applicationAdapter = APPLICATION_SESSION_ADAPTERS.includes(file);
-    const names = new Set(["GameSession"]);
+    const names = new Set(OWNED_SESSION_TYPES);
     function checkParameters(node) {
       for (const parameter of node.params ?? []) {
         const binding = parameter.type === "AssignmentPattern" ? parameter.left : parameter;
         if (
-          isGameSessionType(binding.typeAnnotation?.typeAnnotation, names) &&
+          isOwnedSessionType(binding.typeAnnotation?.typeAnnotation, names) &&
           (binding.optional || parameter.type === "AssignmentPattern")
         ) {
           context.report({ node: parameter, messageId: "required" });
@@ -65,7 +68,7 @@ export const sessionOwnership = {
       ImportDeclaration(node) {
         checkImport(node);
         for (const specifier of node.specifiers) {
-          if (specifier.type === "ImportSpecifier" && specifier.imported.name === "GameSession")
+          if (specifier.type === "ImportSpecifier" && OWNED_SESSION_TYPES.has(specifier.imported.name))
             names.add(specifier.local.name);
         }
       },

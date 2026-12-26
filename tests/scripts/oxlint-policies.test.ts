@@ -572,3 +572,75 @@ it("isolates Node-only playthrough and balance tooling from shipping application
     { filePath: "src/app/playthrough/career-evidence.ts", code, lines: [] },
   ]);
 });
+
+it("keeps placeholderRng and SaveDataSchema confined to their sanctioned owners", () => {
+  checkPolicy("no-restricted-imports", [
+    {
+      filePath: "src/lib/battle/card-play.ts",
+      code: 'import { placeholderRng } from "@/lib/rng";',
+      lines: [1],
+    },
+    {
+      filePath: "src/lib/battle/battle-setup-defaults.ts",
+      code: 'import { placeholderRng } from "@/lib/rng";',
+      lines: [],
+    },
+    {
+      filePath: "src/features/alchemy/run-loop/run/run-flow.ts",
+      code: 'import { SaveDataSchema } from "@/lib/validation";',
+      lines: [1],
+    },
+    {
+      filePath: "src/features/alchemy/shared/storage/save-candidates.ts",
+      code: 'import { SaveDataSchema } from "@/lib/validation";',
+      lines: [],
+    },
+  ]);
+});
+
+it("bans wall-clock APIs in store commands and requires BattlePresentationStore parameters", () => {
+  checkPaths(
+    "alchemy/no-gameplay-clock",
+    ["src/features/alchemy/shared/stores/commands/battle-commands.ts"],
+    ["const now = Date.now();", "const perf = performance.now();"].join("\n"),
+    [1, 2],
+  );
+  checkPaths(
+    "alchemy/session-ownership",
+    ["src/features/alchemy/run-loop/battle/use-battle-playback.ts"],
+    [
+      'import type { BattlePresentationStore } from "./battle-presentation-store";',
+      "function optional(store?: BattlePresentationStore) {}",
+      "const fallback = (store: BattlePresentationStore = other) => {};",
+      "function required(store: BattlePresentationStore) {}",
+    ].join("\n"),
+    [2, 3],
+  );
+});
+
+it("enforces UI presentation, audio, DPR, and explicit locale syntax policies", () => {
+  checkPolicy("alchemy/restricted-syntax", [
+    {
+      filePath: "src/features/alchemy/meta/screens/menu-screen.tsx",
+      code: [
+        "const a = <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} />;",
+        "const b = new Audio('/sound.mp3');",
+        "const c = <audio src='/sound.mp3' />;",
+        "const d = window.devicePixelRatio;",
+        "const e = formatLargeAmount(100);",
+        "const f = (100).toLocaleString();",
+      ].join("\n"),
+      lines: [1, 1, 2, 3, 4, 5, 6],
+    },
+    {
+      filePath: "src/lib/audio/sfx.ts",
+      code: "const a = new Audio('/sound.mp3');",
+      lines: [],
+    },
+    {
+      filePath: "src/lib/animation/canvas-lifecycle.ts",
+      code: "const dpr = window.devicePixelRatio;",
+      lines: [],
+    },
+  ]);
+});

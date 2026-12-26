@@ -114,6 +114,27 @@ export default {
       from: { pathNot: "^src/(lib/balance|app/playthrough)/" },
       to: { path: "^src/lib/balance/" },
     },
+    {
+      name: "keyword-plasma-webgl-is-internal",
+      severity: "error",
+      comment: "Plasma uses keyword-plasma.ts as its single WebGL entry point.",
+      from: { pathNot: "^src/lib/animation/keyword-plasma\\.ts$" },
+      to: { path: "^src/lib/animation/keyword-plasma-webgl\\.ts$" },
+    },
+    {
+      name: "text-animate-reserved-for-mystery",
+      severity: "error",
+      comment: "TextAnimate is reserved for mystery narrative; ScreenDescription stays static.",
+      from: { pathNot: "^src/features/alchemy/run-loop/screens/mystery/" },
+      to: { path: "^src/components/ui/text-animate\\.tsx$" },
+    },
+    {
+      name: "persistence-codecs-no-storage",
+      severity: "error",
+      comment: "Persistence codecs must not import shared/storage transport.",
+      from: { path: "^src/features/alchemy/shared/stores/persistence/" },
+      to: { path: "^src/features/alchemy/shared/storage/" },
+    },
   ].map((rule) => ({
     ...rule,
     // SWC retains erased type edges. Keep this graph gate on runtime dependencies;

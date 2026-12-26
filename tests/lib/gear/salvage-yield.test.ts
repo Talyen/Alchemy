@@ -11,6 +11,7 @@ it("salvages every base into materials, with no food and no lost payout from Ast
         `${item.id}/${rarity}`,
       ).toBe(true);
       expect(materials.food, `${item.id}/${rarity}`).toBe(0);
+      expect(materials.herbs, `${item.id}/${rarity}`).toBe(0);
     }
     for (const material of MATERIAL_IDS) {
       expect(item.salvageByRarity.basic[material], `${item.id}/${material}`).toBeGreaterThanOrEqual(0);

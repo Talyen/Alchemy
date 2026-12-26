@@ -60,7 +60,7 @@ describe("Progress", () => {
   it("never lets fillStyle override the value-driven width", () => {
     // A JS caller bypassing types could still pass width; value must win.
     const sneakyFill = { backgroundColor: "red", width: "99%" };
-    const { container } = render(<Progress value={30} fillStyle={sneakyFill as never} />);
+    const { container } = render(<Progress value={30} aria-label="Health" fillStyle={sneakyFill as never} />);
     expect(getFill(container).style.width).toBe("30%");
     expect(getFill(container).style.backgroundColor).toBe("red");
   });

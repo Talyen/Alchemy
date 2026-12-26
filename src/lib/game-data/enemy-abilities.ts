@@ -2,35 +2,52 @@ import { cardById } from "./cards/library/cards";
 import { isDeeplyFrozenData } from "@/lib/immutable-data";
 import type { BattleCard, BattleCardEffect, BestiaryEntry } from "./types";
 
-// The runtime allowlist also defines the enemy damage contract, so accepting
-// a hero field cannot silently leave the enemy resolver's type behind.
-const ENEMY_DAMAGE_FIELDS = [
-  "kind",
-  "damageType",
-  "damageTypePool",
-  "amount",
-  "lifesteal",
-  "doubleIfEnemyBleeding",
-  "bonusIfTargetBleeding",
-  "equalToBlock",
-  "equalToBlockPercent",
-  "spendBlock",
-  "forgeBonusPercent",
-  "ignoreArmor",
-  "ignoreBlock",
-  "damageTypeIfTargetFrozen",
-  "amountIfTargetFrozen",
-] as const satisfies ReadonlyArray<keyof Extract<BattleCardEffect, { kind: "damage" }>>;
+type DamageEffect = Extract<BattleCardEffect, { kind: "damage" }>;
+type DamageEffectField = keyof DamageEffect;
+
+// Exhaustive triage of every hero `damage` field for enemy abilities.
+// Adding a field to hero `damage` forces an explicit true/false decision here,
+// keeping both the runtime allowlist and EnemyAbilityDamageEffect in sync.
+const ENEMY_DAMAGE_FIELD_TRIAGE = {
+  kind: true,
+  damageType: true,
+  damageTypePool: true,
+  amount: true,
+  lifesteal: true,
+  doubleIfEnemyBleeding: true,
+  bonusIfTargetBleeding: true,
+  equalToBlock: true,
+  equalToBlockPercent: true,
+  spendBlock: true,
+  forgeBonusPercent: true,
+  ignoreArmor: true,
+  ignoreBlock: true,
+  damageTypeIfTargetFrozen: true,
+  amountIfTargetFrozen: true,
+  equalToArmor: false,
+  doubleIfEnemyBurning: false,
+  reduceNextHitOnContact: false,
+  goldOnKill: false,
+  damageFromThornsPaid: false,
+  tripleIfEnemyNotBurning: false,
+  detonateAllBurn: false,
+  detonateAllBleed: false,
+} as const satisfies Record<DamageEffectField, boolean>;
+
+type EnemyDamageField = {
+  [K in DamageEffectField]: (typeof ENEMY_DAMAGE_FIELD_TRIAGE)[K] extends true ? K : never;
+}[DamageEffectField];
+
+const ENEMY_DAMAGE_FIELDS: readonly EnemyDamageField[] = (
+  Object.keys(ENEMY_DAMAGE_FIELD_TRIAGE) as DamageEffectField[]
+).filter((field): field is EnemyDamageField => ENEMY_DAMAGE_FIELD_TRIAGE[field]);
 const PLAYER_STATUS_FIELDS = ["kind", "status", "amount"];
 const AMOUNT_FIELDS = ["kind", "amount"];
 const REMOVE_ARMOR_FIELDS = ["kind", "amount", "removeAll", "halve"];
 const MULTIPLY_STATUS_FIELDS = ["kind", "status", "factor"];
 const ENEMY_PLAYER_STATUSES = ["block", "armor", "forge", "thorns"];
 
-export type EnemyAbilityDamageEffect = Pick<
-  Extract<BattleCardEffect, { kind: "damage" }>,
-  (typeof ENEMY_DAMAGE_FIELDS)[number]
->;
+export type EnemyAbilityDamageEffect = Pick<DamageEffect, EnemyDamageField>;
 
 export type EnemyAbilityEffect =
   | EnemyAbilityDamageEffect

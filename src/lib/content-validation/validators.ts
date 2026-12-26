@@ -1,6 +1,7 @@
 import {
   keywordDefinitions,
   harmfulPlayerStatusIds,
+  beneficialPlayerStatusIds,
   PLAYER_STATUS_DISPLAY_ORDER,
   ENEMY_STATUS_DISPLAY_ORDER,
   talentPool,
@@ -44,6 +45,32 @@ export function validateKeywordsAndStatuses(collector: Collector): void {
   for (const status of harmfulPlayerStatusIds) {
     if (!ENEMY_STATUS_IDS_LIST.includes(status))
       collector.error("statuses", status, "Harmful player status is not a known harmful status id");
+  }
+  const harmfulSet = new Set(harmfulPlayerStatusIds);
+  const beneficialSet = new Set(beneficialPlayerStatusIds);
+  for (const status of harmfulSet) {
+    if (beneficialSet.has(status))
+      collector.error("statuses", status, "Player status cannot be both harmful and beneficial");
+  }
+  const classifiedPlayerStatuses = new Set([...harmfulSet, ...beneficialSet]);
+  const playerDisplaySet = new Set(PLAYER_STATUS_DISPLAY_ORDER);
+  for (const status of classifiedPlayerStatuses) {
+    if (!playerDisplaySet.has(status))
+      collector.error("statuses", status, "Classified player status is missing from PLAYER_STATUS_DISPLAY_ORDER");
+  }
+  for (const status of playerDisplaySet) {
+    if (!classifiedPlayerStatuses.has(status))
+      collector.error("statuses", status, "Player display-order status is not classified as harmful or beneficial");
+  }
+  const enemyDisplaySet = new Set<string>(ENEMY_STATUS_DISPLAY_ORDER);
+  const enemyIdSet = new Set<string>(ENEMY_STATUS_IDS_LIST);
+  for (const status of enemyIdSet) {
+    if (!enemyDisplaySet.has(status))
+      collector.error("statuses", status, "Enemy status is missing from ENEMY_STATUS_DISPLAY_ORDER");
+  }
+  for (const status of enemyDisplaySet) {
+    if (!enemyIdSet.has(status))
+      collector.error("statuses", status, "Enemy display-order status is not in ENEMY_STATUS_IDS_LIST");
   }
   checkDuplicateDisplayOrder(collector);
 }

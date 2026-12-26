@@ -947,7 +947,7 @@
   padding: 0.1em 0.25em;
   border-radius: 0.3em;
   background: hsl(30 8% 6%);
-  color: #f3e4ca;
+  color: var(--color-gold-pale);
   font-size: clamp(calc(0.6 * var(--content-rem, 1rem)), 42cqw, calc(0.8 * var(--content-rem, 1rem)));
   font-weight: 600;
   white-space: nowrap;

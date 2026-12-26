@@ -3,7 +3,7 @@ import { type CSSProperties, type HTMLAttributes, type Ref } from "react";
 import { clamp } from "@/lib/math";
 import { cn } from "@/lib/utils";
 
-interface ProgressProps extends HTMLAttributes<HTMLDivElement> {
+interface ProgressBaseProps extends HTMLAttributes<HTMLDivElement> {
   value?: number;
   size?: "sm" | "md";
   color?: string;
@@ -14,6 +14,12 @@ interface ProgressProps extends HTMLAttributes<HTMLDivElement> {
   fillStyle?: Omit<CSSProperties, "width">;
   ref?: Ref<HTMLDivElement>;
 }
+
+type ProgressAccessibleName =
+  | { "aria-label": string; "aria-labelledby"?: string }
+  | { "aria-labelledby": string; "aria-label"?: string };
+
+type ProgressProps = ProgressBaseProps & ProgressAccessibleName;
 
 // Callers must provide an accessible name (aria-label/aria-labelledby):
 // a bare progressbar has no text content for assistive tech to announce.

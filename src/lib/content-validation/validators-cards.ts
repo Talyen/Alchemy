@@ -33,8 +33,24 @@ export function validateCards(collector: Collector, cards: readonly BattleCard[]
   for (const card of cards) {
     for (const issue of validateCardDescriptionParity(card)) collector.issues.push(issue);
     visitBattleCardEffects(card.effects, (effect) => {
-      if (effect.kind === "summon-companion" && !companionIds.has(effect.companionId)) {
-        collector.error("cards", card.id, `References unknown companion: ${effect.companionId}`);
+      if (effect.kind === "summon-companion") {
+        if (!companionIds.has(effect.companionId)) {
+          collector.error("cards", card.id, `References unknown companion: ${effect.companionId}`);
+        }
+        if (card.consume) {
+          collector.error(
+            "cards",
+            card.id,
+            "Summon cards must omit consume because summoning already removes the card for the battle",
+          );
+        }
+      }
+      if (
+        (effect.kind === "remove-enemy-armor" || effect.kind === "remove-harmful-status") &&
+        effect.removeAll &&
+        effect.amount !== undefined
+      ) {
+        collector.error("cards", card.id, `${effect.kind} with removeAll: true must omit amount`);
       }
     });
     validateCardOffers(card, offerableIds, collector);

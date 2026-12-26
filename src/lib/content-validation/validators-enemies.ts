@@ -22,9 +22,22 @@ export function validateEnemies(collector: Collector): void {
     }
   }
 
+  const seenTraitRefs = new Map<object, string>();
   for (const enemy of enemyBestiary) {
     for (const id of enemy.abilityIds) {
       if (!findEnemyAbilityCard(id)) collector.error("enemies", enemy.id, `Unsupported enemy ability: ${id}`);
+    }
+    for (const trait of enemy.traits) {
+      const priorOwner = seenTraitRefs.get(trait);
+      if (priorOwner) {
+        collector.error(
+          "enemies",
+          enemy.id,
+          `Shares trait object reference (${trait.id}) with ${priorOwner}; copy shared traits so localization enumerates each enemy separately`,
+        );
+      } else {
+        seenTraitRefs.set(trait, enemy.id);
+      }
     }
     for (const issue of validateEnemyTraitDescriptionParity(enemy)) collector.issues.push(issue);
   }

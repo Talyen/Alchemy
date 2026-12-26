@@ -427,5 +427,10 @@ export async function extractMessages() {
     else canonical.set(message.text, id);
   }
   pruneLiteralAliases(sorted, discovered);
+  for (const [id, message] of Object.entries(sorted)) {
+    if (message.text.includes("\u2014")) {
+      issues.push(`${id}: player-facing English message contains em dash (—); rewrite without —`);
+    }
+  }
   return { messages: sorted, issues };
 }

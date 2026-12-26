@@ -58,6 +58,7 @@ interface ButtonProps extends ComponentProps<"button">, VariantProps<typeof butt
 
 function Button({ className, wrapperClassName, variant, size, type = "button", ref, ...props }: ButtonProps) {
   const classes = cn(buttonVariants({ variant, size }), className);
+  // oxlint-disable-next-line react/button-has-type -- Button defaults type to "button" and forwards caller overrides.
   const button = <button type={type} className={classes} ref={ref} {...props} />;
   return wrapperClassName ? <span className={cn("inline-flex", wrapperClassName)}>{button}</span> : button;
 }

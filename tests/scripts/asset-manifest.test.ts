@@ -82,8 +82,17 @@ describe("asset manifest", () => {
       (name) => `resource-${name}.webp`,
     );
     const piles = ["draw-pile.webp", "discard-pile.webp", "card-back.webp"];
+    const craftingCurrencies = [
+      "crafting-ascension-seal.webp",
+      "crafting-discordant-dice.webp",
+      "crafting-severance-maw.webp",
+      "crafting-smiths-whetstone.webp",
+      "crafting-sprig-of-growth.webp",
+      "crafting-voidstone.webp",
+    ];
     const families = [
       { targets: resources, preset: ART_PRESETS.resource },
+      { targets: craftingCurrencies, preset: ART_PRESETS.crafting },
       { targets: piles, preset: { ...ART_PRESETS.card, quality: ART_PRESETS.boon.quality } },
       { targets: ["mana-dock-full.webp", "mana-dock-empty.webp"], preset: ART_PRESETS.manaDockCrystal },
       { targets: ["mana-dock-frame.webp"], preset: ART_PRESETS.manaDock },

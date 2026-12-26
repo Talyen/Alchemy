@@ -347,6 +347,7 @@ export default defineConfig({
         "src/lib/homestead/**/*.{ts,tsx}",
         "src/lib/loot/**/*.{ts,tsx}",
         "src/lib/alchemist/**/*.{ts,tsx}",
+        "src/features/alchemy/shared/stores/commands/**/*.{ts,tsx}",
       ],
       rules: {
         "alchemy/no-gameplay-clock": "error",
@@ -458,6 +459,7 @@ export default defineConfig({
     {
       files: ["src/**/*.tsx", "src/**/*.jsx"],
       rules: {
+        "react/button-has-type": "error",
         "jsx-a11y/alt-text": "error",
         "jsx-a11y/aria-props": "error",
         "jsx-a11y/aria-role": [
@@ -619,6 +621,19 @@ export default defineConfig({
       },
       rules: {
         "typescript/no-require-imports": "off",
+      },
+    },
+    {
+      files: ["performance/**/*.{ts,tsx}"],
+      rules: {
+        "no-restricted-properties": [
+          "error",
+          {
+            object: "performance",
+            property: "memory",
+            message: "Use CDP heap metrics instead of non-standard performance.memory in performance tooling.",
+          },
+        ],
       },
     },
     ...SYNTAX_CONFIGS,

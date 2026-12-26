@@ -7,6 +7,7 @@ export type ContentValidationArea =
   | "encounter-traits"
   | "enemies"
   | "gear"
+  | "homestead"
   | "keywords"
   | "rewards"
   | "statuses"

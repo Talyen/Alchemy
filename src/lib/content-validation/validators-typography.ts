@@ -8,6 +8,7 @@ import {
   keywordDefinitions,
 } from "@/lib/game-data";
 import { gearAffixList, gearDefinitionList } from "@/lib/gear";
+import { buildings, farmPlots, researchUpgrades } from "@/lib/homestead/data";
 import { mysteryPool } from "@/lib/mystery/pool";
 import { ENCOUNTER_TRAITS } from "../content-systems/encounter-traits";
 import type { Collector } from "./utils";
@@ -93,7 +94,19 @@ export function validateTypography(collector: Collector): void {
   }
 
   for (const talent of talentPool) {
+    if (talent.name) check("talents", talent.id, "Talent name", talent.name, true);
     check("talents", talent.id, "Talent description", talent.description);
+  }
+
+  for (const upgrade of [...buildings, ...farmPlots, ...researchUpgrades]) {
+    check("homestead", upgrade.id, "Homestead upgrade title", upgrade.title, true);
+    for (const [tierIndex, tier] of upgrade.tiers.entries()) {
+      const tierId = `${upgrade.id}#${tierIndex + 1}`;
+      check("homestead", tierId, "Homestead benefit description", tier.benefitDescription);
+      if (tier.nonCombatBenefitDescription) {
+        check("homestead", tierId, "Homestead non-combat benefit description", tier.nonCombatBenefitDescription);
+      }
+    }
   }
 
   for (const [id, definition] of Object.entries(keywordDefinitions)) {
@@ -109,6 +122,7 @@ export function validateTypography(collector: Collector): void {
     check("encounter-traits", id, "Encounter trait enemy description", trait.enemyTrait.description);
   }
   for (const affix of gearAffixList) {
-    checkNoPeriod(collector, "gear", affix.id, "Gear affix description", affix.descriptionTemplate);
+    check("gear", affix.id, "Gear affix name", affix.name, true);
+    check("gear", affix.id, "Gear affix description", affix.descriptionTemplate);
   }
 }

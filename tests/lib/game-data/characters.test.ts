@@ -10,6 +10,9 @@ describe("starting decks", () => {
       for (const card of deck) {
         expect(card, id).toEqual(cardById[card.id]);
       }
+      const expectedKeywordCount = id === "wildcard" ? 0 : 3;
+      expect(hero.keywords, `${id} keyword count`).toHaveLength(expectedKeywordCount);
+      expect(new Set(hero.keywords).size, `${id} unique keywords`).toBe(expectedKeywordCount);
       const deckKeywords = new Set(deck.flatMap(getCardKeywords));
       expect(
         hero.keywords.filter((keyword) => !deckKeywords.has(keyword)),

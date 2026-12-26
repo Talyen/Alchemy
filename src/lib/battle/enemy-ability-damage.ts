@@ -10,7 +10,7 @@ import {
   GIANT_SNAKE_EXTRA_BLOCK_STRIP,
   HELLHOUND_BURN_MULTIPLIER,
   OGRE_BLOCK_BREAK_MULTIPLIER,
-  SOUL_HARVEST_PURGE_CHANCE,
+  SOUL_HARVEST_PURGE_CHANCE_FRACTION,
 } from "../game-constants";
 import { scaleByRoomMultiplier, scalePercent } from "./amount-helpers";
 import { recordEnemyAbilityActivation } from "./battle-metrics";
@@ -149,7 +149,7 @@ export function applyAbilityDamage(
   context.vampireBonus = state.playerHealth < state.playerMaxHealth / HALF_DIVISOR && hasEnemyTrait(state, "vampire");
   context.soulHarvest =
     state.enemyHealth < state.enemyMaxHealth / HALF_DIVISOR && hasEnemyTrait(state, "soul-harvest")
-      ? rollChance(SOUL_HARVEST_PURGE_CHANCE, getBattleRng(state))
+      ? rollChance(SOUL_HARVEST_PURGE_CHANCE_FRACTION, getBattleRng(state))
         ? "purge"
         : "leech"
       : null;

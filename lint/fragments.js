@@ -99,6 +99,38 @@ export const GAMEPLAY_NO_UNSAFE_RANDOM_PICK = [
   },
 ];
 
+/** @type {ImportPath[]} — snapshot-only placeholderRng must never reach live combat/gameplay. */
+export const NO_PLACEHOLDER_RNG = [
+  {
+    name: "@/lib/rng",
+    importNames: ["placeholderRng"],
+    message:
+      "placeholderRng always draws zero and is for UI-default battle snapshots only; never use it in live gameplay.",
+  },
+  {
+    name: "@/lib/rng/index",
+    importNames: ["placeholderRng"],
+    message:
+      "placeholderRng always draws zero and is for UI-default battle snapshots only; never use it in live gameplay.",
+  },
+];
+
+/** @type {ImportPath[]} — SaveDataSchema is load-tolerant; raw-version acceptance belongs to save-candidates.ts. */
+export const NO_DIRECT_SAVE_DATA_SCHEMA = [
+  {
+    name: "@/lib/validation",
+    importNames: ["SaveDataSchema"],
+    message:
+      "SaveDataSchema bypasses raw-version acceptance; parse saves via candidate evaluation (save-candidates.ts).",
+  },
+  {
+    name: "@/lib/validation/index",
+    importNames: ["SaveDataSchema"],
+    message:
+      "SaveDataSchema bypasses raw-version acceptance; parse saves via candidate evaluation (save-candidates.ts).",
+  },
+];
+
 /** @type {ImportPath[]} */
 export const BATTLE_NO_FRAMEWORK_PATHS = [
   ...LIB_NO_FRAMEWORK_PATHS,
@@ -255,12 +287,14 @@ export const RUN_LOOP_NO_RUN_SETUP = importPattern(
 
 export const UI_NO_SESSION_STORES = importPattern(
   [
-    "**/stores/commands/run-session-*",
-    "**/stores/session/run-reads",
-    "**/stores/react/use-run-reads",
-    "@/features/alchemy/shared/stores/commands/run-session-write-port",
-    "@/features/alchemy/shared/stores/session/run-reads",
-    "@/features/alchemy/shared/stores/react/gameplay-state-store",
+    "**/stores/**",
+    "!**/stores/react/ui-store",
+    "@/features/alchemy/shared/stores/**",
+    "!@/features/alchemy/shared/stores/react/ui-store",
+    "**/shared/storage",
+    "**/shared/storage/**",
+    "@/features/alchemy/shared/storage",
+    "@/features/alchemy/shared/storage/**",
   ],
   "UI widgets receive data via props. Only ui-store is allowed for ephemeral hover/shimmer.",
 );
@@ -408,5 +442,53 @@ export const NO_REACT_LAZY = [
     selector:
       'MemberExpression[object.name="React"]:matches([computed=false][property.name="lazy"], [computed=true][property.value="lazy"])',
     message: "Do not use React.lazy(). All screens and game modules must be loaded statically upfront.",
+  },
+];
+
+/** Preserve CSS hover/press scaling; do not add parallel Motion hover/tap scaling. */
+export const NO_MOTION_HOVER_TAP = [
+  {
+    selector: 'JSXAttribute[name.name="whileHover"]',
+    message: "Preserve surface-specific CSS scaling; do not add parallel Motion whileHover scaling.",
+  },
+  {
+    selector: 'JSXAttribute[name.name="whileTap"]',
+    message: "Preserve shared CSS active: feedback; do not add parallel Motion whileTap scaling.",
+  },
+];
+
+/** Media elements belong to src/lib/audio/; UI requests semantic sounds via @/lib/audio. */
+export const NO_UNOWNED_AUDIO_ELEMENT = [
+  {
+    selector: 'NewExpression[callee.name="Audio"]',
+    message: "Do not construct Audio elements outside src/lib/audio/. Request semantic sounds via @/lib/audio.",
+  },
+  {
+    selector: 'JSXOpeningElement[name.name="audio"]',
+    message: "Do not render <audio> elements outside src/lib/audio/. Request semantic sounds via @/lib/audio.",
+  },
+];
+
+/** Layout uses CSS viewport dimensions, never devicePixelRatio. */
+export const NO_DEVICE_PIXEL_RATIO = [
+  {
+    selector: 'Identifier[name="devicePixelRatio"]',
+    message: "Use CSS viewport dimensions, never devicePixelRatio, for layout.",
+  },
+  {
+    selector: 'MemberExpression[computed=true][property.value="devicePixelRatio"]',
+    message: "Use CSS viewport dimensions, never devicePixelRatio, for layout.",
+  },
+];
+
+/** UI formatting must pass the active locale explicitly. */
+export const REQUIRE_EXPLICIT_LOCALE = [
+  {
+    selector: 'CallExpression[callee.name="formatLargeAmount"][arguments.length<2]',
+    message: "Pass i18n.locale explicitly to formatLargeAmount(amount, i18n.locale).",
+  },
+  {
+    selector: 'CallExpression[callee.property.name="toLocaleString"][arguments.length=0]',
+    message: "Pass the active locale explicitly to .toLocaleString(locale) in UI code.",
   },
 ];
