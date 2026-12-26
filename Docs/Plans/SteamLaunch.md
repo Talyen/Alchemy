@@ -1,6 +1,6 @@
 ---
 status: active
-updated: 2026-12-22
+updated: 2026-12-25
 ---
 
 # Alchemy Steam launch and first month
@@ -37,6 +37,15 @@ The earliest full release is the **latest** of fee eligibility, public page date
 - Steam registered the separate Windows PC test. Full build 27610833 on default uses depot 5936181. Both editions have matching Windows x64 launch options and depot executables, separate install folders and about 967 MiB each in the manifests. Both store drafts now specify 2 GB and link the privacy notice. Verify both fields after publication. Complete save recovery, Cloud and demo import tests before launch. Cloud remains developer-only.
 - For another private package, dispatch **Windows private playtest**, select the edition and enter its IDs plus the full App ID and the tester’s base64 binary OpenPGP public key. Choose crash reporting on main for a separate Sentry QA candidate. Verify the edition-specific QA release, stack trace and alert before relying on it. Only encrypted packages are retained, for one day. The workflow runs the packaged startup check and Steam upload dry run. It does not submit a build.
 - Preview the [wishlist site](../../Website/README.md) locally. Wait for public visibility and an ordinary-account wishlist check before switching the live site. Start the 14-day clock at public visibility.
+
+## December 25 release checks
+
+- The owner reported no bugs on Windows 11. See the [hardware exception](../STEAM_DEMO_CHECKLIST.md#outstanding-release-prerequisites) for controller and Deck. Retain Windows and single-player positioning.
+- GitHub Actions now has the four Steam app and depot IDs and all four Sentry secrets. SteamCMD username and password are absent. Use the existing manual Steam upload workflow until a dedicated build account is configured. Never put the owner’s password or Steam Guard codes in this repository.
+- Windows private [demo](https://github.com/Talyen/Alchemy/actions/runs/51202586689) and [full](https://github.com/Talyen/Alchemy/actions/runs/51202581793) builds at `7ed5b12c6` passed reporting-enabled packaging, startup and Steam dry runs. These are QA builds. Before relying on alerts, verify a handled test exception from each packaged edition in Sentry, including the edition-specific release, original source line and notification. Until then monitor Discussions and support email directly.
+- Use the [four site previews](../../Website/README.md#steam-previews). Keep the current prelaunch default until the corresponding action works on the public listing and publication is authorized.
+- Keep demo Cloud independent. Once the demo is released, verify the full game's Shared Cloud App ID points to 5936190. [Valve warns that files will not sync with an unreleased target](https://partner.steamgames.com/doc/features/cloud). On isolated profiles, earn demo progress on PC A, quit and sync. On B verify it, advance offline, reconnect and confirm the newer snapshot on A. Start a fresh full profile on B. Verify permanent unlocks once, no active run, preserved demo slots, and no replacement of existing full progress on relaunch. Repeat with the network unavailable and check recovery before enabling public sync or claiming carryover.
+- Before changing a default branch, record the currently installed build and depot, then test a compatible fallback privately with copies of both pre-update and updated saves. The December 22 build IDs are identification records only. If the first release lacks a tested predecessor, prepare a forward fix. For a regression affecting startup or saves, pause promotion, preserve saves and restore only a proven compatible build of the affected edition. Reinstall through Steam and verify launch, save, resume and the other edition’s intact profile. Record timestamps, customer impact and resulting build ID per the [rollback procedure](../RELEASE.md#failed-release-and-rollback).
 
 ## Remaining preparation
 

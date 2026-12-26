@@ -144,7 +144,7 @@ With authenticated Steam access, author/export recommended layouts for supported
 controller types, publish their default assignments, and record actual configuration
 IDs with the candidate's acceptance evidence. Follow
 [Valve's developer setup](https://partner.steamgames.com/doc/features/steam_controller/getting_started_for_devs).
-Pending publication and physical validation remain in the
+For both editions, the owner deferred layout publication and physical controller and Deck checks for the first release. See the
 [demo checklist](./STEAM_DEMO_CHECKLIST.md#outstanding-release-prerequisites).
 
 [Physical acceptance](./STEAM_DEMO_CHECKLIST.md#physical-steam-acceptance-evidence)

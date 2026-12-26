@@ -16,12 +16,13 @@ repo = root.parent
 optimized = repo / "src/assets/optimized"
 domain = "https://alchemythegame.com"
 # Enable by default only after verifying the public full-game page.
-wishlist_live = False
+steam_phase = None
+steam_labels = {"coming_soon": "wishlist", "demo_launch": "playDemo", "full_launch": "buyGame"}
 
 
 def steam_url(placement):
     return ("https://store.steampowered.com/app/5936180/"
-            f"?utm_source=alchemy&utm_medium=owned&utm_campaign=coming_soon&utm_content={placement}")
+            f"?utm_source=alchemy&utm_medium=owned&utm_campaign={steam_phase}&utm_content={placement}")
 
 
 email = "rymcintire@gmail.com"
@@ -127,11 +128,11 @@ def caption(t, n):
 
 
 def facts(t, lang):
-    status = f'{t["wishlist"]} ({steam_url("facts")})' if wishlist_live else t["statusValue"]
+    status = f'{t[steam_labels[steam_phase]]} ({steam_url("facts")})' if steam_phase else t["statusValue"]
     lines = [
         "Alchemy", t["factsDescription"], "",
         f'{t["platform"]}: Windows (Steam)', f'{t["status"]}: {status}',
-        f'{t["releaseLabel"]}: {t["releaseValue"]}',
+        f'{t["releaseLabel"]}: {t["available"] if steam_phase == "full_launch" else t["releaseValue"]}',
         f'{t["format"]}: {t["singlePlayer"]}', f'{t["genreLabel"]}: {t["genre"]}',
         f'{t["languagesLabel"]}: {t["languagesValue"]}',
         " / ".join(f"{number} {t[key]}" for number, key in stats),
@@ -336,10 +337,10 @@ def press_stats(t, lang):
 
 def press_about(t, lang):
     status = t["statusValue"]
-    if wishlist_live:
-        status = f'<a href="{escape(steam_url("press"))}">{t["wishlist"]}</a>'
+    if steam_phase:
+        status = f'<a href="{escape(steam_url("press"))}">{t[steam_labels[steam_phase]]}</a>'
     rows = (
-        ("developer", author), ("releaseLabel", t["releaseValue"]), ("platform", "Windows (Steam)"),
+        ("developer", author), ("releaseLabel", t["available"] if steam_phase == "full_launch" else t["releaseValue"]), ("platform", "Windows (Steam)"),
         ("genreLabel", t["genre"]), ("format", t["singlePlayer"]), ("status", status),
         ("languagesLabel", t["languagesValue"]),
     )
@@ -365,9 +366,12 @@ def homestead_section(t, lang):
 
 
 def steam_status(t, placement):
-    if wishlist_live:
+    if steam_phase:
         url = escape(steam_url(placement))
-        return f'<a class="steam button red" href="{url}">{t["wishlist"]}</a>'
+        label = t[steam_labels[steam_phase]]
+        if steam_phase == "full_launch" and placement == "closing":
+            label = t["playDemo"]
+        return f'<a class="steam button red" href="{url}">{label}</a>'
 
     before, platform, after = t["steamSoon"].partition("Steam")
     assert platform, "The localized Steam status must include the platform name."
@@ -516,6 +520,8 @@ def press_page(t, lang):
 
 def render(lang, press, *, css_path="/site.css", js_path="/site.js"):
     t = {k: escape(v, quote=True) if isinstance(v, str) else v for k,v in copy[lang].items()}
+    if steam_phase in ("demo_launch", "full_launch"):
+        t["closingIntro"] = t["demoIntro" if steam_phase == "demo_launch" else "launchIntro"]
     path = route(lang,press)
     canonical = domain + path
     title = t['pressHeading'] if press else "Alchemy | " + t["genre"]
@@ -612,7 +618,8 @@ def build():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--wishlist", action="store_true", help="Preview the Coming Soon links locally")
-    args = parser.parse_args()
-    wishlist_live = wishlist_live or args.wishlist
+    preview = parser.add_mutually_exclusive_group()
+    for flag, phase in (("--wishlist", "coming_soon"), ("--demo", "demo_launch"), ("--launch", "full_launch")):
+        preview.add_argument(flag, dest="phase", action="store_const", const=phase, help=f"Preview {phase} locally")
+    steam_phase = parser.parse_args().phase or steam_phase
     build()

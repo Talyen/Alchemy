@@ -19,9 +19,9 @@ See the [launch handoff](./Plans/SteamLaunch.md#december-22-handoff) for the rev
 Verify both App IDs, depots, shared Cloud and AI disclosure, then complete the physical
 Steam acceptance, minimum-spec validation, packaged audio checks, copy review,
 Steamworks review and candidate sign-off below. The owner confirmed on December 1
-that development and player playtesting are complete for both editions. Publish
-recommended controller layouts and record their configuration IDs with the
-candidate evidence. Do not claim controller, Deck or carryover support before
+that development and player playtesting are complete for both editions. On December 25 the owner reported a Windows 11 playthrough without bugs. The build ID, Steam install route and Smart App Control setting were not recorded.
+
+**First release exception for both editions.** The owner has no controller or Steam Deck. Physical controller and Deck checks and layout publication are deferred and do not block launch. Retain automated input checks and investigate player reports with the device, Steam Input layout, OS or Proton version and steps to reproduce. Do not claim controller, Deck or carryover support before
 the applicable checks pass.
 
 ## Pending copy approvals
@@ -63,7 +63,7 @@ Use [game rules](./GAME_RULES.md), [demo scope](./STEAM_DEMO.md),
 - [ ] Test failed primary/recovery writes and Retry: the original outcome saves once. Verify future-save protection, damaged-primary recovery and source-preserving demo import under the [save contract](../src/features/alchemy/shared/storage/MIGRATIONS.md).
 - [ ] Before promising persistent progress, freeze the supported save baseline; verify each candidate upgrades supported distributed saves. Retain source saves and record their versions.
 - [ ] Verify native shutdown drains admitted writes; distinguish them from unfinished renderer work and acknowledged progress. Quit must not open a store or browser destination.
-- [ ] **EXTERNAL:** Verify overlay, controller and shared-Cloud transfer under [physical Steam acceptance](#physical-steam-acceptance-evidence).
+- [ ] **EXTERNAL:** Verify overlay and shared-Cloud transfer under [physical Steam acceptance](#physical-steam-acceptance-evidence).
 
 ## 4. Presentation, audio and performance
 
@@ -71,13 +71,13 @@ Use [game rules](./GAME_RULES.md), [demo scope](./STEAM_DEMO.md),
 - [ ] Check hover, focus, disabled and modal behavior, reduced motion, consecutive keyboard plays, persisted sizing and volume/mute, and background/foreground audio recovery. Temporary comparison tools must be absent.
 - [ ] Match store-language claims to qualified catalogs and rendered evidence; bundle marketing artwork for each shipped language.
 - [ ] Verify packaged music and affected audio behavior under [audio](./AUDIO.md).
-- [ ] Profile cold startup, dense combat and repeated lifecycles in native Electron under [performance](./PERFORMANCE.md). **EXTERNAL:** Validate minimum-spec Windows and actual Deck performance and suspend/resume; workstation results do not establish a Deck rating.
+- [ ] Profile cold startup, dense combat and repeated lifecycles in native Electron under [performance](./PERFORMANCE.md). **EXTERNAL:** Validate minimum-spec Windows performance; workstation results do not establish a Deck rating.
 
 ## 5. Steam packaging and launch
 
-- [ ] Configure distinct demo/full App IDs, depots, shared Cloud, AI disclosure and recommended Steam Input layouts. Validate renderer, package and upload targets; record actual layout IDs with candidate evidence.
+- [ ] Configure distinct demo/full App IDs, depots, shared Cloud, and AI disclosure. Validate renderer, package and upload targets. Record any published Steam Input layout IDs.
 - [ ] Complete Steamworks build/store review; verify the base game page is visible and wishlistable. Test install, launch, update and uninstall of the exact candidate through Steam on a non-developer account without dev services or credentials.
-- [ ] **EXTERNAL:** Install and launch the unsigned candidate through Steam on clean Windows 11 with Smart App Control enabled; record the build, setting and result. Validate physical input and Cloud under [physical acceptance](#physical-steam-acceptance-evidence).
+- [ ] **EXTERNAL:** Install and launch the unsigned candidate through Steam on clean Windows 11 with Smart App Control enabled; record the build, setting and result. Validate overlay and Cloud under [physical acceptance](#physical-steam-acceptance-evidence).
 - [ ] Ensure store text and media match approved content, languages, platforms, controller behavior and system requirements. Review [pending copy](#pending-copy-approvals), [notices and provenance](./RELEASE_SETUP.md#player-notices-and-asset-provenance), and any approved separate demo page requirements.
 - [ ] Verify the [wishlist contract](./STEAM_DEMO.md#input-and-release-evidence), prepare launch communication and checked links, and assign feedback, crash monitoring, hotfix and rollback ownership. Sending outreach requires separate authorization.
 
@@ -116,13 +116,14 @@ isolated Electron tests do not connect to Steamworks or real Cloud profiles.
 A fake two-device backend is not evidence of live synchronization. Browser input,
 mocked callbacks and workstation FPS cannot qualify mapping delivery, native
 controller/PlayStation support, Proton, suspend/resume, Deck ratings or public
-carryover claims. Keep those claims unqualified until the relevant device/service
+carryover claims. Withhold those claims until the relevant device/service
 evidence below exists.
 
 For a Windows candidate launched through Steam, record package version/hash,
-Windows and Steam client versions, and published controller layout ID. Exercise
+Windows and Steam client versions, and any published controller layout ID. For deferred controller qualification, exercise
 menu, battle, Wish, rewards, shops, Armory, inspection and modal Back. Repeat held
 Confirm, reconnect the controller and switch between pointer/controller input.
+
 Open default and remapped overlay shortcuts during autoplay; require the native
 activation event, paused actions and a menu that stays open until the player resumes.
 
@@ -137,6 +138,5 @@ slots and initialization receipts. Record which device and save version won at
 each step; do not overwrite a real player's profile to perform these checks.
 
 Deck evidence includes Proton startup/performance, physical Steam Input/overlay,
-1280×800 readability and suspend/resume. Keep those checks open when hardware is
-unavailable. Renderer geometry and virtual-display results do not establish a
-controller/Deck rating or close the [release prerequisites](#outstanding-release-prerequisites).
+1280×800 readability and suspend/resume. These checks are deferred for launch. Renderer geometry and virtual-display results do not establish a
+controller or Deck rating.
