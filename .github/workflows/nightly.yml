@@ -208,9 +208,10 @@ jobs:
 
       - run: mkdir -p reports
       - name: Unit tests with coverage and deeper interaction sequences
-        run: npx vitest run --exclude 'tests/scripts/**' --coverage --reporter=github-actions
+        run: npx vitest run --coverage --reporter=github-actions
         env:
           ALCHEMY_INTERACTION_TIER: nightly
+          VITEST_EXCLUDE_SCRIPTS: "1"
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         if: failure() || cancelled()

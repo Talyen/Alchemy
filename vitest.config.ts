@@ -11,7 +11,11 @@ const timeouts = {
   hookTimeout: ciTimeout(10_000),
 };
 
-const excludedTestPaths = ["tests/balance/**", "tests/playthrough/**"];
+const excludedTestPaths = [
+  "tests/balance/**",
+  "tests/playthrough/**",
+  ...(process.env.VITEST_EXCLUDE_SCRIPTS === "1" ? ["tests/scripts/**"] : []),
+];
 const domTypeScriptPatterns = ["tests/**/*.dom.test.ts", "tests/**/use-*.test.ts", "tests/**/*-hook.test.ts"];
 const sharedProjectConfig = {
   restoreMocks: true,

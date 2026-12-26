@@ -258,6 +258,7 @@ jobs:
           sparse-checkout: |
             /*
             !/assets/sources/
+            /assets/sources/README.md
           sparse-checkout-cone-mode: false
 
       - uses: ./.github/actions/setup
@@ -308,7 +309,9 @@ jobs:
       - uses: ./.github/actions/setup
       - run: mkdir -p reports
       - name: Unit tests
-        run: npx vitest run --exclude 'tests/scripts/**' --reporter=github-actions --reporter=json --outputFile=reports/vitest-timings.json
+        run: npx vitest run --reporter=github-actions --reporter=json --outputFile=reports/vitest-timings.json
+        env:
+          VITEST_EXCLUDE_SCRIPTS: "1"
 
       - name: Summarize unit tests
         if: always()
