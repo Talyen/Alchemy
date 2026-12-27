@@ -44,6 +44,7 @@ The owner has approved shipping finished work for every task. Commit, merge into
 
 ## High-risk invariants
 
+- Before changing or reviewing anything visible, use the `design-judgment` skill. Alchemy's guides win where they differ.
 - Keep every shipped language in sync for player-facing text changes (use [localization](./.agents/skills/localization/SKILL.md) after finalizing wording). Never use em dashes in public-facing text.
 - Visually review rendered UI changes: inspect any supplied markup directly, capture a matched before/after with `npm run visual:scenario` (same screen, seed, viewport) or inspect interactively with `npm run agent:browser`, and check both the edited control and surrounding layout ([visual review](./Docs/UI_VISUAL_REVIEW.md), [UI copy conventions](./Docs/UI.md#show-dont-tell)). Show a screenshot, video clip, or local view instructions in your handoff.
 - Performance work: measure a representative slow interaction before and after under identical conditions and report both numbers alongside any behavior change.
