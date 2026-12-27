@@ -31,7 +31,7 @@ The owner has approved shipping finished work for every task. Commit, merge into
 
 ## Find the owner
 
-- [Local skills](./.agents/skills/README.md) (UI design, localization, Playwright E2E, audits).
+- [Local skills](./.agents/skills/README.md) (localization, Playwright E2E, audits).
 - [Run state/persistence](./Docs/RUN_STATE.md), [run/save workflows](./Docs/RUN_WORKFLOWS.md), [save compatibility](./src/features/alchemy/shared/storage/MIGRATIONS.md).
 - [Architecture/controllers/boot](./Docs/ARCHITECTURE.md), [screen workflows](./Docs/WORKFLOWS.md).
 - [Content](./Docs/CONTENT_AUTHORING.md), [battle rules](./Docs/GAME_RULES.md), [effect handlers](./src/lib/game-data/effects/BATTLE_HANDLERS.md).

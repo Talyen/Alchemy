@@ -8,13 +8,9 @@ Shared UI placement, primitives, sizing and accessibility live here. The
 
 ## Show, don't tell
 
-Avoid taglines, avoid helper text, avoid secondary labels - if a screen needs them to make sense, fix the layout instead.
-
-Aim for a minimalist, polished game UI. Default to concise labels, interactive
-cards, visible selection and resource changes, and clear outcomes. Do not add
-instructional text, descriptive paragraphs, or redundant success messages to
-every screen or control you touch. If the interface already shows it, omit the
-explanation. Prefer improving the interaction over explaining it.
+Fix the layout instead of adding taglines, helper text or secondary labels. Let
+interactive cards, visible selection and resource changes show what happened, and
+skip success messages that repeat them.
 
 Keep essential mechanics in cards or inspection, preserve accessible names, and
 use concise errors when an action fails. Feedback need not be prose: a resulting

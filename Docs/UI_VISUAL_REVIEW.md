@@ -22,7 +22,8 @@ own illustration style and importing.
 - Compare the original and candidate in the renderer under the same viewport,
   game state and settings; use 1920 × 1080 by default. Judge overall clarity,
   restraint, cohesion and ease of use, then exercise the affected interactions.
-  Inspect other states, sizes and localized content where the change affects them.
+  Inspect hover, focus, disabled and cancelled states, other sizes, and long or
+  localized text where the change affects them. Check that nearby controls stayed put.
   Review artwork inside its destination screen at the intended size and crop.
 - Explore alternatives when useful or requested. Distinctness alone has no value.
   Reject unsuccessful experiments before asking the user to choose; when no
