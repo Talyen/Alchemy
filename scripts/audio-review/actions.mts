@@ -133,7 +133,6 @@ export const actions = [
     screens: ["battle"],
     trigger: "Open/close the game menu; preserve mute and background behavior.",
     current: "uiSounds.pause",
-    currentState: "silent",
     evidence: ["src/App.tsx"],
   }),
   action("inspect", "Inspect cards, gear, enemies, tooltips and help", "quiet", {
@@ -148,7 +147,6 @@ export const actions = [
     screens: ["collection", "armory", "talents", "homestead"],
     trigger: "A changed selection, including keyboard activation; one cue per meaningful change.",
     current: "uiSounds.selection",
-    currentState: "silent",
     evidence: [
       "src/features/alchemy/meta/screens/collection-screen.tsx",
       "src/features/alchemy/meta/screens/armory-screen.tsx",
@@ -205,7 +203,6 @@ export const actions = [
     screens: ["draft-deck"],
     trigger: "Accepted starter-draft selection or removal.",
     current: "uiSounds.draftSelect",
-    currentState: "silent",
     evidence: ["src/features/alchemy/run-setup/screens/draft-deck-screen.tsx"],
   }),
   action("draft-complete", "Complete starter draft", "progress", {
@@ -259,7 +256,7 @@ export const actions = [
     note: registrationNote,
   }),
   battleOutcome("drawTransfer", "Card enters hand", "paper", { priority: "P1" }),
-  battleOutcome("endTurn", "End Turn acknowledgment", "toggle-off", registeredCue),
+  battleOutcome("endTurn", "End Turn acknowledgment", "page", registeredCue),
   battleOutcome("wishAppear", "Wish choices appear", "wish", registeredCue),
   battleOutcome("gainGold", "Gold is gained", "coins"),
   battleOutcome("deathsDoor", "Death’s Door / boss-route warning", "danger", { screens: ["battle", "destination"] }),
@@ -275,7 +272,12 @@ export const actions = [
   battleStatus("thorns", "Thorns retaliation", "nature"),
   battleStatus("leech", "Leech restoration", "quiet"),
   battleStatus("wildfire", "Wildfire triggers", "fire", { current: "battleEventSounds.wildfire" }),
-  battleStatus("shatter", "Shatter triggers", "critical", { current: "battleEventSounds.shatter" }),
+  battleOutcome("shatter", "Shatter triggers", "ice"),
+  battleOutcome("frostfire", "Frostfire triggers", "ice"),
+  battleOutcome("rupture", "Rupture triggers", "bleed-tick-soft-impact"),
+  battleOutcome("toxicShock", "Toxic Shock triggers", "poison"),
+  battleOutcome("consecration", "Consecration triggers", "holy"),
+  battleOutcome("venomflash", "Venomflash triggers", "fire"),
   battleStatus("mana-change", "Mana restoration or loss", "mana", {
     current: "battleEventSounds.manaChange",
     note: "Standalone feedback only; suppressed when the source has a focal cue.",
@@ -291,7 +293,7 @@ export const actions = [
   navigation("cardDrag", "Card drag begins", "paper", ["battle"], { currentState: "registered-unused" }),
   service("shopBuy", "Successful paid purchase", "coins", shopScreens, { priority: "P1" }),
   service("shopRefresh", "Successful shop refresh", "shuffle", shopScreens),
-  service("shopRemove", "Successful Card Shop removal", "shuffle", ["shop"], { currentState: "silent" }),
+  service("shopRemove", "Successful Card Shop removal", "paper", ["shop"]),
   service("campfireRest", "Rest at Campfire", "rest", ["campfire"], { currentState: "registered-unused" }),
   service("alchemistMix", "Mix or strengthen a Potion", "brew", ["alchemist"], { priority: "P1" }),
   progression("talentUnlock", "Talent unlock and shared progression cue", "progress", [
@@ -314,7 +316,6 @@ export const actions = [
     group: "Services",
     screens: shopScreens,
     current: "uiSounds.shopSelect",
-    currentState: "silent",
     evidence: ["src/features/alchemy/run-loop/shop/ui/purchasable-shop-item.tsx"],
   }),
   committedSelection("camp-brew", "Brew a Potion at Campfire", "brew", {
@@ -327,7 +328,6 @@ export const actions = [
     group: "Services",
     screens: ["transmutation"],
     current: "uiSounds.transmuteSelect",
-    currentState: "silent",
     evidence: ["src/features/alchemy/run-loop/screens/transmutation-screen.tsx"],
   }),
   committedSelection("transmute", "Confirm Transmutation", "wish", {
@@ -339,7 +339,6 @@ export const actions = [
     group: "Services",
     screens: ["corruption"],
     current: "uiSounds.corruptSelect",
-    currentState: "silent",
     evidence: ["src/features/alchemy/run-loop/screens/corruption-screen.tsx"],
   }),
   committedSelection("mystery-choice", "Commit a Mystery choice", "wish", {
@@ -351,7 +350,6 @@ export const actions = [
     group: "Exploration",
     screens: ["destination", "labyrinth-map"],
     current: "uiSounds.mapNode",
-    currentState: "silent",
     evidence: ["src/features/alchemy/run-loop/screens/destination-screen.tsx"],
   }),
   committedSelection("map-reveal", "New Labyrinth floor or room reveal", "page", {
