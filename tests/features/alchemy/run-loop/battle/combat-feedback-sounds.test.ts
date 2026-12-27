@@ -151,7 +151,7 @@ it("selects Shatter by stable reaction identity rather than its displayed wordin
   ).toBeUndefined();
 });
 
-it.each(["shatter", "frostfire", "rupture", "toxicShock", "consecration", "venomflash"] as const)(
+it.each(["shatter", "frostfire", "rupture", "toxicShock", "consecration"] as const)(
   "plays a single %s cue even with a focal card and control notice",
   (reactionId) => {
     const events: CombatTextEvent[] = [
@@ -165,3 +165,13 @@ it.each(["shatter", "frostfire", "rupture", "toxicShock", "consecration", "venom
     expect(sound).toBe(battleEventSounds[reactionId]);
   },
 );
+
+it("keeps Venomflash on the triggering action or its resolved damage", () => {
+  const events: CombatTextEvent[] = [
+    { target: "enemy", kind: "notice", text: "", stat: "burn", signal: "reaction", reactionId: "venomflash" },
+    damageText("enemy", "burn", 4),
+  ];
+  expect(playResolvedCombatSound("fire-arrow", events)).toBe("fire-arrow.ogg");
+  expect(playBattleEvent).not.toHaveBeenCalled();
+  expect(selectCombatSound(events, false)).toBe("hitBurn");
+});

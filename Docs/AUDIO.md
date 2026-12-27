@@ -151,11 +151,12 @@ Holy Radiance, Burning Blade, Cauterize and Bellows Blast follow their actual
 resolved outcome. Companion turns use their actual damage/healing/status results;
 summoning cards retain their arrival cues.
 
-Each of the six elemental reactions has one dedicated mix. A committed reaction
+Venomflash keeps the triggering action's ordinary sound selection. Shatter,
+Frostfire, Rupture, Toxic Shock and Consecration have dedicated mixes. A committed reaction
 notice selects it by reaction ID, even when the action also triggers a control
 effect. Preparation, localized labels and secondary damage alone never trigger it.
 
-Death's Door replaces the ordinary action cue. Reactions take priority over Dodge, Freeze and
+Death's Door replaces the ordinary action cue. Dedicated reaction cues take priority over Dodge, Freeze and
 Stun, which precede ordinary results; prepared, removed and immune statuses are
 not control procs. Otherwise summed damage by keyword and direct/periodic role, actual Health restored,
 Block gained and Block absorbed compete. Ties favor damage, healing, then Block,
@@ -185,35 +186,18 @@ the [sound manifest](../scripts/assets/sound-assets.mjs). Those owners also supp
 battle auditions; this guide does not maintain a second cue inventory. Perceptual
 and hardware mix acceptance still requires listening.
 
-## Workbench sound pass
+## Selected stereo effects
 
-The pass reviewed all 91 previous recordings. The 49 new mono masters are
-48 kHz OGG mixes. The optimizer copies them and makes the Safari fallbacks.
-The registry owns current routing, including actions added after the listening
-export. The export keeps its original decisions and appends changes for its
-existing entries only.
+The listening review retained 62 original choices, selected 48 stereo mixes,
+and left seven entries unchanged. Run victory was unrated and retains the
+original. Multiple actions can share one recording. The 103 shipped files
+include 55 originals and 48 stereo mixes.
 
-| Area                 | Listening decision                                                                                                                                                                                                                    |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Interaction          | Trim delayed switch clicks. Use short mechanical clicks for settings, paper for card picks, a rolling token for map travel and two wooden knocks for a rejected action. Avoid continuous hover or animation chatter.                  |
-| Hand and turns       | Place the felt tap early in the transfer. Turn the page and land on wood for End Turn. Preserve the separate 40% draw gain and existing cooldown.                                                                                     |
-| Shops and camp       | Keep the bright coin sweep for income and drop a coin on wood for spending. Shorten the four-second pour, with a fizzy finish at the Alchemist and fire at camp.                                                                      |
-| Combat               | Soften player hits and parries, bring Armor and Shatter forward, and reserve full spell sounds for actions. Burn crackles, Poison bubbles and Bleed lands wet. Keep criticals and the existing single-cue priority outside reactions. |
-| Cards and companions | Layer arrow releases with their element, separate impact from rolling rubble for Meteor and Earthquake, and give five summons their own arrivals. Retain weapon, food, book, forge, choir and reward signatures.                      |
-| Rooms and outcomes   | Keep the existing fire, cave, victory, defeat and danger cues. No changes to music, loop routing, volume settings or mute behavior.                                                                                                   |
-
-New recordings combine excerpts from the previous Alchemy effects at
-`8efa7ee65` with two short Sound-generated clicks and five excerpts from
-Shared Assets / Audio / Source Library on Drive. The source IDs below are
-from the library filenames.
-
-| Source                                        | ID                 | Use                         |
-| --------------------------------------------- | ------------------ | --------------------------- |
-| Timothy McHugh, Playing Cards & Betting Chips | `7c8f32b690ad942b` | Deal, pick and refresh      |
-| Sound Ex Machina, Paper & Cardboard           | `ccbc2e11f85c650f` | Refresh                     |
-| Touchdown Audio, The White Stuff              | `8ee66c00b72cba10` | Pause, removal and End Turn |
-| Effectsworks, Coinage                         | `c3f0f5677da92025` | Spending                    |
-| Shapeforms, The Mint                          | `ebf12084b0fe8dc3` | Spending                    |
+- The 48 kHz stereo OGG masters in `Projects/Alchemy/Sound Effects/Stereo` preserve the reviewed balance. The optimizer copies them and produces MP3 fallbacks. Review volume matching is for audition only.
+- General selection and pause stay silent. Draft, potion ingredient, Transmutation and Corruption choices share the card tap. Draw uses the original paper transfer.
+- Burn ticks retain Fireball. Poison and Bleed have separate stereo ticks. Stun and the elemental arrows retain their original recordings.
+- Source material includes the effects at `8efa7ee65`, original Sound recordings of walnut on felt, leather movement and a soft magical pulse, and Drive excerpts from Timothy McHugh Playing Cards & Betting Chips (`7c8f32b690ad942b`) and Effectsworks Coinage (`c3f0f5677da92025`).
+- The registry owns current routing. The listening ledger appends revisions for entries covered by its original export.
 
 ## Sound desk
 

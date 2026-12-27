@@ -69,7 +69,8 @@ export function selectCombatSound(events: CombatTextEvent[], hasFocalSound: bool
   }
   for (const event of events) {
     if (event.kind === "notice") {
-      if (event.signal === "reaction") return event.reactionId;
+      // Venomflash retains the triggering action's normal sound selection.
+      if (event.signal === "reaction" && event.reactionId !== "venomflash") return event.reactionId;
       if (event.stat === "dodge") (controls ??= new Set()).add("dodge");
       if (event.signal === "purge" || event.text === "Purged") (resources ??= new Set()).add("purge");
       else if (event.signal === "cleanse") (resources ??= new Set()).add("cleanse");

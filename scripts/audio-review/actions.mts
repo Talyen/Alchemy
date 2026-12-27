@@ -133,6 +133,7 @@ export const actions = [
     screens: ["battle"],
     trigger: "Open/close the game menu; preserve mute and background behavior.",
     current: "uiSounds.pause",
+    currentState: "silent",
     evidence: ["src/App.tsx"],
   }),
   action("inspect", "Inspect cards, gear, enemies, tooltips and help", "quiet", {
@@ -147,6 +148,7 @@ export const actions = [
     screens: ["collection", "armory", "talents", "homestead"],
     trigger: "A changed selection, including keyboard activation; one cue per meaningful change.",
     current: "uiSounds.selection",
+    currentState: "silent",
     evidence: [
       "src/features/alchemy/meta/screens/collection-screen.tsx",
       "src/features/alchemy/meta/screens/armory-screen.tsx",
@@ -277,7 +279,6 @@ export const actions = [
   battleOutcome("rupture", "Rupture triggers", "bleed-tick-soft-impact"),
   battleOutcome("toxicShock", "Toxic Shock triggers", "poison"),
   battleOutcome("consecration", "Consecration triggers", "holy"),
-  battleOutcome("venomflash", "Venomflash triggers", "fire"),
   battleStatus("mana-change", "Mana restoration or loss", "mana", {
     current: "battleEventSounds.manaChange",
     note: "Standalone feedback only; suppressed when the source has a focal cue.",
