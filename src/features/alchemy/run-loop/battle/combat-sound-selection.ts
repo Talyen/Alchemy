@@ -9,7 +9,7 @@ interface Candidate {
   critical: boolean;
 }
 
-const CONTROL_PRIORITY = ["shatter", "dodge", "freezeProc", "stunProc"] as const;
+const CONTROL_PRIORITY = ["dodge", "freezeProc", "stunProc"] as const;
 const RESOURCE_PRIORITY = [
   "purge",
   "cleanse",
@@ -69,8 +69,8 @@ export function selectCombatSound(events: CombatTextEvent[], hasFocalSound: bool
   }
   for (const event of events) {
     if (event.kind === "notice") {
-      if (event.signal === "reaction" && event.reactionId === "shatter") (controls ??= new Set()).add("shatter");
-      else if (event.stat === "dodge") (controls ??= new Set()).add("dodge");
+      if (event.signal === "reaction") return event.reactionId;
+      if (event.stat === "dodge") (controls ??= new Set()).add("dodge");
       if (event.signal === "purge" || event.text === "Purged") (resources ??= new Set()).add("purge");
       else if (event.signal === "cleanse") (resources ??= new Set()).add("cleanse");
       else if (!event.signal) {

@@ -150,3 +150,18 @@ it("selects Shatter by stable reaction identity rather than its displayed wordin
     selectCombatSound([{ target: "enemy", kind: "notice", stat: "physical", text: "Shatter" }], false),
   ).toBeUndefined();
 });
+
+it.each(["shatter", "frostfire", "rupture", "toxicShock", "consecration", "venomflash"] as const)(
+  "plays a single %s cue even with a focal card and control notice",
+  (reactionId) => {
+    const events: CombatTextEvent[] = [
+      { target: "enemy", kind: "notice", text: "Frozen", stat: "freeze" },
+      { target: "enemy", kind: "notice", text: "", stat: "physical", signal: "reaction", reactionId },
+    ];
+    const sound = playResolvedCombatSound("slash", events);
+    playCombatTextSounds(events, sound);
+    expect(playBattleEvent).toHaveBeenCalledExactlyOnceWith(reactionId);
+    expect(playCardSound).not.toHaveBeenCalled();
+    expect(sound).toBe(battleEventSounds[reactionId]);
+  },
+);

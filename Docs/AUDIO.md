@@ -78,7 +78,7 @@ Playback modules live together in `src/lib/audio/`; callers use `@/lib/audio`, b
 - Sound warmups release stalled sources after 15 seconds. Completion, failure and reset clear that deadline; completed sources retain their warm cache, and late callbacks cannot revive abandoned work.
 - Crafted Mixed Potion IDs resolve to the base Potion sound for both playback and battle preloading.
 - Every card and companion has a nonempty focal registration, enforced by exact catalog coverage in `tests/lib/audio/sound-registry.test.ts`. Companion turns select from their actual resolved effects; summoning cards retain their authored arrival cue. Enemy turns use ability card cues, and Bestiary portrait clicks have no sound effect. Gold gain/spending remain distinct, and explicit UI/service silence remains intentional.
-- Card selections in drafting, Transmutation and Corruption, plus battle draw-batch acknowledgment, are intentionally silent. Successful Transmutation plays the existing card-reward chime (`talentUnlock`) once after the covering save; resuming its result screen is silent. Card movement into the hand retains its separate draw-transfer cue.
+- Draft, Transmutation, Corruption and Alchemist shop picks use a short card tap. Hover, general navigation, resume and battle draw-batch acknowledgment stay quiet. Successful Transmutation plays the existing card-reward chime (`talentUnlock`) once after the covering save; resuming its result screen is silent. Card movement into the hand retains its separate draw-transfer cue.
 - UI event keys remain available when their cue is `null`. Playback and preloading skip these explicit silence choices. Resolved registrations and processing inputs live in [the approved cue mappings](./design/audio-review/approved-choices.json).
 
 ### Music lifecycle
@@ -126,7 +126,7 @@ attempts pause, source removal, and reload independently so one failure cannot
 skip the remaining cleanup. Preload completion similarly revokes its handlers,
 including callbacks already queued before success or cancellation.
 
-- Successful shop refreshes and Potion mixes play their registered service sounds after the transaction commits, including free services. Card removal has no service cue; any paid Gold transaction still follows its separate spending feedback. Rejected services remain silent.
+- Successful shop refreshes and Potion mixes play their registered service sounds after the transaction commits, including free services. Card removal uses a paper pull. Paid services also play the separate coin drop. Rejected services remain silent.
 - The first play of a sound has no cooldown; repeats inside `SFX_COOLDOWN_MS` are suppressed.
 - Delayed sounds check and start their cooldown when playback starts, so a future cue cannot suppress an immediate cue. Cancelled or muted pending cues consume no cooldown; failed playback releases its reservation. Stopping battle SFX cancels their pending timers; UI sounds and stingers continue across battle transitions.
 
@@ -151,13 +151,12 @@ Holy Radiance, Burning Blade, Cauterize and Bellows Blast follow their actual
 resolved outcome. Companion turns use their actual damage/healing/status results;
 summoning cards retain their arrival cues.
 
-Shatter uses its existing impact recording without implying a Critical.
-Frostfire, Rupture, Toxic Shock, Consecration, and Venomflash reuse ordinary
-typed-damage selection and existing assets; their reaction names use the
-existing combat announcements.
+Each of the six elemental reactions has one dedicated mix. A committed reaction
+notice selects it by reaction ID, even when the action also triggers a control
+effect. Preparation, localized labels and secondary damage alone never trigger it.
 
-Death's Door replaces the ordinary action cue. Actual Shatter, Dodge, Freeze and
-Stun outcomes precede ordinary results; prepared, removed and immune statuses are
+Death's Door replaces the ordinary action cue. Reactions take priority over Dodge, Freeze and
+Stun, which precede ordinary results; prepared, removed and immune statuses are
 not control procs. Otherwise summed damage by keyword and direct/periodic role, actual Health restored,
 Block gained and Block absorbed compete. Ties favor damage, healing, then Block,
 with source order retained within a priority. Mana, Gold, Armor, Forge, Thorns,
@@ -185,6 +184,36 @@ live in [approved cue mappings](./design/audio-review/approved-choices.json) and
 the [sound manifest](../scripts/assets/sound-assets.mjs). Those owners also supply
 battle auditions; this guide does not maintain a second cue inventory. Perceptual
 and hardware mix acceptance still requires listening.
+
+## Workbench sound pass
+
+The pass reviewed all 91 previous recordings. The 49 new mono masters are
+48 kHz OGG mixes. The optimizer copies them and makes the Safari fallbacks.
+The registry owns current routing, including actions added after the listening
+export. The export keeps its original decisions and appends changes for its
+existing entries only.
+
+| Area                 | Listening decision                                                                                                                                                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Interaction          | Trim delayed switch clicks. Use short mechanical clicks for settings, paper for card picks, a rolling token for map travel and two wooden knocks for a rejected action. Avoid continuous hover or animation chatter.                  |
+| Hand and turns       | Place the felt tap early in the transfer. Turn the page and land on wood for End Turn. Preserve the separate 40% draw gain and existing cooldown.                                                                                     |
+| Shops and camp       | Keep the bright coin sweep for income and drop a coin on wood for spending. Shorten the four-second pour, with a fizzy finish at the Alchemist and fire at camp.                                                                      |
+| Combat               | Soften player hits and parries, bring Armor and Shatter forward, and reserve full spell sounds for actions. Burn crackles, Poison bubbles and Bleed lands wet. Keep criticals and the existing single-cue priority outside reactions. |
+| Cards and companions | Layer arrow releases with their element, separate impact from rolling rubble for Meteor and Earthquake, and give five summons their own arrivals. Retain weapon, food, book, forge, choir and reward signatures.                      |
+| Rooms and outcomes   | Keep the existing fire, cave, victory, defeat and danger cues. No changes to music, loop routing, volume settings or mute behavior.                                                                                                   |
+
+New recordings combine excerpts from the previous Alchemy effects at
+`8efa7ee65` with two short Sound-generated clicks and five excerpts from
+Shared Assets / Audio / Source Library on Drive. The source IDs below are
+from the library filenames.
+
+| Source                                        | ID                 | Use                         |
+| --------------------------------------------- | ------------------ | --------------------------- |
+| Timothy McHugh, Playing Cards & Betting Chips | `7c8f32b690ad942b` | Deal, pick and refresh      |
+| Sound Ex Machina, Paper & Cardboard           | `ccbc2e11f85c650f` | Refresh                     |
+| Touchdown Audio, The White Stuff              | `8ee66c00b72cba10` | Pause, removal and End Turn |
+| Effectsworks, Coinage                         | `c3f0f5677da92025` | Spending                    |
+| Shapeforms, The Mint                          | `ebf12084b0fe8dc3` | Spending                    |
 
 ## Sound desk
 

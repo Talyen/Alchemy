@@ -535,7 +535,10 @@
       "provenance": "Double Trouble Audio Medieval Armor and Impacts; attribution inferred from library filename."
     }
   ],
-  "choiceDefaults": { "reviewed": true, "notes": "" },
+  "choiceDefaults": {
+    "reviewed": true,
+    "notes": ""
+  },
   "choices": {
     "current": {
       "error": "Rejected action or locked content",
@@ -1003,6 +1006,71 @@
         "card:library-owl-companion": "f8eb76079359d8d6"
       },
       "notes": ""
+    },
+    {
+      "reason": "Workbench sound pass. See Docs/AUDIO.md for sources and reaction routing.",
+      "mappings": {
+        "selection": "workbench-select.ogg",
+        "draft-select": "workbench-pick.ogg",
+        "shop-select": "workbench-pick.ogg",
+        "transmute-select": "workbench-pick.ogg",
+        "corrupt-select": "workbench-pick.ogg",
+        "map-node": "workbench-map.ogg",
+        "pause": "workbench-pause.ogg",
+        "toggle-on": "workbench-on.ogg",
+        "toggle-off": "workbench-off.ogg",
+        "error": "workbench-denied.ogg",
+        "gearMove": "workbench-gear.ogg",
+        "shopBuy": "workbench-spend.ogg",
+        "shopRemove": "workbench-remove.ogg",
+        "shopRefresh": "workbench-refresh.ogg",
+        "alchemistMix": "workbench-mix.ogg",
+        "camp-brew": "workbench-brew.ogg",
+        "drawTransfer": "workbench-draw.ogg",
+        "endTurn": "workbench-turn.ogg",
+        "playerHit": "workbench-impact.ogg",
+        "enemyHit": "workbench-body.ogg",
+        "blockAbsorb": "workbench-parry.ogg",
+        "armor-gain": "workbench-armor.ogg",
+        "stunProc": "workbench-stun.ogg",
+        "shatter": "workbench-shatter.ogg",
+        "burnTick": "workbench-ember.ogg",
+        "poisonTick": "workbench-poison.ogg",
+        "bleedTick": "workbench-bleed.ogg",
+        "status-purge": "workbench-purge.ogg",
+        "mana-change": "workbench-mana.ogg",
+        "card:mana-crystals": "workbench-mana.ogg",
+        "card:mana-moth-companion": "workbench-mana.ogg",
+        "companion:mana-moth": "workbench-mana.ogg",
+        "card:spiked-shield": "workbench-thorns.ogg",
+        "card:fire-arrow": "workbench-fire-arrow.ogg",
+        "card:ice-shot": "workbench-ice-shot.ogg",
+        "card:lightning-arrow": "workbench-storm-arrow.ogg",
+        "card:venom-arrow": "workbench-venom-arrow.ogg",
+        "card:poison-dagger": "workbench-blight.ogg",
+        "card:caustic-jab": "workbench-blight.ogg",
+        "card:grasping-vines": "workbench-vines.ogg",
+        "card:glacial-ward": "workbench-ward.ogg",
+        "card:earthquake": "workbench-quake.ogg",
+        "card:meteor": "workbench-meteor.ogg",
+        "card:mana-shield": "workbench-shield.ogg",
+        "card:bear-companion": "workbench-bear.ogg",
+        "companion:bear": "workbench-bear.ogg",
+        "card:phoenix-companion": "workbench-phoenix.ogg",
+        "companion:phoenix": "workbench-phoenix.ogg",
+        "card:golden-retriever-companion": "workbench-hound.ogg",
+        "companion:golden-retriever": "workbench-hound.ogg",
+        "card:frost-whelp-companion": "workbench-whelp.ogg",
+        "companion:frost-whelp": "workbench-whelp.ogg",
+        "card:shield-scarab-companion": "workbench-scarab.ogg",
+        "companion:shield-scarab": "workbench-scarab.ogg",
+        "card:blood-offering": "workbench-ritual.ogg",
+        "card:dark-pact": "workbench-ritual.ogg",
+        "card:faustian-bargain": "workbench-ritual.ogg",
+        "card:cleanse": "workbench-cleanse.ogg"
+      },
+      "libraryChoices": {},
+      "notes": "Edited masters include original foley and layered excerpts."
     }
   ],
   "battleFocusInstallation": {
