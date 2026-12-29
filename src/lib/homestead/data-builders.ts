@@ -14,8 +14,7 @@ export function scaledMaterialCosts(firstTier: Partial<MaterialInventory>, tierC
 }
 
 export type PerTierEffects =
-  | Partial<HomesteadEffectManifest>
-  | ((tierOneBased: number) => Partial<HomesteadEffectManifest>);
+  Partial<HomesteadEffectManifest> | ((tierOneBased: number) => Partial<HomesteadEffectManifest>);
 
 type BenefitFn = (tierOneBased: number) => string;
 

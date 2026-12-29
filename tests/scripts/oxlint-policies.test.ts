@@ -462,7 +462,7 @@ it("keeps save validation out of run domain contracts, including erased type imp
         'import type { ParsedActiveRunData as Relative } from "../validation"; export type RelativeProgress = Relative;',
         'import type { ParsedActiveRunData as Deep } from "../validation/save-schemas/active-run"; export type DeepProgress = Deep;',
       ].join("\n"),
-      lines: [1, 1, 2, 3, 4],
+      lines: [1, 2, 3, 4],
     },
     {
       filePath: "src/lib/validation/probe.ts",

@@ -32,7 +32,7 @@ describe("playHandSlotReflows", () => {
     artwork.style.transform = "";
     playHandSlotReflows([{ artwork, deltaX: 24 * scale }], 320);
 
-    expect(invertedPoses).toEqual(["translate3d(36px, 0, 0)"]);
+    expect(invertedPoses).toEqual(["translate3d(36px, 0px, 0px)"]);
     expect(artwork.style.transform).toBe("");
     expect(artwork.style.transition).toBe("transform 320ms var(--ease-out-expo)");
   });
@@ -40,7 +40,7 @@ describe("playHandSlotReflows", () => {
   it("keeps moving when successive layout changes cancel but artwork has not settled", () => {
     const { artwork, invertedPoses } = mountSlot(1, -18);
     playHandSlotReflows([{ artwork, deltaX: 0 }], 320);
-    expect(invertedPoses).toEqual(["translate3d(-18px, 0, 0)"]);
+    expect(invertedPoses).toEqual(["translate3d(-18px, 0px, 0px)"]);
     expect(artwork.style.transform).toBe("");
   });
 
@@ -49,7 +49,7 @@ describe("playHandSlotReflows", () => {
     const { artwork, invertedPoses } = mountSlot(1, 0);
     playHandSlotReflows([{ artwork, deltaX: 24 }], 320);
     playHandSlotReflows([{ artwork, deltaX: -10 }], 320);
-    expect(invertedPoses).toEqual(["translate3d(24px, 0, 0)", "translate3d(-10px, 0, 0)"]);
+    expect(invertedPoses).toEqual(["translate3d(24px, 0px, 0px)", "translate3d(-10px, 0px, 0px)"]);
     expect(requestFrame).not.toHaveBeenCalled();
   });
 
@@ -90,7 +90,7 @@ describe("playHandSlotReflows", () => {
       ],
       320,
     );
-    expect(committedPoses).toEqual([["translate3d(36px, 0, 0)", "translate3d(-18px, 0, 0)"]]);
+    expect(committedPoses).toEqual([["translate3d(36px, 0px, 0px)", "translate3d(-18px, 0px, 0px)"]]);
     for (const { artwork } of [first, second]) {
       expect(artwork.style.transform).toBe("");
       expect(artwork.style.transition).toBe("transform 320ms var(--ease-out-expo)");

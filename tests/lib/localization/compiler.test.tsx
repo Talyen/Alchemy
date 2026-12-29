@@ -2,7 +2,7 @@ import * as React from "react";
 import * as compilerRuntime from "react/compiler-runtime";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import babel from "@babel/core";
+import * as babel from "@babel/core";
 import { useTranslation } from "react-i18next";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";

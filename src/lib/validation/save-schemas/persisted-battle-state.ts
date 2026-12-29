@@ -163,7 +163,7 @@ function hasKnownEnemy(value: unknown): boolean {
 
 export const PersistedBattleStateSchema = z
   .unknown()
-  .refine(hasBattleCardPiles, { message: "Battle block has no card piles" })
-  .refine(hasKnownEnemy, { message: "Battle block has no known enemy" })
+  .refine(hasBattleCardPiles, { error: "Battle block has no card piles" })
+  .refine(hasKnownEnemy, { error: "Battle block has no known enemy" })
   .pipe(PersistedBattleStateWireSchema)
   .transform((data) => normalizePersistedBattleState(data));

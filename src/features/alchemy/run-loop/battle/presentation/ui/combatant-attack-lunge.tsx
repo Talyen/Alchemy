@@ -35,7 +35,7 @@ export function CombatantAttackLunge({
     const node = nodeRef.current;
     if (!node) return;
     removeCombatantAnimations(node);
-    void node.offsetWidth;
+    void node.getBoundingClientRect();
     node.classList.add("animate-attack-lunge");
   }, [attackToken]);
 
@@ -46,7 +46,7 @@ export function CombatantAttackLunge({
     const node = nodeRef.current;
     if (!node) return;
     removeCombatantAnimations(node);
-    void node.offsetWidth;
+    void node.getBoundingClientRect();
     node.classList.add("animate-cast-brace");
   }, [castToken]);
 

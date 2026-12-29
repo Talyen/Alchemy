@@ -17,7 +17,7 @@ export function CompanionActionMotion({ cue, children }: { cue: CompanionPlaybac
     for (const animation of node.getAnimations?.() ?? []) animation.cancel();
     node.classList.remove(...classes);
     if (cue) {
-      void node.offsetWidth;
+      void node.getBoundingClientRect();
       node.classList.add(
         reduced ? "companion-action-highlight" : cue.kind === "attack" ? "animate-attack-lunge" : "animate-cast-brace",
       );

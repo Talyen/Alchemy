@@ -58,9 +58,12 @@ export function useGearAffixFeedback(entries: GearAffixTooltipEntry[]) {
                 ? { entry, previous: row.entry, slot: row.slot, change: "changed", revision }
                 : { ...row, entry };
             }),
-          ...additions.map(
-            (entry, index): AffixRow => ({ entry, slot: `added-${revision}-${index}`, change: "added", revision }),
-          ),
+          ...additions.map((entry, index): AffixRow => ({
+            entry,
+            slot: `added-${revision}-${index}`,
+            change: "added",
+            revision,
+          })),
         ];
     // Adjust during render so a removed row never flashes out before its exit begins.
     setSnapshot({ signature, entries, revision, rows });
@@ -87,12 +90,10 @@ export function useGearAffixFeedback(entries: GearAffixTooltipEntry[]) {
   }, [snapshot.revision, snapshot.rows, reducedMotion, disabled]);
 
   return disabled
-    ? entries.map(
-        (entry, index): AffixRow => ({
-          entry,
-          slot: `reduced-${snapshot.revision}-${index}`,
-          revision: snapshot.revision,
-        }),
-      )
+    ? entries.map((entry, index): AffixRow => ({
+        entry,
+        slot: `reduced-${snapshot.revision}-${index}`,
+        revision: snapshot.revision,
+      }))
     : snapshot.rows;
 }

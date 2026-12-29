@@ -3,8 +3,7 @@ import { logStorageFailure } from "@/lib/storage-logging";
 import type { SaveWriteOutcome } from "./save-operation-queue";
 
 export type ProgressSaveState =
-  | { readonly kind: "idle" }
-  | { readonly kind: "saving" | "failed"; readonly revision: number };
+  { readonly kind: "idle" } | { readonly kind: "saving" | "failed"; readonly revision: number };
 
 /** Runtime acknowledgement only: persisted snapshots retain their existing format. */
 export class ProgressCompletion<Presentation = unknown> {

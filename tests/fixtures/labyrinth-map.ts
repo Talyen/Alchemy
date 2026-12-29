@@ -49,18 +49,16 @@ function floorNodes(depth: number): LabyrinthNode[] {
       };
     }),
     ...[1, 2].flatMap((row) =>
-      [-1, LABYRINTH_GRID.columns].map(
-        (col): LabyrinthNode => ({
-          id: `${labyrinthFloorId(depth)}-side-${row}-${col}`,
-          type: "combat",
-          floor: depth,
-          gridPosition: { row, col },
-          modifiers: [],
-          rewardModifiers: [],
-          cleared: false,
-          enemyId: "bandit",
-        }),
-      ),
+      [-1, LABYRINTH_GRID.columns].map((col): LabyrinthNode => ({
+        id: `${labyrinthFloorId(depth)}-side-${row}-${col}`,
+        type: "combat",
+        floor: depth,
+        gridPosition: { row, col },
+        modifiers: [],
+        rewardModifiers: [],
+        cleared: false,
+        enemyId: "bandit",
+      })),
     ),
   ];
 }

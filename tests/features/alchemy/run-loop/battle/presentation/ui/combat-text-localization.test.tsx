@@ -167,16 +167,14 @@ describe("localized combat feedback", () => {
 
   it("switches every reaction and mounted label in place without changing feedback data", async () => {
     const events: CombatTextEvent[] = [
-      ...reactionIds.map(
-        (reactionId): CombatTextEvent => ({
-          target: "enemy",
-          kind: "notice",
-          stat: REACTION_DEFINITIONS[reactionId].stat,
-          text: REACTION_DEFINITIONS[reactionId].text,
-          signal: "reaction",
-          reactionId,
-        }),
-      ),
+      ...reactionIds.map((reactionId): CombatTextEvent => ({
+        target: "enemy",
+        kind: "notice",
+        stat: REACTION_DEFINITIONS[reactionId].stat,
+        text: REACTION_DEFINITIONS[reactionId].text,
+        signal: "reaction",
+        reactionId,
+      })),
       { target: "enemy", kind: "notice", stat: "stun", signal: "cleanse", text: "" },
       damageText("enemy", "physical", 5),
     ];

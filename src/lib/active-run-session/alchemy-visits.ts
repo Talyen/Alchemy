@@ -21,9 +21,7 @@ interface TransmutationSelection {
 }
 
 export type TransmutationSelectionCommand =
-  | { kind: "source"; index: number; card: BattleCard }
-  | { kind: "keyword"; keyword: KeywordId }
-  | { kind: "back" };
+  { kind: "source"; index: number; card: BattleCard } | { kind: "keyword"; keyword: KeywordId } | { kind: "back" };
 
 export interface AlchemyVisit {
   offers: BattleCard[];

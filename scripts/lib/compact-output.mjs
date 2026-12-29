@@ -72,7 +72,7 @@ export function commandExposure({
  */
 export function firstOutputLine(output) {
   const normalized = sanitizeOutput(output);
-  for (let start = 0; start < normalized.length; ) {
+  for (let start = 0; start < normalized.length;) {
     const newline = normalized.indexOf("\n", start);
     const line = normalized.slice(start, newline === -1 ? undefined : newline).trim();
     if (line) return line;

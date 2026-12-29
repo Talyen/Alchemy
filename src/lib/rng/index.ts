@@ -1,6 +1,5 @@
 export type RandomDecision =
-  | { kind: "integer"; size: number }
-  | { kind: "chance"; probability: number; purpose: "effect" | "critical" | "dodge" };
+  { kind: "integer"; size: number } | { kind: "chance"; probability: number; purpose: "effect" | "critical" | "dodge" };
 
 /** Alternative decision sources resolve finite choices without sampling a stream. */
 export type Rng = (() => number) & { decide?: (decision: RandomDecision) => number };

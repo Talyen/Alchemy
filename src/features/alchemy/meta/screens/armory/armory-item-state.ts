@@ -71,14 +71,7 @@ export function formatTrinketEquipAriaLabel(title: string, equippedBy: Character
 }
 
 type ArmoryItemAction =
-  | "none"
-  | "combat-locked"
-  | "salvage"
-  | "craft"
-  | "incompatible"
-  | "equip"
-  | "unequip"
-  | "select";
+  "none" | "combat-locked" | "salvage" | "craft" | "incompatible" | "equip" | "unequip" | "select";
 
 type ArmoryItemSurface = { kind: "inventory"; loadoutLegal: boolean } | { kind: "equipment"; selected: boolean };
 

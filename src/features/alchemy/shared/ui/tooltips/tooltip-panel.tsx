@@ -12,7 +12,7 @@ import {
   tooltipWidthClass,
 } from "../../config";
 
-export type TooltipPlacement = "above" | "below" | "side-start" | "side-end";
+type TooltipPlacement = "above" | "below" | "side-start" | "side-end";
 
 interface TooltipPanelProps {
   id?: string;

@@ -29,6 +29,6 @@ export function defineRangedEffect<const K extends string>(kind: K) {
       maxAmount: PositiveAmountSchema,
     })
     .refine((data) => data.maxAmount >= data.minAmount, {
-      message: `${kind} maxAmount must be >= minAmount`,
+      error: `${kind} maxAmount must be >= minAmount`,
     });
 }

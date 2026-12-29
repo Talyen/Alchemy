@@ -94,8 +94,7 @@ export const HOMESTEAD_BATTLE_NUMERIC_KEYS = [
 const HOMESTEAD_BATTLE_RECORD_KEYS = ["companionBondLevels"] as const satisfies readonly RecordTalentKey[];
 
 type HomesteadBattleKey =
-  | (typeof HOMESTEAD_BATTLE_NUMERIC_KEYS)[number]
-  | (typeof HOMESTEAD_BATTLE_RECORD_KEYS)[number];
+  (typeof HOMESTEAD_BATTLE_NUMERIC_KEYS)[number] | (typeof HOMESTEAD_BATTLE_RECORD_KEYS)[number];
 
 type HomesteadBattleEffects = Pick<TalentEffectManifest, HomesteadBattleKey>;
 

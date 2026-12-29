@@ -44,7 +44,7 @@ export async function reduceActions(
   let reduced = [...actions];
   let attempts = 0;
   for (let size = Math.max(1, Math.floor(reduced.length / 2)); size >= 1; size = Math.floor(size / 2)) {
-    for (let index = 0; index < reduced.length && attempts < budget; ) {
+    for (let index = 0; index < reduced.length && attempts < budget;) {
       const candidate = [...reduced.slice(0, index), ...reduced.slice(index + size)];
       attempts++;
       if (candidate.length && (await reproduces(candidate))) reduced = candidate;
