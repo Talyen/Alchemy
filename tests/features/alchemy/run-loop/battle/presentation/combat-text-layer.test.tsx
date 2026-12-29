@@ -232,10 +232,10 @@ describe("CombatTextLayer geometry", () => {
     const layers = container.querySelectorAll<HTMLDivElement>('[data-testid="combat-text-layer"]');
     const playerLayer = layers[0]!;
     const enemyLayer = layers[1]!;
-    expect(playerLayer.style.transform).toBe("translate3d(10px, 20px, 0)");
+    expect(playerLayer.style.transform).toBe("translate3d(10px, 20px, 0px)");
     expect(playerLayer.style.width).toBe("100px");
     expect(playerLayer.style.height).toBe("150px");
-    expect(enemyLayer.style.transform).toBe("translate3d(200px, 30px, 0)");
+    expect(enemyLayer.style.transform).toBe("translate3d(200px, 30px, 0px)");
     expect(sceneBounds).toHaveBeenCalledTimes(1);
     expect(frames.size).toBe(1);
     for (let step = 1; step <= 4; step++) {
@@ -260,11 +260,11 @@ describe("CombatTextLayer geometry", () => {
     });
     nextFrame();
 
-    expect(playerTransformAtEnemyRead).toBe("translate3d(10px, 20px, 0)");
-    expect(playerLayer.style.transform).toBe("translate3d(30px, 30px, 0)");
+    expect(playerTransformAtEnemyRead).toBe("translate3d(10px, 20px, 0px)");
+    expect(playerLayer.style.transform).toBe("translate3d(30px, 30px, 0px)");
     expect(playerLayer.style.width).toBe("120px");
     expect(playerLayer.style.height).toBe("200px");
-    expect(enemyLayer.style.transform).toBe("translate3d(180px, 40px, 0)");
+    expect(enemyLayer.style.transform).toBe("translate3d(180px, 40px, 0px)");
     expect(playerLayer.querySelector('[data-burst-id="player"]')).toBe(playerBurst);
     expect(sceneBounds).toHaveBeenCalledTimes(1);
     expect(frames.size).toBe(1);
@@ -287,7 +287,7 @@ describe("CombatTextLayer geometry", () => {
     vi.spyOn(player, "getBoundingClientRect").mockReturnValue(new DOMRect(120, 90, 200, 300));
     nextFrame();
     expect(layer.style.visibility).toBe("visible");
-    expect(layer.style.transform).toBe("translate3d(10px, 20px, 0)");
+    expect(layer.style.transform).toBe("translate3d(10px, 20px, 0px)");
     unmount();
     expect(frames.size).toBe(0);
   });

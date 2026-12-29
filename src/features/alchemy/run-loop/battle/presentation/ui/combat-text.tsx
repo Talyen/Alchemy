@@ -70,10 +70,9 @@ export function CombatTextRail({
   reactions?: ReactionAnnouncement[];
 }) {
   const staticMotion = useReducedMotionPreference();
-  let staticRows: Map<CombatTextLane, number> | undefined;
+  const staticRows = staticMotion ? new Map<CombatTextLane, number>() : undefined;
   const nextStaticRow = (lane: CombatTextLane, rows = 1) => {
-    if (!staticMotion) return 0;
-    staticRows ??= new Map();
+    if (!staticRows) return 0;
     const key = lane === "announcement" ? "impact" : lane;
     const row = staticRows.get(key) ?? 0;
     staticRows.set(key, row + rows);

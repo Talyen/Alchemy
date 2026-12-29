@@ -23,6 +23,5 @@ export function prepareDemoProgressImport(source: DemoImportSource): UnstampedSa
   // Field owners define the permanent profile; settings and activity are excluded.
   for (const key of keys) Object.assign(result, { [key]: structuredClone(loaded.data[key]) });
   const { lastSavedAt: _savedAt, ...snapshot } = result;
-  void _savedAt;
   return snapshot;
 }

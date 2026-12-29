@@ -82,7 +82,7 @@ describe("script execution reliability", () => {
       ["electron-builder", "electron-builder/out/cli/cli.js"],
       ["tsc", "typescript/bin/tsc"],
       ["knip", "knip/bin/knip.js"],
-      ["concurrently", "concurrently/dist/bin/concurrently.js"],
+      ["concurrently", "concurrently/dist/bin/index.js"],
     ]) {
       const [executable, args] = commandInvocation("npx", [tool, ...forwarded]);
       expect(executable).toBe(process.execPath);

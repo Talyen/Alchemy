@@ -85,6 +85,5 @@ export function savedActivityData<T extends { activity: { kind: string } }, K ex
 ): (Extract<T["activity"], { kind: K }> extends { data: infer D } ? D : never) | null {
   const activity = run?.activity;
   return (activity?.kind === kind && "data" in activity ? activity.data : null) as
-    | (Extract<T["activity"], { kind: K }> extends { data: infer D } ? D : never)
-    | null;
+    (Extract<T["activity"], { kind: K }> extends { data: infer D } ? D : never) | null;
 }

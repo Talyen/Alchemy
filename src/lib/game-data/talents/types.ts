@@ -11,8 +11,7 @@ export interface TalentDefinition {
   icon?: string;
   effects?: Partial<{
     [K in keyof TalentEffectManifest]:
-      | TalentEffectManifest[K]
-      | (TalentEffectManifest[K] extends number ? AdditiveTalentBonus : never);
+      TalentEffectManifest[K] | (TalentEffectManifest[K] extends number ? AdditiveTalentBonus : never);
   }>;
 }
 

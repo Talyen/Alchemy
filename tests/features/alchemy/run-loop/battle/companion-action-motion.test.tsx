@@ -132,27 +132,25 @@ describe("independent Companion action playback", () => {
       now: () => Date.now(),
     });
     feedback.actions.enqueueCompanionActions(
-      [0, 1].map(
-        (index): CompanionActionCue => ({
-          companionId: "wolf",
-          kind: "attack",
-          resolution: {
-            id: index + 1,
-            before: { playerHealth: 30, enemyHealth: 54 - index * 2 },
-            after: { playerHealth: 30, enemyHealth: 52 - index * 2 },
-            texts: [
-              {
-                target: "enemy",
-                kind: "damage",
-                stat: "physical",
-                amount: 2,
-                healthLost: 2,
-                companionActionId: index + 1,
-              },
-            ],
-          },
-        }),
-      ),
+      [0, 1].map((index): CompanionActionCue => ({
+        companionId: "wolf",
+        kind: "attack",
+        resolution: {
+          id: index + 1,
+          before: { playerHealth: 30, enemyHealth: 54 - index * 2 },
+          after: { playerHealth: 30, enemyHealth: 52 - index * 2 },
+          texts: [
+            {
+              target: "enemy",
+              kind: "damage",
+              stat: "physical",
+              amount: 2,
+              healthLost: 2,
+              companionActionId: index + 1,
+            },
+          ],
+        },
+      })),
     );
     let completed = false;
     void feedback.actions.waitForCompanionActions().then(() => {

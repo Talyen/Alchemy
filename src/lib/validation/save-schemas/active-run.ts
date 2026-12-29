@@ -132,7 +132,7 @@ const AlchemyVisitObjectSchema = z.object({
               source: BattleCardSchema,
               sourceKeyword: KnownKeywordSchema.nullable(),
               result: BattleCardSchema.refine((card) => card.transmuted !== undefined, {
-                message: "Transmutation results require a keyword",
+                error: "Transmutation results require a keyword",
               }),
             }),
           ),
@@ -291,10 +291,10 @@ export const ActiveRunDataSchema = z
       data.contentSystemType !== "labyrinth" ||
       data.labyrinthMap !== null ||
       (data.characterId === "wildcard" && data.starterDraftChoices !== null && data.activity.kind === "draft-deck"),
-    { message: "Labyrinth runs require a valid labyrinth map or an unfinished Wildcard starter draft" },
+    { error: "Labyrinth runs require a valid labyrinth map or an unfinished Wildcard starter draft" },
   )
   .refine((data) => data.contentSystemType !== "wildwood" || data.wildwoodDraft !== null, {
-    message: "Wildwood Draft runs require versioned mode state",
+    error: "Wildwood Draft runs require versioned mode state",
   });
 
 export type ParsedActiveRunData = z.output<typeof ActiveRunDataSchema>;

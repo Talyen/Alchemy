@@ -16,8 +16,7 @@ interface ProgressBaseProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 type ProgressAccessibleName =
-  | { "aria-label": string; "aria-labelledby"?: string }
-  | { "aria-labelledby": string; "aria-label"?: string };
+  { "aria-label": string; "aria-labelledby"?: string } | { "aria-labelledby": string; "aria-label"?: string };
 
 type ProgressProps = ProgressBaseProps & ProgressAccessibleName;
 

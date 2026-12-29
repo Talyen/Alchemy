@@ -8,7 +8,7 @@ const LOCAL_CLIS = {
   oxlint: "oxlint/bin/oxlint",
   tsc: "typescript/bin/tsc",
   knip: "knip/bin/knip.js",
-  concurrently: "concurrently/dist/bin/concurrently.js",
+  concurrently: "concurrently/dist/bin/index.js",
   depcruise: "dependency-cruiser/bin/dependency-cruiser.mjs",
   "commit-and-tag-version": "commit-and-tag-version/bin/cli.js",
   vite: "vite/bin/vite.js",

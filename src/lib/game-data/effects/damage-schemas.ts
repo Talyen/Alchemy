@@ -29,7 +29,7 @@ export const DAMAGE_EFFECT_DEFINITIONS = [
       damageTypePool: z.array(DamageTypeSchema).min(2).optional(),
     })
     .refine((data) => (data.damageTypeIfTargetFrozen === undefined) === (data.amountIfTargetFrozen === undefined), {
-      message: "Frozen alternative requires both damage type and amount",
+      error: "Frozen alternative requires both damage type and amount",
     })
     .refine(
       (data) =>
@@ -40,13 +40,13 @@ export const DAMAGE_EFFECT_DEFINITIONS = [
           data.equalToArmor === true ||
           data.forgeBonusPercent !== undefined
         ),
-      { message: "Conditional damage cannot combine with another damage selector" },
+      { error: "Conditional damage cannot combine with another damage selector" },
     )
     .refine((data) => data.equalToBlockPercent === undefined || data.equalToBlock === true, {
-      message: "equalToBlockPercent requires equalToBlock",
+      error: "equalToBlockPercent requires equalToBlock",
     })
     .refine((data) => !data.spendBlock || data.equalToBlock === true, {
-      message: "spendBlock requires equalToBlock",
+      error: "spendBlock requires equalToBlock",
     })
     .refine(
       (data) =>
@@ -61,7 +61,7 @@ export const DAMAGE_EFFECT_DEFINITIONS = [
           !data.doubleIfEnemyBleeding &&
           !data.doubleIfEnemyBurning &&
           !data.tripleIfEnemyNotBurning),
-      { message: "Bleed bonus requires fixed Bleed damage without another amount selector" },
+      { error: "Bleed bonus requires fixed Bleed damage without another amount selector" },
     )
     .refine(
       (data) =>
@@ -70,7 +70,7 @@ export const DAMAGE_EFFECT_DEFINITIONS = [
           Number(data.forgeBonusPercent !== undefined) <=
         1,
       {
-        message: "damage effect must have at most one of equalToBlock/equalToArmor/forgeBonusPercent",
+        error: "damage effect must have at most one of equalToBlock/equalToArmor/forgeBonusPercent",
       },
     ),
 
@@ -88,7 +88,7 @@ export const DAMAGE_EFFECT_DEFINITIONS = [
       damageTypePool: z.array(DamageTypeSchema).min(2).optional(),
     })
     .refine((data) => data.maxAmount >= data.minAmount, {
-      message: "random-damage maxAmount must be >= minAmount",
+      error: "random-damage maxAmount must be >= minAmount",
     }),
   z
     .object({
@@ -100,9 +100,9 @@ export const DAMAGE_EFFECT_DEFINITIONS = [
       halve: z.boolean().optional(),
     })
     .refine((data) => data.halve === true || data.removeAll === true || data.amount !== undefined, {
-      message: "remove-enemy-armor requires amount, removeAll, or halve",
+      error: "remove-enemy-armor requires amount, removeAll, or halve",
     })
     .refine((data) => data.halve !== true || (data.removeAll !== true && data.amount === undefined), {
-      message: "remove-enemy-armor halve cannot combine with amount or removeAll",
+      error: "remove-enemy-armor halve cannot combine with amount or removeAll",
     }),
 ] as const;

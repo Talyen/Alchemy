@@ -39,7 +39,7 @@ export function localizeStartupSplash(): void {
     index = (index + 1) % phrases.length;
     phrase.textContent = phrases[index]!;
     phrase.style.animation = "none";
-    void phrase.offsetHeight;
+    void phrase.getBoundingClientRect();
     phrase.style.animation = "";
   }, 750);
 }

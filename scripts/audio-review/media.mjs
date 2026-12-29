@@ -18,7 +18,7 @@ function previewDuration(wave) {
   if (wave.toString("ascii", 0, 4) !== "RIFF" || wave.toString("ascii", 8, 12) !== "WAVE")
     throw new Error("Invalid preview WAV");
   // Metadata chunks vary in size; RIFF pads each chunk to an even boundary.
-  for (let offset = 12; offset + 8 <= wave.length; ) {
+  for (let offset = 12; offset + 8 <= wave.length;) {
     const size = wave.readUInt32LE(offset + 4);
     if (offset + 8 + size > wave.length) throw new Error("Truncated preview WAV");
     if (wave.toString("ascii", offset, offset + 4) === "data") {

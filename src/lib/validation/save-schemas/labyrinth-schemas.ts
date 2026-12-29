@@ -110,7 +110,7 @@ export const LabyrinthMapSchema = z
     currentFloor: z.number().int().positive().catch(1),
     currentNodeId: z.string().min(1).catch(""),
   })
-  .refine(isValidLabyrinthMap, { message: "Invalid labyrinth map structure" })
+  .refine(isValidLabyrinthMap, { error: "Invalid labyrinth map structure" })
   .transform((map): LabyrinthMap => {
     const currentNode = map.nodes[map.currentNodeId];
     return {

@@ -74,7 +74,7 @@ export function ownedGroups(rows, daemonPid) {
   if (!daemon || !daemon.command.includes("agent-browser") || daemon.group !== daemonPid)
     throw new Error("Browser daemon ownership could not be verified");
   const descendants = new Set([daemonPid]);
-  for (let changed = true; changed; ) {
+  for (let changed = true; changed;) {
     changed = false;
     for (const row of rows)
       if (descendants.has(row.parent) && !descendants.has(row.pid)) {

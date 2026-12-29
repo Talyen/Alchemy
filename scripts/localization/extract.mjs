@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import babel from "@babel/core";
+import * as babel from "@babel/core";
 import { withReportServer } from "../lib/vite-report-server.mjs";
 import { ordered, digest, tags, createTermMatcher, pruneLiteralAliases } from "./catalog.mjs";
 
@@ -18,7 +18,7 @@ function parse(code, filename) {
     filename,
     configFile: false,
     babelrc: false,
-    parserOpts: { plugins: ["typescript", "jsx"] },
+    parserOpts: { plugins: filename.endsWith("x") ? ["typescript", "jsx"] : ["typescript"] },
   });
 }
 const sourceFiles = () =>

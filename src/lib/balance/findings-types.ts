@@ -58,16 +58,7 @@ export function formatWinRateBand(enemyType: EnemyTypeBand): string {
 
 export type FindingSeverity = "critical" | "serious" | "watch";
 export type FindingScope =
-  | "enemy"
-  | "class"
-  | "matchup"
-  | "card"
-  | "talent"
-  | "companion"
-  | "boon"
-  | "gear"
-  | "affix"
-  | "anomaly";
+  "enemy" | "class" | "matchup" | "card" | "talent" | "companion" | "boon" | "gear" | "affix" | "anomaly";
 export type FindingMetric = "winRate" | "averageTurns" | "timeoutRate" | "delta" | "anomaly";
 export type FindingBucket = "timeout" | "floorCeiling" | "typeWinRate" | "length" | "equity" | "paired" | "anomaly";
 

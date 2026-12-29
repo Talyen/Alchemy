@@ -6,11 +6,7 @@ import { getTalentById, talentPool } from "./talent-pool-definitions";
 import type { TalentDefinition, UnlockedTalents } from "./types";
 
 export type UnlockTalentFailureReason =
-  | "unknown-talent"
-  | "keyword-mismatch"
-  | "already-unlocked"
-  | "no-unspent-points"
-  | "not-eligible-choice";
+  "unknown-talent" | "keyword-mismatch" | "already-unlocked" | "no-unspent-points" | "not-eligible-choice";
 
 export type UnlockTalentResult = { ok: true } | { ok: false; reason: UnlockTalentFailureReason };
 

@@ -34,13 +34,13 @@ export const STATUS_EFFECT_DEFINITIONS = [
           data.statusPool.every((status) => status === "block" || status === "forge" || status === "armor") &&
           data.perManaCrystal === undefined &&
           data.convertCurrentMana === undefined),
-      { message: "forgeAmount requires a Block/Forge/Armor pool without Mana conversion" },
+      { error: "forgeAmount requires a Block/Forge/Armor pool without Mana conversion" },
     )
     .refine((data) => !(data.perManaCrystal !== undefined && data.convertCurrentMana !== undefined), {
-      message: "player-status cannot have both perManaCrystal and convertCurrentMana",
+      error: "player-status cannot have both perManaCrystal and convertCurrentMana",
     })
     .refine((data) => !data.addManaCrystalScaling || data.perManaCrystal !== undefined, {
-      message: "addManaCrystalScaling requires perManaCrystal",
+      error: "addManaCrystalScaling requires perManaCrystal",
     }),
   z
     .object({
@@ -50,7 +50,7 @@ export const STATUS_EFFECT_DEFINITIONS = [
       removeAll: z.boolean().optional(),
     })
     .refine((data) => data.removeAll === true || data.amount !== undefined, {
-      message: "remove-harmful-status requires amount unless removeAll is set",
+      error: "remove-harmful-status requires amount unless removeAll is set",
     }),
   z.object({
     kind: z.literal("remove-player-status"),

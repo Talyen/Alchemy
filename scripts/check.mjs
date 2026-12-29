@@ -54,7 +54,7 @@ export function captureSourceDigest({ paths: selected, rootDir = ROOT, inputs = 
     : changedGitPaths(rootDir);
   if (selected && paths) {
     const changes = gitOutput(["diff", "HEAD", "--name-status", "--find-renames", "-z"], rootDir).split("\0");
-    for (let index = 0; index < changes.length; ) {
+    for (let index = 0; index < changes.length;) {
       const status = changes[index++];
       const first = changes[index++];
       if (status?.startsWith("R")) {

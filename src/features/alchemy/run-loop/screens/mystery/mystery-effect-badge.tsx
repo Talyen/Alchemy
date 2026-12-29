@@ -219,9 +219,7 @@ export function MysteryEffectBadge({
       );
     }
     default: {
-      const exhaustive: never = effect;
-      void exhaustive;
-      return null;
+      return ((value: never): null => (value ? null : null))(effect);
     }
   }
 }

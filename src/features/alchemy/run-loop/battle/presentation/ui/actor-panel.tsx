@@ -248,7 +248,7 @@ function ActorArtFrame({
       recoilAnim.play();
     } else {
       node.classList.remove("portrait-recoil-active");
-      void node.offsetWidth;
+      void node.getBoundingClientRect();
       node.classList.add("portrait-recoil-active");
     }
   }, [pulse, isDead, maxHealth]);

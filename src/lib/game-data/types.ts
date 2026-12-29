@@ -29,17 +29,7 @@ export const DAMAGE_TYPES = ["physical", "stun", "holy", "burn", "poison", "blee
 export type DamageType = (typeof DAMAGE_TYPES)[number];
 
 export type PlayerStatusId =
-  | "block"
-  | "armor"
-  | "thorns"
-  | "forge"
-  | "haste"
-  | "phoenixFeather"
-  | "burn"
-  | "poison"
-  | "bleed"
-  | "freeze"
-  | "stun";
+  "block" | "armor" | "thorns" | "forge" | "haste" | "phoenixFeather" | "burn" | "poison" | "bleed" | "freeze" | "stun";
 
 // These lists also define which saved card effects accept each status.
 export const ENEMY_STATUS_IDS = [
