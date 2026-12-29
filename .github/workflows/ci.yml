@@ -309,7 +309,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: mkdir -p reports
       - name: Unit tests
-        run: npx vitest run --reporter=github-actions --reporter=json --outputFile=reports/vitest-timings.json
+        run: npx vitest run --reporter=dot --reporter=github-actions --reporter=json --outputFile=reports/vitest-timings.json
         env:
           VITEST_EXCLUDE_SCRIPTS: "1"
 
@@ -344,7 +344,7 @@ jobs:
 
       - uses: ./.github/actions/setup
       - name: Script and tooling tests
-        run: npx vitest run tests/scripts --reporter=github-actions
+        run: npx vitest run tests/scripts --reporter=dot --reporter=github-actions
 
   build:
     needs: changes
