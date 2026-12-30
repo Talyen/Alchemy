@@ -86,6 +86,12 @@ function createEffectLine(effect: BattleCardEffect, address: CardEffectAddress):
           amount(),
           ` ${type} damage, increased by ${effect.forgeBonusPercent === 50 ? "half" : `${effect.forgeBonusPercent}% of`} your Forge`,
         ];
+      if (effect.thornsBonusPercent !== undefined)
+        return [
+          "Deal ",
+          amount(),
+          ` ${type} damage, increased by ${effect.thornsBonusPercent === 50 ? "half" : `${effect.thornsBonusPercent}% of`} your Thorns`,
+        ];
       const conditional = createConditionalDamageLine(effect, address);
       if (conditional) return conditional;
       return [

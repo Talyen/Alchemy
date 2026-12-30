@@ -33,6 +33,7 @@ const PRESENTATION: { [K in LeafEffectKind]: EffectPresentation<K> } = {
     if (effect.damageFromThornsPaid) keywords.push("thorns");
     if (effect.goldOnKill) keywords.push("gold");
     if (effect.forgeBonusPercent !== undefined) keywords.push("forge");
+    if (effect.thornsBonusPercent !== undefined) keywords.push("thorns");
     return keywords;
   },
   "cleanse-player-status-to-damage": (effect) => {

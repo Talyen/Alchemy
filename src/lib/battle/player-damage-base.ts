@@ -67,7 +67,8 @@ export function getAttackAmountWithForge(state: BattleSnapshot, effect: Extract<
   const forge = getForgeBonusForDamage(state, effect.damageType);
   if (effect.equalToBlock)
     return scalePercent(state.playerStatuses.block, effect.equalToBlockPercent ?? PERCENT_DENOMINATOR) + forge;
-  return (effect.equalToArmor ? state.playerStatuses.armor : effect.amount) + forge;
+  const thorns = scalePercent(state.playerStatuses.thorns, effect.thornsBonusPercent ?? 0);
+  return (effect.equalToArmor ? state.playerStatuses.armor : effect.amount) + thorns + forge;
 }
 
 function computeBaseRawAmount(

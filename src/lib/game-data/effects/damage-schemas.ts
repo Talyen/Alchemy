@@ -13,6 +13,7 @@ export const DAMAGE_EFFECT_DEFINITIONS = [
       spendBlock: z.boolean().optional(),
       equalToArmor: z.boolean().optional(),
       forgeBonusPercent: z.number().int().min(1).max(100).optional(),
+      thornsBonusPercent: z.number().int().min(1).max(100).optional(),
       ignoreArmor: z.boolean().optional(),
       ignoreBlock: z.boolean().optional(),
       damageTypeIfTargetFrozen: DamageTypeSchema.optional(),
@@ -38,7 +39,8 @@ export const DAMAGE_EFFECT_DEFINITIONS = [
           data.damageTypePool !== undefined ||
           data.equalToBlock === true ||
           data.equalToArmor === true ||
-          data.forgeBonusPercent !== undefined
+          data.forgeBonusPercent !== undefined ||
+          data.thornsBonusPercent !== undefined
         ),
       { error: "Conditional damage cannot combine with another damage selector" },
     )
@@ -57,6 +59,7 @@ export const DAMAGE_EFFECT_DEFINITIONS = [
           !data.equalToBlock &&
           !data.equalToArmor &&
           data.forgeBonusPercent === undefined &&
+          data.thornsBonusPercent === undefined &&
           !data.damageFromThornsPaid &&
           !data.doubleIfEnemyBleeding &&
           !data.doubleIfEnemyBurning &&
@@ -67,10 +70,11 @@ export const DAMAGE_EFFECT_DEFINITIONS = [
       (data) =>
         Number(Boolean(data.equalToBlock)) +
           Number(Boolean(data.equalToArmor)) +
-          Number(data.forgeBonusPercent !== undefined) <=
+          Number(data.forgeBonusPercent !== undefined) +
+          Number(data.thornsBonusPercent !== undefined) <=
         1,
       {
-        error: "damage effect must have at most one of equalToBlock/equalToArmor/forgeBonusPercent",
+        error: "damage effect must have at most one of equalToBlock/equalToArmor/forgeBonusPercent/thornsBonusPercent",
       },
     ),
 

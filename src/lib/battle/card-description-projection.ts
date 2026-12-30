@@ -291,15 +291,16 @@ export function describeKnownConditionalDamage(
     : card;
 }
 
-/** Keep the Forge formula intact and bind its current total only in the inspection view. */
-export function describeKnownForgeDamageTotal(
+/** Keep the Forge or Thorns formula intact and bind its current total only in the inspection view. */
+export function describeKnownBonusDamageTotal(
   card: BattleCard,
   path: number[],
   amount: number,
   damageType: Extract<BattleCardEffect, { kind: "damage" }>["damageType"],
 ): BattleCard {
   const effect = getCardEffect(card.effects, { effectIndex: path[0]!, effectPath: path.slice(1) });
-  if (effect?.kind !== "damage" || effect.forgeBonusPercent === undefined) return card;
+  if (effect?.kind !== "damage" || (effect.forgeBonusPercent === undefined && effect.thornsBonusPercent === undefined))
+    return card;
   const canonical = createEffectDescription([effect])[0];
   const magnitudeIndex = canonical?.parts.findIndex((part) => typeof part !== "string") ?? -1;
   const tail = canonical?.parts.slice(magnitudeIndex + 1);

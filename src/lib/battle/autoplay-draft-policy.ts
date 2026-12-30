@@ -24,6 +24,7 @@ export function nominalCardValue(effects: readonly BattleCardEffect[]): { damage
         effect.equalToBlock ||
         effect.equalToArmor ||
         effect.forgeBonusPercent !== undefined ||
+        effect.thornsBonusPercent !== undefined ||
         effect.detonateAllBurn ||
         effect.detonateAllBleed
           ? Math.max(base, 1)

@@ -16,7 +16,7 @@ import type { BattleSnapshot } from "./types";
 import { createCompanionActionCard, resolveInspectedCompanionAction } from "./companion";
 import {
   describeKnownConditionalDamage,
-  describeKnownForgeDamageTotal,
+  describeKnownBonusDamageTotal,
   describeKnownBlockSpendDamage,
   describeKnownStatusOptions,
   projectCardDescription,
@@ -155,7 +155,7 @@ export function getBattleCardDescriptionInspection(
   const outcomes = inspectBattleCardOutcomes(card, snapshot, side);
   let rebuild = false;
   const statusOptions: Array<{ path: number[]; amounts: ReadonlyMap<string, number> }> = [];
-  const forgeDamage: Array<{
+  const bonusDamage: Array<{
     path: number[];
     amount: number;
     damageType: Extract<BattleCardEffect, { kind: "damage" }>["damageType"];
@@ -233,10 +233,13 @@ export function getBattleCardDescriptionInspection(
         blockSpendDamage.set(key, { amount: attack.amount, damageType: attack.damageType });
       return view;
     }
-    if (effect.kind === "damage" && effect.forgeBonusPercent !== undefined) {
+    if (
+      effect.kind === "damage" &&
+      (effect.forgeBonusPercent !== undefined || effect.thornsBonusPercent !== undefined)
+    ) {
       const attack = firstAttack(outcome);
       if (attack?.kind === "damage" && !attack.damageTypePool)
-        forgeDamage.push({ path, amount: attack.amount, damageType: attack.damageType });
+        bonusDamage.push({ path, amount: attack.amount, damageType: attack.damageType });
       return view;
     }
     if (effect.kind === "player-status" && effect.statusPool && outcome?.directAmounts.kind !== "unknown") {
@@ -263,6 +266,7 @@ export function getBattleCardDescriptionInspection(
         (effect.equalToBlock ||
           effect.equalToArmor ||
           effect.forgeBonusPercent !== undefined ||
+          effect.thornsBonusPercent !== undefined ||
           effect.damageTypeIfTargetFrozen ||
           effect.doubleIfEnemyBleeding ||
           effect.bonusIfTargetBleeding !== undefined ||
@@ -323,7 +327,7 @@ export function getBattleCardDescriptionInspection(
       conditional.condition,
     );
   result = describeKnownBlockSpendDamage(result, blockSpendDamage);
-  for (const hit of forgeDamage) result = describeKnownForgeDamageTotal(result, hit.path, hit.amount, hit.damageType);
+  for (const hit of bonusDamage) result = describeKnownBonusDamageTotal(result, hit.path, hit.amount, hit.damageType);
   return result;
 }
 

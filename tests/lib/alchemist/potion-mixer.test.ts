@@ -92,6 +92,7 @@ it.each<BattleCardEffect>([
   { kind: "damage", damageType: "holy", amount: 0, equalToArmor: true },
   { kind: "multiply-enemy-status", status: "burn", factor: 2 },
   { kind: "damage", damageType: "burn", amount: 0, forgeBonusPercent: 50 },
+  { kind: "damage", damageType: "nature", amount: 0, thornsBonusPercent: 50 },
 ])("preserves both executions of %j when potency cannot represent them", (effect) => {
   const source = potion([repeated([effect]), { kind: "heal", amount: 8 }]);
   expect(createMixedPotion(source, source).effects).toEqual([...source.effects, ...source.effects]);

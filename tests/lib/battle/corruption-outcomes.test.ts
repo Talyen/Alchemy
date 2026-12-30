@@ -32,6 +32,13 @@ describe("corrupted effects in battle", () => {
     expect(strengthened.effects).toEqual([{ kind: "damage", damageType: "burn", amount: 2, forgeBonusPercent: 50 }]);
   });
 
+  it("keeps Thorns-scaled Thorn Whip out of plain-damage bargains and conversions", () => {
+    const groups = getCorruptionMutationGroups(cardById["thorn-whip"]!);
+    expect(groups.map((group) => group.kind)).toEqual(["strengthen", "weaken", "secondary"]);
+    const strengthened = groups[0]!.mutations[0]!.card;
+    expect(strengthened.effects).toEqual([{ kind: "damage", damageType: "nature", amount: 3, thornsBonusPercent: 50 }]);
+  });
+
   it("excludes secondary gifts already present inside chance and scheduled branches", () => {
     const card = makeTestCard({
       descriptionLines: ["Conditional aid"],

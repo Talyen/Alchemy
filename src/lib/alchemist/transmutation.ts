@@ -64,6 +64,7 @@ const SOURCE_CONDITIONS: Partial<Record<KeywordId, readonly string[]>> = {
   block: ["equalToBlock", "equalToBlockPercent"],
   armor: ["equalToArmor"],
   forge: ["forgeBonusPercent"],
+  thorns: ["thornsBonusPercent"],
 };
 
 function hasEffectLines(card: BattleCard, minimum: number, analysis?: VariantAnalysis): boolean {

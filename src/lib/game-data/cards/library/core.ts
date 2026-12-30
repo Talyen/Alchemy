@@ -72,7 +72,7 @@ export const coreCards: BattleCard[] = [
   effectsCard("grasping-vines", [damage("stun", 3, { damageTypePool: ["stun", "nature"] })]),
   effectsCard("briar-shield", [playerStatus("block", 2), playerStatus("thorns", 4)]),
   effectsCard("thorn-mail", [playerStatus("armor", 1), playerStatus("thorns", 2)]),
-  effectsCard("thorn-whip", [damage("nature", 3), playerStatus("thorns", 1)]),
+  effectsCard("thorn-whip", [damage("nature", 2, { thornsBonusPercent: 50 })]),
   effectsCard("porcupine-quill", [playerStatus("thorns", 2), { kind: "companion-action", amount: 1 }]),
   effectsCard("pack-tactics", [
     { kind: "companion-action", amount: 2 },

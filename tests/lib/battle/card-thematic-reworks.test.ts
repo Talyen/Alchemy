@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardById, companionLibrary, getCardEffect, getCardKeywords } from "@/lib/game-data";
+import { cardById, companionLibrary, getCardEffect, getCardKeywords, getEnemyAbilityCard } from "@/lib/game-data";
 import { applyCardEffects } from "@/lib/battle/effect-handlers";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
@@ -137,6 +137,23 @@ describe("thematic card effects", () => {
     expectBattleState(enemy, { playerStatuses: { burn: 4 }, enemyMitigation: { forge: 4 } });
   });
 
+  it("Thorn Whip adds half of live Thorns without gaining or spending them", () => {
+    for (const [thorns, damage] of [
+      [0, 2],
+      [4, 4],
+      [5, 5],
+    ] as const) {
+      const hero = play("thorn-whip", { playerStatuses: { thorns } });
+      expectBattleState(hero, { enemyHealth: 100 - damage, playerStatuses: { thorns } });
+    }
+  });
+
+  it("the Blight Treant keeps a Thorn Whip that builds her own Thorns", () => {
+    const enemy = applyEnemyAbility(battle({}), getEnemyAbilityCard("thorn-whip"), []);
+    expectBattleState(enemy, { playerHealth: 97, enemyStatuses: { thorns: 1 } });
+    expect(getEnemyAbilityCard("thorn-whip").descriptionLines).toEqual(["Deal 3 Nature damage", "Gain 1 Thorns"]);
+  });
+
   it.each([
     [0, "block", 5],
     [0.34, "forge", 2],
@@ -221,6 +238,11 @@ describe("thematic card effects", () => {
     for (const [id, line, expected] of [
       ["acid-potion", "Deal 3 Poison damage", { kind: "damage", amount: 3 }],
       ["burning-blade", "Deal 2 Burn damage, increased by half your Forge", { kind: "damage", amount: 2 }],
+      [
+        "thorn-whip",
+        "Deal 3 Nature damage, increased by half your Thorns",
+        { kind: "damage", amount: 3, thornsBonusPercent: 50 },
+      ],
       ["pack-tactics", "Your Companion acts 3 times", { kind: "companion-action", amount: 3 }],
     ] as const) {
       const original = cardById[id]!;

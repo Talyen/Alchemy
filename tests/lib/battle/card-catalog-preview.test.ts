@@ -119,6 +119,7 @@ describe("complete catalog deterministic preview coverage", () => {
       ],
       "shield-bash": ["Gain 2 Block", "Spend half your Block to deal 1 Stun damage"],
       "burning-blade": ["Deal 1 Burn damage, increased by half your Forge (1 total)"],
+      "thorn-whip": ["Deal 2 Nature damage, increased by half your Thorns (2 total)"],
       "flash-freeze": ["Deal 2 Freeze damage", "Against Burning enemies, deal 4 Freeze damage instead"],
     };
     for (const card of cardLibrary) {
@@ -166,6 +167,7 @@ describe("complete catalog deterministic preview coverage", () => {
             !effect.equalToBlock &&
             !effect.equalToArmor &&
             effect.forgeBonusPercent === undefined &&
+            effect.thornsBonusPercent === undefined &&
             !effect.damageTypeIfTargetFrozen &&
             !effect.doubleIfEnemyBleeding &&
             effect.bonusIfTargetBleeding === undefined &&

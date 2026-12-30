@@ -329,6 +329,19 @@ describe("rule-preserving tooltip inspection", () => {
     expect(played.state.enemyHealth).toBe(state.enemyHealth - total);
   });
 
+  it.each([
+    [0, 2],
+    [5, 5],
+  ])("shows Thorn Whip's known total at %i Thorns", (thorns, total) => {
+    const card = cardById["thorn-whip"]!;
+    const state = patchBattleState({ hand: [card], playerStatuses: { thorns } });
+    expect(getBattleCardDescriptionInspection(card, state).descriptionLines).toEqual([
+      `Deal 2 Nature damage, increased by half your Thorns (${total} total)`,
+    ]);
+    const played = playBattleCardResolved({ ...state, rng: () => 0.99 }, card.id, 0);
+    expect(played.state.enemyHealth).toBe(state.enemyHealth - total);
+  });
+
   it("includes known Burn bonuses once without adding Ignite twice or predicting a Critical", () => {
     const card = cardById["burning-blade"]!;
     const state = patchBattleState({

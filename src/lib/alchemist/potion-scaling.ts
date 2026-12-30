@@ -41,7 +41,7 @@ export function isNonFoldingEffect(effect: BattleCardEffect): boolean {
     isUnscalableEffect(effect) ||
     (effect.kind === "remove-enemy-armor" && effect.halve === true) ||
     effect.kind === "multiply-enemy-status" ||
-    (effect.kind === "damage" && effect.forgeBonusPercent !== undefined)
+    (effect.kind === "damage" && (effect.forgeBonusPercent !== undefined || effect.thornsBonusPercent !== undefined))
   );
 }
 

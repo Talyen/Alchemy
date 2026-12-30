@@ -59,6 +59,7 @@ it.each([
   ["roll-the-dice", ["consume"]],
   ["astral-arrow", ["freeze", "burn", "holy", "consume", "archery"]],
   ["burning-blade", ["burn", "forge"]],
+  ["thorn-whip", ["nature", "thorns"]],
   ["crystal-bulwark", ["block", "mana", "armor"]],
   ["mana-shield", ["block", "mana"]],
 ])("keeps %s eligible for all of its keyword rewards", (id, expected) => {
