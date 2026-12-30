@@ -1630,8 +1630,9 @@ html.alchemy-disable-animations .card-play-rejected::before {
   transform-origin: center bottom;
 }
 
-.companion-action-highlight {
-  outline: 2px solid var(--color-gold);
+/* The artwork enlarges on its turn, so the ring belongs to it rather than the frame. */
+.companion-action-highlight .combatant-art {
+  outline: 2px solid var(--color-gold-base);
   outline-offset: 3px;
 }
 
