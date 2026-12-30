@@ -288,11 +288,11 @@ describe("alchemy visit transactions and resume", () => {
   });
   it("preserves spent reaction opportunities in a current battle save", () => {
     mutateGameplayForTest((draft) =>
-      initializeActiveBattle(draft, patchBattleState({ reactions: { naturalBurnDamage: 3, naturalPoisonDamage: 2 } })),
+      initializeActiveBattle(draft, patchBattleState({ reactions: { shatterDamage: 0, naturalPoisonDamage: 2 } })),
     );
     reload();
     expect(readBattle(defaultGameSession).battleState.reactions).toMatchObject({
-      naturalBurnDamage: 3,
+      shatterDamage: 0,
       naturalPoisonDamage: 2,
     });
   });

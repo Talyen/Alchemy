@@ -95,7 +95,6 @@ describe("Unique Gear expansion", () => {
     const state = battle({
       enemyStatuses: { burn: 40, freeze: 100 },
       enemyMitigation: { block: 80, armor: 25 },
-      reactions: { naturalBurnDamage: 20 },
       gearEffects: { blockedFreezeBuildupAgainstBurning: 1 },
     });
     const card = attack("freeze", 35);
@@ -309,7 +308,7 @@ describe("Unique Gear expansion", () => {
       talentEffects: { holyLifestealPercent: 50 },
       enemyStatuses: { burn: 4, bleed: 4 },
     });
-    expect(play(state, attack("holy", 8)).state.enemyHealth).toBe(190);
+    expect(play(state, attack("holy", 8)).state.enemyHealth).toBe(186); // Consecration also detonates Bleed 4.
     expect(play(state, attack("burn", 8)).state.enemyHealth).toBe(190);
     expect(play(state, attack("nature", 8)).state.enemyHealth).toBe(192);
   });
@@ -445,7 +444,6 @@ describe("Unique Gear expansion", () => {
       currentEnemy: enemyById.frostwarden,
       enemyMitigation: { block: 100 },
       enemyStatuses: { burn: 40, freeze: 90 },
-      reactions: { naturalBurnDamage: 25 },
       gearEffects: { blockedFreezeBuildupAgainstBurning: 1 },
     });
     const partial = play(state, attack("freeze", 36));
@@ -578,18 +576,17 @@ describe("Unique Gear expansion", () => {
     const quench = trinketById["quench-tongs"].effects;
     const state = battle({
       enemyMitigation: { block: 100, armor: 30 },
-      enemyStatuses: { burn: 40, freeze: 99 },
+      enemyStatuses: { burn: 8, freeze: 99 },
       gearEffects,
     });
     const card = cardById.frostbolt!;
     const unprepared = play(state, card);
     const quenched = play(withBattleState(state, { trinketEffects: { ...quench } }), card);
     expect(quenched.state.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
-    expect(quenched.state.enemyStatuses.burn).toBe(20);
-    expect(quenched.state.enemyHealth).toBe(unprepared.state.enemyHealth - 40);
-    expect(quenched.state.reactions.naturalBurnDamage).toBe(0);
+    expect(quenched.state.enemyStatuses.burn).toBe(4);
+    expect(quenched.state.enemyHealth).toBe(unprepared.state.enemyHealth - 8);
 
-    const prepared = withBattleState(state, { reactions: { naturalBurnDamage: 25 } });
+    const prepared = withBattleState(state, { enemyStatuses: { burn: 40 } });
     const native = play(prepared, card);
     const withTongs = play({ ...prepared, trinketEffects: { ...state.trinketEffects, ...quench } }, card);
     expect(withTongs.state.enemyHealth).toBe(native.state.enemyHealth);

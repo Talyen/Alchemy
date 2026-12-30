@@ -657,7 +657,6 @@ describe("battle damage inspection", () => {
       hand: [ray],
       ...enemyHealth(2, 100),
       enemyStatuses: { burn: 10, freeze: 1 },
-      reactions: { naturalBurnDamage: 10 },
     });
     const frostfireOutcomes = inspectBattleCardOutcomes(ray, frostfireState);
     expect(["0", "1"].map((key) => inspectedDamage(frostfireOutcomes.get(key)))).toEqual([1, 0]);

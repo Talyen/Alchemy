@@ -22,7 +22,6 @@ import { payPendingBleedLeech } from "./stun-leech-resolution";
 import { applyBleedDamageDraw, applyBurnDamageDraw, applyElementalDamageManaRestore } from "./player-hit-core";
 import { gearFrozenDamageMultiplier } from "./scaled-damage";
 import { rollBattleChance } from "./chance-roll";
-import { recordNaturalReactionTick } from "./elemental-reaction-state";
 
 export type EnemyDotStatus = "burn" | "poison" | "bleed";
 
@@ -128,14 +127,7 @@ export function tickEnemyBurn(state: BattleState, combatTexts: CombatTextEvent[]
     if (firstNaturalTick) remaining = Math.min(burn, remaining + state.gearEffects.firstBurnTickPreserve);
   }
   const ticked = firstNaturalTick ? { ...state, flags: { ...state.flags, bankedEmberTickSpent: true } } : state;
-  return dealEnemyDotTick(
-    ticked,
-    "burn",
-    damage,
-    remaining,
-    combatTexts,
-    natural ? (next, hit) => recordNaturalReactionTick(next, "burn", hit.healthDamage) : undefined,
-  );
+  return dealEnemyDotTick(ticked, "burn", damage, remaining, combatTexts);
 }
 
 export function projectEnemyDotDamage(

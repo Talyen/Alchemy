@@ -120,7 +120,6 @@ interface EnemyCcTriggerCheckInput {
   eligibility?: BattleState;
   stat: ActiveCcKeyword;
   preHitHealth: number;
-  setupHealthDamage?: number;
   combatTexts: CombatTextEvent[];
 }
 
@@ -131,7 +130,6 @@ export function tryTriggerEnemyCc({
   eligibility = state,
   stat,
   preHitHealth,
-  setupHealthDamage = 0,
   combatTexts,
 }: EnemyCcTriggerCheckInput): EnemyCcTriggerResult | null {
   if (getBattleOutcome(state) !== null || isCcControlled(state.enemyCC)) return null;
@@ -149,7 +147,7 @@ export function tryTriggerEnemyCc({
     ...cleared,
     enemyCC: startCcSkip(cleared.enemyCC, stat, BATTLE_CONFIG.BASE_CC_DURATION + extension, "enemy", combatTexts),
   };
-  const prepared = prepareCcReactions(skipped, stat, setupHealthDamage);
+  const prepared = prepareCcReactions(skipped, stat);
   return {
     kind: "skip",
     state: eligibility.talentEffects.archeryCritOnCrowdControl

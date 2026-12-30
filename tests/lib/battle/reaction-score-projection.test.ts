@@ -19,7 +19,6 @@ describe("reaction score projection", () => {
         makeTestCard({ id: `deck-${i}`, effects: [{ kind: "player-status", status: "block", amount: 1 }] }),
       ),
       enemyStatuses: { bleed: 10 },
-      reactions: { naturalBleedDamage: 10 },
     });
     const state = { ...base, enemyHealth: 6 };
     const random = makeEffectCard({
@@ -39,7 +38,7 @@ describe("reaction score projection", () => {
           8,
       0,
     );
-    expect(expected).toBe(1.75);
+    expect(expected).toBe(3);
     expect(scoreAvailableReactions(random, state)).toBe(expected);
   });
 
@@ -321,7 +320,7 @@ describe("reaction score projection", () => {
       rng: () => 0.99,
       ...enemyHealth(30),
       enemyCC: { stunSkipTurns: 1 },
-      reactions: { ruptureDamage: 30, naturalBleedDamage: 3 },
+      reactions: { ruptureDamage: 30 },
       enemyStatuses: { bleed: 10 },
       flags: { nextStunAttackBonus: 4 },
     });

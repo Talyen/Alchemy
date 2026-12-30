@@ -67,12 +67,6 @@ function normalizeReactions(saved: unknown): BattleSnapshot["reactions"] {
     return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : 0;
   };
   if (!Object.hasOwn(saved, "ruptureDamage")) reactions.ruptureDamage = legacyMagnitude("thunderclapDamage");
-  if (!Object.hasOwn(saved, "naturalBurnDamage")) {
-    reactions.naturalBurnDamage = Math.min(
-      Number.MAX_SAFE_INTEGER,
-      legacyMagnitude("wildfireDamage") * 2 + legacyMagnitude("wildfirePendingTickDamage"),
-    );
-  }
   return reactions;
 }
 

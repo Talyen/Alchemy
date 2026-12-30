@@ -47,5 +47,11 @@ export { getEncounterEnemyAbility, getEncounterEnemyTrait, type EnemyDescription
 
 export { getBattleCardDescriptionInspection, getBattleCompanionDescriptionLines } from "./card-damage-inspection";
 
-export { createElementalReactionState, expireCcReactions } from "./elemental-reaction-state";
+export {
+  createElementalReactionState,
+  expireCcReactions,
+  getControlReactionBonus,
+  getReactionSetupStacks,
+} from "./elemental-reaction-state";
 export { REACTION_DEFINITIONS, type ReactionId } from "./reaction-definitions";
+export { REACTION_RULES } from "./reaction-rules";

@@ -112,10 +112,19 @@ export interface CombatImpactCue {
   reactionColors?: readonly string[];
 }
 
+export interface ReactionHint {
+  id: ReactionId;
+  bonus: number;
+  /** Ingredient stacks required on this enemy. */
+  setup: number;
+}
+
 export type CollectionTab = "heroes" | "cards" | "bestiary" | "trinkets" | "uniques";
 
 export interface StatusChip {
   description?: string;
+  /** Reactions this enemy status can set up, with the numbers for this enemy. */
+  reactions?: ReactionHint[];
   id:
     | PlayerStatusId
     | EnemyStatusId

@@ -11,11 +11,13 @@ export const FREEZE_THRESHOLD_FRACTION = 0.5;
 export const ELEMENTAL_REACTION_DAMAGE_PERCENT = 25;
 export const ELEMENTAL_REACTION_MIN_DAMAGE = 1;
 export const REACTION_CONFIG = {
-  setupHealthFraction: 0.1,
+  /** Share of maximum Health dealt by the Freeze and Stun reactions. */
+  controlBonusFraction: 0.125,
+  /** Share of an ordinary enemy's maximum Health; elites and bosses are judged as ordinary enemies. */
+  setupHealthFraction: { frostfire: 0.05, toxicShock: 0.05, venomflash: 0.08 },
   ruptureHealingMultiplier: 0.5,
   ruptureTurns: 2,
   toxicShockAttackMultiplier: 0.5,
-  consecrationBlockFraction: 0.25,
 } as const;
 // Shared floor for crowd-control trigger thresholds: reduction effects can
 // never push a threshold below 10% of max health, so buildup alone cannot

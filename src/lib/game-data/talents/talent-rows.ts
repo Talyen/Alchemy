@@ -544,7 +544,7 @@ export const talentRows = [
   physical("lacerate", "Scissors", "Physical damage has a 10% chance to Bleed", {
     physicalBleedChance: 10,
   }),
-  physical(["hemorrhage", "Rupture"], "Droplets", "Physical critical hits detonate Bleed", {
+  physical(["hemorrhage", "Open Wounds"], "Droplets", "Physical critical hits detonate Bleed", {
     physicalDetonatesBleed: true,
   }),
   physical(
