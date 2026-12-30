@@ -21,6 +21,8 @@ import { sessionRuntime } from "@/features/alchemy/shared/stores/session/session
 import { readRunSession, readRunRevision } from "@/features/alchemy/shared/stores/session/run-reads";
 import { gridLabyrinthMapFixture } from "../../../fixtures/labyrinth-map";
 import { defaultGameSession } from "@/app/application-session";
+import { readGameplayState } from "@/features/alchemy/shared/stores/session/gameplay-state-reads";
+import { playUISound } from "@/lib/audio";
 vi.mock("@/lib/platform", () => ({
   setSteamRichPresence: vi.fn(),
 }));
@@ -89,6 +91,37 @@ describe("useAlchemyRunController", () => {
     expect(readRunSession(defaultGameSession).activeLabyrinthPendingNode).toBeNull();
     act(() => result.current.routeCommands.runLoop.labyrinth.handleNodeDeselect());
     expect(readRunSession(defaultGameSession).selectedLabyrinthNodeId).toBeNull();
+  });
+
+  it("keeps Collection browsing usable while saving", () => {
+    const { result } = renderController();
+    const completion = sessionRuntime(defaultGameSession).progressCompletion;
+    using _scopeCleanup = createCleanup(() => act(() => completion.cancel()));
+
+    act(() => completion.mark(readRunRevision(defaultGameSession) + 1));
+    act(() => result.current.routeCommands.meta.selectCollectionTab("bestiary"));
+    act(() => result.current.routeCommands.meta.setCollectionPage("cards", 2));
+    const profile = readGameplayState(defaultGameSession).profile;
+    expect([profile.collectionTab, profile.collectionPages.cards]).toEqual(["bestiary", 2]);
+  });
+
+  it("refuses talent changes while saving and chimes only for an accepted unlock", () => {
+    setRunProgress({ talentXP: { burn: 20 } });
+    const { result } = renderController();
+    const completion = sessionRuntime(defaultGameSession).progressCompletion;
+    using _scopeCleanup = createCleanup(() => act(() => completion.cancel()));
+    vi.mocked(playUISound).mockClear();
+
+    act(() => completion.mark(readRunRevision(defaultGameSession) + 1));
+    expect(result.current.routeCommands.meta.unlockTalent("burn", "burn-dmg-1")).toBe(false);
+    expect(result.current.routeCommands.meta.resetUnlockedTalents()).toBe(false);
+    act(() => completion.cancel());
+    expect(playUISound).not.toHaveBeenCalled();
+
+    act(() => {
+      expect(result.current.routeCommands.meta.unlockTalent("burn", "burn-dmg-1")).toBe(true);
+    });
+    expect(playUISound).toHaveBeenCalledExactlyOnceWith("talentUnlock");
   });
 
   it("keeps routeCommands identity across a no-op rerender", () => {

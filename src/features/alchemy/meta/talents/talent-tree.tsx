@@ -14,8 +14,8 @@ export interface TalentTreeProps {
 
   allocatableIds: Set<string>;
   hasUnspentPoints: boolean;
-  onUnlock?: ((talentId: string) => void) | undefined;
-  onUnlockBegin?: ((talentId: string) => void) | undefined;
+  /** Returns false when the unlock was refused, for example while progress is saving. */
+  onUnlock?: ((talentId: string) => boolean) | undefined;
   onHoverTalent?: ((talent: TalentDefinition | null) => void) | undefined;
   className?: string | undefined;
 }
@@ -91,7 +91,6 @@ export function TalentTree({
   allocatableIds,
   hasUnspentPoints,
   onUnlock,
-  onUnlockBegin,
   onHoverTalent,
   className,
 }: TalentTreeProps) {
@@ -118,10 +117,10 @@ export function TalentTree({
       if (unlockedSet.has(talentId) || !allocatableIds.has(talentId)) return;
       if (unlockingTalentIdRef.current === talentId) return;
 
+      if (!onUnlock(talentId)) return;
+
       unlockingTalentIdRef.current = talentId;
-      onUnlockBegin?.(talentId);
       setUnlockingTalentId(talentId);
-      onUnlock(talentId);
 
       if (unlockTimerRef.current !== null) {
         window.clearTimeout(unlockTimerRef.current);
@@ -132,7 +131,7 @@ export function TalentTree({
         unlockTimerRef.current = null;
       }, TALENT_NODE_UNLOCK_MS);
     },
-    [allocatableIds, hasUnspentPoints, onUnlock, onUnlockBegin, unlockedSet],
+    [allocatableIds, hasUnspentPoints, onUnlock, unlockedSet],
   );
 
   if (allTalents.length === 0) {

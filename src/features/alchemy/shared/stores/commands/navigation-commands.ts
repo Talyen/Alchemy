@@ -9,18 +9,25 @@ export function purchaseTalent(
   keyword: Parameters<typeof unlockTalent>[1],
   talent: Parameters<typeof unlockTalent>[2],
   gameSession: GameSession,
-) {
-  dispatchRunSessionCommand(
+): boolean {
+  return dispatchRunSessionCommand(
     (transaction) =>
       unlockTalent(transaction, keyword, talent)
-        ? acceptCommand()
-        : rejectCommand("Talent cannot be unlocked", undefined),
+        ? acceptCommand(true)
+        : rejectCommand("Talent cannot be unlocked", false),
     undefined,
     gameSession,
   );
 }
-export function resetTalentUnlocks(gameSession: GameSession) {
-  dispatchRunSessionCommand((transaction) => acceptCommand(resetUnlockedTalents(transaction)), undefined, gameSession);
+export function resetTalentUnlocks(gameSession: GameSession): boolean {
+  return dispatchRunSessionCommand(
+    (transaction) => {
+      resetUnlockedTalents(transaction);
+      return acceptCommand(true);
+    },
+    undefined,
+    gameSession,
+  );
 }
 export function unlockTalentsForDevelopment(gameSession: GameSession) {
   dispatchRunSessionCommand((transaction) => acceptCommand(unlockAllTalents(transaction)), undefined, gameSession);
