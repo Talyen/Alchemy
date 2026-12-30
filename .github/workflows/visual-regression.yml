@@ -24,6 +24,7 @@ jobs:
     needs: build
     # Match the committed Darwin baselines; Linux/Windows text rasterization differs.
     runs-on: macos-15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:

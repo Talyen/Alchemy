@@ -36,6 +36,7 @@ permissions:
 jobs:
   package:
     runs-on: windows-latest
+    timeout-minutes: 60
     env:
       ALCHEMY_EDITION: ${{ inputs.edition }}
       STEAM_DEPOT_ID: ${{ inputs.full_depot }}
