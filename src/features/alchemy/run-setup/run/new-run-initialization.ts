@@ -1,5 +1,4 @@
 import { createStarterDraftChoices } from "@/features/alchemy/shared/run-flow/starter-draft";
-import { sampleAndApplyDestinationOffer } from "@/features/alchemy/shared/stores/commands/destination-offer-command";
 import { type GameSession } from "@/features/alchemy/shared/stores/session/game-session-types";
 import {
   acceptCommand,
@@ -45,20 +44,16 @@ function commitRunStart(
 }
 
 export function createNewRunInitialization(deps: ContentSystemNavigationDeps, gameSession: GameSession) {
-  function prepareCampaign(draft: RunTransaction, characterId: CharacterId, difficultyId: DifficultyId) {
-    startRunInDraft(
-      draft,
-      { characterId, contentSystemType: CONTENT_SYSTEMS.CAMPAIGN, difficultyId },
-      { discoverDeck: true },
-    );
-    setStarterDraftChoices(draft, null);
-    sampleAndApplyDestinationOffer(draft);
-  }
-
   function startCampaignRun(characterId: CharacterId, difficultyId: DifficultyId, novice = false) {
     dispatchRunSessionCommand(
       (draft) => {
-        prepareCampaign(draft, characterId, difficultyId);
+        // The run opens in combat. Its first destination offer is sampled on victory.
+        startRunInDraft(
+          draft,
+          { characterId, contentSystemType: CONTENT_SYSTEMS.CAMPAIGN, difficultyId },
+          { discoverDeck: true },
+        );
+        setStarterDraftChoices(draft, null);
         if (draft.run.activeRun.runDeck.length === 0) throw new Error("Campaign requires a starting deck");
         setPendingCharacterId(draft, null);
         const battle = initializeBattle(draft, {
@@ -78,10 +73,6 @@ export function createNewRunInitialization(deps: ContentSystemNavigationDeps, ga
       },
       gameSession,
     );
-  }
-
-  function initializeRunForDifficulty(characterId: CharacterId, difficultyId: DifficultyId) {
-    commitRunStart((draft) => prepareCampaign(draft, characterId, difficultyId), undefined, gameSession);
   }
 
   function initializeLabyrinthRun(characterId: CharacterId) {
@@ -135,7 +126,6 @@ export function createNewRunInitialization(deps: ContentSystemNavigationDeps, ga
 
   return {
     startCampaignRun,
-    initializeRunForDifficulty,
     initializeLabyrinthRun,
     initializeWildwoodRun,
     initializeStarterDraftRun,

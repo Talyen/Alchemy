@@ -15,7 +15,7 @@ import { applyArmorReward } from "./status-player";
 import { getBattleRng, rollPercent } from "@/lib/rng";
 import { resolveFollowUpHit } from "./follow-up-hit-resolution";
 import { cardHasKeyword, elementalRepeatChance, isNatureCard } from "./card-classification";
-import { WISH_TRINKET_FORK_PERCENT } from "../game-constants";
+import { TWINCASTING_SPLIT_CHANCE_PERCENT } from "../game-constants";
 
 function applyPotionUseTrinkets(state: BattleState, card: BattleCard, combatTexts: CombatTextEvent[]) {
   const { cleanseOnPotionUse, mortarPestlePoisonOnPotionUse } = state.trinketEffects;
@@ -117,7 +117,7 @@ function applyTwinCasting(state: BattleState, card: BattleCard, combatTexts: Com
 
   let targetType: "burn" | "freeze" | null = null;
   if (hasBurn && hasFreeze) {
-    targetType = rollPercent(WISH_TRINKET_FORK_PERCENT, getBattleRng(state)) ? "freeze" : "burn";
+    targetType = rollPercent(TWINCASTING_SPLIT_CHANCE_PERCENT, getBattleRng(state)) ? "freeze" : "burn";
   } else if (hasBurn) {
     targetType = "freeze";
   } else if (hasFreeze) {

@@ -34,9 +34,10 @@ and Camp Kettle’s Brew healing;
 Mycology adds flat Leech healing without granting Leech. Alchemy Lab adds flat
 Potion damage/healing, without increasing draw counts or Mana restoration.
 Shop removal and Potion mixing apply Homestead discounts in both the price and transaction.
-Detect Magic can convert eligible Basic equipment outcomes to Astral
-after ordinary progression weighting; it preserves total equipment probability,
-Unique outcomes, and Astral eligibility. Existing generated items are unchanged.
+Detect Magic moves Basic equipment weight to Astral before
+[progression scaling](./ARMORY.md#loot-tuning), so early depths convert less than
+the listed share. Unique weights and Astral eligibility stay the same. Existing
+generated items are unchanged.
 
 Homestead battle keys in `HOMESTEAD_BATTLE_*_KEYS` are **added** onto talent values at battle start (`mergeIntoManifest`). Keep identity defaults (`potionPotency: 1`, `healMultiplier: 1`) off those key lists; homestead defaults are zero-based bonuses. Shop, campfire, victory, and collection UI do **not** receive the battle merge — if they need homestead, pass both ports or merge at that consumer. Do not assume `useTalentEffects()` includes homestead.
 

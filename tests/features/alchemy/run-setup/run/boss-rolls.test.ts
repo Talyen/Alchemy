@@ -1,10 +1,9 @@
 import "../../../../helpers/mock-audio";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createNewRunInitialization } from "@/features/alchemy/run-setup/run/new-run-initialization";
 import { createRunResumeNavigation } from "@/features/alchemy/run-setup/run/run-resume-navigation";
 import { createProgressionCommands } from "@/features/alchemy/run-loop/run/progression-commands";
 import { createEmptyRewardState } from "@/lib/active-run-session";
-import { DEFAULT_CAMPAIGN_DIFFICULTY_ID } from "@/lib/game-constants";
+import { startCampaignAtDestinationForTest } from "../../../../helpers/campaign-start";
 import { DESTINATIONS, type Screen } from "@/lib/routing";
 import { subscribeRunSessionCommits } from "@/features/alchemy/shared/stores/session/gameplay-command";
 import { readActiveRun, readRunSession } from "@/features/alchemy/shared/stores/session/run-reads";
@@ -32,10 +31,7 @@ function navigationDeps() {
 
 function startCampaign() {
   const deps = navigationDeps();
-  createNewRunInitialization(deps, defaultGameSession).initializeRunForDifficulty(
-    "knight",
-    DEFAULT_CAMPAIGN_DIFFICULTY_ID,
-  );
+  startCampaignAtDestinationForTest();
   return deps;
 }
 

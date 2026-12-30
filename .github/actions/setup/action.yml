@@ -3,7 +3,9 @@ description: setup-node 24 with the npm cache, then npm ci.
 
 inputs:
   native-steamworks:
-    description: Install the pinned Rust toolchain for native desktop packaging.
+    description: >-
+      Prepare native desktop packaging. "true" installs the pinned Rust toolchain
+      and always compiles; "cached" reuses a binding built from identical sources.
     required: false
     default: "false"
   skip-electron-download:
@@ -14,7 +16,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version-file: .node-version
         cache: npm
@@ -25,6 +27,17 @@ runs:
         ELECTRON_SKIP_BINARY_DOWNLOAD: ${{ inputs.skip-electron-download == 'true' && '1' || '' }}
         LEFTHOOK: "0"
 
-    - if: inputs.native-steamworks == 'true'
+    # Runs after npm ci, which replaces node_modules. Releases compile from source.
+    - if: inputs.native-steamworks == 'cached'
+      id: steamworks-cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: |
+          node_modules/steamworks.js/dist
+          node_modules/steamworks.js/*.js
+          node_modules/steamworks.js/*.d.ts
+        key: steamworks-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/ensure-steamworks.mjs', 'scripts/steamworks/*.patch', 'package-lock.json') }}
+
+    - if: inputs.native-steamworks == 'true' || (inputs.native-steamworks == 'cached' && steps.steamworks-cache.outputs.cache-hit != 'true')
       run: rustup toolchain install 1.90.0 --profile minimal
       shell: bash

@@ -128,7 +128,9 @@ npm run test:playthrough
   [brewing rules](./GAME_RULES.md#brewing-and-transmutation)).
 - **Targeted fixtures:** `unlocked-v1` (all heroes/modes unlocked),
   `economy-v1` (resources, a Companion, and a Knight weapon for Homestead/Gear),
-  and `victory-v1` (defeated final boss for victory settlement). Fixture runs
+  `crafting-v1` (`economy-v1` plus a Sprig of Growth), `trinket-v1` (`economy-v1`
+  plus an equipped Companion's Collar and an Oathkeeper), and `victory-v1`
+  (defeated final boss for victory settlement). Fixture runs
   are labeled **targeted** and never prove fresh-save earned progression.
 
 ### Brewing ablations and comparisons

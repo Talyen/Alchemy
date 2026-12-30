@@ -49,8 +49,8 @@ gate scope and local execution rules.
 
 - **Default `npm run check`:** runs `verify-changed.mjs` (documentation
   contracts) plus applicable localization, formatting, and lint. Unit suites,
-  TypeScript, builds, bundle budgets, and format/lint batches over 50 files or
-  256 KB are deferred to CI.
+  TypeScript, builds, and bundle budgets are deferred to CI, as are format/lint
+  batches with more than 50 files or any file over 256 KB.
 - **`verify-changed.mjs`:** defaults to docs contracts. Pass `--unit` for
   changed/related unit tests plus lifecycle, save, desktop, and tooling suites;
   pass `--full` to include report and asset routes.
@@ -140,9 +140,10 @@ host-wide concurrency budget
 - **Two concurrent slots:** one **broad** lane (broad units, directories,
   coverage, browser suites) and one **focused** lane (1–2 explicit
   `*.test.ts(x)` files, forced to 1 worker).
-- **Waiting:** a second run in either lane waits cleanly (printing status every
-  30 s; cancel anytime). Set `ALCHEMY_LOCK_WAIT_MS` for a hard cap (`0` fails
-  immediately).
+- **Waiting:** a second run in either lane waits up to 30 s locally, then fails
+  without starting any work. Set `ALCHEMY_LOCK_WAIT_MS` to a longer limit in
+  milliseconds (`0` fails immediately). GitHub Actions waits without a limit,
+  printing status every 30 s. The same limit applies to integration locks.
 - **Inspection:** `npm run test:status` (`--json` supported) lists active owners
   and queued runs. Never terminate another task's run.
 - **Bypass:** raw CLI and watch/debug sessions bypass the lane and must be
@@ -247,8 +248,8 @@ Install hooks with `npm run prepare` (`lefthook`):
   `npm audit --prefix scripts/trailers --package-lock-only --audit-level=moderate`.
   The nightly workflow runs both. Dependabot does not update `overrides` pins, so
   raise those by hand when the audit reports them.
-  Install scripts are restricted to the `allowScripts` list in `package.json` (`fsevents` disabled). Keep temporary overrides
-  (`electron-builder`, `qs`, trailer `zod`) only until upstream ranges patch
+  Install scripts are restricted to the `allowScripts` list in `package.json` (`fsevents` disabled). Keep the temporary `overrides`
+  in the main and trailer `package.json` files only until upstream ranges patch
   them.
 - **Targets:** desktop renderer targets Electron 45 (Chromium 156); web QA uses
   Vite's baseline. React Compiler Babel omits intermediate source maps on
@@ -262,6 +263,14 @@ Install hooks with `npm run prepare` (`lefthook`):
 | `npm run assets:check`            | Read-only asset source freshness check                                                                                      |
 | `npm run test:e2e:critical`       | Critical player journeys, run on every code push                                                                            |
 
+- **Unit test speed:** `tests/helpers/asset-url-plugin.ts` replaces art and video
+  imports with their URLs, so tests neither load one module per image nor read
+  the boss videos to build Vitest's cache keys. Keep files isolated:
+  `isolate: false` fails different tests depending on file order. CI splits the
+  unit, script and Electron suites with a `shard` matrix.
+- **Windows package check:** CI reuses a cached Steamworks binding keyed by its
+  build script, patches and lockfile, and packages with `--uncompressed`.
+  Releases always compile the binding and compress the installer.
 - **CI topology (`.github/workflows/`):** docs-only changes run
   `docs:check` and `format:check`. Code changes run `lint:ci`, Vitest without
   `tests/scripts/`, a web build + preview smoke, and critical browser journeys.

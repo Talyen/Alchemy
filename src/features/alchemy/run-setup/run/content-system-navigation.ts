@@ -56,13 +56,8 @@ function unexpectedContentSystem(
 }
 
 export function createContentSystemNavigation(deps: ContentSystemNavigationDeps, gameSession: GameSession) {
-  const {
-    startCampaignRun,
-    initializeRunForDifficulty,
-    initializeLabyrinthRun,
-    initializeWildwoodRun,
-    initializeStarterDraftRun,
-  } = createNewRunInitialization(deps, gameSession);
+  const { startCampaignRun, initializeLabyrinthRun, initializeWildwoodRun, initializeStarterDraftRun } =
+    createNewRunInitialization(deps, gameSession);
   const { resumeRun, beginContentSystem } = createRunResumeNavigation(deps, gameSession);
 
   function resolveNoviceCampaign(characterId: CharacterId, onDifficultySelect: () => void): void {
@@ -284,6 +279,5 @@ export function createContentSystemNavigation(deps: ContentSystemNavigationDeps,
     handleStandardDraftComplete,
     handleDifficultySelect,
     handleBackFromDifficultySelect,
-    initializeRunForDifficulty,
   };
 }

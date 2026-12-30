@@ -3,7 +3,7 @@ import { resolveSecondaryAction, readCombatFlag, writeCombatFlag } from "@/lib/b
 import { describe, expect, it } from "vitest";
 import { addPlayerStatus, setEnemyStatus, setPlayerStatus } from "@/lib/battle/status-state";
 import { gainMana } from "@/lib/battle/resource-state";
-import { resolvePlayerHealing, applyPlayerHealing } from "@/lib/battle/health-state";
+import { resolvePlayerHealing } from "@/lib/battle/health-state";
 import { withBattleState, patchBattleState } from "../../fixtures/battle";
 import { expectBattleState } from "../../helpers/battle-assertions";
 import { playerHealth, manaPool } from "../../fixtures/battle-resources";
@@ -69,7 +69,7 @@ describe("unchanged battle writes", () => {
   });
 });
 
-describe("applyPlayerHealing", () => {
+describe("resolvePlayerHealing state", () => {
   it("preserves Death's Door when healing while active", () => {
     const state = patchBattleState({
       playerHealth: 1,
@@ -77,7 +77,7 @@ describe("applyPlayerHealing", () => {
       deathsDoorActive: true,
       deathsDoorTriggeredTurn: 3,
     });
-    const next = applyPlayerHealing(state, 5);
+    const next = resolvePlayerHealing(state, 5).state;
     expectBattleState(next, { playerHealth: 6, deathsDoorActive: true, deathsDoorTriggeredTurn: 3 });
   });
 
@@ -88,7 +88,7 @@ describe("applyPlayerHealing", () => {
       talentEffects: { overhealToBlockRatio: 0.5 },
     });
 
-    const next = applyPlayerHealing(state, 15, true);
+    const next = resolvePlayerHealing(state, 15, true).state;
     expectBattleState(next, { playerHealth: 30, playerStatuses: { block: 7 } });
   });
 });

@@ -139,7 +139,6 @@
     "check:full": "node scripts/check.mjs --full",
     "verify:full": "node scripts/verify-changed.mjs --full",
     "assets:check:outputs": "node scripts/assets.mjs --check --outputs-only",
-    "test:smoke": "node scripts/run-local-tests.mjs",
     "verify:unit": "node scripts/verify-changed.mjs --unit",
     "test:full:verbose": "node scripts/run-compact.mjs --live vitest run",
     "i18n:fonts": "node scripts/localization/subset-fonts.mjs",
