@@ -40,6 +40,9 @@
     "oxlint.config.ts",
     "lint/audit.config.ts",
     "playwright.visual.config.ts",
-    "playwright.scenario.config.ts"
+    "playwright.scenario.config.ts",
+    "playwright.layout-review.config.ts",
+    "vitest.local.config.ts",
+    "vitest.playthrough.config.ts"
   ]
 }

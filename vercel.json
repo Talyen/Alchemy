@@ -54,7 +54,7 @@
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!assets/|Music/|sounds/|fonts/|artwork/).*)",
       "destination": "/index.html"
     }
   ]
