@@ -38,7 +38,7 @@ Localized artwork and caption freshness follow
 [game-edition.mjs](../game-edition.mjs) is the shared policy for renderer,
 Electron and tooling. `ALCHEMY_EDITION=full` is the default;
 `ALCHEMY_EDITION=demo` selects demo development, builds and uploads. Vite stamps
-`edition.json`; packaging stamps `gameEdition`, `steamAppId` and
+`edition.json`; packaging stamps `gameEdition`, `steamAppId`,
 `steamDepotId` and `fullGameSteamAppId`. Verification rejects renderer/package/target mismatches.
 
 | Edition | Renderer     | Packages                | Steam configuration                        |

@@ -1,3 +1,4 @@
+import { startCampaignAtDestinationForTest } from "../../../../helpers/campaign-start";
 import "../../../../helpers/mock-audio";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ContentSystemId } from "@/lib/content-systems/types";
@@ -55,7 +56,7 @@ function startMode(nav: ReturnType<typeof createNavigation>, mode: ContentSystem
   const begin = { campaign: nav.beginCampaign, labyrinth: nav.beginLabyrinth, wildwood: nav.beginWildwood };
   begin[mode]();
   if (mode === "campaign") {
-    nav.initializeRunForDifficulty("knight", DEFAULT_CAMPAIGN_DIFFICULTY_ID);
+    startCampaignAtDestinationForTest();
     mutateGameplayForTest((draft) => setScreen(draft, "destination"));
   } else {
     nav.handleCharacterSelect("knight");

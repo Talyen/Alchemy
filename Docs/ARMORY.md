@@ -143,8 +143,8 @@ operations without flights clear their placeholder immediately. Filtered moves c
 
 `gear-combat-restrictions.ts` derives reservations from the current battle, including while visiting meta screens. The loadout stays reserved through pending transitions until the battle lifecycle ends; ending the run releases it. Restrictions are derived after reload and require no extra saved fields.
 
-A reserved hero’s Armory tab remains browsable but cannot equip, unequip, craft,
-salvage. Other heroes remain editable. Blocked
+A reserved hero’s Armory tab remains browsable but cannot equip, unequip, craft
+or salvage. Other heroes remain editable. Blocked
 attempts on the reserved hero’s tab play the error sound and show a red
 “Equipment cannot be changed during Combat.” message; browsing the tab stays
 silent with no persistent banner. Inventory is

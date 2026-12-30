@@ -1,3 +1,4 @@
+import { startCampaignAtDestinationForTest } from "../../../../helpers/campaign-start";
 import "../../../../helpers/mock-audio";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -38,9 +39,9 @@ beforeEach(resetAllTestStores);
 describe("demo command boundaries", () => {
   it("rejects excluded characters, modes, difficulty and locked heroes without granting starting Gold", () => {
     const start = createNewRunInitialization(deps(), defaultGameSession);
-    expect(() => start.initializeRunForDifficulty("wizard", "difficulty-1")).toThrow("unavailable");
-    expect(() => start.initializeRunForDifficulty("rogue", "difficulty-1")).toThrow("unavailable");
-    expect(() => start.initializeRunForDifficulty("knight", "difficulty-2")).toThrow("unavailable");
+    expect(() => start.startCampaignRun("wizard", "difficulty-1")).toThrow("unavailable");
+    expect(() => start.startCampaignRun("rogue", "difficulty-1")).toThrow("unavailable");
+    expect(() => start.startCampaignRun("knight", "difficulty-2")).toThrow("unavailable");
     expect(() => start.initializeLabyrinthRun("knight")).toThrow("unavailable");
     expect(readHasActiveRun(defaultGameSession)).toBe(false);
     expect(readActiveRun(defaultGameSession).currentAct).toBe(1);
@@ -56,7 +57,7 @@ describe("demo command boundaries", () => {
     expect(navigation.presentBattleStart).not.toHaveBeenCalled();
   });
   it("ends Act 1 without recording a full Campaign win", () => {
-    createNewRunInitialization(deps(), defaultGameSession).initializeRunForDifficulty("knight", "difficulty-1");
+    startCampaignAtDestinationForTest("knight", "difficulty-1");
     expect(
       dispatchRunSessionCommand((draft) => acceptCommand(completeActInDraft(draft)), undefined, defaultGameSession),
     ).toBe(true);
@@ -71,18 +72,17 @@ describe("demo command boundaries", () => {
   it.each([completeRunVictory, completeRunDefeat, abandonCurrentRun])(
     "keeps earned character unlocks after every ending",
     (endRun) => {
-      const start = createNewRunInitialization(deps(), defaultGameSession);
-      start.initializeRunForDifficulty("knight", "difficulty-1");
+      startCampaignAtDestinationForTest("knight", "difficulty-1");
       endRun(defaultGameSession);
-      start.initializeRunForDifficulty("rogue", "difficulty-1");
+      startCampaignAtDestinationForTest("rogue", "difficulty-1");
       endRun(defaultGameSession);
-      start.initializeRunForDifficulty("ranger", "difficulty-1");
+      startCampaignAtDestinationForTest("ranger", "difficulty-1");
       expect(readActiveRun(defaultGameSession).characterId).toBe("ranger");
       expect(readProfileStore(defaultGameSession).finishedRunCharacters).toEqual(["knight", "rogue"]);
     },
   );
   it("preserves valid resume and drops excluded activity without settlement", () => {
-    createNewRunInitialization(deps(), defaultGameSession).initializeRunForDifficulty("knight", "difficulty-1");
+    startCampaignAtDestinationForTest("knight", "difficulty-1");
     const snapshot = snapshotRun(defaultGameSession);
     expect(isEditionRunAvailable(snapshot)).toBe(true);
     resetAllTestStores();
@@ -96,7 +96,7 @@ describe("demo command boundaries", () => {
     expect(isEditionRunAvailable({ ...snapshot, contentSystemType: "labyrinth" })).toBe(false);
   });
   it("drops an incompatible saved run without resetting the permanent profile", async () => {
-    createNewRunInitialization(deps(), defaultGameSession).initializeRunForDifficulty("knight", "difficulty-1");
+    startCampaignAtDestinationForTest("knight", "difficulty-1");
     const save = saveEnvelopeFixture({
       gold: 777,
       finishedRunCharacters: ["knight"],

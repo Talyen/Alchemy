@@ -393,7 +393,7 @@ Destination offers use the `destinations` stream for sampling. They draw a boss 
 
 `Math.random()` may create a fresh run seed or presentation-only values that cannot affect gameplay or persisted state. [Armory crafting and dev spawning](./ARMORY.md#write-paths) default to the session's run `rewards` stream; it is saved only while a run is active. Headless crafting can inject its separate seeded source. Salvage instead derives its fixed reward seed from the item instance ID. Run outcomes use the persisted streams above.
 
-Run-luck helpers live in `@/lib/rng` (the single door), small math in `@/lib/math`, and class-name/string/id helpers in `@/lib/utils`. Every draw stays in `[0, 1)`; unknown streams, out-of-range draws, empty ranges, and negative sample counts throw in every build. Counters hash as `counter + 1` and wrap to the hash's 32-bit range, so increments cannot stall and resume continues at the exact next draw. Snapshot-only placeholders always draw zero and must never reach live combat. Full battle RNG + arithmetic rules: [GAME_RULES](./GAME_RULES.md).
+Run-luck helpers live in `@/lib/rng` (the single door), small math in `@/lib/math`, and class-name/string/id helpers in `@/lib/utils`. Every draw stays in `[0, 1)`; unknown streams, out-of-range draws, empty ranges, and negative sample counts throw in every build. Counters hash as `counter + 1` and wrap to the hash's 32-bit range, so increments cannot stall and resume continues at the exact next draw. The `placeholderRng` stub on inactive battle states throws when drawn, so it must never reach live combat. Full battle RNG + arithmetic rules: [GAME_RULES](./GAME_RULES.md).
 
 `pickWeighted(items, weightOf, rng)` owns weighted selection for destinations, loot, and Corruption. It evaluates finite non-negative weights once, uses half-open buckets in item order, and consumes one draw for a positive pool, including a single eligible item. Empty or all-zero pools return `undefined` without drawing; each caller owns its unavailable-pool behavior. Floating-point fallback selects the last positive weight. Integer magnitude and map-position rolls use `rngInt`, retaining one draw even for a fixed value.
 
@@ -431,7 +431,8 @@ debounce. Presentation and local saving must both settle before another action.
 [Storage acknowledgement](../src/features/alchemy/shared/storage/MIGRATIONS.md#write-acknowledgement)
 owns write outcomes, fallback and automatic retry timing;
 [UI feedback](./UI.md#pending-saves-and-action-feedback) owns Saving/Retry presentation.
-Explicit Retry resets its submission latch without changing exit deduplication.
+Explicit Retry re-arms both the submission and exit latches; otherwise repeated exit
+signals submit once per revision.
 Explicit checkpoints, including settings-only changes, require a new acknowledgement
 even at the same gameplay revision. Snapshot tokens carry both versions; an older
 successful write cannot release a newer gate or its feedback. Pending revision

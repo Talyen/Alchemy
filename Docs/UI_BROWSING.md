@@ -77,8 +77,8 @@ owns the over-art placement and shadow recipe.
 ## Mystery reward shelves
 
 Each Mystery choice shows its rewards above its action button. Keep the event art
-at the standard landscape size, cards at the standard inspection size, and Boons
-and Gear at the standard Collection size. Portrait rewards keep their 3:4 aspect
+at the standard landscape size, and cards, Boons and Gear at the standard
+inspection size. Portrait rewards keep their 3:4 aspect
 ratio; shelves wrap instead of reducing artwork sizes. Resource pills and XP stay
 with their choice, including previewed Homestead bonuses. Reward boxes follow the
 [balanced-row layout](#run-journey-recap).
@@ -180,8 +180,8 @@ header, gold counter, and instruction text; the Remove action retains its gold c
 
 ## Campaign destinations and Campfire
 
-Campfire shows current/max Health before choosing. A heart in the Health keyword
-color and the actual recovery amount appear below Rest, including zero at full Health. Campaign
+Campfire shows current/max Health before choosing. Rest carries a heart in the
+Health keyword color, without a recovery amount. Campaign
 destination titles say Choose Destination; act/room progress sits above the
 heading. The named boss entrance keeps its title; reward screens say Victory.
 
@@ -223,23 +223,26 @@ enforce the same choice.
 Alchemist keeps shopping separate from Potion Brewing. Its Brew, Mix and Distill
 artwork tiles carry prices and matching label/icon hover borders; each service has
 its own spent state. The service name becomes the main screen heading. Mix shows
-equal-size ingredient choices and two Potion-icon slots leading to the result.
+two Potion-icon slots leading to the result; clicking an empty or filled slot
+opens equal-size ingredient choices below.
 Brew shows one Potion slot; clicking its empty or filled artwork opens a Wish-style
 recipe choice overlay. Choosing fills the slot, while cancelling preserves it.
 Distill keeps choices above its input slot and strengthened preview. Increased
 values use green in card hover tooltips, including after reload. Clicking or
-dragging fills ingredient slots. Empty and filled slots reserve identical portrait
+dragging an ingredient fills its slot. Empty and filled slots reserve identical portrait
 bounds, so selections cannot move the centered header or actions. Recipe choices,
 ingredient lists, slots, previews and purchase results share the standard collection
 card size. Brew's Back returns to the service menu even with a selected recipe. Preparation
 buttons show their Gold cost and icon beneath the button. Dragging lifts
 the mounted card from its original position, without a native ghost or copy;
 releasing outside a slot or cancelling returns it without selecting a Potion.
-Mix keeps its ingredient instances distinct. Mix and Distill Back first deselect
-the current choice. Pagination arrows flank the ingredient cards, keeping their side positions across
-page counts without reserving a row above the slots.
-Completing any service keeps its ingredients and result in place until Continue;
-the action row retains its bounds. Content remains compact and centered;
+Mix keeps its ingredient instances distinct. Mix Back first closes open ingredient
+choices, keeping filled slots; Distill Back first deselects the current choice.
+Pagination arrows flank Distill's ingredient cards, keeping their side positions across
+page counts without reserving a row above the slots; Mix paginates below its choices.
+Completing Brew or Distill keeps its ingredients and result in place until Continue,
+with the action row retaining its bounds. Completing Mix shows only the result and
+Continue. Content remains compact and centered;
 necessary stack movement eases between heights, preserves an interrupted ease's
 position and respects reduced motion.
 

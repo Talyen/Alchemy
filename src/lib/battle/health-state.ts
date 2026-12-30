@@ -175,10 +175,6 @@ export function effectivePlayerHealingAmount(
   return Math.round((amount + bonus) * state.talentEffects.healMultiplier);
 }
 
-export function applyPlayerHealing(state: BattleState, amount: number, allowOverhealBlock = false): BattleState {
-  return resolvePlayerHealing(state, amount, allowOverhealBlock).state;
-}
-
 export function overflowBlockGain(
   state: Pick<BattleState, "talentEffects" | "playerStatuses">,
   excess: number,

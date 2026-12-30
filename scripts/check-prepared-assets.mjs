@@ -43,7 +43,9 @@ export async function checkPreparedAssets({ outputsOnly = false } = {}) {
 
 if (isMainModule(import.meta.url)) {
   checkPreparedAssets().catch((error) => {
-    console.error("Prepared asset check failed. Run npm run assets to regenerate stale outputs.");
+    console.error(
+      "Prepared asset check failed. Run npm run assets to regenerate stale outputs, or npm run generate:icons for app icons.",
+    );
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
   });

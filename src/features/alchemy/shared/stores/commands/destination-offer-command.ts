@@ -34,7 +34,7 @@ export function resolveDraftAvailableDestinations(draft: RunTransaction) {
   });
 }
 
-// Run start and progression share this recipe inside their existing command,
+// Progression runs this recipe inside its existing command,
 // keeping the offer history, reward state, and RNG counters in one commit.
 export function sampleAndApplyDestinationOffer(draft: RunTransaction): void {
   const run = draft.run.activeRun;

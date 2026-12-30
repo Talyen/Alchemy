@@ -188,12 +188,10 @@ and hardware mix acceptance still requires listening.
 
 ## Selected stereo effects
 
-The listening review retained 62 original choices, selected 48 stereo mixes,
-and left seven entries unchanged. Run victory was unrated and retains the
-original. Multiple actions can share one recording. The 103 shipped files
-include 55 originals and 48 stereo mixes.
+The 103 shipped effects include 55 original recordings and 48 stereo mixes.
+Multiple actions can share one recording.
 
-- The 48 kHz stereo OGG masters in `Projects/Alchemy/Sound Effects/Stereo` preserve the reviewed balance. The optimizer copies them and produces MP3 fallbacks. Review volume matching is for audition only.
+- The 48 kHz stereo OGG masters in `assets/sources/Sounds/Game Sources/Projects/Alchemy/Sound Effects/Stereo` preserve the reviewed balance. The optimizer copies them and produces MP3 fallbacks. Review volume matching is for audition only.
 - General selection and pause stay silent. Draft, potion ingredient, Transmutation and Corruption choices share the card tap. Draw uses the original paper transfer.
 - Burn ticks retain Fireball. Poison and Bleed have separate stereo ticks. Stun and the elemental arrows retain their original recordings.
 - Source material includes the effects at `8efa7ee65`, original Sound recordings of walnut on felt, leather movement and a soft magical pulse, and Drive excerpts from Timothy McHugh Playing Cards & Betting Chips (`7c8f32b690ad942b`) and Effectsworks Coinage (`c3f0f5677da92025`).

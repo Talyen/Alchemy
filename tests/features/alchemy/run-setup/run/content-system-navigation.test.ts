@@ -271,28 +271,29 @@ describe("createContentSystemNavigation", () => {
     },
   );
 
-  it("initializeRunForDifficulty discovers starter deck on a fresh save", () => {
+  it("a new Campaign discovers starter deck on a fresh save", () => {
     const knightStarterIds = getStartingDeck("knight").map((card) => card.id);
 
-    nav.initializeRunForDifficulty("knight", DEFAULT_CAMPAIGN_DIFFICULTY_ID);
+    nav.handleCharacterSelect("knight");
 
     expect(readProfileStore(defaultGameSession).discoveredCardIds).toEqual(knightStarterIds);
   });
 
-  it("commits the initial destination offer and reward together", () => {
+  it("commits the opening battle once without recording an unseen destination offer", () => {
     setRunProgress({ runDeck: [] });
     const commits: number[] = [];
     const unsubscribe = subscribeRunSessionCommits((revision) => commits.push(revision), defaultGameSession);
 
-    nav.initializeRunForDifficulty("knight", DEFAULT_CAMPAIGN_DIFFICULTY_ID);
+    nav.handleCharacterSelect("knight");
 
     unsubscribe();
 
     expect(commits).toHaveLength(1);
-    const offers = readRunSession(defaultGameSession).rewardFlow.state.destinations;
-    expect(offers).toHaveLength(3);
-    expect(offers).not.toContain(DESTINATIONS.BOSS_COMBAT);
-    expect(readActiveRun(defaultGameSession).lastOfferedDestinations).toEqual(offers);
+    expect(readRunSession(defaultGameSession).activity.kind).toBe("battle");
+    const run = readActiveRun(defaultGameSession);
+    expect(run.lastOfferedDestinations).toEqual([]);
+    expect(run.destinationRoundsSinceOffered).toEqual({});
+    expect(run.rng.counters.destinations).toBe(0);
   });
 
   it("initializeWildwoodRun does not discover the normal starter deck", () => {

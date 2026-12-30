@@ -222,6 +222,33 @@ describe("End Turn execution and playback", () => {
     expect(vi.mocked(playBattleEvent).mock.calls.some(([event]) => event === "playerHit")).toBe(false);
   });
 
+  it("marks only the killing hit lethal when the hero survives an earlier tick in the same turn", () => {
+    const { ui } = makeUi();
+    mutateGameplayForTest((draft) =>
+      initializeActiveBattle(
+        draft,
+        patchBattleState({
+          playerHealth: 3,
+          deathsDoorUsed: true,
+          playerStatuses: { burn: 1 },
+          gearEffects: { dodgeChance: -100 },
+          currentEnemy: { abilityIds: ["slash"] },
+          ...enemyHealth(1000),
+        }),
+      ),
+    );
+    ui.handleEndTurn(readBattle(defaultGameSession).battleState);
+    expect(readBattle(defaultGameSession).battleState.playerHealth).toBe(0);
+    const hits = battlePresentation
+      .getState()
+      .floatingCombatBursts.flatMap((burst) => (burst.target === "player" ? burst.entries : []))
+      .filter((entry) => entry.kind === "damage");
+    expect(hits.map(({ stat, emphasis }) => [stat, emphasis === "lethal"])).toEqual([
+      ["burn", false],
+      ["health", true],
+    ]);
+  });
+
   it.each([false, true])(
     "playback completion or failure cannot alter the committed turn (failure=%s)",
     async (rejectDraw) => {

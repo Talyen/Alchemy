@@ -297,8 +297,9 @@ damage takes priority over Block-only impacts; the largest eligible amount wins,
 with first occurrence breaking ties. Portrait recoil has light, normal, and heavy
 strengths: below 5%, from 5%, and from 20% of the target's maximum Health per
 selected impact. Block and periodic damage always use light recoil. Recoil stays
-on artwork, leaving Health and statuses steady; at most one recoil starts per
-target every 180ms. Every resolved impact still retains its flash, numbers, and
+on artwork, leaving Health and statuses steady; at most one ordinary recoil starts
+per target every 180ms. Emphasized hits and reactions use their own stronger
+recoil and bypass that limit. Every resolved impact still retains its flash, numbers, and
 sound. These effects never delay input. Each action requests each combat sound family
 at most once. Player and enemy deaths share the slice effect and battle-end delay;
 Death's Door is not defeat, and voluntary run exits remain immediate.
@@ -422,7 +423,7 @@ uses the production resistance calculation before Health loss or death protectio
 
 ## Deck and pile inspection
 
-The stacked-cards toolbar icon opens the run Deck during drafting, non-battle run
+The playing-cards toolbar icon opens the run Deck during drafting, non-battle run
 screens, and meta detours from that run. Battle has no Deck toolbar button; clicking
 Draw Pile or Discard Pile opens that pile. Draw Pile includes a separate Hand Overflow
 section whenever cards are queued, even if the draw pile is empty. It shows the
@@ -487,9 +488,10 @@ Inspection uses two equal columns when 40rem is available, one column otherwise,
 and full width for a sole Trait. Hover/map Traits stay stacked. Inline-size
 containment belongs only on inspection: shrink-to-fit tooltips need intrinsic width.
 
-Enemy hover uses the [TraitBox](../src/features/alchemy/shared/ui/trait-box.tsx)
-tooltip variant with the shared tooltip header and body typography, inheriting
-tooltip scale once. Inspection and Labyrinth details use the default variant.
+Enemy hover and Labyrinth room tooltips use the
+[TraitBox](../src/features/alchemy/shared/ui/trait-box.tsx) tooltip variant with
+the shared tooltip header and body typography, inheriting tooltip scale once.
+Inspection uses the default variant.
 Trait rows share normal icon sizes and spacing; there is no compact text exception
 to the [small-text baseline](./UI.md#display-sizing).
 

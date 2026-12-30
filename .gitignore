@@ -10,7 +10,7 @@ blob-report/
 coverage/
 reports/
 reports [0-9]*/
-.env
+.env*
 .DS_Store
 scratch/
 /output/
