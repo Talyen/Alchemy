@@ -495,6 +495,9 @@ Inspection uses the default variant.
 Trait rows share normal icon sizes and spacing; there is no compact text exception
 to the [small-text baseline](./UI.md#display-sizing).
 
+Enemy status tooltips also list the reactions that status can set up, using that
+enemy's current numbers.
+
 Enemy portrait tooltips show traits only, with no repeated-attack text, ability
 cards, or upcoming-action indicator. `EnemyTraits` renders the same named trait
 sections in Battle hover, Bestiary hover, and the modal. Each subheader pairs a

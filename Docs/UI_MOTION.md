@@ -45,7 +45,7 @@ Do not animate `filter` on artwork whose
 state uses grayscale; reveal opacity must settle to the underlying state opacity
 rather than force completed art to full color or full opacity.
 
-`useHeldWhile` snapshots its input in an effect. Memoize composite inputs before passing them to the hook; fresh objects can trigger repeated rendering in environments without React Compiler.
+`useHeldWhile` snapshots its input in a ref during render and keeps that value through the exit fade. Memoize composite inputs and pass only the data the exit needs, such as Wish options rather than a full battle snapshot. `children` needs no memoization.
 
 Motion tokens live in `src/lib/game-constants/ui-motion.ts` (`MOTION_FADE_MS`, `TOOLTIP_FADE_MS`) and are mirrored to CSS as `var(--motion-fade-duration)` and `var(--tooltip-exit-duration)` in `src/styles/theme.css` / `src/styles/components.css`. Keep each JS duration and its CSS counterpart in sync; `npm run lint:architecture-smoke` asserts this.
 

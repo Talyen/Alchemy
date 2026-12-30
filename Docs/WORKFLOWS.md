@@ -164,7 +164,7 @@ not exhaustive action coverage.
 
 - **1. Add to `DESTINATIONS` const** — `src/lib/routing/destinations.ts`
 - **2. Add to destination pool / availability** — `src/lib/routing/destination-availability.ts`
-- **3. Offer construction (pure)** — `shared/run-flow/destination-flow.ts` — campaign start and run-loop progression pass offer history, boss ID, and command-bound RNG
+- **3. Offer construction (pure)** — `shared/run-flow/destination-flow.ts` — victory settlement and run-loop progression pass offer history and command-bound RNG; a Campaign start opens in combat and samples no offer
 - **4. Add display metadata** — `destinationMeta` in `src/features/alchemy/shared/config/metadata.ts` supplies the label, description, and artwork used by destination choices
 - **5. Map room entry** — add the destination case in `src/features/alchemy/run-loop/run/room-entry-commands.ts` so entering the offered node opens an existing screen or activity
 - **6. Add a screen and route when needed** — follow [Adding a new screen](#adding-a-new-screen); reuse an existing screen when the destination shares its interaction

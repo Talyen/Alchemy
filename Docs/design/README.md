@@ -7,7 +7,8 @@ The Sound desk consumes [curated mappings](../../scripts/audio-review/curated-ma
 [content coverage](./audio-review/coverage.json) and
 [approved cue mappings](./audio-review/approved-choices.json). Usage belongs to
 [the audio workflow](../AUDIO.md#sound-desk). Keep these working inputs while their
-tools and registration tests consume them.
+tools and registration tests consume them. The [sound inventory](./audio-review/shipped-sound-inventory.md)
+is a rights record cited by [third-party notices](../../THIRD_PARTY_NOTICES.md); keep it.
 
 Temporary experiments belong in ignored `output/` or `scratch/`. Keep pending
 approval material only while the decision is open. Once selected work is installed,

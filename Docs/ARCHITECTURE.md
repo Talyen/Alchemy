@@ -121,13 +121,13 @@ keeping `run-setup` and `run-loop` independent under Oxlint.
 Starter offer generation lives in `src/lib/starter-draft.ts`, shared by new drafts
 and save repair. The feature entry point re-exports that recipe and owns resume targeting.
 
-Initialization commits deck, discovery, offers, activity and opening combat together;
+Initialization commits deck, discovery, draft choices, activity and any opening combat together;
 failure rolls all of them back. Schedule Battle before opening feedback so an
 immediate Companion outcome can supersede it. Novice Campaign starts with Skeleton;
 difficulty selection uses the normal encounter pool.
 
-New-run initialization clears pending character setup and commits a complete start
-before presentation. A requested mode cannot replace an unfinished run. Finishing
+New-run initialization commits a complete start before presentation. A Campaign
+start clears the pending character; draft starts keep it set for the draft. A requested mode cannot replace an unfinished run. Finishing
 that run's starter draft is the only supported re-application of its start snapshot.
 
 Commands derive destination eligibility from the open transaction; shells supply
@@ -301,7 +301,7 @@ refill the cache afterward. Cancelling one borrower preserves another borrower's
 fetch; the last departure aborts readiness and releases the source immediately.
 Completed entries retain the bounded cache policy.
 
-- **Shell preload / autosave:** App warms `essentialGameArt` before reveal and starts the remaining per-item Gear art as soon as that essential preload settles; autosave and chrome read needed fields through capability modules. Sound warming follows the [audio runtime contract](./AUDIO.md#runtime-contract); it does not gate startup on successful playback or decoding.
+- **Shell preload / autosave:** App warms `essentialGameArt` before reveal and, on desktop, starts the remaining per-item Gear art as soon as that essential preload settles; autosave and chrome read needed fields through capability modules. Sound warming follows the [audio runtime contract](./AUDIO.md#runtime-contract); it does not gate startup on successful playback or decoding.
 
 One loading experience at cold start, then navigation through the shared fade — no per-route "Loading …" fallbacks. Route and in-screen reveals hold the fade until mounted artwork has decoded; see [UI](./UI_MOTION.md#screen-fade-motion).
 
@@ -311,7 +311,7 @@ One loading experience at cold start, then navigation through the shared fade �
 | Fonts     | `use-initial-load-ready.ts`                                                    | Ready with images before reveal                                                                                                         |
 | Save      | `use-alchemy-bootstrap.ts`                                                     | Hydrated before reveal; included in startup bar target                                                                                  |
 | Screen JS | `src/app/screen-routes/`                                                       | Static imports — **no** `React.lazy()`                                                                                                  |
-| SFX       | `use-app-effects.ts`                                                           | Critical sounds eager; rest on idle                                                                                                     |
+| SFX       | `use-app-effects.ts`                                                           | After reveal, desktop only: critical sounds immediately, rest on idle                                                                   |
 
 `index.html` owns the single startup splash, including its artwork, filling
 wordmark, styles and reduced-motion behavior. It shows the Alchemy name without
@@ -324,8 +324,9 @@ the architecture smoke check guards that shared timing. `startup-load-state.ts`
 owns the reveal decision; `use-initial-load-ready.ts` supplies image, font,
 bootstrap, timer and frame events. Reveal waits for settled work, the minimum
 duration and the eased progress reaching 100%. Essential art failures are logged
-and treated as settled. Deferred Gear art begins as soon as essential art settles,
-overlapping the minimum loading window and continuing after reveal if needed.
+and treated as settled. On desktop, deferred Gear art begins as soon as essential
+art settles, overlapping the minimum loading window and continuing after reveal
+if needed; browser builds skip this warming.
 
 **Do not add:** `React.lazy()` on route screens, lazy game art, or per-screen spinners for assets in `allGameArt`. Gear URLs register eagerly in `game-data/catalog-art.ts`; prepared filenames own Gear identity. General art keeps its generated named exports. Card and enemy builders derive conventional art from content IDs, with explicit overrides for shared or differently named art.
 

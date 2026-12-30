@@ -20,8 +20,9 @@ storage. Source frames still undergo exact cadence/count validation. The runner
 budgets encoded bytes, VBV buffer, retained PNG checks and assets above its 18 GiB
 reserve. Old source masters are never silently converted or overwritten.
 
-Production project: `output/trailers/alchemy-directors-cut-2026-10-25` in the
-original workspace. It contains independent current-main capture bundles,
+Production project: `alchemy-directors-cut-2026-10-25`, an ignored local folder that
+is not in the repository. Pass its location with `--project`, and update the
+`checkpoint` path in any recipe that has one before capturing. It contains independent current-main capture bundles,
 editable JSON timelines, separate PNG overlays and closing graphics, original
 music, native sound cues, PCM mixes, reusable encoded shots, final MP4s and review
 evidence. Protected prototype footage is linked, never duplicated or modified.

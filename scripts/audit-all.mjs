@@ -8,7 +8,7 @@
  * trend probes (type-escapes, change-amplification) always exit 0 and are
  * advisory direction signals — see Docs/Audits/TypeSafetyAudit.md.
  * Local / agent periodic sweep (Docs/Audits); not CI nightly and not a
- * pre-push gate (nightly runs `deadcode:entry-exports` only; use `npm run lint:ci`
+ * pre-push gate (Sunday's nightly runs `deadcode:entry-exports` only; use `npm run lint:ci`
  * for the static gate).
  */
 import path from "node:path";
