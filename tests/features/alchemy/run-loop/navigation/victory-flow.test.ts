@@ -360,6 +360,22 @@ describe("computeVictoryRewards", () => {
     expect(result.rewardState.gold).toBe(23);
   });
 
+  it.each([
+    // 15 base Gold, plus the 30% elite or 50% boss bonus, then half of that total.
+    ["elite", 30],
+    ["boss", 35],
+  ] as const)("applies generous Gold to the full %s reward", (enemyType, expected) => {
+    const result = computeVictoryRewards(
+      baseInput({
+        contentSystemType: "labyrinth",
+        activeLabyrinthRewardModifiers: ["generous"],
+        battleState: baseBattleState({ currentEnemy: { id: "dragon", enemyType } }),
+      }),
+      () => 0.25,
+    );
+    expect(result.goldEarned).toBe(expected);
+  });
+
   it("adds herbalist herbs after scavenger doubling in victory rewards", () => {
     const result = computeVictoryRewards(
       baseInput({

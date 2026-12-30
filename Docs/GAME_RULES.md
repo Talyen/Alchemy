@@ -540,7 +540,8 @@ named family and use normal Basic/Astral relative weights. Astral, Unique,
 and Trinket Hoards make the entire reward choice set the named tier. Premium
 Hoards only roll on depth-eligible nodes; if their tier or unowned pool is
 unavailable at victory, the reward uses the ordinary roll. Gold and material
-bonuses remain the Generous, Scavenger, and Herbalist rules.
+bonuses remain the Generous, Scavenger, and Herbalist rules. Generous adds
+50% of the victory Gold after its elite or boss bonus.
 
 Card Shop themes survive refreshes. Gear specialties constrain ordinary and
 Unique offers and fallbacks. Shop displays and transactions share prices; free

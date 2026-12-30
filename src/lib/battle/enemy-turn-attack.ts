@@ -10,15 +10,13 @@ import {
   type EnemyAbilityEffect,
 } from "@/lib/game-data";
 import { getBattleRng, pickRandom, rollChance } from "@/lib/rng";
-import { halveRounded } from "./amount-helpers";
+import { halveRounded, scaleByRoomMultiplier } from "./amount-helpers";
 import { recordEnemyAbilityUse, recordEnemyAttackAction } from "./battle-metrics";
 import { applyEnemyHealingWithCombatText } from "./enemy-healing";
 import { emitStatusText, emitDamageText, mergeCombatText, emitMultiplyText } from "./combat-text-events";
-import { createEnemyAbilityContext, type EnemyAbilityContext } from "./enemy-ability-damage";
-import { applyAbilityDamage } from "./enemy-ability-damage";
+import { applyAbilityDamage, createEnemyAbilityContext, type EnemyAbilityContext } from "./enemy-ability-damage";
 import { applyAbilityFollowups } from "./enemy-ability-followups";
 import { addEnemyMitigationWithCombatText } from "./encounter-trait-health-threshold";
-import { scaleByRoomMultiplier } from "./amount-helpers";
 import { removePlayerArmor } from "./status-helpers";
 import { preventPlayerStunOrFreeze, resolvePlayerCrowdControlTriggers } from "./status-cc";
 import { applyArmorLossAttackRetaliation } from "./player-defensive-reactions";

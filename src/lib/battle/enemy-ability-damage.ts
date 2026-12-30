@@ -1,13 +1,13 @@
 import { resolveConditionalCardDamage } from "./conditional-card-damage";
 import type { DamageType, EnemyAbilityDamageEffect } from "@/lib/game-data";
 import { getBattleRng, pickRandom, rollChance } from "@/lib/rng";
-import { HALF_DIVISOR } from "../game-constants";
 import {
   BANDIT_FIRST_HIT_MULTIPLIER,
   BRAWLER_PENALTY_MULTIPLIER,
   CONDITIONAL_FLAT_BONUS,
   ENEMY_ABILITY_TRAIT_REWARD,
   GIANT_SNAKE_EXTRA_BLOCK_STRIP,
+  HALF_DIVISOR,
   HELLHOUND_BURN_MULTIPLIER,
   OGRE_BLOCK_BREAK_MULTIPLIER,
   SOUL_HARVEST_PURGE_CHANCE_FRACTION,
@@ -24,11 +24,10 @@ import { getBattleOutcome } from "./battle-outcome";
 import { writeCombatFlag as setFlag } from "./action-context";
 import { observeAttackPower } from "./resolution-observer";
 import { applyNativeHitFollowups } from "./enemy-ability-followups";
-import { applyBlockDepletionRewards } from "./player-rewards";
+import { applyBlockDepletionRewards, applyHitEpilogue } from "./player-rewards";
 import { setPlayerStatus } from "./status-state";
 import { emitDamageText } from "./combat-text-events";
 import { damageEnemyHealth } from "./health-state";
-import { applyHitEpilogue } from "./player-rewards";
 import { resolvePendingBattleReactions } from "./enemy-attack-damage";
 import { prepareEnemyDamage } from "./enemy-damage-mitigation";
 import { addEnemyMitigation } from "./enemy-mitigation-state";

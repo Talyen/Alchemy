@@ -107,7 +107,7 @@ function rollVictoryGold(
     battleState.currentEnemy.enemyType === ENEMY_TYPES.ELITE ? Math.round(gold * ELITE_GOLD_BONUS_FRACTION) : 0;
   const bossBonus =
     battleState.currentEnemy.enemyType === ENEMY_TYPES.BOSS ? Math.round(gold * BOSS_GOLD_BONUS_FRACTION) : 0;
-  const generousBonus = getGenerousGoldBonus(labyrinthRewardModifiers, gold);
+  const generousBonus = getGenerousGoldBonus(labyrinthRewardModifiers, gold + eliteBonus + bossBonus);
 
   return { gold, eliteBonus, bossBonus, generousBonus };
 }

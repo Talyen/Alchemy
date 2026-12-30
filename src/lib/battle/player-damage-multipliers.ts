@@ -6,6 +6,7 @@ import {
   HALF_DIVISOR,
   MIN_DAMAGE_MULTIPLIER,
   PERCENT_DENOMINATOR,
+  PHYSICAL_DOUBLED_BELOW_HEALTH_PERCENT,
 } from "../game-constants";
 import { cardHasKeyword } from "./card-classification";
 import { gearFrozenDamageMultiplier } from "./scaled-damage";
@@ -52,7 +53,7 @@ function computeTypeSpecificDamageBonus(
       bonus += state.talentEffects.physicalDamageBelowHalfHealthPercent / PERCENT_DENOMINATOR;
     if (
       state.talentEffects.physicalDoubledBelowQuarterHealth &&
-      state.enemyHealth * PERCENT_DENOMINATOR < state.enemyMaxHealth * 25
+      state.enemyHealth * PERCENT_DENOMINATOR < state.enemyMaxHealth * PHYSICAL_DOUBLED_BELOW_HEALTH_PERCENT
     ) {
       bonus += 1;
     }

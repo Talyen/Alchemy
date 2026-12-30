@@ -162,7 +162,6 @@ export function getCorruptionMutationGroups(
       });
   }
   for (const kind of ["strengthen", "weaken"] as const) {
-    if (kind === "weaken" && modifiers.includes("steady-sigil")) continue;
     const mutations = numericMutations(card, targets, kind === "strengthen");
     if (mutations.length) groups.push({ kind, weight: CORRUPTION_OUTCOME_WEIGHTS[kind], mutations });
   }
