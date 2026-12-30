@@ -12,7 +12,7 @@ Alchemy is a fantasy roguelite deckbuilder.
 
 ## Task lifecycle
 
-- Isolate task work in a worktree from the original workspace: `node scripts/agent-worktree.mjs create|status|integrate|finish --task <slug>` (never bypass `integrate`; see [worktree & Git safety](./scripts/README.md#worktree--git-safety)).
+- Isolate task work in a worktree from the original workspace: `node scripts/agent-worktree.mjs create|status|integrate|finish --task <slug>` (never bypass `integrate`; see [worktree & Git safety](./scripts/README.md#worktree--git-safety)). Pick an unused slug: `create` reopens an existing `agent/<slug>` branch at its old commit, which can be far behind `main`.
 - Read current `main` from `.worktrees/integration` (the root workspace can lag `main`). Run `npm ci` only when dependencies change.
 - Verify in the task checkout using [CONTRIBUTING](./CONTRIBUTING.md#what-to-run-when-you-change) (lightweight task gate by default; follow resource coordination rules for heavier local runs).
 - Commit only task-owned paths using Conventional Commits and the `User-Facing` trailer ([release policy](./Docs/RELEASE.md#patch-notes-and-commit-messages)).

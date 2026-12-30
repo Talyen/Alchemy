@@ -48,7 +48,7 @@ not raise the schema floor. Ordinary numerical tuning does not advance it.
 
 [`normalizeSavedCardDefinition`](../../../../../src/lib/game-data/cards/normalize-saved-definition.ts)
 runs during hydration for saved cards, including restored battle piles. It updates
-identifiable Shield Bash, Elusive, and Rend rules and their matching wording without
+identifiable Shield Bash, Elusive, Rend, and transmuted Gold-theft rules and their matching wording without
 replacing other valid modifications or reinterpreting queued committed effects.
 Leave an ambiguous rule unchanged; do not guess or claim it migrated.
 An already-armed guaranteed Dodge remains valid independently of the Elusive card
@@ -120,8 +120,10 @@ Repair runs in two stages:
 Validation supplies safe current-field defaults; normalization repairs choices
 and catalog references; hydration restores runtime cards and manifests. Preserve
 valid modifications, Health, defenses, flags, choices and RNG. Never replay
-starting grants or actions. Retired crystal/recovery and historical Talent
-conversions are not aliases for current fields.
+starting grants or actions. Retired crystal/recovery fields are not aliases
+for current fields. `normalizePersistedBattleState` still converts four former
+Talent effects in saved battles: Forged Bulwark, doubled Physical below half
+Health, and two Archery effects.
 
 #### Current-data recovery
 
@@ -234,7 +236,7 @@ Cloud. See [Localization](../../../../../Docs/LOCALIZATION.md).
 
 ### Policy: local is authoritative
 
-Steam Cloud is a one-way mirror. Both the primary (`save.json`) and recovery (`save-recovery.json`) slots write local-first, atomically with their own `bak.1-3` ring and `tmp` in `desktop/save-storage.cjs`, then mirror to the matching Cloud filename. Browser storage uses the primary `alchemy-save-v1` and recovery `alchemy-save-recovery-v1` keys.
+Steam Cloud is a one-way mirror. Both the primary (`save.json`) and recovery (`save-recovery.json`) slots write local-first, atomically with their own `bak.1-3` ring and `tmp` in `desktop/save-storage.cjs`, then mirror to the matching Cloud filename. A failed primary write is not mirrored. A recovery snapshot is still mirrored after a local failure, but the save reports success only if the local write succeeded. Browser storage uses the primary `alchemy-save-v1` and recovery `alchemy-save-recovery-v1` keys.
 
 Device display preferences (versioned `alchemy-device-display-v<n>` key, currently v1) stay outside the versioned save: they survive save wipes, are never cloud-mirrored, and never gate loads. A version mismatch resets them to defaults silently (no error-sink entry); only unreadable storage or corrupt JSON is logged.
 
@@ -254,7 +256,7 @@ unreadable-primary protection at the I/O boundary. Ordinary saves, synchronous
 exit saves, and explicit recovery routing use the same permitted slots; a
 fallback cannot bypass the compatibility decision.
 
-A failed local candidate read is different from an empty or corrupt candidate set. Desktop still attempts the Cloud copy; the storage owner tries both slots and uses any compatible candidate it can read. If the primary is unreadable, new progress writes to the recovery slot, leaving the primary untouched, unless recovery is known to contain newer-format data. In that case, neither slot is writable and saves report failure. If neither slot can be read, play starts with defaults and writes still attempt the recovery slot. If a normal primary write fails, the same snapshot is attempted in recovery only when that slot is permitted. When all permitted writes fail, committed progress remains in memory and autosave keeps retrying, while the renderer holds action completion and shows Couldn’t save with Retry under [write acknowledgement](#write-acknowledgement).
+A failed local candidate read is different from an empty or corrupt candidate set. Desktop still attempts the Cloud copy; the storage owner tries both slots and uses any compatible candidate it can read. If the primary is unreadable, new progress writes to the recovery slot, leaving the primary untouched, unless recovery is known to contain newer-format data. In that case, neither slot is writable and saves report failure. If neither slot can be read, play starts with defaults and writes still attempt the recovery slot. If a normal primary write fails, the same snapshot is attempted in recovery only when that slot is permitted. Once a recovery copy exists, later saves use only the recovery slot until a successful clear, unless recovery holds newer-format data. When all permitted writes fail, committed progress remains in memory and autosave keeps retrying, while the renderer holds action completion and shows Couldn’t save with Retry under [write acknowledgement](#write-acknowledgement).
 
 Unreadable Cloud files (including a present file returning no bytes or exceeding
 the native payload limit) protect their slot just like unreadable local files.

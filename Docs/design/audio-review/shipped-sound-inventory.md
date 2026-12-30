@@ -1,16 +1,18 @@
 # Shipped sound-effect inventory
 
-December 1, 2026 snapshot of the current Alchemy release tree. The production
-[sound registry](../../../scripts/assets/sound-assets.mjs) has **91 distinct
+December 1, 2026 snapshot, taken before the December 26 stereo replacements. The
+[sound registry](../../../scripts/assets/sound-assets.mjs) then had **91 distinct
 effects**, each with one OGG and one matching MP3 fallback in `public/sounds/`.
-All 182 prepared audio files matched the registry and all 91 unique raw paths
-were present in the committed Git tree. The fallback uses the same basename and
+The registry now has 103. Its 48 `stereo-*` effects are **not covered below**, and
+36 effects listed below no longer ship. [Selected stereo effects](../../AUDIO.md#selected-stereo-effects)
+records the known sources of the new mixes.
+The fallback uses the same basename and
 source. The 16 music tracks are listed separately in the
 [canonical rights record](../../../THIRD_PARTY_NOTICES.md#music-source-links).
 The 69 checked boss-idle MP4 assets contain no audio streams.
 
-The owner confirmed that every current effect and music track is permitted for
-commercial use. The labels here record how far each source can be traced in the
+On December 1 the owner confirmed that every effect and music track in this
+snapshot is permitted for commercial use. The labels here record how far each source can be traced in the
 repo. See the [rights record](../../../THIRD_PARTY_NOTICES.md#asset-provenance-register)
 for the scope of that confirmation.
 

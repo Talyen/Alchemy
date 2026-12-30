@@ -13,7 +13,7 @@ Four commands cover almost all day-to-day work:
 | Fast gate for your current task    | `npm run check`                                |
 | Fast gate for specific files       | `npm run check -- <paths>`                     |
 | Run one or two unit tests directly | `npm run test:unit -- <one-or-two-test-files>` |
-| Full repo validation (same as CI)  | `npm run check:all`                            |
+| Static checks, all units, builds   | `npm run check:all`                            |
 
 ### How the task gate works
 
@@ -106,8 +106,9 @@ talent, or effect combination.
   [component and hook conventions](./scripts/VERIFICATION.md#component-and-hook-conventions)
   for Vitest environments, mock order, and rerendering.
 - **Browser E2E:** See the [E2E guide](./tests/e2e/README.md) for fixtures,
-  tags, and page objects. Critical journeys run on every push/PR; full browser
-  and Electron suites run nightly and on releases.
+  tags, and page objects. Critical journeys run on every code
+  push/PR; the full browser suite runs nightly and on releases, and the full
+  Electron suite runs nightly.
 - **Connected interaction tests:** Use
   [interaction coverage](./tests/interaction/README.md) for multi-step
   completion, cancellation, and stale-callback bugs (see
@@ -115,8 +116,8 @@ talent, or effect combination.
 
 ## Hooks and workflow hygiene
 
-- Install Git hooks with `npm run prepare`. Pre-commit formats staged files and
-  checks commit messages; pre-push runs the lightweight gate on a clean tree.
+- Install Git hooks with `npm run prepare`. Hooks format staged files and
+  check commit messages; pre-push runs the lightweight gate on a clean tree.
   See [hook details](./scripts/VERIFICATION.md#git-hook-implementation).
 - Use Conventional Commits with `User-Facing: yes` or `User-Facing: no` trailers
   so patch notes stay accurate
@@ -131,9 +132,10 @@ Oxlint handles lint, TypeScript handles typechecking, and Prettier handles
 formatting. Builds verify generated outputs without rewriting source files; use
 the explicit asset/sync commands when authoring.
 
-CI runs full static checks, unit tests, a web build + preview smoke, critical
-browser journeys, and localization checks on every push/PR. Desktop and asset
-gates are path-filtered; nightly and release runs expand coverage (see
+For code changes, CI runs static checks, unit tests, a web build + preview
+smoke, and critical browser journeys. Docs-only changes run documentation and
+formatting checks. Script tests, localization acceptance, demo, desktop, and
+asset gates are path-filtered; nightly and release runs expand coverage (see
 [workflows](./.github/workflows/), [RELEASE.md](./Docs/RELEASE.md), and the
 [infrastructure reference](./scripts/VERIFICATION.md#toolchain-and-ci-reference)).
 

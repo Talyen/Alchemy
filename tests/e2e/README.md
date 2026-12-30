@@ -39,14 +39,14 @@ npm run build:desktop && npm run test:ship:desktop
 PLAYWRIGHT_ELECTRON_FULL=1 npm run test:ship:desktop -- tests/electron/electron-security.spec.ts
 
 # Visual regression (macOS baselines under tests/visual/baselines/darwin/)
-npm run test:visual
+npm run build && npm run test:visual
 ```
 
 Key execution rules:
 
-- **Dev vs. preview:** `test:e2e` and `test:e2e:route` default to preview mode
-  (serving the existing build); rebuild after edits or use `test:e2e:dev` /
-  `PLAYWRIGHT_VITE_MODE=dev`. Keep `ALCHEMY_EDITION` consistent
+- **Dev vs. preview:** `test:e2e`, `test:e2e:route`, and `test:visual`
+  default to preview mode (serving the existing build). Rebuild after edits, or
+  for the first two use `test:e2e:dev` / `PLAYWRIGHT_VITE_MODE=dev`. Keep `ALCHEMY_EDITION` consistent
   ([edition contract](../../Docs/STEAM_DEMO.md#edition-contract)), and never
   rebuild while a preview suite is running.
 - **Ports:** Browser tests default to port `4173` (override with
@@ -144,19 +144,20 @@ shared with Electron.
 
 ## Tags
 
-- `@critical`: every-push CI gate (core gameplay, boot, save specs, animation
+- `@critical`: CI gate on every code push (core gameplay, boot, save specs, animation
   and SFX canaries).
 - `@slow`: animation canaries and viewport loops (nightly/full tier).
 - Untagged tests run only in nightly/full suites. Tags inherit from parent
   `describe` blocks. Combine tags with `{ tag: [a.tag, b.tag] }`, never object
   spread, which silently drops earlier tags.
-- **Localization CI:** `@localization-smoke` gates every push across
-  representative locales; nightly/release cover all shipped locales plus
+- **Localization CI:** `@localization-smoke` runs representative
+  locales when a push touches localization, feature, app, package, or workflow
+  paths; nightly/release cover all shipped locales plus
   `@localization-qa` expanded-English checks on dev source. Set
   `ALCHEMY_LOCALIZATION_LAYOUT_REVIEW=1` (and optionally
   `ALCHEMY_LOCALIZATION_SCREENSHOTS=1`) for layout/screenshot passes.
-- **CI artifacts and shard reports:** CI traces the first retry and retains JSON
-  reports and failure diagnostics for 7 days
-  ([workflows](../../.github/workflows/)). Compare at least 3 passing runs
+- **CI artifacts and shard reports:** CI traces the first retry. Browser JSON
+  reports last 7 days, but failure diagnostics and Electron artifacts expire after
+  1 day, so download them promptly ([workflows](../../.github/workflows/)). Compare at least 3 passing runs
   before claiming a speedup, and inspect nightly/release shard spread with
   `npm run ci:summarize -- --playwright-shards <report-1.json> <report-2.json> ...`.

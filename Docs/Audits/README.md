@@ -57,8 +57,7 @@ Leave alone unless the owning architecture doc changes: battle RNG injection; pe
 
 ## Verification
 
-[CONTRIBUTING](../../CONTRIBUTING.md#what-to-run-when-you-change) owns gate
-selection and execution permissions. Audit heuristics add no gates. Report missing
+[CONTRIBUTING](../../CONTRIBUTING.md#what-to-run-when-you-change) owns gate selection and resource coordination. Audit heuristics add no gates. Report missing
 toolchain or platform checks and their limits under [Finish](#finish).
 
 Standing conventions: [CONTRIBUTING.md](../../CONTRIBUTING.md), [ARCHITECTURE.md](../ARCHITECTURE.md), [AGENTS.md](../../AGENTS.md). Optional measurable sweep: `npm run audit:all` (`npm run content:audit` is a content-catalog check, outside this pack).

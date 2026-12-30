@@ -302,10 +302,10 @@ starts fresh. Reduced or disabled motion keeps the selected frame and dimming.
 
 ## Options
 
-Display groups Display Mode (desktop only), Brightness, Game Size and Tooltip
+Display groups Language, Display Mode (desktop only), Brightness, Game Size and Tooltip
 Size. Background groups Background Glow and Background Particles.
 
-Gameplay Options contains Auto-End Turn, Remember Auto-Battle Preference and Auto Equip. The former Controls instructions are removed. Failed local saves show the shared non-modal warning and Retry action; progression waits for local acknowledgement under [pending saves and action feedback](./UI.md#pending-saves-and-action-feedback).
+Gameplay Options contains Auto-End Turn, Remember Auto-Battle Preference and Auto Equip. Failed local saves show the shared non-modal warning and Retry action; progression waits for local acknowledgement under [pending saves and action feedback](./UI.md#pending-saves-and-action-feedback).
 
 Options opened from either end-run outcome returns to that same recap through Back or Escape, including after changing Game Size.
 

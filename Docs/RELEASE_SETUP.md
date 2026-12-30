@@ -7,8 +7,7 @@ Account and credential setup is one-time; revisit it when configuration or crede
 ## Desktop crash reporting (one-time setup)
 
 Alchemy uses Sentry for error reporting from packaged production desktop releases. Browser development, tests, and
-ordinary local packages do not initialize reporting. Performance traces and continuous logs are disabled, and the
-SDK is configured with `sendDefaultPii: false`. Alchemy does not set a Sentry user or deliberately attach Steam
+ordinary local packages do not initialize reporting. Performance traces and continuous logs are disabled. Alchemy does not set a Sentry user or deliberately attach Steam
 identity or save data. Console breadcrumbs are discarded in both processes to prevent player names or
 serialized save diagnostics from entering reports. Other events use Sentry's standard Electron error context and breadcrumbs.
 
@@ -30,11 +29,13 @@ electron-builder assembles the application. All packages also exclude source map
 The packaging verifier inspects `app.asar` for maps and CI credentials.
 Reporting failures and offline play never block startup, saves, gameplay, or quit.
 
-Sentry Electron 8 replaces `sendDefaultPii` with `dataCollection` and changes
-the default collection of IP addresses. Before upgrading from 7, follow the
-[upstream migration guide](https://github.com/getsentry/sentry-electron/blob/8.0.0/MIGRATION.md#upgrading-from-7x-to-8x),
-preserve the current privacy contract in both processes, and verify a packaged
-test event and source-map symbolication. Do not assume the old option still applies.
+**Open privacy gap.** The installed Sentry Electron 8 ignores the `sendDefaultPii: false`
+that `desktop/sentry.cjs` and `src/lib/crash-reporting.ts` still pass. It reads
+`dataCollection` instead, whose defaults collect user information, including inferred
+IP addresses. Do not ship a public build with reporting enabled until both processes
+set `dataCollection` explicitly, matching [PRIVACY.md](../PRIVACY.md#crash-reporting).
+Follow the [upstream migration guide](https://github.com/getsentry/sentry-electron/blob/8.0.0/MIGRATION.md#upgrading-from-7x-to-8x),
+then verify a packaged test event and source-map symbolication and remove this notice.
 
 Build version stamping (`src/lib/validation/metadata.generated.ts` via `npm run sync:version`) runs in the release pipeline; art authoring sources stay in [WORKFLOWS-ASSETS](./WORKFLOWS-ASSETS.md).
 
@@ -48,7 +49,7 @@ third-party font/software notices.
 
 ## Steam AI disclosure
 
-When Steam ID verification permits page setup, complete the Content Survey with
+Complete the Content Survey, or check the submitted one, with
 **pre-generated AI content** and no live-generated AI, following the
 [confirmed provenance](../THIRD_PARTY_NOTICES.md). Use concise, accurate wording,
 for example:
@@ -65,8 +66,8 @@ Include AI-assisted localization in the survey when used. Valve's
 [Content Survey](https://partner.steamgames.com/doc/gettingstarted/contentsurvey)
 requires disclosure of shipped player-consumed AI content and adequate rights;
 it does not require a public per-asset rights inventory. Keep the survey current
-if shipped content or generation behavior changes. This draft is not a submitted
-survey or an approved Steam listing.
+if shipped content or generation behavior changes. This draft does not
+record what was submitted; check the survey in Steamworks.
 
 ## Windows signing readiness
 

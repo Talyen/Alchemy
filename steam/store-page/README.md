@@ -1,8 +1,9 @@
 # Alchemy Steam store-page assets
 
 This directory retains the selected working set for the full-game Steam store page.
-The player selected the images on November 1, 2026. They have not been uploaded,
-previewed in Steamworks, or approved by Valve. Do not interpret selection as final
+The player selected the images on November 1, 2026. The demo page has since passed Valve's review and the
+full-game page was submitted; the [launch handoff](../../Docs/Plans/SteamLaunch.md#december-22-handoff)
+owns current status. Do not interpret selection as final
 release qualification. The [store review packet](./review-packet.md) proposes the existing Knight and Blood Countess trailer and the first screenshot order.
 
 ## Graphical uploads
@@ -27,8 +28,7 @@ the reviewed exports. Filenames identify dimensions. Use the exact files below;
 The transparent `masters/wordmark-reconstruction-2172x724.png` is an AI-assisted
 reconstruction, not a pixel-exact extraction. The selected hero has important
 figures outside Steam's central safe area. Review the hero crops, logo placement,
-small-capsule readability, and lettering consistency before submission. Steamworks
-preview and review remain outstanding. Preserve proportions: no stretching.
+small-capsule readability, and lettering consistency against the submitted page. Preserve proportions: no stretching.
 
 `masters/` retains the four selected Sunburst image masters, the earlier selected
 header B reference, and the reusable transparent wordmark. `references/` retains
@@ -74,8 +74,8 @@ screenshots to conceal changes. Use the [proposed gallery and suitability review
   the owner's commercial-use confirmation for music and sound effects. It also
   links to the sound inventory and identifies gaps in the upstream records.
 - Confirm final full-game scope, supported languages, screenshot suitability,
-  rights and notices, and current Steam requirements. Once the Steam page exists,
-  upload and preview the assets, complete the content survey, and submit for review.
+  rights and notices, and current Steam requirements. Compare them with the submitted
+  page and content survey before publishing.
 - `SHA256SUMS.txt` records the retained images for copy-integrity checks; it is not
   Steam or Valve approval. From this directory, run `shasum -a 256 -c SHA256SUMS.txt`.
 

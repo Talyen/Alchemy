@@ -238,28 +238,32 @@ Install hooks with `npm run prepare` (`lefthook`):
   Oxlint's JS plugin bridge.
 - **Dependencies & security:** Dependabot checks npm lockfiles and Actions
   weekly ([.github/dependabot.yml](../.github/dependabot.yml)).
-  `npm run check:dependencies` audits moderate+ advisories across both the main
-  and trailer lockfiles. Install scripts are restricted to Electron, Sharp,
-  Sentry CLI, SWC, and hooks (`fsevents` disabled). Keep temporary overrides
+  `npm run check:dependencies` audits moderate+ advisories in the main lockfile;
+  no CI job runs it. Audit the trailer lockfile with
+  `npm audit --prefix scripts/trailers --package-lock-only --audit-level=moderate`.
+  Install scripts are restricted to the `allowScripts` list in `package.json` (`fsevents` disabled). Keep temporary overrides
   (`electron-builder`, `qs`, trailer `zod`) only until upstream ranges patch
   them.
 - **Targets:** desktop renderer targets Electron 45 (Chromium 156); web QA uses
   Vite's baseline. React Compiler Babel omits intermediate source maps on
   ordinary web builds; desktop hidden maps remain enabled.
 
-| Command                           | Role                                                                                                                           |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `npm run check:static`            | Generated outputs, formatting, source/test types, and Oxlint                                                                   |
-| `npm run lint:ci`                 | Every-push static aggregate: `check:static`, docs, dead code, import boundaries, architecture smoke, and Playwright collection |
-| `npm run build` / `build:desktop` | Validated web or desktop build (never rewrites tracked sources; use `sync:*` or asset commands to regenerate)                  |
-| `npm run assets:check`            | Read-only asset source freshness check                                                                                         |
-| `npm run test:e2e:critical`       | Every-push critical player journeys                                                                                            |
+| Command                           | Role                                                                                                                        |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check:static`            | Generated outputs, formatting, source/test types, and Oxlint                                                                |
+| `npm run lint:ci`                 | Static aggregate for code changes: localization, `check:static`, docs, dead code, import boundaries, and architecture smoke |
+| `npm run build` / `build:desktop` | Validated web or desktop build (never rewrites tracked sources; use `sync:*` or asset commands to regenerate)               |
+| `npm run assets:check`            | Read-only asset source freshness check                                                                                      |
+| `npm run test:e2e:critical`       | Critical player journeys, run on every code push                                                                            |
 
-- **CI topology (`.github/workflows/`):** every PR and push to `main` runs
-  `lint:ci`, full Vitest, web build + preview smoke, critical browser journeys,
-  and representative localization acceptance. Nightly and release expand to all
-  locales and full browser/Electron suites; desktop packaging and asset
-  integrity are path-gated.
+- **CI topology (`.github/workflows/`):** docs-only changes run
+  `docs:check` and `format:check`. Code changes run `lint:ci`, Vitest without
+  `tests/scripts/`, a web build + preview smoke, and critical browser journeys.
+  Script tests, representative localization, demo acceptance, desktop packaging,
+  Electron tests, and asset integrity are path-gated. Nightly runs all locales
+  and the full browser and Electron suites. Release runs all locales, the full
+  browser and demo suites, and packaged Windows checks, but not the full Electron
+  suite.
 - **CI checkout & caching:** static/unit jobs use 1-commit checkouts (history
   tests create fixture repos); change detection and releases fetch full history.
   Renderer/package CI jobs exclude `assets/sources/` to match code-only

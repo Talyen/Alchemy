@@ -76,8 +76,10 @@ Repository ownership and feature layout:
 - `scripts/` — command entry points, asset registries and pipeline helpers in `scripts/assets/`, and other shared tooling in `scripts/lib/`; see the [script implementation map](./scripts/README.md)
 - `lint/` — custom lint rules and import-boundary definitions composed by `oxlint.config.ts`
 - `Docs/`, `.agents/` — canonical project documentation, audit procedures, plans, and agent skills and lessons
-- `Docs/design/` — current audio-review inputs; see [design inputs](./Docs/design/README.md)
-- `steam/` — Steam packaging and upload configuration
+- `Docs/design/` — current audio-review and Gear design inputs; see [design inputs](./Docs/design/README.md)
+- `steam/` — Steam packaging, store page and upload configuration
+- `trailers/` — trailer compositions and direction; see [trailer production](./Docs/TRAILERS.md)
+- `Website/` — the public website and press kit; see [website workflow](./Website/README.md)
 
 Root configuration files remain beside `package.json` for tool discovery. Local
 outputs such as `dist/`, `dist-demo/`, `release-desktop/`, `release-desktop-demo/`, `reports/`, `playwright-report/`, and

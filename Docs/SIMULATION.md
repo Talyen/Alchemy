@@ -38,15 +38,15 @@ ALCHEMY_BALANCE_MODE=full ALCHEMY_BALANCE_FINDINGS_CAP=500 npm run balance:sim:s
 Numeric options must be positive integers; invalid values fail fast before
 writing reports.
 
-| Variable                                                    | Purpose                                                                                          |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `ALCHEMY_BALANCE_MODE`                                      | `full` for tuning-grade sample counts                                                            |
-| `ALCHEMY_BALANCE_ITERATIONS` / `ALCHEMY_BALANCE_DECK_SEEDS` | Override iterations per scenario or class-deck seed count                                        |
-| `ALCHEMY_BALANCE_POLICY`                                    | `greedy-effective-damage`, `greedy-damage`, `defensive-random`, or `random-playable`             |
-| `ALCHEMY_BALANCE_LOADOUT`                                   | `bare` for kit + tree-order talents + talent-point HP only (no Homestead/Gear/Trinkets)          |
-| `ALCHEMY_BALANCE_PACING`                                    | `off` / `0` / `false` to measure raw kits without hidden fight pacing                            |
-| `ALCHEMY_BALANCE_FINDINGS_CAP`                              | Max findings in the summary (default `100`)                                                      |
-| `ALCHEMY_BALANCE_BATCH_GROUPS` / `BATCH_MS` / `CHECKPOINT`  | Batch group cap (default `10`), soft time limit, and checkpoint dir (`reports/balance-batches/`) |
+| Variable                                                                                   | Purpose                                                                                          |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `ALCHEMY_BALANCE_MODE`                                                                     | `full` for tuning-grade sample counts                                                            |
+| `ALCHEMY_BALANCE_ITERATIONS` / `ALCHEMY_BALANCE_DECK_SEEDS`                                | Override iterations per scenario or class-deck seed count                                        |
+| `ALCHEMY_BALANCE_POLICY`                                                                   | `greedy-effective-damage`, `greedy-damage`, `defensive-random`, or `random-playable`             |
+| `ALCHEMY_BALANCE_LOADOUT`                                                                  | `bare` for kit + tree-order talents + talent-point HP only (no Homestead/Gear/Trinkets)          |
+| `ALCHEMY_BALANCE_PACING`                                                                   | `off` / `0` / `false` to measure raw kits without hidden fight pacing                            |
+| `ALCHEMY_BALANCE_FINDINGS_CAP`                                                             | Max findings in the summary (default `100`)                                                      |
+| `ALCHEMY_BALANCE_BATCH_GROUPS` / `ALCHEMY_BALANCE_BATCH_MS` / `ALCHEMY_BALANCE_CHECKPOINT` | Batch group cap (default `10`), soft time limit, and checkpoint dir (`reports/balance-batches/`) |
 
 ### Resumable sweeps and CI sharding
 

@@ -266,7 +266,7 @@ tier records are frozen; purchase quotes copy costs before exposing editable dat
 
 ## Import boundaries
 
-Enforced in `oxlint.config.ts` (composition in `lint/fragments.js` + `lint/boundaries.js`) and double-checked by `npm run lint:boundaries` (dependency-cruiser, except barrel deep-import bans which are Oxlint-only). Phase bans and path override order live in those files; focused Oxlint fixtures exercise accepted and rejected code through the real configuration. `npm run lint:architecture-smoke` checks shared presentation constants and cross-language contracts. Summary:
+Enforced in `oxlint.config.ts` (composition in `lint/fragments.js` + `lint/boundaries.js`) so `npm run lint` is the complete gate. `npm run lint:boundaries` (dependency-cruiser) rechecks only a subset, listed at the top of `dependency-cruiser.config.mjs`. Phase bans and path override order live in those files; focused Oxlint fixtures exercise accepted and rejected code through the real configuration. `npm run lint:architecture-smoke` checks shared presentation constants and cross-language contracts. Summary:
 
 - `src/lib/**` must not import `@/features/**`
 - Source modules must remain acyclic; reusable battle rules and reactions live below turn/card orchestrators
