@@ -1,18 +1,7 @@
+import { collatorForLanguage } from "@/lib/localization/collator";
 import type { BattleCard } from "@/lib/game-data";
 import { getCardDisplayTitle } from "../cards/card-description-ui";
 import { localization } from "@/lib/localization/runtime";
-
-const titleCollators = new Map<string, Intl.Collator>();
-
-function titleCollatorFor(language: string): Intl.Collator {
-  const locale = language === "en-XA" ? "en" : language;
-  let collator = titleCollators.get(locale);
-  if (!collator) {
-    collator = new Intl.Collator(locale);
-    titleCollators.set(locale, collator);
-  }
-  return collator;
-}
 
 function compareInspectionTiebreak(a: BattleCard, b: BattleCard): number {
   if (a.id !== b.id) return a.id < b.id ? -1 : 1;
@@ -34,7 +23,7 @@ function compareInspectionTiebreak(a: BattleCard, b: BattleCard): number {
 
 export function sortInspectionCards(cards: readonly BattleCard[]): BattleCard[] {
   if (cards.length <= 1) return [...cards];
-  const titleCollator = titleCollatorFor(localization.language);
+  const titleCollator = collatorForLanguage(localization.language);
   return cards
     .map((card) => ({
       card,

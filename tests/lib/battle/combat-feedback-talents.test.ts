@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { computeTalentEffects } from "@/lib/game-data";
 import { computeCardDamageToEnemy } from "@/lib/battle/damage-calc";
 import { applyWishEffect } from "@/lib/battle/wish";
-import { applyLifestealAndPlayerHitTriggers } from "@/lib/battle/follow-up-hit-resolution";
+import { applyLeechHitHealing } from "@/lib/battle/stun-leech-resolution";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
 import { WISH_CHOICE_COUNT } from "@/lib/game-constants";
 import * as cardEffect from "@/lib/game-data/cards/card-effects";
@@ -108,7 +108,7 @@ describe("Cull the Weak", () => {
       }).modifiedDamage,
     ).toBe(6);
     expect(computeCardDamageToEnemy(initial, effect).modifiedDamage).toBe(5);
-    expect(applyLifestealAndPlayerHitTriggers(initial, 8, []).enemyHealth).toBe(49);
+    expect(applyLeechHitHealing(initial, 8, []).enemyHealth).toBe(49);
   });
 });
 
@@ -135,6 +135,6 @@ it("feedback talent save compatibility preserves active Holy/Wish rewards and de
   expect(restored.talentEffects.leechCardDamageVsLowHealthPercent).toBe(0);
   expect(play(restored, holy).state.wishOptions).toHaveLength(WISH_CHOICE_COUNT);
   expect(restored.talentEffects).not.toHaveProperty("leechHolyDamageVsLowHealth");
-  expect(applyLifestealAndPlayerHitTriggers(restored, 8, []).enemyHealth).toBe(restored.enemyHealth);
+  expect(applyLeechHitHealing(restored, 8, []).enemyHealth).toBe(restored.enemyHealth);
   expect(intervention.holyWishChance).toBe(10);
 });

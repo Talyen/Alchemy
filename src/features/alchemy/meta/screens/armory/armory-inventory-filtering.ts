@@ -1,3 +1,4 @@
+import { collatorForLanguage } from "@/lib/localization/collator";
 import { displayText } from "@/lib/localization/runtime";
 import { keywordDefinitions, type KeywordId, type TrinketEntry } from "@/lib/game-data";
 import {
@@ -82,7 +83,7 @@ export function createArmoryInventoryMatcher(translate: typeof displayText = dis
 }
 
 export function getArmoryFilterKeywords(locale: string, translate: typeof displayText) {
-  const compare = new Intl.Collator(locale).compare;
+  const compare = collatorForLanguage(locale).compare;
   return Object.values(keywordDefinitions)
     .map(({ id, label }) => ({ id, label: translate(label) }))
     .sort((left, right) => compare(left.label, right.label));

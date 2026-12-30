@@ -14,7 +14,7 @@ import { processCompanionTurnStart } from "./companion";
 import { applyArmorReward } from "./status-player";
 import { getBattleRng, rollPercent } from "@/lib/rng";
 import { resolveFollowUpHit } from "./follow-up-hit-resolution";
-import { cardHasKeyword, isNatureCard } from "./card-classification";
+import { cardHasKeyword, elementalRepeatChance, isNatureCard } from "./card-classification";
 import { WISH_TRINKET_FORK_PERCENT } from "../game-constants";
 
 function applyPotionUseTrinkets(state: BattleState, card: BattleCard, combatTexts: CombatTextEvent[]) {
@@ -106,24 +106,7 @@ function resolveCardEffectChainCore(
 }
 
 export function shouldElementalTalentRepeat(state: BattleState, card: BattleCard): boolean {
-  const {
-    burnCardPlayTwiceChance,
-    freezeCardPlayTwiceChance,
-    natureCardPlayTwiceChance,
-    poisonCardPlayTwiceChance,
-    stunCardPlayTwiceChance,
-    wishCardPlayTwiceChance,
-  } = state.talentEffects;
-
-  let chance = 0;
-  if (burnCardPlayTwiceChance > 0 && cardHasKeyword(card, "burn")) chance += burnCardPlayTwiceChance;
-  if (freezeCardPlayTwiceChance > 0 && cardHasKeyword(card, "freeze")) chance += freezeCardPlayTwiceChance;
-  if (natureCardPlayTwiceChance > 0 && cardHasKeyword(card, "nature")) chance += natureCardPlayTwiceChance;
-  if (poisonCardPlayTwiceChance > 0 && cardHasKeyword(card, "poison")) chance += poisonCardPlayTwiceChance;
-  if (stunCardPlayTwiceChance > 0 && cardHasKeyword(card, "stun")) chance += stunCardPlayTwiceChance;
-  if (wishCardPlayTwiceChance > 0 && cardHasKeyword(card, "wish")) chance += wishCardPlayTwiceChance;
-
-  return rollBattleChance(Math.min(100, chance), state);
+  return rollBattleChance(elementalRepeatChance(state, card), state);
 }
 
 function applyTwinCasting(state: BattleState, card: BattleCard, combatTexts: CombatTextEvent[]): BattleState {

@@ -27,8 +27,6 @@ import { resolveTypedEnemyHit } from "./typed-hit-resolution";
 import { type BattleState, type CombatTextEvent } from "./types";
 import type { FollowUpHitRequest } from "./player-hit-core";
 
-export { applyLeechHitHealing as applyLifestealAndPlayerHitTriggers } from "./stun-leech-resolution";
-
 /** Lower resolution tier: Wish and other reactions can emit shallow hits without importing card orchestration. */
 export function resolveFollowUpHit(
   state: BattleState,

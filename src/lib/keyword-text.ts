@@ -35,7 +35,7 @@ export const keywordAliasMap = new Map<string, KeywordId>(
 
 export const keywordPattern = new RegExp(
   `\\b(${keywordAliases
-    .map((alias) => alias.match.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&"))
+    .map((alias) => alias.match.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
     .sort((left, right) => right.length - left.length)
     .join("|")})\\b`,
   "gi",

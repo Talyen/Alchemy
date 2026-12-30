@@ -6,12 +6,12 @@ import { applyEmberforgedPayout } from "./bonus-effects";
 import { applyDamageStatuses } from "./damage-status-riders";
 import { detonateEnemyStatuses } from "./dot-resolve";
 import {
-  applyLifestealAndPlayerHitTriggers,
   applyTalentHitConversions,
   resolveFollowUpHit,
   resolvePoisonBleedFollowUp,
   tryPoisonStunProc,
 } from "./follow-up-hit-resolution";
+import { applyLeechHitHealing } from "./stun-leech-resolution";
 import type { BattleState, CombatTextEvent } from "./types";
 import { isPlayerDefeated } from "./battle-outcome";
 
@@ -129,7 +129,7 @@ export function applyCardHitReactions(
       eligibility.playerHealth < eligibility.playerMaxHealth / HALF_DIVISOR &&
       eligibility.gearEffects.physicalLeechBelowHalfHealth > 0)
   ) {
-    nextState = applyLifestealAndPlayerHitTriggers(
+    nextState = applyLeechHitHealing(
       nextState,
       effect.damageType === "poison" ? facts.healthDamage : modifiedDamage,
       combatTexts,

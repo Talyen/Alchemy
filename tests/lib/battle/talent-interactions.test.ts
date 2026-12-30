@@ -6,7 +6,7 @@ import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { applyWishEffect } from "@/lib/battle/wish";
 import { processEnemyDamageEffect } from "@/lib/battle/enemy-attack-damage";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
-import { applyLifestealAndPlayerHitTriggers } from "@/lib/battle/follow-up-hit-resolution";
+import { applyLeechHitHealing } from "@/lib/battle/stun-leech-resolution";
 import { resolveFollowUpHit } from "@/lib/battle/follow-up-hit-resolution";
 import { regressionBattle, type BattleStatePatch } from "../../fixtures/battle";
 import { play } from "../../fixtures/talent-battle";
@@ -245,7 +245,7 @@ describe("Deep Siphon", () => {
 
   it("boosts incidental Leech and the following card independently", () => {
     const initial = battle({ talentEffects: leechTalents });
-    const passive = applyLifestealAndPlayerHitTriggers(initial, 8, []);
+    const passive = applyLeechHitHealing(initial, 8, []);
     expect(passive.playerHealth).toBe(15);
     expect(play(passive, leech).playerHealth).toBe(21);
   });

@@ -7,7 +7,7 @@ import { endPlayerTurn } from "@/lib/battle/enemy-turn";
 import { applyGearCcPhysicalDamage } from "@/lib/battle/scaled-damage";
 import { computeEffectiveCost } from "@/lib/battle/card-cost-rules";
 import { addEnemyStatus } from "@/lib/battle/status-state";
-import { applyLifestealAndPlayerHitTriggers } from "@/lib/battle/follow-up-hit-resolution";
+import { applyLeechHitHealing } from "@/lib/battle/stun-leech-resolution";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { applyWishEffect, chooseWishCard } from "@/lib/battle/wish";
 import { detonateEnemyStatuses } from "@/lib/battle/dot-resolve";
@@ -147,8 +147,8 @@ describe("Labyrinth player benefits", () => {
 
   it("Blood Feast doubles Leech and caps healing at maximum Health", () => {
     const current = state({ encounterBenefits: ["blood-feast"], playerHealth: 10, playerMaxHealth: 30 });
-    expect(applyLifestealAndPlayerHitTriggers(current, 8, []).playerHealth).toBe(18);
-    expect(applyLifestealAndPlayerHitTriggers({ ...current, playerHealth: 29 }, 8, []).playerHealth).toBe(30);
+    expect(applyLeechHitHealing(current, 8, []).playerHealth).toBe(18);
+    expect(applyLeechHitHealing({ ...current, playerHealth: 29 }, 8, []).playerHealth).toBe(30);
   });
 
   it("Wishful expands only the first Wish, including multiple queued Wishes", () => {

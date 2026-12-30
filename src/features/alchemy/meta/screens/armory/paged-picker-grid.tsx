@@ -18,7 +18,6 @@ const armoryPickerGridStyle = {
 // size here must stay ROWS x COLUMNS so filler slots complete the last page.
 export function ArmoryPagedGrid<T>({
   testId,
-  swapKey,
   fillerTestId,
   renderItem,
   page,
@@ -30,7 +29,6 @@ export function ArmoryPagedGrid<T>({
   noMatches,
 }: {
   testId: string;
-  swapKey: string;
   fillerTestId?: string;
   renderItem: (item: T) => ReactNode;
   page: number;
@@ -70,7 +68,7 @@ export function ArmoryPagedGrid<T>({
   return (
     <section data-testid={testId} className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="relative w-full">
-        <FadeSlot swapKey={`${swapKey}-${page}`} className="relative mt-2 w-full overflow-visible">
+        <FadeSlot swapKey={page} className="relative mt-2 w-full overflow-visible">
           {noMatches ? (
             <div
               data-testid={`${testId}-empty`}
