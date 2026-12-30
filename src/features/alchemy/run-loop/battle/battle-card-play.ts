@@ -11,6 +11,7 @@ import { visitBattleCardEffects, type BattleCard } from "@/lib/game-data";
 import { playUISound } from "@/lib/audio";
 import { AUTOPLAY_PREVIEW_MS, CARD_ACTIVATION_ROTATION_DEGREES } from "@/lib/game-constants";
 import { shouldReduceMotion } from "@/lib/animation/animation-prefs";
+import { keepFlightPicture } from "./card-flight-picture";
 import { animateCardActivation } from "./card-transfer-animations";
 import { getCardRect, getHoverId } from "../../shared/utils";
 import { playResolvedCombatSound, presentCombatTexts } from "./controller-utils";
@@ -91,6 +92,7 @@ export function createBattleCardPlay(
     handLength: number,
     target: "player" | "enemy",
   ) {
+    keepFlightPicture(card.art, ctx.handCardRefs.current[getHandCardKey(card, index)]);
     const centerOffset = index - (handLength - 1) / 2;
     animateCardActivation(
       card,

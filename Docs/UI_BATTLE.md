@@ -318,7 +318,7 @@ follow the cut edges as the halves separate and fade; a small directional spark
 burst accompanies the cut, followed by the existing border dissolve. Motion-disabled
 preferences skip the effect and its sound cue.
 
-Played cards fly as artwork and finish with a small pop before fading on
+Played cards fly as artwork, starting from the picture their hand card already painted, and finish with a small pop before fading on
 arrival, marking the activation. At most six flight ghosts overlap; the oldest
 sheds first. Motion-disabled preferences skip the flight.
 Autoplay flashes the hover lift, scale, and shine for a beat before committing,
