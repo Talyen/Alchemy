@@ -571,7 +571,7 @@ describe("Unique Gear expansion", () => {
     expect(landed.flags.gildedSealReady).toBe(false);
   });
 
-  it("Cold Kiln can activate Quench Tongs through full Block, or complete prepared Frostfire once", () => {
+  it("Cold Kiln can activate Quench Tongs through full Block, or add its tick to prepared Frostfire once", () => {
     const gearEffects = equippedGear([["main-hand", "cold-kiln"]]);
     const quench = trinketById["quench-tongs"].effects;
     const state = battle({
@@ -583,13 +583,13 @@ describe("Unique Gear expansion", () => {
     const unprepared = play(state, card);
     const quenched = play(withBattleState(state, { trinketEffects: { ...quench } }), card);
     expect(quenched.state.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
-    expect(quenched.state.enemyStatuses.burn).toBe(4);
+    expect(quenched.state.enemyStatuses.burn).toBe(8);
     expect(quenched.state.enemyHealth).toBe(unprepared.state.enemyHealth - 8);
 
     const prepared = withBattleState(state, { enemyStatuses: { burn: 40 } });
     const native = play(prepared, card);
     const withTongs = play({ ...prepared, trinketEffects: { ...state.trinketEffects, ...quench } }, card);
-    expect(withTongs.state.enemyHealth).toBe(native.state.enemyHealth);
+    expect(withTongs.state.enemyHealth).toBe(native.state.enemyHealth - 40);
     expectBattleState(withTongs.state, { enemyMitigation: { armor: 0 }, enemyStatuses: { burn: 0 } });
     expect(
       withTongs.combatTexts.filter((event) => event.kind === "notice" && event.signal === "reaction"),

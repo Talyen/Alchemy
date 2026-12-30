@@ -108,6 +108,7 @@ export function dealEnemyDotTick(
   return applyEnemyDotDamage(state, [{ status, finalDamage, nextStacks }], combatTexts, applyRiders);
 }
 
+/** Scheduled ticks decay Burn. Extra ticks deal the same damage and keep every stack. */
 export function tickEnemyBurn(state: BattleState, combatTexts: CombatTextEvent[], natural: boolean): BattleState {
   const burn = state.enemyStatuses.burn;
   if (burn <= 0) return state;
@@ -115,9 +116,13 @@ export function tickEnemyBurn(state: BattleState, combatTexts: CombatTextEvent[]
   const damage = projectEnemyDotDamage(state, "burn");
   emitDamageText(combatTexts, "enemy", "burn", damage, {
     periodic: true,
+    // An extra tick lands with the hit that caused it, clear of any reaction banner.
+    ...(natural ? {} : { feedback: "primary" }),
     ...(damage > state.enemyHealth ? { healthLost: state.enemyHealth } : {}),
   });
-  const firstNaturalTick = natural && !state.flags.bankedEmberTickSpent;
+  if (!natural) return dealEnemyDotTick(state, "burn", damage, burn, combatTexts);
+
+  const firstNaturalTick = !state.flags.bankedEmberTickSpent;
   let remaining = burn;
   const preservesBurn =
     state.talentEffects.burnPreventDecayChance > 0 &&

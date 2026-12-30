@@ -164,7 +164,11 @@ export const trinketDefinitions = [
       `Your Archery cards deal ${effects.archeryDamageWithCompanion} additional damage while you have a Companion`,
     "Packhunter's Fletching",
   ),
-  defineTrinket("quench-tongs", { tickBurnOnFreeze: true }, "When you Freeze an enemy, its Burn ticks immediately"),
+  defineTrinket(
+    "quench-tongs",
+    { tickBurnOnFreeze: true },
+    "When you Freeze an enemy, its Burn ticks immediately without losing stacks",
+  ),
   defineTrinket(
     "bloodglass-lancet",
     { bleedOnCardHealthCost: 1 },

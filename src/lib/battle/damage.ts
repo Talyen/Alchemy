@@ -391,12 +391,10 @@ export function dealDamageToEnemy(
     combatTexts,
   );
   result = resolvePendingBattleReactions(applyEncounterThorns(result, combatTexts), combatTexts);
+  // The Quench tick keeps its stacks, so Frostfire still detonates all of the Burn.
+  if (froze) result = resolvePendingBattleReactions(applyQuenchTongs(result, combatTexts), combatTexts);
   if (payoff) {
     result = resolvePendingBattleReactions(applyElementalReactionDamage(result, payoff, combatTexts), combatTexts);
-  }
-  // Give prepared Frostfire the Burn it earned. Quench handles other successful freezes.
-  if (froze && payoff?.id !== "frostfire") {
-    result = resolvePendingBattleReactions(applyQuenchTongs(result, combatTexts), combatTexts);
   }
   return awardArcheryKill(result, card, combatTexts);
 }
