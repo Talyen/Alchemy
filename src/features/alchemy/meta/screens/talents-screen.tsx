@@ -25,17 +25,12 @@ import { usePlasmaInteraction } from "../../shared/ui/use-plasma-source";
 import { getPlasmaColorPair, getPlasmaKeywordsForTalent } from "../../shared/config";
 import { FadeSlot } from "../../shared/ui/use-fade";
 import { cn } from "@/lib/utils";
-import { playUISound } from "@/lib/audio";
 import { TalentTree } from "../talents/talent-tree";
 import { useCaptureEscapeCancel } from "../../shared/ui/dialogs/use-modal-escape-dismiss";
 
 const TALENT_PANE_CLASS = "col-start-1 row-start-1 flex w-full flex-col items-center";
 
 const EMPTY_UNLOCKED_IDS: string[] = [];
-
-function handleUnlockTalentBegin() {
-  playUISound("talentUnlock");
-}
 
 export function TalentsScreen({
   talentXP,
@@ -47,8 +42,9 @@ export function TalentsScreen({
 }: {
   talentXP: TalentXP;
   unlockedTalents: UnlockedTalents;
-  onUnlockTalent: (keywordId: KeywordId, talentId: string) => void;
-  onResetTalents: () => void;
+  onUnlockTalent: (keywordId: KeywordId, talentId: string) => boolean;
+  /** Returns false when the reset was refused, for example while progress is saving. */
+  onResetTalents: () => boolean;
   onBack?: (() => void) | undefined;
   onMenu?: ((rect: DOMRect) => void) | undefined;
 }) {
@@ -102,15 +98,12 @@ export function TalentsScreen({
   }, []);
 
   const handleUnlockTalent = useCallback(
-    (talentId: string) => {
-      if (selectedKeyword) onUnlockTalent(selectedKeyword, talentId);
-    },
+    (talentId: string) => (selectedKeyword ? onUnlockTalent(selectedKeyword, talentId) : false),
     [selectedKeyword, onUnlockTalent],
   );
 
   function handleReset() {
-    onResetTalents();
-    setShowResetConfirm(false);
+    if (onResetTalents()) setShowResetConfirm(false);
   }
 
   const title = selectedKeywordDef ? selectedKeywordDef.label : "Talents";
@@ -166,7 +159,6 @@ export function TalentsScreen({
             allocatableIds={allocatableIds}
             hasUnspentPoints={unspentPoints > 0}
             onUnlock={handleUnlockTalent}
-            onUnlockBegin={handleUnlockTalentBegin}
             onHoverTalent={setHoveredTalent}
           />
           <div className="mt-6 flex min-h-7 items-start justify-center">

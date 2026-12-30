@@ -1,4 +1,3 @@
-import { toActiveRunData } from "@/lib/validation";
 import { getBattleOutcome } from "@/lib/battle";
 import {
   SaveDataSchema,
@@ -7,6 +6,7 @@ import {
   safeParseWithErrors,
   getCandidateSavedAt,
   getSaveCompatibility,
+  toActiveRunData,
   type ParsedSaveData,
 } from "@/lib/validation";
 import { createDefaultSaveData } from "./defaults";

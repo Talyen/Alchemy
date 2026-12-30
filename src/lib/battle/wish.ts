@@ -91,14 +91,13 @@ export function applyWishEffect(
     if (options.deferred || options.cards.length > 0) nextWishOptions.push(options.cards);
     if (hasEncounterBenefit(state, "wishful")) state = { ...state, flags: { ...state.flags, encounterWishUsed: true } };
   }
-  const queuedOptions = nextWishOptions;
   const nextState: BattleState =
-    state.wishOptions || queuedOptions.length === 0
-      ? { ...state, wishQueue: [...state.wishQueue, ...queuedOptions] }
+    state.wishOptions || nextWishOptions.length === 0
+      ? { ...state, wishQueue: [...state.wishQueue, ...nextWishOptions] }
       : {
           ...state,
-          wishOptions: queuedOptions[0] ?? [],
-          wishQueue: [...state.wishQueue, ...queuedOptions.slice(1)],
+          wishOptions: nextWishOptions[0] ?? [],
+          wishQueue: [...state.wishQueue, ...nextWishOptions.slice(1)],
         };
 
   return resolveWishRewards(nextState, wishCount, combatTexts, reactions);

@@ -35,8 +35,11 @@ import {
 export function createRunRouteActions(gameSession: GameSession) {
   return bindSessionCapabilities(gameSession, {
     clearCardHover: () => sessionFeedback(gameSession).clearCardHover(),
-    purchaseTalent: (keyword: Parameters<typeof purchaseTalent>[0], talent: string) =>
-      purchaseTalent(keyword, talent, gameSession),
+    purchaseTalent: (keyword: Parameters<typeof purchaseTalent>[0], talent: string) => {
+      const unlocked = purchaseTalent(keyword, talent, gameSession);
+      if (unlocked) sessionFeedback(gameSession).playUISound("talentUnlock");
+      return unlocked;
+    },
     resetTalentUnlocks: () => resetTalentUnlocks(gameSession),
     unlockTalentsForDevelopment: () => unlockTalentsForDevelopment(gameSession),
     restAtCampfire: () => restAtCampfire(gameSession),

@@ -1,4 +1,4 @@
-import { CAMPFIRE_HEAL_FRACTION } from "@/lib/game-constants";
+import { CAMPFIRE_HEAL_FRACTION, LABYRINTH_MODIFIER_CONFIG } from "@/lib/game-constants";
 import { type GameSession } from "@/features/alchemy/shared/stores/session/game-session-types";
 import {
   acceptCommand,
@@ -14,7 +14,6 @@ import {
 } from "@/features/alchemy/shared/stores/commands/run-session-write-port";
 import { getCampfireRestHealth } from "@/lib/campfire-heal";
 import { activeLabyrinthBenefits, labyrinthCampfireHealing } from "@/lib/content-systems/labyrinth/room-rules";
-import { LABYRINTH_MODIFIER_CONFIG } from "@/lib/game-constants";
 import { applyAlchemistPotion } from "./alchemist-reward";
 
 export function restAtCampfire(gameSession: GameSession) {

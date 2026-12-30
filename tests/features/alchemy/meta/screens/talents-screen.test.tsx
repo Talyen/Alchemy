@@ -21,8 +21,8 @@ describe("TalentsScreen", () => {
       physical: [],
       bleed: [],
     },
-    onUnlockTalent: vi.fn(),
-    onResetTalents: vi.fn(),
+    onUnlockTalent: vi.fn(() => true),
+    onResetTalents: vi.fn(() => true),
   };
 
   it("navigates into keyword tree on selection and back to overview", async () => {
@@ -45,7 +45,7 @@ describe("TalentsScreen", () => {
   });
 
   it("opens reset confirmation dialog and dispatches reset", async () => {
-    const onResetTalents = vi.fn();
+    const onResetTalents = vi.fn(() => false);
     render(
       <TalentsScreen
         {...defaultProps}
@@ -61,10 +61,15 @@ describe("TalentsScreen", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: /^Reset$/ }).closest("[inert]")).toBeNull());
     fireEvent.click(screen.getByRole("button", { name: /^Reset$/ }));
     expect(onResetTalents).toHaveBeenCalledTimes(1);
+    // A refused reset keeps the dialog open instead of looking finished.
+    expect(screen.getByRole("heading", { name: "Reset Talents" })).toBeTruthy();
+    onResetTalents.mockReturnValue(true);
+    fireEvent.click(screen.getByRole("button", { name: /^Reset$/ }));
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Reset Talents" })).toBeNull());
   });
 
   it("spending the last point clears both the live count and overview announcement", async () => {
-    const onUnlockTalent = vi.fn();
+    const onUnlockTalent = vi.fn(() => true);
     const props = {
       ...defaultProps,
       talentXP: { physical: 20 },

@@ -60,7 +60,6 @@ export function TrinketPickerGrid({
       placeholderIndex={placeholderIndex}
       testId="armory-trinket-picker"
       fillerTestId="armory-inventory-filler"
-      swapKey="gear"
       renderItem={(trinket) => {
         const reservedBy = reservedTrinkets[trinket.id];
         const isArtHidden = hiddenArtworkIds?.has(trinket.id) ?? false;

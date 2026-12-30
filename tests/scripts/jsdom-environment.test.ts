@@ -42,3 +42,17 @@ it("restores native storage even when DOM initialization fails", async () => {
   await expect(environment.setup(global, {})).rejects.toThrow("DOM initialization failed");
   expect(Object.getOwnPropertyDescriptors(global)).toEqual(original);
 });
+
+it("finishes queued React work, including follow-ups, before removing the window", async () => {
+  const global = createNodeGlobal();
+  const dom = await environment.setup(global, {});
+  const windows: boolean[] = [];
+  const followUp = (remaining: number) => {
+    windows.push(Boolean(global.window));
+    if (remaining > 0) setImmediate(() => followUp(remaining - 1));
+  };
+  setImmediate(() => followUp(3));
+  await dom.teardown(global);
+  expect(windows).toEqual([true, true, true, true]);
+  expect(global.window).toBeUndefined();
+});

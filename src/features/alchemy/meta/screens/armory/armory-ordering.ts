@@ -1,3 +1,4 @@
+import { collatorForLanguage } from "@/lib/localization/collator";
 import { displayText, localization } from "@/lib/localization/runtime";
 import type { TrinketEntry } from "@/lib/game-data";
 import {
@@ -43,23 +44,12 @@ export function trinketOrderRow(entry: TrinketEntry): ArmoryOrderRow {
   return { id: entry.id, title: entry.title, rank: 0, baseType: "" };
 }
 
-const localeCollators = new Map<string, Intl.Collator>();
 const defaultIdCollator = new Intl.Collator();
-
-function collatorFor(language: string): Intl.Collator {
-  const locale = language === "en-XA" ? "en" : language;
-  let collator = localeCollators.get(locale);
-  if (!collator) {
-    collator = new Intl.Collator(locale);
-    localeCollators.set(locale, collator);
-  }
-  return collator;
-}
 
 /** Pre-resolve localized strings once per row before sorting large inventories. */
 export function sortOrderRows<T extends ArmoryOrderRow>(rows: readonly T[], sort: ArmorySortOption): T[] {
   if (rows.length <= 1) return [...rows];
-  const collator = collatorFor(localization.language);
+  const collator = collatorForLanguage(localization.language);
   const includeBaseType = sort === "base-type";
   return rows
     .map((row) => ({

@@ -1,7 +1,6 @@
 import { computeTalentEffects, type TalentEffectManifest } from "@/lib/game-data";
 import { computeGearManifest, flattenGearInventories, type GearEffectManifest } from "@/lib/gear";
-import { combineTrinketEffectIds } from "@/lib/trinkets";
-import { computeTrinketManifest } from "@/lib/trinkets";
+import { combineTrinketEffectIds, computeTrinketManifest } from "@/lib/trinkets";
 import type { RunCompanionInspectionState } from "@/lib/battle";
 import { mergeIntoManifest } from "@/lib/homestead/effects";
 import type { GameplayState } from "./gameplay-state";

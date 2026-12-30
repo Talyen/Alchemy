@@ -31,6 +31,7 @@ function SequentialTree({ onUnlock }: { onUnlock: (talentId: string) => void }) 
       onUnlock={(talentId) => {
         onUnlock(talentId);
         setUnlockedIds((prev) => (prev.includes(talentId) ? prev : [...prev, talentId]));
+        return true;
       }}
     />
   );
@@ -61,6 +62,21 @@ describe("TalentTree sequential unlocks", () => {
     expect(onUnlock).toHaveBeenCalledTimes(2);
   });
 
+  it("shows no unlock feedback when the unlock is refused", () => {
+    render(
+      <TalentTree
+        allTalents={burnTalents}
+        unlockedIds={[first.id]}
+        allocatableIds={new Set([second.id])}
+        hasUnspentPoints
+        onUnlock={() => false}
+      />,
+    );
+    const node = screen.getByRole("button", { name: new RegExp(second.name!) });
+    fireEvent.click(node);
+    expect(node.dataset.nodeState).toBe("available");
+  });
+
   it("exposes unlocked, available and locked allocation states", () => {
     render(
       <TalentTree
@@ -68,7 +84,7 @@ describe("TalentTree sequential unlocks", () => {
         unlockedIds={[first.id]}
         allocatableIds={new Set([second.id])}
         hasUnspentPoints
-        onUnlock={() => {}}
+        onUnlock={() => true}
       />,
     );
     expect(

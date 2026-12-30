@@ -24,7 +24,7 @@ function publishCiSummary({ markdown, ...record }) {
 }
 
 function vitestResult(data) {
-  const result = summarizeVitestReport(data);
+  const result = summarizeVitestReport(data, { runnerFailed: process.env.VITEST_STEP_OUTCOME === "failure" });
   return {
     status: result.failed ? "failed" : "passed",
     markdown: formatVitestSummaryMarkdown(result),

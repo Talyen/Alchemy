@@ -54,11 +54,14 @@ jobs:
       - uses: ./.github/actions/setup
       - run: mkdir -p reports
       - name: Unit tests
+        id: unit
         run: npx vitest run --reporter=dot --reporter=json --outputFile=reports/vitest-timings.json
 
       - name: Summarize unit tests
         if: always()
         run: node scripts/ci-summarize.mjs --vitest
+        env:
+          VITEST_STEP_OUTCOME: ${{ steps.unit.outcome }}
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         if: failure()

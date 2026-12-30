@@ -8,6 +8,7 @@ import {
   type DamageType,
 } from "@/lib/game-data";
 import { isDeeplyFrozenData } from "@/lib/immutable-data";
+import type { BattleSnapshot } from "./types/state-types";
 
 export { cardHasKeyword };
 
@@ -15,6 +16,24 @@ export function countConsumedCards(exhausted: readonly BattleCard[]): number {
   let count = 0;
   for (const card of exhausted) if (card.consume) count++;
   return count;
+}
+
+const ELEMENTAL_REPEAT_TALENTS = [
+  ["burn", "burnCardPlayTwiceChance"],
+  ["freeze", "freezeCardPlayTwiceChance"],
+  ["nature", "natureCardPlayTwiceChance"],
+  ["poison", "poisonCardPlayTwiceChance"],
+  ["stun", "stunCardPlayTwiceChance"],
+  ["wish", "wishCardPlayTwiceChance"],
+] as const;
+
+/** Matching keyword talents add their chances into one roll, capped at 100%. */
+export function elementalRepeatChance(state: Pick<BattleSnapshot, "talentEffects">, card: BattleCard): number {
+  let chance = 0;
+  for (const [keyword, talent] of ELEMENTAL_REPEAT_TALENTS) {
+    if (state.talentEffects[talent] > 0 && cardHasKeyword(card, keyword)) chance += state.talentEffects[talent];
+  }
+  return Math.min(100, chance);
 }
 
 interface EffectClassification {

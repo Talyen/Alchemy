@@ -1,3 +1,4 @@
+import { collatorForLanguage } from "@/lib/localization/collator";
 import { displayText, localization } from "@/lib/localization/runtime";
 import { getPagination } from "../../../shared/ui/pagination";
 import { COLLECTION_PAGE_SIZE, BESTIARY_PAGE_SIZE, TRINKET_PAGE_SIZE } from "@/lib/game-constants";
@@ -33,20 +34,8 @@ type CatalogItem = {
 
 export type CollectionTileItem = CatalogItem & { discovered: boolean };
 
-const titleCollators = new Map<string, Intl.Collator>();
-
-function titleCollatorFor(language: string): Intl.Collator {
-  const locale = language === "en-XA" ? "en" : language;
-  let collator = titleCollators.get(locale);
-  if (!collator) {
-    collator = new Intl.Collator(locale);
-    titleCollators.set(locale, collator);
-  }
-  return collator;
-}
-
 function sortByTitle<T extends { title: string }>(entries: readonly T[]): T[] {
-  const collator = titleCollatorFor(localization.language);
+  const collator = collatorForLanguage(localization.language);
   if (localization.language === "en") return [...entries].sort((a, b) => collator.compare(a.title, b.title));
   return entries
     .map((entry) => ({ entry, title: displayText(entry.title) }))
@@ -111,7 +100,7 @@ const catalogs: Record<CollectionTab, { items: CatalogItem[]; pageSize: number; 
     pageSize: TRINKET_PAGE_SIZE,
     hiddenDescription: "Find this unique to reveal its effect.",
     items: [...uniqueItemList]
-      .sort((a, b) => titleCollatorFor("en").compare(a.displayName, b.displayName))
+      .sort((a, b) => collatorForLanguage("en").compare(a.displayName, b.displayName))
       .map((entry) => ({
         id: entry.id,
         title: entry.displayName,

@@ -10,8 +10,8 @@ import { bindDraftCapability, gameplayDraftRuntime } from "../session/gameplay-c
 //
 // Dual-write invariants (kept, documented where they apply):
 // - Gold: `runProfile.gold` is the purse; `battleState.gold` mirrors it while a
-//   battle is live. `setGold` syncs purse→battle; `setBattleState` commits
-//   battle→purse via `syncPurseFromBattleGold`.
+//   battle is live. `setGold` syncs purse→battle; `setBattleState` and
+//   `commitResolvedBattle` commit battle→purse.
 // - Materials: `runProfile.materialInventory` is the stockpile;
 //   `run.activeRun.runMaterialsEarned` tallies what the live run earned.
 //   `awardMaterialsDuringRun` writes both; `addMaterialsToStockpile` writes the

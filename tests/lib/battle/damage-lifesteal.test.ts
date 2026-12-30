@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { regressionBattle, patchBattleState } from "../../fixtures/battle";
 import { dealDamage, makeCombatTexts, makeEffect } from "../../fixtures/battle";
-import { applyLifestealAndPlayerHitTriggers } from "@/lib/battle/follow-up-hit-resolution";
+import { applyLeechHitHealing } from "@/lib/battle/stun-leech-resolution";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { cardById } from "@/lib/game-data";
 import { tickEnemyStatuses } from "@/lib/battle/status-ticks";
@@ -33,7 +33,7 @@ it.each([14, 15, 16])("low-health Leech bonuses requires strictly below half Hea
     playerMaxHealth: 30,
     talentEffects: { leechDesperateMultiplier: 20 },
   });
-  expect(applyLifestealAndPlayerHitTriggers(desperate, 10, []).playerHealth - health).toBe(health < 15 ? 6 : 5);
+  expect(applyLeechHitHealing(desperate, 10, []).playerHealth - health).toBe(health < 15 ? 6 : 5);
 });
 
 describe("card Leech resolution", () => {

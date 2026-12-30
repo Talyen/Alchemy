@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { createBattleState, getEffectiveDamageScore, resolveBattleCard, type BattleSnapshot } from "@/lib/battle";
 import { cardById, cloneBattleCard, enemyById } from "@/lib/game-data";
 import { createCombatProgress, scoreCombatCards } from "@/app/playthrough/combat-policy";
+import { makeTestCard, patchBattleState } from "../fixtures/battle";
+import { manaPool, playerHealth } from "../fixtures/battle-resources";
+import { makeDamageCard } from "../fixtures/cards";
 
 const shield = cloneBattleCard(cardById["mana-shield"]!);
 const attack = cloneBattleCard(cardById["caustic-jab"]!);
@@ -27,6 +30,22 @@ function snapshot(health = 23): BattleSnapshot {
 }
 
 describe("simulation combat policy", () => {
+  it("caps emergency defense at half the best attack", () => {
+    const attack = makeDamageCard("physical", 10, { id: "attack" });
+    const defense = makeTestCard({
+      id: "defense",
+      cost: 1,
+      effects: [{ kind: "player-status", status: "block", amount: 0, convertCurrentMana: 10 }],
+    });
+    const state = patchBattleState({
+      ...manaPool(3),
+      ...playerHealth(20),
+      hand: [attack, defense],
+    });
+    const scores = scoreCombatCards([attack, defense], state, "greedy-effective-damage", 2);
+    expect(scores).toEqual([10, 5]);
+  });
+
   it.each(["greedy-effective-damage", "greedy-damage", "defensive-random"] as const)(
     "%s declines the fatal Health bargains seen in Warlock career replays",
     (policy) => {

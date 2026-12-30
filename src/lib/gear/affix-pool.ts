@@ -6,7 +6,11 @@ import { gearAffixList, type GearAffixDefinition } from "./affix-catalog";
 import type { GearDefinition } from "./definitions";
 import type { GearAffixRoll } from "./types";
 
-function createEligibleAffixPool(definition: GearDefinition, excludedIds?: ReadonlySet<string>): GearAffixDefinition[] {
+/** Returns a fresh array, so callers may consume it while rolling. */
+export function buildEligibleAffixPool(
+  definition: GearDefinition,
+  excludedIds?: ReadonlySet<string>,
+): GearAffixDefinition[] {
   return gearAffixList.filter(
     (affix) =>
       !affix.uniqueOnly &&
@@ -16,13 +20,6 @@ function createEligibleAffixPool(definition: GearDefinition, excludedIds?: Reado
   );
 }
 
-export function buildEligibleAffixPool(
-  definition: GearDefinition,
-  excludedIds?: ReadonlySet<string>,
-): readonly GearAffixDefinition[] {
-  return createEligibleAffixPool(definition, excludedIds);
-}
-
 export function rollAffixes(
   definition: GearDefinition,
   count: number,
@@ -30,7 +27,7 @@ export function rollAffixes(
   heroKeywords: readonly KeywordId[] = [],
 ): GearAffixRoll[] {
   if (count === 0) return [];
-  const remaining = createEligibleAffixPool(definition);
+  const remaining = buildEligibleAffixPool(definition);
   const effectiveCount = Math.min(count, remaining.length);
   const selected: GearAffixRoll[] = [];
   const rarity = definition.rarity;

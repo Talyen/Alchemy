@@ -32,6 +32,7 @@ import { getAttackAmountWithForge, getForgeBonusForDamage } from "./player-damag
 import { computeAdditionalCardPayment, computeCardPayment } from "./card-cost-rules";
 import { createCompanionActionCard } from "./companion-scaling";
 
+import { elementalRepeatChance } from "./card-classification";
 import { AUTOPLAY_EFFECT_SCORE } from "./autoplay-weights";
 import { nominalCardValue } from "./autoplay-draft-policy";
 export { AUTOPLAY_EFFECT_SCORE } from "./autoplay-weights";
@@ -465,23 +466,7 @@ export function hasPotentialLethalSelfCost(card: BattleCard, state: BattleSnapsh
   );
   if (first.some((outcome) => outcome.health <= 0)) return true;
 
-  const talents = state.talentEffects;
-  const hasRepeatChance =
-    talents.burnCardPlayTwiceChance > 0 ||
-    talents.freezeCardPlayTwiceChance > 0 ||
-    talents.natureCardPlayTwiceChance > 0 ||
-    talents.poisonCardPlayTwiceChance > 0 ||
-    talents.stunCardPlayTwiceChance > 0 ||
-    talents.wishCardPlayTwiceChance > 0;
-  const mayRepeat =
-    state.flags.playNextCardTwice ||
-    (hasRepeatChance &&
-      ((talents.burnCardPlayTwiceChance > 0 && cardHasKeyword(card, "burn")) ||
-        (talents.freezeCardPlayTwiceChance > 0 && cardHasKeyword(card, "freeze")) ||
-        (talents.natureCardPlayTwiceChance > 0 && cardHasKeyword(card, "nature")) ||
-        (talents.poisonCardPlayTwiceChance > 0 && cardHasKeyword(card, "poison")) ||
-        (talents.stunCardPlayTwiceChance > 0 && cardHasKeyword(card, "stun")) ||
-        (talents.wishCardPlayTwiceChance > 0 && cardHasKeyword(card, "wish"))));
+  const mayRepeat = state.flags.playNextCardTwice || elementalRepeatChance(state, card) > 0;
   return (
     mayRepeat && selfCostOutcomes(card.effects, first, revivedHealth, state).some((outcome) => outcome.health <= 0)
   );

@@ -131,9 +131,9 @@ function resolveCardHit(
   const eligibility = request.eligibility ?? state;
   // Eligibility precedes purge, but Health facts describe the target after purge.
   const purged = applyWardbreakerPurge(state, combatTexts);
-  const prePurgeState = settleReactions?.(purged, combatTexts) ?? purged;
-  if (prePurgeState.enemyHealth <= 0 || isPlayerDefeated(prePurgeState)) return prePurgeState;
-  const hit = applyHitHealth(prePurgeState, modifiedDamage, eligibility, request.critical ?? false);
+  const purgedState = settleReactions?.(purged, combatTexts) ?? purged;
+  if (purgedState.enemyHealth <= 0 || isPlayerDefeated(purgedState)) return purgedState;
+  const hit = applyHitHealth(purgedState, modifiedDamage, eligibility, request.critical ?? false);
   const facts = hit.facts;
   const { previousHealth } = facts;
   onDamageDealt?.(facts.healthDamage);
@@ -233,6 +233,6 @@ function resolveCardHit(
       nextState = addForgeToPlayer(nextState, state.talentEffects.forgeOnPhysicalVsFrozen, combatTexts);
   }
 
-  nextState = applyHitEpilogue(nextState, previousHealth, combatTexts, undefined, prePurgeState.playerStatuses.forge);
+  nextState = applyHitEpilogue(nextState, previousHealth, combatTexts, undefined, purgedState.playerStatuses.forge);
   return nextState;
 }

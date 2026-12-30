@@ -21,7 +21,7 @@ import { createBattleEndTurnUi } from "@/features/alchemy/run-loop/battle/end-tu
 import { useBattleOpeningDraw } from "@/features/alchemy/run-loop/battle/use-battle-opening-draw";
 import { useSessionHasActiveBattle } from "@/features/alchemy/shared/stores/react/use-session-run-reads";
 import { readSessionSettings } from "@/features/alchemy/shared/stores/session/session-settings";
-import { preferredAutoplayEnabled } from "@/features/alchemy/shared/stores/session/settings-state";
+import { resolveAutoplayEnabled } from "@/lib/settings-values";
 import { useUiStore } from "@/features/alchemy/shared/stores/react/ui-store";
 import type { CardRect } from "@/features/alchemy/shared/types";
 import type { Screen } from "@/lib/routing";
@@ -61,7 +61,7 @@ export function useBattleController({
   const persistence = useMemo(() => createSessionPersistence(gameSession), [gameSession]);
 
   const [isAutoplayEnabled, setIsAutoplayEnabledState] = useState(() =>
-    preferredAutoplayEnabled(readSessionSettings(gameSession)),
+    resolveAutoplayEnabled(readSessionSettings(gameSession)),
   );
   const autoplayEnabledRef = useRef(isAutoplayEnabled);
 
@@ -96,7 +96,7 @@ export function useBattleController({
   }, []);
 
   const applyPreferredAutoplay = useCallback(() => {
-    updateAutoplayEnabled(preferredAutoplayEnabled(readSessionSettings(gameSession)), false);
+    updateAutoplayEnabled(resolveAutoplayEnabled(readSessionSettings(gameSession)), false);
     setBoonInspectOpen(false);
   }, [updateAutoplayEnabled, gameSession]);
 

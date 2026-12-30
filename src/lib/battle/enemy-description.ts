@@ -95,6 +95,7 @@ export function getEncounterEnemyAbility(card: EnemyAbilityCard, context: EnemyD
 
 const ROOM_SCALED_TRAITS = new Set([
   "cinder-skin",
+  "earth-elemental",
   "frost-elemental",
   "pyromancer",
   "dire-wolf",
