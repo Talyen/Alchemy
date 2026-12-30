@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardById, companionLibrary, getCardEffect, getCardKeywords, getEnemyAbilityCard } from "@/lib/game-data";
+import { cardById, companionLibrary, getCardEffect, getCardKeywords } from "@/lib/game-data";
 import { applyCardEffects } from "@/lib/battle/effect-handlers";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
@@ -148,10 +148,12 @@ describe("thematic card effects", () => {
     }
   });
 
-  it("the Blight Treant keeps a Thorn Whip that builds her own Thorns", () => {
-    const enemy = applyEnemyAbility(battle({}), getEnemyAbilityCard("thorn-whip"), []);
-    expectBattleState(enemy, { playerHealth: 97, enemyStatuses: { thorns: 1 } });
-    expect(getEnemyAbilityCard("thorn-whip").descriptionLines).toEqual(["Deal 3 Nature damage", "Gain 1 Thorns"]);
+  it("enemy Thorn Whip shares the card and reads the enemy's own Thorns", () => {
+    const base = battle({ roomScalingMultiplier: 2, enemyStatuses: { thorns: 4 }, playerStatuses: { thorns: 10 } });
+    const enemy = applyEnemyAbility(base, cardById["thorn-whip"]!, []);
+    // The base is room-scaled once; existing Thorns are not scaled again.
+    expect(enemy.playerHealth).toBe(base.playerHealth - 6);
+    expect(enemy.enemyStatuses.thorns).toBe(4);
   });
 
   it.each([

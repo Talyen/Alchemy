@@ -121,6 +121,13 @@ function prepareEnemyAbilityDamage(state: BattleState, effect: EnemyAbilityDamag
         scaleByRoomMultiplier(state, effect.amount) +
         scalePercent(state.enemyMitigation.forge, effect.forgeBonusPercent),
     };
+  if (effect.thornsBonusPercent !== undefined)
+    resourceEffect = {
+      ...effect,
+      amount:
+        scaleByRoomMultiplier(state, effect.amount) +
+        scalePercent(state.enemyStatuses.thorns, effect.thornsBonusPercent),
+    };
   if (effect.equalToBlock)
     resourceEffect = {
       ...effect,
@@ -129,7 +136,7 @@ function prepareEnemyAbilityDamage(state: BattleState, effect: EnemyAbilityDamag
   let damage = scaleEnemyAbilityDamage(
     state,
     resourceEffect,
-    effect.equalToBlock === true || effect.forgeBonusPercent !== undefined,
+    effect.equalToBlock === true || effect.forgeBonusPercent !== undefined || effect.thornsBonusPercent !== undefined,
   );
   if (effect.doubleIfEnemyBleeding && state.playerStatuses.bleed > 0) damage = { ...damage, amount: damage.amount * 2 };
   if (effect.damageType === "bleed" && state.playerStatuses.bleed > 0 && trait("blood-cultist")) {

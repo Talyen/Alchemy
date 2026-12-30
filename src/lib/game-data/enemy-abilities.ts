@@ -1,4 +1,3 @@
-import { effectsCard } from "./cards/card-builders";
 import { cardById } from "./cards/library/cards";
 import { isDeeplyFrozenData } from "@/lib/immutable-data";
 import type { BattleCard, BattleCardEffect, BestiaryEntry } from "./types";
@@ -21,12 +20,12 @@ const ENEMY_DAMAGE_FIELD_TRIAGE = {
   equalToBlockPercent: true,
   spendBlock: true,
   forgeBonusPercent: true,
+  thornsBonusPercent: true,
   ignoreArmor: true,
   ignoreBlock: true,
   damageTypeIfTargetFrozen: true,
   amountIfTargetFrozen: true,
   equalToArmor: false,
-  thornsBonusPercent: false,
   doubleIfEnemyBurning: false,
   reduceNextHitOnContact: false,
   goldOnKill: false,
@@ -114,19 +113,9 @@ export function isEnemyAbilityCard(card: BattleCard): card is EnemyAbilityCard {
   );
 }
 
-/** Enemies keep their own rule where the hero card scales with a resource they do not build. */
-const enemyCardVersions: Readonly<Record<string, BattleCard>> = Object.fromEntries(
-  [
-    effectsCard("thorn-whip", [
-      { kind: "damage", damageType: "nature", amount: 3 },
-      { kind: "player-status", status: "thorns", amount: 1 },
-    ]),
-  ].map((card) => [card.id, card]),
-);
-
 export function findEnemyAbilityCard(id: string): EnemyAbilityCard | undefined {
   if (!Object.hasOwn(cardById, id)) return undefined;
-  const card = enemyCardVersions[id] ?? cardById[id];
+  const card = cardById[id];
   return card && isEnemyAbilityCard(card) ? card : undefined;
 }
 

@@ -114,10 +114,8 @@ describe("enemy repertoire", () => {
       expect(enemy.abilityIds).toHaveLength(3);
       expect(new Set(enemy.abilityIds).size).toBe(3);
       for (const card of getEnemyAbilities(enemy)) {
-        // Thorn Whip is the one card with its own enemy version.
-        if (card.id === "thorn-whip") expect(card).not.toBe(cardById[card.id]);
-        else expect(card).toBe(cardById[card.id]);
-        expect(heroPool.has(cardById[card.id]!)).toBe(true);
+        expect(card).toBe(cardById[card.id]);
+        expect(heroPool.has(card)).toBe(true);
         expect(isEnemyAbilityCard(card)).toBe(true);
       }
     }
