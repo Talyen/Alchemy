@@ -162,9 +162,15 @@ export function createBattleEndTurnUi(
     if (!ctx.playback.beginAction(sessionNum)) return;
     ctx.playback.clearTimers(sessionNum);
     if (getBattleOutcome(result.state) !== null) {
+      // Feedback reads the displayed battle to find the killing hit, so show each
+      // batch its own outcome rather than the committed end of the battle.
       for (const frame of result.frames) {
+        const { turn, companion } = frame;
+        if (turn.kind !== "haste") presentation.setDisplayedBattle(turn.enemyTurnStartState);
         presentEnemyTurnStart(frame, presentation);
+        presentation.setDisplayedBattle(turn.state);
         presentTurnResolution(frame, presentation);
+        if (companion) presentation.setDisplayedBattle(companion.state);
         presentCompanionResolution(frame, presentation, true);
       }
       presentation.setDisplayedBattle(null);
