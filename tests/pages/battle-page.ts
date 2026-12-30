@@ -9,7 +9,6 @@ export class BattlePage {
   readonly endTurnBtn: Locator;
   readonly victoryHeading: Locator;
   readonly defeatHeading: Locator;
-  readonly blockChip: Locator;
   readonly menuBtn: Locator;
   readonly autoplayToggle: Locator;
   readonly enemyArt: Locator;
@@ -26,7 +25,6 @@ export class BattlePage {
     this.endTurnBtn = this.page.locator("[data-battle-end-turn]");
     this.victoryHeading = this.page.getByRole("heading", { name: "Victory" });
     this.defeatHeading = this.page.getByRole("heading", { name: "Journey’s End" });
-    this.blockChip = this.page.getByRole("button", { name: /^Block \d+$/ }).first();
     this.menuBtn = this.page.getByRole("button", { name: "Open game menu", exact: true });
     this.autoplayToggle = this.page.getByTestId("autoplay-toggle");
     this.enemyArt = this.page.getByTestId("battle-enemy-art-panel");
@@ -41,19 +39,19 @@ export class BattlePage {
   }
 
   async playerHealth(): Promise<number> {
-    const text = await this.playerHealthPanel.textContent();
-    return Number(text?.split("/")[0] ?? 30);
+    return this.readHealth(this.playerHealthPanel);
   }
 
   async enemyHealth(): Promise<number> {
-    const text = await this.enemyHealthPanel.textContent();
-    return Number(text?.split("/")[0] ?? 30);
+    return this.readHealth(this.enemyHealthPanel);
   }
 
-  async block(): Promise<number> {
-    if (!(await this.blockChip.isVisible({ timeout: 2000 }).catch(() => false))) return 0;
-    const label = await this.blockChip.getAttribute("aria-label");
-    return Number(label?.match(/\d+/)?.[0] ?? 0);
+  /** Fails on an unreadable panel; a default would let equality checks compare two fallbacks. */
+  private async readHealth(panel: Locator): Promise<number> {
+    const text = await panel.textContent();
+    const current = text?.match(/^\s*(\d+)\s*\//)?.[1];
+    if (current === undefined) throw new Error(`Unreadable Health panel: ${JSON.stringify(text)}`);
+    return Number(current);
   }
 
   async playFirstCard() {
@@ -123,7 +121,7 @@ export class BattlePage {
   async playAllCards() {
     for (let i = 0; i < 8; i++) {
       const card = this.hand.filter({ visible: true }).first();
-      if (!(await card.isVisible({ timeout: 500 }).catch(() => false))) break;
+      if (!(await card.isVisible().catch(() => false))) break;
       if (!(await card.isEnabled({ timeout: 100 }).catch(() => false))) break;
       await card.click({ timeout: 2000 }).catch(async (e) => {
         if (await this.isBattleOver()) return;

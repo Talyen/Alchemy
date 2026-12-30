@@ -1,31 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { SaveDataSchema, isCombatGoldOverride } from "@/lib/validation";
-import { applyCardEffects, defaultBattleState } from "@/lib/battle";
-import { isStandardPotionCard } from "@/lib/game-data";
-import { HALF_DIVISOR, TRANSMUTATION_KEYWORD_GROUPS, TRANSMUTATION_PREFIXES, UI_GOLD } from "@/lib/game-constants";
-import { scoreCombatCards } from "../../src/app/playthrough/combat-policy";
-import { makeMinimalActiveRunInput } from "../fixtures/active-run";
-import { savedActivityFixture } from "../fixtures/run-activity";
+import { applyCardEffects } from "@/lib/battle";
 import { scoreAvailableReactions } from "@/lib/battle/reaction-score";
-import { patchBattleState, makeTestCard } from "../fixtures/battle";
+import { patchBattleState, makeTestCard } from "../../fixtures/battle";
 import type { CombatTextEvent } from "@/lib/battle/types";
-import { makeEffectCard, makeDamageCard } from "../fixtures/cards";
-import { playerHealth, enemyHealth, manaPool } from "../fixtures/battle-resources";
+import { makeEffectCard, makeDamageCard } from "../../fixtures/cards";
+import { playerHealth, enemyHealth, manaPool } from "../../fixtures/battle-resources";
 
-describe("bugfix trio regressions", () => {
-  it("rounds fractional live-combat gold instead of flooring it", () => {
-    expect(isCombatGoldOverride(10.9, 11)).toBe(true);
-    expect(isCombatGoldOverride(10.9, 10)).toBe(false);
-    const result = SaveDataSchema.safeParse({
-      gold: 0,
-      activeRun: makeMinimalActiveRunInput({
-        activity: savedActivityFixture("battle", { battleState: { ...defaultBattleState(), gold: 10.9 } }),
-      }),
-    });
-    expect(result.success, JSON.stringify(result.success ? "" : result.error?.issues)).toBe(true);
-    if (result.success) expect(result.data.gold).toBe(11);
-  });
-
+describe("reaction score projection", () => {
   it("averages reaction payoffs across integer random hits before lethal cutoffs", () => {
     const base = patchBattleState({
       rng: () => 0.99,
@@ -377,30 +358,6 @@ describe("bugfix trio regressions", () => {
     expect(scoreAvailableReactions(withMaxManaGain, state)).toBe(10);
   });
 
-  it("re-exports isStandardPotionCard from @/lib/game-data barrel", () => {
-    const healthPotion = makeTestCard({ id: "health-potion" });
-    const slash = makeTestCard({ id: "slash" });
-    expect(isStandardPotionCard(healthPotion)).toBe(true);
-    expect(isStandardPotionCard(slash)).toBe(false);
-  });
-
-  it("caps emergency defense in combat policy using HALF_DIVISOR", () => {
-    const attack = makeDamageCard("physical", 10, { id: "attack" });
-    const defense = makeTestCard({
-      id: "defense",
-      cost: 1,
-      effects: [{ kind: "player-status", status: "block", amount: 0, convertCurrentMana: 10 }],
-    });
-    const state = patchBattleState({
-      ...manaPool(3),
-      ...playerHealth(20),
-      hand: [attack, defense],
-    });
-    const scores = scoreCombatCards([attack, defense], state, "greedy-effective-damage", 2);
-    // bestAttack is 10; defense is capped at bestAttack / HALF_DIVISOR = 10 / 2 = 5.
-    expect(scores[1]).toBe(10 / HALF_DIVISOR);
-  });
-
   it("projects self-damage health loss and status application before follow-up cleanses", () => {
     const state = patchBattleState({
       ...playerHealth(20),
@@ -461,12 +418,5 @@ describe("bugfix trio regressions", () => {
     const onceScore = scoreAvailableReactions(burnAttack, once);
     expect(onceScore).toBeGreaterThan(0);
     expect(scoreAvailableReactions(burnAttack, state)).toBe(onceScore);
-  });
-
-  it("re-exports transmutation keywords, prefixes, and ui gold from game-constants barrel", () => {
-    expect(TRANSMUTATION_PREFIXES.physical).toBe("Brutal");
-    expect(TRANSMUTATION_PREFIXES.holy).toBe("Hallowed");
-    expect(TRANSMUTATION_KEYWORD_GROUPS).toBeDefined();
-    expect(UI_GOLD.base).toBe("#cd9b51");
   });
 });

@@ -54,6 +54,9 @@ export function summarizeVitestReport(report, options = {}) {
   const numTotalTests = count("numTotalTests");
   const numPassedTests = count("numPassedTests");
   const numPendingTests = count("numPendingTests");
+  // Vitest's JSON omits unhandled errors: every test can pass while the run still exits non-zero.
+  if (options.runnerFailed && root.success !== false && !numFailedTests && !numFailedTestSuites && !runnerErrors.length)
+    runnerErrors.push("Vitest failed although every reported test passed. Search the job log for “Unhandled Errors”.");
   const failed = root.success === false || numFailedTests > 0 || numFailedTestSuites > 0 || runnerErrors.length > 0;
   if (failed && !numFailedTests && !runnerErrors.length)
     runnerErrors.push("Vitest reported a failed run without assertion details.");

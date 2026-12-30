@@ -208,6 +208,9 @@ to add or retire tests. Implementation rules:
   tooling suites. Worker ceilings: 4 for default/ship, 1 for full/related/focused.
 - **Mock import order:** keep shared mock-harness imports above the modules they
   mock (or use hoisted mocks). Oxlint suppressions always need a reason.
+- **Unmounting:** `tests/setup-dom.ts` lets Testing Library unmount after every
+  test, and `tests/jsdom-environment.ts` finishes queued React work before the
+  window is removed. New suites do not need their own `cleanup` hook.
 - **Hook rerenders:** pass changing inputs via
   `renderHook(cb, { initialProps })` and `rerender(nextProps)`.
 

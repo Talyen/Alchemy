@@ -1,6 +1,21 @@
 import { createCleanup } from "@/lib/cleanup";
 import { builtinEnvironments, type Environment } from "vitest/runtime";
 
+// Captured before any test can install fake timers.
+const realSetImmediate = globalThis.setImmediate;
+const TEARDOWN_DRAIN_TURNS = 10;
+
+/**
+ * React schedules renders and passive effects with setImmediate, and those
+ * callbacks read `window`. Run what is already queued (including follow-up work)
+ * while the DOM still exists, so it cannot fail the whole run after teardown.
+ */
+async function drainScheduledWork() {
+  for (let turn = 0; turn < TEARDOWN_DRAIN_TURNS; turn += 1) {
+    await new Promise<void>((resolve) => realSetImmediate(resolve));
+  }
+}
+
 export default {
   ...builtinEnvironments.jsdom,
   async setup(global, options) {
@@ -23,6 +38,7 @@ export default {
         async teardown(global) {
           using _scopeCleanup = createCleanup(() => restoreStorage());
 
+          await drainScheduledWork();
           await environment.teardown(global);
         },
       };
