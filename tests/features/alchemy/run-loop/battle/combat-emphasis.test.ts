@@ -17,12 +17,18 @@ const emphasisOf = (events: CombatTextEvent[], state?: CombatantHealth) => {
 
 describe("combat emphasis", () => {
   it("reserves emphasis for hits worth a large share of Health", () => {
-    expect(emphasisOf([damageText("enemy", "physical", 9)], health(40))).toEqual({});
-    expect(emphasisOf([damageText("enemy", "physical", 10)], health(40))).toEqual({ text: "big", portrait: "big" });
-    expect(emphasisOf([damageText("enemy", "physical", 16)], health(40))).toEqual({
+    expect(emphasisOf([damageText("enemy", "physical", 7)], health(40))).toEqual({});
+    expect(emphasisOf([damageText("enemy", "physical", 8)], health(40))).toEqual({ text: "big", portrait: "big" });
+    expect(emphasisOf([damageText("enemy", "physical", 14)], health(40))).toEqual({
       text: "crushing",
       portrait: "crushing",
     });
+  });
+
+  it("holds hits on the hero to a higher share", () => {
+    const portrait = (amount: number) =>
+      prepare([damageText("player", "physical", amount)], health(40)).impacts.playerImpactCue?.emphasis;
+    expect([8, 9, 15].map(portrait)).toEqual([undefined, "big", "crushing"]);
   });
 
   it("keeps ordinary feedback when no Health is supplied", () => {

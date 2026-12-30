@@ -415,6 +415,10 @@ html.alchemy-disable-animations *::after {
   12% {
     opacity: var(--bloom-opacity);
   }
+  /* Falls away quickly, so pale steel light reads as a flash rather than smoke. */
+  45% {
+    opacity: calc(var(--bloom-opacity) * 0.3);
+  }
   100% {
     opacity: 0;
     scale: 1.15;
@@ -423,8 +427,11 @@ html.alchemy-disable-animations *::after {
 
 @keyframes portraitImpactRing {
   from {
-    opacity: 0.95;
+    opacity: 1;
     scale: 1;
+  }
+  40% {
+    opacity: 0.8;
   }
   to {
     opacity: 0;

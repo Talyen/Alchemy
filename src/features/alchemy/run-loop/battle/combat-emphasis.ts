@@ -20,10 +20,10 @@ function isDirectHit(event: CombatTextEvent) {
   );
 }
 
-function emphasisForAmount(amount: number, scale: number): CombatEmphasis | undefined {
+function emphasisForAmount(target: Combatant, amount: number, scale: number): CombatEmphasis | undefined {
   const ratio = scale > 0 ? amount / scale : 0;
-  if (ratio >= COMBAT_EMPHASIS_HEALTH_RATIO.crushing) return "crushing";
-  return ratio >= COMBAT_EMPHASIS_HEALTH_RATIO.big ? "big" : undefined;
+  if (ratio >= COMBAT_EMPHASIS_HEALTH_RATIO[target].crushing) return "crushing";
+  return ratio >= COMBAT_EMPHASIS_HEALTH_RATIO[target].big ? "big" : undefined;
 }
 
 /** Ranks a prepared action's own copies. Resolved events and their amounts stay untouched. */
@@ -44,13 +44,14 @@ export function emphasizeCombatFeedback(
     };
     for (const entry of direct) {
       if (entry.kind !== "damage" || !isDirectHit(entry) || entry.periodic) continue;
-      const emphasis = emphasisForAmount(entry.amount, scale);
+      const emphasis = emphasisForAmount(target, entry.amount, scale);
       if (emphasis) entry.emphasis = emphasis;
       keep(emphasis);
     }
     for (const reaction of announced) {
       reaction.emphasized = true;
-      for (const entry of reaction.entries) if (entry.kind === "damage") keep(emphasisForAmount(entry.amount, scale));
+      for (const entry of reaction.entries)
+        if (entry.kind === "damage") keep(emphasisForAmount(target, entry.amount, scale));
     }
     if (defeated) {
       // One number carries the kill, including a final tick of Burn, Bleed or Poison.

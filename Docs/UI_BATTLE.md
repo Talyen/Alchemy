@@ -199,8 +199,9 @@ detonation Critical. Detonation totals do not merge into later action bursts.
 Original receipts still own mitigation, overkill, impact and audio facts.
 
 Rare impacts get a stronger tier; everything else keeps the ordinary treatment. A
-direct hit is **big** from 25% and **crushing** from 40% of the target's maximum
-Health, with elite and boss Health divided by its multiplier first. The final
+direct hit on an enemy is **big** from 20% and **crushing** from 35% of its maximum
+Health, with elite and boss Health divided by its multiplier first. The hero's bars
+are 30% and 50%, because enemy turns routinely take larger shares. The final
 number of a defeat is always **lethal**. Emphasis enlarges the number, holds it at
 contact for 30 to 120 ms, and gives the portrait a matching recoil freeze, contact
 flash, sparks and scene light. Crushing hits add one expanding frame; reactions

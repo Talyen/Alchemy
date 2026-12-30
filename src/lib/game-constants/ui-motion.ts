@@ -58,8 +58,14 @@ export const COMBAT_TEXT_MOTION = {
   sampleMs: 15,
 } as const;
 export const REACTION_TEXT_LIFETIME_MS = 1600;
-/** Rare hits get their own tier; everything below `big` keeps the ordinary treatment. */
-export const COMBAT_EMPHASIS_HEALTH_RATIO = { big: 0.25, crushing: 0.4 } as const;
+/**
+ * Share of maximum Health that makes a hit rare; everything below `big` stays ordinary.
+ * Enemy turns land far larger shares than single cards do, so the hero's bar is higher.
+ */
+export const COMBAT_EMPHASIS_HEALTH_RATIO = {
+  enemy: { big: 0.2, crushing: 0.35 },
+  player: { big: 0.3, crushing: 0.5 },
+} as const;
 /** Number size, frozen contact time, and sparks for each emphasized impact. */
 export const COMBAT_EMPHASIS = {
   big: { textSize: 1.2, holdMs: 30, sparkCount: 48, sparkSpeed: 1.25, vfxMs: 520 },
