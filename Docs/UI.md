@@ -85,7 +85,7 @@ Use `ScreenShell`, `TitledScreenShell`, `ScreenHeader`, and `PageLayout` for pag
 owns fill width, while `fillStyle` carries extra styling only. `ShineBorder` is
 decorative (`aria-hidden`) and absolute with inherited rounding: its parent must
 be relative and rounded. Empty palettes use neutral shine. Hover, focus and
-persistent shine are border-only, without outer glow; keep borders outside artwork
+persistent shine are border-only, without outer glow (the [reaction-ready hand glow](./UI_BATTLE.md#hand-playability) is the one exception); keep borders outside artwork
 clips. [Component styles](../src/styles/components.css) own opacity and transitions.
 Wildcard uses the same static border as other heroes. Turn indicators and
 Death's Door decoration retain border-only shine.

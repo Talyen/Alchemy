@@ -1,7 +1,7 @@
 import { useGameTranslation } from "@/components/use-game-translation";
 
 import type { BattlePresentationStore } from "../../battle/battle-presentation-store";
-import { type MouseEvent, type RefObject, memo, useEffect, useLayoutEffect, useRef } from "react";
+import { type CSSProperties, type MouseEvent, type RefObject, memo, useEffect, useLayoutEffect, useRef } from "react";
 
 import {
   HAND_CARD_BASE_Z_INDEX,
@@ -15,7 +15,7 @@ import {
   HAND_REST_DROP_PX,
 } from "@/lib/game-constants";
 import { cn } from "@/lib/utils";
-import type { BattleCard, CardDescriptionContext } from "@/lib/game-data";
+import { keywordDefinitions, type BattleCard, type CardDescriptionContext } from "@/lib/game-data";
 
 import { BattleCardButton } from "../../../shared/ui/cards/card-button";
 import { useUiStore } from "../../../shared/stores/react/ui-store";
@@ -34,9 +34,14 @@ import { useInteractiveCard } from "../../../shared/ui/use-interactive-card";
 import { getHandCardKey } from "../../battle/playable-hand";
 import { getElementCenterX, playHandSlotReflows, type HandSlotReflow } from "./hand-slot-reflow";
 import { useHandPresentation } from "../../battle/presentation/use-hand-presentation";
-import type { BattleSnapshot } from "@/lib/battle";
 import { focusControl } from "../../../shared/ui/dialogs/focus-navigation";
-import { getActiveCcKeyword, type ActiveCcKeyword } from "@/lib/battle";
+import {
+  getActiveCcKeyword,
+  REACTION_DEFINITIONS,
+  type ActiveCcKeyword,
+  type BattleSnapshot,
+  type ReactionId,
+} from "@/lib/battle";
 
 const HandCardItem = memo(function HandCardItem({
   card,
@@ -49,6 +54,7 @@ const HandCardItem = memo(function HandCardItem({
   isInteractionEnabled,
   isVisuallyPlayable,
   isHidden,
+  readyReaction,
   rejected,
   ccKeyword,
   onCardClick,
@@ -64,6 +70,7 @@ const HandCardItem = memo(function HandCardItem({
   isInteractionEnabled: boolean;
   isVisuallyPlayable: boolean;
   isHidden: boolean;
+  readyReaction: ReactionId | undefined;
   rejected: boolean;
   ccKeyword: ActiveCcKeyword | null;
   onCardClick: (card: BattleCard, index: number, event: MouseEvent<HTMLButtonElement>) => void;
@@ -113,6 +120,7 @@ const HandCardItem = memo(function HandCardItem({
       className="relative flex min-w-0 shrink basis-[calc(var(--hand-card-width)-3*var(--content-rem,1rem))] justify-center"
       style={{
         zIndex: visualHovered ? HAND_CARD_HOVER_Z_INDEX : HAND_CARD_BASE_Z_INDEX + index,
+        ...(readyReaction && getReactionGlowColors(readyReaction)),
       }}
     >
       <div className="flex shrink-0 justify-center">
@@ -144,6 +152,7 @@ const HandCardItem = memo(function HandCardItem({
               visualHovered ? "scale-[1.035]" : "scale-100",
               !isInteractionEnabled && "cursor-default",
               !isVisuallyPlayable && "hand-card-unplayable",
+              readyReaction && "hand-card-reaction",
             )}
             tooltipPadding={HAND_HOVER_TOOLTIP_PADDING_PX}
             scaleOnHover={false}
@@ -178,6 +187,7 @@ export function BattleHand({
   const {
     hiddenHandCardKeys,
     cardRejection,
+    reactionReadyHandCards,
     playableHandCardKeys: visuallyPlayableHandCardKeys,
     interactiveHandCardKeys,
     animationInProgress,
@@ -284,6 +294,7 @@ export function BattleHand({
             isInteractionEnabled={interactiveHandCardKeys.has(cardKey)}
             isVisuallyPlayable={visuallyPlayableHandCardKeys.has(cardKey)}
             isHidden={hiddenHandCardKeys.includes(cardKey)}
+            readyReaction={reactionReadyHandCards.get(cardKey)}
             rejected={cardRejection?.cardKey === cardKey}
             ccKeyword={ccKeyword}
             onCardClick={playCard}
@@ -306,3 +317,12 @@ function getHoverHandTransform(offset: number, stagePixelRatio: number) {
 }
 
 function ignoreArtworkHover() {}
+
+/** The two halves of the glow name the reaction the way its status keywords do. */
+function getReactionGlowColors(reaction: ReactionId) {
+  const [setup, finisher] = REACTION_DEFINITIONS[reaction].keywords;
+  return {
+    "--reaction-glow-from": keywordDefinitions[setup].shineColors[0],
+    "--reaction-glow-to": keywordDefinitions[finisher].shineColors[0],
+  } as CSSProperties;
+}

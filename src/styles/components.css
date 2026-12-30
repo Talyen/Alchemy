@@ -1485,6 +1485,42 @@
   }
 }
 
+/* Playing this card now triggers a reaction. The halo sits behind the artwork so
+   it never competes with the hover border or changes the card's layout. */
+.hand-card-reaction::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  z-index: -1;
+  border-radius: inherit;
+  /* The next card covers the right side, so both colors meet on the exposed top edge. */
+  background: linear-gradient(90deg, var(--reaction-glow-from) 15%, var(--reaction-glow-to) 50%);
+  filter: blur(14px);
+  pointer-events: none;
+  animation: hand-card-reaction-glow 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes hand-card-reaction-glow {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand-card-reaction::after {
+    animation: none;
+    opacity: 0.8;
+  }
+}
+
+html.alchemy-disable-animations .hand-card-reaction::after {
+  animation: none;
+  opacity: 0.8;
+}
+
 /* Action feedback stays on artwork and resources, never the layout around them. */
 .hand-card-unplayable .surface-clip {
   filter: grayscale(1);

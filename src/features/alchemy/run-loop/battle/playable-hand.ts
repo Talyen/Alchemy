@@ -2,9 +2,11 @@ import {
   canPlayCard,
   getEffectiveDamageScore,
   getImmediateDefense,
+  getReadyReaction,
   hasPotentialLethalSelfCost,
   type BattleSnapshot,
   type CardPlayOptions,
+  type ReactionId,
 } from "@/lib/battle";
 import type { BattleCard } from "@/lib/game-data";
 import { HALF_DIVISOR } from "@/lib/game-constants";
@@ -124,4 +126,16 @@ export function getPlayableHandCardKeys(battleState: BattleSnapshot): Set<string
     if (canPlayCard(battleState, card, index, PLAYABLE_HAND_OPTIONS)) keys.add(getHandCardKey(card, index));
   }
   return keys;
+}
+
+/** Hand cards certain to trigger a reaction if played now. */
+export function getReactionReadyHandCards(battleState: BattleSnapshot): Map<string, ReactionId> {
+  const ready = new Map<string, ReactionId>();
+  for (let index = 0; index < battleState.hand.length; index++) {
+    const card = battleState.hand[index];
+    if (!card) continue;
+    const reaction = getReadyReaction(battleState, index, PLAYABLE_HAND_OPTIONS);
+    if (reaction) ready.set(getHandCardKey(card, index), reaction);
+  }
+  return ready;
 }

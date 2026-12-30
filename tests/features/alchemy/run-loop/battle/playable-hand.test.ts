@@ -4,6 +4,7 @@ import {
   findBestPlayableHandCard,
   findBestWishChoice,
   getPlayableHandCardKeys,
+  getReactionReadyHandCards,
   handHasPlayableCard,
   handHasHiddenCard,
 } from "@/features/alchemy/run-loop/battle/playable-hand";
@@ -157,4 +158,14 @@ it("prefers safe Wishes, preserves offer-order ties, and can choose when every o
   expect(findBestWishChoice({ ...state, wishOptions: [risky] })).toBe(risky);
   expect(findBestWishChoice({ ...state, wishOptions: [] })).toBeNull();
   expect(findBestWishChoice({ ...state, wishOptions: null })).toBeNull();
+});
+
+it("maps only the hand cards that would react right now", () => {
+  const ember = makeDamageCard("burn", 4, { id: "ember", uid: 2 });
+  const state = battle([{ ...weak, uid: 1 }, ember], {
+    enemyCC: { freezeSkipTurns: 1 },
+    reactions: { shatterDamage: 10 },
+  });
+  expect([...getReactionReadyHandCards(state)]).toEqual([["weak-1", "shatter"]]);
+  expect(getReactionReadyHandCards({ ...state, mana: 0 }).size).toBe(0);
 });

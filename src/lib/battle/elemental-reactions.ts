@@ -35,7 +35,8 @@ export const REACTION_DETONATIONS: Readonly<Record<ReactionId, readonly EnemyDot
   venomflash: ["poison", "burn"],
 };
 
-function announceReaction(texts: CombatTextEvent[], id: ReactionId) {
+function announceReaction(state: BattleState, texts: CombatTextEvent[], id: ReactionId) {
+  state.observer?.reaction?.(id);
   const { text, stat } = REACTION_DEFINITIONS[id];
   mergeCombatText(texts, { target: "enemy", kind: "notice", signal: "reaction", reactionId: id, text, stat });
 }
@@ -85,7 +86,7 @@ export function getAttackReactionPayoff(
 export function applyShatter(state: BattleState, texts: CombatTextEvent[]): BattleState {
   const { block } = state.enemyMitigation;
   const next = spendReactionPreparation(stripEnemyBlock(state), "shatter");
-  announceReaction(texts, "shatter");
+  announceReaction(state, texts, "shatter");
   if (block > 0) emitDamageText(texts, "enemy", "block", block, { impact: false });
   return next;
 }
@@ -113,7 +114,7 @@ function resolveElementalReactionDamage(
 ): BattleState {
   if (getBattleOutcome(state) !== null || (state.reactionSpent && payoff.id !== "shatter")) return state;
   const marked = spendReactionPreparation(state, payoff.id);
-  if (payoff.id !== "shatter") announceReaction(texts, payoff.id);
+  if (payoff.id !== "shatter") announceReaction(state, texts, payoff.id);
   const ingredients = REACTION_DETONATIONS[payoff.id];
   const detonationTexts: CombatTextEvent[] = [];
   let next = detonateEnemyStatuses(marked, ingredients, detonationTexts, "remaining-ticks");

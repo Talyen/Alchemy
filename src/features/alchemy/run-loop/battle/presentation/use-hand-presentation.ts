@@ -3,7 +3,7 @@ import { useShallow } from "zustand/react/shallow";
 import type { BattleSnapshot } from "@/lib/battle";
 import { useStore } from "zustand";
 import type { BattlePresentationStore, BattlePresentationPort } from "../battle-presentation-store";
-import { getPlayableHandCardKeys } from "../playable-hand";
+import { getPlayableHandCardKeys, getReactionReadyHandCards } from "../playable-hand";
 
 export function useHiddenHandCardKeys(store: BattlePresentationStore) {
   return useStore(store, (s) => s.hiddenHandCardKeys);
@@ -29,12 +29,13 @@ export function useHandPresentation(store: BattlePresentationStore, battleState:
     })),
   );
   const playableHandCardKeys = useMemo(() => getPlayableHandCardKeys(battleState), [battleState]);
+  const reactionReadyHandCards = useMemo(() => getReactionReadyHandCards(battleState), [battleState]);
   const interactiveHandCardKeys = useMemo(() => {
     const interactive = new Set<string>();
     for (const key of playableHandCardKeys) if (!presentation.hiddenHandCardKeys.includes(key)) interactive.add(key);
     return interactive;
   }, [presentation.hiddenHandCardKeys, playableHandCardKeys]);
-  return { ...presentation, playableHandCardKeys, interactiveHandCardKeys };
+  return { ...presentation, playableHandCardKeys, reactionReadyHandCards, interactiveHandCardKeys };
 }
 
 export function useCardAnimationInProgress(store: BattlePresentationStore) {

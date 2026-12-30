@@ -365,6 +365,12 @@ the current immutable battle snapshot and one presentation-store subscription.
 The engine owns legality; presentation only excludes hidden cards from interaction.
 Do not mirror engine field dependencies in a separate UI cache.
 
+A visible hand card glows in its reaction's two keyword colors when playing it now is
+certain to trigger that reaction. [`getReadyReaction`](../src/lib/battle/reaction-readiness.ts)
+resolves the real card rules on a detached state; chance branches that could miss,
+hidden draws and unplayable cards stay unlit. The glow sits behind the artwork,
+apart from the hover border, and holds steady with reduced or disabled motion.
+
 ## Damage values in battle inspection
 
 Card hover and keyboard inspection in the battle hand, Wish, and the pile viewers

@@ -54,4 +54,5 @@ export {
   getReactionSetupStacks,
 } from "./elemental-reaction-state";
 export { REACTION_DEFINITIONS, type ReactionId } from "./reaction-definitions";
+export { getReadyReaction } from "./reaction-readiness";
 export { REACTION_RULES } from "./reaction-rules";
