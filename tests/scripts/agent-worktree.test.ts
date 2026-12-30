@@ -742,7 +742,10 @@ it(
     writeFileSync(join(root, "main.txt"), "main\n");
     git(["add", "main.txt"]);
     git(["commit", "-qm", "test: main"]);
-    writeFileSync(join(taskPath, ".gitignore"), ".worktrees/\nreports/\nignored\nnode_modules/\n.cache/\n");
+    writeFileSync(
+      join(taskPath, ".gitignore"),
+      ".worktrees/\nreports/\nignored\nnode_modules/\n.cache/\nWebsite/dist/\nWebsite/downloads/\n",
+    );
     git(["add", ".gitignore"], taskPath);
     git(["commit", "-qm", "test: ignore outputs"], taskPath);
     writeFileSync(join(taskPath, "ignored"), "local evidence");
@@ -750,6 +753,10 @@ it(
     writeFileSync(join(taskPath, "node_modules", "cached"), "rebuildable");
     mkdirSync(join(taskPath, "scripts/trailers/node_modules"), { recursive: true });
     writeFileSync(join(taskPath, "scripts/trailers/node_modules/tool"), "rebuildable");
+    for (const output of ["Website/dist", "Website/downloads"]) {
+      mkdirSync(join(taskPath, output), { recursive: true });
+      writeFileSync(join(taskPath, output, "generated"), "rebuildable");
+    }
     mkdirSync(join(taskPath, ".cache/lyrics/venv"), { recursive: true });
     writeFileSync(join(taskPath, ".cache/lyrics/venv/tool"), "rebuildable");
     mkdirSync(join(taskPath, "reports/boss-lyrics/venv"), { recursive: true });
@@ -794,6 +801,7 @@ it(
     expect(existsSync(join(evidence, "node_modules"))).toBe(false);
     expect(existsSync(join(evidence, "scripts/trailers/node_modules"))).toBe(false);
     expect(existsSync(join(evidence, ".cache"))).toBe(false);
+    expect(existsSync(join(evidence, "Website"))).toBe(false);
     expect(existsSync(join(evidence, "reports/boss-lyrics/venv"))).toBe(false);
     expect(readFileSync(join(evidence, "reports/boss-lyrics/alignment.json"), "utf8")).toBe("retained evidence");
     expect(result.stdout).toContain("Cleanup preview:");

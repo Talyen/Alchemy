@@ -162,7 +162,7 @@ function preserveIntegrationEvidence(main, task, branch, head) {
   // ignored file, including localization drafts and ad-hoc investigation notes.
   const disposable = (relative) =>
     /(?:^|\/)node_modules(?:\/|$)/u.test(relative) ||
-    /^(?:\.cache|dist(?:-demo|-desktop)?|release-desktop(?:-demo)?|coverage|test-results|playwright-report|\.vite|\.worktrees)(?:\/|$)/u.test(
+    /^(?:\.cache|dist(?:-demo|-desktop)?|release-desktop(?:-demo)?|coverage|test-results|playwright-report|\.vite|\.worktrees|Website\/(?:dist|downloads))(?:\/|$)/u.test(
       relative,
     ) ||
     /^reports\/boss-lyrics\/venv(?:\/|$)/u.test(relative);

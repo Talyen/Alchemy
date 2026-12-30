@@ -52,7 +52,7 @@ transform settings and managed directories, and `asset-manifest-cache.mjs` owns 
 `run-compact.mjs`, `lib/run-command.mjs`, and `lib/compact-output.mjs` own compact one-shot diagnostics and complete logs.
 
 [Agent discovery](../Docs/AGENT_DISCOVERY.md) documents command options
-interpretation. Discovery metadata must reference canonical prose rather than
+and their interpretation. Discovery metadata must reference canonical prose rather than
 copying it, and it does not own verification selection. The search fallback skips deleted
 tracked files and files removed during a search, while other read errors fail.
 
@@ -103,7 +103,7 @@ Invocation, fixtures and routes belong to the [E2E guide](../tests/e2e/README.md
 own their respective workflows.
 
 CI, nightly, and release callers own job prerequisites, path filters, and shard matrices.
-`web-build.yml`, `web-e2e.yml`, and `electron-e2e.yml` under `.github/workflows/`
+`web-build.yml`, `web-e2e.yml`, `demo-e2e.yml`, `electron-e2e.yml` and `localization-qa.yml` under `.github/workflows/`
 own shared execution and artifact retention. `release-package.yml` builds both editions
 and returns each producer's artifact ID; the release caller owns serialized delivery.
 
@@ -324,7 +324,7 @@ root; cross-filesystem moves fail without deleting the source. `recovery.json`
 records the original checkout, branch and commit. Evidence stays in the original
 workspace's reported bundle; its `integration.json` lists preserved paths.
 Finishing deletes these without preserving them: `node_modules/` at any depth,
-`.cache/`, `dist/`, `dist-demo/`, `dist-desktop/`, `release-desktop/`,
+`.cache/`, `dist/`, `dist-demo/`, `dist-desktop/`, `Website/dist/`, `Website/downloads/`, `release-desktop/`,
 `release-desktop-demo/`, `coverage/`, `test-results/`, `playwright-report/`,
 `.vite/`, `.worktrees/` and `reports/boss-lyrics/venv/`. Move irreplaceable files
 from them elsewhere under `reports/` before finish.
