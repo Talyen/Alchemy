@@ -12,7 +12,9 @@ const TEARDOWN_DRAIN_TURNS = 10;
  */
 async function drainScheduledWork() {
   for (let turn = 0; turn < TEARDOWN_DRAIN_TURNS; turn += 1) {
-    await new Promise<void>((resolve) => realSetImmediate(resolve));
+    await new Promise<void>((resolve) => {
+      realSetImmediate(resolve);
+    });
   }
 }
 
