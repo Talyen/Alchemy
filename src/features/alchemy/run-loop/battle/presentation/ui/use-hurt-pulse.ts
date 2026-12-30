@@ -5,7 +5,7 @@ import { COMBAT_EMPHASIS, HURT_FLASH_DURATION_MS, HURT_SPARK_DURATION_MS, REACTI
 
 const HURT_VFX_DURATION_MS = Math.max(HURT_FLASH_DURATION_MS, HURT_SPARK_DURATION_MS);
 
-export function impactVfxDurationMs(cue: CombatImpactCue) {
+function impactVfxDurationMs(cue: CombatImpactCue) {
   if (cue.emphasis) return COMBAT_EMPHASIS[cue.emphasis].vfxMs;
   return cue.reactionColors ? REACTION_IMPACT.vfxMs : HURT_VFX_DURATION_MS;
 }
