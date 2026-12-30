@@ -64,12 +64,14 @@ export function BossIdleArt({
   title,
   isDead,
   imageClassName,
+  hitStop = false,
 }: {
   clips: readonly BossIdleClip[];
   art: string;
   title: string;
   isDead: boolean;
   imageClassName: string;
+  hitStop?: boolean;
 }) {
   const wrapper = useRef<HTMLDivElement>(null);
   const videos = useRef<Array<HTMLVideoElement | null>>([]);
@@ -214,7 +216,15 @@ export function BossIdleArt({
   }, [isDead, failed, deathFrame, playback.visible, playback.outgoing]);
 
   if (isDead && (deathFrame || failed || playback.visible === null))
-    return <SliceDeath imageUrl={art} frame={deathFrame ?? undefined} alt={title} imageClassName={imageClassName} />;
+    return (
+      <SliceDeath
+        imageUrl={art}
+        frame={deathFrame ?? undefined}
+        alt={title}
+        imageClassName={imageClassName}
+        hitStop={hitStop}
+      />
+    );
 
   return (
     <div ref={wrapper} className={cn("relative isolate w-full overflow-hidden bg-black", imageClassName)}>

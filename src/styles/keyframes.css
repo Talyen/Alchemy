@@ -325,6 +325,113 @@ html.alchemy-disable-animations *::after {
   }
 }
 
+/* The flat stretch after each snap is the contact freeze; it never delays play. */
+@keyframes portraitRecoilBig {
+  0%,
+  100% {
+    translate: 0;
+    rotate: 0deg;
+  }
+  14%,
+  24% {
+    translate: calc(var(--recoil-distance) * var(--recoil-direction)) 0;
+    rotate: calc(1.4deg * var(--recoil-direction));
+  }
+  55% {
+    translate: calc(var(--recoil-distance) * var(--recoil-direction) * -0.3) 0;
+    rotate: calc(-0.5deg * var(--recoil-direction));
+  }
+}
+
+@keyframes portraitRecoilReaction {
+  0%,
+  100% {
+    translate: 0;
+    scale: 1;
+  }
+  10%,
+  22% {
+    translate: calc(var(--recoil-distance) * var(--recoil-direction)) 0;
+    scale: 0.96;
+  }
+  45% {
+    translate: calc(var(--recoil-distance) * var(--recoil-direction) * -0.3) 0;
+    scale: 1.035;
+  }
+}
+
+@keyframes portraitRecoilCrushing {
+  0%,
+  100% {
+    translate: 0;
+    rotate: 0deg;
+    scale: 1;
+  }
+  8%,
+  25% {
+    translate: calc(var(--recoil-distance) * var(--recoil-direction)) 0;
+    rotate: calc(2.6deg * var(--recoil-direction));
+    scale: 0.965;
+  }
+  44% {
+    translate: calc(var(--recoil-distance) * var(--recoil-direction) * -0.4) 0;
+    rotate: calc(-1.2deg * var(--recoil-direction));
+    scale: 1.01;
+  }
+  64% {
+    translate: calc(var(--recoil-distance) * var(--recoil-direction) * 0.18) 0;
+    rotate: calc(0.5deg * var(--recoil-direction));
+    scale: 1;
+  }
+}
+
+@keyframes portraitRecoilLethal {
+  0%,
+  100% {
+    translate: 0;
+    rotate: 0deg;
+  }
+  8%,
+  30% {
+    translate: calc(var(--recoil-distance) * var(--recoil-direction)) 0;
+    rotate: calc(2deg * var(--recoil-direction));
+  }
+}
+
+@keyframes portraitContactFlash {
+  from {
+    opacity: var(--contact-opacity);
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes portraitImpactBloom {
+  0% {
+    opacity: 0;
+    scale: 0.75;
+  }
+  12% {
+    opacity: var(--bloom-opacity);
+  }
+  100% {
+    opacity: 0;
+    scale: 1.15;
+  }
+}
+
+@keyframes portraitImpactRing {
+  from {
+    opacity: 0.95;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: var(--ring-scale);
+  }
+}
+
 @keyframes rewardChoiceSettle {
   0%,
   100% {

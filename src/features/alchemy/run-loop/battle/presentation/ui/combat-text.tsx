@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { motion } from "motion/react";
 import { useReducedMotionPreference } from "@/components/ui/use-reduced-motion-preference";
 import {
+  COMBAT_EMPHASIS,
   COMBAT_TEXT_BASE_SIZE_PX,
   COMBAT_TEXT_LIFETIME_MS,
   REACTION_TEXT_LIFETIME_MS,
@@ -15,10 +16,10 @@ import type {
   CombatTextPresentation,
 } from "../../../../shared/types";
 import { CombatTextEntry } from "./combat-text-entry";
-import { combatTextFrame, combatTextLane, combatTextRoute } from "../../combat-feedback-motion";
+import { combatTextFrame, combatTextLane, combatTextRoute, type CombatTextAccent } from "../../combat-feedback-motion";
 import { secondaryStatusFeedbackKey } from "../combat-status-feedback";
 
-function animationFor(lane: CombatTextLane, lifetimeMs: number) {
+function animationFor(lane: CombatTextLane, lifetimeMs: number, accent?: CombatTextAccent) {
   const times = [
     ...new Set(
       [
@@ -39,7 +40,7 @@ function animationFor(lane: CombatTextLane, lifetimeMs: number) {
       ].filter((time) => time <= lifetimeMs),
     ),
   ].sort((a, b) => a - b);
-  const frames = times.map((time) => combatTextFrame(lane, time, lifetimeMs));
+  const frames = times.map((time) => combatTextFrame(lane, time, lifetimeMs, accent));
   return {
     scale: frames.map((frame) => frame.scale),
     "--combat-text-rise": frames.map((frame) => frame.y),
@@ -54,6 +55,12 @@ const animations = {
   benefit: animationFor("benefit", COMBAT_TEXT_LIFETIME_MS),
   setback: animationFor("setback", COMBAT_TEXT_LIFETIME_MS),
   announcement: animationFor("announcement", REACTION_TEXT_LIFETIME_MS),
+};
+const accentAnimations = {
+  big: animationFor("impact", COMBAT_TEXT_LIFETIME_MS, "big"),
+  crushing: animationFor("impact", COMBAT_TEXT_LIFETIME_MS, "crushing"),
+  lethal: animationFor("impact", COMBAT_TEXT_LIFETIME_MS, "lethal"),
+  reaction: animationFor("announcement", REACTION_TEXT_LIFETIME_MS, "reaction"),
 };
 const initialFrames = {
   impact: combatTextFrame("impact", 0, COMBAT_TEXT_LIFETIME_MS),
@@ -110,6 +117,7 @@ export function CombatTextRail({
                   spread={entry.presentation?.spread ?? 0}
                   staticMotion={staticMotion}
                   staticRow={nextStaticRow(lane)}
+                  accent={entry.emphasis}
                 >
                   <CombatTextEntry entry={entry} staticMotion={staticMotion} />
                 </FeedbackFlight>
@@ -127,6 +135,7 @@ export function CombatTextRail({
             spread={reaction.presentation?.spread ?? 0}
             staticMotion={staticMotion}
             staticRow={nextStaticRow("announcement", reaction.reactionIds.length + 2)}
+            accent={reaction.emphasized ? "reaction" : undefined}
           >
             <ReactionTextRail announcements={[reaction]} />
           </FeedbackFlight>
@@ -142,6 +151,7 @@ function FeedbackFlight({
   staticRow,
   children,
   statusFeedbackKey,
+  accent,
 }: {
   lane: CombatTextLane;
   spread: NonNullable<CombatTextPresentation["spread"]>;
@@ -149,8 +159,11 @@ function FeedbackFlight({
   staticRow: number;
   children: ReactNode;
   statusFeedbackKey?: string | undefined;
+  accent?: CombatTextAccent;
 }) {
-  const firstFrame = initialFrames[lane];
+  const firstFrame =
+    accent === "reaction" ? combatTextFrame(lane, 0, REACTION_TEXT_LIFETIME_MS, accent) : initialFrames[lane];
+  const emphasisSize = accent && accent !== "reaction" ? COMBAT_EMPHASIS[accent].textSize : undefined;
   const initial = staticMotion
     ? false
     : {
@@ -189,7 +202,8 @@ function FeedbackFlight({
           ? `translate(${lane === "benefit" ? cornerGrowth : -cornerGrowth}%, -${cornerGrowth}%)`
           : "translate(-50%, -50%)",
         width: lane === "announcement" ? "100%" : "max-content",
-        fontSize: quiet ? `${M.statusSize}em` : undefined,
+        fontSize: quiet ? `${M.statusSize}em` : emphasisSize ? `${emphasisSize}em` : undefined,
+        zIndex: emphasisSize ? 1 : undefined,
       }}
     >
       <motion.div
@@ -197,7 +211,13 @@ function FeedbackFlight({
         className="flex w-full items-center justify-center [line-height:1.15] font-bold tracking-wide [filter:drop-shadow(0_0_1px_rgb(0,0,0))_drop-shadow(0_1px_2px_rgba(0,0,0,0.95))]"
         initial={initial}
         style={{ translate: `${fan} calc(var(--combat-text-rise, 0) * 1px * var(--content-scale, 1))` }}
-        animate={staticMotion ? { scale: 1, "--combat-text-rise": 0, opacity: 1 } : animations[lane]}
+        animate={
+          staticMotion
+            ? { scale: 1, "--combat-text-rise": 0, opacity: 1 }
+            : accent
+              ? accentAnimations[accent]
+              : animations[lane]
+        }
       >
         {children}
       </motion.div>

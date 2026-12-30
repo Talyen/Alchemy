@@ -1,6 +1,11 @@
-import { COMBAT_TEXT_BASE_SIZE_PX, COMBAT_TEXT_MOTION as M } from "@/lib/game-constants";
+import {
+  COMBAT_EMPHASIS,
+  COMBAT_TEXT_BASE_SIZE_PX,
+  COMBAT_TEXT_MOTION as M,
+  REACTION_IMPACT,
+} from "@/lib/game-constants";
 import type { CombatTextBurst, CombatTextPresentation, ReactionAnnouncement } from "../../shared/types";
-import { combatTextFootprint, combatTextLane, combatTextRoute } from "./combat-feedback-motion";
+import { combatTextFootprint, combatTextLane, combatTextRoute, type CombatTextAccent } from "./combat-feedback-motion";
 
 interface QueueItem {
   id: string;
@@ -11,6 +16,7 @@ interface QueueItem {
   width: number;
   height?: number;
   scheduled: boolean;
+  accent?: CombatTextAccent;
 }
 const endsAt = (item: CombatTextPresentation) => item.launchAt + item.lifetimeMs;
 
@@ -89,7 +95,7 @@ function spreadFor(item: QueueItem, ahead: QueueItem[], launchAt: number): Sprea
   const samples = [];
   for (let elapsed = 0; elapsed < item.presentation.lifetimeMs; elapsed += M.sampleMs) {
     const at = launchAt + elapsed;
-    const frame = combatTextFootprint(item.presentation.lane, at - launchAt, item.presentation.lifetimeMs);
+    const frame = combatTextFootprint(item.presentation.lane, at - launchAt, item.presentation.lifetimeMs, item.accent);
     if (frame.opacity < 0.15) continue;
     const previous = [];
     for (const old of ahead) {
@@ -98,6 +104,7 @@ function spreadFor(item: QueueItem, ahead: QueueItem[], launchAt: number): Sprea
         old.presentation.lane,
         at - old.presentation.launchAt,
         old.presentation.lifetimeMs,
+        old.accent,
       );
       if (!(oldFrame.opacity >= 0.15)) continue;
       let route = oldRoutes.get(old);
@@ -179,8 +186,13 @@ export function scheduleCombatFeedback(
         target: burst.target,
         receivedAt: burst.firstShownAt,
         scheduled: entry.presentation !== undefined,
+        accent: entry.emphasis,
+        ...(entry.emphasis
+          ? { height: COMBAT_TEXT_BASE_SIZE_PX * 1.15 * COMBAT_EMPHASIS[entry.emphasis].textSize }
+          : {}),
         width:
           COMBAT_TEXT_BASE_SIZE_PX *
+          (entry.emphasis ? COMBAT_EMPHASIS[entry.emphasis].textSize : 1) *
           (0.56 *
             ((entry.reservedDigits ??
               (entry.kind === "notice" ? entry.displayText.length : String(Math.abs(entry.amount)).length)) +
@@ -205,10 +217,12 @@ export function scheduleCombatFeedback(
       target: reaction.target,
       receivedAt: reaction.firstShownAt,
       scheduled: reaction.presentation !== undefined,
+      accent: reaction.emphasized ? ("reaction" as const) : undefined,
       family: "other" as const,
       width: 280,
       height:
         COMBAT_TEXT_BASE_SIZE_PX *
+        (reaction.emphasized ? REACTION_IMPACT.textSize : 1) *
         (reaction.reactionIds.length * 1.5 + Math.ceil(ungroupedReactionCount(reaction) / 2) * 1.9),
       presentation: reaction.presentation ?? {
         lane: "announcement" as const,

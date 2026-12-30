@@ -26,7 +26,7 @@ import type { PlasmaColorPair } from "@/lib/animation/plasma-colors";
 import { Surface } from "../../../../shared/ui/surface";
 import { useHoverVisible } from "../../../../shared/ui/use-hover-visible";
 import { usePlasmaInteraction } from "../../../../shared/ui/use-plasma-source";
-import { PortraitImpactVfx } from "./portrait-hurt-vfx";
+import { PortraitImpactVfx, PortraitImpactWave } from "./portrait-hurt-vfx";
 import { useImpactPulse } from "./use-hurt-pulse";
 import { SliceDeath } from "./slice-death";
 import { DeathsDoorStatusIcon, StatusIcon } from "./status-icons";
@@ -214,12 +214,13 @@ function ActorArtFrame({
     battlePortraitHeightClass,
   );
   const { pulse, sparksOverflow } = useImpactPulse(impactCue);
+  const killingBlow = impactCue?.emphasis === "lethal";
   const recoilRef = useRef<HTMLDivElement>(null);
   const lastRecoilSequence = useRef(0);
   useLayoutEffect(() => {
     const node = recoilRef.current;
     if (!node) return;
-    if (!pulse || isDead) {
+    if (!pulse || (isDead && pulse.emphasis !== "lethal")) {
       node.classList.remove("portrait-recoil-active");
       if (pulse) lastRecoilSequence.current = pulse.sequence;
       return;
@@ -229,19 +230,20 @@ function ActorArtFrame({
     lastRecoilSequence.current = pulse.sequence;
     if (!pulse.recoil) return;
     const ratio = maxHealth > 0 ? pulse.amount / maxHealth : 0;
-    node.dataset.impactStrength =
+    const ordinary =
       !pulse.healthLost || pulse.periodic || ratio < COMBAT_IMPACT_NORMAL_HEALTH_RATIO
         ? "light"
         : ratio < COMBAT_IMPACT_HEAVY_HEALTH_RATIO
           ? "normal"
           : "heavy";
+    node.dataset.impactStrength = pulse.emphasis ?? (pulse.reactionColors ? "reaction" : ordinary);
     const animations = typeof node.getAnimations === "function" ? node.getAnimations() : [];
     const recoilAnim = animations.find(
       (anim) =>
         (typeof CSSAnimation !== "undefined" &&
           anim instanceof CSSAnimation &&
-          anim.animationName === "portraitRecoil") ||
-        ("animationName" in anim && anim.animationName === "portraitRecoil"),
+          anim.animationName.startsWith("portraitRecoil")) ||
+        ("animationName" in anim && String(anim.animationName).startsWith("portraitRecoil")),
     );
     if (recoilAnim) {
       recoilAnim.currentTime = 0;
@@ -254,66 +256,70 @@ function ActorArtFrame({
   }, [pulse, isDead, maxHealth]);
 
   return (
-    <div
-      ref={recoilRef}
-      className="portrait-recoil"
-      style={{ "--recoil-direction": side === "enemy" ? 1 : -1 } as CSSProperties}
-      onAnimationEnd={(event) => {
-        if (event.target === event.currentTarget) event.currentTarget.classList.remove("portrait-recoil-active");
-      }}
-    >
-      <CombatantStatusEffectPresentation keyword={ccKeyword} defeated={isDead}>
-        <Surface
-          surfaceRef={surfaceRef}
-          onClick={onInspect && !isDead ? (event) => onInspect(event.currentTarget) : undefined}
-          ariaLabel={i18n.text("ui.actor-panel.1", "Inspect {{value0}}", { value0: title })}
-          testId={`battle-${side}-art-panel`}
-          clipContents={false}
-          className={cn(
-            "combatant-art relative",
-            cardSurfaceClass,
-            cardWidthClass ?? battleCardWidthClass,
-            "border",
-            isDead ? "border-transparent" : "border-border/80",
-            sparksOverflow && "overflow-visible",
-            isDead && "overflow-visible !bg-transparent",
-          )}
-          shimmerActive={shimmerActive}
-          shimmerToken={shimmerToken}
-          shimmerRounded="rounded-shell-hero"
-          onMouseEnter={() => onHoverShimmer(shimmerId)}
-        >
-          <ArtTurnActiveBorder
-            side={side}
-            active={turnActive && !isDead}
-            urgentHide={turnUrgentHide}
-            shineColor={turnShineColors}
-          />
-          {deathsDoorActive ? <ArtDeathDoorBorder /> : null}
-          {idleClips?.length ? (
-            <BossIdleArt
-              key={idleClips[0]?.variants[0]?.src ?? art}
-              clips={idleClips}
-              art={art}
-              title={title}
-              isDead={isDead}
-              imageClassName={imageClassName}
+    <div className="relative">
+      <PortraitImpactWave pulse={pulse} />
+      <div
+        ref={recoilRef}
+        className="portrait-recoil"
+        style={{ "--recoil-direction": side === "enemy" ? 1 : -1 } as CSSProperties}
+        onAnimationEnd={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.classList.remove("portrait-recoil-active");
+        }}
+      >
+        <CombatantStatusEffectPresentation keyword={ccKeyword} defeated={isDead}>
+          <Surface
+            surfaceRef={surfaceRef}
+            onClick={onInspect && !isDead ? (event) => onInspect(event.currentTarget) : undefined}
+            ariaLabel={i18n.text("ui.actor-panel.1", "Inspect {{value0}}", { value0: title })}
+            testId={`battle-${side}-art-panel`}
+            clipContents={false}
+            className={cn(
+              "combatant-art relative",
+              cardSurfaceClass,
+              cardWidthClass ?? battleCardWidthClass,
+              "border",
+              isDead ? "border-transparent" : "border-border/80",
+              sparksOverflow && "overflow-visible",
+              isDead && "overflow-visible !bg-transparent",
+            )}
+            shimmerActive={shimmerActive}
+            shimmerToken={shimmerToken}
+            shimmerRounded="rounded-shell-hero"
+            onMouseEnter={() => onHoverShimmer(shimmerId)}
+          >
+            <ArtTurnActiveBorder
+              side={side}
+              active={turnActive && !isDead}
+              urgentHide={turnUrgentHide}
+              shineColor={turnShineColors}
             />
-          ) : isDead ? (
-            <SliceDeath imageUrl={art} alt={title} imageClassName={imageClassName} />
-          ) : (
-            <img
-              src={art}
-              alt={title}
-              className={cn("block w-full", imageClassName)}
-              loading="eager"
-              decoding="async"
-            />
-          )}
-          {artOverlay}
-          <PortraitImpactVfx pulse={pulse} isDead={isDead} />
-        </Surface>
-      </CombatantStatusEffectPresentation>
+            {deathsDoorActive ? <ArtDeathDoorBorder /> : null}
+            {idleClips?.length ? (
+              <BossIdleArt
+                key={idleClips[0]?.variants[0]?.src ?? art}
+                clips={idleClips}
+                art={art}
+                title={title}
+                isDead={isDead}
+                imageClassName={imageClassName}
+                hitStop={killingBlow}
+              />
+            ) : isDead ? (
+              <SliceDeath imageUrl={art} alt={title} imageClassName={imageClassName} hitStop={killingBlow} />
+            ) : (
+              <img
+                src={art}
+                alt={title}
+                className={cn("block w-full", imageClassName)}
+                loading="eager"
+                decoding="async"
+              />
+            )}
+            {artOverlay}
+            <PortraitImpactVfx pulse={pulse} isDead={isDead} />
+          </Surface>
+        </CombatantStatusEffectPresentation>
+      </div>
     </div>
   );
 }

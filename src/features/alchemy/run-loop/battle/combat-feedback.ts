@@ -11,6 +11,7 @@ import { resolveGameDelay, TimerGroup } from "@/lib/animation/game-timer";
 import type { CombatImpactCue, CombatTextBurst, ReactionAnnouncement } from "../../shared/types";
 import { consolidateCombatBursts } from "./combat-feedback-merge";
 import { prepareCombatFeedback } from "./combat-feedback-model";
+import type { CombatantHealth } from "./combat-emphasis";
 import { advanceCombatFeedback, scheduleCombatFeedback, nextCombatFeedbackDeadline } from "./combat-feedback-queue";
 import { playCombatTextSounds } from "./controller-utils";
 import { shouldReduceMotion } from "@/lib/animation/animation-prefs";
@@ -70,10 +71,12 @@ interface CombatFeedbackDeps {
   isVisible: () => boolean;
   now: () => number;
   isCompanionCurrent?: (cue: CompanionActionCue) => boolean;
+  /** Health as shown after the action. Without it, every hit keeps the ordinary treatment. */
+  readHealth?: () => CombatantHealth;
 }
 
 /** One owner for feedback resources; the store remains the sole owner of visible state. */
-export function createCombatFeedback({ update, isVisible, now, isCompanionCurrent }: CombatFeedbackDeps): {
+export function createCombatFeedback({ update, isVisible, now, isCompanionCurrent, readHealth }: CombatFeedbackDeps): {
   actions: CombatFeedbackActions;
   cancel: () => void;
 } {
@@ -156,7 +159,7 @@ export function createCombatFeedback({ update, isVisible, now, isCompanionCurren
     const sequence = generation;
     const timestamp = now();
     const lifetimeMs = Math.max(COMBAT_TEXT_MIN_LIFETIME_MS, resolveGameDelay(COMBAT_TEXT_LIFETIME_MS));
-    const prepared = prepareCombatFeedback(events, ++actionId, timestamp, lifetimeMs);
+    const prepared = prepareCombatFeedback(events, ++actionId, timestamp, lifetimeMs, readHealth?.());
     if (prepared.bursts.length === 0 && prepared.reactions.length === 0) return;
     const revision = ++textPlanRevision;
     let dodged: Set<Combatant> | undefined;
@@ -168,7 +171,8 @@ export function createCombatFeedback({ update, isVisible, now, isCompanionCurren
       const visual = prepared.impacts[key];
       // Keep outcomes and sounds immediate while bounding repeated portrait motion.
       if (visual) {
-        const recoil = timestamp - (lastImpact.get(key) ?? -Infinity) >= COMBAT_RECOIL_COOLDOWN_MS;
+        const special = visual.emphasis !== undefined || visual.reactionColors !== undefined;
+        const recoil = special || timestamp - (lastImpact.get(key) ?? -Infinity) >= COMBAT_RECOIL_COOLDOWN_MS;
         if (recoil) lastImpact.set(key, timestamp);
         impacts[key] = { ...visual, recoil, sequence: ++impactSequence };
       }

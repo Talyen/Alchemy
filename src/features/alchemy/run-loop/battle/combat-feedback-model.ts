@@ -4,6 +4,7 @@ import { DAMAGE_TYPES, type DamageType } from "@/lib/game-data";
 import { REACTION_TEXT_LIFETIME_MS } from "@/lib/game-constants";
 import { getCombatImpactVisual } from "../../shared/utils";
 import { combatTextDisplay } from "./combat-feedback-merge";
+import { emphasizeCombatFeedback, type CombatantHealth } from "./combat-emphasis";
 
 const FEEDBACK_TARGETS = ["player", "enemy"] as const;
 
@@ -13,6 +14,7 @@ export function prepareCombatFeedback(
   actionId: number,
   now: number,
   lifetimeMs: number,
+  health?: CombatantHealth,
 ) {
   const consolidated: Array<CombatTextEvent & { includesCritical?: boolean }> = [];
   const reactions: ReactionAnnouncement[] = [];
@@ -149,5 +151,6 @@ export function prepareCombatFeedback(
         ...strongest.visual,
       };
   }
+  if (health) emphasizeCombatFeedback(bursts, reactions, impacts, health);
   return { bursts, impacts, reactions };
 }

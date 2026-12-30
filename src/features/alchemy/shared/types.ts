@@ -56,6 +56,9 @@ export interface BattleRefs {
 
 export type CombatTextLane = "impact" | "benefit" | "setback" | "announcement";
 
+/** Presentation-only rank for the few hits that deserve more than ordinary feedback. */
+export type CombatEmphasis = "big" | "crushing" | "lethal";
+
 /** Presentation-only timing, assigned by the feedback owner after aggregation. */
 export interface CombatTextPresentation {
   lane: CombatTextLane;
@@ -71,6 +74,7 @@ export type FloatingCombatText = CombatTextEvent & {
   displayText: string;
   reservedDigits?: number;
   includesCritical?: boolean;
+  emphasis?: CombatEmphasis;
   presentation?: CombatTextPresentation;
 };
 
@@ -81,6 +85,8 @@ export interface ReactionAnnouncement {
   reactionIds: ReactionId[];
   /** One action's central direct damage and attributed payoffs share this flight and expiry. */
   entries: FloatingCombatText[];
+  /** Slams in and lands its bonus as a second beat. */
+  emphasized?: boolean;
   firstShownAt: number;
   lifetimeMs: number;
   presentation?: CombatTextPresentation;
@@ -101,6 +107,9 @@ export interface CombatImpactCue {
   amount: number;
   periodic: boolean;
   recoil: boolean;
+  emphasis?: CombatEmphasis;
+  /** One color per reacting keyword. */
+  reactionColors?: readonly string[];
 }
 
 export type CollectionTab = "heroes" | "cards" | "bestiary" | "trinkets" | "uniques";

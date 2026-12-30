@@ -1514,7 +1514,31 @@
 }
 
 .portrait-recoil-active {
-  animation: portraitRecoil 180ms ease-out;
+  animation: var(--recoil-animation, portraitRecoil) var(--recoil-duration, 180ms) ease-out;
+}
+
+.portrait-recoil[data-impact-strength="big"] {
+  --recoil-distance: calc(16px * var(--content-scale, 1));
+  --recoil-animation: portraitRecoilBig;
+  --recoil-duration: 300ms;
+}
+
+.portrait-recoil[data-impact-strength="reaction"] {
+  --recoil-distance: calc(12px * var(--content-scale, 1));
+  --recoil-animation: portraitRecoilReaction;
+  --recoil-duration: 380ms;
+}
+
+.portrait-recoil[data-impact-strength="crushing"] {
+  --recoil-distance: calc(24px * var(--content-scale, 1));
+  --recoil-animation: portraitRecoilCrushing;
+  --recoil-duration: 480ms;
+}
+
+.portrait-recoil[data-impact-strength="lethal"] {
+  --recoil-distance: calc(24px * var(--content-scale, 1));
+  --recoil-animation: portraitRecoilLethal;
+  --recoil-duration: 420ms;
 }
 
 .hero-unlock-portrait img {

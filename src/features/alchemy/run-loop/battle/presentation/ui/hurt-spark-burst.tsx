@@ -8,7 +8,17 @@ const HURT_SPARK_BURST_CONFIG = {
   canvasScale: 2,
 } as const;
 
-export function HurtSparkBurst({ flashToken, colors }: { flashToken: number; colors: readonly string[] }) {
+export function HurtSparkBurst({
+  flashToken,
+  colors,
+  count = HURT_SPARK_COUNT,
+  speed = 1,
+}: {
+  flashToken: number;
+  colors: readonly string[];
+  count?: number;
+  speed?: number;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reducedMotion = useReducedMotionPreference();
 
@@ -36,14 +46,16 @@ export function HurtSparkBurst({ flashToken, colors }: { flashToken: number; col
 
     const artX = (cw - w) / 2;
     const artY = (ch - h) / 2;
-    const particles = createHurtSparks(cw, ch, HURT_SPARK_COUNT, colors, {
-      x: artX,
-      y: artY,
-      width: w,
-      height: h,
-    });
+    const particles = createHurtSparks(
+      cw,
+      ch,
+      count,
+      colors,
+      { x: artX, y: artY, width: w, height: h },
+      speed === 1 ? {} : { minSpeed: 5 * speed, speedSpan: 9 * speed, sizeSpan: 2.5 * speed },
+    );
     return animateHurtSparks(ctx, particles, cw, ch, HURT_SPARK_DURATION_MS, () => {});
-  }, [colors, flashToken, reducedMotion]);
+  }, [colors, count, flashToken, reducedMotion, speed]);
 
   if (reducedMotion) return null;
 

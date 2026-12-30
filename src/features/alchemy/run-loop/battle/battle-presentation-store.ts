@@ -15,7 +15,8 @@ import { projectMana, MANA_DOCK_EXIT_MS, type ManaPresentation } from "./mana-pr
 import { createNotificationChannel } from "@/features/alchemy/shared/stores/session/notification-channel";
 import { copyForPublication, deepFreeze } from "@/features/alchemy/shared/stores/session/store-utils";
 import { logError } from "@/lib/error-logger";
-import { battleSnapshot } from "@/lib/battle";
+import { battleSnapshot, isPlayerDefeated } from "@/lib/battle";
+import { BOSS_HEALTH_MULTIPLIER, ELITE_HP_MULTIPLIER } from "@/lib/game-constants";
 import { readBattle, readRunPhase } from "@/features/alchemy/shared/stores/session/run-reads";
 import { onClearBattlePresentation, onRunTeardown } from "@/features/alchemy/shared/stores/commands/run-lifecycle";
 import type { BattleSnapshot } from "@/lib/battle";
@@ -120,6 +121,21 @@ export function createBattlePresentationStore(gameSession: GameSession): BattleP
       update: (reduce) => set(reduce),
       isVisible: () => readBattle(gameSession).hasActiveBattle && readRunPhase(gameSession) === "battle",
       now: () => Date.now(),
+      readHealth: () => {
+        const presentation = store.getState();
+        const battle = presentation.displayedBattle ?? readBattle(gameSession).battleState;
+        const enemyHealth = presentation.companionHealth?.enemyHealth ?? battle.enemyHealth;
+        const toughness =
+          battle.currentEnemy.enemyType === "boss"
+            ? BOSS_HEALTH_MULTIPLIER
+            : battle.currentEnemy.enemyType === "elite"
+              ? ELITE_HP_MULTIPLIER
+              : 1;
+        return {
+          player: { scale: battle.playerMaxHealth, defeated: isPlayerDefeated(battle) },
+          enemy: { scale: battle.enemyMaxHealth / toughness, defeated: enemyHealth <= 0 },
+        };
+      },
       isCompanionCurrent: (cue) => {
         const battle = readBattle(gameSession).battleState;
         return battle.activeCompanion?.id === cue.companionId;

@@ -78,7 +78,10 @@ test.describe("Combat feedback animations", slow, () => {
               ),
             });
           }
-          return { samples, healingText: node.querySelector('[data-kind="heal"][data-stat="health"]')?.textContent };
+          return {
+            samples,
+            healingText: node.querySelector('[data-kind="heal"][data-stat="health"]')?.textContent,
+          };
         } finally {
           animation.play();
         }
@@ -119,7 +122,10 @@ test.describe("Combat feedback animations", slow, () => {
     const target = (await page.locator("[data-hand-slot]").last().boundingBox())!;
     const observation = await page.evaluateHandle(() => {
       let cancelled = false;
-      const measured: { burst: Element | null; sawBeforeStun: boolean } = { burst: null, sawBeforeStun: false };
+      const measured: { burst: Element | null; sawBeforeStun: boolean } = {
+        burst: null,
+        sawBeforeStun: false,
+      };
       const record = () => {
         measured.burst ??= document.querySelector('[data-testid="combat-text-burst"][data-target="enemy"]');
         measured.sawBeforeStun ||= Boolean(
@@ -223,6 +229,52 @@ test.describe("Combat feedback animations", slow, () => {
       expect(timing.elapsed, `${side} feedback needs a running attack lunge during wind-up`).toBeLessThan(170);
     });
   }
+
+  test("a killing blow freezes the portrait and emphasizes its number", async ({ page }) => {
+    const hand = [makeCard({ cost: 0, effects: [{ kind: "damage", damageType: "physical", amount: 9 }] })];
+    await injectActiveBattle(page, makeGoblinBattleState({ hand, enemyHealth: 6, enemyMaxHealth: 40 }), {
+      runDeck: hand,
+      autoEndTurn: false,
+      masterVolume: 0,
+    });
+    const battle = new BattlePage(page);
+    await expect(battle.hand.first()).toBeEnabled();
+    const observation = await page.evaluateHandle(() => {
+      let cancelled = false;
+      const seen = { strength: "", emphasis: "", wave: "", animation: "" };
+      const result = (async () => {
+        while (!cancelled && !(seen.strength && seen.emphasis && seen.wave && seen.animation)) {
+          const recoil = document
+            .querySelector('[data-testid="battle-enemy-art-panel"]')
+            ?.closest<HTMLElement>(".portrait-recoil");
+          seen.strength ||= recoil?.dataset.impactStrength ?? "";
+          if (recoil?.classList.contains("portrait-recoil-active"))
+            seen.animation ||= getComputedStyle(recoil).animationName;
+          seen.emphasis ||=
+            document.querySelector<HTMLElement>('[data-testid="combat-text"][data-emphasis]')?.dataset.emphasis ?? "";
+          seen.wave ||=
+            document.querySelector<HTMLElement>('[data-testid="portrait-impact-wave"]')?.dataset.emphasis ?? "";
+          await new Promise<void>((resolve) => {
+            requestAnimationFrame(() => resolve());
+          });
+        }
+        return seen;
+      })();
+      return {
+        result,
+        cancel: () => {
+          cancelled = true;
+        },
+      };
+    });
+    const seen = await observeDuringAction(observation, () => battle.playFirstCard());
+    expect(seen).toEqual({
+      strength: "lethal",
+      emphasis: "lethal",
+      wave: "lethal",
+      animation: "portraitRecoilLethal",
+    });
+  });
 });
 
 for (const reducedMotion of [false, true]) {
@@ -239,7 +291,12 @@ for (const reducedMotion of [false, true]) {
     );
     await injectActiveBattle(
       page,
-      makeGoblinBattleState({ hand, enemyHealth: 1000, enemyMaxHealth: 1000, appliesFightPacing: false }),
+      makeGoblinBattleState({
+        hand,
+        enemyHealth: 1000,
+        enemyMaxHealth: 1000,
+        appliesFightPacing: false,
+      }),
       { runDeck: hand, autoEndTurn: false },
     );
     const battle = new BattlePage(page);

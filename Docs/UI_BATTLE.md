@@ -198,6 +198,21 @@ with a Critical constituent says it includes a Critical, without making its
 detonation Critical. Detonation totals do not merge into later action bursts.
 Original receipts still own mitigation, overkill, impact and audio facts.
 
+Rare impacts get a stronger tier; everything else keeps the ordinary treatment. A
+direct hit is **big** from 25% and **crushing** from 40% of the target's maximum
+Health, with elite and boss Health divided by its multiplier first. The final
+number of a defeat is always **lethal**. Emphasis enlarges the number, holds it at
+contact for 30 to 120 ms, and gives the portrait a matching recoil freeze, contact
+flash, sparks and scene light. Crushing hits add one expanding frame; reactions
+add one per keyword color, slam their name in, then land the bonus as a second
+beat. On a killing blow the number parts along the portrait's cut, and the slice
+starts after the freeze without extending the total death duration. The freeze is
+visual only: it never delays input, rules, Health or audio, apart from the slice
+sound staying with its cut. Being Critical alone never enlarges a number. Reduced or
+disabled motion keeps the larger static number and omits the rest.
+[Emphasis ranking](../src/features/alchemy/run-loop/battle/combat-emphasis.ts) works
+on display copies; tuning lives in [motion constants](../src/lib/game-constants/ui-motion.ts).
+
 Critical damage retains ordinary typed color/icon with a brief pale flash and
 gold glow, without changing font size, weight or angle. Reduced/disabled motion
 keeps a steady glow for the ordinary lifetime. Critical remains in the accessible

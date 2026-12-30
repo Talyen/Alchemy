@@ -5,7 +5,7 @@ import { SLICE_PRIMARY_CLIP_PATH, SLICE_SECONDARY_CLIP_PATH } from "@/lib/animat
 import { drawSliceFrame } from "@/lib/animation/slice-draw";
 import { computeSliceVisual } from "@/lib/animation/slice-timeline";
 import { playSliceDeath } from "@/lib/audio";
-import { SLICE_DEATH_DURATION_MS } from "@/lib/game-constants";
+import { COMBAT_EMPHASIS, SLICE_DEATH_DURATION_MS } from "@/lib/game-constants";
 import { cn } from "@/lib/utils";
 
 const SLICE_HALF_FRAME_CLASS = "border border-border/80";
@@ -15,6 +15,8 @@ interface SliceDeathProps {
   frame?: HTMLCanvasElement | undefined;
   alt: string;
   imageClassName: string;
+  /** Freezes the struck portrait for a beat before the cut. Total duration is unchanged. */
+  hitStop?: boolean;
 }
 
 function applyHalfTransform(
@@ -28,7 +30,7 @@ function applyHalfTransform(
   el.style.opacity = String(opacity);
 }
 
-export function SliceDeath({ imageUrl, frame, alt, imageClassName }: SliceDeathProps) {
+export function SliceDeath({ imageUrl, frame, alt, imageClassName, hitStop = false }: SliceDeathProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
@@ -36,6 +38,8 @@ export function SliceDeath({ imageUrl, frame, alt, imageClassName }: SliceDeathP
   const leftFrameRef = useRef<HTMLCanvasElement>(null);
   const rightFrameRef = useRef<HTMLCanvasElement>(null);
   const [complete, setComplete] = useState(shouldReduceMotion);
+  // Latched at the moment of death; the impact cue clears while the cut is still playing.
+  const hitStopRef = useRef(hitStop);
 
   useLayoutEffect(() => {
     if (shouldReduceMotion()) return;
@@ -60,6 +64,8 @@ export function SliceDeath({ imageUrl, frame, alt, imageClassName }: SliceDeathP
     let rafId: number | null = null;
     let running = true;
     let started = false;
+    let cut = false;
+    const holdMs = hitStopRef.current ? COMBAT_EMPHASIS.lethal.holdMs : 0;
 
     const startSlice = (w: number, h: number) => {
       canvas.width = w * 2;
@@ -71,7 +77,6 @@ export function SliceDeath({ imageUrl, frame, alt, imageClassName }: SliceDeathP
       }
 
       started = true;
-      playSliceDeath();
       const originX = w / 2;
       const originY = h / 2;
       const start = performance.now();
@@ -79,7 +84,15 @@ export function SliceDeath({ imageUrl, frame, alt, imageClassName }: SliceDeathP
       const frame = (now: number) => {
         rafId = null;
         if (!running) return;
-        const progress = Math.min((now - start) / SLICE_DEATH_DURATION_MS, 1);
+        if (now - start < holdMs) {
+          rafId = requestAnimationFrame(frame);
+          return;
+        }
+        if (!cut) {
+          cut = true;
+          playSliceDeath();
+        }
+        const progress = Math.min((now - start - holdMs) / (SLICE_DEATH_DURATION_MS - holdMs), 1);
         const visual = computeSliceVisual(progress, w, h);
         applyHalfTransform(left, visual.leftOffset.x, visual.leftOffset.y, -visual.twistDeg, visual.halfOpacity);
         applyHalfTransform(right, visual.rightOffset.x, visual.rightOffset.y, visual.twistDeg, visual.halfOpacity);

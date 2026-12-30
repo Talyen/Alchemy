@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Impact comparison</title>
+    <script>
+      // One virtual clock lets both lanes run in true slow motion. Must precede every module.
+      (() => {
+        const now = performance.now.bind(performance);
+        const epoch = Date.now() - now();
+        const raf = window.requestAnimationFrame.bind(window);
+        const timeout = window.setTimeout.bind(window);
+        let rate = 1;
+        let realAt = now();
+        let virtualAt = realAt;
+        const virtual = () => virtualAt + (now() - realAt) * rate;
+        performance.now = virtual;
+        Date.now = () => epoch + virtual();
+        window.requestAnimationFrame = (callback) => raf(() => callback(virtual()));
+        window.setTimeout = (callback, ms = 0, ...args) => timeout(callback, ms / rate, ...args);
+        window.setLabSpeed = (next) => {
+          virtualAt = virtual();
+          realAt = now();
+          rate = next;
+        };
+        // Motion stamps start times from the page clock, which the document timeline does not share.
+        const { get } = Object.getOwnPropertyDescriptor(Animation.prototype, "startTime");
+        Object.defineProperty(Animation.prototype, "startTime", {
+          configurable: true,
+          get,
+          set(value) {
+            if (value === null) return;
+            this.currentTime = 0;
+            this.play();
+          },
+        });
+        const sync = () => {
+          for (const animation of document.getAnimations())
+            if (animation.playbackRate !== rate) animation.playbackRate = rate;
+          raf(sync);
+        };
+        raf(sync);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./impact.tsx"></script>
+  </body>
+</html>

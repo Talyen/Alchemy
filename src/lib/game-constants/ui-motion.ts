@@ -58,6 +58,22 @@ export const COMBAT_TEXT_MOTION = {
   sampleMs: 15,
 } as const;
 export const REACTION_TEXT_LIFETIME_MS = 1600;
+/** Rare hits get their own tier; everything below `big` keeps the ordinary treatment. */
+export const COMBAT_EMPHASIS_HEALTH_RATIO = { big: 0.25, crushing: 0.4 } as const;
+/** Number size, frozen contact time, and sparks for each emphasized impact. */
+export const COMBAT_EMPHASIS = {
+  big: { textSize: 1.2, holdMs: 30, sparkCount: 48, sparkSpeed: 1.25, vfxMs: 520 },
+  crushing: { textSize: 1.42, holdMs: 80, sparkCount: 76, sparkSpeed: 1.6, vfxMs: 640 },
+  lethal: { textSize: 1.42, holdMs: 120, sparkCount: 84, sparkSpeed: 1.7, vfxMs: 700 },
+} as const;
+export const REACTION_IMPACT = {
+  textSize: 1.25,
+  sparkCount: 64,
+  sparkSpeed: 1.45,
+  vfxMs: 640,
+  slamScale: 1.5,
+  slamMs: 110,
+} as const;
 export const CARD_ACTIVATION_ROTATION_DEGREES = 4.2;
 
 export const COMBATANT_STATUS_EFFECT_PHASE_MS = 4000;

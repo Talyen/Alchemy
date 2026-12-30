@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useGameTranslation } from "@/components/use-game-translation";
 import { REACTION_DEFINITIONS } from "@/lib/battle";
-import { COMBAT_TEXT_BASE_SIZE_PX } from "@/lib/game-constants";
+import { COMBAT_TEXT_BASE_SIZE_PX, REACTION_IMPACT } from "@/lib/game-constants";
 import { useReducedMotionPreference } from "@/components/ui/use-reduced-motion-preference";
 import { getKeywordTextShineColors } from "@/lib/keyword-text-shine";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,7 @@ import type { ReactionAnnouncement } from "../../../../shared/types";
 export function ReactionTextRail({ announcements }: { announcements: ReactionAnnouncement[] }) {
   const i18n = useGameTranslation();
   const staticMotion = useReducedMotionPreference();
+  const size = announcements.some((announcement) => announcement.emphasized) ? REACTION_IMPACT.textSize : 1;
   const railRef = useRef<HTMLDivElement>(null);
   const [fontSize, setFontSize] = useState<number | undefined>();
   useLayoutEffect(() => {
@@ -54,7 +55,7 @@ export function ReactionTextRail({ announcements }: { announcements: ReactionAnn
       ref={railRef}
       data-testid="reaction-text-rail"
       className="pointer-events-none relative z-40 flex w-full flex-col items-center gap-1 py-1 [&_*]:transition-none"
-      style={{ fontSize: `calc(${COMBAT_TEXT_BASE_SIZE_PX * 1.1}px * var(--content-scale, 1))` }}
+      style={{ fontSize: `calc(${COMBAT_TEXT_BASE_SIZE_PX * 1.1 * size}px * var(--content-scale, 1))` }}
     >
       {announcements.map((announcement) => (
         <div
@@ -74,6 +75,7 @@ export function ReactionTextRail({ announcements }: { announcements: ReactionAnn
                 className={cn(
                   "flex max-w-full items-center justify-center gap-2",
                   !staticMotion && "reaction-impact-accent",
+                  !staticMotion && announcement.emphasized && "reaction-payoff-beat",
                 )}
                 style={
                   {

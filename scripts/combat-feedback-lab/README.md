@@ -54,3 +54,11 @@ Canonical Alchemy owners:
 - [Battle styles](../../src/styles/battle-scene.css)
 
 The lab’s controls are developer-only, so they are not part of shipped localization.
+
+## Impact comparison
+
+`npx vite --port 4188 --host 127.0.0.1`, then open
+[the comparison](http://127.0.0.1:4188/scripts/combat-feedback-lab/impact.html).
+It plays ordinary and emphasized feedback side by side through the production portrait,
+text and feedback owners, with a shared slow-motion clock. The Before lane simply omits
+the Health reader that ranks impacts. Sound and card flights are not included.

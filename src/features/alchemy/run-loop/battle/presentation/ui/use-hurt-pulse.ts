@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { CombatImpactCue } from "../../../../shared/types";
-import { HURT_FLASH_DURATION_MS, HURT_SPARK_DURATION_MS } from "@/lib/game-constants";
+import { COMBAT_EMPHASIS, HURT_FLASH_DURATION_MS, HURT_SPARK_DURATION_MS, REACTION_IMPACT } from "@/lib/game-constants";
 
 const HURT_VFX_DURATION_MS = Math.max(HURT_FLASH_DURATION_MS, HURT_SPARK_DURATION_MS);
+
+export function impactVfxDurationMs(cue: CombatImpactCue) {
+  if (cue.emphasis) return COMBAT_EMPHASIS[cue.emphasis].vfxMs;
+  return cue.reactionColors ? REACTION_IMPACT.vfxMs : HURT_VFX_DURATION_MS;
+}
 
 export function useImpactPulse(impactCue: CombatImpactCue | null) {
   const [pulse, setPulse] = useState<CombatImpactCue | null>(null);
@@ -17,7 +22,7 @@ export function useImpactPulse(impactCue: CombatImpactCue | null) {
     if (impactCue.sequence <= prevSequenceRef.current) return;
     prevSequenceRef.current = impactCue.sequence;
     setPulse(impactCue);
-    const timer = window.setTimeout(() => setPulse(null), HURT_VFX_DURATION_MS);
+    const timer = window.setTimeout(() => setPulse(null), impactVfxDurationMs(impactCue));
     return () => clearTimeout(timer);
   }, [impactCue]);
 

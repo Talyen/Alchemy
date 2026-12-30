@@ -93,3 +93,147 @@ html.alchemy-disable-animations .reaction-impact-accent {
     animation: none;
   }
 }
+
+/* Emphasized impacts: one white contact flash, then light thrown onto the scene. */
+.portrait-contact-flash {
+  --contact-opacity: 0.6;
+  background: white;
+  mix-blend-mode: overlay;
+  opacity: 0;
+  animation: portraitContactFlash 130ms ease-in;
+}
+
+.portrait-contact-flash[data-emphasis="crushing"] {
+  --contact-opacity: 0.9;
+  animation-duration: 180ms;
+}
+
+.portrait-contact-flash[data-emphasis="lethal"] {
+  --contact-opacity: 1;
+  animation-duration: 220ms;
+}
+
+.portrait-impact-wave {
+  --bloom-opacity: 0.45;
+  --bloom-ms: 420ms;
+  --ring-scale: 1.28;
+}
+
+.portrait-impact-wave[data-emphasis="crushing"],
+.portrait-impact-wave[data-emphasis="lethal"] {
+  --bloom-opacity: 0.8;
+  --bloom-ms: 620ms;
+}
+
+.portrait-impact-bloom {
+  position: absolute;
+  inset: -55% -45%;
+  background: radial-gradient(
+    closest-side,
+    var(--impact-color) 30%,
+    color-mix(in srgb, var(--impact-secondary) 45%, transparent) 58%,
+    transparent
+  );
+  opacity: 0;
+  animation: portraitImpactBloom var(--bloom-ms) ease-out;
+}
+
+.portrait-impact-ring {
+  position: absolute;
+  inset: 0;
+  border: calc(3px * var(--content-scale, 1)) solid;
+  opacity: 0;
+  animation: portraitImpactRing 440ms cubic-bezier(0.16, 0.8, 0.3, 1) backwards;
+}
+
+.combat-text-emphasis > * {
+  animation: combat-text-white-hot 170ms ease-in;
+}
+
+@keyframes combat-text-white-hot {
+  0%,
+  45% {
+    color: white;
+  }
+}
+
+/* The delay matches the portrait: contact freeze, blade, then both halves part. */
+.combat-text-cut {
+  position: relative;
+}
+
+.combat-text-cut > * {
+  /* Past the icon and minus sign, so the blade crosses the digits. */
+  --cut-at: 77%;
+  --cut-half: 1.4em;
+  --cut-lean: 0.81em;
+  animation: combat-text-cut 620ms 430ms cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+}
+
+.combat-text-cut > :first-child {
+  /* Overlap hides the seam until the halves part. */
+  --cut-at: calc(77% + 0.05em);
+  --cut-x: -0.3em;
+  --cut-y: -0.14em;
+  --cut-turn: -5deg;
+  clip-path: polygon(
+    -2em calc(50% - var(--cut-half)),
+    calc(var(--cut-at) + var(--cut-lean)) calc(50% - var(--cut-half)),
+    calc(var(--cut-at) - var(--cut-lean)) calc(50% + var(--cut-half)),
+    -2em calc(50% + var(--cut-half))
+  );
+}
+
+.combat-text-cut > :last-child {
+  position: absolute;
+  inset: 0;
+  --cut-x: 0.3em;
+  --cut-y: 0.14em;
+  --cut-turn: 5deg;
+  clip-path: polygon(
+    calc(var(--cut-at) + var(--cut-lean)) calc(50% - var(--cut-half)),
+    calc(100% + 2em) calc(50% - var(--cut-half)),
+    calc(100% + 2em) calc(50% + var(--cut-half)),
+    calc(var(--cut-at) - var(--cut-lean)) calc(50% + var(--cut-half))
+  );
+}
+
+@keyframes combat-text-cut {
+  to {
+    translate: var(--cut-x) var(--cut-y);
+    rotate: var(--cut-turn);
+  }
+}
+
+/* The name lands first, then its bonus. */
+.reaction-payoff-beat > [data-reaction-payoff] {
+  transform-origin: left center;
+  animation: reaction-payoff-beat 300ms 130ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+@keyframes reaction-payoff-beat {
+  0% {
+    opacity: 0;
+    scale: 2.1;
+  }
+  35% {
+    opacity: 1;
+    scale: 0.92;
+  }
+  60% {
+    scale: 1.12;
+  }
+}
+
+html.alchemy-disable-animations
+  :is(.portrait-contact-flash, .portrait-impact-wave, .portrait-impact-wave > *, .combat-text-cut > *) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait-contact-flash,
+  .portrait-impact-wave > *,
+  .combat-text-cut > * {
+    animation: none;
+  }
+}
