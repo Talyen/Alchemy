@@ -10,6 +10,8 @@ export const SOUL_HARVEST_PURGE_CHANCE_FRACTION = 0.5;
 
 export const HELLHOUND_BURN_MULTIPLIER = 1.25;
 export const BRAWLER_PENALTY_MULTIPLIER = 0.5;
+/** Concussion weakens every direct hit of the next damaging hero card. */
+export const CONCUSSION_DAMAGE_MULTIPLIER = 0.75;
 export const BANDIT_FIRST_HIT_MULTIPLIER = 2;
 export const CONDITIONAL_FLAT_BONUS = 1;
 export const ENEMY_ABILITY_TRAIT_REWARD = 1;

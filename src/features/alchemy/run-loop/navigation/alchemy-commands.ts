@@ -122,7 +122,6 @@ export function transmuteCard(sourceIndex: number, offerIndex: number, gameSessi
         return rejectCommand("Alchemy action is unavailable", null);
       const visit = draft.session.activity.data;
       const deck = draft.run.activeRun.runDeck;
-      const original = deck[sourceIndex];
       const snapshot = snapshotTransactionValue(visit);
       const selection = snapshot.transmutation;
       const offer = getTransmutationOffers(snapshot)[offerIndex];
@@ -132,12 +131,9 @@ export function transmuteCard(sourceIndex: number, offerIndex: number, gameSessi
       const source = deckSnapshot[sourceIndex];
       if (
         !isTransmutationSourceCurrent(snapshot, deckSnapshot) ||
-        !Number.isInteger(sourceIndex) ||
-        !Number.isInteger(offerIndex) ||
-        !original ||
         !source ||
         !offer ||
-        original.id !== offer.id ||
+        source.id !== offer.id ||
         offer.transmuted !== selection.keyword ||
         !canTransmuteCard(
           selection.choices.filter((choice) => choice.keyword === offer.transmuted),
@@ -153,7 +149,7 @@ export function transmuteCard(sourceIndex: number, offerIndex: number, gameSessi
         deck.map((card, index) => (index === sourceIndex ? result : card)),
       );
       discoverCardIds(draft, [result.id]);
-      setAlchemyVisit(draft, "transmutation", { ...visit, original, result, completed: true });
+      setAlchemyVisit(draft, "transmutation", { ...visit, original: source, result, completed: true });
       return acceptCommand(result);
     },
     undefined,

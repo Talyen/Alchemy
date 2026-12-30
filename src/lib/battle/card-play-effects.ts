@@ -15,7 +15,7 @@ import { applyArmorReward } from "./status-player";
 import { getBattleRng, rollPercent } from "@/lib/rng";
 import { resolveFollowUpHit } from "./follow-up-hit-resolution";
 import { cardHasKeyword, elementalRepeatChance, isNatureCard } from "./card-classification";
-import { TWINCASTING_SPLIT_CHANCE_PERCENT } from "../game-constants";
+import { CONCUSSION_DAMAGE_MULTIPLIER, TWINCASTING_SPLIT_CHANCE_PERCENT } from "../game-constants";
 
 function applyPotionUseTrinkets(state: BattleState, card: BattleCard, combatTexts: CombatTextEvent[]) {
   const { cleanseOnPotionUse, mortarPestlePoisonOnPotionUse } = state.trinketEffects;
@@ -86,7 +86,7 @@ function resolveCardEffectChainCore(
       ...(copy === 0 && options.damageEffects ? { damageEffects: options.damageEffects } : {}),
       attackAttempted: attemptCell,
       ...(options.thornsPaid === undefined ? {} : { thornsPaid: options.thornsPaid }),
-      ...(concussion ? { damageMultiplier: 0.75 } : {}),
+      ...(concussion ? { damageMultiplier: CONCUSSION_DAMAGE_MULTIPLIER } : {}),
       manaAtStart: copy === 0 ? (options.manaAtStart ?? reacted.mana) : nextState.mana,
       ...(options.guaranteedCrit === undefined ? {} : { guaranteedCrit: options.guaranteedCrit }),
       ...(options.lastArcheryDamagePercent ? { lastArcheryDamagePercent: options.lastArcheryDamagePercent } : {}),

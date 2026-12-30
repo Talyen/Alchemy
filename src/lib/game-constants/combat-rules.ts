@@ -39,6 +39,8 @@ export const LOW_HEALTH_THRESHOLD_PERCENT = 30;
 // at 100% HP, unlike the 30% "low health" gates elsewhere.
 export const ARCHERY_FULL_HEALTH_THRESHOLD_PERCENT = 100;
 export const ARCHERY_LOW_HEALTH_THRESHOLD_PERCENT = 20;
+// Physical damage doubles strictly below this share of enemy Health.
+export const PHYSICAL_DOUBLED_BELOW_HEALTH_PERCENT = 25;
 export const PERCENT_DENOMINATOR = 100;
 export const HALF_DIVISOR = 2;
 
