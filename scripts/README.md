@@ -378,12 +378,13 @@ Keep TypeScript declarations beside the JavaScript module (the .d.mts extension 
 ## Temporary dependency compatibility patches
 
 `npm ci` runs `patch-dependency-compat.mjs` after installation. The `overrides` in
-`package.json` pin minimatch, glob and tar for current advisory fixes. The script
-adapts packaging and release tools that still consume older minimatch APIs.
-It also adapts node-gyp's streaming download to pass checksummed archive data
-to tar 8. The script checks package versions and expected source text before
-patching and is safe to run again on an already patched install. Do not use
-`--ignore-scripts` for normal development or CI.
+`package.json` pin minimatch and tar for current advisory fixes, and node-gyp to
+the release that supports tar 8 directly. The script adapts packaging and
+release tools that still consume older minimatch APIs. When raising the minimatch
+override, update `MINIMATCH_VERSION` in the script too. The script checks package
+versions and expected source text before patching and is safe to run again on an
+already patched install. Do not use `--ignore-scripts` for normal development or
+CI.
 
 `tests/scripts/dependency-compat.test.ts` exercises the old and new ASAR paths,
 legacy glob callback and synchronous traversal, file filtering, cleanup,

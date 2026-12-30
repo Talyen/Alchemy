@@ -238,9 +238,15 @@ Install hooks with `npm run prepare` (`lefthook`):
   Oxlint's JS plugin bridge.
 - **Dependencies & security:** Dependabot checks npm lockfiles and Actions
   weekly ([.github/dependabot.yml](../.github/dependabot.yml)).
+  `dependencies` holds only what the packaged Electron main process loads, since
+  electron-builder copies that whole tree into the app. Renderer libraries go in
+  `devDependencies`; Vite already bundles them.
+  Routine minor and patch updates share grouped PRs; majors arrive separately.
   `npm run check:dependencies` audits moderate+ advisories in the main lockfile;
-  no CI job runs it. Audit the trailer lockfile with
+  audit the trailer lockfile with
   `npm audit --prefix scripts/trailers --package-lock-only --audit-level=moderate`.
+  The nightly workflow runs both. Dependabot does not update `overrides` pins, so
+  raise those by hand when the audit reports them.
   Install scripts are restricted to the `allowScripts` list in `package.json` (`fsevents` disabled). Keep temporary overrides
   (`electron-builder`, `qs`, trailer `zod`) only until upstream ranges patch
   them.

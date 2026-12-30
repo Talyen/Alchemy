@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Temporary compatibility fixes for dependencies that still consume older
-// minimatch and tar APIs. Keep the version and source guards until upstream updates.
+// minimatch APIs. Keep the version and source guards until upstream updates.
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -8,13 +8,9 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lock = JSON.parse(fs.readFileSync(path.join(root, "package-lock.json"), "utf8"));
+// Matches the `minimatch` override in package.json.
+const MINIMATCH_VERSION = "11.0.31";
 const targets = {
-  glob: {
-    "14.0.7": [],
-  },
-  "@electron/asar": {
-    "4.3.4": [],
-  },
   "dir-compare": {
     "4.2.0": [
       [
@@ -35,15 +31,6 @@ const targets = {
       ["lib/dotignore.js", "matcher.test(part)", "matcher.match(part)"],
     ],
   },
-  "node-gyp": {
-    "12.4.0": [
-      [
-        "lib/install.js",
-        "              tar.extract({\n                strip: 1,\n                cwd: tarExtractDir,",
-        "              (input) => tar.extract({\n                input,\n                strip: 1,\n                cwd: tarExtractDir,",
-      ],
-    ],
-  },
 };
 
 for (const [location, entry] of Object.entries(lock.packages)) {
@@ -55,12 +42,11 @@ for (const [location, entry] of Object.entries(lock.packages)) {
   const patches = targets[name][version];
   if (version !== entry.version || !patches) throw new Error(`Unsupported ${name} at ${location}: ${version}`);
   const requireFromPackage = createRequire(path.join(directory, "package.json"));
-  const [dependency, expectedVersion] = name === "node-gyp" ? ["tar", "8.0.2"] : ["minimatch", "11.0.10"];
-  const dependencyVersion = JSON.parse(
-    fs.readFileSync(requireFromPackage.resolve(`${dependency}/package.json`), "utf8"),
+  const minimatchVersion = JSON.parse(
+    fs.readFileSync(requireFromPackage.resolve("minimatch/package.json"), "utf8"),
   ).version;
-  if (dependencyVersion !== expectedVersion)
-    throw new Error(`Unsupported ${dependency} ${dependencyVersion} at ${location}`);
+  if (minimatchVersion !== MINIMATCH_VERSION)
+    throw new Error(`Unsupported minimatch ${minimatchVersion} at ${location}`);
   for (const [file, before, after] of patches) {
     const filename = path.join(directory, file);
     const content = fs.readFileSync(filename, "utf8");

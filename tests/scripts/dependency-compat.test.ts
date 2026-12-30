@@ -68,7 +68,7 @@ describe("patched dependency consumers", () => {
     fs.mkdirSync(minimatchDirectory);
     fs.writeFileSync(
       path.join(minimatchDirectory, "package.json"),
-      JSON.stringify({ name: "minimatch", version: "11.0.10" }),
+      JSON.stringify({ name: "minimatch", version: "11.0.31" }),
     );
     fs.writeFileSync(
       path.join(cwd, "package-lock.json"),
