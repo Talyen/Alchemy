@@ -1,0 +1,15 @@
+# Keep large non-web sources, desktop builds, marketing site, and local artifacts out of Vercel uploads
+.git
+.worktrees
+node_modules
+dist
+coverage
+output
+assets/sources
+Website/media
+Website/downloads
+Website/assets
+desktop
+Docs
+scripts/trailers
+.DS_Store

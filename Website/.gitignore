@@ -4,3 +4,5 @@ dist/
 facts.txt
 captions.txt
 .vercel/
+.vercel
+.env*
