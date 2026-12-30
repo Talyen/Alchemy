@@ -111,7 +111,7 @@ function formatMagnitude(value: number, format: CardMagnitude["format"]): string
   }
 }
 
-export interface RenderedCardMagnitude {
+interface RenderedCardMagnitude {
   id: string;
   magnitude: CardMagnitude;
   value: number;
