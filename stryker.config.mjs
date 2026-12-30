@@ -1,14 +1,14 @@
 /**
  * Battle mutation policy
  * ----------------------
- * Scope is the damage-calculation core and its base and multiplier stages (the nightly step's stated
+ * Scope is the damage-calculation core and its base and multiplier stages (the mutation job's stated
  * purpose), scored against the break threshold below. Mutating all of
  * src/lib/battle yields ~8.5k mutants, which cannot complete inside the
- * nightly cap; the vitest runner keeps per-mutant cost proportional via
+ * job cap; the vitest runner keeps per-mutant cost proportional via
  * per-test coverage selection instead of re-running the whole battle suite
- * for every mutant. Nightly runs one job per target using this list, so each
+ * for every mutant. Dispatching the nightly workflow with run_mutation runs one job per target using this list, so each
  * target must independently meet the break threshold. Expand the scope only
- * with throughput to stay inside the nightly timeout.
+ * with throughput to stay inside the job timeout.
  */
 /** @type {import("@stryker-mutator/core").PartialStrykerOptions} */
 export default {

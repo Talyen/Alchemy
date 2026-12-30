@@ -120,7 +120,7 @@ immutable.
 authored mechanic lines with `describeCardEffects`, including summon summaries
 and added effects. Steal/Gain Gold and Mixed Potion placeholders have narrow
 exceptions. Missing keyword/Consume lines warn; unrenderable effects fail.
-Typography rejects em dashes and terminal periods in description lines; keyword
+Typography rejects em dashes and any period, including decimals, in card description lines; keyword
 tooltip sentences may use periods. The formatter cannot be its own test oracle.
 
 `card-description.ts` owns pure descriptions, `shared/ui/cards/card-description-ui.tsx`
@@ -223,16 +223,16 @@ Run `npm run content:audit` to check the Companion definition, summon card, and 
 
 For XP, row prerequisites, and resets, see [Talent manifests and progression](./TALENT_RULES.md#talent-manifests-and-progression).
 
-Define talents in the ordered `src/lib/game-data/talents/talent-rows.ts` catalog. Each keyword builder fixes the keyword; the first call declares saved ID and name, and the second supplies icon, description, and typed bonus fields. Preserve row order because offers and progression use it.
+Define talents in the ordered `src/lib/game-data/talents/talent-rows.ts` catalog. Each keyword builder fixes the keyword and takes a slug (or `[slug, name]` when the display title differs), icon, description, and typed bonus fields. The saved ID is `<keyword>-<slug>`, so rename a talent through `name` and leave its slug unchanged. Preserve row order because offers and progression use it.
 
 Numeric and boolean fields set their authored values; arrays concatenate. Wrap a stackable numeric bonus in `add(amount)`, including when two keywords write the same bonus. Keep talent-owned magnitudes beside their descriptions. Talent descriptions omit periods, as enforced by content typography validation. Keyword tooltips may use full sentences with periods.
 
 1. Ordinary bonus field types and neutral manifest defaults derive from the catalog. Register only Homestead-only fields and nonzero defaults (such as `healMultiplier: 1`) in `talents/manifest-defaults.ts`. Numeric fields start at zero, flags at false, arrays and dictionaries empty, and threshold rewards at null. `talent-effect-manifest.ts` re-exports the derived type.
-2. Add the talent row and re-export its Lucide icon from `src/features/alchemy/shared/config/talent-icon-set.ts`. `talent-pool-definitions.ts` owns the derived ID and keyword indexes; the talent barrel exposes the catalog.
+2. Add the talent row, then import its Lucide icon and add it to `TALENT_ICONS` in `src/features/alchemy/shared/config/talent-icons.ts`. An icon missing from that map falls back to the keyword icon. `talent-pool-definitions.ts` owns the derived ID and keyword indexes; the talent barrel exposes the catalog.
 3. Keyword portrait art (new keyword or replacement art) — [Asset workflow § Add or replace game art](./WORKFLOWS-ASSETS.md#add-or-replace-game-art) (`scripts/assets/talent-assets.mjs` + `talentArt` in `src/lib/game-data/assets.ts`)
 4. Adding the first Talent for a keyword automatically makes that keyword eligible for card XP. A separate award is needed only for a distinct event, such as a successful Dodge. See [Add a new keyword](#add-a-new-keyword).
 
-`tests/lib/game-data/talent-effect-invariants.test.ts` must stay green: every manifest field is written by a talent or homestead key (or an explicit unused allowlist), and exclusive non-boolean fields have a single writer unless they are arrays. New talent mechanics need focused gameplay tests that demonstrate their conditions and player-facing outcomes. There is no automatic scan proving that every authored field has a consumer; catalog wiring checks do not establish reachability or correct combat behavior. Talent descriptions are free text with no numeric parity lint (typography lint still applies — run `npm run content:audit`) — keep them in lockstep with effects by hand.
+`tests/lib/game-data/talent-effect-invariants.test.ts` must stay green: every manifest field is written by a talent, a Homestead tier, or Companion Bonds, and non-boolean fields have a single writer unless they are arrays or use `add(amount)`. New talent mechanics need focused gameplay tests that demonstrate their conditions and player-facing outcomes. There is no automatic scan proving that every authored field has a consumer; catalog wiring checks do not establish reachability or correct combat behavior. Talent descriptions are free text with no numeric parity lint (typography lint still applies — run `npm run content:audit`) — keep them in lockstep with effects by hand.
 
 Add a `talentArt` entry when art is ready; missing-art and keyboard behavior follow [UI component conventions](./UI.md#component-conventions).
 

@@ -1,33 +1,52 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { createCorruptionFlowHandlers } from "@/features/alchemy/run-loop/navigation/corruption-flow";
-import { setCorruptionResult, setRunDeck } from "@/features/alchemy/shared/stores/commands/run-session-write-port";
-import { readActiveRun } from "@/features/alchemy/shared/stores/session/run-reads";
-import { resetTransientRunUi } from "@/features/alchemy/shared/stores/commands/reset";
-import { makeTestCard } from "../../../../fixtures/cards";
-import { defaultGameSession } from "@/app/application-session";
-import { mutateRunForTest } from "../../../../helpers/run-domain-store-test";
-beforeEach(() => {
-  resetTransientRunUi(defaultGameSession);
+import { createGameSession, type GameSession } from "@/features/alchemy/shared/stores/session/game-session";
+import { acceptCommand, dispatchGameplayCommand } from "@/features/alchemy/shared/stores/session/gameplay-command";
+import { readGameplayState } from "@/features/alchemy/shared/stores/session/gameplay-state-reads";
+import { cardById } from "@/lib/game-data";
+
+let session: GameSession;
+afterEach(() => session.dispose());
+
+function openAltar() {
+  session = createGameSession({ runtimeInputs: { generateRunSeed: () => 123 } });
+  dispatchGameplayCommand(
+    (draft) => {
+      draft.session.activity = { kind: "corruption", data: null };
+      draft.run.activeRun.runDeck = [
+        { ...cardById.slash!, uid: 1 },
+        { ...cardById.slash!, uid: 2 },
+      ];
+      return acceptCommand();
+    },
+    undefined,
+    session,
+  );
+  return createCorruptionFlowHandlers({ leaveVisit: vi.fn() }, session);
+}
+
+it("corrupts only the first chosen card, once per altar visit", () => {
+  const altar = openAltar();
+  altar.handleCorruptCard(0);
+
+  const after = readGameplayState(session);
+  expect(after.run.activeRun.runDeck.map((card) => Boolean(card.corrupted))).toEqual([true, false]);
+  expect(after.session.activity).toMatchObject({ kind: "corruption", data: { corruptedCard: { corrupted: true } } });
+
+  altar.handleCorruptCard(1);
+  altar.handleCorruptCard(0);
+  expect(readGameplayState(session)).toBe(after);
 });
 
-it("corruption destination exit handleCorruptCard ignores a second pick after a result is stored", () => {
-  const original = makeTestCard({ id: "slash" });
-  mutateRunForTest((draft) => {
-    setRunDeck(draft, [original]);
-    setCorruptionResult(draft, {
-      originalCard: original,
-      corruptedCard: { ...original, corrupted: true },
-      transformed: false,
-      delta: -1,
-    });
-  });
+it("keeps the altar available when the chosen card no longer exists", () => {
+  const altar = openAltar();
+  const before = readGameplayState(session);
+  altar.handleCorruptCard(2);
+  expect(readGameplayState(session)).toBe(before);
 
-  createCorruptionFlowHandlers(
-    {
-      leaveVisit: vi.fn(),
-    },
-    defaultGameSession,
-  ).handleCorruptCard(1);
-
-  expect(readActiveRun(defaultGameSession).runDeck).toEqual([original]);
+  altar.handleCorruptCard(1);
+  expect(readGameplayState(session).run.activeRun.runDeck.map((card) => Boolean(card.corrupted))).toEqual([
+    false,
+    true,
+  ]);
 });

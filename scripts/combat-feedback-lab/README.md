@@ -17,7 +17,7 @@ proposals: Balanced, Quiet & readable, and Punchy & compact. Seven deterministic
 sequences exercise single hits, Criticals, fast and spaced repeats, mixed outcomes,
 reaction names, and crowded actions. Static feedback applies to both lanes.
 
-Balanced uses 32px text, independent paths, and queued
+The Balanced preset uses 32px text (the shipped game uses 38.4px), independent paths, and queued
 launches. Damage and healing share the center queue; benefits and setbacks use
 the lower-left and lower-right queues. Names have a separate upper queue. Status
 entries stay stationary and use a quieter pop. No incoming entry moves a previous

@@ -43,10 +43,8 @@ review recipe. Investigate a timeout before changing the work or its limits.
 Frame rate, actions, music positions and edit timing stay identical. Drafts are
 explicitly identified in the receipts. A draft is not production-quality evidence.
 The same commands work on a dedicated Linux/macOS capture machine without the
-shared Mac lane wrapper. Rendering uses one worker. Directed compilations decode retained source
-frames on demand through a private local frame server with a 64 MiB memory cache.
-They retain native source resolution without expanding the full edit to temporary
-PNG files. Successful exports remove their remaining temporary composition files.
+shared Mac lane wrapper. Rendering uses one worker. Successful exports remove
+their remaining temporary composition files.
 
 Long compositions keep verified 12-second render chunks under the bundle's
 `edits/` directory. `plan` lists their inclusive frame ranges. For a bounded job,
@@ -188,8 +186,7 @@ resolved timeline and fails invalid inputs before launching a browser.
   rate and a 128 Mbit buffer for bounded iteration. That mode is lossy; its
   1440p canary does not qualify every 4K capture or final delivery. Compare an
   excerpt at native and delivery size before choosing it for a new use.
-- **Clips:** named boss, menu, heroes, Collection, Homestead, Armory, Options or
-  checkpoint scenes, seed, hero, duration and timed inputs. Boss staging uses
+- **Clips:** a named `scene` (battles, menus, meta screens, run rooms or checkpoints; `scripts/trailers/model.mjs` owns the list), seed, hero, duration and timed inputs. Boss staging uses
   production starting cards and a production boss destination; there are no
   invented cards, forced damage or changes to combat rules. For developed builds,
   select `scene: "checkpoint"` and a `checkpoint` path containing a current-format

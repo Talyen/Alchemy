@@ -15,6 +15,9 @@ export interface VitestSummary {
   failures: VitestFailure[];
 }
 
-export function summarizeVitestReport(report: unknown, options?: { maxFailures?: number }): VitestSummary;
+export function summarizeVitestReport(
+  report: unknown,
+  options?: { maxFailures?: number; runnerFailed?: boolean },
+): VitestSummary;
 
 export function formatVitestSummaryMarkdown(summary: VitestSummary): string;

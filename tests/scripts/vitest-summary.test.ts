@@ -38,3 +38,11 @@ it("rejects missing assertion outcomes and invalid counters instead of publishin
   expect(invalid.failures[0]?.title).toBe("failed assertion");
   expect(invalid.runnerErrors).toContain("Invalid Vitest report: numFailedTests must be a non-negative integer");
 });
+
+it("explains a failed run whose tests all passed instead of summarizing it as clean", () => {
+  const report = { success: true, numTotalTests: 1, numPassedTests: 1, testResults: [] };
+  const summary = summarizeVitestReport(report, { runnerFailed: true });
+  expect(summary.failed).toBe(true);
+  expect(formatVitestSummaryMarkdown(summary)).toContain("Unhandled Errors");
+  expect(summarizeVitestReport(report, { runnerFailed: false }).failed).toBe(false);
+});

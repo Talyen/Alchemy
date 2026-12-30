@@ -208,7 +208,7 @@ jobs:
 
       - run: mkdir -p reports
       - name: Unit tests with coverage and deeper interaction sequences
-        run: npx vitest run --coverage --reporter=github-actions
+        run: npx vitest run --coverage --reporter=dot --reporter=github-actions
         env:
           ALCHEMY_INTERACTION_TIER: nightly
           VITEST_EXCLUDE_SCRIPTS: "1"

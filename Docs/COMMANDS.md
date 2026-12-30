@@ -7,12 +7,12 @@ Choose an operation here. [Contributing](../CONTRIBUTING.md) owns task checks;
 ## Script Command Reference
 
 [Contributing](../CONTRIBUTING.md#what-to-run-when-you-change) contains the complete
-ordinary verification workflow and permissions. This reference lists other operations.
+ordinary verification workflow. This reference lists other operations.
 `package.json` owns the complete script list.
 
 For ordinary work use `npm run check`, `npm run check -- <paths>`,
 `npm run test:unit -- <one-or-two-test-files>`, and `npm run context -- <paths>`.
-Full checks require the permissions in Contributing. Earlier names such as
+Full checks follow the shared-Mac rules in Contributing. Earlier names such as
 `check:task`, `check:full`, and `test:full` remain supported compatibility
 commands; their exact scopes are in [verification](../scripts/VERIFICATION.md#compatibility-commands-and-test-runners).
 

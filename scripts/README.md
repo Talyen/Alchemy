@@ -377,8 +377,8 @@ Keep TypeScript declarations beside the JavaScript module (the .d.mts extension 
 
 ## Temporary dependency compatibility patches
 
-`npm ci` runs `patch-dependency-compat.mjs` after installation. The lockfile pins
-minimatch 11.0.8, glob 14.0.6, and tar 8.0.2 for current advisory fixes. The script
+`npm ci` runs `patch-dependency-compat.mjs` after installation. The `overrides` in
+`package.json` pin minimatch, glob and tar for current advisory fixes. The script
 adapts packaging and release tools that still consume older minimatch APIs.
 It also adapts node-gyp's streaming download to pass checksummed archive data
 to tar 8. The script checks package versions and expected source text before

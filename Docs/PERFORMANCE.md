@@ -62,16 +62,16 @@ PERF_MEASURE_MS=8000 PERF_MIN_FRAMES=50 npm run perf -- --scenario battle-end-tu
 [performance/catalog.json](../performance/catalog.json) and
 `npm run perf -- --help` own scenario IDs, defaults, and sample minimums.
 
-| Selection                           | Workload                                                                                            |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Default / `--suite seeded`          | One reachable battle via the playthrough engine; pass `--seed <uint32>` to reproduce                |
-| `--scenario campaign-early`         | Fixed Campaign opening battle                                                                       |
-| `--all`                             | Fixed realistic journeys from recorded checkpoints                                                  |
-| `--suite synthetic --all`           | Isolated stress loops (battle, account, map, shop)                                                  |
-| `--suite extreme --all --electron`  | Stress fixtures: `inventory-200`, `large-deck` (60 cards), `combat-feedback-burst` (6 runs)         |
-| `--scenario memory-soak --electron` | Continuous battle/shop/Armory/menu soak without reloads (30 min default; 5 min / 20 cycles nightly) |
-| `startup-first-use`                 | Cold-start wall-clock timing (`rendererStartupReadyMs`, `electronLaunchToReadyMs`)                  |
-| `battle-art-diag`                   | Opt-in artwork paint diagnosis                                                                      |
+| Selection                           | Workload                                                                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Default / `--suite seeded`          | One reachable battle via the playthrough engine; pass `--seed <uint32>` to reproduce              |
+| `--scenario campaign-early`         | Fixed Campaign opening battle                                                                     |
+| `--all`                             | Fixed realistic journeys from recorded checkpoints                                                |
+| `--suite synthetic --all`           | Isolated stress loops (battle, account, map, shop)                                                |
+| `--suite extreme --all --electron`  | Stress fixtures: `inventory-200`, `large-deck` (60 cards), `combat-feedback-burst` (6 runs)       |
+| `--scenario memory-soak --electron` | Continuous battle/shop/Armory/menu soak without reloads (30 min default; 5 min / 20 cycles in CI) |
+| `startup-first-use`                 | Cold-start wall-clock timing (`rendererStartupReadyMs`, `electronLaunchToReadyMs`)                |
+| `battle-art-diag`                   | Opt-in artwork paint diagnosis                                                                    |
 
 Key workload rules:
 
@@ -84,7 +84,8 @@ Key workload rules:
   so music, ambience, and SFX allocate and finish normally (Chromium mutes
   speakers). The memory soak requires completed SFX to climb and fails on
   overdue cues or unreleased card/Armory transfers.
-- **Nightly discovery:** [nightly.yml](../.github/workflows/nightly.yml) rotates
+- **CI discovery:** dispatch [nightly.yml](../.github/workflows/nightly.yml)
+  manually with `run_performance`; scheduled nightlies skip it. It rotates
   modes/heroes and retains seeds and replays. Its Xvfb display validates
   journeys, not desktop GPU FPS.
 
