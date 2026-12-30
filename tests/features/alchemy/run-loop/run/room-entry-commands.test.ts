@@ -10,7 +10,13 @@ import * as shopInitialization from "@/features/alchemy/run-loop/run/room-visit-
 import { createGameSession, type GameSession } from "@/features/alchemy/shared/stores/session/game-session";
 import { readGameplayState } from "@/features/alchemy/shared/stores/session/gameplay-state-reads";
 import { acceptCommand, dispatchGameplayCommand } from "@/features/alchemy/shared/stores/session/gameplay-command";
-import { restoreRun, snapshotRun } from "@/features/alchemy/shared/stores/commands/run-lifecycle";
+import {
+  applyRunDefeatTeardown,
+  restoreRun,
+  snapshotRun,
+} from "@/features/alchemy/shared/stores/commands/run-lifecycle";
+import { createNewRunInitialization } from "@/features/alchemy/run-setup/run/new-run-initialization";
+import { canEnterLabyrinthNode } from "@/lib/content-systems/labyrinth/map-state";
 import { readBattle, readRunSession } from "@/features/alchemy/shared/stores/session/run-reads";
 import { subscribeRunSessionCommits } from "@/features/alchemy/shared/stores/commands/run-session-command";
 import { createEmptyRewardState } from "@/lib/active-run-session";
@@ -201,6 +207,36 @@ it("rejects stale Campaign choices and wrong-mode requests before consuming RNG"
   const rewards = readGameplayState(game);
   expect(enterRunRoom({ kind: "campaign", destination: DESTINATIONS.CAMPFIRE }, game)).toBeNull();
   expect(readGameplayState(game)).toBe(rewards);
+});
+
+it("opens rooms in a new Labyrinth run started from the menu after a death", () => {
+  const game = session("labyrinth", DESTINATIONS.NORMAL_COMBAT);
+  expect(enter("labyrinth", DESTINATIONS.NORMAL_COMBAT, game)?.screen).toBe("battle");
+  // The game menu leaves Journey's End without running its teardown.
+  applyRunDefeatTeardown(game);
+  createNewRunInitialization(
+    { navigateTo: vi.fn(), resumeTo: vi.fn(), presentBattleStart: vi.fn(), onResumeWildwood: vi.fn() },
+    game,
+  ).initializeLabyrinthRun("knight");
+  const started = readRunSession(game);
+  expect(started).toMatchObject({
+    activeLabyrinthPendingNode: null,
+    selectedLabyrinthNodeId: null,
+    activeLabyrinthModifiers: [],
+    activeLabyrinthRewardModifiers: [],
+  });
+  dispatchGameplayCommand(
+    (draft) => {
+      const map = draft.session.labyrinthMap!;
+      draft.session.selectedLabyrinthNodeId = Object.keys(map.nodes).find(
+        (id) => map.nodes[id]!.type !== "entrance" && canEnterLabyrinthNode(started.labyrinthMap!, id),
+      )!;
+      return acceptCommand();
+    },
+    undefined,
+    game,
+  );
+  expect(enterRunRoom({ kind: "labyrinth" }, game)).not.toBeNull();
 });
 
 it("retained shop capabilities cannot recreate a visit or expose a room-entry bypass", () => {
