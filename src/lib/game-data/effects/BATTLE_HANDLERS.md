@@ -24,13 +24,13 @@ registration, execution and inspection.
 
 ## Registry ownership
 
-| Concern                                             | Owner                                                                                                                                       |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Shared schema primitives                            | [`shared-schemas.ts`](./shared-schemas.ts)                                                                                                  |
-| Domain schemas                                      | `damage-schemas.ts`, `status-schemas.ts`, `mana-health-schemas.ts`, `simple-schemas.ts`                                                     |
-| Kind list, templates and recursive schema factories | [`registry.ts`](./registry.ts): `BATTLE_CARD_EFFECT_KINDS`                                                                                  |
-| Runtime dispatch and recursive/Companion actions    | [`battle/effect-handlers/registry.ts`](../../battle/effect-handlers/registry.ts): `EFFECT_APPLY_BY_KIND`                                    |
-| Grouped handlers and context                        | `damage-handlers.ts`, `status-handlers.ts`, `utility-handlers.ts`, `simple-handlers.ts`, `handler-types.ts` under `battle/effect-handlers/` |
+| Concern                                             | Owner                                                                                                                                                                |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shared schema primitives                            | [`shared-schemas.ts`](./shared-schemas.ts)                                                                                                                           |
+| Domain schemas                                      | `damage-schemas.ts`, `status-schemas.ts`, `mana-health-schemas.ts`, `simple-schemas.ts`                                                                              |
+| Kind list, templates and recursive schema factories | [`registry.ts`](./registry.ts): `BATTLE_CARD_EFFECT_KINDS`                                                                                                           |
+| Runtime dispatch and recursive/Companion actions    | [`battle/effect-handlers/registry.ts`](../../battle/effect-handlers/registry.ts): `EFFECT_APPLY_BY_KIND`                                                             |
+| Grouped handlers and context                        | `damage-handlers.ts`, `status-handlers.ts`, `utility-handlers.ts`, `simple-handlers.ts`, `expansion-handlers.ts`, `handler-types.ts` under `battle/effect-handlers/` |
 
 Each schema owns its literal `kind`; ordinary `BattleCardEffect` members derive
 from the grouped schemas. Recursive members stay explicit in `types.ts`, with
@@ -66,7 +66,8 @@ Consume and tags before ordinary dispatch.
   Eager Pack's two immediate pulses for a summon, then `resolvePendingBattleReactions`
   after every effect.
 - Companion and pending-turn-start pulses use synthetic cards under
-  `resolveSecondaryAction` (`companion-effects.ts`, `player-turn-transition.ts`).
+  `resolveSecondaryAction` (`companion-effects.ts`; `resolveScheduledCardEffects` in the runtime registry, called by
+  `player-turn-transition.ts`).
 - `resolveCardEffectChain` in `card-play-effects.ts` owns paid and Dodge-triggered
   full-card execution: prepare once, resolve each copy/Potion use, then settle
   card-play rewards and Twin Casting once. Unique repeats use source `repeat`.
@@ -252,7 +253,7 @@ supported subset (hero `damage` with the supported type pools, resource scaling,
 conditional fields, and Armor/Block bypasses; `player-status` block/armor/forge/thorns,
 `heal`, `remove-enemy-armor`, freeze-only `multiply-enemy-status`, and recursive
 `chance`), including every chance branch and conditional field. Adding a field to
-hero `damage` requires triage in `ENEMY_DAMAGE_FIELDS`, which defines both the
+hero `damage` requires triage in `ENEMY_DAMAGE_FIELD_TRIAGE`, which defines both the
 runtime allowlist and `EnemyAbilityDamageEffect`. One cached analysis per immutable
 effect tree supplies eligibility, the first unsupported leaf, and damage detection
 across both Chance branches. Replacing a tree gets a fresh analysis; card-level

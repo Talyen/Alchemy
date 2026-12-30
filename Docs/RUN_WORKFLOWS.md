@@ -36,13 +36,13 @@ Player-earned materials must flow through `awardMaterialsDuringRun()` (`run-sess
 Campaign, Labyrinth, and Wildwood share the same [victory and reward-claim timing](./RUN_STATE.md#reward-handoffs).
 
 1. Route combat payouts through `computeCombatMaterialReward()` and mystery grants through `computeMysteryMaterialReward()` (both in `@/lib/homestead/material-rewards`); they own shared encounter-type/band bundles, location modifiers, and final Homestead find bonuses. Direct Wish payouts use the same quantity helper before emitting feedback and pending rewards. Do not reimplement or repeat the sequence at the call site.
-2. Call `awardMaterialsDuringRun(transaction, materials)` inside the owning command (`run-loop/run/reward-commands.ts`, `run-loop/navigation/mystery-flow.ts`, or Armory salvage in `shared/stores/commands/gear-session-command.ts`). The `alchemy/no-run-earned-add-materials` lint rule prevents raw stockpile grants from consumers and tally mutations outside the write port.
+2. Call `awardMaterialsDuringRun(transaction, materials)` inside the owning command (`run-loop/run/reward-commands.ts`, `run-loop/navigation/mystery-flow.ts`, pending battle Materials in `shared/stores/commands/write/run-battle.ts`, or Armory salvage in `shared/stores/commands/gear-session-command.ts`). The `alchemy/no-run-earned-add-materials` lint rule prevents raw stockpile grants from consumers and tally mutations outside the write port.
 3. Reuse the run-end display: `settleRunEnd` in `shared/stores/commands/write/run-end.ts`, used by all endings, copies `runMaterialsEarned` into `session.runEndMaterials` and clears the tally. Resource summaries and talent XP finalization are private settlement steps; feature commands cannot invoke them independently. Materials have already reached the stockpile at their grant site.
 4. Check `tests/features/alchemy/run-loop/run/run-victory-handlers.dom.test.ts` and the affected mystery/reward-flow tests when adding a new source.
 
 **Do not** call `addMaterialsToStockpile()` on the run profile store directly from run-loop or mystery code for player loot.
 
-Permanent Gear and Armory Trinkets use `recordRunObtainedItem()` at each grant site (reward Gear/Trinket picks, equipment shop, trinket shop, mystery generated Gear). `finalizeRunEndSession` copies `activeRun.runObtainedItems` into `session.runEndItems` for the run-end recap. Do not record Boons or cards.
+Grant permanent Gear and Armory Trinkets through `grantGearToRunWithRecord()` or `grantTrinketToRunWithRecord()` in `shared/stores/commands/deck-mutations.ts`. They acquire the item and call `recordRunObtainedItem()` themselves, so calling it again at the grant site would list the item twice. `settleRunEnd` copies `activeRun.runObtainedItems` into `session.runEndItems` for every ending. Do not record Boons or cards.
 
 ---
 

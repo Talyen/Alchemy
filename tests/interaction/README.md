@@ -68,7 +68,7 @@ gates run no unit suites. See [verification profiles](../../scripts/VERIFICATION
 
 ## Renderer and desktop checks
 
-`tests/electron/interaction-canaries.spec.ts` adds two push journeys: last-Mana
+`tests/electron/interaction-canaries.spec.ts` adds three push journeys: native overlay pause and dismissal, last-Mana
 draw/inspection/End Turn, and repeated Campfire completion with keyboard
 navigation. Five deeper journeys run nightly: reduced-motion draw/inspection, overlapping draws/autoplay,
 Armory transfer interruption, native focus/fullscreen return, and save failure

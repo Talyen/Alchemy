@@ -90,8 +90,8 @@ navigation. Keep persisted drafts and resume paths in their existing owners.
 - Add modifiers in `content-systems/labyrinth/trait-catalog.ts`;
   `content-systems/labyrinth/modifiers.ts` owns node eligibility and incompatible pairs.
   The encounter catalog in `content-systems/encounter-traits.ts` owns active and retired IDs. Preserve existing saved IDs. Write
-  descriptions of at most ten words, omit periods, use one theme, and never call
-  a theme a “keyword” (enforced by `src/lib/content-validation/validators-typography.ts`; run `npm run content:audit`).
+  descriptions of at most ten words, use one theme, and never call a theme a
+  “keyword”; review these by hand. `npm run content:audit` rejects periods and em dashes.
 - Pass support-room modifiers through the existing active reward-modifier list
   before destination initialization. Apply offering modifiers before storing the
   shelf or event choices; see [shop changes](#change-a-shop),
@@ -120,9 +120,11 @@ Start with [battle controllers](./BATTLE_CONTROLLERS.md#battle-path).
 
 ## Adding a new screen
 
-1. Add the route to `ROUTE_SCREENS` in `src/lib/routing/screens.ts`, classify it in
-   `run-screen-router.ts` (`SCREEN_PHASE`), and add legal interactive edges in
-   `screen-transition-policy.ts`. Derived unions/lists need no parallel registration.
+1. Add the route to `ROUTE_SCREENS` in `src/lib/routing/screens.ts` and add legal
+   interactive edges in `screen-transition-policy.ts`. Add a meta or run-end screen
+   to `META_SCREENS` or `RUN_END_SCREENS` in `run-screen-router.ts`; an unlisted
+   screen silently becomes a resumable run-loop screen. Derived unions/lists need
+   no parallel registration.
 2. Create/export the component in its `meta`, `run-setup` or `run-loop` screen
    directory. Use [shared page shells](./UI.md#placement-and-boundaries), choosers'
    `shared/config/layout.ts` widths and the app-owned menu. Main Menu/Battle retain
