@@ -216,19 +216,22 @@ it.each([
   expect(result.stdout).toBe("");
 });
 
-it("skips compression only for package checks, never for releases", () => {
+it("skips installer compression for package checks", () => {
   const root = packagingFixture("full");
-  const builderConfig = join(root, "steam/build/electron-full.json");
-  const refused = packageRenderer(root, "full", false, ["--uncompressed"], "", false, true);
-  expect(refused.status).toBe(2);
-  expect(refused.stderr).toContain("releases must be compressed");
-  expect(existsSync(builderConfig)).toBe(false);
-  const checked = packageRenderer(root, "full", false, ["--uncompressed"]);
-  expect(checked.status, checked.stderr).toBe(0);
-  expect(JSON.parse(readFileSync(builderConfig, "utf8"))).toMatchObject({
+  const result = packageRenderer(root, "full", false, ["--uncompressed"]);
+  expect(result.status, result.stderr).toBe(0);
+  expect(JSON.parse(readFileSync(join(root, "steam/build/electron-full.json"), "utf8"))).toMatchObject({
     compression: "store",
     nsis: { differentialPackage: false },
   });
+});
+
+it("refuses to package a release without compression", () => {
+  const root = packagingFixture("full");
+  const result = packageRenderer(root, "full", false, ["--uncompressed"], "", false, true);
+  expect(result.status).toBe(2);
+  expect(result.stderr).toContain("releases must be compressed");
+  expect(existsSync(join(root, "steam/build"))).toBe(false);
 });
 
 it("forwards each selected platform to the native dependency check and packager", () => {
