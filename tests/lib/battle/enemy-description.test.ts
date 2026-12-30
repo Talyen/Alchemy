@@ -7,6 +7,8 @@ import {
   type EnemyDescriptionContext,
 } from "@/lib/battle/enemy-description";
 import { scaleEnemyAbilityDamage } from "@/lib/battle/battle-enemy-setup";
+import { resolveEnemyAttackHit } from "@/lib/battle/enemy-attack-hit";
+import { regressionBattle } from "../../fixtures/battle";
 
 const context: EnemyDescriptionContext = {
   currentEnemy: enemyById.goblin,
@@ -18,6 +20,23 @@ function display(effects: EnemyAbilityEffect[], ctx = context) {
 }
 
 describe("encounter enemy descriptions", () => {
+  it("describes the Crushing Force damage actually dealt in later rooms", () => {
+    const enemy = Object.values(enemyById).find((entry) => entry.traits.some(({ id }) => id === "earth-elemental"))!;
+    const state = regressionBattle({
+      currentEnemy: enemy,
+      roomScalingMultiplier: 3,
+      playerHealth: 40,
+      playerMaxHealth: 40,
+      playerStatuses: { block: 5 },
+    });
+    const hit = resolveEnemyAttackHit(state, { kind: "damage", damageType: "stun", amount: 5 }, [], {
+      canDodge: false,
+    });
+    const trait = enemy.traits.find(({ id }) => id === "earth-elemental")!;
+    expect(40 - hit.state.playerHealth).toBe(3);
+    expect(getEncounterEnemyTrait(trait, state).description).toContain("deals 3 Physical");
+  });
+
   it.each(["goblin", "mimic", "forge-golem"] as const)(
     "matches ability scaling for %s without mutating definitions",
     (id) => {
