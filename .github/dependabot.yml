@@ -29,6 +29,15 @@ updates:
       testing-library:
         patterns: ["@testing-library/*"]
         update-types: ["minor", "patch"]
+      # Must stay last: the first matching group wins. One combined PR keeps
+      # routine updates from exhausting the open-PR limit and blocking the rest.
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # Node types follow the Node 24 runtime in .node-version.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: chore
   - package-ecosystem: npm

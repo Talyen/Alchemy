@@ -177,6 +177,30 @@ jobs:
       renderer: ""
       full: true
 
+  dependency-audit:
+    name: Dependency advisories
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          sparse-checkout: |
+            /*
+            !/assets/sources/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+
+      # Both audits read lockfiles only, so nothing is installed.
+      - name: Game and build tools
+        run: npm run check:dependencies -- --package-lock-only
+
+      - name: Trailer tools
+        if: always()
+        run: npm audit --prefix scripts/trailers --package-lock-only --audit-level=moderate
+
   deadcode-entry-exports:
     name: Knip entry exports
     if: github.event.schedule == '0 6 * * 0' || inputs.run_deadcode == true

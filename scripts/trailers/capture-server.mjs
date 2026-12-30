@@ -1,11 +1,25 @@
-import fs from "node:fs";
 import path from "node:path";
 import { createServer } from "vite";
 
+// Libraries the renderer imports. Discovery is off, so add new ones here.
+const rendererLibraries = [
+  "@floating-ui/dom",
+  "@radix-ui/react-select",
+  "class-variance-authority",
+  "clsx",
+  "i18next",
+  "immer",
+  "lucide-react",
+  "motion",
+  "react",
+  "react-dom",
+  "react-i18next",
+  "tailwind-merge",
+  "zod",
+  "zustand",
+];
+
 export async function startCaptureServer(root) {
-  const dependencies = Object.keys(
-    JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).dependencies,
-  ).filter((name) => !["@sentry/electron", "steamworks.js"].includes(name));
   const server = await createServer({
     root,
     define: { "import.meta.env.DEV": "false" },
@@ -15,7 +29,7 @@ export async function startCaptureServer(root) {
     server: { host: "127.0.0.1", port: 0, strictPort: true, open: false, hmr: false, watch: null },
     optimizeDeps: {
       noDiscovery: true,
-      include: [...dependencies, "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime", "motion/react"],
+      include: [...rendererLibraries, "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime", "motion/react"],
     },
     logLevel: "warn",
   });
