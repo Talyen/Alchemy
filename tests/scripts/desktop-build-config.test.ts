@@ -171,6 +171,7 @@ function packageRenderer(
   args?: string[],
   failScript = "",
   createBuilderOutput = false,
+  release = false,
 ) {
   const source = `import cp from 'node:child_process';
     import fs from 'node:fs';
@@ -193,7 +194,12 @@ function packageRenderer(
   );
   return runNode(["--input-type=module", "-e", source], {
     cwd: root,
-    env: { ...env, CI_RELEASE: "false", ALCHEMY_EDITION: edition, ALCHEMY_PACKAGE_DIR: viaEnvironment ? "1" : "0" },
+    env: {
+      ...env,
+      CI_RELEASE: String(release),
+      ALCHEMY_EDITION: edition,
+      ALCHEMY_PACKAGE_DIR: viaEnvironment ? "1" : "0",
+    },
   });
 }
 
@@ -208,6 +214,21 @@ it.each([
   expect(result.status).toBe(1);
   expect(result.stderr).toContain(error);
   expect(result.stdout).toBe("");
+});
+
+it("skips compression only for package checks, never for releases", () => {
+  const root = packagingFixture("full");
+  const builderConfig = path.join(root, "steam/build/electron-full.json");
+  const refused = packageRenderer(root, "full", false, ["--uncompressed"], "", false, true);
+  expect(refused.status).toBe(2);
+  expect(refused.stderr).toContain("releases must be compressed");
+  expect(existsSync(builderConfig)).toBe(false);
+  const checked = packageRenderer(root, "full", false, ["--uncompressed"]);
+  expect(checked.status, checked.stderr).toBe(0);
+  expect(JSON.parse(readFileSync(builderConfig, "utf8"))).toMatchObject({
+    compression: "store",
+    nsis: { differentialPackage: false },
+  });
 });
 
 it("forwards each selected platform to the native dependency check and packager", () => {

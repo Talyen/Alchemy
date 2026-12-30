@@ -14,15 +14,18 @@ import { measureStorage } from "./lib/storage-footprint.mjs";
 import { beginBuildAttempt, finishBuildAttempt, promotePackageAttempt } from "./lib/build-retention.mjs";
 
 function parseArgs(argv = process.argv.slice(2)) {
-  const { flags, rest } = parseKnownFlags(argv, { build: {}, dir: {}, help: { short: "h" } });
+  const { flags, rest } = parseKnownFlags(argv, { build: {}, dir: {}, uncompressed: {}, help: { short: "h" } });
   if (rest.length) throw new UsageError(`Unexpected packaging arguments: ${rest.join(", ")}`);
+  if (flags.has("uncompressed") && process.env.CI_RELEASE === "true") {
+    throw new UsageError("--uncompressed is for package checks; releases must be compressed.");
+  }
   return flags;
 }
 
 function main(flags) {
   if (flags.has("help")) {
     console.log(
-      "Usage: node scripts/dist-desktop.mjs [--build] [--dir]\nValidate the prepared desktop renderer and its bundle budget, then package it. --build first syncs the App ID and builds. --dir creates only the unpacked application. Publishing stays disabled.",
+      "Usage: node scripts/dist-desktop.mjs [--build] [--dir] [--uncompressed]\nValidate the prepared desktop renderer and its bundle budget, then package it. --build first syncs the App ID and builds. --dir creates only the unpacked application. --uncompressed skips installer compression and its update map for faster package checks. Publishing stays disabled.",
     );
     return 0;
   }
@@ -98,6 +101,10 @@ function main(flags) {
         fullGameSteamAppId: selected.fullGameSteamAppId ?? 480,
       },
     };
+    if (flags.has("uncompressed")) {
+      builderConfig.compression = "store";
+      builderConfig.nsis = { ...builderConfig.nsis, differentialPackage: false };
+    }
     mkdirSync(join(root, "steam/build"), { recursive: true });
     const builderConfigPath = join(root, "steam/build", `electron-${selected.edition}.json`);
     writeFileSync(builderConfigPath, JSON.stringify(builderConfig));

@@ -4,6 +4,7 @@ import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vitest/config";
 import { VITEST_MAX_WORKERS } from "./scripts/lib/verification/test-concurrency.mjs";
 import { SSR_OPTIMIZE_INCLUDE, VITE_ALIAS_PATH, VITE_ALIAS_TARGET } from "./scripts/lib/vite-aliases.mjs";
+import { assetUrlPlugin } from "./tests/helpers/asset-url-plugin.ts";
 import { ciTimeout } from "./tests/helpers/ci-timeout.ts";
 
 const timeouts = {
@@ -34,6 +35,7 @@ const sharedProjectConfig = {
 // Vitest owns the test/coverage config. vite.config.ts must not duplicate the `test` field;
 // `vite --help` vs `vitest --help` each read their own config file.
 export default defineConfig({
+  plugins: [assetUrlPlugin()],
   resolve: {
     alias: {
       [VITE_ALIAS_PATH]: fileURLToPath(new URL(VITE_ALIAS_TARGET, import.meta.url)),
