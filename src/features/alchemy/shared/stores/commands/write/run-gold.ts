@@ -5,8 +5,8 @@ import type { GameplayDraft } from "../../session/gameplay-command";
 
 // ── Gold (purse ⇄ battle mirror) ─────────────────────────────────────────────
 // `runProfile.gold` is the purse; `battleState.gold` mirrors it while a battle
-// is live. `setGold` syncs purse→battle; battle commits sync battle→purse via
-// the battle module's `syncPurseFromBattleGold`.
+// is live. `setGold` syncs purse→battle; `setBattleState` and
+// `commitResolvedBattle` sync battle→purse.
 
 export function readDraftGold(draft: GameplayDraft): number {
   return draft.runProfile.gold;

@@ -1,7 +1,7 @@
 import { createNotificationChannel } from "./notification-channel";
 import { SETTINGS_SAVE_KEYS, createDefaultSettingsSaveFields, type SettingsSaveFields } from "@/lib/validation";
 export { createDefaultSettingsSaveFields, type SettingsSaveFields } from "@/lib/validation";
-import { settingsNumberNormalizers, resolveAutoplayEnabled } from "@/lib/settings-values";
+import { settingsNumberNormalizers } from "@/lib/settings-values";
 import { createStore } from "zustand/vanilla";
 import { logError } from "@/lib/error-logger";
 
@@ -10,13 +10,6 @@ export type SettingsActions = {
 } & { resetToDefaults: () => void };
 
 export type SettingsStore = SettingsSaveFields & SettingsActions;
-
-export function preferredAutoplayEnabled(fields: {
-  rememberAutoplayPreference: boolean;
-  autoplayEnabled: boolean;
-}): boolean {
-  return resolveAutoplayEnabled(fields);
-}
 
 // Live writes clamp through the shared settings-values helpers (the same
 // ranges the save schema enforces on load), so in-memory state can never hold
