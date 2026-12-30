@@ -13,6 +13,10 @@ export function useCardTransferInProgress(store: BattlePresentationStore) {
   return useStore(store, (s) => s.cardTransferInProgress);
 }
 
+function isCardAnimationInProgress(state: BattlePresentationPort): boolean {
+  return state.cardTransferInProgress || state.cardTransfers.length > 0 || state.cardGhosts.length > 0;
+}
+
 // Legality belongs to the engine. Memoize its complete immutable input rather than
 // mirroring the engine's evolving field dependencies in presentation code.
 export function useHandPresentation(store: BattlePresentationStore, battleState: BattleSnapshot) {
@@ -21,8 +25,7 @@ export function useHandPresentation(store: BattlePresentationStore, battleState:
     useShallow((state) => ({
       hiddenHandCardKeys: state.hiddenHandCardKeys,
       cardRejection: state.cardRejection,
-      animationInProgress:
-        state.cardTransferInProgress || state.cardTransfers.length > 0 || state.cardGhosts.length > 0,
+      animationInProgress: isCardAnimationInProgress(state),
     })),
   );
   const playableHandCardKeys = useMemo(() => getPlayableHandCardKeys(battleState), [battleState]);
@@ -35,15 +38,11 @@ export function useHandPresentation(store: BattlePresentationStore, battleState:
 }
 
 export function useCardAnimationInProgress(store: BattlePresentationStore) {
-  return useStore(
-    store,
-    (state) => state.cardTransferInProgress || state.cardTransfers.length > 0 || state.cardGhosts.length > 0,
-  );
+  return useStore(store, isCardAnimationInProgress);
 }
 
 export function readCardAnimationInProgress(store: BattlePresentationStore) {
-  const state = store.getState();
-  return state.cardTransferInProgress || state.cardTransfers.length > 0 || state.cardGhosts.length > 0;
+  return isCardAnimationInProgress(store.getState());
 }
 
 export type BattlePlaybackPresentationGate = Pick<

@@ -32,8 +32,6 @@ interface RewardPayoutInput extends Omit<RewardOfferInput, "source"> {
   materials: MaterialInventory;
 }
 
-export type BossRewardInput = RewardPayoutInput;
-
 export interface CombatRewardInput extends RewardPayoutInput {
   battleState: BattleSnapshot;
   runDeck: BattleCard[];
@@ -89,7 +87,7 @@ function createRewardState(
   };
 }
 
-export function createBossRewardState(input: BossRewardInput): RewardState {
+export function createBossRewardState(input: RewardPayoutInput): RewardState {
   return createRewardState({ ...input, source: "boss" });
 }
 
