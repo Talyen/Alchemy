@@ -127,12 +127,27 @@ describe("getEnemyStatusChips", () => {
     state.enemyStatuses.bleed = 2;
     state.enemyStatuses.onAttackBleed = 3;
     state.pendingBleedLeechHealing = 4;
-    expect(getEnemyStatusChips(state)).toEqual([
+    expect(getEnemyStatusChips(state)).toMatchObject([
       { id: "block", value: 5 },
       { id: "bleed", value: 2 },
       { id: "thorns", value: 1 },
       { id: "onAttackBleed", value: 3 },
     ]);
+  });
+
+  it("explains only the reactions each enemy status can still set up", () => {
+    const state = makeProductionBattleState();
+    state.enemyMaxHealth = 60;
+    state.enemyStatuses.poison = 1;
+    state.enemyCC = { ...state.enemyCC, freezeSkipTurns: 1, stunSkipTurns: 1 };
+    state.reactions = { ...state.reactions, shatterDamage: 8, ruptureDamage: 0 };
+    const chips = getEnemyStatusChips(state);
+    expect(chips.find((chip) => chip.id === "poison")?.reactions).toEqual([
+      { id: "toxicShock", bonus: 8, setup: 3 },
+      { id: "venomflash", bonus: 8, setup: 5 },
+    ]);
+    expect(chips.find((chip) => chip.id === "frozen")?.reactions).toMatchObject([{ id: "shatter", bonus: 8 }]);
+    expect(chips.find((chip) => chip.id === "stunned")?.reactions).toBeUndefined();
   });
 
   it("separates Poison Trap from Poison damage due at the start of the hero's turn", () => {

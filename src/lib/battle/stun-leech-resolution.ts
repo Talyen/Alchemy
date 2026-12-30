@@ -241,10 +241,9 @@ export function resolveStunTrigger(
   combatTexts?: CombatTextEvent[],
   preHitHealth = state.enemyHealth,
   fromHolyDamage = false,
-  setupHealthDamage = 0,
 ): BattleState {
   const texts = combatTexts ?? [];
-  const triggered = tryTriggerEnemyCc({ state, stat: "stun", preHitHealth, setupHealthDamage, combatTexts: texts });
+  const triggered = tryTriggerEnemyCc({ state, stat: "stun", preHitHealth, combatTexts: texts });
   if (!triggered) return state;
   if (triggered.kind === "immune") return triggered.state;
   let next = triggered.state;
@@ -300,8 +299,6 @@ export function resolveStunFollowUpHit(
       addEnemyStatus(decayed, "stun", modifiedDamage),
       combatTexts,
       hit.facts.previousHealth,
-      false,
-      hit.facts.healthDamage,
     );
     reportEnemyHitDamage(hit.facts, "stun", combatTexts);
     return applyHitEpilogue(

@@ -263,6 +263,14 @@ Install hooks with `npm run prepare` (`lefthook`):
 | `npm run assets:check`            | Read-only asset source freshness check                                                                                      |
 | `npm run test:e2e:critical`       | Critical player journeys, run on every code push                                                                            |
 
+- **Unit test speed:** `tests/helpers/asset-url-plugin.ts` replaces art and video
+  imports with their URLs, so tests neither load one module per image nor read
+  the boss videos to build Vitest's cache keys. Keep files isolated:
+  `isolate: false` fails different tests depending on file order. CI splits the
+  unit, script and Electron suites with a `shard` matrix.
+- **Windows package check:** CI reuses a cached Steamworks binding keyed by its
+  build script, patches and lockfile, and packages with `--uncompressed`.
+  Releases always compile the binding and compress the installer.
 - **CI topology (`.github/workflows/`):** docs-only changes run
   `docs:check` and `format:check`. Code changes run `lint:ci`, Vitest without
   `tests/scripts/`, a web build + preview smoke, and critical browser journeys.

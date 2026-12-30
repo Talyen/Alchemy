@@ -2,15 +2,16 @@ import {
   ELEMENTAL_REACTION_DAMAGE_PERCENT,
   ELEMENTAL_REACTION_MIN_DAMAGE,
   PERCENT_DENOMINATOR,
+  BOSS_HEALTH_MULTIPLIER,
+  ELITE_HP_MULTIPLIER,
   REACTION_CONFIG,
 } from "../game-constants";
 import type { BattleSnapshot, BattleState } from "./types";
 
-/** Earned damage, independent of turn flags and the size of the finishing hit. */
+/** Readiness and earned damage, independent of turn flags. */
 export interface ElementalReactionState {
-  naturalBurnDamage: number;
+  /** Health lost to scheduled Poison ticks; pays Venomflash's bonus. */
   naturalPoisonDamage: number;
-  naturalBleedDamage: number;
   ruptureDamage: number;
   pendingToxicShock: number;
   healingReductionTurns: number;
@@ -21,9 +22,7 @@ export interface ElementalReactionState {
 
 export function createElementalReactionState(): ElementalReactionState {
   return {
-    naturalBurnDamage: 0,
     naturalPoisonDamage: 0,
-    naturalBleedDamage: 0,
     ruptureDamage: 0,
     pendingToxicShock: 0,
     healingReductionTurns: 0,
@@ -34,21 +33,44 @@ export function createElementalReactionState(): ElementalReactionState {
 }
 
 export function getReactionBonus(healthDamage: number): number {
-  if (healthDamage <= 0) return 0;
   // Divide before rounding to keep large saved damage totals precise.
   const divisor = PERCENT_DENOMINATOR / ELEMENTAL_REACTION_DAMAGE_PERCENT;
   return Math.max(ELEMENTAL_REACTION_MIN_DAMAGE, Math.round(healthDamage / divisor));
 }
 
-export function prepareCcReactions(state: BattleState, stat: "freeze" | "stun", healthDamage: number): BattleState {
-  const damage = Math.max(ELEMENTAL_REACTION_MIN_DAMAGE, getReactionBonus(healthDamage));
+/** Bonus damage for Shatter, Frostfire, Rupture and Toxic Shock against this enemy. */
+export function getControlReactionBonus(state: BattleSnapshot): number {
+  return Math.max(
+    ELEMENTAL_REACTION_MIN_DAMAGE,
+    Math.round(state.enemyMaxHealth * REACTION_CONFIG.controlBonusFraction),
+  );
+}
+
+/** Stacks of the ingredient status this enemy needs before the reaction can trigger. */
+export function getReactionSetupStacks(
+  state: BattleSnapshot,
+  id: keyof typeof REACTION_CONFIG.setupHealthFraction,
+): number {
+  const { enemyType } = state.currentEnemy;
+  const toughness = enemyType === "boss" ? BOSS_HEALTH_MULTIPLIER : enemyType === "elite" ? ELITE_HP_MULTIPLIER : 1;
+  return Math.max(1, Math.round((state.enemyMaxHealth / toughness) * REACTION_CONFIG.setupHealthFraction[id]));
+}
+
+const SETUP_STATUS = { frostfire: "burn", toxicShock: "poison", venomflash: "poison" } as const;
+
+export function isReactionPrepared(state: BattleSnapshot, id: keyof typeof SETUP_STATUS): boolean {
+  return state.enemyStatuses[SETUP_STATUS[id]] >= getReactionSetupStacks(state, id);
+}
+
+export function prepareCcReactions(state: BattleState, stat: "freeze" | "stun"): BattleState {
+  const damage = getControlReactionBonus(state);
   return {
     ...state,
     reactions: {
       ...state.reactions,
       ...(stat === "freeze"
         ? { shatterDamage: damage, frostfireDamage: damage }
-        : { ruptureDamage: damage, pendingToxicShock: isReactionDotPrepared(state, "poison") ? damage : 0 }),
+        : { ruptureDamage: damage, pendingToxicShock: isReactionPrepared(state, "toxicShock") ? damage : 0 }),
     },
   };
 }
@@ -70,27 +92,8 @@ export function expireCcReactions<T extends BattleSnapshot>(state: T): T {
   };
 }
 
-export function isReactionDotPrepared(state: BattleSnapshot, status: "burn" | "poison" | "bleed"): boolean {
-  const key = REACTION_DOT_KEYS[status];
-  const threshold = Math.max(1, Math.round(state.enemyMaxHealth * REACTION_CONFIG.setupHealthFraction));
-  return state.enemyStatuses[status] >= threshold && state.reactions[key] >= threshold;
-}
-
-export const REACTION_DOT_KEYS = {
-  burn: "naturalBurnDamage",
-  poison: "naturalPoisonDamage",
-  bleed: "naturalBleedDamage",
-} as const;
-
-export function recordNaturalReactionTick(
-  state: BattleState,
-  status: keyof typeof REACTION_DOT_KEYS,
-  damage: number,
-): BattleState {
+export function recordNaturalPoisonTick(state: BattleState, damage: number): BattleState {
   if (damage <= 0) return state;
-  const key = REACTION_DOT_KEYS[status];
-  return {
-    ...state,
-    reactions: { ...state.reactions, [key]: Math.min(Number.MAX_SAFE_INTEGER, state.reactions[key] + damage) },
-  };
+  const total = Math.min(Number.MAX_SAFE_INTEGER, state.reactions.naturalPoisonDamage + damage);
+  return { ...state, reactions: { ...state.reactions, naturalPoisonDamage: total } };
 }

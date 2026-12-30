@@ -11,12 +11,21 @@ on:
       full:
         type: boolean
         default: false
+      shard:
+        description: Playwright shard such as 1/2.
+        type: string
+        default: 1/1
+      variant:
+        type: string
+        default: ""
 permissions:
   contents: read
 jobs:
   electron-e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      ALCHEMY_RUN_VARIANT: ${{ inputs.variant }}
     steps:
       - name: Record test job setup start
         run: echo "ALCHEMY_CI_SETUP_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
@@ -59,7 +68,7 @@ jobs:
       - run: mkdir -p reports
       - name: Run Electron e2e
         if: "!inputs.full"
-        run: xvfb-run --auto-servernum -- npm run test:ship:desktop
+        run: xvfb-run --auto-servernum -- npm run test:ship:desktop -- --shard=${{ inputs.shard }}
         env:
           CI: true
           PLAYWRIGHT_ELECTRON_FULL: "1"

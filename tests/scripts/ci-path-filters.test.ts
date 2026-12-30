@@ -152,10 +152,11 @@ describe("CI path-filter parity", () => {
   });
 });
 
+const commands = (workflow: string, job: string) =>
+  workflowJob(workflow, job).steps.flatMap((step) => (step.run ? [step.run] : []));
+
 describe("desktop CI artifact flow", () => {
   const packaging = workflowJob("ci", "desktop-build");
-  const commands = (workflow: string, job: string) =>
-    workflowJob(workflow, job).steps.flatMap((step) => (step.run ? [step.run] : []));
 
   it("restores installed Electron binaries only from exact dependency caches", () => {
     const electron = workflowJob("ci", "electron-e2e");
@@ -197,7 +198,9 @@ describe("desktop CI artifact flow", () => {
     expect(pkg.scripts["dist:desktop"]).toBe("node scripts/dist-desktop.mjs --build");
     const steps = commands("ci", "desktop-build");
     expect(steps.indexOf("npm run check:bundle")).toBeGreaterThan(steps.indexOf("npm run build:desktop"));
-    expect(steps.indexOf("npm run check:bundle")).toBeLessThan(steps.indexOf("node scripts/dist-desktop.mjs"));
+    expect(steps.indexOf("npm run check:bundle")).toBeLessThan(
+      steps.indexOf("node scripts/dist-desktop.mjs --uncompressed"),
+    );
     for (const [job, suffix] of [
       ["package", ""],
       ["package-demo", "-demo"],
@@ -287,7 +290,34 @@ describe("desktop CI artifact flow", () => {
     expect(stringify(renderer)).not.toContain("!dist/Music/");
     expect(commands("ci", "ship-gate")).toContain("npm run check:bundle");
     const steps = commands("ci", "desktop-build");
-    expect(steps.indexOf("npm run smoke:desktop")).toBeGreaterThan(steps.indexOf("node scripts/dist-desktop.mjs"));
+    expect(steps.indexOf("npm run smoke:desktop")).toBeGreaterThan(
+      steps.indexOf("node scripts/dist-desktop.mjs --uncompressed"),
+    );
+  });
+});
+
+describe("sharded and cached CI jobs", () => {
+  it("runs every unit, script and Electron shard", () => {
+    const { jobs } = readWorkflow("ci");
+    const shards = (job: string) =>
+      (jobs[job] as { strategy?: { matrix: { shard: number[] } } }).strategy!.matrix.shard;
+    for (const job of ["test", "test-scripts"]) {
+      const units = shards(job);
+      expect(units).toEqual(units.map((_, index) => index + 1));
+      expect(commands("ci", job).join("\n")).toContain(`--shard=\${{ matrix.shard }}/${units.length} `);
+    }
+    const electron = shards("electron-e2e");
+    expect(electron).toEqual(electron.map((_, index) => index + 1));
+    expect(jobs["electron-e2e"].with?.shard).toBe(`\${{ matrix.shard }}/${electron.length}`);
+  });
+
+  it("compiles the Steam binding from source for releases", () => {
+    const setup = (workflow: string, job: string) =>
+      workflowJob(workflow, job).steps.find((step) => step.uses === "./.github/actions/setup")!;
+    expect(setup("ci", "desktop-build").with?.["native-steamworks"]).toBe("cached");
+    for (const job of ["package", "package-demo"]) {
+      expect(setup("release", job).with?.["native-steamworks"]).toBe("true");
+    }
   });
 });
 

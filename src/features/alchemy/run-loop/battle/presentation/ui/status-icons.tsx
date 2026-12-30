@@ -22,6 +22,7 @@ import { renderMessage } from "../../../../shared/ui/localized-description";
 import { KeywordTag } from "../../../../shared/ui/keyword-tag";
 import { PortaledTooltip } from "../../../../shared/ui/tooltips/portaled-tooltip";
 import { TooltipBody, TooltipHeader } from "../../../../shared/ui/tooltips/tooltip-panel";
+import { ReactionHints } from "./reaction-hints";
 import { useHoverVisible } from "../../../../shared/ui/use-hover-visible";
 
 const STATUS_ICON_CLASS = "h-[calc(1.8225*var(--content-rem,1rem))] w-[calc(1.8225*var(--content-rem,1rem))]";
@@ -69,12 +70,14 @@ function StatusTooltip({
   hideValue,
   valueColorClass,
   description,
+  reactions,
 }: {
   labelNode: ReactNode;
   value?: number;
   hideValue?: boolean | undefined;
   valueColorClass?: string;
   description: ReactNode;
+  reactions?: StatusChip["reactions"];
 }) {
   useGameTranslation();
   return (
@@ -95,6 +98,7 @@ function StatusTooltip({
       <TooltipBody>
         <p>{description}</p>
       </TooltipBody>
+      {reactions ? <ReactionHints reactions={reactions} /> : null}
     </>
   );
 }
@@ -158,6 +162,7 @@ export function StatusIcon({ chip }: { chip: StatusChip }) {
           hideValue={hideValue}
           valueColorClass={definition.colorClass}
           description={description}
+          reactions={chip.reactions}
         />
       }
       plasmaColorPair={plasmaColorPair}

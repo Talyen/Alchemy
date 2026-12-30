@@ -423,8 +423,9 @@ Dev builds also accept `?wipeLocalSave=1` (exact value) to clear local candidate
 ### Reaction finishers
 
 Current-format battle hydration normalizes reaction fields through the battle
-owner. Missing natural tick preparation and reaction debuffs default to zero;
-old Thunderclap preparation becomes Rupture preparation, and old Wildfire earned
-and unmatched Burn tick credit becomes natural Burn preparation. Existing spent
+owner. Missing Poison tick damage and reaction debuffs default to zero, and
+old Thunderclap preparation becomes Rupture preparation. Burn and Bleed tick
+credit, including old Wildfire credit, is dropped because setup now reads current
+stacks. Control bonuses already stored in a battle keep their saved value. Existing spent
 Freeze opportunities remain spent. Bloodboil and delayed Consecration marks no
 longer resolve. No run, card, talent, equipment, or encounter identifier changes.

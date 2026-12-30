@@ -61,31 +61,36 @@ describe("approved Trinket effects", () => {
     expect(advanceToPlayerTurn(scheduled).playerStatuses.armor).toBe(2);
   });
 
-  it("ticks Burn when Freeze succeeds and preserves decay and natural preparation", () => {
+  it("ticks Burn when Freeze succeeds and preserves decay and leaves too little Burn for Frostfire alone", () => {
     const trinkets = ["quench-tongs"];
-    const warmed = play("frostbolt", trinkets, { enemyStatuses: { burn: 4 } });
+    const enemyMaxHealth = 200;
+    const warmed = play("frostbolt", trinkets, { enemyMaxHealth, enemyStatuses: { burn: 4 } });
     expectBattleState(warmed, { enemyCC: { freezeSkipTurns: 0 }, enemyStatuses: { burn: 4 } });
-    const frozen = play("frostbolt", trinkets, { enemyStatuses: { burn: 4, freeze: 50 } });
-    const withoutTongs = play("frostbolt", [], { enemyStatuses: { burn: 4, freeze: 50 } });
+    const frozen = play("frostbolt", trinkets, { enemyMaxHealth, enemyStatuses: { burn: 4, freeze: 50 } });
+    const withoutTongs = play("frostbolt", [], { enemyMaxHealth, enemyStatuses: { burn: 4, freeze: 50 } });
     expect(frozen.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
     expect(frozen.enemyStatuses.burn).toBe(2);
     expect(frozen.enemyHealth).toBe(withoutTongs.enemyHealth - 4);
-    expect(frozen.reactions.naturalBurnDamage).toBe(0);
     const nextTick = tickEnemyStatuses(frozen, []);
     expect(nextTick.enemyHealth).toBe(frozen.enemyHealth - 2);
-    expect(nextTick.reactions.naturalBurnDamage).toBe(2);
     const eternal = play("frostbolt", trinkets, {
+      enemyMaxHealth,
       enemyStatuses: { burn: 4, freeze: 50 },
       encounterBenefits: ["eternal-flame"],
     });
     expect(eternal.enemyHealth).toBe(frozen.enemyHealth);
     expect(eternal.enemyStatuses.burn).toBe(4);
-    const immune = play("frostbolt", trinkets, { enemyStatuses: { burn: 4, freeze: 50 }, enemyCC: { cooldown: 1 } });
+    const immune = play("frostbolt", trinkets, {
+      enemyMaxHealth,
+      enemyStatuses: { burn: 4, freeze: 50 },
+      enemyCC: { cooldown: 1 },
+    });
     expectBattleState(immune, { enemyCC: { freezeSkipTurns: 0 }, enemyStatuses: { burn: 4 } });
   });
 
   it("keeps Banked Ember for the first natural Burn tick after Quench Tongs", () => {
     const quenched = play("frostbolt", ["quench-tongs"], {
+      enemyMaxHealth: 200,
       enemyStatuses: { burn: 8, freeze: 50 },
       gearEffects: { firstBurnTickPreserve: 2 },
     });
@@ -104,24 +109,22 @@ describe("approved Trinket effects", () => {
       enemyMaxHealth: 100,
       enemyStatuses: { burn: 16, freeze: 100 },
       enemyMitigation: { armor: 25 },
-      reactions: { naturalBurnDamage: 16 },
     };
     const native = play("frostbolt", [], prepared);
     const equipped = play("frostbolt", ["quench-tongs"], prepared);
     expect(native.enemyMitigation.armor).toBe(0);
     expect(equipped.enemyHealth).toBe(native.enemyHealth);
-    expectBattleState(equipped, { enemyMitigation: { armor: 0 }, reactions: { naturalBurnDamage: 0 } });
+    expectBattleState(equipped, { enemyMitigation: { armor: 0 }, enemyStatuses: { burn: 0 } });
   });
 
   it("ticks Burn when multiplying Freeze without an attack", () => {
     const multiplier = makeEffectCard({ kind: "multiply-enemy-status", status: "freeze", factor: 2 });
     const prepared = {
       enemyStatuses: { burn: 5, freeze: 14 },
-      reactions: { naturalBurnDamage: 5 },
     };
     const result = play(multiplier, ["quench-tongs"], prepared);
     expect(result.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
-    expectBattleState(result, { enemyHealth: 45, enemyStatuses: { burn: 3 }, reactions: { naturalBurnDamage: 5 } });
+    expectBattleState(result, { enemyHealth: 45, enemyStatuses: { burn: 3 } });
   });
 
   it("adds Bleed after a Health cost and never pays it again on the follow-up Poison hit", () => {

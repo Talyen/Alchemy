@@ -68,7 +68,7 @@ describe("autoplay effect regressions", () => {
       encounterBenefits: ["deep-wounds"],
       enemyStatuses: { bleed: 10 },
       enemyCC: { stunSkipTurns: 1 },
-      reactions: { naturalBleedDamage: 10, ruptureDamage: 2 },
+      reactions: { ruptureDamage: 2 },
       hand: [makeDamageCard("physical", 17), card],
     });
     expect(playBattleCardResolved(state, card.id, 1).state.enemyHealth).toBe(82);

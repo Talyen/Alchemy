@@ -1,3 +1,4 @@
+import { getControlReactionBonus, getReactionSetupStacks } from "@/lib/battle/elemental-reaction-state";
 import { scoreAvailableReactions } from "@/lib/battle/reaction-score";
 import { describe, expect, it } from "vitest";
 import { playBattleCardResolved } from "@/lib/battle/card-play";
@@ -53,9 +54,13 @@ describe("reaction finishers", () => {
     expect(start.enemyMitigation.block).toBe(100);
   });
 
-  it("requires natural setup and a substantial current DoT pool, with no reverse Frostfire route", () => {
-    const burning = base({ enemyStatuses: { burn: 40, freeze: 100 } });
-    expect(reactionsAfter(burning, "freeze")).toEqual([]);
+  it("requires enough current stacks, with no reverse Frostfire route", () => {
+    expect(reactionsAfter(base({ enemyStatuses: { burn: 9, freeze: 100 } }), "freeze")).toEqual([]);
+    expect(reactionsAfter(base({ enemyStatuses: { burn: 10, freeze: 100 } }), "freeze")).toEqual(["frostfire"]);
+    expect(reactionsAfter(base({ enemyStatuses: { poison: 9, stun: 100 } }), "stun")).toEqual([]);
+    expect(reactionsAfter(base({ enemyStatuses: { poison: 10, stun: 100 } }), "stun")).toEqual(["toxicShock"]);
+    expect(reactionsAfter(base({ enemyStatuses: { poison: 15 } }), "burn")).toEqual([]);
+    expect(reactionsAfter(base({ enemyStatuses: { poison: 16 } }), "burn")).toEqual(["venomflash"]);
     expect(
       reactionsAfter(
         base({ enemyCC: { freezeSkipTurns: 1 }, reactions: { frostfireDamage: 10 }, enemyStatuses: { burn: 40 } }),
@@ -67,18 +72,36 @@ describe("reaction finishers", () => {
     ).toEqual([]);
   });
 
+  it("judges elites and bosses as ordinary enemies for setup, but pays from their full Health", () => {
+    const setup = (enemyType: "normal" | "elite" | "boss", health: number) => {
+      const state = base({ ...enemyHealth(health), currentEnemy: { enemyType } });
+      return [
+        getReactionSetupStacks(state, "frostfire"),
+        getReactionSetupStacks(state, "venomflash"),
+        getControlReactionBonus(state),
+      ];
+    };
+    expect(setup("normal", 60)).toEqual([3, 5, 8]);
+    expect(setup("elite", 90)).toEqual([3, 5, 11]);
+    expect(setup("boss", 150)).toEqual([3, 5, 19]);
+    expect(setup("normal", 1)).toEqual([1, 1, 1]);
+  });
+
+  it("control bonuses do not shrink as the enemy loses Health", () => {
+    const wounded = base({ ...enemyHealth(20, 200), enemyStatuses: { stun: 100 } });
+    expect(hit(wounded, "stun").reactions.ruptureDamage).toBe(25);
+  });
+
   it("Frostfire detonates all remaining Burn and strips all Armor without consuming Freeze", () => {
     const start = base({
       enemyStatuses: { burn: 40, freeze: 100 },
       enemyMitigation: { armor: 30 },
-      reactions: { naturalBurnDamage: 20 },
     });
     const texts: CombatTextEvent[] = [];
     const result = hit(start, "freeze", texts, 20);
     expect(reactions(texts)).toEqual(["frostfire"]);
     expectBattleState(result, { enemyStatuses: { burn: 0 }, enemyMitigation: { armor: 0 } });
     expect(result.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
-    expect(result.reactions.naturalBurnDamage).toBe(0);
   });
 
   it("Rupture detonates remaining Bleed, preserves Stun, and applies exactly half healing", () => {
@@ -86,7 +109,7 @@ describe("reaction finishers", () => {
       enemyHealth: 150,
       enemyStatuses: { bleed: 24 },
       enemyCC: { stunSkipTurns: 1 },
-      reactions: { naturalBleedDamage: 20, ruptureDamage: 10 },
+      reactions: { ruptureDamage: 10 },
     });
     const texts: CombatTextEvent[] = [];
     const result = hit(start, "bleed", texts);
@@ -101,8 +124,17 @@ describe("reaction finishers", () => {
     ).toBe(10);
   });
 
-  it("Consecration grants 25% of actual combined reaction damage as Hero Block", () => {
-    const start = base({ enemyStatuses: { bleed: 40 }, reactions: { naturalBleedDamage: 20 } });
+  it("Rupture needs no Bleed beforehand, detonates its own, and triggers once per Stun", () => {
+    const start = base({ enemyCC: { stunSkipTurns: 1 }, reactions: { ruptureDamage: 10 } });
+    const texts: CombatTextEvent[] = [];
+    const result = hit(start, "bleed", texts);
+    expect(reactions(texts)).toEqual(["rupture"]);
+    expectBattleState(result, { enemyHealth: 182, enemyStatuses: { bleed: 0 }, reactions: { ruptureDamage: 0 } });
+    expect(reactionsAfter(result, "bleed")).toEqual([]);
+  });
+
+  it("Consecration detonates any Bleed and grants Block equal to the Holy hit", () => {
+    const start = base({ enemyStatuses: { bleed: 40 } });
     const texts: CombatTextEvent[] = [];
     const result = hit(start, "holy", texts);
     const damage = texts.reduce(
@@ -112,8 +144,10 @@ describe("reaction finishers", () => {
       0,
     );
     expect(reactions(texts)).toEqual(["consecration"]);
-    expect(damage).toBe(45);
-    expectBattleState(result, { playerStatuses: { block: 11 }, enemyStatuses: { bleed: 0 } });
+    expect(damage).toBe(40);
+    expectBattleState(result, { playerStatuses: { block: 4 }, enemyStatuses: { bleed: 0 } });
+    expect(reactionsAfter(base({ enemyStatuses: { bleed: 1 } }), "holy")).toEqual(["consecration"]);
+    expect(reactionsAfter(base(), "holy")).toEqual([]);
   });
 
   it("Venomflash includes every remaining Poison/Burn tick and purges one enemy benefit", () => {
@@ -130,7 +164,7 @@ describe("reaction finishers", () => {
     const start = base({
       enemyStatuses: { poison: 24, bleed: 24 },
       enemyCC: { freezeSkipTurns: 1 },
-      reactions: { naturalPoisonDamage: 20, naturalBleedDamage: 20, shatterDamage: 10 },
+      reactions: { naturalPoisonDamage: 20, shatterDamage: 10 },
     });
     const texts: CombatTextEvent[] = [];
     const result = applyCardEffects(
@@ -144,7 +178,7 @@ describe("reaction finishers", () => {
     expect(result.reactionSpent).toBeUndefined();
     expect(result.reactions.shatterDamage).toBe(10);
     const card = makeEffectCard(cardEffect.damage("holy", 4), cardEffect.damage("physical", 4));
-    expect(scoreAvailableReactions(card, start)).toBe(29);
+    expect(scoreAvailableReactions(card, start)).toBe(28); // Bleed 24 plus Block 4.
   });
 
   it("lets a full-card repeat finish a reaction prepared by the first copy", () => {
@@ -152,7 +186,7 @@ describe("reaction finishers", () => {
       cost: 0,
       effects: [cardEffect.damage("holy", 4), cardEffect.damage("bleed", 20)],
     });
-    const once = base({ hand: [card], reactions: { naturalBleedDamage: 20 } });
+    const once = base({ hand: [card] });
     const twice = withBattleState(once, { flags: { playNextCardTwice: true } });
     expect(reactions(playBattleCardResolved(once, card.id, 0).combatTexts)).toEqual([]);
     expect(scoreAvailableReactions(card, once)).toBe(0);
@@ -160,15 +194,14 @@ describe("reaction finishers", () => {
     const repeated = playBattleCardResolved(twice, card.id, 0);
     expect(reactions(repeated.combatTexts)).toEqual(["consecration"]);
     expect(repeated.state.enemyStatuses.bleed).toBe(20);
-    expect(scoreAvailableReactions(card, twice)).toBe(25);
+    expect(scoreAvailableReactions(card, twice)).toBe(24); // Bleed 20 plus Block 4.
   });
 
-  it("scheduled ticks build Burn and Bleed preparation without releasing a reaction", () => {
+  it("scheduled Poison ticks build Venomflash damage without releasing a reaction", () => {
     const texts: CombatTextEvent[] = [];
-    const result = tickEnemyStatuses(base({ enemyStatuses: { burn: 40, bleed: 20 } }), texts);
+    const result = tickEnemyStatuses(base({ enemyStatuses: { poison: 20, burn: 40, bleed: 20 } }), texts);
     expect(reactions(texts)).toEqual([]);
-    expect(result.reactions.naturalBurnDamage).toBeGreaterThan(0);
-    expect(result.reactions.naturalBleedDamage).toBe(20);
+    expect(result.reactions.naturalPoisonDamage).toBe(20);
   });
 
   it("Toxic Shock only releases on a fresh successful Stun and consumes Poison", () => {
@@ -225,7 +258,6 @@ describe("reaction finishers", () => {
     });
     expect(legacy.reactions).toMatchObject({
       ruptureDamage: 12,
-      naturalBurnDamage: 13,
       shatterDamage: 0,
       frostfireDamage: 0,
     });

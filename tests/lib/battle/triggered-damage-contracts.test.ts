@@ -35,7 +35,8 @@ describe("triggered damage contracts", () => {
       const card = cardById[cardId]!;
       const state = regressionBattle({
         hand: [card],
-        ...enemyHealth(100),
+        // Keep Poison below Toxic Shock's setup.
+        ...enemyHealth(100, 200),
         enemyStatuses: statuses,
         talentEffects: talents,
         trinketEffects: trinket,

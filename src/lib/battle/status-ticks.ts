@@ -1,4 +1,4 @@
-import { recordNaturalReactionTick } from "./elemental-reaction-state";
+import { recordNaturalPoisonTick } from "./elemental-reaction-state";
 import { rollBattleChance } from "./chance-roll";
 import { resolveBattleSequence } from "./battle-sequence";
 import { checkHealthThresholds } from "./status-player";
@@ -53,7 +53,7 @@ export function tickEnemyPoison(state: BattleState, combatTexts: CombatTextEvent
       ? { ...state, flags: { ...state.flags, preserveEnemyPoison: false } }
       : state;
   return dealEnemyDotTick(ticked, "poison", finalDamage, nextPoison, combatTexts, (nextState, hit) => {
-    const recorded = natural ? recordNaturalReactionTick(nextState, "poison", hit.healthDamage) : nextState;
+    const recorded = natural ? recordNaturalPoisonTick(nextState, hit.healthDamage) : nextState;
     const afterRiders = applyPoisonTalentRiders(recorded, hit.healthDamage, combatTexts, resolvePoisonBleedFollowUp);
     return tryPoisonStunProc(afterRiders, finalDamage, combatTexts);
   });
@@ -68,9 +68,8 @@ function tickBleed(state: BattleState, combatTexts: CombatTextEvent[]) {
   emitDotCombatText(combatTexts, "enemy", "bleed", finalDamage, Math.min(finalDamage, state.enemyHealth));
   const nextBleed = state.gearEffects.bleedDecaysByHalf > 0 ? decayHalvedStatus(damage) : 0;
   return dealEnemyDotTick(state, "bleed", finalDamage, nextBleed, combatTexts, (nextState, hit) => {
-    const recorded = recordNaturalReactionTick(nextState, "bleed", hit.healthDamage);
     const afterLeech = payPendingBleedLeech(
-      recorded,
+      nextState,
       hit.healthDamage,
       combatTexts,
       state.gearEffects.bleedTickLeechPercent,

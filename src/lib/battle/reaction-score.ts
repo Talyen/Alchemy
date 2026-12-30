@@ -112,7 +112,7 @@ function projectHit(path: Projection, card: BattleCard, effect: DamageEffect, fr
   let score = shatter ? before.enemyMitigation.block : 0;
   if (payoff && state.enemyHealth > 0) {
     const damage = projectReactionDamage(state, payoff);
-    score += Math.min(state.enemyHealth, damage);
+    score += Math.min(state.enemyHealth, damage) + (payoff.block ?? 0);
     const enemyStatuses = { ...state.enemyStatuses };
     for (const status of REACTION_DETONATIONS[payoff.id]) enemyStatuses[status] = 0;
     state = {
@@ -138,9 +138,7 @@ function projectionKey(state: BattleState): string {
     state.reactions.shatterDamage,
     state.reactions.frostfireDamage,
     state.reactions.ruptureDamage,
-    state.reactions.naturalBurnDamage,
     state.reactions.naturalPoisonDamage,
-    state.reactions.naturalBleedDamage,
     state.reactionSpent ? "1" : "0",
   ].join(",");
   const action = state.action ? `${state.action.source},${state.action.repeatActive ? "1" : "0"}` : "-";
@@ -382,28 +380,16 @@ export function scoreProjectedPayoffs(
   manaAtStart = snapshot.mana,
   manaAfterPayment = snapshot.mana,
 ): number {
-  // Projections can add status stacks, but only natural ticks and crowd-control
-  // procs earn reaction damage. Neither occurs during this scoring projection.
-  const { reactions } = snapshot;
-  const noReactions =
-    reactions.shatterDamage === 0 &&
-    reactions.frostfireDamage === 0 &&
-    reactions.ruptureDamage === 0 &&
-    reactions.naturalBurnDamage === 0 &&
-    reactions.naturalPoisonDamage === 0 &&
-    reactions.naturalBleedDamage === 0;
-  if (include === "card" || noReactions) {
-    if (
-      include === "reactions" ||
-      !visitBattleCardEffects(
-        card.effects,
-        (effect) =>
-          effect.kind === "cleanse-player-status-to-damage" ||
-          (effect.kind === "damage" && (effect.detonateAllBleed === true || effect.detonateAllBurn === true)),
-      )
+  if (
+    include === "card" &&
+    !visitBattleCardEffects(
+      card.effects,
+      (effect) =>
+        effect.kind === "cleanse-player-status-to-damage" ||
+        (effect.kind === "damage" && (effect.detonateAllBleed === true || effect.detonateAllBurn === true)),
     )
-      return 0;
-  }
+  )
+    return 0;
   // Only hits can earn a reaction payoff; utility keeps its separate nominal score.
   if (!visitBattleCardEffects(card.effects, (effect) => isAttackEffect(effect) || effect.kind === "companion-action"))
     return 0;

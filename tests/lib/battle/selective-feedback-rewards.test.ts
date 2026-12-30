@@ -312,8 +312,8 @@ describe("saved reaction allowances", () => {
     const rearmed = applyDamageStatuses(first.state, freeze, 40, []);
     expect(rearmed.flags.hawkEyeReady).toBe(true);
     const resumedRearmed = resume(rearmed);
-    expect(resumedRearmed.reactions.shatterDamage).toBe(10);
-    expect(play(resumedRearmed, arrow).state.enemyHealth).toBe(62); // Critical Arrow 4 plus Shatter 10.
+    expect(resumedRearmed.reactions.shatterDamage).toBe(25);
+    expect(play(resumedRearmed, arrow).state.enemyHealth).toBe(47); // Critical Arrow 4 plus Shatter 25.
   });
 
   it("Verdict pays for each Holy Stun after immunity expires, including after resume", () => {

@@ -4,7 +4,7 @@ import type { CardEffectResolutionContext } from "./effect-handlers/handler-type
 import type { BattleSnapshot, BattleState, CombatTextEvent } from "./types";
 import type { DamageType } from "@/lib/game-data";
 import { REACTION_DEFINITIONS, type ReactionId } from "./reaction-definitions";
-import { getReactionBonus, isReactionDotPrepared, REACTION_DOT_KEYS } from "./elemental-reaction-state";
+import { getReactionBonus, isReactionPrepared } from "./elemental-reaction-state";
 import { getBattleOutcome } from "./battle-outcome";
 import { mergeCombatText, emitDamageText } from "./combat-text-events";
 import { damageEnemyHealth } from "./health-state";
@@ -18,6 +18,8 @@ type ReactionDamageKey = "shatterDamage" | "frostfireDamage" | "ruptureDamage";
 export interface ReactionPayoff {
   id: ReactionId;
   damage: number;
+  /** Consecration pays its hit back as Block instead of dealing bonus damage. */
+  block?: number;
 }
 const STORED_REACTION_KEYS: Partial<Record<ReactionId, ReactionDamageKey>> = {
   shatter: "shatterDamage",
@@ -66,21 +68,16 @@ export function getAttackReactionPayoff(
     damageType === "freeze" &&
     before.enemyCC.freezeSkipTurns === 0 &&
     after.enemyCC.freezeSkipTurns > 0 &&
-    isReactionDotPrepared(before, "burn") &&
+    isReactionPrepared(before, "frostfire") &&
     after.reactions.frostfireDamage > 0
   )
     return { id: "frostfire", damage: after.reactions.frostfireDamage };
   if (healthDamage <= 0) return;
-  if (
-    damageType === "bleed" &&
-    before.enemyCC.stunSkipTurns > 0 &&
-    before.reactions.ruptureDamage > 0 &&
-    isReactionDotPrepared(before, "bleed")
-  )
+  if (damageType === "bleed" && before.enemyCC.stunSkipTurns > 0 && before.reactions.ruptureDamage > 0)
     return { id: "rupture", damage: before.reactions.ruptureDamage };
-  if (damageType === "holy" && isReactionDotPrepared(before, "bleed"))
-    return { id: "consecration", damage: getReactionBonus(before.reactions.naturalBleedDamage) };
-  if (damageType === "burn" && isReactionDotPrepared(before, "poison"))
+  if (damageType === "holy" && before.enemyStatuses.bleed > 0)
+    return { id: "consecration", damage: 0, block: healthDamage };
+  if (damageType === "burn" && isReactionPrepared(before, "venomflash"))
     return { id: "venomflash", damage: getReactionBonus(before.reactions.naturalPoisonDamage) };
   return undefined;
 }
@@ -97,7 +94,7 @@ export function spendReactionPreparation(state: BattleState, id: ReactionId): Ba
   const reactions = { ...state.reactions };
   const stored = STORED_REACTION_KEYS[id];
   if (stored) reactions[stored] = 0;
-  for (const status of REACTION_DETONATIONS[id]) reactions[REACTION_DOT_KEYS[status]] = 0;
+  if (REACTION_DETONATIONS[id].includes("poison")) reactions.naturalPoisonDamage = 0;
   return { ...state, reactions, reactionSpent: true };
 }
 
@@ -114,24 +111,19 @@ function resolveElementalReactionDamage(
   payoff: ReactionPayoff,
   texts: CombatTextEvent[],
 ): BattleState {
-  if (getBattleOutcome(state) !== null || payoff.damage <= 0 || (state.reactionSpent && payoff.id !== "shatter"))
-    return state;
+  if (getBattleOutcome(state) !== null || (state.reactionSpent && payoff.id !== "shatter")) return state;
   const marked = spendReactionPreparation(state, payoff.id);
   if (payoff.id !== "shatter") announceReaction(texts, payoff.id);
   const ingredients = REACTION_DETONATIONS[payoff.id];
   const detonationTexts: CombatTextEvent[] = [];
-  let damage = 0;
-  let next = detonateEnemyStatuses(marked, ingredients, detonationTexts, "remaining-ticks", undefined, (amount) => {
-    damage = amount;
-  });
+  let next = detonateEnemyStatuses(marked, ingredients, detonationTexts, "remaining-ticks");
   for (const event of detonationTexts) {
     if (event.kind === "damage" && event.target === "enemy" && event.detonation) {
       mergeCombatText(texts, { ...event, reactionId: payoff.id, additive: false });
     } else mergeCombatText(texts, event);
   }
-  if (getBattleOutcome(next) === null) {
+  if (payoff.damage > 0 && getBattleOutcome(next) === null) {
     const hit = damageEnemyHealth(next, payoff.damage);
-    damage += hit.healthDamage;
     next = decayArmorAfterDamage(hit.state, payoff.damage, "enemy", texts);
     emitDamageText(texts, "enemy", REACTION_DEFINITIONS[payoff.id].stat, payoff.damage, {
       additive: false,
@@ -162,12 +154,7 @@ function resolveElementalReactionDamage(
       next = { ...next, reactions: { ...next.reactions, weakenNextAttack: true } };
       break;
     case "consecration":
-      if (damage > 0 && next.playerHealth > 0)
-        next = applyBlockReward(
-          next,
-          Math.max(1, Math.round(damage * REACTION_CONFIG.consecrationBlockFraction)),
-          texts,
-        );
+      if (payoff.block && next.playerHealth > 0) next = applyBlockReward(next, payoff.block, texts);
       break;
     case "venomflash":
       next = applyEnemyPurge(next, 1, texts);

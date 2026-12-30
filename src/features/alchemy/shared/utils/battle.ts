@@ -1,6 +1,11 @@
 import { text, displayText } from "@/lib/localization/runtime";
-import type { BattleSnapshot, CombatTextEvent, CcState } from "@/lib/battle";
-import { isCcControlled, isStunFreezeBuildupBlocked } from "@/lib/battle";
+import type { BattleSnapshot, CombatTextEvent, CcState, ReactionId } from "@/lib/battle";
+import {
+  getControlReactionBonus,
+  getReactionSetupStacks,
+  isCcControlled,
+  isStunFreezeBuildupBlocked,
+} from "@/lib/battle";
 import {
   DAMAGE_TYPES,
   ENEMY_STATUS_DISPLAY_ORDER,
@@ -223,6 +228,34 @@ export function getPlayerStatusChips(state: BattleSnapshot | null | undefined): 
   );
 }
 
+/** Ordered by how directly the status on screen leads to the reaction. */
+const STATUS_REACTIONS: Partial<Record<StatusChip["id"], readonly ReactionId[]>> = {
+  burn: ["frostfire"],
+  poison: ["toxicShock", "venomflash"],
+  bleed: ["consecration"],
+  freeze: ["shatter", "frostfire"],
+  stun: ["rupture", "toxicShock"],
+  frozen: ["shatter"],
+  stunned: ["rupture"],
+};
+
+function withReactionHints(state: BattleSnapshot, chip: StatusChip): StatusChip {
+  const ids = STATUS_REACTIONS[chip.id]?.filter(
+    () =>
+      (chip.id !== "frozen" || state.reactions.shatterDamage > 0) &&
+      (chip.id !== "stunned" || state.reactions.ruptureDamage > 0),
+  );
+  if (!ids?.length) return chip;
+  return {
+    ...chip,
+    reactions: ids.map((id) => ({
+      id,
+      bonus: getControlReactionBonus(state),
+      setup: id === "frostfire" || id === "toxicShock" || id === "venomflash" ? getReactionSetupStacks(state, id) : 1,
+    })),
+  };
+}
+
 export function getEnemyStatusChips(state: BattleSnapshot | null | undefined): StatusChip[] {
   if (!state) return [];
   const mitigationChips: StatusChip[] = [];
@@ -237,5 +270,7 @@ export function getEnemyStatusChips(state: BattleSnapshot | null | undefined): S
   const statusChips = buildStatusChips(ENEMY_STATUS_DISPLAY_ORDER, state.enemyStatuses, state.enemyCC);
   const pendingChips = buildPendingEnemyChips(state);
   const ccChips = [...buildActiveCcChips(state.enemyCC), ...buildCcImmunityChip(state.enemyCC)];
-  return [...mitigationChips, ...statusChips, ...pendingChips, ...ccChips];
+  return [...mitigationChips, ...statusChips, ...pendingChips, ...ccChips].map((chip) =>
+    withReactionHints(state, chip),
+  );
 }

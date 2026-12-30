@@ -183,7 +183,6 @@ function applyStunStatusRider(
     combatTexts,
     preHitHealth,
     fromHolyDamage,
-    Math.min(actualDamage, preHitHealth),
   );
 }
 
@@ -192,7 +191,6 @@ export function tryTriggerEnemyFreeze(
   state: BattleState,
   texts: CombatTextEvent[],
   preHitHealth = eligibility.enemyHealth,
-  setupHealthDamage = 0,
   deferQuench = false,
 ): BattleState {
   const triggered = tryTriggerEnemyCc({
@@ -200,7 +198,6 @@ export function tryTriggerEnemyFreeze(
     eligibility,
     stat: "freeze",
     preHitHealth,
-    setupHealthDamage,
     combatTexts: texts,
   });
   if (!triggered) return state;
@@ -250,14 +247,7 @@ function applyFreezeStatusRider(
       skipFightPacing: true,
     });
   }
-  return tryTriggerEnemyFreeze(
-    eligibility,
-    nextState,
-    combatTexts,
-    preHitHealth,
-    Math.min(actualDamage, preHitHealth),
-    deferQuench,
-  );
+  return tryTriggerEnemyFreeze(eligibility, nextState, combatTexts, preHitHealth, deferQuench);
 }
 
 function applyPhysicalStatusRider(

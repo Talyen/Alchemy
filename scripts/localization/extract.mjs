@@ -360,6 +360,8 @@ export async function extractMessages() {
         addDescription(message, "Gear affix description");
       }
     }
+    const { REACTION_RULES } = await server.ssrLoadModule("/src/lib/battle/reaction-rules.ts");
+    for (const rule of Object.values(REACTION_RULES)) addDescription(rule, "Enemy status tooltip: reaction rule");
     // Explicitly enumerate presentation templates rather than discovering text
     // from playthroughs; changed catalog entries are checked without playing.
     for (const message of Object.values(messages)) {
