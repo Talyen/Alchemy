@@ -84,8 +84,8 @@ Key workload rules:
   so music, ambience, and SFX allocate and finish normally (Chromium mutes
   speakers). The memory soak requires completed SFX to climb and fails on
   overdue cues or unreleased card/Armory transfers.
-- **CI discovery:** dispatch [nightly.yml](../.github/workflows/nightly.yml)
-  manually with `run_performance`; scheduled nightlies skip it. It rotates
+- **CI discovery:** Sunday's [nightly.yml](../.github/workflows/nightly.yml)
+  run includes it; dispatch with `run_performance` to run it sooner. It rotates
   modes/heroes and retains seeds and replays. Its Xvfb display validates
   journeys, not desktop GPU FPS.
 

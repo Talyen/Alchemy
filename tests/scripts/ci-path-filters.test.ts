@@ -291,6 +291,17 @@ describe("desktop CI artifact flow", () => {
   });
 });
 
+describe("weekly deep checks", () => {
+  it.each(["performance-discovery", "deadcode-entry-exports", "mutation-scope", "mutation"])(
+    "runs %s on a schedule the workflow actually declares",
+    (job) => {
+      const { on, jobs } = readWorkflow("nightly");
+      const cron = /github\.event\.schedule == '([^']+)'/u.exec(jobs[job].if ?? "")?.[1];
+      expect(on.schedule?.map((entry) => entry.cron)).toContain(cron);
+    },
+  );
+});
+
 describe("build failure visibility", () => {
   it("retains nightly performance diagnostics with a valid fixed retention period", () => {
     const upload = workflowJob("nightly", "performance-discovery").steps.find(

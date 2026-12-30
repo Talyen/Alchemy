@@ -23,6 +23,7 @@ interface Job {
 }
 interface Workflow {
   on: {
+    schedule?: { cron: string }[];
     workflow_call?: { inputs?: Record<string, { default?: unknown }>; outputs?: Record<string, { value: string }> };
   };
   jobs: Record<string, Job>;

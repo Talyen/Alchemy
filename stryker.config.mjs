@@ -6,9 +6,9 @@
  * src/lib/battle yields ~8.5k mutants, which cannot complete inside the
  * job cap; the vitest runner keeps per-mutant cost proportional via
  * per-test coverage selection instead of re-running the whole battle suite
- * for every mutant. Dispatching the nightly workflow with run_mutation runs one job per target using this list, so each
- * target must independently meet the break threshold. Expand the scope only
- * with throughput to stay inside the job timeout.
+ * for every mutant. Sunday's nightly (or a dispatch with run_mutation) runs one
+ * job per target using this list, so each target must independently meet the
+ * break threshold. Expand the scope only with throughput to stay inside the job timeout.
  */
 /** @type {import("@stryker-mutator/core").PartialStrykerOptions} */
 export default {

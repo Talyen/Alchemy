@@ -2,7 +2,10 @@ name: Nightly Production E2E
 
 on:
   schedule:
-    - cron: "0 6 * * *"
+    - cron: "0 6 * * 1-6"
+    # Sunday adds mutation, performance discovery and entry-export checks.
+    # Their job conditions compare against this exact string.
+    - cron: "0 6 * * 0"
   workflow_dispatch:
     inputs:
       discovery_cycle:
@@ -67,7 +70,7 @@ jobs:
   performance-discovery:
     name: Seeded desktop performance discovery (${{ matrix.slot }})
     needs: prepare
-    if: github.event_name == 'workflow_dispatch' && inputs.run_performance == true
+    if: github.event.schedule == '0 6 * * 0' || inputs.run_performance == true
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -176,7 +179,7 @@ jobs:
 
   deadcode-entry-exports:
     name: Knip entry exports
-    if: github.event_name == 'workflow_dispatch' && inputs.run_deadcode == true
+    if: github.event.schedule == '0 6 * * 0' || inputs.run_deadcode == true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -235,7 +238,7 @@ jobs:
 
   mutation-scope:
     name: Determine battle mutation scope
-    if: github.event_name == 'workflow_dispatch' && inputs.run_mutation == true
+    if: github.event.schedule == '0 6 * * 0' || inputs.run_mutation == true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -253,9 +256,9 @@ jobs:
   mutation:
     name: Battle mutation (${{ matrix.target }})
     needs: mutation-scope
-    if: github.event_name == 'workflow_dispatch' && inputs.run_mutation == true
+    if: github.event.schedule == '0 6 * * 0' || inputs.run_mutation == true
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:

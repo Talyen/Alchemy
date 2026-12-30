@@ -261,7 +261,8 @@ Install hooks with `npm run prepare` (`lefthook`):
   `tests/scripts/`, a web build + preview smoke, and critical browser journeys.
   Script tests, representative localization, demo acceptance, desktop packaging,
   Electron tests, and asset integrity are path-gated. Nightly runs all locales
-  and the full browser and Electron suites. Release runs all locales, the full
+  and the full browser and Electron suites; Sunday's run adds battle mutation,
+  performance discovery, and entry-export dead code. Release runs all locales, the full
   browser and demo suites, and packaged Windows checks, but not the full Electron
   suite.
 - **CI checkout & caching:** static/unit jobs use 1-commit checkouts (history
