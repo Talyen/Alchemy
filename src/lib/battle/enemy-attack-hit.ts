@@ -67,7 +67,7 @@ function applyDodgeDefensiveReactions(
     (eligibility.playerHealth < eligibility.playerMaxHealth / HALF_DIVISOR ? state.gearEffects.healOnDodge : 0) +
     state.talentEffects.healOnDodge;
   if (healing > 0) nextState = applyHealingWithCombatText(nextState, healing, combatTexts);
-  return applyDodgeTalentStatuses(nextState, combatTexts);
+  return applyDodgeTalentStatuses(nextState, combatTexts, eligibility);
 }
 
 function applyDodgeCounterAttacks(

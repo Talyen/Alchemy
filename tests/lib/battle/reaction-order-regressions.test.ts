@@ -11,6 +11,7 @@ import { playBattleCardResolved } from "@/lib/battle/card-play";
 import { processCompanionTurnStart } from "@/lib/battle/companion";
 import { advanceToPlayerTurn } from "@/lib/battle/player-turn-transition";
 import { processEnemyDamageEffect } from "@/lib/battle/enemy-attack-damage";
+import { resolveEnemyAttackHit } from "@/lib/battle/enemy-attack-hit";
 import { createBattleStartState } from "@/lib/battle/battle-setup";
 import { getBattleCompanionDamageModifiers } from "@/lib/battle/companion-scaling";
 import { setEnemyStatus } from "@/lib/battle/status-state";
@@ -22,6 +23,32 @@ import { expectCombatText, expectBattleState } from "../../helpers/battle-assert
 import { makeDamageCard, makeEffectCard } from "../../fixtures/cards";
 
 describe("card and turn reaction ordering", () => {
+  it("Smoke Screen ignores Burn applied by an earlier reaction to the same Dodge", () => {
+    const enemy = Object.values(enemyById).find((entry) => entry.traits.some(({ id }) => id === "cinder-skin"))!;
+    const dodge = (burnOnDodgeBurning: number, burn: number) => {
+      const result = resolveEnemyAttackHit(
+        battle({
+          enemyHealth: 100,
+          enemyMaxHealth: 100,
+          ...playerHealth(1, 40),
+          currentEnemy: { ...enemy, traits: enemy.traits.filter(({ id }) => id === "cinder-skin") },
+          playerStatuses: { block: 1 },
+          enemyStatuses: { burn },
+          flags: { dodgeNextAttack: true },
+          gearEffects: { dodgeSpendsPreservedBlock: 1, burnOnDeathsDoorEntry: 4 },
+          talentEffects: { burnOnDodgeBurning },
+        }),
+        { kind: "damage", damageType: "physical", amount: 5 },
+        [],
+        { canDodge: true },
+      );
+      expect(result.dodged).toBe(true);
+      return result.state.enemyHealth;
+    };
+    expect(dodge(2, 0)).toBe(dodge(0, 0));
+    expect(dodge(2, 1)).toBeLessThan(dodge(0, 1));
+  });
+
   it("the Mask preserves a reserved critical hit and stops regeneration after its kill", () => {
     const initial = battle({
       enemyHealth: 1,

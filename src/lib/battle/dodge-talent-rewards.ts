@@ -13,7 +13,12 @@ import { emitNoticeText, emitDamageText } from "./combat-text-events";
 const CC_STATUSES = ["stun", "freeze"] as const;
 const DAMAGE_OVER_TIME_STATUSES = ["burn", "poison", "bleed"] as const;
 
-export function applyDodgeTalentStatuses(state: BattleState, combatTexts: CombatTextEvent[]): BattleState {
+/** `eligibility` is the state before the Dodge, so earlier rewards cannot enable later conditional ones. */
+export function applyDodgeTalentStatuses(
+  state: BattleState,
+  combatTexts: CombatTextEvent[],
+  eligibility: BattleState = state,
+): BattleState {
   let nextState = state;
   if (state.talentEffects.drawOnDodge > 0) {
     nextState = applyDrawResult(nextState, drawFromState(nextState, state.talentEffects.drawOnDodge), combatTexts);
@@ -24,7 +29,7 @@ export function applyDodgeTalentStatuses(state: BattleState, combatTexts: Combat
   if (state.talentEffects.thornsOnDodge > 0) {
     nextState = addPlayerStatusWithCombatText(nextState, "thorns", state.talentEffects.thornsOnDodge, combatTexts);
   }
-  if (state.talentEffects.burnOnDodgeBurning > 0 && state.enemyStatuses.burn > 0) {
+  if (state.talentEffects.burnOnDodgeBurning > 0 && eligibility.enemyStatuses.burn > 0) {
     nextState = resolveFollowUpHit(
       nextState,
       { source: "talent-fixed", damageType: "burn", amount: state.talentEffects.burnOnDodgeBurning },
