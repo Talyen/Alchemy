@@ -296,7 +296,8 @@ main and merges it into the clean task, releases the shared lock to verify the
 combined result, then reacquires it to revalidate both branches, commits and clean
 status before fast-forwarding main. If main advanced, it merges and checks again.
 Unfinished Git operations, including bisects, block advancement. Failures preserve
-work. Locks are OS-owned loopback listeners; waits are cancellable and never
+work. Locks are OS-owned loopback listeners; waits are cancellable, stop after the
+[local wait limit](./VERIFICATION.md#local-test-lane-local-test-lanemjs) and never
 reclaim another owner. Test waits never hold the shared integration lock.
 Resolve understood conflicts in the task and retry. Never update main manually.
 Integration automatically finishes its own checkout after advancing main; review
@@ -322,9 +323,11 @@ unregistration fails. `CODEX_WORKTREE_ARCHIVE_ROOT` overrides that external stag
 root; cross-filesystem moves fail without deleting the source. `recovery.json`
 records the original checkout, branch and commit. Evidence stays in the original
 workspace's reported bundle; its `integration.json` lists preserved paths.
-Disposable roots are `node_modules/`, `dist/`, `dist-demo/`, `dist-desktop/`,
-`release-desktop/`, `coverage/`, `test-results/`, `playwright-report/`, `.vite/`,
-and `.worktrees/`; move irreplaceable files from them into `reports/` before finish.
+Finishing deletes these without preserving them: `node_modules/` at any depth,
+`.cache/`, `dist/`, `dist-demo/`, `dist-desktop/`, `release-desktop/`,
+`release-desktop-demo/`, `coverage/`, `test-results/`, `playwright-report/`,
+`.vite/`, `.worktrees/` and `reports/boss-lyrics/venv/`. Move irreplaceable files
+from them elsewhere under `reports/` before finish.
 
 The legacy `remove` command retains its explicit removal semantics; prefer
 `finish` for completed tasks. Never force-remove unfinished work or delete unmerged branches you did not create (`integrate` and `finish` retain `agent/<slug>` by default; once merged, deleting a temporary branch you created is allowed under [Shipping](../AGENTS.md#shipping)). `scripts/bin/git` routes destructive Git operations through

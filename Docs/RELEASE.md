@@ -120,6 +120,14 @@ relative paths to nonempty files inside that renderer directory; web builds must
 be rebuilt with `npm run build:desktop`. The ASAR verifier repeats these resource
 checks against the packaged files.
 
+## Private Windows playtest
+
+For a build that only one tester can open, dispatch the
+[Windows private playtest](../.github/workflows/demo-test-package.yml) workflow with
+the edition, its Steam IDs and the tester's OpenPGP public key. It packages, runs
+the startup check and dry-runs the Steam upload, then keeps only the encrypted
+package. It never submits a build. Crash reporting is available from `main` only.
+
 ## Failed release and rollback
 
 `npm run release` pushes `main` and the release tag atomically before watching

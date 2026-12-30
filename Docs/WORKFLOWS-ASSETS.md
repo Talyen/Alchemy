@@ -20,7 +20,9 @@ Choose the asset's owning selection and preparation command:
 
 Paths in the runtime-registration column are under `src/`. Run `npm run assets`
 (`node scripts/assets.mjs --prepare`) for complete preparation. It optimizes media,
-synchronizes the general art barrel and stamps build-version metadata. The
+synchronizes the general art barrel and stamps build-version metadata. App icons
+are separate: `assets:check` validates them, but only `npm run generate:icons`
+regenerates them. The
 [script map](../scripts/README.md#assets) locates implementation modules.
 
 ## Repository sources and CI
