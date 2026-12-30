@@ -96,6 +96,12 @@ These Uniques use their bases’ Astral portraits.
 | Paid in Full      | A positive Gold theft while the enemy lives grants Mana using the ordinary restoration and cap.                                                                                                                                                           |
 | Wingbeat          | Each damaging Companion action earns a separate Nature hit from its direct Health damage total. Resolve this as a derived hit so bonuses and Companion rewards from the original attack do not replay.                                                    |
 
+## Open balance checks
+
+Two signatures raised late-run wins in simulation and still need human play before
+their magnitudes are settled: Last Word in dedicated Archery decks, and Hushweave's
+repeated Dodge rewards in Consume decks.
+
 ## Verification ownership
 
 [Catalog tests](../tests/lib/gear/unique-catalog.test.ts) protect canonical rolls,
