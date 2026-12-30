@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
+import { PRIVATE_DATA_COLLECTION, resolveDataCollection } from "../fixtures/sentry-data-collection";
 
 const require = createRequire(import.meta.url);
 interface MainSentryModule {
@@ -29,12 +30,12 @@ describe("desktop crash reporting", () => {
     ).toBe(true);
     const options = init.mock.calls[0]?.[0] as {
       autoSessionTracking: boolean;
-      sendDefaultPii: boolean;
+      dataCollection: Record<string, unknown>;
       tracesSampleRate: number;
       beforeBreadcrumb: (breadcrumb: { category: string; message?: string }) => unknown;
     };
     expect(options.autoSessionTracking).toBe(false);
-    expect(options.sendDefaultPii).toBe(false);
+    expect(resolveDataCollection(options)).toMatchObject(PRIVATE_DATA_COLLECTION);
     expect(options.tracesSampleRate).toBe(0);
     expect(options.beforeBreadcrumb({ category: "console", message: "Private Steam name or save payload" })).toBeNull();
     const breadcrumb = { category: "navigation", message: "Battle" };

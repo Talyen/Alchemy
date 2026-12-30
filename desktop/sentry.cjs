@@ -20,7 +20,15 @@ function initializeMainSentry(app, injectedSentry, injectedMetadata) {
       dsn,
       enableLogs: false,
       release: metadata.sentryRelease || `alchemy@${app.getVersion()}`,
-      sendDefaultPii: false,
+      // PRIVACY.md promises this. Sentry collects all of it, including IP addresses, unless told not to.
+      dataCollection: {
+        userInfo: false,
+        cookies: false,
+        httpHeaders: false,
+        httpBodies: [],
+        urlQueryParams: false,
+        stackFrameVariables: false,
+      },
       beforeBreadcrumb: (breadcrumb) => (breadcrumb.category === "console" ? null : breadcrumb),
       tracesSampleRate: 0,
       initialScope: {

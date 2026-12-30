@@ -5,7 +5,8 @@ December 1, 2026 snapshot, taken before the December 26 stereo replacements. The
 effects**, each with one OGG and one matching MP3 fallback in `public/sounds/`.
 The registry now has 103. Its 48 `stereo-*` effects are **not covered below**, and
 36 effects listed below no longer ship. [Selected stereo effects](../../AUDIO.md#selected-stereo-effects)
-records the known sources of the new mixes.
+records the known sources of the new mixes. The owner confirmed the rights to use all
+current sounds, including these, on December 29, 2026.
 The fallback uses the same basename and
 source. The 16 music tracks are listed separately in the
 [canonical rights record](../../../THIRD_PARTY_NOTICES.md#music-source-links).

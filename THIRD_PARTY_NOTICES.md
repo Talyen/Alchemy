@@ -12,8 +12,9 @@ not AI-generated. AI content is prepared during development. The game does not
 generate AI content during play.
 
 On December 1, 2026, the project owner confirmed commercial-use permission for
-all current Alchemy music and sound effects. This is the owner's confirmation of
-permission for the current assets. Some effects have incomplete upstream
+all Alchemy music and sound effects then in the game. On December 29, 2026, the
+owner confirmed the rights to use all current sounds, including the 48 stereo
+effects added on December 26. This is the owner's confirmation of permission. Some effects have incomplete upstream
 source, license-document or attribution records. The
 [shipped sound-effect inventory](./Docs/design/audio-review/shipped-sound-inventory.md)
 records the evidence that is available.
@@ -50,7 +51,7 @@ Honor any attribution conditions attached to the source.
 | Noto Sans SC (`public/fonts/noto-sans-sc.ttf`)       | [Noto Sans SC authors](https://github.com/google/fonts/tree/main/ofl/notosanssc)        | SIL Open Font License 1.1; catalog subset of variable font   | Preserve license notice                                             | [Local license copy](./public/licenses/noto-sans-sc-ofl.txt)                                           |
 | Noto Sans (`public/fonts/noto-sans.ttf`)             | [Noto Sans authors](https://github.com/google/fonts/tree/main/ofl/notosans)             | SIL Open Font License 1.1; catalog subset of variable font   | Preserve license notice                                             | [Local license copy](./public/licenses/noto-sans-ofl.txt)                                              |
 | Noto Sans JP (`public/fonts/noto-sans-jp.ttf`)       | Adobe; see local copyright notice                                                       | SIL Open Font License 1.1; catalog subset of variable font   | Preserve license notice                                             | [Local license copy](./public/licenses/noto-sans-jp-ofl.txt)                                           |
-| Registered and curated game sound effects            | [Shipped sound-effect inventory](./Docs/design/audio-review/shipped-sound-inventory.md) | Commercial use confirmed by the owner on December 1, 2026    | Follow applicable source terms. Some source records are incomplete. | [Sound approval ledger](./Docs/design/audio-review/approved-choices.json) and owner confirmation above |
+| Registered and curated game sound effects            | [Shipped sound-effect inventory](./Docs/design/audio-review/shipped-sound-inventory.md) | Use rights confirmed by the owner on December 1 and 29, 2026 | Follow applicable source terms. Some source records are incomplete. | [Sound approval ledger](./Docs/design/audio-review/approved-choices.json) and owner confirmation above |
 | Registered game music                                | [Track links below](#music-source-links)                                                | Commercial use confirmed at creation and on December 1, 2026 | No third-party source attribution identified                        | Owner confirmation above; source registry and embedded metadata where present                          |
 
 Files whose provenance is not represented above are not cleared for public

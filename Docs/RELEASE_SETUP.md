@@ -29,13 +29,13 @@ electron-builder assembles the application. All packages also exclude source map
 The packaging verifier inspects `app.asar` for maps and CI credentials.
 Reporting failures and offline play never block startup, saves, gameplay, or quit.
 
-**Open privacy gap.** The installed Sentry Electron 8 ignores the `sendDefaultPii: false`
-that `desktop/sentry.cjs` and `src/lib/crash-reporting.ts` still pass. It reads
-`dataCollection` instead, whose defaults collect user information, including inferred
-IP addresses. Do not ship a public build with reporting enabled until both processes
-set `dataCollection` explicitly, matching [PRIVACY.md](../PRIVACY.md#crash-reporting).
-Follow the [upstream migration guide](https://github.com/getsentry/sentry-electron/blob/8.0.0/MIGRATION.md#upgrading-from-7x-to-8x),
-then verify a packaged test event and source-map symbolication and remove this notice.
+Both `desktop/sentry.cjs` and `src/lib/crash-reporting.ts` set Sentry's `dataCollection`
+explicitly, because its defaults collect user information, IP addresses, headers,
+request bodies and stack variables. Keep the two in step with [PRIVACY.md](../PRIVACY.md#crash-reporting).
+Tests resolve these options through the installed SDK, so an ignored or renamed setting
+fails. After a Sentry upgrade, also check a packaged test event for collected data and
+source-map symbolication. In the Sentry project, enable **Prevent Storing of IP Addresses**
+as a second safeguard.
 
 Build version stamping (`src/lib/validation/metadata.generated.ts` via `npm run sync:version`) runs in the release pipeline; art authoring sources stay in [WORKFLOWS-ASSETS](./WORKFLOWS-ASSETS.md).
 

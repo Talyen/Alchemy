@@ -11,6 +11,7 @@ vi.mock("@sentry/electron/renderer", () => sentryMocks);
 
 import { initializeRendererCrashReporting } from "@/lib/crash-reporting";
 import { logError, resetErrorSinksForTests } from "@/lib/error-logger";
+import { PRIVATE_DATA_COLLECTION, resolveDataCollection } from "../fixtures/sentry-data-collection";
 
 interface WindowWithDesktop {
   alchemyDesktop?: { crashReportingEnabled?: boolean };
@@ -45,6 +46,7 @@ describe("initializeRendererCrashReporting", () => {
     expect(initializeRendererCrashReporting()).toBe(true);
     expect(sentryMocks.init).toHaveBeenCalledOnce();
     const options = sentryMocks.init.mock.calls[0]![0];
+    expect(resolveDataCollection(options)).toMatchObject(PRIVATE_DATA_COLLECTION);
     expect(options.beforeBreadcrumb({ category: "console", message: "Private Steam name or save payload" })).toBeNull();
     const breadcrumb = { category: "navigation", message: "Battle" };
     expect(options.beforeBreadcrumb(breadcrumb)).toBe(breadcrumb);
