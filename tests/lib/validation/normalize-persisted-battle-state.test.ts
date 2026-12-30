@@ -3,7 +3,7 @@ import { battleSnapshot, defaultBattleState } from "@/lib/battle";
 import { endPlayerTurn } from "@/lib/battle/enemy-turn";
 import { computeCardDamageToEnemy } from "@/lib/battle/damage-calc";
 import { cardById, enemyById } from "@/lib/game-data";
-import { MANABURN_DAMAGE_PERCENT, MAX_HAND_SIZE, MIN_MAX_MANA_FLOOR } from "@/lib/game-constants";
+import { MAX_HAND_SIZE, MIN_MAX_MANA_FLOOR } from "@/lib/game-constants";
 import { normalizePersistedBattleState } from "@/lib/validation";
 
 describe("normalizePersistedBattleState", () => {
@@ -237,8 +237,8 @@ describe("normalizePersistedBattleState", () => {
       talentEffects: {
         ...defaults.talentEffects,
         holyReflectionBlockLostPercent: 30,
-        burnDamagePerMana: MANABURN_DAMAGE_PERCENT,
-        burnDamagePerManaCrystal: MANABURN_DAMAGE_PERCENT,
+        burnDamagePerMana: 25,
+        burnDamagePerManaCrystal: 25,
         holyOnAttackBlocked: 6,
         archeryHolyDamageVsFrozen: 2,
         blockOnConsume: 4,
@@ -274,7 +274,7 @@ describe("normalizePersistedBattleState", () => {
     expect(normalized.talentEffects).toEqual({
       ...defaults.talentEffects,
       holyReflectionBlockLostPercent: 30,
-      burnDamagePerMana: MANABURN_DAMAGE_PERCENT,
+      burnDamagePerMana: 25,
       cardHealMultipliers: { apple: 1, bread: 1 },
     });
     expect(normalized.talentEffects).not.toHaveProperty("burnDamagePerManaCrystal");

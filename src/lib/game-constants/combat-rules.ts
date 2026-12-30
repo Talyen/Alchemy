@@ -42,7 +42,6 @@ export const HALF_DIVISOR = 2;
 
 export const LEECH_HEAL_FRACTION = 0.5;
 
-export const MANABURN_DAMAGE_PERCENT = 20;
 export const BLACKFLETCH_EXECUTE_HEALTH_PERCENT = 30;
 
 export const MIN_DAMAGE_MULTIPLIER = 0.1;

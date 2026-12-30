@@ -76,7 +76,8 @@ Key execution rules:
   and drain them with `expect(runtimeErrors.splice(0)).toEqual([...])`.
 - **Failure digests:** `autoDiagnostic` writes a bounded failure digest
   (accessibility snapshot or HTML fallback, navigation timing, and pending/
-  failed requests) to `test-results/failures/<run-id>/index.json`.
+  failed requests) to `test-results/failures/<run-id>/<diagnostic-id>.md` and
+  lists it in that directory's `index.json`.
 
 ## Choosing browser coverage
 
