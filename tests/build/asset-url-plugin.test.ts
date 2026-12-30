@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
 import * as art from "@/lib/game-data/assets.generated";
-import { inlineAssetUrls } from "./asset-url-plugin";
+import { inlineAssetUrls } from "../helpers/asset-url-plugin";
 
 const root = path.resolve(import.meta.dirname, "../..");
 

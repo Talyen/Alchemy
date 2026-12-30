@@ -218,7 +218,7 @@ it.each([
 
 it("skips compression only for package checks, never for releases", () => {
   const root = packagingFixture("full");
-  const builderConfig = path.join(root, "steam/build/electron-full.json");
+  const builderConfig = join(root, "steam/build/electron-full.json");
   const refused = packageRenderer(root, "full", false, ["--uncompressed"], "", false, true);
   expect(refused.status).toBe(2);
   expect(refused.stderr).toContain("releases must be compressed");
