@@ -1,5 +1,6 @@
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { MATERIAL_IDS, type MaterialId } from "@/lib/homestead/types";
+import { COUNT_ROLL_MS, LOOT_COUNT_IN } from "@/lib/game-constants";
 import { cn } from "@/lib/utils";
 
 import { ResourcePill } from "./material-icons";
@@ -31,14 +32,18 @@ export function FoundResourcesRow({
   gold = 0,
   materials,
   size = "md",
+  countIn = false,
   className,
 }: {
   gold?: number;
   materials?: Partial<Record<MaterialId, number>>;
   size?: "md" | "lg";
+  /** Count each amount up from zero when the row first appears. */
+  countIn?: boolean;
   className?: string;
 }) {
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
+  const [countedIn, setCountedIn] = useState(false);
   const [rowSizes, setRowSizes] = useState<number[]>([]);
   const earnedMaterials = MATERIAL_IDS.filter((mat) => (materials?.[mat] ?? 0) > 0);
   const resources = [
@@ -82,6 +87,19 @@ export function FoundResourcesRow({
     };
   }, [container, gold, materials, size, rowSizes]);
 
+  // A later resize can replace the pills; it must not replay their arrival.
+  const countInMs =
+    LOOT_COUNT_IN.startMs +
+    resources.length * LOOT_COUNT_IN.staggerMs +
+    LOOT_COUNT_IN.dropMs +
+    COUNT_ROLL_MS +
+    LOOT_COUNT_IN.settleMs;
+  useEffect(() => {
+    if (!countIn) return;
+    const timeout = window.setTimeout(() => setCountedIn(true), countInMs);
+    return () => window.clearTimeout(timeout);
+  }, [countIn, countInMs]);
+
   if (resources.length === 0) return null;
   const sizes = rowSizes.reduce((sum, count) => sum + count, 0) === resources.length ? rowSizes : [resources.length];
 
@@ -92,7 +110,7 @@ export function FoundResourcesRow({
         const row = resources.slice(offset, offset + count);
         return (
           <div key={rowIndex} className="flex w-full flex-wrap items-center justify-center gap-3">
-            {row.map(({ resource, amount }) => (
+            {row.map(({ resource, amount }, index) => (
               <div key={resource} data-reward-resource={resource} className="w-max shrink-0">
                 <ResourcePill
                   resource={resource}
@@ -100,6 +118,11 @@ export function FoundResourcesRow({
                   showsIncreasePrefix
                   fillsAvailableWidth={false}
                   size={size}
+                  countInDelayMs={
+                    countIn && !countedIn
+                      ? LOOT_COUNT_IN.startMs + (offset + index) * LOOT_COUNT_IN.staggerMs
+                      : undefined
+                  }
                 />
               </div>
             ))}

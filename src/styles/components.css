@@ -1723,6 +1723,178 @@ html.alchemy-disable-animations .progress-trail {
   transition: none;
 }
 
+.card-burn {
+  position: fixed;
+  pointer-events: none;
+}
+
+/* Victory loot: each resource drops into its reserved place, counts up, then catches the light. */
+[data-loot] {
+  position: relative;
+  overflow: visible;
+  animation: loot-arrive 220ms ease-out var(--loot-delay) both;
+}
+
+.loot-artwork {
+  position: relative;
+  flex-shrink: 0;
+  animation: loot-drop 380ms var(--loot-delay) both;
+}
+
+.loot-glint {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 38%, rgb(255 250 235 / 90%) 50%, transparent 62%) 130% 0 / 260% 100%
+    no-repeat;
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  opacity: 0;
+}
+
+.loot-value {
+  transform-origin: left center;
+}
+
+/* Reserves the final width so neighbours hold still while an amount counts up. */
+.loot-value::after {
+  content: attr(data-final-value);
+  display: block;
+  height: 0;
+  visibility: hidden;
+}
+
+[data-loot="landed"] .loot-value {
+  animation: loot-value-land 520ms var(--ease-out-expo) both;
+}
+
+[data-loot="landed"] .loot-glint {
+  animation: loot-glint 520ms ease-in-out;
+}
+
+[data-loot="landed"]::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid currentcolor;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: loot-edge 640ms ease-out both;
+}
+
+@keyframes loot-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes loot-drop {
+  0% {
+    transform: translateY(-70%) scale(1.35);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  48% {
+    transform: translateY(0) scale(1.12, 0.86);
+    animation-timing-function: ease-out;
+  }
+  72% {
+    transform: translateY(-7%) scale(0.98, 1.04);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes loot-value-land {
+  from {
+    scale: 1.32;
+  }
+  35% {
+    color: currentcolor;
+  }
+  to {
+    scale: 1;
+    color: var(--color-foreground);
+  }
+}
+
+@keyframes loot-glint {
+  0% {
+    background-position: 130% 0;
+    opacity: 1;
+  }
+  100% {
+    background-position: -30% 0;
+    opacity: 1;
+  }
+}
+
+@keyframes loot-edge {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Duration mirrors LABYRINTH_TRAVEL_MOTION. */
+.labyrinth-hero-travel {
+  position: absolute;
+  z-index: 3;
+  translate: -50% -50%;
+  border: 3px solid var(--color-primary);
+  border-radius: var(--radius-shell-compact);
+  object-fit: cover;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.6);
+  pointer-events: none;
+  animation: labyrinth-hero-travel 340ms cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+
+@keyframes labyrinth-hero-travel {
+  45% {
+    scale: 1.1;
+  }
+  to {
+    transform: translate(var(--travel-x), var(--travel-y));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-loot],
+  .loot-artwork,
+  [data-loot="landed"] .loot-glint,
+  [data-loot="landed"] .loot-value,
+  [data-loot="landed"]::after {
+    animation: none;
+  }
+
+  .loot-value {
+    color: var(--color-foreground);
+  }
+
+  [data-loot]::after {
+    display: none;
+  }
+}
+
+html.alchemy-disable-animations [data-loot],
+html.alchemy-disable-animations .loot-artwork,
+html.alchemy-disable-animations [data-loot="landed"] .loot-glint,
+html.alchemy-disable-animations [data-loot="landed"] .loot-value,
+html.alchemy-disable-animations [data-loot="landed"]::after {
+  animation: none;
+}
+
+html.alchemy-disable-animations .loot-value {
+  color: var(--color-foreground);
+}
+
+html.alchemy-disable-animations [data-loot]::after {
+  display: none;
+}
+
 /* Selection owns its one sweep; an in-progress hover shimmer must not double it. */
 .reward-choice-selected .card-shimmer-sweep {
   animation: none;

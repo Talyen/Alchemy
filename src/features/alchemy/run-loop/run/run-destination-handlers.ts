@@ -5,7 +5,7 @@ import { ROUTE_SCREENS, type Screen } from "@/lib/routing";
 import type { RunRoomEntered } from "./room-entry-commands";
 
 export interface RoomPresentation {
-  navigateTo: (screen: Screen) => void;
+  navigateTo: (screen: Screen, prepareNavigation?: () => void, delayMs?: number) => void;
   presentBattleStart: (result: BattleStarted) => void;
 }
 
@@ -13,10 +13,12 @@ export function presentRunRoomEntry(
   entry: RunRoomEntered,
   presentation: RoomPresentation,
   gameSession: GameSession,
+  delayMs?: number,
 ): void {
   // Opening Companion actions can settle the battle immediately. Their outcome
   // navigation must supersede this initial display request, including headless play.
-  presentation.navigateTo(entry.screen);
+  if (delayMs === undefined) presentation.navigateTo(entry.screen);
+  else presentation.navigateTo(entry.screen, undefined, delayMs);
   if (entry.battle) presentation.presentBattleStart(entry.battle);
   else if (entry.screen === ROUTE_SCREENS.MYSTERY) sessionFeedback(gameSession).playUISound("musicBoxMystery");
 }

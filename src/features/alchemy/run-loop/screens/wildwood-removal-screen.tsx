@@ -7,7 +7,7 @@ import { TitledScreenShell } from "../../shared/ui/layout-components";
 
 interface Props {
   runDeck: BattleCard[];
-  onRemove: (index: number) => void;
+  onRemove: (index: number) => boolean;
   onSkip: () => void;
 }
 

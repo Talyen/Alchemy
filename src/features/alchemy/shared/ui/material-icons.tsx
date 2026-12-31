@@ -1,6 +1,9 @@
 import { useGameTranslation } from "@/components/use-game-translation";
 
 import { cn, formatLargeAmount } from "@/lib/utils";
+import type { CSSProperties } from "react";
+import { LOOT_COUNT_IN } from "@/lib/game-constants";
+import { useRollingNumber } from "./use-rolling-number";
 import { materialLabels, type MaterialId } from "@/lib/homestead/types";
 import {
   resourceGems,
@@ -104,6 +107,7 @@ export function ResourcePill({
   showsIncreasePrefix = false,
   fillsAvailableWidth = true,
   size = "md",
+  countInDelayMs,
   className,
 }: {
   resource: HomesteadResource;
@@ -112,16 +116,25 @@ export function ResourcePill({
   showsIncreasePrefix?: boolean | undefined;
   fillsAvailableWidth?: boolean | undefined;
   size?: "md" | "lg" | undefined;
+  countInDelayMs?: number | undefined;
   className?: string | undefined;
 }) {
   const i18n = useGameTranslation();
+  const countsIn = countInDelayMs !== undefined;
+  const shownAmount = useRollingNumber(amount, countsIn ? countInDelayMs + LOOT_COUNT_IN.dropMs : undefined);
+  const landed = countsIn && shownAmount === amount;
   const displayTitle = title ?? RESOURCE_LABELS[resource] ?? resource;
   const formattedAmount = formatLargeAmount(amount, i18n.locale);
   const displayedValue = showsIncreasePrefix ? `+${formattedAmount}` : formattedAmount;
   const large = size === "lg";
+  const artwork = (
+    <HomesteadResourceArtwork resource={resource} size={large ? "xl" : "lg"} className="drop-shadow-sm" />
+  );
 
   return (
     <div
+      data-loot={countsIn ? (landed ? "landed" : "counting") : undefined}
+      style={countsIn ? ({ "--loot-delay": `${countInDelayMs}ms` } as CSSProperties) : undefined}
       className={cn(
         "flex min-w-0 items-center overflow-hidden rounded-xl border border-border/60 bg-card/65 shadow-sm backdrop-blur-sm transition-colors",
         large
@@ -133,10 +146,22 @@ export function ResourcePill({
               "w-auto",
               large ? "min-w-[calc(160px*var(--content-scale,1))]" : "min-w-[calc(136px*var(--content-scale,1))]",
             ),
+        countsIn && (resource === "gold" ? goldTextColor : matTextColor[resource]),
         className,
       )}
     >
-      <HomesteadResourceArtwork resource={resource} size={large ? "xl" : "lg"} className="drop-shadow-sm" />
+      {countsIn ? (
+        <span className="loot-artwork">
+          {artwork}
+          <span
+            aria-hidden="true"
+            className="loot-glint"
+            style={{ maskImage: `url("${RESOURCE_ART_MAP[resource]}")` }}
+          />
+        </span>
+      ) : (
+        artwork
+      )}
       <div className="flex min-w-0 flex-1 flex-col text-left leading-tight">
         <span
           title={i18n.displayText(displayTitle)}
@@ -149,9 +174,23 @@ export function ResourcePill({
         </span>
         <span
           title={displayedValue}
-          className={cn("truncate font-bold text-foreground tabular-nums", large ? "text-xl" : "text-lg")}
+          data-final-value={countsIn ? displayedValue : undefined}
+          className={cn(
+            "font-bold tabular-nums",
+            large ? "text-xl" : "text-lg",
+            countsIn ? "loot-value" : "truncate text-foreground",
+          )}
         >
-          {displayedValue}
+          {countsIn && !landed ? (
+            <>
+              <span className="sr-only">{displayedValue}</span>
+              <span aria-hidden="true" className={cn(shownAmount === 0 && "invisible")}>
+                {`${showsIncreasePrefix ? "+" : ""}${formatLargeAmount(shownAmount, i18n.locale)}`}
+              </span>
+            </>
+          ) : (
+            displayedValue
+          )}
         </span>
       </div>
     </div>

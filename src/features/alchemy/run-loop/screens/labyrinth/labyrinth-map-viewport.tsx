@@ -1,8 +1,9 @@
 import { useGameTranslation } from "@/components/use-game-translation";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { LabyrinthMap, LabyrinthNode } from "@/lib/content-systems/types";
 import { usePlasmaInteraction } from "@/features/alchemy/shared/ui/use-plasma-source";
+import { useReducedMotionPreference } from "@/components/ui/use-reduced-motion-preference";
 import { layoutFloorNodes } from "./labyrinth-map-layout";
 import { LabyrinthNodeSeal } from "./labyrinth-node-seal";
 import { labyrinthFloorVisualStates } from "@/lib/content-systems/labyrinth/map-state";
@@ -12,7 +13,8 @@ interface Props {
   map: LabyrinthMap;
   heroArt: string;
   nodes: LabyrinthNode[];
-  onSelect: (id: string) => void;
+  /** Returns whether the hero is entering that room, as opposed to staying or descending. */
+  onSelect: (id: string) => boolean;
 }
 
 export function LabyrinthMapViewport({ map, heroArt, nodes, onSelect }: Props) {
@@ -21,6 +23,8 @@ export function LabyrinthMapViewport({ map, heroArt, nodes, onSelect }: Props) {
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const [focusedNodeId, setFocusedNodeId] = useState<string | null>(null);
+  const [enteringNodeId, setEnteringNodeId] = useState<string | null>(null);
+  const reducedMotion = useReducedMotionPreference();
   const nodesById = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
   const visuals = useMemo(() => labyrinthFloorVisualStates(map), [map]);
   const emphasizedId = hoveredNodeId ?? focusedNodeId;
@@ -59,6 +63,15 @@ export function LabyrinthMapViewport({ map, heroArt, nodes, onSelect }: Props) {
   }, []);
 
   const layout = useMemo(() => layoutFloorNodes(nodes, size.width, size.height), [nodes, size.width, size.height]);
+  const travelFrom = layout.positions.get(map.currentNodeId);
+  const travelTo = enteringNodeId === null ? undefined : layout.positions.get(enteringNodeId);
+  const travelling = !reducedMotion && travelFrom !== undefined && travelTo !== undefined;
+  const handleSelect = useCallback(
+    (nodeId: string) => {
+      if (onSelect(nodeId)) setEnteringNodeId(nodeId);
+    },
+    [onSelect],
+  );
   const handleHover = useCallback((nodeId: string | null) => setHoveredNodeId(nodeId), []);
   const handleFocus = useCallback((nodeId: string | null) => setFocusedNodeId(nodeId), []);
 
@@ -94,19 +107,38 @@ export function LabyrinthMapViewport({ map, heroArt, nodes, onSelect }: Props) {
                     key={node.id}
                     node={node}
                     visual={visuals.get(node.id) ?? "undiscovered"}
-                    current={node.id === map.currentNodeId}
+                    current={node.id === map.currentNodeId && !travelling}
                     heroArt={heroArt}
                     emphasized={hoveredNodeId === node.id || focusedNodeId === node.id}
                     x={point.x}
                     y={point.y}
                     width={layout.metrics.width}
                     height={layout.metrics.height}
-                    onSelect={onSelect}
+                    onSelect={handleSelect}
                     onHover={handleHover}
                     onFocus={handleFocus}
                   />
                 );
               })}
+              {travelling ? (
+                <img
+                  src={heroArt}
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  className="labyrinth-hero-travel labyrinth-hero-art"
+                  style={
+                    {
+                      left: travelFrom.x,
+                      top: travelFrom.y,
+                      width: layout.metrics.width,
+                      height: layout.metrics.height,
+                      "--travel-x": `${travelTo.x - travelFrom.x}px`,
+                      "--travel-y": `${travelTo.y - travelFrom.y}px`,
+                    } as CSSProperties
+                  }
+                />
+              ) : null}
             </>
           ) : null}
         </div>

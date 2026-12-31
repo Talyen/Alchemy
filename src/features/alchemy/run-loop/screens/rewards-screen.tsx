@@ -149,9 +149,11 @@ function getRewardColorPair(reward: ResolvedRewardChoice | null) {
 function RewardsFound({
   rewardGold,
   rewardMaterials,
+  countIn,
 }: {
   rewardGold: number;
   rewardMaterials: Partial<Record<MaterialId, number>>;
+  countIn: boolean;
 }) {
   useGameTranslation();
   const hasRewards = rewardGold > 0 || MATERIAL_IDS.some((mat) => (rewardMaterials[mat] ?? 0) > 0);
@@ -164,7 +166,7 @@ function RewardsFound({
   }
   return (
     <div className="flex min-h-[calc(52px*var(--content-scale,1))] w-full min-w-0 items-center justify-center">
-      <FoundResourcesRow gold={rewardGold} materials={rewardMaterials} />
+      <FoundResourcesRow gold={rewardGold} materials={rewardMaterials} countIn={countIn} />
     </div>
   );
 }
@@ -198,15 +200,15 @@ export function RewardsScreen({
 
   const claimLocked = claimInFlight || rewardChoices.length === 0;
   const skipDisabled = claimInFlight;
+  const offerKey = `${rewardState.rewardType}:${rewardChoices.map((item) => getRewardChoiceId(item)).join("-")}`;
+  // The same loot stays listed through back-to-back rewards; it only counts in once.
+  const [firstOfferKey] = useState(offerKey);
   const showSkip = rewardState.rewardType === "card" || rewardChoices.length === 0;
 
   return (
     <TitledScreenShell title={i18n.text("ui.rewards-screen.3", "Victory")} maxWidthClass="max-w-6xl">
       <RewardPlasmaController rewardState={rewardState} />
-      <FadeSlot
-        swapKey={`${rewardState.rewardType}:${rewardChoices.map((item) => getRewardChoiceId(item)).join("-")}`}
-        className="flex flex-col"
-      >
+      <FadeSlot swapKey={offerKey} className="flex flex-col">
         <h2 className={cn("mt-3 text-center font-sans", sectionTitleClass)}>
           {i18n.text("ui.rewards-screen.4", "Choose a Reward")}
         </h2>
@@ -216,7 +218,11 @@ export function RewardsScreen({
           <div className="flex min-h-[calc(23.05*var(--content-rem,1rem))] flex-wrap items-start justify-center gap-6">
             <RewardChoiceItems rewardState={rewardState} disabled={claimLocked} onClaimReward={onClaimReward} />
           </div>
-          <RewardsFound rewardGold={rewardGold} rewardMaterials={rewardMaterials} />
+          <RewardsFound
+            rewardGold={rewardGold}
+            rewardMaterials={rewardMaterials}
+            countIn={offerKey === firstOfferKey}
+          />
         </div>
         {/* Always reserve Skip footer height; spacer keeps gear/trinket/boon
             aligned with card rewards without adding a second Skip action. */}

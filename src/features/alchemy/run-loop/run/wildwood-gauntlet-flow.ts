@@ -5,10 +5,12 @@ import { teardownRun } from "@/features/alchemy/shared/stores/commands/run-lifec
 import { readRunSession } from "@/features/alchemy/shared/stores/session/run-reads";
 import { sessionFeedback } from "@/features/alchemy/shared/stores/session/session-capabilities";
 import { canSkipWildwoodRemoval } from "@/lib/content-systems/wildwood/gauntlet";
+import { shouldReduceMotion } from "@/lib/animation/animation-prefs";
+import { CARD_BURN_MOTION } from "@/lib/game-constants";
 import { ROUTE_SCREENS, type Screen } from "@/lib/routing";
 import { chooseWildwoodDraftCard, completeWildwoodDraft, prepareWildwoodBoss } from "./wildwood-commands";
 interface WildwoodGauntletFlowOptions {
-  navigateTo: (nextScreen: Screen, prepareNavigation?: () => void) => void;
+  navigateTo: (nextScreen: Screen, prepareNavigation?: () => void, delayMs?: number) => void;
   resumeTo: (nextScreen: Screen) => void;
   presentBattleStart: BattleStartCommands["presentBattleStart"];
   clearCardHover: () => void;
@@ -21,11 +23,15 @@ export function createWildwoodGauntletFlow(
     const started = prepareWildwoodBoss(removeIndex, gameSession);
     if (!started) {
       prepareNavigation?.();
-      return;
+      return false;
     }
     clearCardHover();
-    navigateTo(ROUTE_SCREENS.BATTLE, prepareNavigation);
+    // A removed card burns away before the picker fades.
+    if (removeIndex !== undefined && !shouldReduceMotion())
+      navigateTo(ROUTE_SCREENS.BATTLE, prepareNavigation, CARD_BURN_MOTION.holdMs);
+    else navigateTo(ROUTE_SCREENS.BATTLE, prepareNavigation);
     presentBattleStart(started.battleStarted);
+    return true;
   };
   const resumeWildwoodRun = () => {
     const session = readRunSession(gameSession);

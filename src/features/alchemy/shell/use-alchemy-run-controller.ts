@@ -168,7 +168,7 @@ function useComposedRunController(gameSession: GameSession, presentation: Battle
           brew: guardProgressAction(gameSession, runActions.brewAtCampfire, null),
         },
         wildwood: {
-          removeCard: protectVoid(nav.handleWildwoodRemoveCard),
+          removeCard: guardProgressAction(gameSession, nav.handleWildwoodRemoveCard, false),
           skipRemoval: protectVoid(nav.handleWildwoodSkipRemoval),
         },
         shop: {

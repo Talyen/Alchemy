@@ -311,6 +311,23 @@ reduced motion removes both the flight and the hold. Card Shop purchases use the
 flight without a hold. Gear, Trinkets and Boons do not fly because those screens show
 no destination for them.
 
+Victory loot arrives after the screen fade: each resource drops into its reserved
+place, counts up in its own color, then settles to white as a glint crosses the
+artwork and a thin edge fades. Keep that landing on the artwork and number; do not
+tint the whole pill, which reads as a selected button. `LOOT_COUNT_IN` staggers the
+resources and never delays choices or Skip. Loot stays listed through back-to-back
+rewards and counts in only once, including after a resize. Accessible text always
+states the full amount, and reduced motion shows it immediately.
+
+## Removing a card
+
+An accepted removal burns the card from its bottom edge up through
+[burnCardAway](../src/lib/animation/burn-card-away.ts). The removal commits first and a
+rejected one never burns. Card Shop and Wildwood hold the picker for
+`CARD_BURN_MOTION.holdMs` so nothing appears beneath the flames; Card Shop also freezes
+its displayed deck and blocks input during the hold. Reduced motion removes both the
+burn and the hold.
+
 ## Options
 
 Display groups Language, Display Mode (desktop only), Brightness, Game Size and Tooltip

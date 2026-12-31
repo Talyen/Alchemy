@@ -102,3 +102,19 @@ it.each(["md", "lg"] as const)(
     expect(frames.size).toBe(0);
   },
 );
+
+it("counts loot in once, then keeps it settled so replaced pills cannot replay the arrival", () => {
+  vi.useFakeTimers();
+  try {
+    const { container } = render(<FoundResourcesRow gold={48} materials={{ iron: 3 }} countIn />);
+    const gold = () => container.querySelector('[data-reward-resource="gold"]')!;
+    expect(gold().querySelector("[data-loot]")?.getAttribute("data-loot")).toBe("counting");
+    // The full amount is available to assistive technology from the first frame.
+    expect(gold().querySelector(".sr-only")?.textContent).toBe("+48");
+    act(() => vi.advanceTimersByTime(3000));
+    expect(container.querySelector("[data-loot]")).toBeNull();
+    expect(gold().textContent).toContain("+48");
+  } finally {
+    vi.useRealTimers();
+  }
+});

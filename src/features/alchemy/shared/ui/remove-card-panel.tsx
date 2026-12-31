@@ -1,12 +1,13 @@
 import { useGameTranslation } from "@/components/use-game-translation";
 import { text as gameText } from "@/lib/localization/runtime";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { type BattleCard } from "@/lib/game-data";
 import { cn } from "@/lib/utils";
 
+import { burnCardAway } from "@/lib/animation/burn-card-away";
 import { CardSelectionGrid } from "./cards/card-selection-grid";
 import { getCardInspectionShineColors } from "../config";
 import { GoldCost } from "./display-elements";
@@ -29,7 +30,8 @@ export function RemoveCardPanel({
   intro?: ReactNode;
   gold?: number;
   removePrice?: number;
-  onConfirm: (index: number) => void;
+  /** Returns whether the removal was accepted; only then does the card burn. */
+  onConfirm: (index: number) => boolean;
   onCancel?: () => void;
   cancelLabel?: string;
 
@@ -39,6 +41,7 @@ export function RemoveCardPanel({
 }) {
   const i18n = useGameTranslation();
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
   const [selectionDeck, setSelectionDeck] = useState(runDeck);
   const [selectionNotice, setSelectionNotice] = useState("");
@@ -57,11 +60,15 @@ export function RemoveCardPanel({
 
   function handleConfirm() {
     if (confirmDisabled || selectedIndex === null) return;
-    onConfirm(selectedIndex);
+    const card = panelRef.current?.querySelector('[aria-pressed="true"]') ?? null;
+    if (onConfirm(selectedIndex)) burnCardAway(card);
   }
 
   return (
-    <div className={cn(fitHeight ? "flex min-h-0 flex-1 flex-col gap-3" : compact ? "space-y-3" : "space-y-6")}>
+    <div
+      ref={panelRef}
+      className={cn(fitHeight ? "flex min-h-0 flex-1 flex-col gap-3" : compact ? "space-y-3" : "space-y-6")}
+    >
       {intro}
       {selectionNotice && <p role="status">{i18n.displayText(selectionNotice)}</p>}
       <CardSelectionGrid

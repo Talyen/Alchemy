@@ -89,6 +89,12 @@ export const CARD_TO_DECK_MOTION = {
   holdMs: 520,
 } as const;
 export const COUNT_ROLL_MS = 420;
+/** Victory loot drops in after the screen fade, one resource after another, counts up, then settles. */
+export const LOOT_COUNT_IN = { startMs: 240, staggerMs: 150, dropMs: 180, settleMs: 700 } as const;
+/** A removed card burns from the bottom edge up; the screen holds so nothing arrives beneath the flames. */
+export const CARD_BURN_MOTION = { durationMs: 620, holdMs: 420, sparkCount: 34 } as const;
+/** The hero crosses to the chosen Labyrinth room before the map fades. Mirrors `.labyrinth-hero-travel`. */
+export const LABYRINTH_TRAVEL_MOTION = { durationMs: 340, holdMs: 400 } as const;
 /** Run-end Talent bars replay the XP earned; each level crossed adds time, up to the cap. */
 export const TALENT_XP_REPLAY = { startMs: 320, baseMs: 800, perLevelMs: 260, maxMs: 1600, staggerMs: 70 } as const;
 export const CARD_ACTIVATION_ROTATION_DEGREES = 4.2;

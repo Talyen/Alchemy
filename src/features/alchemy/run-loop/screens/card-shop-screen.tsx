@@ -1,6 +1,6 @@
 import { useGameTranslation } from "@/components/use-game-translation";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 
 import type { BattleCard } from "@/lib/game-data";
@@ -9,7 +9,10 @@ import { RemoveCardPanel } from "../../shared/ui/remove-card-panel";
 import { ScreenHeaderRow, ScreenShell } from "../../shared/ui/layout-components";
 import { ServiceButton } from "../shop/ui/service-button";
 import { ShopShelf, type ShopShelfProps } from "./shop-shelf";
-import { FadeSlot } from "../../shared/ui/use-fade";
+import { shouldReduceMotion } from "@/lib/animation/animation-prefs";
+import { resolveGameDelay } from "@/lib/animation/game-timer";
+import { CARD_BURN_MOTION } from "@/lib/game-constants";
+import { FadeSlot, useHeldWhile } from "../../shared/ui/use-fade";
 
 export function CardShopScreen({
   gold,
@@ -28,26 +31,42 @@ export function CardShopScreen({
   const i18n = useGameTranslation();
   const [removeMode, setRemoveMode] = useState(false);
   const [removeError, setRemoveError] = useState("");
+  // The removal is already committed; hold its picker while the card burns.
+  const [burning, setBurning] = useState(false);
+  const pickerDeck = useHeldWhile(!burning, runDeck);
+  const pickerGold = useHeldWhile(!burning, gold);
+
+  useEffect(() => {
+    if (!burning) return;
+    const timeout = window.setTimeout(() => {
+      setRemoveMode(false);
+      setBurning(false);
+    }, resolveGameDelay(CARD_BURN_MOTION.holdMs));
+    return () => window.clearTimeout(timeout);
+  }, [burning]);
 
   return (
     <FadeSlot swapKey={removeMode ? "remove" : "browse"} className="h-full w-full">
       {removeMode ? (
-        <div className="flex h-full min-h-0 w-full items-center justify-center px-5 py-7">
+        <div inert={burning} className="flex h-full min-h-0 w-full items-center justify-center px-5 py-7">
           {/* Bound the two-row fitting area in content units while keeping short-window controls reachable. */}
           <ScreenShell className="h-full max-h-[calc(70*var(--content-rem,1rem))] gap-6 overflow-hidden">
             <ScreenHeaderRow title={i18n.text("ui.card-shop-screen.1", "Remove Card")} />
             {removeError && <p role="alert">{i18n.displayText(removeError)}</p>}
             <RemoveCardPanel
-              runDeck={runDeck}
-              gold={gold}
+              runDeck={pickerDeck}
+              gold={pickerGold}
               removePrice={removePrice}
               fitHeight
               onConfirm={(index) => {
-                if (isProgressSavePending()) return;
-                if (onRemoveCard(index)) {
+                if (isProgressSavePending()) return false;
+                const removed = onRemoveCard(index);
+                if (removed) {
                   setRemoveError("");
-                  setRemoveMode(false);
+                  if (shouldReduceMotion()) setRemoveMode(false);
+                  else setBurning(true);
                 } else setRemoveError("Could not remove this card. Check your Gold and choose a card again.");
+                return removed;
               }}
               onCancel={() => {
                 setRemoveError("");

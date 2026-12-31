@@ -47,3 +47,7 @@ Hidden, distant and completed non-boss rooms do not activate. Activating a
 completed boss descends immediately, including from the current hero node, and
 leaves unfinished rooms behind. Hover and focus never change completion or location.
 Reduced motion freezes emphasis and shine.
+
+Entering a room commits first; the hero's artwork then crosses to it while the room
+they left shows its own art, and the map fades after `LABYRINTH_TRAVEL_MOTION.holdMs`.
+Descending keeps the floor swap. Reduced motion removes the travel and the hold.
