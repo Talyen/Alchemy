@@ -145,6 +145,10 @@ that verified package without rebuilding or signing again. Retry within the
 seven-day retention window; an expired artifact requires rerunning packaging.
 Rerunning all jobs intentionally creates a new package.
 
+The repository is public and these artifacts are not encrypted, so any signed-in
+GitHub user can download both editions, including the full game, during those
+seven days. Resolve this before the first release tag.
+
 - If a job fails before Steam upload, fix the cause on `main` and use a new
   patch release. Do not move or reuse the published tag.
 - If packaging succeeds but Steam upload fails, leave the current live branch
@@ -158,7 +162,7 @@ Rerunning all jobs intentionally creates a new package.
   GitHub and Steam artifacts must remain traceable to immutable source.
 
 The release workflow must keep upload and live promotion separate so a failed
-or unreviewed build cannot become player-visible automatically. The GitHub
+or unreviewed build cannot reach Steam players automatically. The GitHub
 Release is created as a draft with both editions' unsigned installers attached.
 Review it on GitHub, then publish it there.
 

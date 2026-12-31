@@ -49,6 +49,9 @@ offline play, startup, saves, gameplay, or quit.
 ## Third-party services
 
 - Steam provides distribution, platform services, and optional Steam Cloud.
+  While the desktop game runs through Steam, Alchemy also sends Steam your
+  current hero and activity, such as being in combat or viewing the Collection,
+  as Rich Presence. Your Steam privacy settings control who can see it.
 - Sentry processes crash reports only when crash reporting is enabled in a
   packaged production build.
 - The web build may be delivered through Vercel; ordinary web-hosting access
