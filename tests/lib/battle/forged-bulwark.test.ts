@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { computeTalentEffects } from "@/lib/game-data";
 import { addForgeToPlayer } from "@/lib/battle/status-player";
 import { resolveEnemyAttackHit } from "@/lib/battle/enemy-attack-hit";
-import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
 import { regressionBattle } from "../../fixtures/battle";
 
 describe("Forged Bulwark", () => {
@@ -24,20 +23,5 @@ describe("Forged Bulwark", () => {
     const state = regressionBattle({ playerStatuses: { forge: 3 }, talentEffects });
     expect(addForgeToPlayer(state, 0, []).playerStatuses.block).toBe(0);
     expect(addForgeToPlayer(state, 1, []).playerStatuses).toMatchObject({ forge: 4, block: 2 });
-  });
-
-  it("restores the updated talent in an existing battle without reviving removed fields", () => {
-    const state = regressionBattle();
-    const { blockOnForgeGain: _newEffect, ...previousEffects } = state.talentEffects;
-    const save = { ...state, talentEffects: { ...previousEffects, forgeOnBlockDepleted: 1 } };
-    const snapshot = PersistedBattleStateSchema.parse(JSON.parse(JSON.stringify(save)));
-    expect(snapshot.talentEffects.blockOnForgeGain).toBe(1);
-    expect(snapshot.talentEffects).not.toHaveProperty("forgeOnBlockDepleted");
-    expect(addForgeToPlayer({ ...snapshot, rng: () => 0.99 }, 1, []).playerStatuses.block).toBe(1);
-    const current = PersistedBattleStateSchema.parse({
-      ...save,
-      talentEffects: { ...save.talentEffects, blockOnForgeGain: 0 },
-    });
-    expect(current.talentEffects.blockOnForgeGain).toBe(0);
   });
 });

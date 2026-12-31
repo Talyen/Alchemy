@@ -120,10 +120,8 @@ Repair runs in two stages:
 Validation supplies safe current-field defaults; normalization repairs choices
 and catalog references; hydration restores runtime cards and manifests. Preserve
 valid modifications, Health, defenses, flags, choices and RNG. Never replay
-starting grants or actions. Retired crystal/recovery fields are not aliases
-for current fields. `normalizePersistedBattleState` still converts four former
-Talent effects in saved battles: Forged Bulwark, doubled Physical below half
-Health, and two Archery effects.
+starting grants or actions. Retired crystal/recovery fields and former Talent
+effects are not aliases for current fields.
 
 #### Current-data recovery
 
@@ -424,7 +422,7 @@ Dev builds also accept `?wipeLocalSave=1` (exact value) to clear local candidate
 
 Current-format battle hydration normalizes reaction fields through the battle
 owner. Missing Poison tick damage and reaction debuffs default to zero, and
-old Thunderclap preparation becomes Rupture preparation. Burn and Bleed tick
+old Thunderclap preparation is dropped. Burn and Bleed tick
 credit, including old Wildfire credit, is dropped because setup now reads current
 stacks. Control bonuses already stored in a battle keep their saved value. Existing spent
 Freeze opportunities remain spent. Bloodboil and delayed Consecration marks no
