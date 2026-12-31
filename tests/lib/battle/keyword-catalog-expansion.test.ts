@@ -109,6 +109,24 @@ describe("keyword catalog expansion", () => {
     expectBattleState(healed, { enemyMitigation: { block: 0 }, enemyHealth: 29, enemyStatuses: { stun: 1 } });
   });
 
+  it("keeps stored Stun buildup unspent when Heartshock is fully Blocked", () => {
+    const state = patchBattleState({
+      ...playerHealth(8, 20),
+      ...enemyHealth(30, 100),
+      enemyMitigation: { block: 20 },
+      enemyStatuses: { stun: 20 },
+      gearEffects: { stunOnLeechBelowHalfHealth: 4, blockOnStun: 5 },
+      rng: missChance,
+    });
+    expectBattleState(applyScaledLeechHealing(state, 4, []), {
+      enemyHealth: 30,
+      enemyMitigation: { block: 16 },
+      enemyStatuses: { stun: 20 },
+      enemyCC: { stunSkipTurns: 0 },
+      playerStatuses: { block: 0 },
+    });
+  });
+
   it("discounts an empty-hand Wish and deals Freeze damage on Wish", () => {
     const state = patchBattleState({
       ...enemyHealth(30),
