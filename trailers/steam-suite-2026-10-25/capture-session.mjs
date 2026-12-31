@@ -48,11 +48,15 @@ source.storageBudget = { estimatedBytes: Math.ceil(estimate), freeBytes: free, r
 source.commit = runGit(root, ["rev-parse", "HEAD"]).stdout.trim();
 const motionFile = path.join(root, "src/lib/game-constants/ui-motion.ts");
 const actorFile = path.join(root, "src/features/alchemy/run-loop/battle/presentation/ui/actor-panel.tsx");
+// The artwork itself faces the hero; the receipt key predates that and older captures still use it.
+const artworkFile = path.join(root, "scripts/assets/core-assets.mjs");
 const flightRuleFile = path.join(root, "src/lib/battle/card-animation-target.ts");
 const cardPlayFile = path.join(root, "src/features/alchemy/run-loop/battle/battle-card-play.ts");
 source.visualFixes = {
   combatTextBaseSize: Number(/COMBAT_TEXT_BASE_SIZE_PX = ([\d.]+)/u.exec(fs.readFileSync(motionFile, "utf8"))?.[1]),
-  earthElementalBattleMirroring: fs.readFileSync(actorFile, "utf8").includes('currentEnemy?.id === "earth-elemental"'),
+  earthElementalBattleMirroring: fs
+    .readFileSync(artworkFile, "utf8")
+    .includes('["Enemies/Earth Elemental - Facing Left.png", "earth-elemental.webp"]'),
   motionSourceSha256: hashFile(motionFile),
   actorSourceSha256: hashFile(actorFile),
   dominantDirectFlightRecipient:

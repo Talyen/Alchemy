@@ -127,10 +127,6 @@ recap options. Their counts are full-game claims, not demo claims.
 New edits enforce current battle visuals, the Countess's own native song clock,
 no other boss under that track, no corner titles and locked camera positions.
 Static reframes use fixed even-pixel crops, rather than an animated zoom.
-
-New battle captures currently fail the visuals check: `capture-session.mjs` looks
-for Earth Elemental mirroring code that has since moved into the artwork. Update
-that probe before finishing new footage.
 `sfxMode: tails` retains native sound tails across visual cuts. Capture receipts
 retain actual end-save checkpoints for a separately validated continuation.
 
