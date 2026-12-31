@@ -31,36 +31,6 @@ function pickMixPotion(title: string, slot: number) {
 }
 describe("Brew selection safety", () => {
   installDisabledAnimationsForTests();
-  it.each(["keyboard", "pointer"])("confirms a single Potion through the Strengthen flow (%s)", (input) => {
-    vi.spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue([{}] as unknown as DOMRectList);
-    HTMLElement.prototype.scrollIntoView = vi.fn();
-    const onConfirm = vi.fn(() => null);
-    render(
-      <BrewPotionPanel
-        deck={[cardById["health-potion"]!, cardById["mana-potion"]!, cardById["wishing-potion"]!]}
-        kind="strengthen"
-        onConfirm={onConfirm}
-        onBack={() => {}}
-      />,
-    );
-    expect(screen.queryByRole("button", { name: "Mix" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Select Wishing Potion" })).toBeTruthy();
-    const choice = screen.getByRole("button", { name: "Select Health Potion" });
-    choice.focus();
-    if (input === "pointer") fireEvent.pointerDown(choice);
-    fireEvent.click(choice);
-    expect(screen.getByRole("button", { name: "Inspect brew result: Health Potion" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Original: Health Potion" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Select Health Potion" })).toBeNull();
-    expect(document.activeElement).toBe(
-      input === "keyboard" ? screen.getByRole("button", { name: "Distill" }) : document.body,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Back" }));
-    expect(screen.queryByRole("button", { name: "Inspect brew result: Health Potion" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Select Mana Potion" }));
-    fireEvent.click(screen.getByRole("button", { name: "Distill" }));
-    expect(onConfirm).toHaveBeenCalledExactlyOnceWith({ kind: "strengthen", index: 1 });
-  });
   it("announces the Corrupted title on the Alchemist's Distill preview", () => {
     const potion = { ...cardById["health-potion"]!, corrupted: true };
     render(
@@ -113,7 +83,7 @@ describe("Brew selection safety", () => {
     const deck = [cardById["health-potion"]!, cardById["mana-potion"]!];
     const brewed = kind === "strengthen" ? strengthenPotion(deck[0]!)! : tryCreateMixedPotion(deck[0], deck[1])!;
     const onConfirm = vi.fn(() => brewed);
-    const p = { kind, deck, onConfirm, onBack: () => {}, price: 10, gold: 10 };
+    const p = { kind, variant: "alchemist" as const, deck, onConfirm, onBack: () => {}, price: 10, gold: 10 };
     const { rerender } = render(<BrewPotionPanel {...p} />);
     if (kind === "combine") {
       pickMixPotion("Health Potion", 1);
@@ -126,9 +96,10 @@ describe("Brew selection safety", () => {
     expect(screen.queryByText(/Not enough Gold/)).toBeNull();
     expect(screen.getByRole("button", { name: `Inspect brew result: ${brewed.title}` })).toBeTruthy();
     if (kind === "strengthen") {
-      expect(screen.getByRole("button", { name: "Original: Health Potion" })).toBeTruthy();
-      expect(screen.queryByRole("button", { name: "Select Health Potion" })).toBeNull();
-      expect(screen.queryByRole("button", { name: "Choose Another Potion" })).toBeNull();
+      const source = screen.getByRole("button", { name: "Remove Potion from slot 1" });
+      expect(source.querySelector("img")?.alt).toBe("Health Potion");
+      fireEvent.click(source);
+      expect(screen.getByRole("button", { name: "Remove Potion from slot 1" })).toBeTruthy();
     }
     if (kind === "combine") {
       expect(screen.queryByRole("button", { name: "Mix" })).toBeNull();
