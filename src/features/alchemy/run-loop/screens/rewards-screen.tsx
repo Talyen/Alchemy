@@ -1,6 +1,6 @@
 import { useGameTranslation } from "@/components/use-game-translation";
 
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 import { useUiStore } from "../../shared/stores/react/ui-store";
 import { getCardKeywordView } from "@/lib/game-data";
 import { getGearInstanceTitle } from "@/lib/gear";
@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { TitledScreenShell } from "../../shared/ui/layout-components";
 import { usePlasmaInteraction } from "../../shared/ui/use-plasma-source";
 import { FadeSlot } from "../../shared/ui/use-fade";
+import { flyCardToDeck } from "../../shared/ui/fly-card-to-deck";
 import {
   getPlasmaKeywordsForGear,
   getPlasmaColorPair,
@@ -39,8 +40,10 @@ function RewardChoiceItems({
 }) {
   const i18n = useGameTranslation();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const choiceElements = useRef(new Map<string, HTMLElement>());
   function claim(id: string) {
     if (disabled) return;
+    if (rewardState.rewardType === "card") flyCardToDeck(choiceElements.current.get(id) ?? null);
     setSelectedId(id);
     onClaimReward(id);
   }
@@ -48,11 +51,16 @@ function RewardChoiceItems({
     return (
       <div
         key={id}
+        ref={(element) => {
+          if (element) choiceElements.current.set(id, element);
+          else choiceElements.current.delete(id);
+        }}
         className={cn(
           "reward-choice relative flex justify-center",
           selectedId === id && "reward-choice-selected",
           selectedId !== null && selectedId !== id && "reward-choice-dim",
         )}
+        data-joins-deck={(selectedId === id && rewardState.rewardType === "card") || undefined}
         data-reward-selected={selectedId === id || undefined}
       >
         {i18n.displayText(child)}

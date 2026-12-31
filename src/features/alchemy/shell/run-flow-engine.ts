@@ -14,7 +14,7 @@ import type { BattleStartCommands } from "@/features/alchemy/shared/stores/comma
 
 /** Command deps for the framework-free flow engine (no display state). */
 export interface RunFlowEngineDeps {
-  navigateTo: (nextScreen: Screen, prepareNavigation?: () => void) => void;
+  navigateTo: (nextScreen: Screen, prepareNavigation?: () => void, delayMs?: number) => void;
   resumeTo: (nextScreen: Screen, prepareNavigation?: () => void) => void;
   transition: (nextScreen: Screen, options?: ScreenTransitionOptions) => void;
   cancelPending: () => void;

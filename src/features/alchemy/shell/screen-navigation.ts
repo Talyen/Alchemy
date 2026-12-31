@@ -31,7 +31,7 @@ const SAVE_GATED_SCREENS: ReadonlySet<Screen> = new Set([
 ]);
 
 export interface ScreenNavigation {
-  navigateTo: (screen: Screen, prepareNavigation?: () => void) => void;
+  navigateTo: (screen: Screen, prepareNavigation?: () => void, delayMs?: number) => void;
   resumeTo: (screen: Screen, prepareNavigation?: () => void, immediate?: boolean) => void;
   transition: (screen: Screen, options?: ScreenTransitionOptions) => void;
   cancelPending: () => void;
@@ -124,7 +124,13 @@ export function createScreenNavigation(
   const releaseRestore = onRunRestored(cancelPending, gameSession);
   const releaseSession = registerSessionCleanup(gameSession, dispose);
   const commands: Omit<ScreenNavigation, "dispose"> = bindSessionCapabilities(gameSession, {
-    navigateTo: (screen, prepare) => transitionTo(screen, prepare ? { prepare } : {}, false, "navigate"),
+    navigateTo: (screen, prepare, delayMs) =>
+      transitionTo(
+        screen,
+        { ...(prepare && { prepare }), ...(delayMs !== undefined && { delayMs }) },
+        false,
+        "navigate",
+      ),
     resumeTo: (screen, prepare, immediate = false) =>
       transitionTo(screen, prepare ? { prepare, immediate } : { immediate }, true, "resumeRun"),
     transition,

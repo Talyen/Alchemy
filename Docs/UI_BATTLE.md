@@ -32,8 +32,9 @@ numerical readout. Hover leaves each crystal at rest and glints only its artwork
 refresh effects remain independent. Reduced motion keeps crystals static.
 
 The top-right battle cluster shows live Gold, the Autoplay and
-Boons toggles, the dev-only Skip Combat control, and Menu. Gold briefly highlights on
-increases. End Turn is an outline text button above Discard Pile and commits
+Boons toggles, the dev-only Skip Combat control, and Menu. Gold rolls to its new
+amount over `COUNT_ROLL_MS` and briefly highlights on increases; its accessible
+label always states the true amount. End Turn is an outline text button above Discard Pile and commits
 immediately after input gates pass, without confirmation. Dev-only Skip Combat uses a labeled skip-forward
 icon and a below-icon tooltip using `horizontalInset={8}` so the wide content inset does not detach its label. End Turn has no tooltip.
 
@@ -50,6 +51,10 @@ Actor anchors use `BATTLE_ACTOR_TOP` plus `BATTLE_ACTOR_VIEWPORT_OFFSET` from
 [BattleActors](../src/features/alchemy/run-loop/screens/battle-screen/actors.tsx)
 applies upward Game Size compensation, including health bars and statuses, to keep
 health and controls clear. Backgrounds fill the frame.
+
+Health bars drop to the new value at once. Lost Health stays lit behind the fill,
+then drains after a short pause; hits landing during that pause accumulate into one
+drain. Reduced motion shows no trail.
 
 ## Boss idle artwork
 

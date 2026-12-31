@@ -22,7 +22,7 @@ import { useScreenTransitions } from "@/features/alchemy/shell/use-screen-transi
 import { playGoldGain } from "@/lib/audio";
 import { cardById } from "@/lib/game-data";
 import { CONTENT_SYSTEMS } from "@/lib/content-systems/types";
-import { BATTLE_END_TRANSITION_DELAY_MS } from "@/lib/game-constants";
+import { BATTLE_END_TRANSITION_DELAY_MS, CARD_TO_DECK_MOTION } from "@/lib/game-constants";
 import { emptyInventory } from "@/lib/homestead/inventory";
 import { DESTINATIONS, ROUTE_SCREENS } from "@/lib/routing";
 import { act, renderHook } from "@testing-library/react";
@@ -343,7 +343,7 @@ describe("createRunFlow victory paths", () => {
 
     handlers.claimRewardChoice("reward-card");
 
-    expect(navigateTo).toHaveBeenCalledWith(ROUTE_SCREENS.REWARDS, expect.any(Function));
+    expect(navigateTo).toHaveBeenCalledWith(ROUTE_SCREENS.REWARDS, expect.any(Function), CARD_TO_DECK_MOTION.holdMs);
     expect(readActiveRun(defaultGameSession).runDeck.map((card) => card.id)).toEqual([primary.id]);
     expect(readRunSession(defaultGameSession).rewardFlow.claim.kind === "reward").toBe(true);
 

@@ -155,7 +155,8 @@ describe("RunEndScreen", () => {
       },
     );
     vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
-      callback(0);
+      // Frames run synchronously here, so report a time past any timed animation.
+      callback(Number.MAX_SAFE_INTEGER);
       return 1;
     });
     const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1168);

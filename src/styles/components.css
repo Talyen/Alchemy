@@ -1654,6 +1654,75 @@ html.alchemy-disable-animations .card-play-rejected::before {
   animation: none;
 }
 
+/* The claimed card has left for the deck; its place stays readable while the screen exits. */
+.reward-choice[data-joins-deck] .surface {
+  opacity: 0.2;
+  transition: opacity 120ms ease-out;
+}
+
+.reward-choice[data-joins-deck]::after {
+  display: none;
+}
+
+.card-to-deck-flight {
+  position: fixed;
+  object-fit: cover;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.55);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Health lost stays lit behind the bar until the played card clears it, then drains. */
+.progress-trail {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  display: block;
+  border-radius: inherit;
+  background: var(--color-gold-pale);
+  opacity: 0.85;
+  transition: width 420ms cubic-bezier(0.5, 0, 0.2, 1) 480ms;
+}
+
+.talent-level-pop {
+  display: inline-block;
+  transform-origin: right center;
+  animation: talent-level-pop 420ms var(--ease-out-expo) both;
+}
+
+.talent-level-flash {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 2px solid var(--level-color);
+  background: color-mix(in srgb, var(--level-color) 22%, transparent);
+  pointer-events: none;
+  animation: talent-level-flash 700ms ease-out both;
+}
+
+@keyframes talent-level-pop {
+  from {
+    scale: 1.55;
+    filter: brightness(1.8);
+  }
+}
+
+@keyframes talent-level-flash {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-trail {
+    transition: none;
+  }
+}
+
+html.alchemy-disable-animations .progress-trail {
+  transition: none;
+}
+
 /* Selection owns its one sweep; an in-progress hover shimmer must not double it. */
 .reward-choice-selected .card-shimmer-sweep {
   animation: none;

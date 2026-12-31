@@ -303,6 +303,14 @@ suppresses any hover shimmer; saving and the existing outgoing fade proceed
 independently, with no second shine or added wait. Each reward-choice identity
 starts fresh. Reduced or disabled motion keeps the selected frame and dimming.
 
+A claimed card also flies into the View Deck button, which pulses on arrival.
+[flyCardToDeck](../src/features/alchemy/shared/ui/fly-card-to-deck.ts) animates a
+detached copy, so the claim is committed first and never waits for it. Card claims
+hold the outgoing screen for `CARD_TO_DECK_MOTION.holdMs` so the flight stays visible;
+reduced motion removes both the flight and the hold. Card Shop purchases use the same
+flight without a hold. Gear, Trinkets and Boons do not fly because those screens show
+no destination for them.
+
 ## Options
 
 Display groups Language, Display Mode (desktop only), Brightness, Game Size and Tooltip
@@ -362,6 +370,11 @@ Talents on the end-run screen and Mystery rewards use fixed-width boxes in cente
 balanced rows. Use the fewest rows that fit, up to five boxes per row, with larger
 rows first and counts differing by at most one. Recalculate for available width
 or Game Size changes.
+
+On the end-run screen each Talent bar starts from its pre-run level and fills to the
+new total, lighting up at every level gained; `TALENT_XP_REPLAY` caps the replay and
+staggers the boxes. Continue is available throughout, and reduced motion shows the
+final state. Mystery rewards keep the plain fill.
 
 Journey’s End focuses on earned rewards and progression, without a room trail or
 Act/node summary. Deck and Boon inspection retain their normal labels and shared

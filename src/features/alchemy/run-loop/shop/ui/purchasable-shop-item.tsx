@@ -1,6 +1,6 @@
 import { useGameTranslation } from "@/components/use-game-translation";
 
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode, type Ref } from "react";
 
 import { text } from "@/lib/localization/runtime";
 import { type BattleCard, type TrinketEntry } from "@/lib/game-data";
@@ -12,6 +12,7 @@ import { BattleCardButton } from "../../../shared/ui/cards/card-button";
 import { getCardDisplayTitle } from "../../../shared/ui/cards/card-description-ui";
 import { GearTile, TrinketTile } from "../../../shared/ui/collection-art-tiles";
 import { DisabledTooltip } from "../../../shared/ui/tooltips/disabled-tooltip";
+import { flyCardToDeck } from "../../../shared/ui/fly-card-to-deck";
 import { ShopPriceChip } from "./purchasable-shop-tile";
 
 interface BasePurchasableProps {
@@ -41,7 +42,9 @@ function PurchasableFrame({
   gold,
   purchased,
   renderMedia,
+  frameRef,
 }: Omit<BasePurchasableProps, "onBuy"> & {
+  frameRef?: Ref<HTMLDivElement>;
   title: string;
   renderMedia: (controls: MediaControls) => ReactNode;
 }) {
@@ -49,7 +52,7 @@ function PurchasableFrame({
   const canAfford = gold >= price;
   const canPurchase = !purchased && canAfford;
   return (
-    <div className={cn("relative flex flex-col items-center text-center", purchased && "opacity-50")}>
+    <div ref={frameRef} className={cn("relative flex flex-col items-center text-center", purchased && "opacity-50")}>
       <DisabledTooltip
         show={!purchased && !canAfford}
         focusable={false}
@@ -73,8 +76,16 @@ export function PurchasableCardItem({
   onBuy,
   widthClass = getTileWidthClass("collection"),
 }: BasePurchasableProps & { card: BattleCard; widthClass?: string }) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const wasPurchased = useRef(purchased);
+  // Fly only once the purchase is accepted; a refused purchase leaves the card on its shelf.
+  useLayoutEffect(() => {
+    if (purchased && !wasPurchased.current) flyCardToDeck(frameRef.current);
+    wasPurchased.current = purchased;
+  }, [purchased]);
   return (
     <PurchasableFrame
+      frameRef={frameRef}
       title={getCardDisplayTitle(card)}
       price={price}
       gold={gold}

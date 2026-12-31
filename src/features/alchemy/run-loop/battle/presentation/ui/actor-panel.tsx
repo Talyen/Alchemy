@@ -344,6 +344,7 @@ function ActorStatsPanel(props: ArtPanelProps & { healthToken: number }) {
         <Progress
           aria-label={i18n.text("ui.actor-panel.2", "{{value0}} health", { value0: title })}
           value={healthPercent}
+          trail
           className={cn("mt-1.5 h-3 bg-background/80 [&>div]:bg-destructive", isDead && "[&>div]:bg-destructive/30")}
         />
         <ActorStatusRow {...props} />

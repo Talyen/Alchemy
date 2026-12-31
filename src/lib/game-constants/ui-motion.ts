@@ -80,6 +80,17 @@ export const REACTION_IMPACT = {
   slamScale: 1.5,
   slamMs: 110,
 } as const;
+/** A claimed or bought card lifts off its tile and lands in the View Deck button. */
+export const CARD_TO_DECK_MOTION = {
+  durationMs: 460,
+  liftScale: 1.06,
+  arcRatio: 0.22,
+  landMs: 300,
+  holdMs: 520,
+} as const;
+export const COUNT_ROLL_MS = 420;
+/** Run-end Talent bars replay the XP earned; each level crossed adds time, up to the cap. */
+export const TALENT_XP_REPLAY = { startMs: 320, baseMs: 800, perLevelMs: 260, maxMs: 1600, staggerMs: 70 } as const;
 export const CARD_ACTIVATION_ROTATION_DEGREES = 4.2;
 
 export const COMBATANT_STATUS_EFFECT_PHASE_MS = 4000;

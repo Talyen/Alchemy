@@ -5,6 +5,7 @@ import { useState } from "react";
 import { cardHoverScaleClass } from "@/features/alchemy/shared/config";
 import { cn, formatLargeAmount } from "@/lib/utils";
 import { HomesteadResourceArtwork } from "./material-icons";
+import { useRollingNumber } from "./use-rolling-number";
 
 export function CurrencyAmount({
   amount,
@@ -67,6 +68,7 @@ export function GoldDisplay({
   className?: string;
 }) {
   const i18n = useGameTranslation();
+  const shownGold = useRollingNumber(gold);
   const [previousGold, setPreviousGold] = useState(gold);
   const [increaseToken, setIncreaseToken] = useState(0);
   if (gold !== previousGold) {
@@ -88,7 +90,7 @@ export function GoldDisplay({
       data-testid={testId}
     >
       <HomesteadResourceArtwork resource="gold" size="md" alt="" />
-      <span>{formatLargeAmount(gold, i18n.locale)}</span>
+      <span>{formatLargeAmount(shownGold, i18n.locale)}</span>
     </div>
   );
 }

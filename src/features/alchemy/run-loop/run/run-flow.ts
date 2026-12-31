@@ -1,3 +1,5 @@
+import { shouldReduceMotion } from "@/lib/animation/animation-prefs";
+import { CARD_TO_DECK_MOTION } from "@/lib/game-constants";
 import type { BattleStarted } from "@/features/alchemy/shared/stores/commands/battle-start-commands";
 import { type GameSession } from "@/features/alchemy/shared/stores/session/game-session-types";
 import { clearBattlePresentationUi } from "@/features/alchemy/shared/stores/commands/run-lifecycle";
@@ -13,7 +15,7 @@ import { createDestinationScreenHandlers } from "./run-flow-destination-screen";
 import { createVictoryHandlers } from "./run-flow-victory";
 
 export interface RunFlowShellActions {
-  navigateTo: (screen: Screen, prepareNavigation?: () => void) => void;
+  navigateTo: (screen: Screen, prepareNavigation?: () => void, delayMs?: number) => void;
   transition: (screen: Screen, options?: ScreenTransitionOptions) => void;
   presentBattleStart: (result: BattleStarted) => void;
   clearCardHover: () => void;
@@ -105,7 +107,10 @@ function createRewardHandlers(
     deps.actions.clearCardHover();
     if (commit.runEnded) completeRunVictory(releaseClaim);
     else {
-      deps.actions.navigateTo(commit.nextScreen, releaseClaim);
+      // Let a claimed card land in the deck before the route fades.
+      const joinsDeck = commit.result.selectedReward?.rewardType === "card" && !shouldReduceMotion();
+      if (joinsDeck) deps.actions.navigateTo(commit.nextScreen, releaseClaim, CARD_TO_DECK_MOTION.holdMs);
+      else deps.actions.navigateTo(commit.nextScreen, releaseClaim);
       if (commit.battleStarted) deps.actions.presentBattleStart(commit.battleStarted);
     }
   }
