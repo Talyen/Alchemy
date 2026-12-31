@@ -61,12 +61,6 @@ function normalizeReactions(saved: unknown): BattleSnapshot["reactions"] {
     if (key === "weakenNextAttack") reactions[key] = value === true;
     else reactions[key] = typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : 0;
   }
-  // Current-format battles retain already-earned preparation when moving to the new roster.
-  const legacyMagnitude = (key: string): number => {
-    const value = Object.hasOwn(saved, key) ? saved[key] : undefined;
-    return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : 0;
-  };
-  if (!Object.hasOwn(saved, "ruptureDamage")) reactions.ruptureDamage = legacyMagnitude("thunderclapDamage");
   return reactions;
 }
 
@@ -133,10 +127,6 @@ function isHealthThresholdReward(value: unknown): value is { threshold: number; 
   );
 }
 
-function hasFormerTalentEffect(value: unknown, key: string, enabledValue: 1 | true = 1): boolean {
-  return isRecord(value) && value[key] === enabledValue;
-}
-
 function normalizeTalentEffects(
   defaults: TalentEffectManifest,
   saved: Partial<TalentEffectManifest> | undefined,
@@ -152,27 +142,6 @@ function normalizeTalentEffects(
     if (typeof fallback === "boolean" && typeof value !== "boolean") continue;
     writable[key] = value;
   }
-  // Existing active battles record the old Forged Bulwark effect rather than
-  // unlocked talent IDs. Carry its ownership into the new effect on resume.
-  if (saved && !Object.hasOwn(saved, "blockOnForgeGain") && hasFormerTalentEffect(saved, "forgeOnBlockDepleted"))
-    merged.blockOnForgeGain = 1;
-  if (
-    saved &&
-    !Object.hasOwn(saved, "physicalDamageBelowHalfHealthPercent") &&
-    hasFormerTalentEffect(saved, "physicalDoubledBelowHalfHealth", true)
-  )
-    merged.physicalDamageBelowHalfHealthPercent = 50;
-  // Older active battles store the former Archery effects instead of talent IDs.
-  if (saved && !Object.hasOwn(saved, "archeryArmorRemoval") && hasFormerTalentEffect(saved, "archeryArmorPiercing")) {
-    merged.archeryArmorRemoval = 1;
-    merged.archeryDamageBonus = 1;
-  }
-  if (
-    saved &&
-    !Object.hasOwn(saved, "dodgeChanceWithoutBlock") &&
-    hasFormerTalentEffect(saved, "archeryDamageWithoutBlock")
-  )
-    merged.dodgeChanceWithoutBlock = 15;
   merged.cardHealMultipliers = normalizeMagnitudeDictionary(merged.cardHealMultipliers);
   merged.companionBondLevels = normalizeNonNegativeRecord(defaults.companionBondLevels, merged.companionBondLevels);
   merged.healthThresholdArmor = Array.isArray(merged.healthThresholdArmor)
