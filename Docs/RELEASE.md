@@ -159,9 +159,8 @@ Rerunning all jobs intentionally creates a new package.
 
 The release workflow must keep upload and live promotion separate so a failed
 or unreviewed build cannot become player-visible automatically. The GitHub
-Release step does not follow this rule yet: it publicly attaches both editions'
-unsigned installers as soon as the publishing job succeeds. Resolve this before
-the first release tag.
+Release is created as a draft with both editions' unsigned installers attached.
+Review it on GitHub, then publish it there.
 
 ## Steam depot and App ID
 

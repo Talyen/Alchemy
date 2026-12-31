@@ -140,6 +140,16 @@ describe("CI path-filter parity", () => {
     }
   });
 
+  it("runs code checks for lint rules, performance tools and the website", () => {
+    const filters = readCiFilters();
+    const selects = (gate: string, file: string) =>
+      filters.get(gate)!.some((pattern) => globToRegExp(pattern).test(file));
+    for (const file of ["lint/syntax.js", "performance/metrics.ts", "Website/site.js"])
+      expect(selects("code", file), file).toBe(true);
+    // Lint policy tests live with the script tests.
+    expect(selects("scripts", "lint/syntax.js")).toBe(true);
+  });
+
   it("covers every shared build input with a desktop-family CI gate", () => {
     const filters = readCiFilters();
     const desktop = new Set([...(filters.get("desktop") ?? []), ...(filters.get("desktop_renderer") ?? [])]);
@@ -246,6 +256,9 @@ describe("desktop CI artifact flow", () => {
         delivery.steps.findIndex((step) => step.name === "Steam upload"),
       );
     }
+    // Tagging a version must not make unsigned installers public.
+    const publish = delivery.steps.find((step) => step.uses?.startsWith("softprops/action-gh-release@"))!;
+    expect(publish.with?.draft).toBe(true);
     expect(stringify(delivery)).not.toContain("github.run_attempt");
     expect(commands("release", "release")).not.toContain("npm run dist:desktop");
   });

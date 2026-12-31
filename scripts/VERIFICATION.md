@@ -272,9 +272,7 @@ Install hooks with `npm run prepare` (`lefthook`):
   build script, patches and lockfile, and packages with `--uncompressed`.
   Releases always compile the binding and compress the installer.
 - **CI topology (`.github/workflows/`):** docs-only changes run
-  `docs:check` and `format:check`. The `code` filter omits `lint/`, `performance/`
-  and `Website/`, so changes limited to those paths get only these checks. Code
-  changes run `lint:ci`, Vitest without
+  `docs:check` and `format:check`. Code changes run `lint:ci`, Vitest without
   `tests/scripts/`, a web build + preview smoke, and critical browser journeys.
   Script tests, representative localization, demo acceptance, desktop packaging,
   Electron tests, and asset integrity are path-gated. Nightly runs all locales
