@@ -98,7 +98,8 @@ unit or DOM tests cannot catch.
   galleries belong to [desktop layout review](../layout-review/README.md).
 - **Connected interaction and Electron canaries:** Multi-step lifecycle families
   live in [interaction coverage](../interaction/README.md); Steam/Electron
-  acceptance lives in `tests/electron/interaction-canaries.spec.ts` (use
+  acceptance lives in `tests/electron/interaction-canaries.spec.ts` (set
+  `PLAYWRIGHT_ELECTRON_FULL=1` to run it, and add
   `ALCHEMY_INTERACTION_TIER=nightly` to include `@interaction-nightly` cases).
 
 ## Navigation, saves, and battle helpers
