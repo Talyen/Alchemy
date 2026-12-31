@@ -229,6 +229,9 @@ jobs:
           sparse-checkout: |
             /*
             !/assets/sources/
+            !/src/assets/boss-idles/
+            !/Website/media/
+            !/steam/store-page/
           sparse-checkout-cone-mode: false
 
       - uses: ./.github/actions/setup

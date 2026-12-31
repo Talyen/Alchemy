@@ -25,7 +25,8 @@ export function createAlchemyPlaywrightConfig(preset: AlchemyPlaywrightPreset) {
       ...(process.env.PLAYWRIGHT_ELECTRON_FULL === "1" ? {} : { grep: /@local-electron-smoke/ }),
       ...(process.env.ALCHEMY_INTERACTION_TIER === "nightly" ? {} : { grepInvert: /@interaction-nightly/ }),
       globalSetup: "./tests/electron/electron-global-setup.ts",
-      fullyParallel: false,
+      // One worker still runs tests in order; this lets CI shards split long files.
+      fullyParallel: true,
       workers: 1,
       timeout: TIMEOUTS.electron.timeout,
       globalTimeout: TIMEOUTS.electron.global,

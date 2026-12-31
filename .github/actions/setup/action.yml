@@ -16,6 +16,19 @@ inputs:
 runs:
   using: composite
   steps:
+    # Jobs skip large media they never decode. Empty stand-ins keep file lists,
+    # links and asset registries checkable; Git still treats them as skipped.
+    - name: Stand in for skipped media
+      if: runner.os != 'Windows'
+      shell: bash
+      run: |
+        git config sparse.expectFilesOutsideOfPatterns true
+        git ls-files -t -- src/assets/boss-idles public/Music Website/media steam/store-page | sed -n 's/^S //p' |
+          while IFS= read -r file; do
+            mkdir -p "$(dirname "$file")"
+            : > "$file"
+          done
+
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version-file: .node-version

@@ -25,6 +25,8 @@ jobs:
           sparse-checkout: |
             /*
             !/assets/sources/
+            !/Website/media/
+            !/steam/store-page/
           sparse-checkout-cone-mode: false
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/setup-playwright

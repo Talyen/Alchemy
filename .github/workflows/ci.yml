@@ -261,6 +261,9 @@ jobs:
           sparse-checkout: |
             /*
             !/assets/sources/
+            !/src/assets/boss-idles/
+            !/Website/media/
+            !/steam/store-page/
             /assets/sources/README.md
           sparse-checkout-cone-mode: false
 
@@ -315,6 +318,9 @@ jobs:
           sparse-checkout: |
             /*
             !/assets/sources/
+            !/src/assets/boss-idles/
+            !/Website/media/
+            !/steam/store-page/
           sparse-checkout-cone-mode: false
 
       - uses: ./.github/actions/setup
@@ -360,6 +366,9 @@ jobs:
           sparse-checkout: |
             /*
             !/assets/sources/
+            !/src/assets/boss-idles/
+            !/Website/media/
+            !/steam/store-page/
           sparse-checkout-cone-mode: false
 
       - uses: ./.github/actions/setup
@@ -394,6 +403,10 @@ jobs:
           sparse-checkout: |
             /*
             !/assets/sources/
+            !/src/assets/boss-idles/
+            !/Website/media/
+            !/steam/store-page/
+            !/public/Music/
           sparse-checkout-cone-mode: false
       - uses: ./.github/actions/setup
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -450,6 +463,8 @@ jobs:
           sparse-checkout: |
             /*
             !/assets/sources/
+            !/Website/media/
+            !/steam/store-page/
           sparse-checkout-cone-mode: false
 
       - uses: ./.github/actions/setup
@@ -507,6 +522,8 @@ jobs:
           sparse-checkout: |
             /*
             !/assets/sources/
+            !/Website/media/
+            !/steam/store-page/
           sparse-checkout-cone-mode: false
 
       - uses: ./.github/actions/setup

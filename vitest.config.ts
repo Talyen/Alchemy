@@ -1,4 +1,6 @@
+import { globSync, readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
+import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 
 import { defineConfig } from "vitest/config";
@@ -18,6 +20,27 @@ const excludedTestPaths = [
   ...(process.env.VITEST_EXCLUDE_SCRIPTS === "1" ? ["tests/scripts/**"] : []),
 ];
 const domTypeScriptPatterns = ["tests/**/*.dom.test.ts", "tests/**/use-*.test.ts", "tests/**/*-hook.test.ts"];
+/** Pure rules and content suites: no DOM, stores or services, so files can share loaded modules. */
+const engineTestDirectories = [
+  "battle",
+  "game-data",
+  "gear",
+  "validation",
+  "content-validation",
+  "content-systems",
+  "routing",
+  "loot",
+  "alchemist",
+  "mystery",
+  "corruption",
+];
+// Module mocks and globals outlive their file when modules are shared, so those files stay isolated.
+const NEEDS_ISOLATION = /\bvi\.(?:mock|doMock|hoisted|resetModules|stubGlobal|stubEnv|useFakeTimers)\b/u;
+const engineTests = globSync(`tests/lib/{${engineTestDirectories.join(",")}}/**/*.test.ts`, {
+  cwd: import.meta.dirname,
+})
+  .map((file) => file.replaceAll("\\", "/"))
+  .filter((file) => !NEEDS_ISOLATION.test(readFileSync(path.join(import.meta.dirname, file), "utf8")));
 const sharedProjectConfig = {
   restoreMocks: true,
   ...timeouts,
@@ -54,8 +77,19 @@ export default defineConfig({
           ...sharedProjectConfig,
           name: "node",
           include: ["tests/**/*.test.ts"],
-          exclude: [...excludedTestPaths, ...domTypeScriptPatterns],
+          exclude: [...excludedTestPaths, ...domTypeScriptPatterns, ...engineTests],
           environment: "node",
+        },
+      },
+      {
+        extends: true,
+        test: {
+          ...sharedProjectConfig,
+          name: "engine",
+          include: engineTests,
+          exclude: domTypeScriptPatterns,
+          environment: "node",
+          isolate: false,
         },
       },
       {
