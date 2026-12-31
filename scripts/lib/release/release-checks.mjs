@@ -16,6 +16,7 @@ import {
   targetPlatform,
 } from "./desktop-artifact.mjs";
 import { REPO_ROOT } from "../repository-paths.mjs";
+import { THIRD_PARTY_LICENSES_FILE } from "../vite-licenses.mjs";
 import { MANIFEST_BASENAME } from "../../assets/asset-constants.mjs";
 
 const require = createRequire(import.meta.url);
@@ -43,6 +44,10 @@ function verifyRendererResources(html, readResource) {
   if (createHash("sha256").update(catalog).digest("hex") !== catalogManifest.sha256) throw new Error("Renderer localization catalog integrity differs");
   const locales = unpackCatalogs(JSON.parse(catalog.toString("utf8")));
   if (Object.keys(languages).some((locale) => !locales[locale] || Object.keys(locales[locale]).length === 0 || Object.values(locales[locale]).some((text) => typeof text !== "string"))) throw new Error("Renderer localization catalog is incomplete");
+  let notices;
+  try { notices = readResource(THIRD_PARTY_LICENSES_FILE); }
+  catch (cause) { throw new Error(`Renderer third-party notices are missing: ${THIRD_PARTY_LICENSES_FILE}`, { cause }); }
+  if (notices.length === 0) throw new Error(`Renderer third-party notices are empty: ${THIRD_PARTY_LICENSES_FILE}`);
   for (const reference of new Set(resources)) {
     if (/^(?:[\\/]|[a-z][a-z\d+.-]*:)/iu.test(reference)) {
       throw new Error(`Desktop renderer resources must be relative: ${reference} (run npm run build:desktop).`);

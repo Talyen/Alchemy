@@ -13,6 +13,7 @@ import { VITE_ALIAS_PATH, VITE_ALIAS_TARGET } from "./scripts/lib/vite-aliases.m
 import { rolldownCodeSplittingGroups } from "./scripts/lib/vite-chunks.mjs";
 import { resolveSentryRelease, resolveSourcemapMode } from "./scripts/lib/release/sentry-release.mjs";
 import { validateDesktopBuildConfig } from "./scripts/lib/release/desktop-build-config.mjs";
+import { THIRD_PARTY_LICENSES_FILE } from "./scripts/lib/vite-licenses.mjs";
 import { TRANSIENT_ARTIFACT_DIRS } from "./scripts/lib/clean-dev-artifacts.mjs";
 import { resolveEdition, editionPolicy } from "./game-edition.mjs";
 
@@ -110,6 +111,8 @@ export default defineConfig(async ({ mode, command, isPreview }) => {
       // Desktop follows Electron 45; web QA uses Vite's interoperable browser baseline.
       target: mode === "desktop" ? "chrome156" : "baseline-widely-available",
       assetsInlineLimit: 4096,
+      // Notices for bundled libraries. Packaging fails without this file.
+      license: { fileName: THIRD_PARTY_LICENSES_FILE },
       reportCompressedSize: Boolean(process.env.ANALYZE),
       sourcemap: resolveSourcemapMode(mode),
       rolldownOptions: {

@@ -80,6 +80,7 @@ const renderer: Record<string, string> = {
   "dist/index.html": desktopHtml,
   "dist/assets/index.js": "console.log('ready');",
   "dist/assets/index.css": "body { color: white; }",
+  "dist/licenses/third-party.md": "bundled library notices",
   ...Object.fromEntries(Object.entries(publicAssets).map(([name, bytes]) => [`dist/${name}`, bytes])),
 };
 
@@ -129,6 +130,11 @@ it.each([
     /localization catalog is missing/u,
   ],
   [{ ...renderer, "dist/assets/runtime-test.json": "{}" }, /localization catalog integrity/u],
+  [
+    Object.fromEntries(Object.entries(renderer).filter(([name]) => !name.endsWith("third-party.md"))),
+    /third-party notices are missing/u,
+  ],
+  [{ ...renderer, "dist/licenses/third-party.md": "" }, /third-party notices are empty/u],
   [
     Object.fromEntries(Object.entries(renderer).filter(([name]) => !name.includes("Music/"))),
     /asset is missing: Music/u,
