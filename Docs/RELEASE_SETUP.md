@@ -37,11 +37,10 @@ collection setting fails. Other options are checked only against a mock. After a
 source-map symbolication. In the Sentry project, enable **Prevent Storing of IP Addresses**
 as a second safeguard.
 
-Resolve two gaps before enabling reporting in a public build. The installed SDK ignores
-`autoSessionTracking: false`, so its default `MainProcessSession` integration sends a session
-record for every launch. Its default `SentryMinidump` integration uploads native crash dumps,
-which can contain fragments of game memory. Remove each integration or disclose it in the
-privacy notice.
+`desktop/sentry.cjs` removes two default integrations by name: `MainProcessSession`, which
+records every launch, and `SentryMinidump`, which uploads native crash dumps that can contain
+game memory. Native crashes therefore produce no dump. A test fails if an SDK upgrade renames
+either one; review new defaults against the privacy notice at the same time.
 
 Build version stamping (`src/lib/validation/metadata.generated.ts` via `npm run sync:version`) runs in the release pipeline; art authoring sources stay in [WORKFLOWS-ASSETS](./WORKFLOWS-ASSETS.md).
 

@@ -8,6 +8,10 @@ function readDesktopMetadata(app) {
   }
 }
 
+// PRIVACY.md promises crash reports only. By default Sentry also records every
+// launch and uploads native crash dumps, which can contain game memory.
+const EXCLUDED_INTEGRATIONS = Object.freeze(["MainProcessSession", "SentryMinidump"]);
+
 function initializeMainSentry(app, injectedSentry, injectedMetadata) {
   const metadata = injectedMetadata ?? readDesktopMetadata(app);
   const dsn = typeof metadata.sentryDsn === "string" ? metadata.sentryDsn : "";
@@ -16,9 +20,9 @@ function initializeMainSentry(app, injectedSentry, injectedMetadata) {
   try {
     const Sentry = injectedSentry ?? require("@sentry/electron/main");
     Sentry.init({
-      autoSessionTracking: false,
       dsn,
       enableLogs: false,
+      integrations: (defaults) => defaults.filter(({ name }) => !EXCLUDED_INTEGRATIONS.includes(name)),
       release: metadata.sentryRelease || `alchemy@${app.getVersion()}`,
       // PRIVACY.md promises this. Sentry collects all of it, including IP addresses, unless told not to.
       dataCollection: {
@@ -47,5 +51,6 @@ function initializeMainSentry(app, injectedSentry, injectedMetadata) {
 }
 
 module.exports = {
+  EXCLUDED_INTEGRATIONS,
   initializeMainSentry,
 };

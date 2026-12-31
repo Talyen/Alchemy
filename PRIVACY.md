@@ -41,7 +41,7 @@ screen label, and diagnostic context collected by Sentry’s Electron SDK.
 
 Alchemy configures Sentry not to collect user information, infer IP addresses,
 or include cookies, request headers and bodies, URL query parameters or local
-variable values. It also disables performance tracing, continuous logs and console breadcrumbs, and does not deliberately attach Steam identity or
+variable values. It also disables performance tracing, continuous logs, console breadcrumbs, launch records and native crash dumps, and does not deliberately attach Steam identity or
 save data. Reports are processed and retained according to the configured
 Sentry project and Sentry’s privacy terms. Crash-reporting failure never blocks
 offline play, startup, saves, gameplay, or quit.
