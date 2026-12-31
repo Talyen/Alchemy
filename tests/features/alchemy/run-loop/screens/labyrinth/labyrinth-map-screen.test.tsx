@@ -28,7 +28,10 @@ it("enters the clicked reachable room immediately and rejects hidden, current an
       selectedNodeId="labyrinth-floor-1-n14"
       onNodeSelect={(id) => calls.push(id)}
       onNodeDeselect={vi.fn()}
-      onNodeEnter={() => calls.push("enter")}
+      onNodeEnter={() => {
+        calls.push("enter");
+        return true;
+      }}
       onDescend={() => calls.push("descend")}
     />,
   );
@@ -52,7 +55,10 @@ it("descends directly from a completed boss, including when it is the current he
       selectedNodeId={null}
       onNodeSelect={(id) => calls.push(id)}
       onNodeDeselect={vi.fn()}
-      onNodeEnter={() => calls.push("enter")}
+      onNodeEnter={() => {
+        calls.push("enter");
+        return true;
+      }}
       onDescend={() => calls.push("descend")}
     />,
   );
