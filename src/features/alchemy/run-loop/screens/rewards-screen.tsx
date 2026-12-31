@@ -40,10 +40,12 @@ function RewardChoiceItems({
 }) {
   const i18n = useGameTranslation();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Without a flight, as in reduced motion, the claimed card stays lit in its place.
+  const [joinsDeck, setJoinsDeck] = useState(false);
   const choiceElements = useRef(new Map<string, HTMLElement>());
   function claim(id: string) {
     if (disabled) return;
-    if (rewardState.rewardType === "card") flyCardToDeck(choiceElements.current.get(id) ?? null);
+    setJoinsDeck(rewardState.rewardType === "card" && flyCardToDeck(choiceElements.current.get(id) ?? null));
     setSelectedId(id);
     onClaimReward(id);
   }
@@ -60,7 +62,7 @@ function RewardChoiceItems({
           selectedId === id && "reward-choice-selected",
           selectedId !== null && selectedId !== id && "reward-choice-dim",
         )}
-        data-joins-deck={(selectedId === id && rewardState.rewardType === "card") || undefined}
+        data-joins-deck={(selectedId === id && joinsDeck) || undefined}
         data-reward-selected={selectedId === id || undefined}
       >
         {i18n.displayText(child)}

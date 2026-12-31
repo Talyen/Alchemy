@@ -3,12 +3,15 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RewardsScreen } from "@/features/alchemy/run-loop/screens/rewards-screen";
+import { flyCardToDeck } from "@/features/alchemy/shared/ui/fly-card-to-deck";
 import { createEmptyRewardState } from "@/lib/active-run-session";
 import { type BattleCard } from "@/lib/game-data";
 import { useUiStore } from "@/features/alchemy/shared/stores/react/ui-store";
 import { installReadyArtworkForTests, waitForArtwork } from "../../../../helpers/artwork-test";
 
 import { installFocusInputForTests } from "../../../../helpers/focus-input-test";
+
+vi.mock("@/features/alchemy/shared/ui/fly-card-to-deck", () => ({ flyCardToDeck: vi.fn(() => false) }));
 
 installFocusInputForTests(true);
 
@@ -31,6 +34,17 @@ afterEach(() => {
 });
 
 describe("RewardsScreen", () => {
+  it.each([
+    ["fades the claimed card once its copy flies", true],
+    ["keeps the claimed card lit when nothing flies", false],
+  ])("%s", async (_, flies) => {
+    vi.mocked(flyCardToDeck).mockReturnValue(flies);
+    const { container } = render(<RewardsScreen rewardState={rewardState} onSkip={vi.fn()} onClaimReward={vi.fn()} />);
+    await userEvent.setup().click(screen.getByRole("button", { name: /Slash/ }));
+    expect(container.querySelector("[data-reward-selected]")).not.toBeNull();
+    expect(container.querySelector("[data-joins-deck]") !== null).toBe(flies);
+  });
+
   it("selects the displayed reward without changing the committed selection", async () => {
     const user = userEvent.setup();
     const onClaimReward = vi.fn();

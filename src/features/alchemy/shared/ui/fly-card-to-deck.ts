@@ -6,15 +6,15 @@ const FLIGHT_STEPS = 16;
 /**
  * Lifts a copy of the card artwork inside `source` and lands it in the View Deck
  * button. Cosmetic only: the card is already owned, and the copy lives on the body
- * so the outgoing screen can fade beneath it.
+ * so the outgoing screen can fade beneath it. Returns whether a copy took off.
  */
-export function flyCardToDeck(source: Element | null): void {
+export function flyCardToDeck(source: Element | null): boolean {
   const artwork = source?.querySelector("img");
   const deck = document.querySelector<HTMLElement>("[data-deck-inspect]");
-  if (!artwork || !deck || shouldReduceMotion() || typeof artwork.animate !== "function") return;
+  if (!artwork || !deck || shouldReduceMotion() || typeof artwork.animate !== "function") return false;
   const from = artwork.getBoundingClientRect();
   const to = deck.getBoundingClientRect();
-  if (from.width <= 0 || to.width <= 0) return;
+  if (from.width <= 0 || to.width <= 0) return false;
 
   // The copy sits outside the scaled stage, so carry over the corner size the player sees.
   const frame = artwork.closest(".surface") ?? artwork;
@@ -60,4 +60,5 @@ export function flyCardToDeck(source: Element | null): void {
       { duration: landMs, easing: "ease-out" },
     );
   };
+  return true;
 }
