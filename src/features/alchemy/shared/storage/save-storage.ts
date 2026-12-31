@@ -105,8 +105,8 @@ export class SaveStorage {
       if (primaryUnreadable) this.writeKeys = this.writeKeys.filter((key) => key === SAVE_RECOVERY_KEY);
       // If both sources are unavailable, recovery remains the last-resort lane.
       // Otherwise preserve unreadable recovery data, including after primary write failure.
-      if (recoveryUnreadable && !primaryUnreadable)
-        this.writeKeys = this.writeKeys.filter((key) => key !== SAVE_RECOVERY_KEY);
+      // A readable recovery copy must not leave a healthy primary without a write slot.
+      if (recoveryUnreadable && !primaryUnreadable) this.writeKeys = selection.primaryProtected ? [] : [SAVE_KEY];
       if (this.preferRecovery) this.writeKeys = this.writeKeys.filter((key) => key === SAVE_RECOVERY_KEY);
       let loaded = selection.state;
 

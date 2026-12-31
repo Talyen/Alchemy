@@ -113,6 +113,8 @@ export interface SaveCandidateSelection {
   state: SaveLoadState;
   /** Ordered write attempts, including only compatibility-permitted fallback slots. */
   writeSlots: ReadonlyArray<"primary" | "recovery">;
+  /** The primary holds newer-format data that no write may replace. */
+  primaryProtected: boolean;
 }
 
 /** Select progress and its safe write slot from the same compatibility pass. */
@@ -193,6 +195,7 @@ export function selectSaveCandidates(
         : recovery.length > 0
           ? ["recovery"]
           : ["primary", "recovery"],
+    primaryProtected: futureSlots.has("primary"),
   };
 }
 
