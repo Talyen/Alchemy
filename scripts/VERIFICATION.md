@@ -205,8 +205,8 @@ to add or retire tests. Implementation rules:
 
 - **Vitest projects (`vitest.config.ts`):** `dom` runs React (`*.test.tsx`),
   hooks (`use-*`, `*-hook`), and browser-API suites (name non-React DOM tests
-  `*.dom.test.ts`); `node` runs engine, validation, desktop-contract, and
-  tooling suites. Worker ceilings: 4 for default/ship, 1 for full/related/focused.
+  `*.dom.test.ts`); `engine` runs battle and content rules with shared modules;
+  `node` runs the remaining storage, desktop-contract, and tooling suites. Worker ceilings: 4 for default/ship, 1 for full/related/focused.
 - **Mock import order:** keep shared mock-harness imports above the modules they
   mock (or use hoisted mocks). Oxlint suppressions always need a reason.
 - **Unmounting:** `tests/setup-dom.ts` lets Testing Library unmount after every
@@ -265,9 +265,12 @@ Install hooks with `npm run prepare` (`lefthook`):
 
 - **Unit test speed:** `tests/helpers/asset-url-plugin.ts` replaces art and video
   imports with their URLs, so tests neither load one module per image nor read
-  the boss videos to build Vitest's cache keys. Keep files isolated:
-  `isolate: false` fails different tests depending on file order. CI splits the
-  unit, script and Electron suites with a `shard` matrix.
+  the boss videos to build Vitest's cache keys. The `engine` project covers the
+  rules and content folders listed in `vitest.config.ts` and shares loaded
+  modules between files; a file there that mocks modules, globals or timers moves
+  to the isolated `node` project automatically. Keep store, storage and DOM
+  suites isolated: sharing modules fails different tests depending on file order.
+  CI splits the unit, script and Electron suites with a `shard` matrix.
 - **Windows package check:** CI reuses a cached Steamworks binding keyed by its
   build script, patches and lockfile, and packages with `--uncompressed`.
   Releases always compile the binding and compress the installer.
@@ -283,7 +286,10 @@ Install hooks with `npm run prepare` (`lefthook`):
 - **CI checkout & caching:** static/unit jobs use 1-commit checkouts (history
   tests create fixture repos); change detection and releases fetch full history.
   Renderer/package CI jobs exclude `assets/sources/` to match code-only
-  worktrees. External GitHub Actions are pinned to full commit SHAs with version
+  worktrees. Jobs that never decode the boss videos, music or marketing media
+  skip those too, and the shared setup action leaves empty stand-ins so file
+  lists and links still check out. A job that reads or builds that media must
+  not exclude it. External GitHub Actions are pinned to full commit SHAs with version
   comments.
 - **Failure reporting:** independent static checkers run to completion even when
   a sibling fails; compact summaries split their budget across failures and link

@@ -24,7 +24,9 @@ jobs:
             /*
             !/assets/sources/
             !/Website/media/
-            !/steam/store-page/
+            !/steam/store-page/capsules/
+            !/steam/store-page/masters/
+            !/steam/store-page/screenshots/
           sparse-checkout-cone-mode: false
       - uses: ./.github/actions/setup
       - name: Verify release tag matches package.json

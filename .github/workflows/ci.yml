@@ -263,7 +263,9 @@ jobs:
             !/assets/sources/
             !/src/assets/boss-idles/
             !/Website/media/
-            !/steam/store-page/
+            !/steam/store-page/capsules/
+            !/steam/store-page/masters/
+            !/steam/store-page/screenshots/
             /assets/sources/README.md
           sparse-checkout-cone-mode: false
 
@@ -303,8 +305,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Files stay isolated: sharing modules between files is faster but makes
-    # mocks and stores leak in ways that depend on file order.
+    # Only the engine project shares modules between files; elsewhere mocks and
+    # stores would leak in ways that depend on file order.
     strategy:
       fail-fast: false
       matrix:
@@ -320,7 +322,9 @@ jobs:
             !/assets/sources/
             !/src/assets/boss-idles/
             !/Website/media/
-            !/steam/store-page/
+            !/steam/store-page/capsules/
+            !/steam/store-page/masters/
+            !/steam/store-page/screenshots/
           sparse-checkout-cone-mode: false
 
       - uses: ./.github/actions/setup
@@ -368,7 +372,9 @@ jobs:
             !/assets/sources/
             !/src/assets/boss-idles/
             !/Website/media/
-            !/steam/store-page/
+            !/steam/store-page/capsules/
+            !/steam/store-page/masters/
+            !/steam/store-page/screenshots/
           sparse-checkout-cone-mode: false
 
       - uses: ./.github/actions/setup
@@ -405,7 +411,9 @@ jobs:
             !/assets/sources/
             !/src/assets/boss-idles/
             !/Website/media/
-            !/steam/store-page/
+            !/steam/store-page/capsules/
+            !/steam/store-page/masters/
+            !/steam/store-page/screenshots/
             !/public/Music/
           sparse-checkout-cone-mode: false
       - uses: ./.github/actions/setup
@@ -464,7 +472,9 @@ jobs:
             /*
             !/assets/sources/
             !/Website/media/
-            !/steam/store-page/
+            !/steam/store-page/capsules/
+            !/steam/store-page/masters/
+            !/steam/store-page/screenshots/
           sparse-checkout-cone-mode: false
 
       - uses: ./.github/actions/setup
@@ -523,7 +533,9 @@ jobs:
             /*
             !/assets/sources/
             !/Website/media/
-            !/steam/store-page/
+            !/steam/store-page/capsules/
+            !/steam/store-page/masters/
+            !/steam/store-page/screenshots/
           sparse-checkout-cone-mode: false
 
       - uses: ./.github/actions/setup

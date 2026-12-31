@@ -231,7 +231,9 @@ jobs:
             !/assets/sources/
             !/src/assets/boss-idles/
             !/Website/media/
-            !/steam/store-page/
+            !/steam/store-page/capsules/
+            !/steam/store-page/masters/
+            !/steam/store-page/screenshots/
           sparse-checkout-cone-mode: false
 
       - uses: ./.github/actions/setup

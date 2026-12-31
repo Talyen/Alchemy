@@ -35,7 +35,9 @@ jobs:
             /*
             !/assets/sources/
             !/Website/media/
-            !/steam/store-page/
+            !/steam/store-page/capsules/
+            !/steam/store-page/masters/
+            !/steam/store-page/screenshots/
             ${{ inputs.renderer != '' && '!/src/assets/boss-idles/' || '' }}
             ${{ inputs.renderer != '' && '!/public/Music/' || '' }}
           sparse-checkout-cone-mode: false
