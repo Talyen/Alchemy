@@ -151,6 +151,8 @@ function packagingFixture(edition: "full" | "demo", html = '<script type="module
   );
   writeFileSync(join(root, renderer, "index.html"), html);
   writeFileSync(join(root, renderer, "assets/index.js"), "console.log('ready');");
+  mkdirSync(join(root, renderer, "licenses"));
+  writeFileSync(join(root, renderer, "licenses/third-party.md"), "bundled library notices");
   for (const [asset, bytes] of Object.entries({
     "Music/Menu 1.mp3": "music bytes",
     "sounds/click.ogg": "sound bytes",
