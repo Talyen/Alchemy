@@ -117,11 +117,12 @@ export default defineConfig({
         "tests/**",
         "**/*.md",
       ],
+      // Kept about two points under current coverage so nightly reports real losses.
       thresholds: {
-        lines: 85,
-        functions: 85,
-        branches: 77,
-        statements: 83,
+        lines: 94,
+        functions: 92,
+        branches: 88,
+        statements: 92,
       },
     },
   },

@@ -38,3 +38,15 @@ it.each([0, 3])("Bond descriptions describes every effect at Bond %i", (level) =
     ]);
   }
 });
+
+it("never drops a companion's action from its description", () => {
+  const undescribed = Object.values(companionLibrary).flatMap((companion) =>
+    companion.turnStartEffects
+      .filter((effect) => {
+        const [line] = getCompanionDescriptionLines({ ...companion, turnStartEffects: [effect] });
+        return line === "Acts at the start of each turn";
+      })
+      .map((effect) => `${companion.id}: ${effect.kind}`),
+  );
+  expect(undescribed).toEqual([]);
+});

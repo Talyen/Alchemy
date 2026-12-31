@@ -10,6 +10,8 @@ import { makeFlowHandlerDeps } from "../../../helpers/run-flow-handler-deps";
 import { CONTENT_SYSTEMS } from "@/lib/content-systems/types";
 import { ROUTE_SCREENS } from "@/lib/routing";
 import { createBattleStartCommands } from "@/features/alchemy/shared/stores/commands/battle-start-commands";
+import { chooseWildwoodDraftCard, completeWildwoodDraft } from "@/features/alchemy/run-loop/run/wildwood-commands";
+import { DRAFT_ROUNDS } from "@/lib/game-constants";
 import { createWildwoodGauntletFlow } from "@/features/alchemy/run-loop/run/wildwood-gauntlet-flow";
 import { restoreRun, snapshotRun } from "@/features/alchemy/shared/stores/commands/run-lifecycle";
 import { cardById } from "@/lib/game-data";
@@ -67,6 +69,31 @@ describe("Wildwood reward selection", () => {
     expect(readRunSession(defaultGameSession).wildwoodDraft).toEqual(snapshot.wildwoodDraft);
     expect(readRunSession(defaultGameSession).activity.kind).toBe("battle");
     expect(readActiveRun(defaultGameSession).runDeck).toEqual(snapshot.runDeck);
+  });
+
+  it("drafts only offered cards, refreshing each offer until the deck is complete", () => {
+    const offer = createInitialWildwoodDraftState("knight", () => 0.5);
+    setRunProgress({ contentSystemType: CONTENT_SYSTEMS.WILDWOOD, characterId: "knight", runDeck: [] });
+    setRunSession({ hasActiveRun: true, activity: { kind: "draft-deck" }, wildwoodDraft: offer });
+
+    const untouched = snapshotRun(defaultGameSession);
+    chooseWildwoodDraftCard("not-offered", defaultGameSession);
+    expect(snapshotRun(defaultGameSession)).toEqual(untouched);
+
+    const picked: string[] = [];
+    for (let round = 0; round < DRAFT_ROUNDS; round++) {
+      expect(completeWildwoodDraft(defaultGameSession)).toBe(false);
+      const choice = readRunSession(defaultGameSession).wildwoodDraft!.draftChoices[0]!;
+      picked.push(choice.id);
+      chooseWildwoodDraftCard(choice.id, defaultGameSession);
+      expect(readActiveRun(defaultGameSession).runDeck.map((card) => card.id)).toEqual(picked);
+    }
+
+    expect(readRunSession(defaultGameSession).wildwoodDraft!.draftChoices).toEqual([]);
+    const complete = snapshotRun(defaultGameSession);
+    chooseWildwoodDraftCard(picked.at(-1)!, defaultGameSession);
+    expect(snapshotRun(defaultGameSession)).toEqual(complete);
+    expect(completeWildwoodDraft(defaultGameSession)).toBe(true);
   });
 
   it("resumes a committed Wildwood battle without recreating it or consuming RNG", () => {
