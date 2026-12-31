@@ -65,6 +65,14 @@ test.describe("packaged Electron security boundary", { tag: [desktop.tag] }, () 
         });
       });
 
+      // Playwright's page.reload() skips the navigation guard, so reload the way the crash screen does.
+      await test.step("lets the game reload itself", async () => {
+        await page.evaluate(() => document.documentElement.setAttribute("data-before-reload", ""));
+        await page.evaluate(() => window.location.reload()).catch(() => undefined);
+        await expect(page.locator("html[data-before-reload]")).toHaveCount(0);
+        await page.waitForFunction(() => window.alchemyDesktop?.isDesktop === true);
+      });
+
       await test.step("rejects IPC from another window", async () => {
         await page.evaluate(() => window.alchemyDesktop?.clearSave());
 
