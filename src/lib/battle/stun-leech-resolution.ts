@@ -295,11 +295,11 @@ export function resolveStunFollowUpHit(
     const hit = applyHitHealth(afterMods, modifiedDamage, current, critical);
     const decayed = decayArmorAfterDamage(hit.state, modifiedDamage, "enemy", combatTexts);
     emitEnemyBuildupImmunity(decayed, "stun", modifiedDamage, combatTexts);
-    const nextState = resolveStunTrigger(
-      addEnemyStatus(decayed, "stun", modifiedDamage),
-      combatTexts,
-      hit.facts.previousHealth,
-    );
+    // A fully absorbed hit builds no Stun, so it cannot spend buildup left by earlier hits.
+    const nextState =
+      modifiedDamage > 0
+        ? resolveStunTrigger(addEnemyStatus(decayed, "stun", modifiedDamage), combatTexts, hit.facts.previousHealth)
+        : decayed;
     reportEnemyHitDamage(hit.facts, "stun", combatTexts);
     return applyHitEpilogue(
       nextState,

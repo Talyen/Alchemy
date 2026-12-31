@@ -68,8 +68,8 @@ writing reports.
 
 - **RNG and autoplay:** Combat uses seeded `world` RNG; policy decisions use a
   separate RNG stream so replaying decisions reproduces outcomes. Live autoplay
-  scoring in `src/lib/battle/autoplay-policy.ts` is game-design owned and
-  imported directly so reports match the live skill floor.
+  scoring in `src/lib/battle/autoplay-policy.ts`, with its weights in
+  `autoplay-weights.ts`, is game-design owned and imported directly so reports match the live skill floor.
 - **Paired sweeps (`report-sweeps.ts` / `report-sweep-runner.ts`):** Hold hero,
   enemy, depth, tier, seed, and iterations fixed while varying one deck, talent,
   Trinket, or Gear item.

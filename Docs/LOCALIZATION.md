@@ -33,8 +33,8 @@ Useful helpers:
 
 - `npm run i18n:status -- <task-file.json>` checks packet freshness and
   structure without modifying files.
-- `i18n:extract`, `i18n:tasks`, `i18n:apply -- <file>`, and `i18n:check` remain
-  available for partial updates and diagnosis.
+- `i18n:extract`, `i18n:tasks`, `i18n:apply -- <file> --reviewed` (after semantic
+  review), and `i18n:check` remain available for partial updates and diagnosis.
 - Checks, builds, and integration never call a model or edit translations. If
   integration pulls in new English changes, refresh the packet and finish it in
   your task worktree before retrying.

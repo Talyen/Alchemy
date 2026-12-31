@@ -152,7 +152,7 @@ effect ordering, and the focused schema/handler/description tests.
 - **3. List card IDs in `startingDeck` (resolved via `resolveDeck`)** — same file
 - **4. Set the hero's `keywords` badges (3 per hero; wildcard drafts and uses none)** — same file
 - **5. Keep every badge covered by the starting deck (see below)** — same file + characters test
-- **6. Add the unlock prerequisite** — `src/lib/game-data/character-unlocks.ts` (`CHARACTER_REQUIREMENTS`); an omitted entry leaves the hero permanently locked
+- **6. Add the unlock prerequisite** — `src/lib/game-data/character-unlocks.ts` (`CHARACTER_REQUIREMENTS`); use `null` for a hero who starts unlocked
 - **7. Add the difficulty header title** — `src/lib/game-data/difficulties.ts` (`CHARACTER_HEADER_TITLES`); extract localization with `npm run i18n:extract`
 - **8. Add selection and Armory metadata** — `CHARACTER_SELECT_ORDER` in `src/features/alchemy/run-setup/screens/character-select-screen.tsx`, `GEAR_CHARACTER_IDS` in `src/lib/gear/types.ts`, and `CHARACTER_ICONS` / `CHARACTER_KEYWORDS` in `src/features/alchemy/meta/screens/armory/armory-character-tabs.tsx`
 - **9. Register the portrait** — `characterArt` in `src/lib/game-data/assets.ts`, source art in `scripts/assets/core-assets.mjs`, then regenerate barrels and optimized outputs with the [asset workflow](./WORKFLOWS-ASSETS.md)

@@ -245,22 +245,6 @@ describe("reaction finishers", () => {
       healingReductionTurns: 2,
     });
     expect(PersistedBattleStateSchema.parse({ ...state, reactions: {} }).reactions.weakenNextAttack).toBe(false);
-    const legacy = PersistedBattleStateSchema.parse({
-      ...state,
-      enemyCC: { ...state.enemyCC, freezeSkipTurns: 1, stunSkipTurns: 1 },
-      reactions: {
-        shatterDamage: 0,
-        frostfireDamage: 0,
-        thunderclapDamage: 12,
-        wildfireDamage: 5,
-        wildfirePendingTickDamage: 3,
-      },
-    });
-    expect(legacy.reactions).toMatchObject({
-      ruptureDamage: 12,
-      shatterDamage: 0,
-      frostfireDamage: 0,
-    });
   });
 
   it("secondary attacks cannot spend primary reaction readiness", () => {

@@ -17,6 +17,8 @@ export function useRollingNumber(value: number, countInDelayMs?: number): number
     const from = shownRef.current;
     if (reducedMotion || from === value) {
       shownRef.current = value;
+      // Keep state current too, so turning reduced motion off does not reveal an older number.
+      setShown(value);
       return;
     }
     const start = performance.now() + delayRef.current;

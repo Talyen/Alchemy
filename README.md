@@ -1,7 +1,7 @@
 # Alchemy
 
 **Alchemy** is a fantasy roguelite deckbuilder for the browser and desktop. Pick a
-mode, build a deck, and fight 1v1 card battles — then spend what you earned on
+mode, build a deck, and fight 1v1 card battles, then spend what you earned on
 Talents, Homestead upgrades, and Armory Gear that persist between runs.
 
 ## Play
@@ -9,8 +9,8 @@ Talents, Homestead upgrades, and Armory Gear that persist between runs.
 **Modes.** Campaign is three acts. Labyrinth is a branching maze of encounters.
 Wildwood Draft is a drafted deck against an endless boss gauntlet.
 
-**Combat.** Spend Mana to play cards. Eight damage types — Physical, Stun, Holy,
-Burn, Poison, Bleed, Freeze, and Nature — meet enemy resists and
+**Combat.** Spend Mana to play cards. Eight damage types (Physical, Stun, Holy,
+Burn, Poison, Bleed, Freeze, and Nature) meet enemy resists and
 vulnerabilities. Block and Armor absorb hits; Forge boosts Physical and Stun;
 Burn, Poison, and Bleed tick; Stun and Freeze skip turns. Companions act at
 the start of playable turns and cannot die.

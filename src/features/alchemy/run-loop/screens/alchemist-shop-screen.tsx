@@ -12,7 +12,8 @@ import { useCaptureEscapeCancel } from "../../shared/ui/dialogs/use-modal-escape
 import { PurchasableCardItem } from "../shop/ui/purchasable-shop-item";
 import { ShopPriceChip } from "../shop/ui/purchasable-shop-tile";
 import { cardSlotKeyOf } from "../shop/shop-commands-core";
-import { BrewPotionPanel, type BrewPotionPanelHandle } from "./brew-potion-panel";
+import { BrewPotionPanel } from "./brew-potion-panel";
+import type { BrewPotionPanelHandle } from "./brewing/use-brew-preparation";
 import { ShopBrowseOfferings, RefreshShopServiceButton } from "./shop-browse-shell";
 import { type ShopShelfProps } from "./shop-shelf";
 import { AlchemistLayout } from "./alchemist-layout";

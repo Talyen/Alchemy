@@ -120,10 +120,8 @@ Repair runs in two stages:
 Validation supplies safe current-field defaults; normalization repairs choices
 and catalog references; hydration restores runtime cards and manifests. Preserve
 valid modifications, Health, defenses, flags, choices and RNG. Never replay
-starting grants or actions. Retired crystal/recovery fields are not aliases
-for current fields. `normalizePersistedBattleState` still converts four former
-Talent effects in saved battles: Forged Bulwark, doubled Physical below half
-Health, and two Archery effects.
+starting grants or actions. Retired crystal/recovery fields and former Talent
+effects are not aliases for current fields.
 
 #### Current-data recovery
 
@@ -256,12 +254,14 @@ unreadable-primary protection at the I/O boundary. Ordinary saves, synchronous
 exit saves, and explicit recovery routing use the same permitted slots; a
 fallback cannot bypass the compatibility decision.
 
-A failed local candidate read is different from an empty or corrupt candidate set. Desktop still attempts the Cloud copy; the storage owner tries both slots and uses any compatible candidate it can read. If the primary is unreadable, new progress writes to the recovery slot, leaving the primary untouched, unless recovery is known to contain newer-format data. In that case, neither slot is writable and saves report failure. If neither slot can be read, play starts with defaults and writes still attempt the recovery slot. If a normal primary write fails, the same snapshot is attempted in recovery only when that slot is permitted. Once a recovery copy exists, later saves use only the recovery slot until a successful clear, unless recovery holds newer-format data. When all permitted writes fail, committed progress remains in memory and autosave keeps retrying, while the renderer holds action completion and shows Couldn’t save with Retry under [write acknowledgement](#write-acknowledgement).
+A failed local candidate read is different from an empty or corrupt candidate set. Desktop still attempts the Cloud copy; the storage owner tries both slots and uses any compatible candidate it can read. If the primary is unreadable, new progress writes to the recovery slot, leaving the primary untouched, unless recovery is known to contain newer-format data. In that case, neither slot is writable and saves report failure. If neither slot can be read, play starts with defaults and writes still attempt the recovery slot. If a normal primary write fails, the same snapshot is attempted in recovery only when that slot is permitted. Once a recovery copy exists, later saves use only the recovery slot until a successful clear, unless recovery holds newer-format data or cannot be fully read. When all permitted writes fail, committed progress remains in memory and autosave keeps retrying, while the renderer holds action completion and shows Couldn’t save with Retry under [write acknowledgement](#write-acknowledgement).
 
 Unreadable Cloud files (including a present file returning no bytes or exceeding
 the native payload limit) protect their slot just like unreadable local files.
-An unreadable recovery slot is excluded from fallback writes when primary reads
-succeeded; a protected primary plus unreadable recovery leaves no writable slot.
+When primary reads succeeded, an unreadable recovery slot is excluded from writes
+and saves use the primary, even if another recovery copy was readable or supplied
+the loaded progress. A protected primary plus unreadable recovery leaves no
+writable slot.
 When both sources are unreadable, the existing last-resort recovery policy applies.
 Native reads, writes, and clears share one process queue across renderer lifetimes.
 Shutdown closes write admission and drains accepted operations before quitting.
@@ -424,7 +424,7 @@ Dev builds also accept `?wipeLocalSave=1` (exact value) to clear local candidate
 
 Current-format battle hydration normalizes reaction fields through the battle
 owner. Missing Poison tick damage and reaction debuffs default to zero, and
-old Thunderclap preparation becomes Rupture preparation. Burn and Bleed tick
+old Thunderclap preparation is dropped. Burn and Bleed tick
 credit, including old Wildfire credit, is dropped because setup now reads current
 stacks. Control bonuses already stored in a battle keep their saved value. Existing spent
 Freeze opportunities remain spent. Bloodboil and delayed Consecration marks no

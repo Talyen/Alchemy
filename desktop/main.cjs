@@ -356,8 +356,8 @@ function createMainWindow() {
   mainWindow.webContents.on("will-navigate", (event, url) => {
     if (!isAllowedRendererUrl(url, RENDERER_POLICY)) event.preventDefault();
   });
-  mainWindow.webContents.on("will-frame-navigate", (event, details) => {
-    if (!details.isMainFrame || !isAllowedRendererUrl(details.url, RENDERER_POLICY)) event.preventDefault();
+  mainWindow.webContents.on("will-frame-navigate", (event) => {
+    if (!event.isMainFrame || !isAllowedRendererUrl(event.url, RENDERER_POLICY)) event.preventDefault();
   });
   mainWindow.webContents.on("will-redirect", (event) => event.preventDefault());
   mainWindow.once("ready-to-show", () => {
