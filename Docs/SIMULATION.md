@@ -42,7 +42,7 @@ writing reports.
 | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | `ALCHEMY_BALANCE_MODE`                                                                     | `full` for tuning-grade sample counts                                                            |
 | `ALCHEMY_BALANCE_ITERATIONS` / `ALCHEMY_BALANCE_DECK_SEEDS`                                | Override iterations per scenario or class-deck seed count                                        |
-| `ALCHEMY_BALANCE_POLICY`                                                                   | `greedy-effective-damage`, `greedy-damage`, `defensive-random`, or `random-playable`             |
+| `ALCHEMY_BALANCE_POLICY`                                                                   | `random-playable` (default), `greedy-effective-damage`, `greedy-damage`, or `defensive-random`   |
 | `ALCHEMY_BALANCE_LOADOUT`                                                                  | `bare` for kit + tree-order talents + talent-point HP only (no Homestead/Gear/Trinkets)          |
 | `ALCHEMY_BALANCE_PACING`                                                                   | `off` / `0` / `false` to measure raw kits without hidden fight pacing                            |
 | `ALCHEMY_BALANCE_FINDINGS_CAP`                                                             | Max findings in the summary (default `100`)                                                      |

@@ -123,14 +123,15 @@ of gating on 16.67 ms (OS/rAF jitter is too noisy):
 **Harness failures vs. red targets:** Too few frames, empty samples, missing
 startup metrics, interaction errors, replay divergence, or soak failures **fail
 the harness** and cannot be used as optimization evidence. Missing an advisory
-target only marks the band red.
+target only marks the band yellow (near miss) or red.
 
 ## Comparing runs and finding slow frames
 
 - **Valid comparisons (`perf:compare`):** Rates are normalized per 30 s so
   unequal durations compare cleanly. Both reports must have valid metrics and
   matching machine/environment metadata (runtime, platform, CPU arch, viewport,
-  DPR, refresh rate, trace/cold mode, audio mode, runs per scenario).
+  DPR, refresh rate, trace/cold mode, audio mode, browser version, runs per
+  scenario) and the same case checkpoints.
 - **Per-run timelines:** Every run writes `runs/<scenario>-<run>-sample.json`
   with run-local timestamps, phase marks, long tasks, and input events.
 - **Slow-frame evidence (`perf:trace`):** Adds a shortlist table of the 20 worst

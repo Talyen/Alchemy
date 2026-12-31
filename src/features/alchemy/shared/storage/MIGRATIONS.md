@@ -204,7 +204,7 @@ individual fields; preserve these cross-field invariants when changing them:
   pending Bleed Leech and valid Returning Flight discounts; repair invalid
   cross-field relationships and drop invalid or ambiguous card references without
   discarding valid siblings. A battle without a known enemy or any card-pile array
-  cannot be fabricated; drop combat and report repair while keeping the run playable.
+  cannot be fabricated; drop the run, report the repair and preserve permanent progress.
   [Battle normalization](../../../../../src/lib/validation/normalize-persisted-battle-state.ts)
   and [gameplay recovery tests](../../../../../tests/lib/validation/battle-recovery-gameplay.test.ts)
   own the individual rules.

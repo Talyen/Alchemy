@@ -32,10 +32,16 @@ Reporting failures and offline play never block startup, saves, gameplay, or qui
 Both `desktop/sentry.cjs` and `src/lib/crash-reporting.ts` set Sentry's `dataCollection`
 explicitly, because its defaults collect user information, IP addresses, headers,
 request bodies and stack variables. Keep the two in step with [PRIVACY.md](../PRIVACY.md#crash-reporting).
-Tests resolve these options through the installed SDK, so an ignored or renamed setting
-fails. After a Sentry upgrade, also check a packaged test event for collected data and
+Tests resolve `dataCollection` through the installed SDK, so an ignored or renamed
+collection setting fails. Other options are checked only against a mock. After a Sentry upgrade, also check a packaged test event for collected data and
 source-map symbolication. In the Sentry project, enable **Prevent Storing of IP Addresses**
 as a second safeguard.
+
+Resolve two gaps before enabling reporting in a public build. The installed SDK ignores
+`autoSessionTracking: false`, so its default `MainProcessSession` integration sends a session
+record for every launch. Its default `SentryMinidump` integration uploads native crash dumps,
+which can contain fragments of game memory. Remove each integration or disclose it in the
+privacy notice.
 
 Build version stamping (`src/lib/validation/metadata.generated.ts` via `npm run sync:version`) runs in the release pipeline; art authoring sources stay in [WORKFLOWS-ASSETS](./WORKFLOWS-ASSETS.md).
 

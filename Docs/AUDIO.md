@@ -85,7 +85,7 @@ Playback modules live together in `src/lib/audio/`; callers use `@/lib/audio`, b
 
 Music playback has one lifetime owner in `music-player.ts`: cached records bind the track key,
 media element, and fade gain. Its playback state distinguishes idle, paused,
-playing, fading in, and fading out; only fading out carries a pending destination.
+starting the menu intro, playing, fading in, and fading out; only fading out carries a pending destination.
 Fade states own their timers, and cancellation invalidates their callbacks.
 `state.ts` contains shared preferences, never playback pointers or cooldowns.
 Volume controls call `syncMusicSettings()` so updates retain the actual playing
@@ -107,7 +107,7 @@ reset revokes playback before releasing every cached source.
 - If the destination track cannot initialize after a fade-out, restore the outgoing track's configured volume. The failed destination remains uncached and can be retried on the next request.
 - Pausing cancels the pending destination and fade. Settings updates keep a paused track muted even if the media pause failed. Resuming the paused track restores its configured volume and mute state; selecting another track starts a new transition. Diagnostic failures cannot interrupt cleanup or replacement playback.
 - Restoring an undisplayed player window resumes paused music for the current screen, including its boss track, even after startup gesture recovery has completed.
-- Unknown music keys are ignored: the current track, its key, and any bestiary preview stay untouched. Pausing all music also ends any bestiary preview.
+- Unknown music keys are ignored: the current track, its key, and any bestiary preview stay untouched. Pausing all music keeps any bestiary preview, so resuming returns to the previewed song.
 - Startup gesture recovery retries paused music on foreground input until playback starts, then removes its listeners. A blocked attempt does not consume the only recovery opportunity; background and non-player hosts remain silent.
 
 ### Sound effect lifecycle

@@ -126,7 +126,9 @@ failure rolls all of them back. Schedule Battle before opening feedback so an
 immediate Companion outcome can supersede it. Novice Campaign starts with Skeleton;
 difficulty selection uses the normal encounter pool.
 
-New-run initialization commits a complete start before presentation. A Campaign
+New-run initialization commits a complete start before presentation. It resets
+every session field except the pending hero, pending mode and starter draft
+choices, because the previous run may have ended without teardown. A Campaign
 start clears the pending character; draft starts keep it set for the draft. A requested mode cannot replace an unfinished run. Finishing
 that run's starter draft is the only supported re-application of its start snapshot.
 

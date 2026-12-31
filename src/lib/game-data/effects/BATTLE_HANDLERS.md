@@ -48,7 +48,8 @@ unknown kinds warn and return unchanged state.
 ## Potion scaling
 
 Benefits scale; costs and factors do not. The runtime registry threads `potionMult`
-from `isPotionCard` and `talentEffects.potionPotency`; handlers opt in with
+from `cardPotionMultiplier`: `potionPotency` for Potions with Consume, plus
+`mixedPotionPotency` for Mixed Potions. Repeats do not scale. Handlers opt in with
 `applyPotionMultiplier` in `amount-helpers.ts`. Damage, healing, Mana, Gold, Wish
 and status gains scale. `self-damage`, `lose-*` and factor-based effects such as
 `multiply-enemy-status` do not. Random damage/draw rolls before scaling.
@@ -75,8 +76,9 @@ Consume and tags before ordinary dispatch.
   inside their scope; pending-turn and Unique-repeat pulses snapshot per pulse.
   `convertCurrentMana` reads that frozen value. Conditional Gold follows
   [ordering and semantics](#ordering-and-semantics).
-- Crowd-control calls live in `status-handlers.ts` for multiplied enemy buildup
-  and `enemy-turn-attack.ts` for player control. `action-context.ts` and
+- Multiplied buildup checks crowd control in `status-handlers.ts` for enemies and
+  `enemy-turn-attack.ts` for the hero. Enemy hits check it in
+  `enemy-attack-damage.ts` and typed self-damage in `damage-handlers.ts`. `action-context.ts` and
   `combat-flags.ts` own bonus eligibility; secondary actions never mask or restore
   gameplay flags. `battle-sequence.ts` owns step settlement and fatal cutoffs.
 

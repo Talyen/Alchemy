@@ -62,7 +62,7 @@ npm run audio:review -- --library "/full/path/to/Sounds" --battle-focus --serve 
 ```
 
 Focused files and browser choices are separate under `reports/audio-review/battle-focus/`.
-Reopen with `--battle-focus --serve-only`; import with `--library "/full/path/to/Sounds" --battle-focus --choices <file>`.
+Reopen with `--battle-focus --serve-only --port 4318` (browser choices are saved per port); import with `--library "/full/path/to/Sounds" --battle-focus --choices <file>`.
 Companion choices also apply to summon cards; enemy abilities use their card cue.
 Will-o'-Wisp's Companion row owns its shared decision in the focused queue.
 

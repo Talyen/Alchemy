@@ -27,8 +27,8 @@ describes technical recovery and deletion behavior.
 Options offers **Clear Save Data** to remove local save data and start fresh.
 On desktop, while Steam Cloud is enabled, Alchemy also attempts to delete its
 Steam Cloud save copies. Disabled Cloud or a failed deletion may leave a copy
-there. Device-local Game Size and
-Tooltip Size preferences remain until Reset to Default is used.
+there. Device-local Game Size,
+Tooltip Size and language preferences remain until Reset to Default is used.
 
 ## Crash reporting
 

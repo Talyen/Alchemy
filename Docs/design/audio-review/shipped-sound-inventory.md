@@ -20,7 +20,7 @@ for the scope of that confirmation.
 ## Source evidence
 
 The [sound approval ledger](./approved-choices.json) has 41 historical asset
-rows. Thirty-six match a current target, and 35 still match its raw path.
+rows. Thirty-six match a target in this snapshot, and 35 also match its raw path.
 The rock-impact target keeps a historical Sonniss reference from an earlier
 source path. Its registry now points to a shared revision. Five historical
 targets are outside this snapshot.

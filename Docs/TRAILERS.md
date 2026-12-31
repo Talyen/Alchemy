@@ -169,8 +169,8 @@ to be captured at different music positions in a montage.
 The complete bundle is portable: music, lyrics, logo, font, sound cues, raw clips,
 resolved recipe, source identity, receipts and review stills travel together.
 Keep the whole bundle outside Git. The default `output/trailers/` destination is outside diagnostic age pruning and
-ordinary cleanup. Task finishing preserves these files in its integration evidence
-bundle; copy retained production masters somewhere durable for long-term storage.
+ordinary cleanup. Integration leaves trailer checkouts open; an
+explicit `finish` copies these files into its integration evidence bundle. Copy retained production masters somewhere durable for long-term storage.
 
 ## Direction recipe
 

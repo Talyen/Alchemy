@@ -27,7 +27,8 @@ owns output directories and Steam targets; release CI handles both editions sepa
 `dist:desktop` validates arguments before App ID synchronization or building.
 Direct packaging always validates renderer resources and the bundle budget before
 writing builder configuration or signing. It accepts `--dir` for unpacked output
-and `--build` to synchronize the App ID and build first. Steam upload accepts
+and `--build` to synchronize the App ID and build first. `--uncompressed` skips
+installer compression for package checks and is rejected for releases. Steam upload accepts
 `--dry-run` as an alternative to `STEAM_UPLOAD_DRY_RUN=1`; either prevents
 uploading even with complete credentials. Both CLIs reject unknown flags and
 positional arguments before writing configuration or launching external tools.
@@ -157,7 +158,10 @@ Rerunning all jobs intentionally creates a new package.
   GitHub and Steam artifacts must remain traceable to immutable source.
 
 The release workflow must keep upload and live promotion separate so a failed
-or unreviewed build cannot become player-visible automatically.
+or unreviewed build cannot become player-visible automatically. The GitHub
+Release step does not follow this rule yet: it publicly attaches both editions'
+unsigned installers as soon as the publishing job succeeds. Resolve this before
+the first release tag.
 
 ## Steam depot and App ID
 

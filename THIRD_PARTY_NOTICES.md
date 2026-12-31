@@ -25,7 +25,8 @@ Runtime and development dependencies are declared in `package.json` and locked
 in `package-lock.json`. Their package metadata and included license files are
 the authoritative notices for those distributions. Packaged desktop builds
 must preserve notices required by Electron, Chromium, Node.js, Steamworks, and
-other bundled dependencies.
+other bundled dependencies. Vite bundles the renderer libraries without their
+license files, so generate and ship their notices before a public release.
 
 ## Afterglow CRT
 

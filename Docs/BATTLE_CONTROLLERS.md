@@ -102,8 +102,8 @@ construction. `createScreenNavigation` in `shell/screen-navigation.ts` owns this
    or feedback supersedes the older request. Each callback checks the revision it
    entered with; cancellation notifications cannot lend a newer request's revision
    to an older caller.
-3. For prepared transitions and battle/reward/run-end progression routes, wait
-   through the session's `afterProgressSaved` gate before starting the presentation
+3. For prepared transitions and routes in `SAVE_GATED_SCREENS` (battle, rewards,
+   Destination, Labyrinth map, Wildwood removal and run end), wait through the session's `afterProgressSaved` gate before starting the presentation
    delay. A pending or failed save keeps the route pending; Retry saves the
    committed outcome without executing preparation again. With no pending save,
    the gate continues immediately. See [local saving](./RUN_STATE.md#completed-actions-and-local-saving).

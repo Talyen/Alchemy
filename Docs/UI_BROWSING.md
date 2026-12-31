@@ -67,11 +67,11 @@ keep their palette, scale and press feedback; selection retains its existing sta
 
 ## Shop prices
 
-Prices use the shared [GoldCost](../src/features/alchemy/shared/ui/display-elements.tsx)
-coin/amount treatment and muted unaffordable state. Over artwork they float directly
+Prices share the `CurrencyAmount` coin/amount treatment and a muted unaffordable
+state; buttons use [GoldCost](../src/features/alchemy/shared/ui/display-elements.tsx). Over artwork they float directly
 on the illustration with dark contour shadows, without containers or art fades;
 inside buttons they inherit button typography.
-[PurchasableShopTile](../src/features/alchemy/run-loop/shop/ui/purchasable-shop-tile.tsx)
+[ShopPriceChip](../src/features/alchemy/run-loop/shop/ui/purchasable-shop-tile.tsx)
 owns the over-art placement and shadow recipe.
 
 ## Mystery reward shelves
@@ -216,7 +216,7 @@ the toggle only changes presentation and never commits room progress.
 
 [Brewing rules](./GAME_RULES.md#brewing-and-transmutation)
 determine the available service. Campfire mixing lets the player choose two
-eligible instances, inspect the preview and Confirm Mix. With fewer than two,
+eligible instances, inspect the preview and press Mix. With fewer than two,
 activating one of the three fixed offers grants it immediately. Screen and command
 enforce the same choice.
 
@@ -285,7 +285,8 @@ the visible refill. Use `CAMPFIRE_ANIMATION_MS` from
 
 Wish uses the shared collection-choice card size, independent of battle-hand sizing.
 All choices stay on one row and shrink evenly to fit, including four-card Wishes;
-the card area scrolls when needed. Activating a card immediately resolves the Wish.
+the card area scrolls when needed. Rekindle reuses this overlay but wraps its
+choices, and shows Mana costs when they differ. Activating a card immediately resolves the Wish.
 There is no selection, confirmation, or skip action; Escape and backdrop clicks do
 not dismiss it. Each queued Wish accepts a fresh activation even when options repeat.
 
@@ -298,14 +299,15 @@ their heights (with a spacer when Skip is unavailable) so back-to-back rewards
 keep the same spacing.
 
 Reward selection immediately holds the chosen frame, with one 200ms tiny settle
-and one simultaneous 220ms artwork shine. Alternatives gently dim. Selection
+and one simultaneous 220ms artwork shine. A claimed card skips the shine; its tile
+fades to 20% as its copy leaves for the deck. Alternatives gently dim. Selection
 suppresses any hover shimmer; saving and the existing outgoing fade proceed
 independently, with no second shine or added wait. Each reward-choice identity
 starts fresh. Reduced or disabled motion keeps the selected frame and dimming.
 
 A claimed card also flies into the View Deck button, which pulses on arrival.
 [flyCardToDeck](../src/features/alchemy/shared/ui/fly-card-to-deck.ts) animates a
-detached copy, so the claim is committed first and never waits for it. Card claims
+detached copy, so the claim never waits for it. Card claims
 hold the outgoing screen for `CARD_TO_DECK_MOTION.holdMs` so the flight stays visible;
 reduced motion removes both the flight and the hold. Card Shop purchases use the same
 flight without a hold. Gear, Trinkets and Boons do not fly because those screens show
@@ -363,11 +365,11 @@ Filters icon while criteria are active; Sort closes after a choice. There are no
 criteria chips or visible match counts. Empty filtered results explain that no
 items match; ordering and sort choices follow [Armory ordering](./ARMORY.md#inventory-ordering-and-equipment-movement).
 
-Crafting-strip, reward, and salvage-preview currency artwork uses 5 content rem so it follows Game Size. The floating pointer attachment keeps its 5 CSS rem cursor footprint; it is offset from the hit point, hides for touch and outside the workspace, and never intercepts input. Reward quantities are plain numbers; preview currencies are focusable information groups rather than action buttons.
+Crafting-strip, reward, and salvage-preview currency artwork uses 5 content rem so it follows Game Size. The floating pointer attachment matches the strip artwork’s rendered size; it is offset from the hit point, hides for touch and outside the workspace, and never intercepts input. Reward quantities are plain numbers; preview currencies are focusable information groups rather than action buttons.
 
 Selecting an item for salvage immediately ends targeting and clears its cursor and highlights. Confirm, Cancel, and Escape return to browsing. The dialog uses the heading “Salvage,” a wrapping shining item name in “Salvaging [item] will yield:”, a portrait, full-size currency rewards, and an equipped-character warning where applicable. Confirmations focus Cancel, contain keyboard focus, and disable actions during exit.
 
-Crafting consumes one currency per activation. Escape cancels targeting; invalid targets explain their restriction in tooltips and after selection. Success shows actual before/after affix descriptions in a dismissible panel pinned inside the viewport, a brief item pulse, and count feedback only when quantities change.
+Crafting consumes one currency per activation. Escape cancels targeting; invalid targets explain their restriction in tooltips and after selection. Success updates the item’s open tooltip in place: new affix lettering writes in, replaced or removed lettering dissolves, and changed affixes carry a New or Modified chip. The item pulses briefly, and counts react only when quantities change. The dismissible corner panel reports rejected crafting and completed salvage.
 
 ### Equipment movement animations
 

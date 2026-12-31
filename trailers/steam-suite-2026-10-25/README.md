@@ -55,8 +55,10 @@ python3 trailers/steam-suite-2026-10-25/edit.py review --project /absolute/path/
 
 Run capture, rendering and full decode review inside the bounded shared host
 lane documented in [TRAILERS](../../Docs/TRAILERS.md). The Python finishing tool
-needs Pillow, NumPy and FFmpeg/ffprobe; `countess_review.py` also uses SciPy for
-independent audio-clock correlation. The prepared project carries its Inter
+needs Pillow, NumPy and FFmpeg/ffprobe; `countess_review.py`, `menu_story.py` and
+`music_map.py` also need SciPy. `review_assets.py`, `countess_review.py`,
+`menu_story.py`, `transition_samples.py` and `vocal_story.py` load `scripts/edit.py`
+from the project folder, so keep that copy current. The prepared project carries its Inter
 font. Captures and finals are offline sampled 60 fps, not live performance
 benchmarks. Full decode, codec/frame assertions, boundary images and loudness
 measurements do not establish subjective creative quality or listening approval.
@@ -125,6 +127,10 @@ recap options. Their counts are full-game claims, not demo claims.
 New edits enforce current battle visuals, the Countess's own native song clock,
 no other boss under that track, no corner titles and locked camera positions.
 Static reframes use fixed even-pixel crops, rather than an animated zoom.
+
+New battle captures currently fail the visuals check: `capture-session.mjs` looks
+for Earth Elemental mirroring code that has since moved into the artwork. Update
+that probe before finishing new footage.
 `sfxMode: tails` retains native sound tails across visual cuts. Capture receipts
 retain actual end-save checkpoints for a separately validated continuation.
 

@@ -212,7 +212,8 @@ contact for 30 to 120 ms, and gives the portrait a matching recoil freeze, conta
 flash, sparks and scene light. Crushing hits add one expanding frame; reactions
 add one per keyword color, slam their name in, then land the bonus as a second
 beat. On a killing blow the number parts along the portrait's cut, and the slice
-starts after the freeze without extending the total death duration. The freeze is
+starts after the freeze without extending the total death duration. The killing number stays at its launch
+point and never merges into an earlier total. The freeze is
 visual only: it never delays input, rules, Health or audio, apart from the slice
 sound staying with its cut. Being Critical alone never enlarges a number. Reduced or
 disabled motion keeps the larger static number and omits the rest.
@@ -286,8 +287,8 @@ Reduced or disabled motion suppresses the shake while preserving sound settings.
 
 ## Battle motion
 
-Living combatant artwork, including Companions, enlarges during its active turn
-alongside the shine border. Hover multiplies that active size. Exact scale and
+Companion artwork enlarges during its active turn alongside the shine border, and
+hover multiplies that active size. Hero and enemy artwork keeps its size. Exact scale and
 transition values belong to [component styles](../src/styles/components.css).
 
 [The playback workflow](./WORKFLOWS.md#change-battle-playback) owns wiring and lifecycle. Battle VFX live in `run-loop/battle` (visual state in
@@ -295,8 +296,9 @@ transition values belong to [component styles](../src/styles/components.css).
 action presents numbers + shake + sound through `presentCombatTexts` in
 `battle/controller-utils.ts`.
 
-Player lunges occur only for cards with a damage effect and move the portrait,
-not the Health/status column. Feedback and the single portrait impact flash appear
+Player lunges occur only for cards with a damage effect; other cards
+play a small brace. Both move the portrait together with its Health/status column,
+while a Companion stays in place. Feedback and the single portrait impact flash appear
 as soon as the action resolves, independently of the attack animation. Health
 damage takes priority over Block-only impacts; the largest eligible amount wins,
 with first occurrence breaking ties. Portrait recoil has light, normal, and heavy
@@ -373,7 +375,8 @@ Do not mirror engine field dependencies in a separate UI cache.
 A visible hand card glows in its reaction's two keyword colors when playing it now is
 certain to trigger that reaction. [`getReadyReaction`](../src/lib/battle/reaction-readiness.ts)
 resolves the real card rules on a detached state; chance branches that could miss,
-hidden draws and unplayable cards stay unlit. The glow sits behind the artwork,
+hidden draws and unplayable cards stay unlit. Critical
+strikes and Dodge are ignored, as in card inspection. The glow sits behind the artwork,
 apart from the hover border, and holds steady with reduced or disabled motion.
 
 ## Damage values in battle inspection

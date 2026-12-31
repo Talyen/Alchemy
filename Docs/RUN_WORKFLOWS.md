@@ -22,8 +22,8 @@ behavior, then run [the task gate](../CONTRIBUTING.md#what-to-run-when-you-chang
 
 1. Classify the field as active-run progression or transient resume state. Keep the aggregate shape and the wire shape owned by their existing modules; mid-combat fields still use `PersistedBattleStateSchema`.
 2. Update the active-run schema and, for progression fields, `PersistedRunProgress` and `ACTIVE_RUN_PROGRESS_KEYS` in `src/lib/active-run-session/run-progress.ts`, the matching validation schema in `src/lib/validation/save-schemas/run-progress.ts`, and fresh/resume initialization in `run-state-init.ts`. The domain contract owns shared wire/live fields and serialization keys; validation owns recovery defaults. Follow the [shared run-progress contract](../src/features/alchemy/shared/storage/MIGRATIONS.md#shared-run-progress-shape), preserving the distinction between fresh-run defaults and missing-field recovery.
-3. Update `encodeRunResumeSnapshot()` / `decodeRunResumeSnapshot()` in `run-resume-codec.ts`. This codec is the sole active-run progress/session ↔ `ActiveRunData` translation boundary; shops and interrupted flow keep their focused codec helpers.
-4. Keep `snapshotRun()` / `restoreRun()` as thin lifecycle wrappers and publish boot/resume through one `dispatchRunSessionCommand()`. Defer navigation, audio, and presentation work until after commit.
+3. Update `encodeRunResumeSnapshot()` / `decodeRunResumeSnapshot()` in `run-resume-codec.ts`. This codec is the sole active-run progress/session ↔ `ActiveRunData` translation boundary; shops and interrupted flow keep their focused codec helpers. Apply any new session field outside `activity` in `restoreRunSession()` in `run-restore.ts`; decoding alone does not restore it.
+4. Keep `snapshotRun()` / `restoreRun()` as thin lifecycle wrappers. Both they and the boot-time `SessionPersistence.restore` use the store-owned [coordinated restore](./RUN_STATE.md#codecs-and-restore), which `dispatchRunSessionCommand()` cannot request. Defer navigation, audio, and presentation work until after commit.
 5. Check active-run round trips and affected storage recovery with the
    [save expectations](../src/features/alchemy/shared/storage/MIGRATIONS.md#test-expectations).
 
@@ -53,7 +53,7 @@ interruption and saved routing; the steps below change the route itself.
 
 - **1. Add route constant** — `src/lib/routing/reward-routes.ts` → `REWARD_ROUTES`, re-exported from `@/lib/routing`
 - **2. Compute route after rewards** — `src/features/alchemy/run-loop/navigation/reward-flow.ts` (`finalizeRewardState` / related; import `@/features/alchemy/run-loop/navigation/reward-flow`)
-- **3. Handle transition** — `run-loop/run/run-flow.ts` (presentation of committed reward transitions) for reward routing; `shell/run-flow-engine.ts` (`createRunFlowEngine`) for shell wiring of all flow factories
+- **3. Commit and present the transition** — map the route to its next activity and screen in `claimRunReward` in `run-loop/run/reward-commands.ts`; an unhandled route falls through to Destination. `run-loop/run/run-flow.ts` presents the committed `nextScreen`; `shell/run-flow-engine.ts` (`createRunFlowEngine`) wires the flow factories
 - **4. Tests** — `tests/features/alchemy/run-loop/navigation/reward-flow.test.ts`; victory-flow tests if end-of-run
 
 ---

@@ -83,7 +83,7 @@ nested path, kind and numeric field. Shared values explicitly list every
 reference and derived multiplier. A custom Gold line can use:
 
 ```ts
-const goldLine = {
+const goldLine: CardDescription[number] = {
   role: "effect",
   parts: ["Steal ", cardMagnitude({ effectIndex: 1, kind: "gain-gold", field: "amount" }), " Gold"],
 };
@@ -154,9 +154,9 @@ effect ordering, and the focused schema/handler/description tests.
 - **5. Keep every badge covered by the starting deck (see below)** — same file + characters test
 - **6. Add the unlock prerequisite** — `src/lib/game-data/character-unlocks.ts` (`CHARACTER_REQUIREMENTS`); an omitted entry leaves the hero permanently locked
 - **7. Add the difficulty header title** — `src/lib/game-data/difficulties.ts` (`CHARACTER_HEADER_TITLES`); extract localization with `npm run i18n:extract`
-- **8. Add Armory tab metadata** — `src/features/alchemy/meta/screens/armory/armory-character-tabs.tsx` (`CHARACTER_ICONS` and `CHARACTER_KEYWORDS`)
+- **8. Add selection and Armory metadata** — `CHARACTER_SELECT_ORDER` in `src/features/alchemy/run-setup/screens/character-select-screen.tsx`, `GEAR_CHARACTER_IDS` in `src/lib/gear/types.ts`, and `CHARACTER_ICONS` / `CHARACTER_KEYWORDS` in `src/features/alchemy/meta/screens/armory/armory-character-tabs.tsx`
 - **9. Register the portrait** — `characterArt` in `src/lib/game-data/assets.ts`, source art in `scripts/assets/core-assets.mjs`, then regenerate barrels and optimized outputs with the [asset workflow](./WORKFLOWS-ASSETS.md)
-- **10. Cover the hero** — update character unlock, Armory tab, and asset-manifest tests. CI typechecking checks completeness of `Record<CharacterId, …>` owners.
+- **10. Cover the hero** — update character unlock, Armory tab, and asset-manifest tests. CI typechecking checks completeness of `Record<CharacterId, …>` owners, but not `CHARACTER_SELECT_ORDER`; confirm the hero appears on Choose Your Hero.
 
 `resolveDeck` throws on unknown card IDs so a typo fails loudly instead of
 shortening the deck. Every badge must appear in at least one starting-deck
@@ -188,11 +188,15 @@ before handing off.
 Turn-start gains and periodic hits are registered in
 [`enemy-trait-coverage.ts`](../src/lib/content-systems/enemy-trait-coverage.ts),
 which is shared by combat and content validation. Damage resistance and
-vulnerability coverage comes directly from `TRAIT_DAMAGE_RULES`.
+vulnerability coverage comes directly from `TRAIT_DAMAGE_RULES`. Register other
+new traits in `REACTION_ONLY_ENEMY_TRAIT_IDS` (`game-constants/enemy-traits.ts`)
+or `OTHER_COVERED_TRAITS` (`enemy-trait-coverage.ts`). Every trait without a
+damage rule also needs its description terms in `TRAIT_REQUIRED_TERMS`
+(`enemy-trait-parity.ts`).
 
 - **1. Define entry in `enemyBestiary` (`id` becomes `EnemyId`)** — `src/lib/game-data/compendium/enemies.ts`
 - **2. Choose the `normal`, `elite` or `boss` builder.** Pass the three ability IDs and both traits in order. Supply a title or art override when the catalog convention differs.
-- **3. Add traits as `{ id, title, description }` objects** — same file (logic lives in battle system)
+- **3. Add traits with `trait(id, title, description)`** — same file; pass `"negative"` as the fourth argument for the weakness. Combat logic lives in the battle system.
 - **4. Use registered ability cards** — enemy turns use each ability card's focal cue; enemies have no separate sound mapping. Follow the [audio checklist](./AUDIO.md#change-checklist).
 - **5. Wildwood gauntlet bosses must also be listed in `WILDWOOD_BOSS_IDS`** — `src/lib/content-systems/wildwood/bosses.ts`
 

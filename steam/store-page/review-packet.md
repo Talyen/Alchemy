@@ -45,7 +45,7 @@ Keep the [Warlock/Phoenix](./screenshots/03-battle-warlock-phoenix.png) and [Dru
 
 ![Selected Alchemy Steam store header](./capsules/store-header-920x430.png)
 
-Use the [asset slot table](./README.md#graphical-uploads) for the ten capsule, library and icon files. All ten matched their labeled pixel dimensions, and all 28 retained images matched the [checksum manifest](./SHA256SUMS.txt). At review size the small capsule has a distinct title. Check the [actual reduced preview](./references/small-capsule-preview-120x45.png), the [text-free library hero](./capsules/library-hero-3840x1240.png) with the [transparent library logo](./capsules/library-logo-reconstruction-2160x720.png), and the Steamworks crops before upload approval. Confirm which graphics the linked demo requires in its checklist once the App ID exists. [Library graphics](https://partner.steamgames.com/doc/store/assets/libraryassets) · [Steam icons](https://partner.steamgames.com/doc/store/assets/community)
+Use the [asset slot table](./README.md#graphical-uploads) for the ten capsule, library and icon files. All ten matched their labeled pixel dimensions, and all 28 retained images matched the [checksum manifest](./SHA256SUMS.txt). At review size the small capsule has a distinct title. Check the [actual reduced preview](./references/small-capsule-preview-120x45.png), the [text-free library hero](./capsules/library-hero-3840x1240.png) with the [transparent library logo](./capsules/library-logo-reconstruction-2160x720.png), and the Steamworks crops before upload approval. Confirm which graphics the linked demo requires in its Steamworks checklist. [Library graphics](https://partner.steamgames.com/doc/store/assets/libraryassets) · [Steam icons](https://partner.steamgames.com/doc/store/assets/community)
 
 ## Trailer review
 
@@ -56,9 +56,9 @@ Use the [asset slot table](./README.md#graphical-uploads) for the ten capsule, l
 | Steam export `output/trailers/knight-and-blood-countess-wishlist-on-steam.mp4` | 104.5 s, 1920 × 1080 at 60 fps, H.264/AAC, 18.01 Mbps video | Revised from the November 1 Alchemy Drive master. Use this local upload-quality copy for Steam.                       |
 | [Website MP4](../../Website/media/knight-and-blood-countess.mp4)               | 104.5 s, 1920 × 1080 at 60 fps, H.264/AAC, 3.09 Mbps video  | Updated web and press-kit source in the repository. Publishing the revised file to the press site is a separate step. |
 
-## Before a separately authorized submission
+## Before publication
 
 - [ ] Use the keyword-led English and localized copy and the approved gallery order. Verify the revised end card in the upload preview.
 - [ ] Confirm public listing names, support destination, Windows requirements, supported interface languages and evidence for each advertised feature.
-- [ ] After Steam verification, enter the full-game and demo metadata, complete their store presence checklists, confirm the demo relationship, and preview the uploaded media, crops and suitability flags. Use the application checklists for any remaining slot requirements.
+- [ ] Check the submitted full-game and demo metadata and store presence checklists, confirm the demo relationship, and preview the uploaded media, crops and suitability flags. Use the application checklists for any remaining slot requirements.
 - [ ] Resolve the Content Survey and review evidence against the candidate. Confirm the upload uses the approved version of the existing trailer and matches the exact store claims.

@@ -50,8 +50,8 @@ python3.11 -m unittest discover -s scripts/lyrics-trial -p 'test_*.py'
 [Phrase matching](./phrase_match.py) owns word/gap/confidence rules;
 [phrase alignment](./phrase-align.py) owns bounded windows, deterministic transcription,
 model retries and selection heuristics. `--model` selects initial transcription/alignment;
-`--retry-model` selects retries; the retained Frostwarden/Iron Bear candidates use
-`small.en` retries. Cache identity includes the recording hash and model.
+`--retry-model` selects retries; the retained snapshots use
+`small.en` retries, except Forge Golem (`medium.en`); Blight Treant records no model. Cache identity includes the recording hash and model.
 `phrase-evidence.json` records matches, unmatched recognized speech, undetected written
 phrases and accepted/rejected retries. Better structural scores do not establish
 complete or accurate lyrics.

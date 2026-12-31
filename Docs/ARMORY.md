@@ -74,8 +74,9 @@ mistaking inherited object properties for definitions.
 
 Labyrinth Hoards force a reward choice group: Arms (both hand slots), Armor
 (body), Ring, and Amulet constrain ordinary Basic/Astral Gear choices;
-Astral, Unique, and Trinket Hoards constrain the tier. Secondary Accessory
+Astral, Unique, and Trinket Hoards constrain the tier. Both Accessory
 slots share Ring and Amulet bases rather than needing separate modifiers.
+Coin Brooch and Falconer's Whistle belong to no slot Hoard.
 Unique and Trinket choices still exclude owned definitions. A premium Hoard is
 omitted from a newly generated map before its depth gate, and a saved Hoard
 with no eligible choices at victory falls back to the normal reward roll.
@@ -226,7 +227,7 @@ recap accounting. Acquisition follows the [Auto Equip policy](#data-model); it n
 
 ### Salvage materials
 
-Base item construction owns homestead salvage materials; rarity increases quantities rather than introducing affinity-based Herbs. Metal equipment yields Iron, wooden equipment yields Wood, magical staves and wands combine Wood and Gems, and jewelry and spellbooks yield Gems. Leather Armor, cloth body Gear and Quivers yield Hide. Runeweave Robe also yields Gems, and Leather Buckler yields Wood and Hide for its backing. Herbs remain available from shared combat rewards and Mysteries, with Herb Garden progression increasing found quantities; removing gear Herbs reduces an optional supply, not access to progression. Currency rarity distributions remain unchanged.
+Base item construction owns homestead salvage materials; rarity increases quantities rather than introducing affinity-based Herbs. Metal equipment yields Iron, wooden equipment yields Wood, staves combine Wood and Gems, wands yield Wood and add Gems above Basic, and jewelry and spellbooks yield Gems. Leather Armor, cloth body Gear and Quivers yield Hide. Runeweave Robe also yields Gems, and Leather Buckler yields Wood and Hide for its backing. Herbs remain available from shared combat rewards and Mysteries, with Herb Garden progression increasing found quantities; removing gear Herbs reduces an optional supply, not access to progression. Currency rarity distributions remain unchanged.
 
 ### Route commands
 
