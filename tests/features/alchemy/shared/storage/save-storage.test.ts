@@ -388,6 +388,52 @@ describe("SaveStorage ownership", () => {
     },
   );
 
+  it.each([
+    ["save", "localReadFailed"],
+    ["save", "cloudReadFailed"],
+    ["saveForExit", "localReadFailed"],
+    ["saveForExit", "cloudReadFailed"],
+  ] as const)("%s uses the healthy primary when recovery has %s beside a readable copy", async (operation, failure) => {
+    const recovery = playableSaveCandidate(20, { gold: 8 });
+    const slots = new Map([
+      [SAVE_KEY, playableSaveCandidate(10, { gold: 5 })],
+      [SAVE_RECOVERY_KEY, recovery],
+    ]);
+    const write = (key: string, bytes: string) => {
+      slots.set(key, bytes);
+      return { ok: true as const };
+    };
+    const storageBackend = createSaveBackend({
+      readCandidates: async (key) => ({
+        ok: true,
+        candidates: [slots.get(key)!],
+        ...(key === SAVE_RECOVERY_KEY ? { [failure]: true } : {}),
+      }),
+      write: async (key, bytes) => write(key, bytes),
+      writeSync: write,
+    });
+    const storage = new SaveStorage(storageBackend);
+    const loaded = await storage.load();
+
+    expect(loaded.data.gold).toBe(8);
+    expect(await storage[operation]({ ...loaded.data, gold: 9 })).toBe("saved");
+    expect(slots.get(SAVE_RECOVERY_KEY)).toBe(recovery);
+    expect((await new SaveStorage(storageBackend).load()).data.gold).toBe(9);
+  });
+
+  it("keeps a newer-format primary protected when recovery is only partly readable", async () => {
+    const storageBackend = backend();
+    storageBackend.readCandidates.mockImplementation(async (key) =>
+      key === SAVE_KEY
+        ? { ok: true, candidates: [futureSaveCandidate(100)] }
+        : { ok: true, candidates: [playableSaveCandidate(10)], cloudReadFailed: true },
+    );
+    const storage = new SaveStorage(storageBackend);
+    const loaded = await storage.load();
+    expect(await storage.save(loaded.data)).toBe("failed");
+    expect(storageBackend.write).not.toHaveBeenCalled();
+  });
+
   it("routes writes away from an unreadable primary Cloud mirror", async () => {
     const storageBackend = backend();
     storageBackend.readCandidates.mockImplementation(async (key) => ({

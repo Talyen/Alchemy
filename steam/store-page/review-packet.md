@@ -54,7 +54,7 @@ Use the [asset slot table](./README.md#graphical-uploads) for the ten capsule, l
 | File                                                                           | Verified media                                              | Disposition                                                                                                           |
 | ------------------------------------------------------------------------------ | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | Steam export `output/trailers/knight-and-blood-countess-wishlist-on-steam.mp4` | 104.5 s, 1920 × 1080 at 60 fps, H.264/AAC, 18.01 Mbps video | Revised from the November 1 Alchemy Drive master. Use this local upload-quality copy for Steam.                       |
-| [Website MP4](../../Website/media/knight-and-blood-countess.mp4)               | 104.5 s, 1920 × 1080 at 60 fps, H.264/AAC, 3.09 Mbps video  | Updated web and press-kit source in the repository. Publishing the revised file to the press site is a separate step. |
+| [Website MP4](../../Website/media/knight-and-blood-countess.mp4)               | 104.6 s, 1920 × 1080 at 30 fps, H.264/AAC, 2.01 Mbps video  | Updated web and press-kit source in the repository. Publishing the revised file to the press site is a separate step. |
 
 ## Before publication
 

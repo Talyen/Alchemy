@@ -61,8 +61,8 @@ transport trades local bandwidth for less CPU work; decoded source pixels stay
 identical. No reduced-resolution proxy is substituted. Sources remain unchanged.
 
 The manual **Gameplay trailer production** GitHub Actions workflow provisions an
-Ubuntu runner and stores the complete result as a private workflow artifact for
-30 days. It runs only on explicit dispatch, never on pushes or PRs. Its offline
+Ubuntu runner and stores the complete result as an unencrypted workflow artifact
+for 30 days. The repository is public, so signed-in GitHub users can download it. It runs only on explicit dispatch, never on pushes or PRs. Its offline
 capture does not need a real-time GPU recording rate; review platform rendering
 before accepting that runner as a visual baseline. Nothing publishes to Steam or
 social media. The workflow can later be moved to a dedicated GPU runner.

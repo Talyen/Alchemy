@@ -341,7 +341,7 @@ Options opened from either end-run outcome returns to that same recap through Ba
 
 Game Size and Tooltip Size are device-local preferences, separate from game
 saves and cloud mirroring. Reset to Default in the Other tab resets options and both sizes. Clearing
-progress or importing a save does not change them.
+progress does not change them.
 
 Options uses compact unboxed groups with pale-gold headings, fading rules,
 neutral row dividers, inline controls, and
