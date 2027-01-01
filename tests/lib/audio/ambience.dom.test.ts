@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { setScreenAmbience, stopScreenAmbience } from "@/lib/audio/ambience";
 import { audioState } from "@/lib/audio/state";
 import { setMasterVolume, setMuted, setSfxVolume } from "@/lib/audio/volume";
-import { SFX_AMBIENCE_VOLUME } from "@/lib/game-constants";
+import { AMBIENCE_FADE_MS, SFX_AMBIENCE_VOLUME } from "@/lib/game-constants";
 import { installCleanAudio } from "../../helpers/audio-fixture";
 import { createdFakeAudio, lastFakeAudio } from "../../helpers/fake-audio";
 
@@ -13,10 +13,12 @@ beforeEach(() => {
 });
 afterEach(() => {
   stopScreenAmbience();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
-it("replaces room loops, ignores stale callbacks, follows volume/mute, and releases them on exit", () => {
+it("replaces room loops, ignores stale callbacks, follows volume/mute, and fades them out on exit", () => {
+  vi.useFakeTimers();
   setScreenAmbience("campfire");
   const camp = lastFakeAudio()!;
   const staleError = camp.onerror!;
@@ -25,6 +27,10 @@ it("replaces room loops, ignores stale callbacks, follows volume/mute, and relea
   expect(camp.volume).toBeCloseTo(SFX_AMBIENCE_VOLUME * 0.5);
   setScreenAmbience("labyrinth-map");
   const labyrinth = lastFakeAudio()!;
+  vi.advanceTimersByTime(AMBIENCE_FADE_MS / 2);
+  expect(camp.pause).not.toHaveBeenCalled();
+  expect(camp.volume).toBeLessThan(SFX_AMBIENCE_VOLUME * 0.3);
+  vi.advanceTimersByTime(AMBIENCE_FADE_MS);
   expect(camp.pause).toHaveBeenCalledOnce();
   expect(camp.removeAttribute).toHaveBeenCalledWith("src");
   staleError();
@@ -38,6 +44,7 @@ it("replaces room loops, ignores stale callbacks, follows volume/mute, and relea
   const resumed = lastFakeAudio()!;
   expect(resumed.play).toHaveBeenCalledOnce();
   setScreenAmbience("menu");
+  vi.advanceTimersByTime(AMBIENCE_FADE_MS * 2);
   expect(resumed.pause).toHaveBeenCalledOnce();
   const count = createdFakeAudio.length;
   setMuted(false);

@@ -1,6 +1,6 @@
-import { SFX_COOLDOWN_MS } from "../game-constants";
+import { SFX_COOLDOWN_MS, SFX_STOP_FADE_MS } from "../game-constants";
 import { clamp01 } from "../math";
-import { releaseAudioElement } from "./element";
+import { fadeOutAudioElement, releaseAudioElement } from "./element";
 
 export interface PlaySoundOptions {
   volume?: number;
@@ -9,7 +9,7 @@ export interface PlaySoundOptions {
   rate?: number;
   cooldownMs?: number;
   trackForCleanup?: boolean;
-  /** Cues that share a voice never overlap: a new one ends the last. */
+  /** Only the newest cue waiting on a voice plays. One that has started always rings out. */
   voice?: string;
 }
 
@@ -63,9 +63,10 @@ const MAX_AMBIENT_SFX = 32;
 /** Owns every cue from scheduling through disposal; semantic sound selection stays in sfx.ts. */
 export function createSfxPlayer(deps: SfxPlayerDependencies) {
   const cues = new Set<Cue>();
+  const fades = new Set<() => void>();
   const cooldowns = new Map<string, CooldownReservation>();
 
-  function finish(cue: Cue): boolean {
+  function finish(cue: Cue, fade = false): boolean {
     const state = cue.state;
     if (state.phase === "finished") return false;
     cue.state = { phase: "finished" };
@@ -81,7 +82,10 @@ export function createSfxPlayer(deps: SfxPlayerDependencies) {
     if (state.phase === "playing") {
       state.element.onended = null;
       state.element.onerror = null;
-      releaseAudioElement(state.element);
+      if (fade) {
+        const end = fadeOutAudioElement(state.element, SFX_STOP_FADE_MS, deps.schedule, () => fades.delete(end));
+        fades.add(end);
+      } else releaseAudioElement(state.element);
     }
     return true;
   }
@@ -140,8 +144,6 @@ export function createSfxPlayer(deps: SfxPlayerDependencies) {
         finish(cue);
         return;
       }
-      if (voice !== undefined)
-        for (const other of cues) if (other.voice === voice && other.state.phase === "playing") finish(other);
       cue.state = { phase: "playing", element };
       // Identity, rather than clock equality, protects a newer play from an
       // older failure, even when two plays occur in the same clock tick.
@@ -170,6 +172,8 @@ export function createSfxPlayer(deps: SfxPlayerDependencies) {
         fail();
       }
     };
+    if (voice !== undefined)
+      for (const other of cues) if (other.voice === voice && other.state.phase === "pending") finish(other);
     cues.add(cue);
     if (!(delay > 0)) {
       start();
@@ -191,10 +195,11 @@ export function createSfxPlayer(deps: SfxPlayerDependencies) {
       for (const cue of cues) syncCue(cue);
     },
     stopBattleSounds() {
-      for (const cue of cues) if (cue.trackForCleanup) finish(cue);
+      for (const cue of cues) if (cue.trackForCleanup) finish(cue, true);
     },
     reset() {
       for (const cue of cues) finish(cue);
+      for (const end of fades) end();
       cooldowns.clear();
     },
   };

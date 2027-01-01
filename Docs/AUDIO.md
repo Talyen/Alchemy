@@ -116,7 +116,8 @@ One-shot sound effects have one lifetime owner in `sfx-player.ts`. `sfx.ts` sele
 sounds and adapts browser media, settings, clocks, and timers to that player.
 Each cue moves from ready to pending or playing, then finished. Stopping battle
 sounds and resetting the runtime use the same idempotent disposal path, which
-cancels timers, detaches handlers, and releases stopped media sources. Reset
+cancels timers, detaches handlers, and releases stopped media sources; battle
+sounds fade first. Reset
 also disposes UI sounds and stingers. Cooldown reservations belong to the player;
 identity checks prevent an older failed play from clearing a newer reservation.
 Finished cues ignore late failure callbacks, including callbacks after reset.
@@ -202,7 +203,8 @@ Multiple actions can share one recording.
 - Burn ticks retain Fireball. Poison and Bleed have separate stereo ticks. Stun and the elemental arrows retain their original recordings.
 - Source material includes the effects at `8efa7ee65`, original Sound recordings of walnut on felt, leather movement and a soft magical pulse, and Drive excerpts from Timothy McHugh Playing Cards & Betting Chips (`7c8f32b690ad942b`) and Effectsworks Coinage (`c3f0f5677da92025`).
 - `stereo-hit-weight.ogg` layers a synthesized low thump with a high-passed, sped-up `fit-hit-holy.ogg`.
-- The OGG masters in `Alchemy/Sound Effects/layered` are mixes of two to five recordings from the owner's Drive sound library: coins for counting loot, steel and glass for Block, bell, music box and timpani notes tuned to one C major chord for Talent levels, and a gathering and a burst for each card reveal. A gathering runs as long as the reveal's build-up in `CARD_CEREMONY`, so change the two together. Keep moment-to-moment cues to one or two at once: a claimed reward has one sound, counting amounts share one landing, and cues that share a `voice` replace each other.
+- The OGG masters in `Alchemy/Sound Effects/layered` are mixes of two to five recordings from the owner's Drive sound library: coins for counting loot, steel and glass for Block, bell, music box and timpani notes tuned to one C major chord for Talent levels, and a gathering and a burst for each card reveal. A gathering runs as long as the reveal's build-up in `CARD_CEREMONY`, so change the two together. Keep moment-to-moment cues to one or two at once: a claimed reward has one sound, counting amounts share one landing, and Talent levels take turns: a short note for each level passed, then the chord for the level a bar stops on.
+- Never cut a sound that is already playing to start another. Shorten the file, space the cues, or drop the new one. A shared `voice` only replaces a cue that is still waiting. Battle sounds left over when a battle ends fade over `SFX_STOP_FADE_MS`, and room loops over `AMBIENCE_FADE_MS`. Files must end in silence, not mid-sound.
 - The registry owns current routing. The listening ledger appends revisions for entries covered by its original export.
 
 ## Sound desk

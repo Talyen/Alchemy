@@ -34,6 +34,10 @@ export const HIT_ESCALATION = [
 ] as const;
 
 export const SFX_COOLDOWN_MS = 80;
+/** Battle sounds still playing when a battle ends fade out instead of stopping dead. */
+export const SFX_STOP_FADE_MS = 350;
+/** A room's background loop fades out as the player leaves it. */
+export const AMBIENCE_FADE_MS = 600;
 export const SOUND_PRELOAD_TIMEOUT_MS = 15_000;
 
 export const MUSIC_BOSS_VOLUME_BOOST = 2.6;

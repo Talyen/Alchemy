@@ -107,10 +107,12 @@ export const CARD_CEREMONY = {
 /** Steel rings around the card at each blocked hit, and breaks off when Block runs out. */
 export const SHIELD_IMPACT = {
   durationMs: 700,
-  breakMs: 800,
+  breakMs: 950,
   matchMs: 150,
   fullRatio: 0.4,
   canvasRatio: 1.9,
+  /** Moves the canvas away from the attacker, where the broken steel flies. In card heights. */
+  awayShift: 0.3,
 } as const;
 /** A summoned Companion's card flies out of the hand, hangs over its corner for a beat, then drops. */
 export const COMPANION_LANDING = {
@@ -133,6 +135,8 @@ export const ITEM_HOP = {
     unique: { rise: 0.24, glow: 34, bright: 1.6 },
   },
 } as const;
+/** Spacing between level sounds, so one fades before the next and at most two are heard. */
+export const LEVEL_UP_SOUND = { stepGapMs: 240, chordGapMs: 700 } as const;
 /** Coins shuffle softly while earned amounts count up, rising a little. Each finishes before the next. */
 export const COUNT_TICK = {
   volume: 0.6,

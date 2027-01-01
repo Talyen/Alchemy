@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { createSfxPlayer } from "@/lib/audio/sfx-player";
+import { SFX_STOP_FADE_MS } from "@/lib/game-constants";
 import { createFakeAudioElement, type FakeAudioElement, type FakeAudioOptions } from "../../helpers/fake-audio";
 
 let elements: FakeAudioElement[];
@@ -140,6 +141,38 @@ describe("cooldown, delay, and cancellation", () => {
     // Default cooldown applies: without the release this stays suppressed.
     player.play("playerHit");
     expect(elements).toHaveLength(1);
+  });
+});
+
+describe("sounds already playing", () => {
+  it("fades battle sounds out instead of stopping them dead", () => {
+    player.play("slash");
+    const el = elements.at(-1)!;
+    const full = el.volume;
+    player.stopBattleSounds();
+    expect(el.pause).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(SFX_STOP_FADE_MS / 2);
+    expect(el.volume).toBeGreaterThan(0);
+    expect(el.volume).toBeLessThan(full);
+    vi.advanceTimersByTime(SFX_STOP_FADE_MS);
+    expect(el.pause).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("releases a fading sound at once on reset", () => {
+    player.play("slash");
+    player.stopBattleSounds();
+    player.reset();
+    expect(elements.at(-1)!.pause).toHaveBeenCalledOnce();
+  });
+
+  it("replaces a waiting cue on the same voice but lets a started one ring out", () => {
+    player.play("first", { voice: "level" });
+    player.play("second", { voice: "level", delay: 0.2 });
+    player.play("third", { voice: "level", delay: 0.2 });
+    vi.advanceTimersByTime(200);
+    expect(elements.map((el) => el.src)).toEqual(["first", "third"]);
+    expect(elements[0]!.pause).not.toHaveBeenCalled();
   });
 });
 

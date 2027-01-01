@@ -53,7 +53,8 @@ export function useTalentXpReplay({
       const nextLevel = progress === 1 ? end.level : Math.floor(reached);
       fill.style.width = `${progress === 1 ? end.percent : (reached - nextLevel) * 100}%`;
       if (nextLevel !== shownLevel) {
-        if (shownLevel !== null && nextLevel > shownLevel) playLevelUp(nextLevel - start.level);
+        if (shownLevel !== null && nextLevel > shownLevel)
+          playLevelUp(nextLevel - start.level, nextLevel === end.level);
         shownLevel = nextLevel;
         setLevel(nextLevel);
       }

@@ -2,22 +2,23 @@ import type { Screen } from "../routing/screens";
 import { screenAmbienceSounds } from "./sound-registry";
 import { audioState } from "./state";
 import { getSoundUrl } from "./url";
-import { releaseAudioElement } from "./element";
+import { fadeOutAudioElement, releaseAudioElement } from "./element";
 import { isNonPlayerAudioHost } from "./host";
 import { clamp01 } from "../math";
-import { SFX_AMBIENCE_VOLUME } from "../game-constants";
+import { AMBIENCE_FADE_MS, SFX_AMBIENCE_VOLUME } from "../game-constants";
 import { logError } from "../error-logger";
 
 let requested: string | undefined;
 let active: { name: string; element: HTMLAudioElement } | undefined;
 
-function disposeActive() {
+function disposeActive(fade = false) {
   const previous = active;
   active = undefined;
   if (!previous) return;
   previous.element.onerror = null;
   previous.element.onended = null;
-  releaseAudioElement(previous.element);
+  if (fade) fadeOutAudioElement(previous.element, AMBIENCE_FADE_MS);
+  else releaseAudioElement(previous.element);
 }
 
 export function stopScreenAmbience() {
@@ -27,10 +28,10 @@ export function stopScreenAmbience() {
 
 export function syncScreenAmbience() {
   if (!requested || audioState.muted || isNonPlayerAudioHost()) {
-    disposeActive();
+    disposeActive(!requested && !audioState.muted);
     return;
   }
-  if (active?.name !== requested) disposeActive();
+  if (active?.name !== requested) disposeActive(true);
   if (!active && typeof Audio !== "undefined") {
     const name = requested;
     try {

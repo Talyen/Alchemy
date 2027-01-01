@@ -4,6 +4,7 @@ import { getSoundUrl } from "./url";
 import { createSfxPlayer, type PlaySoundOptions } from "./sfx-player";
 import {
   COUNT_TICK,
+  LEVEL_UP_SOUND,
   SFX_DEFEAT_VOLUME,
   SFX_SLICE_DEATH_VOLUME,
   SFX_UI_VOLUME,
@@ -64,17 +65,32 @@ export function playUISound(event: UISound, { volume = 1, ...options }: PlaySoun
   if (sound) player.play(sound, { ...options, volume: SFX_UI_VOLUME * volume, trackForCleanup: false });
 }
 
+const LEVEL_STEP_SOUNDS = ["talentStep1", "talentStep2", "talentStep3"] as const;
 const LEVEL_UP_SOUNDS = ["talentLevel1", "talentLevel2", "talentLevel3", "talentLevel4"] as const;
-let lastLevelUpAt = -Infinity;
+/** When the newest level sounds. In the future while it waits for the one before it. */
+let levelSoundAt = -Infinity;
+let chordUntil = -Infinity;
 
-/** One chord, higher for each level a bar gains. Only the newest rings, however many bars level together. */
-export function playLevelUp(levelsGained: number) {
-  lastLevelUpAt = performance.now();
-  playUISound(LEVEL_UP_SOUNDS[Math.min(levelsGained, LEVEL_UP_SOUNDS.length) - 1]!, { voice: "level-up" });
+/**
+ * Levels pass faster than a chord can ring, so each passing level is a short note and the chord waits for the
+ * level a bar stops on. They take turns instead of cutting each other off.
+ */
+export function playLevelUp(levelsGained: number, final: boolean) {
+  const now = performance.now();
+  if (!final && now < chordUntil) return;
+  const sounds = final ? LEVEL_UP_SOUNDS : LEVEL_STEP_SOUNDS;
+  const waiting = levelSoundAt > now;
+  if (!waiting) levelSoundAt = Math.max(now, levelSoundAt + LEVEL_UP_SOUND.stepGapMs, final ? chordUntil : 0);
+  if (final) chordUntil = levelSoundAt + LEVEL_UP_SOUND.chordGapMs;
+  playUISound(sounds[Math.min(levelsGained, sounds.length) - 1]!, {
+    voice: "level-up",
+    delay: (levelSoundAt - now) / 1000,
+    cooldownMs: 0,
+  });
 }
 
 function levelUpRings() {
-  return performance.now() - lastLevelUpAt < COUNT_TICK.levelHushMs;
+  return performance.now() - levelSoundAt < COUNT_TICK.levelHushMs;
 }
 
 let countStep = 0;

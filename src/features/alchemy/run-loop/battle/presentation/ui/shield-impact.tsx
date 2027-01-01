@@ -59,6 +59,7 @@ export function ShieldImpact({
       const canvas = document.createElement("canvas");
       const size = Math.max(card.width, card.height) * SHIELD_IMPACT.canvasRatio;
       canvas.style.width = canvas.style.height = `${size}px`;
+      canvas.style.translate = `${-facing(side) * SHIELD_IMPACT.awayShift * card.height}px`;
       const effect = createEffectStage(canvas, { fragment: SHIELD_SHADER, width: size, height: size });
       stage.current = { effect, size, card };
       if (effect) frame.replaceChildren(canvas);
@@ -119,6 +120,11 @@ export function ShieldImpact({
   return <div ref={frameRef} aria-hidden="true" data-testid="shield-impact" className="shield-impact" />;
 }
 
+/** Which way the other combatant stands. */
+function facing(side: "player" | "enemy") {
+  return side === "player" ? 1 : -1;
+}
+
 function shieldUniforms(
   { size, card }: Shield,
   side: "player" | "enemy",
@@ -127,16 +133,16 @@ function shieldUniforms(
   strength: number,
 ) {
   // The blow lands on the edge that faces the other combatant.
-  const facing = side === "player" ? 1 : -1;
+  const toward = facing(side);
   return {
     uTime: seconds,
-    uCenter: [size / 2, size / 2],
+    uCenter: [size / 2 + toward * SHIELD_IMPACT.awayShift * card.height, size / 2],
     uCard: [card.width, card.height],
     uRadius: card.radius,
-    uStrike: [(facing * card.width) / card.height / 2, -0.08],
+    uStrike: [(toward * card.width) / card.height / 2, -0.08],
     uLight: LIGHT,
     uBroken: broken ? 1 : 0,
     uForce: 0.5 + 0.5 * strength,
-    uFacing: facing,
+    uFacing: toward,
   };
 }

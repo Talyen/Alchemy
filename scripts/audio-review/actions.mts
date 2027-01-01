@@ -214,15 +214,24 @@ export const actions = [
     current: "uiSounds.lootLand",
     evidence: ["src/features/alchemy/shared/ui/use-rolling-number.ts"],
   }),
+  ...[1, 2, 3].map((step) =>
+    action(`talent-step-${step}`, `Talent XP bar passes level ${step}${step === 3 ? " or more" : ""}`, "progress", {
+      group: "Progression and rewards",
+      screens: ["run-victory"],
+      trigger: "A short note for each level a bar passes on its way to the last.",
+      current: `uiSounds.talentStep${step}`,
+      evidence: ["src/features/alchemy/run-loop/screens/use-talent-xp-replay.ts"],
+    }),
+  ),
   ...[1, 2, 3, 4].map((level) =>
     action(
       `talent-level-${level}`,
-      `Talent XP bar crosses level ${level}${level === 4 ? " or more" : ""}`,
+      `Talent XP bar stops ${level} level${level === 1 ? "" : "s"} up${level === 4 ? " or more" : ""}`,
       "progress",
       {
         group: "Progression and rewards",
         screens: ["run-victory"],
-        trigger: "Each level a bar gains in the run summary rings the same chord, higher.",
+        trigger: "The level a bar stops on rings the same chord, higher the more it gained.",
         current: `uiSounds.talentLevel${level}`,
         evidence: ["src/features/alchemy/run-loop/screens/use-talent-xp-replay.ts"],
       },

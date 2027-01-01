@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LEVEL_UP_SOUND } from "@/lib/game-constants";
 
 const playing = new Set<string>();
 class FakeAudio {
@@ -24,7 +25,7 @@ const sounding = () => [...playing].map((src) => /([\w-]+)\.\w+(\?|$)/.exec(src)
 
 describe("reward sounds", () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["performance"] });
+    vi.useFakeTimers({ toFake: ["performance", "setTimeout", "clearTimeout"] });
     vi.setSystemTime(10_000);
     vi.stubGlobal("Audio", FakeAudio);
   });
@@ -35,15 +36,22 @@ describe("reward sounds", () => {
     vi.useRealTimers();
   });
 
-  it("rings only the newest level-up and hushes the count beneath it", async () => {
+  it("steps through passing levels, then rings the chord, without cutting either off", async () => {
     const { playCountLanding, playCountTick, playLevelUp } = await import("@/lib/audio/sfx");
-    playLevelUp(1);
-    playLevelUp(2);
+    playLevelUp(1, false);
+    playLevelUp(2, false);
+    playLevelUp(3, true);
     playCountTick();
     playCountLanding();
-    expect(sounding()).toEqual(["level-up-2"]);
+    expect(sounding()).toEqual(["level-step-1"]);
+    vi.advanceTimersByTime(LEVEL_UP_SOUND.stepGapMs);
+    expect(sounding()).toEqual(["level-step-1", "level-up-3"]);
+    // Another bar's passing levels stay quiet under the chord.
+    playLevelUp(1, false);
+    vi.advanceTimersByTime(LEVEL_UP_SOUND.stepGapMs);
+    expect(sounding()).toEqual(["level-step-1", "level-up-3"]);
     vi.advanceTimersByTime(1000);
     playCountTick();
-    expect(sounding()).toEqual(["level-up-2", "loot-tick"]);
+    expect(sounding()).toEqual(["level-step-1", "level-up-3", "loot-tick"]);
   });
 });

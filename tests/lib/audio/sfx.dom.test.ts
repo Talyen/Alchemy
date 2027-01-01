@@ -2,13 +2,18 @@ import { expect, it, beforeEach, afterEach, vi } from "vitest";
 import { stopAllSfx, playCardSound, playBattleEvent, playUISound, playVictory } from "@/lib/audio/sfx";
 import { setMuted } from "@/lib/audio/volume";
 import { resetAudioRuntimeForTests } from "@/lib/audio/reset";
+import { SFX_STOP_FADE_MS } from "@/lib/game-constants";
 import { installCleanAudio } from "../../helpers/audio-fixture";
 import { soundedFakeAudio } from "../../helpers/fake-audio";
 
-beforeEach(() => installCleanAudio());
+beforeEach(() => {
+  vi.useFakeTimers();
+  installCleanAudio();
+});
 afterEach(() => {
   resetAudioRuntimeForTests();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 it("routes cold combat, crafted Potion, UI and victory cues with their cleanup and mute policies", () => {
@@ -22,6 +27,7 @@ it("routes cold combat, crafted Potion, UI and victory cues with their cleanup a
   expect(potion?.src).toContain("ice-in-water.");
   for (const element of soundedFakeAudio()) expect(element.play).toHaveBeenCalledOnce();
   stopAllSfx();
+  vi.advanceTimersByTime(SFX_STOP_FADE_MS);
   for (const element of [sword, potion]) expect(element?.removeAttribute).toHaveBeenCalledWith("src");
   for (const element of [ui, victory]) expect(element?.pause).not.toHaveBeenCalled();
   setMuted(true);
