@@ -179,7 +179,7 @@ defense feedback. The name and bonus number use the same keyword text shine, wit
 a dark shadow and no inherited stroke through transparent glyphs. The ordinary
 type icon preserves the payoff's damage type. Shatter uses Freeze/Physical,
 Frostfire Freeze/Burn, Rupture Stun/Bleed, Toxic Shock Stun/Poison, Consecration
-Bleed/Holy, and Venomflash Poison/Burn.
+Bleed/Holy, Venomflash Poison/Burn, and Bloodboil Burn/Bleed.
 
 Each complete pair pops, settles, rises up to 24 scaled pixels, then holds and
 fades together over 1600 ms. Each localized name and its bonus fit the portrait

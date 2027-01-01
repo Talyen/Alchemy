@@ -174,6 +174,7 @@ export const battleEventSounds = {
   rupture: "stereo-rupture.ogg",
   toxicShock: "stereo-toxic.ogg",
   consecration: "stereo-consecration.ogg",
+  bloodboil: "stereo-bloodboil.ogg",
   haste: "texture-whoosh-02-fast-02-1c520254-0-835.ogg",
 } as const satisfies Record<string, SoundCue>;
 

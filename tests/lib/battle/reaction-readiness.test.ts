@@ -30,6 +30,7 @@ describe("getReadyReaction", () => {
     ["toxicShock", cardEffect.damage("stun", 4), { enemyStatuses: { poison: 40, stun: 100 } }],
     ["consecration", cardEffect.damage("holy", 4), { enemyStatuses: { bleed: 5 } }],
     ["venomflash", cardEffect.damage("burn", 4), { enemyStatuses: { poison: 40 } }],
+    ["bloodboil", cardEffect.damage("bleed", 4), { enemyStatuses: { burn: 40 } }],
   ] as const)("finds %s and agrees with the live play", (id, effect, patch) => {
     const state = battle([effect], patch);
     const before = structuredClone(state.enemyStatuses);

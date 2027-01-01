@@ -14,7 +14,7 @@ export const REACTION_CONFIG = {
   /** Share of maximum Health dealt by the Freeze and Stun reactions. */
   controlBonusFraction: 0.125,
   /** Share of an ordinary enemy's maximum Health; elites and bosses are judged as ordinary enemies. */
-  setupHealthFraction: { frostfire: 0.05, toxicShock: 0.05, venomflash: 0.08 },
+  setupHealthFraction: { frostfire: 0.05, toxicShock: 0.05, venomflash: 0.08, bloodboil: 0.08 },
   ruptureHealingMultiplier: 0.5,
   ruptureTurns: 2,
   toxicShockAttackMultiplier: 0.5,

@@ -113,6 +113,9 @@ function projectHit(path: Projection, card: BattleCard, effect: DamageEffect, fr
   if (payoff && state.enemyHealth > 0) {
     const damage = projectReactionDamage(state, payoff);
     score += Math.min(state.enemyHealth, damage) + (payoff.block ?? 0);
+    const healing =
+      payoff.id === "bloodboil" ? Math.min(state.playerMaxHealth - state.playerHealth, state.enemyStatuses.bleed) : 0;
+    score += Math.max(0, healing);
     const enemyStatuses = { ...state.enemyStatuses };
     for (const status of REACTION_DETONATIONS[payoff.id]) enemyStatuses[status] = 0;
     state = {

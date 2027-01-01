@@ -66,7 +66,6 @@ press_gallery = (
 press_order = tuple(number for _, _, group in press_gallery for number in group)
 home_detail_shots = (12, 13)
 card_count, trinket_count = catalog["counts"]["cards"], catalog["counts"]["trinkets"]
-stats = ((card_count, "cards"), (6, "reactions"), (200, "talents"), (len(hero_ids), "heroes"), (trinket_count, "trinkets"), (len(companion_ids), "companions"))
 press_stat_groups = (
     ("combat", ("cards", "reactions"), ("fireball", "frostbolt", "blackjack")),
     ("progression", ("talents", "trinkets"), ("talent-forge", "lucky-clover")),
@@ -91,7 +90,9 @@ reactions = (
     ("ToxicShock", "Poison", "Stun"),
     ("Consecration", "Bleed", "Holy"),
     ("Venomflash", "Poison", "Burn"),
+    ("Bloodboil", "Burn", "Bleed"),
 )
+stats = ((card_count, "cards"), (len(reactions), "reactions"), (200, "talents"), (len(hero_ids), "heroes"), (trinket_count, "trinkets"), (len(companion_ids), "companions"))
 assert set(languages) == set(copy) and len(press_order) == len(screens) and set(press_order) == screens.keys()
 assert set(hero_ids) == catalog["heroes"].keys()
 assert set(companion_ids) == catalog["companions"].keys()

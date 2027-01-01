@@ -60,7 +60,7 @@ describe("reaction score projection", () => {
   it("carries fresh Bleed into a conditional lethal hit before a reaction finisher", () => {
     const state = patchBattleState({
       ...enemyHealth(13),
-      enemyStatuses: { burn: 1, poison: 5 },
+      enemyStatuses: { poison: 5 },
       reactions: { naturalPoisonDamage: 3 },
     });
     const card = makeEffectCard(
@@ -133,7 +133,7 @@ describe("reaction score projection", () => {
   it("projects multiply-enemy-status before DoT detonation reactions", () => {
     const state = patchBattleState({
       ...enemyHealth(14),
-      enemyStatuses: { burn: 2, bleed: 5, poison: 5 },
+      enemyStatuses: { bleed: 5, poison: 5 },
       reactions: { naturalPoisonDamage: 3 },
     });
     const multiplyAndDetonate = makeEffectCard(

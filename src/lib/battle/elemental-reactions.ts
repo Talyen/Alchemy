@@ -8,7 +8,7 @@ import { getReactionBonus, isReactionPrepared } from "./elemental-reaction-state
 import { getBattleOutcome } from "./battle-outcome";
 import { mergeCombatText, emitDamageText } from "./combat-text-events";
 import { damageEnemyHealth } from "./health-state";
-import { applyBlockReward, applyHitEpilogue } from "./player-rewards";
+import { applyBlockReward, applyHealingWithCombatText, applyHitEpilogue } from "./player-rewards";
 import { decayArmorAfterDamage } from "./status-helpers";
 import { detonateEnemyStatuses, projectEnemyDotDamage, type EnemyDotStatus } from "./dot-resolve";
 import { stripEnemyArmor, stripEnemyBlock } from "./enemy-mitigation-state";
@@ -33,6 +33,7 @@ export const REACTION_DETONATIONS: Readonly<Record<ReactionId, readonly EnemyDot
   toxicShock: ["poison"],
   consecration: ["bleed"],
   venomflash: ["poison", "burn"],
+  bloodboil: ["burn"],
 };
 
 function announceReaction(state: BattleState, texts: CombatTextEvent[], id: ReactionId) {
@@ -76,6 +77,7 @@ export function getAttackReactionPayoff(
   if (healthDamage <= 0) return;
   if (damageType === "bleed" && before.enemyCC.stunSkipTurns > 0 && before.reactions.ruptureDamage > 0)
     return { id: "rupture", damage: before.reactions.ruptureDamage };
+  if (damageType === "bleed" && isReactionPrepared(before, "bloodboil")) return { id: "bloodboil", damage: 0 };
   if (damageType === "holy" && before.enemyStatuses.bleed > 0)
     return { id: "consecration", damage: 0, block: healthDamage };
   if (damageType === "burn" && isReactionPrepared(before, "venomflash"))
@@ -159,6 +161,11 @@ function resolveElementalReactionDamage(
       break;
     case "venomflash":
       next = applyEnemyPurge(next, 1, texts);
+      break;
+    case "bloodboil":
+      // Bleed stacks already carry fight pacing, so the heal matches the number on the enemy.
+      if (next.playerHealth > 0)
+        next = applyHealingWithCombatText(next, state.enemyStatuses.bleed, texts, { skipFightPacing: true });
       break;
   }
   return next;

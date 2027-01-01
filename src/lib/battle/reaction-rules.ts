@@ -39,4 +39,10 @@ export const REACTION_RULES: Record<ReactionId, Omit<DescriptionMessageValue, "v
       "Hit an enemy that has {{setup}}+ <keyword0>Poison</keyword0> with <keyword1>Burn</keyword1> to deal all its <keyword0>Poison</keyword0> and <keyword1>Burn</keyword1> at once, and Purge 1 benefit.",
     slots: { keyword0: { keywordId: "poison" }, keyword1: { keywordId: "burn" } },
   },
+  bloodboil: {
+    id: "battle.reaction.bloodboil",
+    template:
+      "Hit an enemy that has {{setup}}+ <keyword0>Burn</keyword0> with <keyword1>Bleed</keyword1> to deal all its <keyword0>Burn</keyword0> at once, and restore <keyword2>Health</keyword2> equal to its <keyword1>Bleed</keyword1>.",
+    slots: { keyword0: { keywordId: "burn" }, keyword1: { keywordId: "bleed" }, keyword2: { keywordId: "health" } },
+  },
 };

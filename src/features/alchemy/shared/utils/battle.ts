@@ -4,6 +4,7 @@ import {
   getCcBuildupProgress,
   getControlReactionBonus,
   getReactionSetupStacks,
+  hasReactionSetup,
   isCcControlled,
   isStunFreezeBuildupBlocked,
 } from "@/lib/battle";
@@ -239,9 +240,9 @@ export function getPlayerStatusChips(state: BattleSnapshot | null | undefined): 
 
 /** Ordered by how directly the status on screen leads to the reaction. */
 const STATUS_REACTIONS: Partial<Record<StatusChip["id"], readonly ReactionId[]>> = {
-  burn: ["frostfire"],
+  burn: ["frostfire", "bloodboil"],
   poison: ["toxicShock", "venomflash"],
-  bleed: ["consecration"],
+  bleed: ["consecration", "bloodboil"],
   freeze: ["shatter", "frostfire"],
   stun: ["rupture", "toxicShock"],
   frozen: ["shatter"],
@@ -260,7 +261,7 @@ function withReactionHints(state: BattleSnapshot, chip: StatusChip): StatusChip 
     reactions: ids.map((id) => ({
       id,
       bonus: getControlReactionBonus(state),
-      setup: id === "frostfire" || id === "toxicShock" || id === "venomflash" ? getReactionSetupStacks(state, id) : 1,
+      setup: hasReactionSetup(id) ? getReactionSetupStacks(state, id) : 1,
     })),
   };
 }

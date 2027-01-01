@@ -1152,7 +1152,7 @@ dialog::backdrop {
   position: relative;
   display: grid;
   grid-template-columns: minmax(12rem, 1fr) minmax(0, 2.65fr);
-  grid-template-rows: repeat(6, minmax(48px, 1fr));
+  grid-template-rows: repeat(7, minmax(48px, 1fr));
   width: min(100%, 56rem);
   margin-inline: auto;
   overflow: hidden;
@@ -1212,7 +1212,7 @@ dialog::backdrop {
   /* The panels share a grid area so switching recipes keeps the selector in place. */
   visibility: hidden;
   display: grid;
-  grid-area: 1 / 2 / span 6;
+  grid-area: 1 / 2 / span 7;
   align-content: center;
   justify-items: center;
   padding: clamp(18px, 2.8vw, 32px);
@@ -1360,7 +1360,7 @@ dialog::backdrop {
   }
   .reaction-board {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: auto auto auto;
+    grid-template-rows: auto auto auto auto;
   }
   .reaction-choice label {
     grid-column: auto;
@@ -1370,6 +1370,9 @@ dialog::backdrop {
     font-size: 14px;
     text-align: center;
   }
+  .reaction-choice:last-child label {
+    grid-column: 1 / -1;
+  }
   .reaction-choice input:checked + label {
     box-shadow: inset 0 -2px #e3ae72;
   }
@@ -1377,7 +1380,7 @@ dialog::backdrop {
     display: none;
   }
   .reaction-panel {
-    grid-area: 3 / 1 / auto / -1;
+    grid-area: 4 / 1 / auto / -1;
     border-inline-start: 0;
     padding: 20px 14px;
   }

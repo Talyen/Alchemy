@@ -53,6 +53,7 @@ export {
   expireCcReactions,
   getControlReactionBonus,
   getReactionSetupStacks,
+  hasReactionSetup,
 } from "./elemental-reaction-state";
 export { REACTION_DEFINITIONS, type ReactionId } from "./reaction-definitions";
 export { getReadyReaction } from "./reaction-readiness";
