@@ -2469,7 +2469,6 @@
   "ui.demo-completion-screen.1": {"text":"Le voyage continue","sourceHash":"f67a668523fdf433428bbfdcce83d83c60f1bab8731603e9cad6229bcd1cc782","reviewed":true},
   "ui.demo-completion-screen.3": {"text":"Ajouter à la liste de souhaits Steam","sourceHash":"a2f8b47cf575afc943b7704b00bce130a697a3a56ea36ee3e064de2e240e724a","reviewed":true},
   "ui.destination-choices.d1": {"text":"Boss - Acte {{act}}","sourceHash":"165ec59c1a86ac56d88b2f8b3fc462c4ef5de03d3035db9ff9edf2657daea7cb","reviewed":true},
-  "ui.difficulty-select-screen.1": {"text":"Terminé","sourceHash":"18de24cf143871642a0743d335b71cfbdd9bf547782fca19c6e1112211e59964","reviewed":true},
   "ui.difficulty-select-screen.2": {"text":"Verrouillé","sourceHash":"6c530d45c82471ee6c3a798824602bd63e80ce8d6091741e3fe6063aa36d665b","reviewed":true},
   "ui.difficulty-select-screen.msg1": {"text":"{{value0}}% d'XP bonus","sourceHash":"eacfdf672bd85834e5562a3c71ee21d653a2bed0d81b4f278396adb29f67f6e1","reviewed":true},
   "ui.difficulty-select-screen.s1": {"text":"<part0/>Jouer","sourceHash":"9c1d6a2edf57ef9bf2f9ee320cd082b9c60145c200ac522a6f34a9ffdd12d84f","reviewed":true},

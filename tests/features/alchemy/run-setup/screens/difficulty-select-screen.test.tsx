@@ -14,7 +14,7 @@ describe("DifficultySelectScreen", () => {
     useUiStore.setState({ hoveredCardId: null, shimmerState: null, plasmaInteraction: null });
   });
 
-  it("explains a locked difficulty, rejects activation, and lets the player start an unlocked one", async () => {
+  it("explains a locked difficulty, rejects activation, and starts on the hardest unlocked one", async () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();
     render(
@@ -40,9 +40,8 @@ describe("DifficultySelectScreen", () => {
     await user.keyboard("{Enter}{Space}");
     await user.click(adventurer);
     expect(adventurer.getAttribute("aria-pressed")).toBe("false");
-    expect(play.getAttribute("disabled")).not.toBeNull();
+    expect(novice.getAttribute("aria-pressed")).toBe("true");
     expect(onSelect).not.toHaveBeenCalled();
-    await user.click(novice);
     expect((play as HTMLButtonElement).disabled).toBe(false);
     await user.click(play);
     expect(onSelect).toHaveBeenCalledExactlyOnceWith("difficulty-1");

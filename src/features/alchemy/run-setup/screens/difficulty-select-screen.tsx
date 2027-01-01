@@ -55,7 +55,6 @@ const DifficultyCard = memo(function DifficultyCard({
   difficultyId,
   name,
   description,
-  completed,
   locked,
   isSelected,
   onSelect,
@@ -63,7 +62,6 @@ const DifficultyCard = memo(function DifficultyCard({
   difficultyId: DifficultyId;
   name: string;
   description: string;
-  completed: boolean;
   locked: boolean;
   isSelected: boolean;
   onSelect: (id: DifficultyId) => void;
@@ -115,11 +113,6 @@ const DifficultyCard = memo(function DifficultyCard({
               decoding="async"
               className={cn(cardSurfaceClass, "w-full rounded-shell-panel object-cover")}
             />
-            {completed && (
-              <div className="absolute top-2 right-2 rounded-md bg-emerald-600/90 px-2 py-0.5 text-xs font-bold tracking-wide text-emerald-100 uppercase">
-                {i18n.text("ui.difficulty-select-screen.1", "Completed")}
-              </div>
-            )}
           </Surface>
         ) : (
           <div className={cn("relative aspect-[5/6] overflow-hidden rounded-shell-panel", chooserHeroArtWidthClass)}>
@@ -174,7 +167,14 @@ export function DifficultySelectScreen({
   onMenu?: ((rect: DOMRect) => void) | undefined;
 }) {
   const i18n = useGameTranslation();
-  const [selectedDifficultyId, setSelectedDifficultyId] = useState<DifficultyId | null>(selectedDifficulty);
+  // Start on the hardest unlocked Difficulty so Play is ready at once.
+  const [selectedDifficultyId, setSelectedDifficultyId] = useState<DifficultyId | null>(
+    () =>
+      selectedDifficulty ??
+      difficultyConfigs[characterId].difficulties.findLast((d) => isDifficultyUnlocked(d.id, completedDifficulties))
+        ?.id ??
+      null,
+  );
 
   const config = difficultyConfigs[characterId];
   const char = characters[characterId];
@@ -242,7 +242,6 @@ export function DifficultySelectScreen({
             difficultyId={d.id}
             name={i18n.displayText(d.name)}
             description={i18n.displayText(d.description)}
-            completed={completedDifficulties.includes(d.id)}
             locked={!isDifficultyUnlocked(d.id, completedDifficulties)}
             isSelected={selectedDifficultyId === d.id}
             onSelect={handleSelectDifficulty}

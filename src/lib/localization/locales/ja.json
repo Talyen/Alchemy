@@ -2469,7 +2469,6 @@
   "ui.demo-completion-screen.1": {"text":"旅は続く","sourceHash":"f2711346442f1db23c94f86a4bcb2a7904c2a2423b3b0dca354a038721a67a60","reviewed":true},
   "ui.demo-completion-screen.3": {"text":"Steamウィッシュリストに追加","sourceHash":"b15a76ab2a157f0b83b3047117736131836f23a757c00e914915dee1638f926d","reviewed":true},
   "ui.destination-choices.d1": {"text":"ボス - 第{{act}}幕","sourceHash":"8d97f50ae4b630d7f290eed90ba2055a0ae845c560055a67b760d05505794d7f","reviewed":true},
-  "ui.difficulty-select-screen.1": {"text":"完了","sourceHash":"8abdf2155f61453ffa280205c24330ed858e6172a86a387982b1883e426e297c","reviewed":true},
   "ui.difficulty-select-screen.2": {"text":"ロック中","sourceHash":"c8fad3e988b86e0b1548a56abcebed4b34409b0819597faf1036b22e74868ade","reviewed":true},
   "ui.difficulty-select-screen.msg1": {"text":"経験値ボーナス{{value0}}%","sourceHash":"838570c06426ae253d2fbdbb938b932e94d4e3289b016671d5ec5418a81978ac","reviewed":true},
   "ui.difficulty-select-screen.s1": {"text":"<part0/>プレイ","sourceHash":"02d60238acc2efaeff5afc33962b1bc4a9c6e9d16a24042ca52a72f5b4ac4b66","reviewed":true},
