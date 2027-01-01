@@ -106,9 +106,10 @@ export function MysteryRewardSummary({
   return (
     <div className="flex w-full flex-col items-center gap-6 text-center">
       <KeywordProgressGrid
-        entries={[...xpGains].map(([kw]) => ({
+        entries={[...xpGains].map(([kw, gainedXP]) => ({
           kw,
           totalXP: (talentXP[kw] ?? 0) + (runTalentXP[kw] ?? 0),
+          gainedXP,
         }))}
         size="lg"
       />
@@ -127,7 +128,7 @@ export function MysteryRewardSummary({
 
       {hasResources ? (
         <div className="w-full min-w-0">
-          <FoundResourcesRow gold={totalGold} materials={mats} size="lg" />
+          <FoundResourcesRow gold={totalGold} materials={mats} size="lg" countIn />
         </div>
       ) : null}
 

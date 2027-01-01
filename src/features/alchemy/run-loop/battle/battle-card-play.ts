@@ -16,7 +16,7 @@ import { animateCardActivation } from "./card-transfer-animations";
 import { getCardRect, getHoverId } from "../../shared/utils";
 import { createCardSoundPlayer, presentCombatTexts } from "./controller-utils";
 import { PLAYABLE_HAND_OPTIONS, getHandCardKey } from "./playable-hand";
-import { runBattleDraw } from "./draw-sequence";
+import { runBattleDraw, type DrawPiles } from "./draw-sequence";
 import { type createBattleSession } from "./battle-session";
 import type { createBattleTransferDeps } from "./battle-transfers";
 import type { AutoplayCardControl, BattleControllerContext } from "./battle-context";
@@ -50,6 +50,7 @@ export function createBattleCardPlay(
     sessionNum: number,
     errorContext: string,
     drawnCardUids: readonly number[],
+    previousPiles?: DrawPiles,
   ) {
     if (!ctx.playback.isCurrent(sessionNum)) return;
     if (!ctx.playback.finishing && !ctx.playback.beginAction(sessionNum)) return;
@@ -62,6 +63,7 @@ export function createBattleCardPlay(
       deps: transferDeps.getDrawSequenceDeps(sessionNum),
       errorContext: `handle ${errorContext} draw sequence`,
       drawnCardUids,
+      ...(previousPiles && { previousPiles }),
       onSettled: () => {
         void getPresentation()
           .waitForCompanionActions()
@@ -204,6 +206,7 @@ export function createBattleCardPlay(
       sessionNum,
       "play card",
       played.drawnCardUids ?? [],
+      currentState,
     );
     return true;
   }

@@ -17,6 +17,7 @@ export {
   playBattleEvent,
   playCardSound,
   playDefeat,
+  playCountTick,
   playGoldGain,
   playGoldSpend,
   playSliceDeath,

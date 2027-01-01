@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 import { useReducedMotionPreference } from "@/components/ui/use-reduced-motion-preference";
 import { getTalentKeywordProgress } from "@/features/alchemy/shared/config/game-data-catalog";
+import { playCountTick, playUISound } from "@/lib/audio";
 import { TALENT_XP_REPLAY } from "@/lib/game-constants";
 
 function readProgress(xp: number) {
@@ -42,6 +43,7 @@ export function useTalentXpReplay({
     fill.style.width = `${start.percent}%`;
     const startAt = performance.now() + startMs + order * staggerMs;
     let shownLevel: number | null = null;
+    let lastTick = 0;
     let frame = requestAnimationFrame(function replay(now: number) {
       const progress = Math.min(1, Math.max(0, (now - startAt) / duration));
       // Interpolate across bars, not raw XP, so a cheap early level does not flash past.
@@ -51,7 +53,14 @@ export function useTalentXpReplay({
       const reached = position + (end.level + end.percent / 100 - position) * eased;
       const nextLevel = progress === 1 ? end.level : Math.floor(reached);
       fill.style.width = `${progress === 1 ? end.percent : (reached - nextLevel) * 100}%`;
+      const tick = Math.floor((reached - position) * TALENT_XP_REPLAY.ticksPerLevel);
+      if (tick > lastTick) {
+        lastTick = tick;
+        playCountTick();
+      }
       if (nextLevel !== shownLevel) {
+        if (shownLevel !== null && nextLevel > shownLevel)
+          playUISound("bond", { volume: 0.7, rate: Math.min(1.5, 1 + (nextLevel - start.level - 1) * 0.12) });
         shownLevel = nextLevel;
         setLevel(nextLevel);
       }

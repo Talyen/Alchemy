@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { useReducedMotionPreference } from "@/components/ui/use-reduced-motion-preference";
+import { playCountTick } from "@/lib/audio";
 import { COUNT_ROLL_MS } from "@/lib/game-constants";
 
 /**
@@ -12,6 +13,8 @@ export function useRollingNumber(value: number, countInDelayMs?: number): number
   const [shown, setShown] = useState(countInDelayMs === undefined ? value : 0);
   const shownRef = useRef(shown);
   const delayRef = useRef(countInDelayMs ?? 0);
+  // Only amounts that count up from zero tick; Gold spent or gained has its own sound.
+  const ticksRef = useRef(countInDelayMs !== undefined);
 
   useEffect(() => {
     const from = shownRef.current;
@@ -24,10 +27,15 @@ export function useRollingNumber(value: number, countInDelayMs?: number): number
     const start = performance.now() + delayRef.current;
     let frame = requestAnimationFrame(function roll(now: number) {
       const progress = Math.min(1, Math.max(0, (now - start) / COUNT_ROLL_MS));
-      shownRef.current = Math.round(from + (value - from) * (1 - (1 - progress) ** 3));
+      const next = Math.round(from + (value - from) * (1 - (1 - progress) ** 3));
+      if (ticksRef.current && next !== shownRef.current) playCountTick();
+      shownRef.current = next;
       setShown(shownRef.current);
       if (progress < 1) frame = requestAnimationFrame(roll);
-      else delayRef.current = 0;
+      else {
+        delayRef.current = 0;
+        ticksRef.current = false;
+      }
     });
     return () => cancelAnimationFrame(frame);
   }, [value, reducedMotion]);

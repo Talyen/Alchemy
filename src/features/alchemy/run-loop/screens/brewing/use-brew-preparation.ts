@@ -5,6 +5,7 @@ import type { BattleCard } from "@/lib/game-data";
 import { cn } from "@/lib/utils";
 import { collectionTileWidthClass } from "../../../shared/config";
 import { focusControl } from "../../../shared/ui/dialogs/focus-navigation";
+import { captureBrew, type BrewTakeoff } from "./use-brew-reveal";
 import { useCaptureEscapeCancel } from "../../../shared/ui/dialogs/use-modal-escape-dismiss";
 
 export type BrewVariant = "campfire" | "alchemist";
@@ -46,6 +47,7 @@ export function useBrewPreparation(
   const [openSlot, setOpenSlot] = useState<number | null>(null);
   const [error, setError] = useState<BrewError | null>(null);
   const [acceptedPotion, setAcceptedPotion] = useState<BattleCard | null>(null);
+  const [takeoff, setTakeoff] = useState<BrewTakeoff | null>(null);
   const confirming = useRef(false);
   const confirmRef = useRef<HTMLButtonElement>(null);
   const submitted = acceptedPotion !== null;
@@ -81,9 +83,12 @@ export function useBrewPreparation(
   function confirm(operation: BrewOperation) {
     if (confirming.current || openSlot !== null || !affordable || isLocked()) return;
     confirming.current = true;
+    const captured = captureBrew(operation);
     const accepted = onConfirm(operation);
-    if (accepted) setAcceptedPotion(accepted);
-    else {
+    if (accepted) {
+      setTakeoff(captured);
+      setAcceptedPotion(accepted);
+    } else {
       confirming.current = false;
       setError(kind === "new" ? "potion" : "brew");
     }
@@ -97,6 +102,7 @@ export function useBrewPreparation(
     setOpenSlot,
     error,
     acceptedPotion,
+    takeoff,
     submitted,
     affordable,
     confirmRef,

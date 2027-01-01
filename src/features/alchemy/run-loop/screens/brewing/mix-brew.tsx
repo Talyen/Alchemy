@@ -18,6 +18,7 @@ import {
   PotionSlot,
   type PotionChoice,
 } from "./potion-preparation-slots";
+import { useBrewReveal } from "./use-brew-reveal";
 import {
   preparationWidthClass,
   useBrewBack,
@@ -38,6 +39,7 @@ export function MixBrew({ variant, ...props }: BrewPreparationProps & { variant:
     setOpenSlot,
     error,
     acceptedPotion,
+    takeoff,
     submitted,
     affordable,
     confirmRef,
@@ -45,6 +47,7 @@ export function MixBrew({ variant, ...props }: BrewPreparationProps & { variant:
     select,
     confirm,
   } = useBrewPreparation("combine", props);
+  const reveal = useBrewReveal(takeoff, acceptedPotion);
   const slotOne = useRef<HTMLButtonElement>(null);
   const slotTwo = useRef<HTMLButtonElement>(null);
   const focusAfterChoice = useRef<number | null>(null);
@@ -96,14 +99,24 @@ export function MixBrew({ variant, ...props }: BrewPreparationProps & { variant:
   const widthClass = preparationWidthClass(variant);
   if (acceptedPotion) {
     return (
-      <div data-potion-preparation className="screen-fade-in flex w-full flex-col items-center gap-6">
-        <div className={cn(widthClass, "reward-choice reward-choice-selected relative aspect-[3/4]")}>
+      <div
+        data-potion-preparation
+        className={cn("flex w-full flex-col items-center gap-6", !takeoff && "screen-fade-in")}
+      >
+        <div
+          ref={reveal.ref}
+          inert={reveal.revealing}
+          data-ceremony={reveal.card}
+          className={cn(widthClass, "relative aspect-[3/4]", !takeoff && "reward-choice reward-choice-selected")}
+        >
           <BrewResultCard card={acceptedPotion} />
         </div>
-        <BrewContinueButton
-          ready={props.onContinue !== undefined && !props.isProgressSavePending()}
-          onContinue={props.onContinue}
-        />
+        <div data-ceremony={reveal.rest}>
+          <BrewContinueButton
+            ready={props.onContinue !== undefined && !reveal.revealing && !props.isProgressSavePending()}
+            onContinue={props.onContinue}
+          />
+        </div>
       </div>
     );
   }

@@ -2,7 +2,13 @@ import { battleEventSounds, getCardSounds, stingerSounds, uiSounds, type UISound
 import { audioState } from "./state";
 import { getSoundUrl } from "./url";
 import { createSfxPlayer, type PlaySoundOptions } from "./sfx-player";
-import { SFX_DEFEAT_VOLUME, SFX_SLICE_DEATH_VOLUME, SFX_UI_VOLUME, SFX_VICTORY_VOLUME } from "../game-constants";
+import {
+  COUNT_TICK,
+  SFX_DEFEAT_VOLUME,
+  SFX_SLICE_DEATH_VOLUME,
+  SFX_UI_VOLUME,
+  SFX_VICTORY_VOLUME,
+} from "../game-constants";
 
 const player = createSfxPlayer({
   createElement: (name) => (typeof Audio === "undefined" ? undefined : new Audio(getSoundUrl(name))),
@@ -53,9 +59,25 @@ export function playSliceDeath() {
   playBattleEvent("sliceDeath", { volume: SFX_SLICE_DEATH_VOLUME, trackForCleanup: false });
 }
 
-export function playUISound(event: UISound) {
+export function playUISound(event: UISound, { volume = 1, ...options }: PlaySoundOptions = {}) {
   const sound = uiSounds[event];
-  if (sound) player.play(sound, { volume: SFX_UI_VOLUME, trackForCleanup: false });
+  if (sound) player.play(sound, { ...options, volume: SFX_UI_VOLUME * volume, trackForCleanup: false });
+}
+
+let countStep = 0;
+let lastCountTickAt = -Infinity;
+
+/** One tick of a counting amount. A run of ticks climbs to a ceiling, then a pause starts it over. */
+export function playCountTick() {
+  const now = performance.now();
+  if (now - lastCountTickAt < COUNT_TICK.gapMs) return;
+  countStep = now - lastCountTickAt > COUNT_TICK.restMs ? 0 : countStep + 1;
+  lastCountTickAt = now;
+  playUISound("selectionTick", {
+    volume: COUNT_TICK.volume,
+    rate: Math.min(COUNT_TICK.maxRate, 1 + countStep * COUNT_TICK.rateStep),
+    cooldownMs: 0,
+  });
 }
 
 export function playVictory() {

@@ -29,6 +29,7 @@ import { usePlasmaInteraction } from "../../../../shared/ui/use-plasma-source";
 import { PortraitImpactVfx, PortraitImpactWave } from "./portrait-hurt-vfx";
 import { useImpactPulse } from "./use-hurt-pulse";
 import { ReactionEffect } from "./reaction-effect";
+import { ShieldImpact } from "./shield-impact";
 import { SliceDeath } from "./slice-death";
 import { DeathsDoorStatusIcon, StatusIcon } from "./status-icons";
 import { useChangeToken } from "../../../../shared/ui/use-change-token";
@@ -71,6 +72,8 @@ interface ArtPanelProps {
   artCorner?: ReactNode;
   ccKeyword?: ActiveCcKeyword | null;
   attackToken?: number;
+  /** Rises when the opposing side fully blocks a hit. */
+  blockedToken?: number;
   castToken?: number;
   dodgeToken?: number;
   plasmaColorPair?: PlasmaColorPair | null;
@@ -92,6 +95,7 @@ export function ArtPanel(props: ArtPanelProps) {
     isDead = false,
     artCorner,
     attackToken = 0,
+    blockedToken = 0,
     castToken = 0,
     dodgeToken = 0,
     plasmaColorPair = null,
@@ -125,6 +129,7 @@ export function ArtPanel(props: ArtPanelProps) {
     >
       <CombatantAttackLunge
         attackToken={attackToken}
+        blockedToken={blockedToken}
         castToken={castToken}
         aim={side === "player" ? 1 : -1}
         className="relative flex flex-col items-center gap-3"
@@ -200,6 +205,7 @@ function ActorArtFrame({
   deathsDoorActive = false,
   impactCue = null,
   maxHealth,
+  statuses,
   turnActive = false,
   turnUrgentHide = false,
   turnShineColors,
@@ -323,6 +329,12 @@ function ActorArtFrame({
           </Surface>
         </CombatantStatusEffectPresentation>
       </div>
+      <ShieldImpact
+        cue={isDead ? null : impactCue}
+        block={statuses.find((status) => status.id === "block")?.value ?? 0}
+        maxHealth={maxHealth}
+        side={side}
+      />
       {side === "enemy" && !reducedMotion ? <ReactionEffect pulse={pulse} onSupport={setDrawsReactions} /> : null}
     </div>
   );

@@ -11,7 +11,7 @@ import { logBattleError, playResolvedCombatSound, presentCombatTexts } from "./c
 import type { createBattleTransferDeps } from "./battle-transfers";
 import type { BattleControllerContext } from "./battle-context";
 import { commitEndTurn } from "./battle-session";
-import { runHandDrawSequence, type HandDrawSequenceDeps } from "./draw-sequence";
+import { getReshuffledCards, runHandDrawSequence, type HandDrawSequenceDeps } from "./draw-sequence";
 import type { BattlePresentationPort } from "./battle-presentation-store";
 import { presentCompanionAction } from "./companion-presentation";
 
@@ -79,6 +79,10 @@ export async function playTurnFrames(
         turnPhase: "enemy",
       });
       presentEnemyTurnStart(frame, presentation);
+      // Discarding the hand can refill an empty Draw Pile before the enemy acts.
+      const discarded = { deck: before.deck, discard: [...before.discard, ...before.hand] };
+      const reshuffled = getReshuffledCards(discarded, turn.enemyTurnStartState, 0);
+      if (reshuffled.length > 0) void deps.animateReshuffle?.(reshuffled, sessionNum);
       if (!(await deps.playback.waitForDelay(sessionNum, ENEMY_PHASE_DELAY_MS))) return;
       if (!deps.isSessionActive(sessionNum)) return;
       if (turn.enemyPerformedAbility) {
@@ -103,6 +107,9 @@ export async function playTurnFrames(
       sessionNum,
       deps,
       frame.drawnCardUids,
+      turn.kind === "haste"
+        ? { deck: before.deck, discard: [...before.discard, ...before.hand] }
+        : (turn.afterAbilityState ?? turn.enemyTurnStartState),
     );
     if (!deps.isSessionActive(sessionNum)) return;
     if (!turn.playerTurnSkipped && !companion) options?.onHandDrawn?.();
@@ -121,6 +128,7 @@ export async function playTurnFrames(
           sessionNum,
           deps,
           companion.drawnCardUids,
+          turn.state,
         );
       await presentation.waitForCompanionActions();
       if (!deps.isSessionActive(sessionNum)) return;

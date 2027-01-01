@@ -7,12 +7,19 @@ import { type BattleCard, type TrinketEntry } from "@/lib/game-data";
 import type { GearInstance } from "@/lib/gear";
 import { getGearInstanceTitle } from "@/lib/gear";
 import { cn } from "@/lib/utils";
-import { cardInteractiveGlowClass, getTileWidthClass, getCardInspectionShineColors } from "../../../shared/config";
+import {
+  cardInteractiveGlowClass,
+  getTileWidthClass,
+  getCardInspectionShineColors,
+  getTrinketShineColors,
+} from "../../../shared/config";
 import { BattleCardButton } from "../../../shared/ui/cards/card-button";
 import { getCardDisplayTitle } from "../../../shared/ui/cards/card-description-ui";
 import { GearTile, TrinketTile } from "../../../shared/ui/collection-art-tiles";
 import { DisabledTooltip } from "../../../shared/ui/tooltips/disabled-tooltip";
 import { flyCardToDeck } from "../../../shared/ui/fly-card-to-deck";
+import { useLatestRef } from "../../../shared/ui/use-latest-ref";
+import { flyGearToMenu, flyTrinketToMenu } from "../../../shared/ui/fly-item-to-menu";
 import { ShopPriceChip } from "./purchasable-shop-tile";
 
 interface BasePurchasableProps {
@@ -68,6 +75,18 @@ function PurchasableFrame({
   );
 }
 
+/** Flies the item off once its purchase is accepted; a refused purchase leaves it on the shelf. */
+function usePurchaseFlight(purchased: boolean, fly: (source: Element | null) => boolean) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const wasPurchased = useRef(purchased);
+  const flyRef = useLatestRef(fly);
+  useLayoutEffect(() => {
+    if (purchased && !wasPurchased.current) flyRef.current(frameRef.current);
+    wasPurchased.current = purchased;
+  }, [purchased, flyRef]);
+  return frameRef;
+}
+
 export function PurchasableCardItem({
   card,
   price,
@@ -76,13 +95,7 @@ export function PurchasableCardItem({
   onBuy,
   widthClass = getTileWidthClass("collection"),
 }: BasePurchasableProps & { card: BattleCard; widthClass?: string }) {
-  const frameRef = useRef<HTMLDivElement>(null);
-  const wasPurchased = useRef(purchased);
-  // Fly only once the purchase is accepted; a refused purchase leaves the card on its shelf.
-  useLayoutEffect(() => {
-    if (purchased && !wasPurchased.current) flyCardToDeck(frameRef.current);
-    wasPurchased.current = purchased;
-  }, [purchased]);
+  const frameRef = usePurchaseFlight(purchased, flyCardToDeck);
   return (
     <PurchasableFrame
       frameRef={frameRef}
@@ -114,8 +127,10 @@ export function PurchasableGearItem({
   onBuy,
 }: BasePurchasableProps & { instance: GearInstance }) {
   const i18n = useGameTranslation();
+  const frameRef = usePurchaseFlight(purchased, (source) => flyGearToMenu(source, instance));
   return (
     <PurchasableFrame
+      frameRef={frameRef}
       title={i18n.displayText(getGearInstanceTitle(instance))}
       price={price}
       gold={gold}
@@ -145,8 +160,12 @@ export function PurchasableTrinketItem({
   onBuy,
 }: BasePurchasableProps & { trinket: TrinketEntry }) {
   const i18n = useGameTranslation();
+  const frameRef = usePurchaseFlight(purchased, (source) =>
+    flyTrinketToMenu(source, getTrinketShineColors(trinket.id)),
+  );
   return (
     <PurchasableFrame
+      frameRef={frameRef}
       title={i18n.displayText(trinket.title)}
       price={price}
       gold={gold}

@@ -110,6 +110,7 @@ export function HamburgerTrigger({
     <ChromeIconButton
       className={cn(className)}
       active={active}
+      data-game-menu
       onClick={(e) => onClick(e.currentTarget.getBoundingClientRect())}
       aria-label={label}
     >

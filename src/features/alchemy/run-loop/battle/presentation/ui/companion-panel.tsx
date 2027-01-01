@@ -1,6 +1,10 @@
 import { useGameTranslation } from "@/components/use-game-translation";
 
 import { getCompanionDescriptionLines, type CompanionDefinition, type CompanionDamageModifiers } from "@/lib/game-data";
+import { useEffect, useState, type CSSProperties } from "react";
+import { useReducedMotionPreference } from "@/components/ui/use-reduced-motion-preference";
+import { playBattleEvent } from "@/lib/audio";
+import { COMPANION_LANDING } from "@/lib/game-constants";
 import { cn } from "@/lib/utils";
 
 import {
@@ -16,13 +20,34 @@ import { useHoverVisible } from "../../../../shared/ui/use-hover-visible";
 import { DescriptionLines } from "../../../../shared/ui/cards/card-description-ui";
 import { Surface } from "../../../../shared/ui/surface";
 import { ArtTurnActiveBorder } from "./actor-panel-helpers";
+import { HurtSparkBurst } from "./hurt-spark-burst";
 import { CombatantStatusEffectPresentation } from "./combatant-status-effect-presentation";
 import type { ActiveCcKeyword } from "@/lib/battle";
+
+function useCompanionLanding(summoned: boolean) {
+  const reducedMotion = useReducedMotionPreference();
+  const active = summoned && !reducedMotion;
+  const [landed, setLanded] = useState(false);
+  useEffect(() => {
+    if (!active) return;
+    const contact = window.setTimeout(() => {
+      playBattleEvent("hitWeight", { volume: 0.6, rate: 0.92 });
+      setLanded(true);
+    }, COMPANION_LANDING.contactMs);
+    const settle = window.setTimeout(() => setLanded(false), COMPANION_LANDING.endMs);
+    return () => {
+      window.clearTimeout(contact);
+      window.clearTimeout(settle);
+    };
+  }, [active]);
+  return { active, landed };
+}
 
 export function CompanionPanel({
   companion,
   compact = false,
   shaking = false,
+  summoned = false,
   damageBonus = 0,
   bondLevel = 0,
   descriptionLines,
@@ -33,6 +58,8 @@ export function CompanionPanel({
   companion: CompanionDefinition;
   compact?: boolean;
   shaking?: boolean;
+  /** Joined during this fight, so it lands rather than fading in. */
+  summoned?: boolean;
   damageBonus?: number | CompanionDamageModifiers;
   bondLevel?: number;
   descriptionLines?: string[];
@@ -48,12 +75,14 @@ export function CompanionPanel({
   } = useHoverVisible({
     focusWithinGuard: true,
   });
+  const landing = useCompanionLanding(summoned);
   const resolvedShineColors = turnShineColors ?? getCompanionShineColors(companion);
 
   return (
     <div
       ref={triggerRef}
-      className="companion-enter relative"
+      className={cn(landing.active ? "companion-land" : "companion-enter", "relative")}
+      style={{ "--landing-delay": `${COMPANION_LANDING.delayMs}ms` } as CSSProperties}
       data-testid="active-companion"
       aria-label={i18n.text("ui.companion-panel.1", "Active companion: {{value0}}", {
         value0: i18n.displayText(companion.title),
@@ -92,6 +121,17 @@ export function CompanionPanel({
           />
         </Surface>
       </CombatantStatusEffectPresentation>
+      {landing.landed && (
+        <div
+          aria-hidden="true"
+          className="companion-landing pointer-events-none absolute inset-0"
+          style={{ "--impact-color": resolvedShineColors[0] } as CSSProperties}
+        >
+          <span className="portrait-impact-ring rounded-shell-hero" />
+          <span className="companion-landing-dust" />
+          <HurtSparkBurst flashToken={1} colors={resolvedShineColors} count={34} speed={0.9} />
+        </div>
+      )}
       <PortaledTooltip
         triggerRef={triggerRef}
         visible={visible}

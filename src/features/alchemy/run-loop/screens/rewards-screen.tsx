@@ -15,10 +15,12 @@ import { TitledScreenShell } from "../../shared/ui/layout-components";
 import { usePlasmaInteraction } from "../../shared/ui/use-plasma-source";
 import { FadeSlot } from "../../shared/ui/use-fade";
 import { flyCardToDeck } from "../../shared/ui/fly-card-to-deck";
+import { flyGearToMenu, flyTrinketToMenu } from "../../shared/ui/fly-item-to-menu";
 import {
   getPlasmaKeywordsForGear,
   getPlasmaColorPair,
   getCardInspectionShineColors,
+  getTrinketShineColors,
   sectionTitleClass,
 } from "@/features/alchemy/shared/config";
 import { getTrinketKeywords } from "@/features/alchemy/shared/config/game-data-catalog";
@@ -28,6 +30,20 @@ import {
   type ResolvedRewardChoice,
   type RewardState,
 } from "@/lib/active-run-session";
+
+function flyReward(rewardState: RewardState, id: string, source: Element | null): boolean {
+  switch (rewardState.rewardType) {
+    case "card":
+      return flyCardToDeck(source);
+    case "gear": {
+      const instance = rewardState.choices.find((choice) => getRewardChoiceId(choice) === id);
+      return instance !== undefined && flyGearToMenu(source, instance);
+    }
+    case "boon":
+    case "trinket":
+      return flyTrinketToMenu(source, getTrinketShineColors(id));
+  }
+}
 
 function RewardChoiceItems({
   rewardState,
@@ -45,7 +61,7 @@ function RewardChoiceItems({
   const choiceElements = useRef(new Map<string, HTMLElement>());
   function claim(id: string) {
     if (disabled) return;
-    setJoinsDeck(rewardState.rewardType === "card" && flyCardToDeck(choiceElements.current.get(id) ?? null));
+    setJoinsDeck(flyReward(rewardState, id, choiceElements.current.get(id) ?? null));
     setSelectedId(id);
     onClaimReward(id);
   }

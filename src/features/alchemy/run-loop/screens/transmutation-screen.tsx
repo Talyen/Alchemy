@@ -1,7 +1,9 @@
 import { useGameTranslation } from "@/components/use-game-translation";
 
 import { cn } from "@/lib/utils";
-import { playUISound } from "@/lib/audio";
+import { playBattleEvent, playUISound } from "@/lib/audio";
+import { captureCardPicture, playTransmutation, type CardPicture } from "@/lib/animation/card-ceremony";
+import { shouldReduceMotion } from "@/lib/animation/animation-prefs";
 import { CircleQuestionMark, MoveRight } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -86,6 +88,12 @@ export function TransmutationScreen({
     () => (source && !showResult && offerIndex != null ? getTransmutationOffers(visit)[offerIndex] : undefined),
     [source, showResult, offerIndex, visit],
   );
+  const takeoffRef = useRef<{ source: CardPicture; preview: CardPicture | null; colors: readonly string[] } | null>(
+    null,
+  );
+  const [reveal, setReveal] = useState<"running" | "done">();
+  const revealing = reveal === "running";
+  const resultRef = useRef<HTMLDivElement>(null);
   const previousPhase = useRef(phase);
 
   useLayoutEffect(() => {
@@ -125,16 +133,36 @@ export function TransmutationScreen({
       if (!active || resultAcknowledged.current) return;
       resultAcknowledged.current = true;
       setResultSaved(true);
-      if (committingRef.current) playUISound("talentUnlock");
+      // With a reveal, the chime waits for the moment the card changes.
+      if (committingRef.current && !takeoffRef.current) playUISound("talentUnlock");
     });
     return () => {
       active = false;
     };
   }, [completed, visit.result, afterProgressSaved]);
 
+  // Runs as soon as the result is laid out; its slot stays hidden beneath the reveal.
+  const revealRunning = revealing && showResult;
   useLayoutEffect(() => {
-    if (showResult && resultReady) focusControl(continueButtonRef.current);
-  }, [showResult, resultReady]);
+    const takeoff = takeoffRef.current;
+    if (!revealRunning || !takeoff) return;
+    const result = captureCardPicture(resultRef.current);
+    if (!result) {
+      setReveal("done");
+      return;
+    }
+    playBattleEvent("manaChange", { volume: 0.7, trackForCleanup: false });
+    return playTransmutation({
+      ...takeoff,
+      result,
+      onBurst: () => playUISound("talentUnlock"),
+      onDone: () => setReveal("done"),
+    });
+  }, [revealRunning]);
+
+  useLayoutEffect(() => {
+    if (showResult && resultReady && !revealing) focusControl(continueButtonRef.current);
+  }, [showResult, resultReady, revealing]);
 
   function select(command: TransmutationSelectionCommand) {
     if (locked || isProgressSavePending() || committingRef.current || continued.current) return;
@@ -168,10 +196,21 @@ export function TransmutationScreen({
     )
       return;
     committingRef.current = true;
+    const originalPicture = captureCardPicture(panelRef.current?.querySelector("[data-transmute-source]"));
+    if (originalPicture && !shouldReduceMotion()) {
+      takeoffRef.current = {
+        source: originalPicture,
+        preview: captureCardPicture(panelRef.current?.querySelector("[data-transmute-preview]")),
+        colors: keyword ? keywordDefinitions[keyword].shineColors : getCardInspectionShineColors(preview),
+      };
+      setReveal("running");
+    }
     if (onExchange(selection.sourceIndex, selection.offerIndex)) {
       setCommittedHere(true);
     } else {
       committingRef.current = false;
+      takeoffRef.current = null;
+      setReveal(undefined);
       setError("alteration");
     }
   }
@@ -206,7 +245,15 @@ export function TransmutationScreen({
               onReady={() => setResultReady(true)}
               aria-label={i18n.text("ui.transmutation-screen.2", "Transmutation result")}
             >
-              <div className={cn("reward-choice relative", resultReady && committedHere && "reward-choice-selected")}>
+              <div
+                ref={resultRef}
+                inert={revealing}
+                data-ceremony={revealing ? "running" : undefined}
+                className={cn(
+                  "reward-choice relative",
+                  resultReady && committedHere && !reveal && "reward-choice-selected",
+                )}
+              >
                 <BattleCardButton
                   card={resultCard}
                   comparisonCard={visit.original ?? undefined}
@@ -218,14 +265,15 @@ export function TransmutationScreen({
                   selected
                 />
               </div>
-              <div className={controlLabelClass}>
+              <div data-ceremony={reveal} className={controlLabelClass}>
                 <CardTitle card={resultCard} />
               </div>
             </FadeSlot>
             <Button
               ref={continueButtonRef}
               size="lg"
-              disabled={!resultReady || isProgressSavePending()}
+              data-ceremony={reveal}
+              disabled={!resultReady || revealing || isProgressSavePending()}
               onClick={() => {
                 if (!resultReady || isProgressSavePending() || continued.current) return;
                 continued.current = true;
@@ -261,15 +309,17 @@ export function TransmutationScreen({
               className="grid grid-cols-[1fr_auto_1fr] items-start justify-items-center gap-x-8 gap-y-3"
               aria-label={i18n.text("ui.transmutation-screen.7", "Transmutation comparison")}
             >
-              <BattleCardButton
-                card={source}
-                ariaLabel={i18n.text("ui.transmutation-screen.8", "Original: {{value0}}", {
-                  value0: i18n.read(() => getCardDisplayTitle(source)),
-                })}
-                className={viewCardWidthClass}
-                wrapperClassName="col-start-1 row-start-1 flex"
-                shineColor={getCardInspectionShineColors(source)}
-              />
+              <div data-transmute-source className="col-start-1 row-start-1 flex">
+                <BattleCardButton
+                  card={source}
+                  ariaLabel={i18n.text("ui.transmutation-screen.8", "Original: {{value0}}", {
+                    value0: i18n.read(() => getCardDisplayTitle(source)),
+                  })}
+                  className={viewCardWidthClass}
+                  wrapperClassName="flex"
+                  shineColor={getCardInspectionShineColors(source)}
+                />
+              </div>
               <div className={cn(controlLabelClass, viewCardWidthClass, "col-start-1 row-start-2")}>
                 <CardTitle card={source} />
               </div>
@@ -284,16 +334,18 @@ export function TransmutationScreen({
               />
               {preview ? (
                 <>
-                  <BattleCardButton
-                    card={preview}
-                    comparisonCard={source}
-                    ariaLabel={i18n.text("ui.transmutation-screen.9", "Preview: {{value0}}", {
-                      value0: i18n.read(() => getCardDisplayTitle(preview)),
-                    })}
-                    className={viewCardWidthClass}
-                    wrapperClassName="col-start-3 row-start-1 flex"
-                    shineColor={getCardInspectionShineColors(preview)}
-                  />
+                  <div data-transmute-preview className="col-start-3 row-start-1 flex">
+                    <BattleCardButton
+                      card={preview}
+                      comparisonCard={source}
+                      ariaLabel={i18n.text("ui.transmutation-screen.9", "Preview: {{value0}}", {
+                        value0: i18n.read(() => getCardDisplayTitle(preview)),
+                      })}
+                      className={viewCardWidthClass}
+                      wrapperClassName="flex"
+                      shineColor={getCardInspectionShineColors(preview)}
+                    />
+                  </div>
                   <FadeSlot
                     swapKey={previewKey}
                     className={cn(controlLabelClass, viewCardWidthClass, "col-start-3 row-start-2")}

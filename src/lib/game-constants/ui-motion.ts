@@ -97,10 +97,47 @@ export const COUNT_ROLL_MS = 420;
 export const LOOT_COUNT_IN = { startMs: 240, staggerMs: 150, dropMs: 180, settleMs: 700 } as const;
 /** A removed card burns from the bottom edge up; the screen holds so nothing arrives beneath the flames. */
 export const CARD_BURN_MOTION = { durationMs: 620, holdMs: 420, sparkCount: 34 } as const;
+/** Reveals for a card that has just changed. Any press skips to the end. */
+export const CARD_CEREMONY = {
+  stageScale: 1.22,
+  sparkCount: 54,
+  corruption: { centerMs: 220, burstMs: 740, splitMs: 1000, endMs: 1290 },
+  transmutation: { centerMs: 230, waveEndMs: 800, endMs: 1150 },
+  brew: { swirlMs: 260, burstMs: 800, endMs: 1200 },
+} as const;
+/** A shield answers each blocked hit, growing with the damage stopped, and breaks when Block runs out. */
+export const SHIELD_IMPACT = { durationMs: 460, breakMs: 680, matchMs: 150, fullRatio: 0.4 } as const;
+/** A summoned Companion drops into its corner once its played card clears, and hits the ground. */
+export const COMPANION_LANDING = { delayMs: 320, contactMs: 530, endMs: 1420 } as const;
+/** Discards riffle back into the Draw Pile. */
+export const RESHUFFLE_MOTION = { maxCards: 8, revealMs: 60, staggerMs: 34, flightMs: 300, leadMs: 240 } as const;
+/** Gear and Trinkets land in the game menu. Rarer Gear lands harder. */
+export const ITEM_LANDING = {
+  burstMs: 440,
+  pulseMs: 340,
+  /** Keeps the reward screen up until the landing has been seen. */
+  holdMs: 720,
+  rarity: {
+    basic: { rings: 1, sparks: 8, reach: 34, pulse: 1.35 },
+    astral: { rings: 1, sparks: 18, reach: 58, pulse: 1.6 },
+    unique: { rings: 2, sparks: 30, reach: 84, pulse: 1.85 },
+  },
+} as const;
+/** Soft ticks climb while earned amounts count up, holding at the last step. */
+export const COUNT_TICK = { volume: 0.45, rateStep: 0.045, maxRate: 1.55, gapMs: 62, restMs: 500 } as const;
+/** Drafted cards fan out from their stack. */
+export const DRAFT_FAN_MOTION = { startMs: 300, durationMs: 420, staggerMs: 55 } as const;
 /** The hero crosses to the chosen Labyrinth room before the map fades. Mirrors `.labyrinth-hero-travel`. */
 export const LABYRINTH_TRAVEL_MOTION = { durationMs: 340, holdMs: 400 } as const;
 /** Run-end Talent bars replay the XP earned; each level crossed adds time, up to the cap. */
-export const TALENT_XP_REPLAY = { startMs: 320, baseMs: 800, perLevelMs: 260, maxMs: 1600, staggerMs: 70 } as const;
+export const TALENT_XP_REPLAY = {
+  startMs: 320,
+  baseMs: 800,
+  perLevelMs: 260,
+  maxMs: 1600,
+  staggerMs: 70,
+  ticksPerLevel: 12,
+} as const;
 export const CARD_ACTIVATION_ROTATION_DEGREES = 4.2;
 
 export const COMBATANT_STATUS_EFFECT_PHASE_MS = 4000;

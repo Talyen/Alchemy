@@ -200,6 +200,13 @@ export const actions = [
     current: "uiSounds.newRun",
     evidence: ["src/features/alchemy/run-setup/run/new-run-initialization.ts"],
   }),
+  action("selection-tick", "Amount ticks up / drafted card lands", "paper", {
+    group: "Progression and rewards",
+    screens: ["rewards", "mystery", "draft-deck"],
+    trigger: "A counting reward changes, or a drafted card reaches the stack. Pitch rises to a ceiling.",
+    current: "uiSounds.selectionTick",
+    evidence: ["src/lib/audio/sfx.ts", "src/features/alchemy/run-setup/screens/draft-deck-screen.tsx"],
+  }),
   action("draft-select", "Draft or deselect a starter card", "paper", {
     group: "Run setup",
     screens: ["draft-deck"],
@@ -259,6 +266,7 @@ export const actions = [
     note: registrationNote,
   }),
   battleOutcome("drawTransfer", "Card enters hand", "paper", { priority: "P1" }),
+  battleOutcome("reshuffle", "Discard Pile returns to the Draw Pile", "shuffle"),
   battleOutcome("endTurn", "End Turn acknowledgment", "page", registeredCue),
   battleOutcome("wishAppear", "Wish choices appear", "wish", registeredCue),
   battleOutcome("gainGold", "Gold is gained", "coins"),

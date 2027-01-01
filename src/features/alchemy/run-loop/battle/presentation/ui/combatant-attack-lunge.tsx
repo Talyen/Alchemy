@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 export type CombatantAttackAim = 1 | -1;
 
-const ANIMATION_CLASSES = ["animate-attack-lunge", "animate-cast-brace"] as const;
+const ANIMATION_CLASSES = ["attack-lunge-blocked", "animate-attack-lunge", "animate-cast-brace"] as const;
 
 function removeCombatantAnimations(node: HTMLElement) {
   node.classList.remove(...ANIMATION_CLASSES);
@@ -13,12 +13,14 @@ function removeCombatantAnimations(node: HTMLElement) {
 
 export function CombatantAttackLunge({
   attackToken = 0,
+  blockedToken = 0,
   castToken = 0,
   aim,
   className,
   children,
 }: {
   attackToken?: number;
+  blockedToken?: number;
   castToken?: number;
   aim: CombatantAttackAim;
   className?: string;
@@ -27,6 +29,7 @@ export function CombatantAttackLunge({
   const nodeRef = useRef<HTMLDivElement>(null);
   const prevAttackTokenRef = useRef(attackToken);
   const prevCastTokenRef = useRef(castToken);
+  const prevBlockedTokenRef = useRef(blockedToken);
 
   useEffect(() => {
     const prev = prevAttackTokenRef.current;
@@ -38,6 +41,16 @@ export function CombatantAttackLunge({
     void node.getBoundingClientRect();
     node.classList.add("animate-attack-lunge");
   }, [attackToken]);
+
+  // Follows the lunge effect, so a hit blocked in the same update turns that lunge into a bounce.
+  useEffect(() => {
+    const prev = prevBlockedTokenRef.current;
+    prevBlockedTokenRef.current = blockedToken;
+    const node = nodeRef.current;
+    if (blockedToken <= prev || !node?.classList.contains("animate-attack-lunge")) return;
+    removeCombatantAnimations(node);
+    node.classList.add("attack-lunge-blocked");
+  }, [blockedToken, attackToken]);
 
   useEffect(() => {
     const prev = prevCastTokenRef.current;

@@ -1,7 +1,23 @@
 import { useGameTranslation } from "@/components/use-game-translation";
 
-import { playUISound } from "@/lib/audio";
-import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react";
+import { playBattleEvent, playUISound } from "@/lib/audio";
+import {
+  captureCardPicture,
+  captureCardPictures,
+  playCorruption,
+  type CardPicture,
+} from "@/lib/animation/card-ceremony";
+import { shouldReduceMotion } from "@/lib/animation/animation-prefs";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+  type SyntheticEvent,
+} from "react";
 import { Dices, MoveRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -143,16 +159,18 @@ function CorruptionDeckPicker({
       emptyMessage={i18n.text("ui.corruption-screen.1", "No eligible cards remain.")}
       paginationReserveSpace
       renderItem={({ card, index }) => (
-        <SelectableCard
-          card={card}
-          chrome="corruption"
-          isSelected={selectedIndex === index}
-          shineColor={getCardInspectionShineColors(card)}
-          onSelect={() => {
-            if (selectedIndex !== index) playUISound("corruptSelect");
-            onSelect(index);
-          }}
-        />
+        <div data-corruption-chosen={selectedIndex === index || undefined}>
+          <SelectableCard
+            card={card}
+            chrome="corruption"
+            isSelected={selectedIndex === index}
+            shineColor={getCardInspectionShineColors(card)}
+            onSelect={() => {
+              if (selectedIndex !== index) playUISound("corruptSelect");
+              onSelect(index);
+            }}
+          />
+        </div>
       )}
     />
   );
@@ -202,25 +220,58 @@ function CorruptionIntro({
   );
 }
 
+interface CorruptionTakeoff {
+  source: CardPicture;
+  others: CardPicture[];
+  /** Keeps the heading still while the taller picker gives way to the result. */
+  height: number;
+}
+
 function CorruptionResultView({
   result,
-  revealChange,
+  takeoff,
   onContinue,
 }: {
   result: CorruptionResult;
-  revealChange: boolean;
+  takeoff: CorruptionTakeoff | null;
   onContinue: () => void;
 }) {
   const i18n = useGameTranslation();
+  const [revealing, setRevealing] = useState(takeoff !== null);
+  const originalRef = useRef<HTMLDivElement>(null);
+  const corruptedRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!takeoff) return;
+    const original = captureCardPicture(originalRef.current);
+    const corrupted = captureCardPicture(corruptedRef.current);
+    if (!original || !corrupted) {
+      setRevealing(false);
+      return;
+    }
+    return playCorruption({
+      source: takeoff.source,
+      others: takeoff.others,
+      original,
+      corrupted,
+      onBurst: () => playBattleEvent("hitWeight", { volume: 0.9, trackForCleanup: false }),
+      onDone: () => setRevealing(false),
+    });
+  }, [takeoff]);
+  const ceremony = takeoff ? (revealing ? "running" : "done") : undefined;
+  const cardCeremony = revealing ? "running" : undefined;
   return (
-    <div className="flex flex-col items-center gap-4">
-      <div>
+    <div
+      inert={revealing}
+      className="flex flex-col items-center justify-center gap-4"
+      style={takeoff ? { minHeight: takeoff.height } : undefined}
+    >
+      <div data-ceremony={ceremony}>
         <ScreenDescription tone="danger">
           {i18n.text("ui.corruption-screen.6", "The altar returns your card changed.")}
         </ScreenDescription>
       </div>
       <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-x-8 gap-y-3">
-        <div className="col-start-1 flex flex-col items-center">
+        <div ref={originalRef} data-ceremony={cardCeremony} className="col-start-1 flex flex-col items-center">
           <BattleCardButton
             card={result.originalCard}
             ariaLabel={i18n.text("ui.corruption-screen.7", "Original: {{value0}}", {
@@ -230,10 +281,10 @@ function CorruptionResultView({
             className={viewCardWidthClass}
           />
         </div>
-        <div className="col-start-2 flex shrink-0 self-center">
+        <div data-ceremony={ceremony} className="col-start-2 flex shrink-0 self-center">
           <MoveRight className="h-10 w-10 text-red-800" />
         </div>
-        <div className={cn("col-start-3 flex flex-col items-center", revealChange && "screen-fade-in")}>
+        <div ref={corruptedRef} data-ceremony={cardCeremony} className="col-start-3 flex flex-col items-center">
           <BattleCardButton
             card={result.corruptedCard}
             comparisonCard={result.originalCard}
@@ -244,14 +295,14 @@ function CorruptionResultView({
             className={viewCardWidthClass}
           />
         </div>
-        <div className={cn("col-start-1", controlLabelClass)}>
+        <div data-ceremony={ceremony} className={cn("col-start-1", controlLabelClass)}>
           <CardTitle card={result.originalCard} />
         </div>
-        <div className={cn("col-start-3", controlLabelClass, revealChange && "screen-fade-in")}>
+        <div data-ceremony={ceremony} className={cn("col-start-3", controlLabelClass)}>
           <CardTitle card={result.corruptedCard} />
         </div>
       </div>
-      <div>
+      <div data-ceremony={ceremony}>
         <Button size="lg" variant="primary" className="min-w-56" onClick={onContinue}>
           {i18n.text("ui.corruption-screen.9", "Continue")}
         </Button>
@@ -277,6 +328,8 @@ export function CorruptionScreen({
   const [page, setPage] = useState(0);
   const [selectionDeck, setSelectionDeck] = useState(runDeck);
   const [selectionNotice, setSelectionNotice] = useState("");
+  const pickerRef = useRef<HTMLDivElement>(null);
+  const [takeoff, setTakeoff] = useState<CorruptionTakeoff | null>(null);
   if (selectionDeck !== runDeck) {
     setSelectionDeck(runDeck);
     setSelectedIndex(null);
@@ -297,6 +350,15 @@ export function CorruptionScreen({
 
   function handleConfirm() {
     if (selectedIndex === null || !canConfirm) return;
+    const picker = pickerRef.current;
+    const chosen = picker?.querySelector("[data-corruption-chosen]") ?? null;
+    const source = shouldReduceMotion() ? null : captureCardPicture(chosen);
+    if (picker && source)
+      setTakeoff({
+        source,
+        others: captureCardPictures(picker).filter((picture) => picture.image !== source.image),
+        height: picker.offsetHeight,
+      });
     onCorrupt(selectedIndex);
   }
 
@@ -309,7 +371,7 @@ export function CorruptionScreen({
     <TitledScreenShell title={i18n.text("ui.corruption-screen.10", "Altar of Corruption")}>
       <div className="mt-3 flex flex-col items-center gap-6 text-center">
         {result ? (
-          <CorruptionResultView result={result} revealChange={selecting} onContinue={handleExit} />
+          <CorruptionResultView result={result} takeoff={takeoff} onContinue={handleExit} />
         ) : (
           <CorruptionEntry
             selecting={selecting}
@@ -324,7 +386,7 @@ export function CorruptionScreen({
               />
             }
             picker={
-              <div className="flex w-full min-w-0 flex-col items-center gap-4">
+              <div ref={pickerRef} className="flex w-full min-w-0 flex-col items-center gap-4">
                 <div>
                   <ScreenDescription tone="danger">
                     {i18n.text("ui.corruption-screen.11", "The altar may weaken, strengthen, or remake your card.")}

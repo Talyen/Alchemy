@@ -4,7 +4,7 @@ import type { BattlePresentationStore } from "../../battle/battle-presentation-s
 import { isPlayerDefeated, getBattleCompanionDamageModifiers, getBattleCompanionDescriptionLines } from "@/lib/battle";
 import { BATTLE_ACTOR_TOP, BATTLE_ACTOR_VIEWPORT_OFFSET } from "@/lib/game-constants";
 import { cn } from "@/lib/utils";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 
 import {
   battleActorEnemyCellClass,
@@ -42,6 +42,8 @@ export function BattleActors({
   const { battleState, characterId, heroArt, playerName, aspectMode } = view;
   const { playerStatusChips, enemyStatusChips, activeLabyrinthModifiers } = feedback;
   const { playerPanelRef, enemyPanelRef } = refs;
+  // A Companion already present when the fight opens or resumes does not land again.
+  const [openingCompanionId] = useState(battleState.activeCompanion?.id);
   const isPlayerTurn = battleState.turnPhase === "player";
   const enemyDead = battleState.enemyHealth <= 0;
   const isBoss = battleState.currentEnemy.enemyType === "boss";
@@ -80,6 +82,8 @@ export function BattleActors({
               battleState.activeCompanion ? (
                 <div className={battleCompanionCornerClass}>
                   <ShakingCompanionPanel
+                    key={battleState.activeCompanion.id}
+                    summoned={battleState.activeCompanion.id !== openingCompanionId}
                     presentation={presentation}
                     inactive={isPlayerDefeated(battleState)}
                     companion={battleState.activeCompanion}

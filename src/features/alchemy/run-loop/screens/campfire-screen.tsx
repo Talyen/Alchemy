@@ -13,6 +13,7 @@ import { getCampfireBrewKind, type BrewOperation } from "@/lib/alchemist/brewing
 import { SelectableCard } from "../../shared/ui/cards/selectable-card";
 import { HealthRestoreMeter } from "../../shared/ui/health-restore-meter";
 import { useEasedHealth } from "../../shared/ui/use-eased-health";
+import { captureBrew, useBrewReveal, type BrewTakeoff } from "./brewing/use-brew-reveal";
 import { BrewPotionPanel } from "./brew-potion-panel";
 import type { EncounterRewardTraitId } from "@/lib/content-systems/encounter-traits";
 import { LABYRINTH_MODIFIER_CONFIG } from "@/lib/game-constants";
@@ -50,6 +51,8 @@ export function CampfireScreen({
   const [brewing, setBrewing] = useState(false);
   const [restoration, setRestoration] = useState<{ from: number; to: number; saved: boolean } | null>(null);
   const [error, setError] = useState(false);
+  const [takeoff, setTakeoff] = useState<BrewTakeoff | null>(null);
+  const reveal = useBrewReveal(takeoff, visit.result);
   const { displayHealth, progressHealth } = useEasedHealth({
     from: restoration?.from ?? playerHealth,
     to: restoration?.to ?? playerHealth,
@@ -80,14 +83,16 @@ export function CampfireScreen({
           <>
             {visit.result ? (
               <>
-                <p>
+                <p data-ceremony={reveal.rest}>
                   <GameMessage
                     id="ui.campfire-screen.s1"
                     defaultValue="You received <part0/>"
                     parts={{ part0: <strong>{i18n.displayText(visit.result.title)}</strong> }}
                   />
                 </p>
-                <SelectableCard card={visit.result} isSelected chrome="shop" onSelect={() => {}} />
+                <div ref={reveal.ref} inert={reveal.revealing} data-ceremony={reveal.card}>
+                  <SelectableCard card={visit.result} isSelected chrome="shop" onSelect={() => {}} />
+                </div>
                 {brewHealing > 0 && (
                   <HealthRestoreMeter
                     displayHealth={displayHealth}
@@ -119,7 +124,13 @@ export function CampfireScreen({
                 />
               </>
             )}
-            <Button size="lg" className="card-hover-scale min-w-56" onClick={onContinue}>
+            <Button
+              size="lg"
+              data-ceremony={reveal.rest}
+              disabled={reveal.revealing}
+              className="card-hover-scale min-w-56"
+              onClick={onContinue}
+            >
               {i18n.displayText(
                 visit.result
                   ? i18n.text("ui.campfire-screen.d1", "Loot")
@@ -135,7 +146,9 @@ export function CampfireScreen({
               deck={runDeck}
               offers={visit.offers}
               onConfirm={(operation) => {
+                const captured = captureBrew(operation);
                 const result = onBrew(operation);
+                if (result) setTakeoff(captured);
                 if (result && brewRestore > 0) showRestoration(brewRestore);
                 return result;
               }}

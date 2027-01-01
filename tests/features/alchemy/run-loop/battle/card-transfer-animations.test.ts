@@ -17,6 +17,7 @@ function makeDeps(overrides: Partial<CardTransferAnimationDeps> = {}): CardTrans
     measureHandCard: () => handRect,
     runCardTransfer: vi.fn(async () => {}),
     playTransferSound: vi.fn(),
+    playReshuffleSound: vi.fn(),
     waitForNextCard: async () => true,
     setHiddenHandCardKeys: vi.fn(),
     setTransferInProgress: vi.fn(),

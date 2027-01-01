@@ -1,8 +1,10 @@
 import { useGameTranslation } from "@/components/use-game-translation";
 
-import { useMemo, useState } from "react";
+import { type CSSProperties, type ReactNode, type RefObject, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { playUISound } from "@/lib/audio";
+import { shouldReduceMotion } from "@/lib/animation/animation-prefs";
 import { getCardKeywords, type BattleCard } from "@/lib/game-data";
-import { DRAFT_ROUNDS } from "@/lib/game-constants";
+import { DRAFT_FAN_MOTION, DRAFT_ROUNDS } from "@/lib/game-constants";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,7 +17,9 @@ import { cn } from "@/lib/utils";
 import { BattleCardButton } from "../../shared/ui/cards/card-button";
 import { getCardDisplayTitle } from "../../shared/ui/cards/card-description-ui";
 import { SelectableCard } from "../../shared/ui/cards/selectable-card";
+import { flyArtwork } from "../../shared/ui/fly-artwork";
 import { FadeSlot } from "../../shared/ui/use-fade";
+import { useLatestRef } from "../../shared/ui/use-latest-ref";
 import { TitledScreenShell } from "../../shared/ui/layout-components";
 import { usePlasmaInteraction } from "../../shared/ui/use-plasma-source";
 import { useInteractiveCard } from "../../shared/ui/use-interactive-card";
@@ -25,6 +29,75 @@ const DRAFTED_CARD_WIDTH_CLASS = cn(
   collectionTileWidthClass,
   "max-w-[calc((100cqh_-_20*var(--content-rem,1rem))*0.375)]",
 );
+
+/** Picks so far, piled where the next one will land. */
+function DraftStack({ cards, ref }: { cards: BattleCard[]; ref: RefObject<HTMLDivElement | null> }) {
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      data-testid="draft-stack"
+      className="draft-stack pointer-events-none absolute bottom-[4%] left-1/2 z-10 aspect-[3/4] h-[21%] -translate-x-1/2"
+    >
+      {cards.map((card, index) => (
+        <img
+          key={`${card.id}-${String(card.uid ?? index)}`}
+          src={card.art}
+          alt=""
+          draggable={false}
+          className="draft-stack-card absolute inset-0 h-full w-full rounded-shell-card border border-border/80 object-cover"
+          style={getStackPose(index)}
+        />
+      ))}
+    </div>
+  );
+}
+
+function getStackPose(index: number): CSSProperties {
+  const turn = ((index * 7) % 5) * 3.2 - 6.4;
+  return { rotate: `${turn}deg`, translate: `${((index * 3) % 4) - 1.5}px ${index * -2.5}px` };
+}
+
+/** Deals the finished deck from the stack into its rows. */
+function DraftFan({ stack, onStart, children }: { stack: DOMRect | null; onStart: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const onStartRef = useLatestRef(onStart);
+  useLayoutEffect(() => {
+    const grid = ref.current;
+    if (!grid || !stack || shouldReduceMotion()) return;
+    const { startMs, durationMs, staggerMs } = DRAFT_FAN_MOTION;
+    const dealt = window.setTimeout(() => onStartRef.current(), startMs);
+    const flights = Array.from(grid.children).map((cell, index, cells) => {
+      const rect = cell.getBoundingClientRect();
+      const stageScale = cell instanceof HTMLElement && cell.offsetWidth > 0 ? rect.width / cell.offsetWidth : 1;
+      const x = (stack.left + stack.width / 2 - (rect.left + rect.width / 2)) / stageScale;
+      const y = (stack.top + stack.height / 2 - (rect.top + rect.height / 2)) / stageScale;
+      const order = cells.length - 1 - index;
+      const delay = startMs + order * staggerMs;
+      playUISound("draftSelect", { volume: 0.5, rate: 1 + order * 0.05, delay: delay / 1000, cooldownMs: 30 });
+      return cell.animate(
+        [
+          {
+            transform: `translate(${x}px, ${y}px) scale(${stack.height / rect.height}) rotate(${(index % 3) * 6 - 6}deg)`,
+            ...(order === 0 && { opacity: 0 }),
+          },
+          { opacity: 1, offset: 0.01 },
+          { transform: "none" },
+        ],
+        { duration: durationMs, delay, easing: "cubic-bezier(0.2, 0.9, 0.25, 1.06)", fill: "backwards" },
+      );
+    });
+    return () => {
+      window.clearTimeout(dealt);
+      flights.forEach((flight) => flight.cancel());
+    };
+  }, [stack, onStartRef]);
+  return (
+    <div ref={ref} className="mx-auto grid max-w-fit grid-cols-3 justify-items-center gap-6">
+      {children}
+    </div>
+  );
+}
 
 function DraftedCardItem({
   card,
@@ -76,6 +149,29 @@ export function DraftDeckScreen({ onComplete, draftedCards, draftChoices, onPick
   const round = draftedCards.length;
   const isComplete = draftedCards.length >= DRAFT_ROUNDS;
   const [hoveredCard, setHoveredCard] = useState<BattleCard | null>(null);
+  const stackRef = useRef<HTMLDivElement>(null);
+  const choiceElements = useRef(new Map<string, HTMLElement>());
+  const [stackRect, setStackRect] = useState<DOMRect | null>(null);
+  const [fanned, setFanned] = useState(isComplete);
+  const [landing, setLanding] = useState(false);
+  const dealing = isComplete && stackRect !== null && !fanned;
+
+  function pick(card: BattleCard, key: string) {
+    const stack = stackRef.current;
+    const flying = flyArtwork(choiceElements.current.get(key) ?? null, stack, {
+      fill: 1,
+      turn: ((round * 7) % 5) * 3.2 - 6.4,
+      fades: false,
+      onLand: () => {
+        setLanding(false);
+        playUISound("selectionTick", { volume: 0.6, rate: 0.8 + round * 0.05 });
+        stack?.animate([{ scale: "1.1" }, { scale: "1" }], { duration: 180, easing: "ease-out" });
+      },
+    });
+    setLanding(flying);
+    if (flying && stack) setStackRect(stack.getBoundingClientRect());
+    onPick(card.id);
+  }
 
   const plasmaKeywordIds = useMemo(() => {
     if (!hoveredCard) return null;
@@ -84,68 +180,86 @@ export function DraftDeckScreen({ onComplete, draftedCards, draftChoices, onPick
   usePlasmaInteraction(plasmaKeywordIds ? getPlasmaColorPair(plasmaKeywordIds) : null, plasmaKeywordIds !== null);
 
   return (
-    <FadeSlot swapKey={isComplete ? "complete" : round} className="h-full w-full">
-      <TitledScreenShell
-        title={i18n.displayText(
-          isComplete
-            ? i18n.text("ui.draft-deck-screen.d1", "Draft Complete")
-            : i18n.text("ui.draft-deck-screen.d2", "Draft a Deck"),
-        )}
-        maxWidthClass="max-w-6xl"
-      >
-        <p className={cn("mt-3 text-center", bodyTextClass)}>
-          {i18n.displayText(
+    <div className="relative h-full w-full">
+      <FadeSlot swapKey={isComplete ? "complete" : round} className="h-full w-full">
+        <TitledScreenShell
+          title={i18n.displayText(
             isComplete
-              ? i18n.text("ui.draft-deck-screen.d3", "You drafted {{value0}} cards. Ready to begin your run.", {
-                  value0: i18n.displayText(String(draftedCards.length)),
-                })
-              : i18n.text("ui.draft-deck-screen.d4", "Pick 1 of 3 cards - {{value0}}/{{value1}} selected", {
-                  value0: i18n.displayText(String(round)),
-                  value1: i18n.displayText(String(DRAFT_ROUNDS)),
-                }),
+              ? i18n.text("ui.draft-deck-screen.d1", "Draft Complete")
+              : i18n.text("ui.draft-deck-screen.d2", "Draft a Deck"),
           )}
-        </p>
+          maxWidthClass="max-w-6xl"
+        >
+          <p className={cn("mt-3 text-center", bodyTextClass)}>
+            {i18n.displayText(
+              isComplete
+                ? i18n.text("ui.draft-deck-screen.d3", "You drafted {{value0}} cards. Ready to begin your run.", {
+                    value0: i18n.displayText(String(draftedCards.length)),
+                  })
+                : i18n.text("ui.draft-deck-screen.d4", "Pick 1 of 3 cards - {{value0}}/{{value1}} selected", {
+                    value0: i18n.displayText(String(round)),
+                    value1: i18n.displayText(String(DRAFT_ROUNDS)),
+                  }),
+            )}
+          </p>
 
-        <div className="mx-auto mt-4 w-full">
-          {isComplete ? (
-            <div className="mx-auto grid max-w-fit grid-cols-3 justify-items-center gap-6">
-              {draftedCards.map((card, index) => {
-                const itemKey = `drafted-${card.id}-${String(card.uid ?? index)}`;
-                return (
-                  <DraftedCardItem
-                    key={itemKey}
-                    card={card}
-                    interactionKey={itemKey}
-                    onHoverChange={(hovered) => setHoveredCard(hovered ? card : null)}
-                  />
-                );
-              })}
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-start justify-center gap-6">
-              {draftChoices.map((card, index) => (
-                <SelectableCard
-                  key={`draft-choice-${card.id}-${String(card.uid ?? index)}`}
-                  card={card}
-                  isSelected={false}
-                  shineColor={getCardInspectionShineColors(card)}
-                  onSelect={() => onPick(card.id)}
-                  interactionKey={`draft-choice-${String(index)}`}
-                  onHoverChange={(hovered) => setHoveredCard(hovered ? card : null)}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-
-        {isComplete ? (
-          <div className="mt-6 flex justify-center">
-            <Button size="lg" variant="primary" className="min-w-56" onClick={() => onComplete()}>
-              {i18n.text("ui.draft-deck-screen.1", "Continue")}
-            </Button>
+          <div className="mx-auto mt-4 w-full">
+            {isComplete ? (
+              <DraftFan stack={stackRect} onStart={() => setFanned(true)}>
+                {draftedCards.map((card, index) => {
+                  const itemKey = `drafted-${card.id}-${String(card.uid ?? index)}`;
+                  return (
+                    <DraftedCardItem
+                      key={itemKey}
+                      card={card}
+                      interactionKey={itemKey}
+                      onHoverChange={(hovered) => setHoveredCard(hovered ? card : null)}
+                    />
+                  );
+                })}
+              </DraftFan>
+            ) : (
+              <div className="flex flex-wrap items-start justify-center gap-6">
+                {draftChoices.map((card, index) => {
+                  const key = `draft-choice-${card.id}-${String(card.uid ?? index)}`;
+                  return (
+                    <div
+                      key={key}
+                      ref={(element) => {
+                        if (element) choiceElements.current.set(key, element);
+                        else choiceElements.current.delete(key);
+                      }}
+                    >
+                      <SelectableCard
+                        card={card}
+                        isSelected={false}
+                        shineColor={getCardInspectionShineColors(card)}
+                        onSelect={() => pick(card, key)}
+                        interactionKey={`draft-choice-${String(index)}`}
+                        onHoverChange={(hovered) => setHoveredCard(hovered ? card : null)}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        ) : null}
-      </TitledScreenShell>
-    </FadeSlot>
+
+          {isComplete ? (
+            <div
+              inert={dealing}
+              className={cn("mt-6 flex justify-center transition-opacity duration-300", dealing && "opacity-0")}
+            >
+              <Button size="lg" variant="primary" className="min-w-56" onClick={() => onComplete()}>
+                {i18n.text("ui.draft-deck-screen.1", "Continue")}
+              </Button>
+            </div>
+          ) : null}
+        </TitledScreenShell>
+      </FadeSlot>
+      {(!isComplete || dealing) && (
+        <DraftStack ref={stackRef} cards={landing ? draftedCards.slice(0, -1) : draftedCards} />
+      )}
+    </div>
   );
 }

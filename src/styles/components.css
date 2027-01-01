@@ -1775,6 +1775,29 @@ html.alchemy-disable-animations .progress-trail {
   transition: none;
 }
 
+.card-ceremony {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+/* The result waits beneath the reveal, holding its place. */
+[data-ceremony="running"] {
+  opacity: 0;
+}
+
+[data-ceremony="done"] {
+  animation: ceremony-settle 200ms ease-out;
+}
+
+@keyframes ceremony-settle {
+  from {
+    opacity: 0;
+  }
+}
+
 .card-burn {
   position: fixed;
   pointer-events: none;
@@ -2115,4 +2138,34 @@ html.alchemy-disable-animations .gear-affix-row[data-affix-change="removed"] {
   mask-image: none;
   text-shadow: none;
   animation: none;
+}
+
+/* Gear and Trinkets landing in the game menu. Placed on the body, above the screen fade. */
+.item-landing {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.item-landing > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+}
+
+.item-landing-ring {
+  width: 48px;
+  height: 48px;
+  border: 2px solid;
+}
+
+.item-landing-spark {
+  width: 6px;
+  height: 6px;
+}
+
+.draft-stack-card {
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.5);
 }
