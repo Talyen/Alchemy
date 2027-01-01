@@ -23,6 +23,7 @@ export const generatedSoundAssets = [
     "stereo-forge.ogg",
     "stereo-frostfire.ogg",
     "stereo-gear.ogg",
+    "stereo-hit-weight.ogg",
     "stereo-homestead.ogg",
     "stereo-impact.ogg",
     "stereo-library-owl.ogg",

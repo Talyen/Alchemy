@@ -26,6 +26,13 @@ export const SFX_DEFEAT_VOLUME = 0.7;
 
 export const SFX_SLICE_DEATH_VOLUME = 0.55;
 
+/** Consecutive card hits in one turn sound higher and heavier, holding at the last step. */
+export const HIT_ESCALATION = [
+  { rate: 1, volume: 1, weight: 0 },
+  { rate: 1.104, volume: 1.1, weight: 0.5 },
+  { rate: 1.219, volume: 1.25, weight: 1 },
+] as const;
+
 export const SFX_COOLDOWN_MS = 80;
 export const SOUND_PRELOAD_TIMEOUT_MS = 15_000;
 

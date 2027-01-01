@@ -5,6 +5,8 @@ import { releaseAudioElement } from "./element";
 export interface PlaySoundOptions {
   volume?: number;
   delay?: number;
+  /** Playback speed; pitch follows it. */
+  rate?: number;
   cooldownMs?: number;
   trackForCleanup?: boolean;
 }
@@ -25,7 +27,16 @@ interface SfxPlayerDependencies {
 
 type SfxElement = Pick<
   HTMLAudioElement,
-  "volume" | "muted" | "onended" | "onerror" | "play" | "pause" | "removeAttribute" | "load"
+  | "volume"
+  | "muted"
+  | "playbackRate"
+  | "preservesPitch"
+  | "onended"
+  | "onerror"
+  | "play"
+  | "pause"
+  | "removeAttribute"
+  | "load"
 >;
 
 interface CooldownReservation {
@@ -95,7 +106,7 @@ export function createSfxPlayer(deps: SfxPlayerDependencies) {
 
   function play(
     name: string,
-    { volume = 1, delay = 0, cooldownMs = SFX_COOLDOWN_MS, trackForCleanup = true }: PlaySoundOptions = {},
+    { volume = 1, delay = 0, rate = 1, cooldownMs = SFX_COOLDOWN_MS, trackForCleanup = true }: PlaySoundOptions = {},
   ): void {
     if (deps.readSettings().muted) return;
     const cue: Cue = { volume, trackForCleanup, state: { phase: "ready" } };
@@ -132,6 +143,10 @@ export function createSfxPlayer(deps: SfxPlayerDependencies) {
       element.onerror = fail;
       try {
         syncCue(cue);
+        if (rate !== 1) {
+          element.preservesPitch = false;
+          element.playbackRate = rate;
+        }
         if (!cue.trackForCleanup) {
           // Evict by playback start, including sounds scheduled before newer cues.
           cues.delete(cue);

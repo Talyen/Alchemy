@@ -1,6 +1,7 @@
 export { preloadAllSounds, preloadBattleSounds } from "./preload";
 export { getSoundUrl } from "./url";
 export type { UISound } from "./sound-registry";
+export type { PlaySoundOptions } from "./sfx-player";
 export { isNonPlayerAudioHost, isAppInBackground } from "./host";
 export {
   readMusicPlayback,

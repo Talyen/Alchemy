@@ -1,4 +1,5 @@
-import { playBattleEvent, playCardSound } from "@/lib/audio";
+import { playBattleEvent, playCardSound, type PlaySoundOptions } from "@/lib/audio";
+import { HIT_ESCALATION } from "@/lib/game-constants";
 import { logError } from "@/lib/error-logger";
 import type { CombatTextEvent } from "@/lib/battle";
 import { selectCombatSound } from "./combat-sound-selection";
@@ -33,7 +34,12 @@ const OUTCOME_CARDS = new Set([
   "bellows-blast",
 ]);
 
-export function playResolvedCombatSound(cardId: string | undefined, events: CombatTextEvent[], deathsDoor = false) {
+export function playResolvedCombatSound(
+  cardId: string | undefined,
+  events: CombatTextEvent[],
+  deathsDoor = false,
+  ...options: [PlaySoundOptions?]
+) {
   events = events.filter((event) => event.companionActionId === undefined);
   if (deathsDoor) return playBattleEvent("deathsDoor");
   let sound = selectCombatSound(events, !!cardId && !OUTCOME_CARDS.has(cardId));
@@ -56,7 +62,28 @@ export function playResolvedCombatSound(cardId: string | undefined, events: Comb
     events.some((event) => event.kind === "status" && event.stat === "thorns" && event.amount > 0)
   )
     sound = "thornsGain";
-  return sound ? playBattleEvent(sound) : cardId ? playCardSound(cardId) : undefined;
+  return sound ? playBattleEvent(sound, ...options) : cardId ? playCardSound(cardId, ...options) : undefined;
+}
+
+/** Played cards that hit the enemy build up within a turn; other cards neither add to nor reset the run. */
+export function createCardSoundPlayer() {
+  let run = { session: -1, turn: -1, hits: 0 };
+  return (session: number, turn: number, cardId: string, events: CombatTextEvent[], deathsDoor: boolean) => {
+    if (run.session !== session || run.turn !== turn) run = { session, turn, hits: 0 };
+    const hits = events.some(
+      (event) =>
+        event.kind === "damage" &&
+        event.target === "enemy" &&
+        event.impact !== false &&
+        event.companionActionId === undefined &&
+        event.amount > 0,
+    );
+    if (!hits) return playResolvedCombatSound(cardId, events, deathsDoor);
+    const step = HIT_ESCALATION[Math.min(run.hits, HIT_ESCALATION.length - 1)]!;
+    run.hits += 1;
+    if (step.weight > 0 && !deathsDoor) playBattleEvent("hitWeight", { volume: step.weight });
+    return playResolvedCombatSound(cardId, events, deathsDoor, { rate: step.rate, volume: step.volume });
+  };
 }
 
 export interface CombatTextPresenter {

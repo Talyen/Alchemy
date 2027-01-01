@@ -124,6 +124,7 @@ export const cardSounds: Readonly<Record<string, readonly string[]>> = indexCard
 export const battleEventSounds = {
   enemyHit: "stereo-body.ogg",
   playerHit: "stereo-impact.ogg",
+  hitWeight: "stereo-hit-weight.ogg",
   blockAbsorb: "stereo-parry.ogg",
   hitCritical: "fit-hit-critical.ogg",
   hitBurnCritical: "fit-hit-burn-critical.ogg",

@@ -45,6 +45,13 @@ describe("cooldown, delay, and cancellation", () => {
     expect(elements).toHaveLength(1);
   });
 
+  it("raises pitch along with speed only when asked", () => {
+    player.play("slash");
+    player.play("bash", { rate: 1.2 });
+    expect(elements[0]).toMatchObject({ playbackRate: 1, preservesPitch: true });
+    expect(elements[1]).toMatchObject({ playbackRate: 1.2, preservesPitch: false });
+  });
+
   it("honors an explicit zero cooldown", () => {
     player.play("playerHit", { cooldownMs: 0 });
     player.play("playerHit", { cooldownMs: 0 });

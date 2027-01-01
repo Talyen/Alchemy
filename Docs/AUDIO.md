@@ -168,6 +168,12 @@ sound over a focal cue. Slash/Stab retain weapon criticals; Astral Arrow uses on
 bow-plus-element recording matching its actual element, with corresponding critical
 revisions. Periodic Poison and Bleed retain separate tick recordings.
 
+Played cards that hit the enemy escalate within a turn: each plays higher and louder,
+with a `hitWeight` layer under it, and the third and later hits hold at the top step
+(`HIT_ESCALATION` in `src/lib/game-constants/audio.ts`). Cards without a hit neither
+add to nor reset the run; a new turn resets it. Enemy actions, Companions and ticks
+outside a played card never escalate, and Death's Door stays unlayered.
+
 Feedback packet metadata carries actual `healthLost` and `absorbedDamage` when
 the resolver has those facts; displayed damage and Block spending amounts stay
 unchanged. Merging sums these resolved facts and keeps direct hits separate from
@@ -188,13 +194,14 @@ and hardware mix acceptance still requires listening.
 
 ## Selected stereo effects
 
-The 103 shipped effects include 55 original recordings and 48 stereo mixes.
+The 104 shipped effects include 55 original recordings and 49 stereo mixes.
 Multiple actions can share one recording.
 
 - The 48 kHz stereo OGG masters in `assets/sources/Sounds/Game Sources/Projects/Alchemy/Sound Effects/Stereo` preserve the reviewed balance. The optimizer copies them and produces MP3 fallbacks. Review volume matching is for audition only.
 - General selection and pause stay silent. Draft, potion ingredient, Transmutation and Corruption choices share the card tap. Draw uses the original paper transfer.
 - Burn ticks retain Fireball. Poison and Bleed have separate stereo ticks. Stun and the elemental arrows retain their original recordings.
 - Source material includes the effects at `8efa7ee65`, original Sound recordings of walnut on felt, leather movement and a soft magical pulse, and Drive excerpts from Timothy McHugh Playing Cards & Betting Chips (`7c8f32b690ad942b`) and Effectsworks Coinage (`c3f0f5677da92025`).
+- `stereo-hit-weight.ogg` layers a synthesized low thump with a high-passed, sped-up `fit-hit-holy.ogg`.
 - The registry owns current routing. The listening ledger appends revisions for entries covered by its original export.
 
 ## Sound desk

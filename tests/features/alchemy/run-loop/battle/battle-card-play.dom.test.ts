@@ -210,7 +210,7 @@ describe("createBattleCardPlay", () => {
     const { handleCardClick } = makeDeps();
     act(() => clickCard(handleCardClick, { ...battleScreenData.battleState.hand[0]!, uid: 7 }, 0, inputBattleState));
     expect(readBattle(defaultGameSession).battleState.hand).toHaveLength(0);
-    expect(playCardSound).toHaveBeenCalledExactlyOnceWith("slash");
+    expect(playCardSound).toHaveBeenCalledExactlyOnceWith("slash", { rate: 1, volume: 1 });
   });
 
   it.each(["manual", "autoplay"] as const)(
@@ -337,7 +337,7 @@ describe("createBattleCardPlay", () => {
       expect(ctx.playback.scheduleAutoEndTurn).toHaveBeenCalled();
     });
     expectAwardedCard(awardCardXP, "slash");
-    expect(playCardSound).toHaveBeenCalledExactlyOnceWith("slash");
+    expect(playCardSound).toHaveBeenCalledExactlyOnceWith("slash", { rate: 1, volume: 1 });
     expect(playBattleEvent).not.toHaveBeenCalled();
     expect(playUISound).not.toHaveBeenCalled();
     expect(logError).not.toHaveBeenCalled();

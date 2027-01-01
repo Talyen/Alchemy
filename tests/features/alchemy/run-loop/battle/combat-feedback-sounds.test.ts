@@ -1,7 +1,11 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { playBattleEvent, playCardSound } from "@/lib/audio";
 import { battleEventSounds } from "@/lib/audio/sound-registry";
-import { playCombatTextSounds, playResolvedCombatSound } from "@/features/alchemy/run-loop/battle/controller-utils";
+import {
+  createCardSoundPlayer,
+  playCombatTextSounds,
+  playResolvedCombatSound,
+} from "@/features/alchemy/run-loop/battle/controller-utils";
 import { selectCombatSound } from "@/features/alchemy/run-loop/battle/combat-sound-selection";
 import { mergeCombatText } from "@/lib/battle/combat-text-events";
 import type { CombatTextEvent } from "@/lib/battle";
@@ -174,4 +178,36 @@ it("keeps Venomflash on the triggering action or its resolved damage", () => {
   expect(playResolvedCombatSound("fire-arrow", events)).toBe("fire-arrow.ogg");
   expect(playBattleEvent).not.toHaveBeenCalled();
   expect(selectCombatSound(events, false)).toBe("hitBurn");
+});
+
+describe("hits building up within a turn", () => {
+  const hit = [damageText("enemy", "physical", 3)];
+  const rates = () => vi.mocked(playCardSound).mock.calls.map(([, options]) => options?.rate ?? 1);
+  const weights = () => vi.mocked(playBattleEvent).mock.calls.filter(([event]) => event === "hitWeight");
+
+  it("rises to a ceiling and starts over on the next turn or battle", () => {
+    const play = createCardSoundPlayer();
+    for (let index = 0; index < 8; index++) play(1, 1, "slash", hit, false);
+    play(1, 2, "slash", hit, false);
+    play(1, 2, "slash", hit, false);
+    play(2, 2, "slash", hit, false);
+    const top = Math.max(...rates());
+    expect(rates().slice(0, 3)).toEqual([1, expect.any(Number), top]);
+    expect(rates()[1]).toBeGreaterThan(1);
+    expect(rates()[1]).toBeLessThan(top);
+    expect(rates().slice(2, 8)).toEqual(Array(6).fill(top));
+    expect(rates().slice(8)).toEqual([1, rates()[1], 1]);
+    expect(weights()).toHaveLength(8);
+  });
+
+  it("ignores cards that do not hit the enemy and leaves Death's Door alone", () => {
+    const play = createCardSoundPlayer();
+    play(1, 1, "slash", hit, false);
+    play(1, 1, "anvil", [statusText("player", "forge", 2)], false);
+    play(1, 1, "slash", [{ ...damageText("enemy", "physical", 3), companionActionId: 1 }], false);
+    expect(rates()).toEqual([1, 1, 1]);
+    play(1, 1, "slash", hit, true);
+    expect(playBattleEvent).toHaveBeenLastCalledWith("deathsDoor");
+    expect(weights()).toHaveLength(0);
+  });
 });

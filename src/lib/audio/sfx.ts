@@ -24,11 +24,11 @@ export function stopAllSfx() {
   player.stopBattleSounds();
 }
 
-export function playCardSound(cardId: string) {
+export function playCardSound(cardId: string, options?: PlaySoundOptions) {
   const sounds = getCardSounds(cardId);
   const sound = sounds[Math.floor(Math.random() * sounds.length)];
   if (!sound) return;
-  player.play(sound);
+  player.play(sound, options);
   return sound;
 }
 

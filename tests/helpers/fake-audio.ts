@@ -12,6 +12,8 @@ export interface FakeAudioElement {
   src: string;
   volume: number;
   muted: boolean;
+  playbackRate: number;
+  preservesPitch: boolean;
   preload: string;
   currentTime: number;
   loop: boolean;
@@ -47,6 +49,8 @@ export function createFakeAudioElement(src = "", options: FakeAudioOptions = {})
     src,
     volume: 1,
     muted: false,
+    playbackRate: 1,
+    preservesPitch: true,
     preload: "",
     currentTime: 0,
     loop: false,

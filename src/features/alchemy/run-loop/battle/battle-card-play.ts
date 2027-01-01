@@ -14,7 +14,7 @@ import { shouldReduceMotion } from "@/lib/animation/animation-prefs";
 import { keepFlightPicture } from "./card-flight-picture";
 import { animateCardActivation } from "./card-transfer-animations";
 import { getCardRect, getHoverId } from "../../shared/utils";
-import { playResolvedCombatSound, presentCombatTexts } from "./controller-utils";
+import { createCardSoundPlayer, presentCombatTexts } from "./controller-utils";
 import { PLAYABLE_HAND_OPTIONS, getHandCardKey } from "./playable-hand";
 import { runBattleDraw } from "./draw-sequence";
 import { type createBattleSession } from "./battle-session";
@@ -27,6 +27,7 @@ export function createBattleCardPlay(
   transferDeps: ReturnType<typeof createBattleTransferDeps>,
 ) {
   let autoplayPreviewSequence = 0;
+  const playCardResultSound = createCardSoundPlayer();
   const getBattle = () => ctx.battle.read();
   const getPresentation = () => ctx.getPresentation();
 
@@ -183,7 +184,9 @@ export function createBattleCardPlay(
       getPresentation().telegraphCast("player");
     }
     animatePlayedCard(card, index, sourceRect, currentState.hand.length, animationTarget);
-    const focalSound = playResolvedCombatSound(
+    const focalSound = playCardResultSound(
+      sessionNum,
+      currentState.turn,
       card.id,
       played.combatTexts,
       !currentState.deathsDoorActive && played.state.deathsDoorActive,

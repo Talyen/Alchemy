@@ -28,7 +28,7 @@ export const characters: Record<CharacterId, CharacterDefinition> = {
     id: "knight",
     name: "Knight",
     role: "Vanguard",
-    startingDeck: resolveDeck(["anvil", "bash", "block", "plate-mail", "shield-bash", "sunder", "spiked-shield"]),
+    startingDeck: resolveDeck(["anvil", "bash", "block", "plate-mail", "shield-bash", "sunder", "blessed-aegis"]),
     keywords: ["block", "armor", "forge"],
   },
   rogue: {
@@ -45,7 +45,7 @@ export const characters: Record<CharacterId, CharacterDefinition> = {
     startingDeck: resolveDeck([
       "wolf-companion",
       "pack-tactics",
-      "lightning-arrow",
+      "fire-arrow",
       "predators-focus",
       "sap-arrow",
       "concussive-shot",
