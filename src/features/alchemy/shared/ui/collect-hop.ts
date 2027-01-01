@@ -61,7 +61,7 @@ function hop(frame: Element | null, rarity: GearRarity, color: string) {
       delay: (ITEM_HOP.durationMs * 0.64) / 1000,
       trackForCleanup: false,
     });
-  if (rarity === "unique") playUISound("talentLevelUp", { volume: 0.7 });
+  if (rarity === "unique") playUISound("talentLevel4", { volume: 0.7 });
 }
 
 export function hopGear(frame: Element | null, instance: GearInstance) {

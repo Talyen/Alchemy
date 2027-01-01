@@ -239,87 +239,145 @@ void main() {
   outColor = o;
 }`;
 
-/** A warded steel shield takes the blow where it lands, and comes apart along its cracks when Block runs out. */
+/** Block turns the card's own frame to steel: it rings where the blow lands, and breaks off when Block runs out. */
 export const SHIELD_SHADER = `${COMMON}
-uniform vec2 uCenter, uStrike;
+uniform vec2 uCenter, uCard, uStrike;
 uniform vec3 uLight;
-uniform float uSize, uBroken, uForce, uFacing;
-const int PIECES = 15;
-/** A heater shield, one unit tall. */
-float shield(vec2 q) {
-  q.x = abs(q.x);
-  float top = -0.5 + 0.045 * cos(q.x * 7.5), side = q.x - 0.405;
-  vec2 k = q - vec2(-0.43, -0.13);
-  float curve = length(k) - 0.835;
-  return max(max(side, curve), top - q.y);
+uniform float uRadius, uBroken, uForce, uFacing;
+const int PIECES = 17;
+vec2 half2;
+float frame(vec2 q) { return box(q, half2 * 2.0, uRadius / uCard.y); }
+/** Plate width, heavier at the corners like a bound book. */
+float plate(vec2 q) {
+  vec2 k = half2 - abs(q);
+  float corner = clamp(1.0 - max(k.x, k.y) / 0.19, 0.0, 1.0);
+  return 0.021 + 0.05 * corner * corner;
 }
+/** Evenly spaced points around the frame, clockwise from the top left. */
+vec2 around(float s) {
+  vec2 size = half2 * 2.0;
+  s = fract(s) * 2.0 * (size.x + size.y);
+  if (s < size.x) return vec2(s - half2.x, -half2.y);
+  s -= size.x;
+  if (s < size.y) return vec2(half2.x, s - half2.y);
+  s -= size.y;
+  if (s < size.x) return vec2(half2.x - s, half2.y);
+  return vec2(-half2.x, half2.y - (s - size.x));
+}
+/** Where piece i sits: splinters crowd the blow, and long bars are left on the far side. */
 vec2 piece(int i) {
-  float n = float(i), a = n * 2.39996, r = 0.07 + 0.46 * sqrt((n + 0.3) / float(PIECES));
-  return uStrike + vec2(cos(a), sin(a) * 1.1) * r * (0.8 + 0.4 * hash1(n + 1.0));
+  float n = float(i), x = (n + 0.15 + 0.7 * hash1(n + 1.0)) / float(PIECES) * 2.0 - 1.0;
+  vec2 size = half2 * 2.0;
+  float blow = (uFacing > 0.0 ? size.x + half2.y + uStrike.y : 2.0 * size.x + size.y + half2.y - uStrike.y) / (2.0 * (size.x + size.y));
+  return around(blow + sign(x) * pow(abs(x), 1.9) * 0.5);
 }
-vec3 steel(vec2 q, float d, float shine) {
-  float bevel = smoothstep(0.0, -0.055, d), e = 0.006;
-  vec2 slope = vec2(shield(q + vec2(e, 0)) - d, shield(q + vec2(0, e)) - d) / e;
-  float groove = smoothstep(0.012, 0.0, abs(d + 0.072));
-  float ring = d + 0.072;
-  vec3 normal = normalize(vec3(slope * (1.0 - bevel) * 1.5 + vec2(q.x * 0.95, q.y * 0.5) * bevel, 0.85));
-  vec3 sun = normalize(vec3(-0.5 * uFacing, -0.65, 0.62));
-  float diffuse = max(dot(normal, sun), 0.0), gleam = pow(max(dot(reflect(-sun, normal), vec3(0, 0, 1)), 0.0), 18.0);
-  float brushed = 0.86 + 0.28 * noise(vec2(q.x * 9.0, q.y * 110.0));
-  vec3 c = mix(uLight, vec3(0.8, 0.87, 0.95), 0.45) * (0.13 + 0.62 * diffuse) * brushed + vec3(0.95, 0.98, 1.0) * gleam * 0.75;
-  float cross = min(abs(q.x), abs(q.y + 0.12));
-  c *= 1.0 - 0.35 * smoothstep(0.03, 0.018, cross) * step(ring, 0.0);
-  c += uLight * smoothstep(0.008, 0.0, abs(cross - 0.026)) * step(ring, -0.01) * 0.3;
-  c = mix(c, c * 0.3 + uLight * 0.5, groove);
-  c += vec3(0.9, 0.96, 1.0) * exp(-pow((q.x * 0.8 + q.y * 0.5 - shine) / 0.05, 2.0)) * 0.55;
-  return c;
+/** Color and coverage of the plate at a point on the card. Light crosses it as the metal turns. */
+vec4 steel(vec2 q, float turnBy, float soft) {
+  float d = frame(q), w = plate(q), e = 0.004, across = clamp((d + w) / (w + 0.006), 0.0, 1.0);
+  float body = smoothstep(-soft, soft, d + w) * smoothstep(soft, -soft, d - 0.006);
+  if (body <= 0.0) return vec4(0);
+  vec2 slope = normalize(vec2(frame(q + vec2(e, 0)) - d, frame(q + vec2(0, e)) - d) + 0.00001);
+  // A rounded bar with a flat face: chamfers on both edges, and a fine groove inside.
+  float lean = smoothstep(0.66, 1.0, across) - smoothstep(0.34, 0.0, across);
+  vec3 normal = normalize(vec3(slope * lean * 1.5, 0.8));
+  vec2 long2 = vec2(-slope.y, slope.x);
+  float grain = noise(vec2(dot(q, long2) * 14.0, d * 900.0)) - 0.5;
+  normal.xy += grain * 0.09;
+  // Polished metal is mostly what it reflects: dark ground, pale horizon, cold sky.
+  float up = -normal.y * 0.75 - normal.x * 0.35 * uFacing + turnBy + (q.x * 0.5 - q.y * 0.35);
+  float sky = smoothstep(-0.15, 0.75, up), horizon = exp(-pow((up - 0.12) / 0.11, 2.0));
+  vec3 c = mix(vec3(0.24, 0.265, 0.31), mix(vec3(0.74, 0.79, 0.86), uLight, 0.1), sky);
+  c += vec3(0.95, 0.98, 1.0) * horizon * 0.5;
+  // Streaks of the room slide along the bar, tighter where it bends.
+  float run = dot(q, vec2(0.8, 0.62)) + turnBy * 0.42 + lean * 0.07;
+  float streak = noise(vec2(run * 9.0, 3.0)) * 0.65 + noise(vec2(run * 23.0, 8.0)) * 0.35;
+  c = c * mix(0.42, 1.32, smoothstep(0.28, 0.66, streak)) + vec3(0.9, 0.95, 1.0) * smoothstep(0.64, 0.8, streak) * 0.45;
+  c *= 1.0 - 0.6 * smoothstep(0.1, 0.0, abs(across - 0.3));
+  c *= 0.55 + 0.45 * smoothstep(0.0, 0.16, across) * smoothstep(1.0, 0.9, across);
+  return vec4(c, body);
+}
+/** Grinding sparks: a hot spray off the struck edge that arcs, falls and cools from white to red. */
+vec3 grind(vec2 p, float t, int count, float spread) {
+  vec3 light = vec3(0);
+  for (int i = 0; i < count; i++) {
+    float n = float(i), late = 0.035 * hash1(n + 31.0), s = t - late, life = 0.16 + 0.5 * pow(hash1(n + 2.0), 1.6);
+    if (s < 0.0 || s > life) continue;
+    float a = (hash1(n) - 0.5) * spread, speed = (0.9 + 2.7 * pow(hash1(n + 5.0), 1.5)) * (0.65 + 0.35 * uForce), drag = exp(-s * 3.6);
+    // Most of the spray is thrown back along the edge, up and down.
+    a = sign(a) * pow(abs(a) / spread * 2.0, 0.6) * spread * 0.5;
+    vec2 way = vec2(cos(a) * uFacing, sin(a) - 0.16);
+    vec2 at = way * speed * (1.0 - drag) / 3.6 + vec2(0.0, 1.5 * s * s), velocity = way * speed * drag + vec2(0.0, 3.0 * s);
+    vec2 k = p - at, along = normalize(velocity);
+    float trail = 0.006 + 0.032 * length(velocity), back = clamp(-dot(k, along) / trail, 0.0, 1.0);
+    float d = length(k + along * back * trail), cool = s / life;
+    float size = (0.0016 + 0.0022 * hash1(n + 9.0)) * (1.0 - 0.75 * back) * (1.0 - cool * cool);
+    vec3 heat = mix(mix(vec3(1.0, 0.95, 0.82), vec3(1.0, 0.62, 0.22), smoothstep(0.0, 0.4, cool)), vec3(0.95, 0.22, 0.06), smoothstep(0.4, 1.0, cool));
+    light += heat * pow(size / (d + size * 0.55), 2.0) * (1.0 - back * 0.7) * 1.9;
+  }
+  return light;
 }
 void main() {
-  vec2 p = (point() - uCenter) / uSize;
-  float t = uTime, flash = exp(-t * 17.0), hitting = length(p - uStrike);
+  vec2 p = (point() - uCenter) / uCard.y;
+  half2 = uCard / uCard.y * 0.5;
+  float t = uTime, flash = exp(-t * 20.0), pixel = 0.7 / uCard.y;
+  vec2 from = p - uStrike;
+  float reach = length(from);
   vec4 o = vec4(0);
-  vec3 hot = mix(uLight, vec3(1.0, 0.97, 0.9), 0.65);
-  float shine = t * 4.2 - 0.9;
+  vec3 hot = vec3(1.0, 0.9, 0.72);
   if (uBroken < 0.5) {
-    float punch = exp(-t * 9.0) * sin(t * 34.0), gone = 1.0 - smoothstep(0.3, 0.52, t), come = smoothstep(0.0, 0.035, t);
-    vec2 q = (p - vec2(-uFacing * 0.055 * punch * uForce, 0.0)) / (1.0 + 0.06 * punch + 0.1 * (1.0 - come));
-    float d = shield(q), body = smoothstep(0.004, -0.004, d), wave = hitting - easeOut(t / 0.34) * 0.95;
-    vec2 pressed = q + normalize(p - uStrike + 0.0001) * exp(-pow(wave / 0.06, 2.0)) * 0.05;
-    vec3 c = steel(pressed, shield(pressed), shine);
-    c += hot * exp(-pow(wave / 0.035, 2.0)) * (1.0 - smoothstep(0.05, 0.34, t)) * 1.1;
-    c += hot * exp(-hitting / 0.1) * flash * 3.4;
-    over(o, c, body * 0.94 * come * gone);
-    o.rgb += uLight * exp(-max(d, 0.0) / 0.05) * (0.45 + 1.3 * flash) * (1.0 - body) * come * gone;
+    // The steel closes around the card from the point of contact, then slips away the same way round.
+    float grow = t * 15.0 - reach, away = (t - 0.3) * 6.5 - reach;
+    float ring = exp(-t * 7.0) * sin(reach * 38.0 - t * 120.0) * smoothstep(0.0, 0.12, grow) * 0.0045 * uForce;
+    float dent = 0.034 * uForce * exp(-from.y * from.y / 0.02) * smoothstep(0.25, 0.0, abs(from.x)) * exp(-t * 11.0) * cos(t * 30.0);
+    vec2 q = p + normalize(p + 0.0001) * ring + vec2(uFacing * dent, 0.0);
+    float there = smoothstep(0.0, 0.05, grow) * (1.0 - smoothstep(0.0, 0.22, away));
+    vec4 m = steel(q, t * 1.9 - 0.75, pixel);
+    m.rgb += mix(uLight, vec3(1), 0.55) * (1.7 * smoothstep(0.34, 0.0, grow) + 1.1 * exp(-pow((away + 0.02) / 0.05, 2.0)));
+    m.rgb += hot * exp(-reach / 0.085) * exp(-t * 8.0) * 2.6;
+    // A soft contact shadow seats the steel on the picture.
+    float d = frame(q), w = plate(q);
+    over(o, vec3(0.0, 0.01, 0.025), 0.5 * exp(-max(-d - w, 0.0) / 0.014) * step(d, 0.0) * there);
+    over(o, m.rgb, m.a * there);
+    // Light from the blow falls across the picture.
+    o.rgb += mix(uLight, hot, 0.5) * inside(d * uCard.y) * exp(-reach / 0.2) * flash * 0.55;
   } else {
-    float since = max(t - 0.05, 0.0), fade = 1.0 - smoothstep(0.34, 0.74, t);
+    float fade = 1.0 - smoothstep(0.42, 0.78, t);
     for (int i = 0; i < PIECES; i++) {
-      float n = float(i), spin = (hash1(n + 3.0) - 0.5) * 9.0 * since;
-      vec2 seed = piece(i), out2 = seed - uStrike, way = normalize(out2 + 0.0001);
-      vec2 moved = way * (0.55 + 0.75 * hash1(n + 6.0)) * (1.0 - exp(-since * 4.2)) + vec2(-uFacing * 0.3 * (1.0 - exp(-since * 5.0)), 1.9 * since * since);
-      vec2 k = turn(p - seed - moved, spin);
-      float flip = cos(since * (4.0 + 9.0 * hash1(n + 8.0)));
-      k.x /= max(abs(flip), 0.16);
-      if (dot(k, k) > 0.13) continue;
+      float n = float(i);
+      vec2 seed = piece(i);
+      // The break runs round the card, so the far bars hang on a moment and then simply drop.
+      float apart0 = length(seed - uStrike), since = max(t - 0.03 - apart0 * 0.1, 0.0), near = exp(-apart0 / 0.24);
+      float spin = (hash1(n + 3.0) - 0.5) * (4.0 + 22.0 * near) * since;
+      vec2 way = normalize(normalize(seed - uStrike + 0.0001) + normalize(seed) * 0.9 + (vec2(hash1(n + 6.0), hash1(n + 7.0)) - 0.5) * 0.7);
+      vec2 moved = way * (0.05 + 0.72 * near * (0.5 + hash1(n + 8.0))) * (1.0 - exp(-since * 5.5)) + vec2(0.0, 2.9 * since * since);
+      vec2 k = p - seed - moved;
+      if (dot(k, k) > 0.2) continue;
+      k = turn(k, spin) / (1.0 + 1.1 * near * since);
+      float flip = cos(since * (1.5 + 3.0 * hash1(n + 9.0) + 9.0 * near));
+      vec2 tangent = abs(seed.x) >= half2.x - 0.001 ? vec2(0, 1) : vec2(1, 0), normal = tangent.yx;
+      k = tangent * dot(k, tangent) + normal * dot(k, normal) / max(abs(flip), 0.3);
       vec2 q = seed + k;
-      float crack = 9.0, mine = 1.0;
+      vec4 m = steel(q, hash1(n + 4.0) * 0.5 + since * 2.4 - 0.5, pixel);
+      if (m.a <= 0.0) continue;
+      float crack = 9.0;
       for (int j = 0; j < PIECES; j++) {
         if (j == i) continue;
         vec2 other = piece(j), apart = other - seed;
-        float gap = (dot(apart, apart) * 0.5 - dot(k, apart)) / length(apart);
-        gap += (noise(q * 26.0) - 0.5) * 0.02;
-        crack = min(crack, gap);
+        crack = min(crack, (dot(apart, apart) * 0.5 - dot(k, apart)) / length(apart) + (noise(q * 48.0) - 0.5) * 0.026);
       }
-      float d = shield(q), edge = min(crack, -d), body = smoothstep(0.0, 0.006, edge);
+      float body = m.a * smoothstep(0.0, 0.004, crack);
       if (body <= 0.0) continue;
-      vec3 c = steel(q, d, shine) * (0.5 + 0.6 * abs(flip)) + hot * pow(1.0 - abs(flip), 3.0) * 0.5;
-      c += hot * smoothstep(0.03, 0.0, crack) * (0.35 + 2.4 * exp(-t * 7.0));
-      c += hot * exp(-length(q - uStrike) / 0.13) * flash * 3.0;
-      over(o, c, body * fade);
+      m.rgb *= 0.55 + 0.5 * abs(flip);
+      m.rgb += hot * smoothstep(0.022, 0.0, crack) * 2.6 * exp(-t * 8.0);
+      m.rgb += hot * exp(-length(q - uStrike) / 0.12) * flash * 2.4;
+      over(o, m.rgb, body * fade);
     }
-    o.rgb += uLight * exp(-abs(hitting - 0.1 - easeOut(t / 0.45) * 0.95) / 0.03) * (1.0 - smoothstep(0.0, 0.4, t)) * 0.55;
+    o.rgb += mix(uLight, hot, 0.5) * inside(frame(p) * uCard.y) * exp(-reach / 0.34) * flash * 0.9;
   }
-  o.rgb += hot * (0.018 / (hitting + 0.012)) * flash * 1.6;
-  o.rgb += sparks(p - uStrike - vec2(uFacing * 0.12, 0.0), 0.75, t * 1.15, uBroken > 0.5 ? 38 : 24, -0.9, mix(uLight, vec3(1.0, 0.8, 0.45), 0.7)) * (0.5 + 0.5 * uForce);
+  // The blow itself: a hard glint drawn out along the struck edge.
+  float glint = 0.0045 / (length(from * vec2(1.0, 0.16)) + 0.003) + 0.006 / (reach + 0.006);
+  o.rgb += hot * glint * flash * smoothstep(0.42, 0.0, reach) * (0.8 + 0.6 * uForce);
+  o.rgb += grind(from, t, uBroken > 0.5 ? 54 : 44, uBroken > 0.5 ? 5.2 : 3.3) * (0.7 + 0.3 * uForce);
   outColor = o;
 }`;
 

@@ -214,13 +214,20 @@ export const actions = [
     current: "uiSounds.lootLand",
     evidence: ["src/features/alchemy/shared/ui/use-rolling-number.ts"],
   }),
-  action("talent-level-up", "Talent XP bar crosses a level", "progress", {
-    group: "Progression and rewards",
-    screens: ["run-victory"],
-    trigger: "Each level crossed in the run summary rings the next note of a chord.",
-    current: "uiSounds.talentLevelUp",
-    evidence: ["src/features/alchemy/run-loop/screens/use-talent-xp-replay.ts"],
-  }),
+  ...[1, 2, 3, 4].map((level) =>
+    action(
+      `talent-level-${level}`,
+      `Talent XP bar crosses level ${level}${level === 4 ? " or more" : ""}`,
+      "progress",
+      {
+        group: "Progression and rewards",
+        screens: ["run-victory"],
+        trigger: "Each level a bar gains in the run summary rings the same chord, higher.",
+        current: `uiSounds.talentLevel${level}`,
+        evidence: ["src/features/alchemy/run-loop/screens/use-talent-xp-replay.ts"],
+      },
+    ),
+  ),
   action("item-collect", "Gear or Trinket collected", "progress", {
     group: "Progression and rewards",
     screens: ["rewards", "shop"],

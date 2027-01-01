@@ -104,13 +104,12 @@ export const CARD_CEREMONY = {
   transmutation: { centerMs: 240, burstMs: 950, endMs: 1500 },
   brew: { gatherMs: 280, burstMs: 960, endMs: 1560 },
 } as const;
-/** A shield answers each blocked hit, and breaks when Block runs out. */
+/** Steel rings around the card at each blocked hit, and breaks off when Block runs out. */
 export const SHIELD_IMPACT = {
-  durationMs: 540,
-  breakMs: 760,
+  durationMs: 700,
+  breakMs: 800,
   matchMs: 150,
   fullRatio: 0.4,
-  height: 0.6,
   canvasRatio: 1.9,
 } as const;
 /** A summoned Companion's card flies out of the hand, hangs over its corner for a beat, then drops. */

@@ -10,9 +10,15 @@ import { SHIELD_IMPACT } from "@/lib/game-constants";
 import { clamp01 } from "@/lib/math";
 import type { CombatImpactCue } from "../../../../shared/types";
 
+interface Shield {
+  effect: EffectStage | null;
+  size: number;
+  card: { width: number; height: number; radius: number };
+}
+
 const LIGHT = colorChannels(keywordDefinitions.block.shineColors[0]!);
 
-/** A steel shield meets each fully blocked hit, sized by the damage it stopped, and breaks when Block runs out. */
+/** Steel closes around the card at each fully blocked hit, and breaks off it when Block runs out. */
 export function ShieldImpact({
   cue,
   block,
@@ -26,10 +32,11 @@ export function ShieldImpact({
 }) {
   const reducedMotion = useReducedMotionPreference();
   const frameRef = useRef<HTMLDivElement>(null);
-  const stage = useRef<{ effect: EffectStage | null; size: number; portrait: number } | null>(null);
+  const stage = useRef<Shield | null>(null);
   const request = useRef(0);
   const previousBlock = useRef(block);
   const ranOutAt = useRef(-Infinity);
+  const hitAt = useRef(-Infinity);
   const lastSequence = useRef(cue?.sequence ?? 0);
   const armed = block > 0 && !reducedMotion;
 
@@ -42,12 +49,18 @@ export function ShieldImpact({
     if (!armed || !frame || stage.current) return;
     let current = true;
     void warmEffect(SHIELD_SHADER).then(() => {
-      const portrait = frame.parentElement?.offsetHeight;
-      if (!current || !portrait || stage.current) return;
+      const art = frame.parentElement?.querySelector<HTMLElement>(".combatant-art");
+      if (!current || !art?.offsetHeight || stage.current) return;
+      const card = {
+        width: art.offsetWidth,
+        height: art.offsetHeight,
+        radius: parseFloat(getComputedStyle(art).borderTopLeftRadius) || 0,
+      };
       const canvas = document.createElement("canvas");
-      const size = portrait * SHIELD_IMPACT.canvasRatio;
+      const size = Math.max(card.width, card.height) * SHIELD_IMPACT.canvasRatio;
+      canvas.style.width = canvas.style.height = `${size}px`;
       const effect = createEffectStage(canvas, { fragment: SHIELD_SHADER, width: size, height: size });
-      stage.current = { effect, size, portrait };
+      stage.current = { effect, size, card };
       if (effect) frame.replaceChildren(canvas);
       effect?.draw(shieldUniforms(stage.current, side, 9, false, 0));
     });
@@ -65,18 +78,20 @@ export function ShieldImpact({
   );
 
   useLayoutEffect(() => {
-    // Block and the hit that used it up can reach the screen a moment apart.
-    if (previousBlock.current > 0 && block === 0) ranOutAt.current = performance.now();
+    const now = performance.now();
+    if (previousBlock.current > 0 && block === 0) ranOutAt.current = now;
     previousBlock.current = block;
     if (!cue) {
       lastSequence.current = 0;
       return;
     }
-    if (cue.sequence <= lastSequence.current) return;
+    const landed = cue.sequence > lastSequence.current;
     lastSequence.current = cue.sequence;
-    const broken = performance.now() - ranOutAt.current < SHIELD_IMPACT.matchMs;
-    if (reducedMotion || cue.periodic || (cue.healthLost && !broken)) return;
-    ranOutAt.current = -Infinity;
+    if (landed) hitAt.current = cue.periodic ? -Infinity : now;
+    // Block and the hit that used it up reach the screen a moment apart, in either order.
+    const broken = now - Math.min(ranOutAt.current, hitAt.current) < SHIELD_IMPACT.matchMs;
+    if (reducedMotion || cue.periodic || !(broken || (landed && !cue.healthLost))) return;
+    if (broken) ranOutAt.current = hitAt.current = -Infinity;
     const strength = cue.healthLost ? 0.5 : clamp01(cue.amount / Math.max(1, maxHealth) / SHIELD_IMPACT.fullRatio);
     playBattleEvent(broken ? "blockBreak" : "blockAbsorb", {
       volume: broken ? 0.9 : 0.6 + 0.4 * strength,
@@ -105,20 +120,21 @@ export function ShieldImpact({
 }
 
 function shieldUniforms(
-  { size, portrait }: { size: number; portrait: number },
+  { size, card }: Shield,
   side: "player" | "enemy",
   seconds: number,
   broken: boolean,
   strength: number,
 ) {
-  // Each shield stands a little toward the other combatant and is struck on that side.
+  // The blow lands on the edge that faces the other combatant.
   const facing = side === "player" ? 1 : -1;
   return {
     uTime: seconds,
-    uCenter: [size / 2 + facing * portrait * 0.07, size / 2],
-    uStrike: [facing * 0.17, -0.1],
+    uCenter: [size / 2, size / 2],
+    uCard: [card.width, card.height],
+    uRadius: card.radius,
+    uStrike: [(facing * card.width) / card.height / 2, -0.08],
     uLight: LIGHT,
-    uSize: portrait * (SHIELD_IMPACT.height + 0.22 * strength),
     uBroken: broken ? 1 : 0,
     uForce: 0.5 + 0.5 * strength,
     uFacing: facing,

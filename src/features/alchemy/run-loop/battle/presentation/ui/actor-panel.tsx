@@ -328,13 +328,13 @@ function ActorArtFrame({
             <PortraitImpactVfx pulse={pulse} isDead={isDead} />
           </Surface>
         </CombatantStatusEffectPresentation>
+        <ShieldImpact
+          cue={isDead ? null : impactCue}
+          block={statuses.find((status) => status.id === "block")?.value ?? 0}
+          maxHealth={maxHealth}
+          side={side}
+        />
       </div>
-      <ShieldImpact
-        cue={isDead ? null : impactCue}
-        block={statuses.find((status) => status.id === "block")?.value ?? 0}
-        maxHealth={maxHealth}
-        side={side}
-      />
       {side === "enemy" && !reducedMotion ? <ReactionEffect pulse={pulse} onSupport={setDrawsReactions} /> : null}
     </div>
   );

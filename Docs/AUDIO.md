@@ -202,7 +202,7 @@ Multiple actions can share one recording.
 - Burn ticks retain Fireball. Poison and Bleed have separate stereo ticks. Stun and the elemental arrows retain their original recordings.
 - Source material includes the effects at `8efa7ee65`, original Sound recordings of walnut on felt, leather movement and a soft magical pulse, and Drive excerpts from Timothy McHugh Playing Cards & Betting Chips (`7c8f32b690ad942b`) and Effectsworks Coinage (`c3f0f5677da92025`).
 - `stereo-hit-weight.ogg` layers a synthesized low thump with a high-passed, sped-up `fit-hit-holy.ogg`.
-- The OGG masters in `Alchemy/Sound Effects/layered` are mixes of two to five recordings from the owner's Drive sound library: coins for counting loot, steel and glass for Block, harp and bells for Talent levels, and a gathering and a burst for each card reveal. A gathering runs as long as the reveal's build-up in `CARD_CEREMONY`, so change the two together.
+- The OGG masters in `Alchemy/Sound Effects/layered` are mixes of two to five recordings from the owner's Drive sound library: coins for counting loot, steel and glass for Block, bell, music box and timpani notes tuned to one C major chord for Talent levels, and a gathering and a burst for each card reveal. A gathering runs as long as the reveal's build-up in `CARD_CEREMONY`, so change the two together.
 - The registry owns current routing. The listening ledger appends revisions for entries covered by its original export.
 
 ## Sound desk
