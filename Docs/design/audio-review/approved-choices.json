@@ -1165,6 +1165,14 @@
       },
       "libraryChoices": {},
       "notes": "Original action routing for Venomflash. Selection and pause stay silent."
+    },
+    {
+      "reason": "2027-01-01: the owner asked for richer Corruption, Transmutation, Potion and Block sounds. Mixed from their Drive library; their listening review remains pending.",
+      "mappings": {
+        "blockAbsorb": "block-hold.ogg",
+        "alchemistMix": "brew-gather.ogg",
+        "camp-brew": "brew-gather.ogg"
+      }
     }
   ],
   "battleFocusInstallation": {

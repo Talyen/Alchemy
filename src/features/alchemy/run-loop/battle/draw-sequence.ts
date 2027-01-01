@@ -11,13 +11,9 @@ export interface HandDrawSequenceDeps {
   playback: Pick<PlaybackLifetime, "beginDraw" | "pendingDraws" | "waitForFrame" | "waitForDelay">;
   isSessionActive: (session: number) => boolean;
   animateDrawnHand: (cards: BattleCard[], allHandCards: BattleCard[], session: number) => Promise<void>;
-  animateReshuffle?: (discards: BattleCard[], session: number) => Promise<void>;
   setTransferInProgress: (active: boolean) => void;
   setHiddenHandCardKeys: (update: (current: HiddenHandCardKeys) => Iterable<string>) => void;
 }
-
-/** The piles as last shown, before this draw. */
-export type DrawPiles = Pick<BattleSnapshot, "deck" | "discard">;
 
 export type DrawPresentationReveal = () => void;
 
@@ -39,12 +35,6 @@ function detectNewHandCards(oldHand: BattleCard[], newHand: BattleCard[]): Battl
   });
 }
 
-/** The discards that became the Draw Pile, or none when it was not refilled. */
-export function getReshuffledCards(piles: DrawPiles | undefined, newState: DrawPiles, drawn: number): BattleCard[] {
-  if (!piles || newState.discard.length >= piles.discard.length) return [];
-  return newState.deck.length + drawn > piles.deck.length ? piles.discard : [];
-}
-
 function getDrawnKeys(newHand: BattleCard[], drawnCards: BattleCard[]): Set<string> {
   const drawnSet = new Set(drawnCards);
   const keys = new Set<string>();
@@ -64,7 +54,6 @@ export async function runHandDrawSequence(
   session: number,
   deps: HandDrawSequenceDeps,
   drawnCardUids?: readonly number[],
-  previousPiles?: DrawPiles,
 ): Promise<boolean> {
   if (!deps.isSessionActive(session)) return false;
   const received = detectNewHandCards(oldHand, newState.hand);
@@ -91,11 +80,6 @@ export async function runHandDrawSequence(
     onReveal();
     if (!(await deps.playback.waitForFrame(session)) || !deps.isSessionActive(session)) return false;
     if (!shouldReduceMotion()) {
-      const reshuffled = getReshuffledCards(previousPiles, newState, drawnCards.length);
-      if (reshuffled.length > 0) {
-        await deps.animateReshuffle?.(reshuffled, session);
-        if (!deps.isSessionActive(session)) return false;
-      }
       await deps.animateDrawnHand(drawnCards, newState.hand, session);
     }
   } finally {
@@ -121,7 +105,6 @@ export interface BattleDrawRequest {
   errorContext: string;
   onSettled?: () => void;
   drawnCardUids?: readonly number[];
-  previousPiles?: DrawPiles;
 }
 
 export async function runBattleDraw(request: BattleDrawRequest): Promise<boolean> {
@@ -133,7 +116,6 @@ export async function runBattleDraw(request: BattleDrawRequest): Promise<boolean
       request.session,
       request.deps,
       request.drawnCardUids,
-      request.previousPiles,
     );
   } catch (err) {
     logBattleError(request.errorContext, err);

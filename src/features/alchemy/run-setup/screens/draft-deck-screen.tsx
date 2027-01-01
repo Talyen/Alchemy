@@ -45,6 +45,8 @@ function DraftStack({ cards, ref }: { cards: BattleCard[]; ref: RefObject<HTMLDi
           src={card.art}
           alt=""
           draggable={false}
+          // Large art decoded late drops out of the stack for a frame on every repaint.
+          decoding="sync"
           className="draft-stack-card absolute inset-0 h-full w-full rounded-shell-card border border-border/80 object-cover"
           style={getStackPose(index)}
         />
@@ -74,7 +76,12 @@ function DraftFan({ stack, onStart, children }: { stack: DOMRect | null; onStart
       const y = (stack.top + stack.height / 2 - (rect.top + rect.height / 2)) / stageScale;
       const order = cells.length - 1 - index;
       const delay = startMs + order * staggerMs;
-      playUISound("draftSelect", { volume: 0.5, rate: 1 + order * 0.05, delay: delay / 1000, cooldownMs: 30 });
+      playUISound("draftSelect", {
+        volume: 0.5,
+        rate: 1 + order * 0.05,
+        delay: delay / 1000,
+        cooldownMs: 30,
+      });
       return cell.animate(
         [
           {
@@ -84,7 +91,12 @@ function DraftFan({ stack, onStart, children }: { stack: DOMRect | null; onStart
           { opacity: 1, offset: 0.01 },
           { transform: "none" },
         ],
-        { duration: durationMs, delay, easing: "cubic-bezier(0.2, 0.9, 0.25, 1.06)", fill: "backwards" },
+        {
+          duration: durationMs,
+          delay,
+          easing: "cubic-bezier(0.2, 0.9, 0.25, 1.06)",
+          fill: "backwards",
+        },
       );
     });
     return () => {
@@ -164,7 +176,7 @@ export function DraftDeckScreen({ onComplete, draftedCards, draftChoices, onPick
       fades: false,
       onLand: () => {
         setLanding(false);
-        playUISound("selectionTick", { volume: 0.6, rate: 0.8 + round * 0.05 });
+        playUISound("draftSelect", { volume: 0.8, rate: 0.8 + round * 0.05 });
         stack?.animate([{ scale: "1.1" }, { scale: "1" }], { duration: 180, easing: "ease-out" });
       },
     });

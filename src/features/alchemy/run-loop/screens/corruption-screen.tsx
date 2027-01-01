@@ -1,10 +1,11 @@
 import { useGameTranslation } from "@/components/use-game-translation";
 
-import { playBattleEvent, playUISound } from "@/lib/audio";
+import { playUISound } from "@/lib/audio";
 import {
   captureCardPicture,
   captureCardPictures,
   playCorruption,
+  warmCeremony,
   type CardPicture,
 } from "@/lib/animation/card-ceremony";
 import { shouldReduceMotion } from "@/lib/animation/animation-prefs";
@@ -253,7 +254,7 @@ function CorruptionResultView({
       others: takeoff.others,
       original,
       corrupted,
-      onBurst: () => playBattleEvent("hitWeight", { volume: 0.9, trackForCleanup: false }),
+      onBurst: () => playUISound("corruptBurst"),
       onDone: () => setRevealing(false),
     });
   }, [takeoff]);
@@ -322,6 +323,7 @@ export function CorruptionScreen({
   onCorrupt: (cardIndex: number) => void;
   onExit: () => void;
 }) {
+  useEffect(() => warmCeremony("corruption"), []);
   const i18n = useGameTranslation();
   const [selecting, setSelecting] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);

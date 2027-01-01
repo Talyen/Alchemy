@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { useReducedMotionPreference } from "@/components/ui/use-reduced-motion-preference";
-import { playCountTick } from "@/lib/audio";
+import { playCountTick, playUISound } from "@/lib/audio";
 import { COUNT_ROLL_MS } from "@/lib/game-constants";
 
 /**
@@ -34,6 +34,7 @@ export function useRollingNumber(value: number, countInDelayMs?: number): number
       if (progress < 1) frame = requestAnimationFrame(roll);
       else {
         delayRef.current = 0;
+        if (ticksRef.current) playUISound("lootLand", { volume: 0.7 });
         ticksRef.current = false;
       }
     });

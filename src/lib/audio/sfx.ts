@@ -67,13 +67,13 @@ export function playUISound(event: UISound, { volume = 1, ...options }: PlaySoun
 let countStep = 0;
 let lastCountTickAt = -Infinity;
 
-/** One tick of a counting amount. A run of ticks climbs to a ceiling, then a pause starts it over. */
+/** One coin of a counting amount. A run of them climbs to a ceiling, then a pause starts it over. */
 export function playCountTick() {
   const now = performance.now();
   if (now - lastCountTickAt < COUNT_TICK.gapMs) return;
   countStep = now - lastCountTickAt > COUNT_TICK.restMs ? 0 : countStep + 1;
   lastCountTickAt = now;
-  playUISound("selectionTick", {
+  playUISound("lootTick", {
     volume: COUNT_TICK.volume,
     rate: Math.min(COUNT_TICK.maxRate, 1 + countStep * COUNT_TICK.rateStep),
     cooldownMs: 0,

@@ -15,7 +15,7 @@ import { TitledScreenShell } from "../../shared/ui/layout-components";
 import { usePlasmaInteraction } from "../../shared/ui/use-plasma-source";
 import { FadeSlot } from "../../shared/ui/use-fade";
 import { flyCardToDeck } from "../../shared/ui/fly-card-to-deck";
-import { flyGearToMenu, flyTrinketToMenu } from "../../shared/ui/fly-item-to-menu";
+import { hopGear, hopTrinket } from "../../shared/ui/collect-hop";
 import {
   getPlasmaKeywordsForGear,
   getPlasmaColorPair,
@@ -31,17 +31,20 @@ import {
   type RewardState,
 } from "@/lib/active-run-session";
 
-function flyReward(rewardState: RewardState, id: string, source: Element | null): boolean {
+/** Cards leave for the deck; Gear and Trinkets hop where they stand. Returns whether the reward left its place. */
+function collectReward(rewardState: RewardState, id: string, source: Element | null): boolean {
   switch (rewardState.rewardType) {
     case "card":
       return flyCardToDeck(source);
     case "gear": {
       const instance = rewardState.choices.find((choice) => getRewardChoiceId(choice) === id);
-      return instance !== undefined && flyGearToMenu(source, instance);
+      if (instance) hopGear(source, instance);
+      return false;
     }
     case "boon":
     case "trinket":
-      return flyTrinketToMenu(source, getTrinketShineColors(id));
+      hopTrinket(source, getTrinketShineColors(id));
+      return false;
   }
 }
 
@@ -61,7 +64,7 @@ function RewardChoiceItems({
   const choiceElements = useRef(new Map<string, HTMLElement>());
   function claim(id: string) {
     if (disabled) return;
-    setJoinsDeck(flyReward(rewardState, id, choiceElements.current.get(id) ?? null));
+    setJoinsDeck(collectReward(rewardState, id, choiceElements.current.get(id) ?? null));
     setSelectedId(id);
     onClaimReward(id);
   }

@@ -7,7 +7,6 @@ import {
   GHOST_TARGET_Y_RATIO,
   GHOST_TRAVEL_SCALE,
   HAND_FAN_ROTATION_DEGREES,
-  RESHUFFLE_MOTION,
 } from "@/lib/game-constants";
 import type { CardGhost, CardRect } from "../../shared/types";
 import { isAnimationDisabled, shouldReduceMotion } from "@/lib/animation/animation-prefs";
@@ -85,7 +84,6 @@ export interface CardTransferAnimationDeps {
   measureHandCardRotation: (cardKey: string) => number | null;
   runCardTransfer: CardTransferRunner;
   playTransferSound: () => void;
-  playReshuffleSound: () => void;
   /** False when the playback that asked for it has ended. */
   waitForNextCard: (ms: number) => Promise<boolean>;
   setHiddenHandCardKeys: (update: (current: HiddenHandCardKeys) => Iterable<string>) => void;
@@ -127,37 +125,6 @@ export async function animateDiscardedHand(cards: BattleCard[], session: number,
     flights.push(flight);
   }
   await Promise.all(flights);
-}
-
-/** Riffles the discards back into the Draw Pile. Resolves while the last cards are still landing. */
-export async function animateReshuffle(discards: BattleCard[], session: number, deps: CardTransferAnimationDeps) {
-  if (!discards.length || shouldReduceMotion() || !deps.isSessionActive(session)) return;
-  const from = deps.measureDiscardPile();
-  const to = deps.measureDrawPile();
-  if (!from || !to || from.width <= 0 || to.width <= 0) return;
-  const { maxCards, staggerMs, flightMs, leadMs } = RESHUFFLE_MOTION;
-  const cards = discards.slice(-maxCards);
-  deps.playReshuffleSound();
-  for (let index = cards.length - 1; index >= 0; index--) {
-    const order = cards.length - 1 - index;
-    if (order > 0 && !(await deps.waitForNextCard(staggerMs))) return;
-    const tilt = ((order % 3) - 1) * 5;
-    void deps.runCardTransfer({
-      kind: "reshuffle",
-      card: cards[index]!,
-      handCardKey: "",
-      from,
-      to: centeredRectForSize(to, from.width, from.height),
-      fromScale: 1,
-      toScale: to.width / from.width,
-      toScaleY: to.height / from.height,
-      fromRotation: tilt,
-      toRotation: -tilt,
-      rotateY: [0, 180],
-      duration: flightMs / 1000,
-    });
-  }
-  await deps.waitForNextCard(Math.max(0, leadMs - (cards.length - 1) * staggerMs));
 }
 
 export async function animateDrawnHand(

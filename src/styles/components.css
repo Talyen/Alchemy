@@ -1803,7 +1803,8 @@ html.alchemy-disable-animations .progress-trail {
   pointer-events: none;
 }
 
-/* Victory loot: each resource drops into its reserved place, counts up, then catches the light. */
+/* Victory loot: each resource drops into its reserved place, counts up, then catches the light.
+   The gleam stays narrow and faint enough that the artwork never washes out beneath it. */
 [data-loot] {
   position: relative;
   overflow: visible;
@@ -1819,8 +1820,9 @@ html.alchemy-disable-animations .progress-trail {
 .loot-glint {
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, transparent 38%, rgb(255 250 235 / 90%) 50%, transparent 62%) 130% 0 / 260% 100%
+  background: linear-gradient(110deg, transparent 44%, rgb(255 250 235 / 42%) 50%, transparent 56%) 130% 0 / 260% 100%
     no-repeat;
+  mix-blend-mode: plus-lighter;
   mask-size: contain;
   mask-position: center;
   mask-repeat: no-repeat;
@@ -2141,31 +2143,16 @@ html.alchemy-disable-animations .gear-affix-row[data-affix-change="removed"] {
 }
 
 /* Gear and Trinkets landing in the game menu. Placed on the body, above the screen fade. */
-.item-landing {
-  position: fixed;
-  width: 0;
-  height: 0;
-  pointer-events: none;
+/* A bought item keeps its color until it has landed from its hop. */
+[data-collecting] {
+  opacity: 1;
 }
 
-.item-landing > span {
-  position: absolute;
-  top: 0;
-  left: 0;
-  border-radius: 50%;
-}
-
-.item-landing-ring {
-  width: 48px;
-  height: 48px;
-  border: 2px solid;
-}
-
-.item-landing-spark {
-  width: 6px;
-  height: 6px;
+[data-collecting] .grayscale {
+  filter: none;
 }
 
 .draft-stack-card {
+  will-change: transform;
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.5);
 }

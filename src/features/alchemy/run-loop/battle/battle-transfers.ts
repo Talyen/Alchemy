@@ -9,7 +9,6 @@ import { runPlaybackTask } from "./playback-task";
 import {
   animateDiscardedHand,
   animateDrawnHand,
-  animateReshuffle,
   type CardTransferAnimationDeps,
   type StableHandCardRectDeps,
 } from "./card-transfer-animations";
@@ -87,9 +86,6 @@ export function createBattleTransferDeps(
       measureHandCard: stableHandCardDeps.measureHandCard,
       runCardTransfer,
       playTransferSound,
-      playReshuffleSound: () => {
-        if (isActive() && ctx.battle.read().hasActiveBattle) playBattleEvent("reshuffle", { volume: 0.8, rate: 1.15 });
-      },
       waitForNextCard: (ms) => scope.wait(ms),
       setHiddenHandCardKeys,
       setTransferInProgress,
@@ -107,7 +103,6 @@ export function createBattleTransferDeps(
       },
       isSessionActive: cardTransferDeps.isSessionActive,
       animateDrawnHand: (cards, allHandCards, id) => animateDrawnHand(cards, allHandCards, id, cardTransferDeps),
-      animateReshuffle: (discards, id) => animateReshuffle(discards, id, cardTransferDeps),
       setTransferInProgress,
       setHiddenHandCardKeys,
     };

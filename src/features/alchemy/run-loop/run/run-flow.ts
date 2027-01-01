@@ -1,5 +1,5 @@
 import { shouldReduceMotion } from "@/lib/animation/animation-prefs";
-import { CARD_TO_DECK_MOTION, ITEM_LANDING } from "@/lib/game-constants";
+import { CARD_TO_DECK_MOTION, ITEM_HOP } from "@/lib/game-constants";
 import type { BattleStarted } from "@/features/alchemy/shared/stores/commands/battle-start-commands";
 import { type GameSession } from "@/features/alchemy/shared/stores/session/game-session-types";
 import { clearBattlePresentationUi } from "@/features/alchemy/shared/stores/commands/run-lifecycle";
@@ -107,9 +107,9 @@ function createRewardHandlers(
     deps.actions.clearCardHover();
     if (commit.runEnded) completeRunVictory(releaseClaim);
     else {
-      // Let a claimed reward land before the route fades.
+      // Let a claimed reward finish moving before the route fades.
       const claimed = shouldReduceMotion() ? null : commit.result.selectedReward;
-      const holdMs = claimed?.rewardType === "card" ? CARD_TO_DECK_MOTION.holdMs : ITEM_LANDING.holdMs;
+      const holdMs = claimed?.rewardType === "card" ? CARD_TO_DECK_MOTION.holdMs : ITEM_HOP.holdMs;
       if (claimed) deps.actions.navigateTo(commit.nextScreen, releaseClaim, holdMs);
       else deps.actions.navigateTo(commit.nextScreen, releaseClaim);
       if (commit.battleStarted) deps.actions.presentBattleStart(commit.battleStarted);

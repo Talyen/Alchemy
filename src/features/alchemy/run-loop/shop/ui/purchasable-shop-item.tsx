@@ -19,7 +19,7 @@ import { GearTile, TrinketTile } from "../../../shared/ui/collection-art-tiles";
 import { DisabledTooltip } from "../../../shared/ui/tooltips/disabled-tooltip";
 import { flyCardToDeck } from "../../../shared/ui/fly-card-to-deck";
 import { useLatestRef } from "../../../shared/ui/use-latest-ref";
-import { flyGearToMenu, flyTrinketToMenu } from "../../../shared/ui/fly-item-to-menu";
+import { hopGear, hopTrinket } from "../../../shared/ui/collect-hop";
 import { ShopPriceChip } from "./purchasable-shop-tile";
 
 interface BasePurchasableProps {
@@ -34,7 +34,10 @@ function getShopItemAriaLabel(title: string, price: number, purchased: boolean, 
     ? text("shop.item-purchased", "{{title}}. Purchased", { title })
     : canAfford
       ? text("shop.buy", "Buy {{title}} for {{price}} Gold", { title, price })
-      : text("shop.buy-unaffordable", "Buy {{title}} for {{price}} Gold. Not enough Gold", { title, price });
+      : text("shop.buy-unaffordable", "Buy {{title}} for {{price}} Gold. Not enough Gold", {
+          title,
+          price,
+        });
 }
 
 interface MediaControls {
@@ -75,15 +78,15 @@ function PurchasableFrame({
   );
 }
 
-/** Flies the item off once its purchase is accepted; a refused purchase leaves it on the shelf. */
-function usePurchaseFlight(purchased: boolean, fly: (source: Element | null) => boolean) {
+/** Answers on the item once its purchase is accepted; a refused purchase leaves it still. */
+function usePurchaseMotion(purchased: boolean, collect: (source: Element | null) => void) {
   const frameRef = useRef<HTMLDivElement>(null);
   const wasPurchased = useRef(purchased);
-  const flyRef = useLatestRef(fly);
+  const collectRef = useLatestRef(collect);
   useLayoutEffect(() => {
-    if (purchased && !wasPurchased.current) flyRef.current(frameRef.current);
+    if (purchased && !wasPurchased.current) collectRef.current(frameRef.current);
     wasPurchased.current = purchased;
-  }, [purchased, flyRef]);
+  }, [purchased, collectRef]);
   return frameRef;
 }
 
@@ -95,7 +98,7 @@ export function PurchasableCardItem({
   onBuy,
   widthClass = getTileWidthClass("collection"),
 }: BasePurchasableProps & { card: BattleCard; widthClass?: string }) {
-  const frameRef = usePurchaseFlight(purchased, flyCardToDeck);
+  const frameRef = usePurchaseMotion(purchased, flyCardToDeck);
   return (
     <PurchasableFrame
       frameRef={frameRef}
@@ -127,7 +130,7 @@ export function PurchasableGearItem({
   onBuy,
 }: BasePurchasableProps & { instance: GearInstance }) {
   const i18n = useGameTranslation();
-  const frameRef = usePurchaseFlight(purchased, (source) => flyGearToMenu(source, instance));
+  const frameRef = usePurchaseMotion(purchased, (source) => hopGear(source, instance));
   return (
     <PurchasableFrame
       frameRef={frameRef}
@@ -160,9 +163,7 @@ export function PurchasableTrinketItem({
   onBuy,
 }: BasePurchasableProps & { trinket: TrinketEntry }) {
   const i18n = useGameTranslation();
-  const frameRef = usePurchaseFlight(purchased, (source) =>
-    flyTrinketToMenu(source, getTrinketShineColors(trinket.id)),
-  );
+  const frameRef = usePurchaseMotion(purchased, (source) => hopTrinket(source, getTrinketShineColors(trinket.id)));
   return (
     <PurchasableFrame
       frameRef={frameRef}

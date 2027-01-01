@@ -29,7 +29,7 @@ export interface CardGhost {
 }
 
 export interface CardTransfer {
-  kind: "draw" | "discard" | "reshuffle";
+  kind: "draw" | "discard";
   id: string;
   card: BattleCard;
   handCardKey: string;

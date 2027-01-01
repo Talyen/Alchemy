@@ -103,7 +103,7 @@ it.each(["md", "lg"] as const)(
   },
 );
 
-it("counts loot in once, then keeps it settled so replaced pills cannot replay the arrival", () => {
+it("counts loot in once, then settles without rebuilding the icon", () => {
   vi.useFakeTimers();
   try {
     const { container } = render(<FoundResourcesRow gold={48} materials={{ iron: 3 }} countIn />);
@@ -111,8 +111,11 @@ it("counts loot in once, then keeps it settled so replaced pills cannot replay t
     expect(gold().querySelector("[data-loot]")?.getAttribute("data-loot")).toBe("counting");
     // The full amount is available to assistive technology from the first frame.
     expect(gold().querySelector(".sr-only")?.textContent).toBe("+48");
+    const icon = gold().querySelector("img");
     act(() => vi.advanceTimersByTime(3000));
-    expect(container.querySelector("[data-loot]")).toBeNull();
+    // A rebuilt icon shows blank for a frame just after the count lands.
+    expect(gold().querySelector("img")).toBe(icon);
+    expect(gold().querySelector("[data-loot]")?.getAttribute("data-loot")).toBe("landed");
     expect(gold().textContent).toContain("+48");
   } finally {
     vi.useRealTimers();

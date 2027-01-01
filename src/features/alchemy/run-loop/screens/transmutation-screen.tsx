@@ -1,8 +1,8 @@
 import { useGameTranslation } from "@/components/use-game-translation";
 
 import { cn } from "@/lib/utils";
-import { playBattleEvent, playUISound } from "@/lib/audio";
-import { captureCardPicture, playTransmutation, type CardPicture } from "@/lib/animation/card-ceremony";
+import { playUISound } from "@/lib/audio";
+import { captureCardPicture, playTransmutation, warmCeremony, type CardPicture } from "@/lib/animation/card-ceremony";
 import { shouldReduceMotion } from "@/lib/animation/animation-prefs";
 import { CircleQuestionMark, MoveRight } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -88,9 +88,11 @@ export function TransmutationScreen({
     () => (source && !showResult && offerIndex != null ? getTransmutationOffers(visit)[offerIndex] : undefined),
     [source, showResult, offerIndex, visit],
   );
-  const takeoffRef = useRef<{ source: CardPicture; preview: CardPicture | null; colors: readonly string[] } | null>(
-    null,
-  );
+  const takeoffRef = useRef<{
+    source: CardPicture;
+    preview: CardPicture | null;
+    colors: readonly string[];
+  } | null>(null);
   const [reveal, setReveal] = useState<"running" | "done">();
   const revealing = reveal === "running";
   const resultRef = useRef<HTMLDivElement>(null);
@@ -111,6 +113,7 @@ export function TransmutationScreen({
     );
   }, [phase]);
 
+  useEffect(() => warmCeremony("transmutation"), []);
   useEffect(() => {
     const requests = continuationRequest.current;
     if (((completed && !visit.result) || (!completed && !available)) && !continued.current) {
@@ -151,11 +154,11 @@ export function TransmutationScreen({
       setReveal("done");
       return;
     }
-    playBattleEvent("manaChange", { volume: 0.7, trackForCleanup: false });
+    playUISound("transmuteGather");
     return playTransmutation({
       ...takeoff,
       result,
-      onBurst: () => playUISound("talentUnlock"),
+      onBurst: () => playUISound("transmuteBurst"),
       onDone: () => setReveal("done"),
     });
   }, [revealRunning]);
@@ -250,7 +253,7 @@ export function TransmutationScreen({
                 inert={revealing}
                 data-ceremony={revealing ? "running" : undefined}
                 className={cn(
-                  "reward-choice relative",
+                  "reward-choice relative transition-none",
                   resultReady && committedHere && !reveal && "reward-choice-selected",
                 )}
               >

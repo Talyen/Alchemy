@@ -200,12 +200,61 @@ export const actions = [
     current: "uiSounds.newRun",
     evidence: ["src/features/alchemy/run-setup/run/new-run-initialization.ts"],
   }),
-  action("selection-tick", "Amount ticks up / drafted card lands", "paper", {
+  action("loot-tick", "Earned amount counts up", "progress", {
     group: "Progression and rewards",
-    screens: ["rewards", "mystery", "draft-deck"],
-    trigger: "A counting reward changes, or a drafted card reaches the stack. Pitch rises to a ceiling.",
-    current: "uiSounds.selectionTick",
-    evidence: ["src/lib/audio/sfx.ts", "src/features/alchemy/run-setup/screens/draft-deck-screen.tsx"],
+    screens: ["rewards", "mystery"],
+    trigger: "One coin per step of a counting reward. Pitch rises to a ceiling.",
+    current: "uiSounds.lootTick",
+    evidence: ["src/lib/audio/sfx.ts"],
+  }),
+  action("loot-land", "Earned amount finishes counting", "progress", {
+    group: "Progression and rewards",
+    screens: ["rewards", "mystery"],
+    trigger: "A counting reward reaches its total.",
+    current: "uiSounds.lootLand",
+    evidence: ["src/features/alchemy/shared/ui/use-rolling-number.ts"],
+  }),
+  action("talent-level-up", "Talent XP bar crosses a level", "progress", {
+    group: "Progression and rewards",
+    screens: ["run-victory"],
+    trigger: "Each level crossed in the run summary rings the next note of a chord.",
+    current: "uiSounds.talentLevelUp",
+    evidence: ["src/features/alchemy/run-loop/screens/use-talent-xp-replay.ts"],
+  }),
+  action("item-collect", "Gear or Trinket collected", "progress", {
+    group: "Progression and rewards",
+    screens: ["rewards", "shop"],
+    trigger: "A claimed or bought item hops in place.",
+    current: "uiSounds.itemCollect",
+    evidence: ["src/features/alchemy/shared/ui/collect-hop.ts"],
+  }),
+  action("corrupt-burst", "Corrupted card revealed", "progress", {
+    group: "Progression and rewards",
+    screens: ["corruption"],
+    trigger: "The chosen card chars through and the changed card appears.",
+    current: "uiSounds.corruptBurst",
+    evidence: ["src/lib/animation/card-ceremony.ts"],
+  }),
+  action("transmute-gather", "Transmutation begins", "progress", {
+    group: "Progression and rewards",
+    screens: ["transmutation"],
+    trigger: "The card's picture starts to melt.",
+    current: "uiSounds.transmuteGather",
+    evidence: ["src/lib/animation/card-ceremony.ts"],
+  }),
+  action("transmute-burst", "Transmuted card revealed", "progress", {
+    group: "Progression and rewards",
+    screens: ["transmutation"],
+    trigger: "The altered card sets.",
+    current: "uiSounds.transmuteBurst",
+    evidence: ["src/lib/animation/card-ceremony.ts"],
+  }),
+  action("brew-burst", "Finished Potion revealed", "progress", {
+    group: "Progression and rewards",
+    screens: ["campfire", "alchemist"],
+    trigger: "The mixed brew froths over and leaves the Potion.",
+    current: "uiSounds.brewBurst",
+    evidence: ["src/lib/animation/card-ceremony.ts"],
   }),
   action("draft-select", "Draft or deselect a starter card", "paper", {
     group: "Run setup",
@@ -247,6 +296,7 @@ export const actions = [
   battleOutcome("playerHit", "Hero takes an impact", "impact", { priority: "P1" }),
   battleOutcome("hitWeight", "Weight under consecutive hits", "impact"),
   battleOutcome("blockAbsorb", "Block absorbs damage", "parry", { priority: "P1" }),
+  battleOutcome("blockBreak", "Block breaks", "parry", { priority: "P1" }),
   battleOutcome("critHit", "Critical hit", "critical", {
     current: "battleEventSounds.hitCritical",
     note: registrationNote,
@@ -266,13 +316,16 @@ export const actions = [
     note: registrationNote,
   }),
   battleOutcome("drawTransfer", "Card enters hand", "paper", { priority: "P1" }),
-  battleOutcome("reshuffle", "Discard Pile returns to the Draw Pile", "shuffle"),
   battleOutcome("endTurn", "End Turn acknowledgment", "page", registeredCue),
   battleOutcome("wishAppear", "Wish choices appear", "wish", registeredCue),
   battleOutcome("gainGold", "Gold is gained", "coins"),
-  battleOutcome("deathsDoor", "Death’s Door / boss-route warning", "danger", { screens: ["battle", "destination"] }),
+  battleOutcome("deathsDoor", "Death’s Door / boss-route warning", "danger", {
+    screens: ["battle", "destination"],
+  }),
   battleOutcome("sliceDeath", "Enemy dies", "death"),
-  battleStatus("dodge", "Dodge avoids an attack", "transition", { current: "battleEventSounds.dodge" }),
+  battleStatus("dodge", "Dodge avoids an attack", "transition", {
+    current: "battleEventSounds.dodge",
+  }),
   battleStatus("armor", "Armor stripped", "parry", {
     current: "battleEventSounds.armorStrip",
     currentState: "silent",
@@ -300,12 +353,18 @@ export const actions = [
   battleStatus("haste", "Haste extra turn", "transition", { current: "battleEventSounds.haste" }),
   battleStatus("no-effect", "Accepted action has no effect", "quiet"),
   navigation("gearMove", "Move or equip Gear", "equip", ["armory"]),
-  navigation("cardHover", "Card hover / focus", "quiet", ["battle", "collection"], { currentState: "silent" }),
-  navigation("cardDrag", "Card drag begins", "paper", ["battle"], { currentState: "registered-unused" }),
+  navigation("cardHover", "Card hover / focus", "quiet", ["battle", "collection"], {
+    currentState: "silent",
+  }),
+  navigation("cardDrag", "Card drag begins", "paper", ["battle"], {
+    currentState: "registered-unused",
+  }),
   service("shopBuy", "Successful paid purchase", "coins", shopScreens, { priority: "P1" }),
   service("shopRefresh", "Successful shop refresh", "shuffle", shopScreens),
   service("shopRemove", "Successful Card Shop removal", "paper", ["shop"]),
-  service("campfireRest", "Rest at Campfire", "rest", ["campfire"], { currentState: "registered-unused" }),
+  service("campfireRest", "Rest at Campfire", "rest", ["campfire"], {
+    currentState: "registered-unused",
+  }),
   service("alchemistMix", "Mix or strengthen a Potion", "brew", ["alchemist"], { priority: "P1" }),
   progression("talentUnlock", "Talent unlock and shared progression cue", "progress", [
     "talents",
@@ -314,9 +373,13 @@ export const actions = [
     "armory",
     "mystery",
   ]),
-  navigation("collectionPage", "Collection page turn", "page", ["collection"], { currentState: "silent" }),
+  navigation("collectionPage", "Collection page turn", "page", ["collection"], {
+    currentState: "silent",
+  }),
   navigation("musicBoxMystery", "Mystery entry or successful Corruption", "wish", ["mystery", "corruption"]),
-  progression("packOpen", "Open a pack", "shuffle", ["rewards"], { currentState: "registered-unused" }),
+  progression("packOpen", "Open a pack", "shuffle", ["rewards"], {
+    currentState: "registered-unused",
+  }),
   progression("salvage", "Successful Gear salvage", "salvage", ["armory"], { priority: "P1" }),
   committedSelection("shop-free", "Free purchase or free service success", "coins", {
     group: "Services",
@@ -466,7 +529,9 @@ export const actions = [
     current: "screenAmbienceSounds.campfire",
   }),
   ambience("amb-forge", "Forge / Armory ambience", "amb-fire", { screens: ["armory"] }),
-  ambience("amb-forest", "Exploration / Homestead ambience", "amb-forest", { screens: ["destination", "homestead"] }),
+  ambience("amb-forest", "Exploration / Homestead ambience", "amb-forest", {
+    screens: ["destination", "homestead"],
+  }),
   ambience("amb-labyrinth", "Labyrinth / Mystery ambience", "amb-cave", {
     screens: ["labyrinth-map", "mystery"],
     current: "screenAmbienceSounds.labyrinth-map",
@@ -474,7 +539,9 @@ export const actions = [
   ambience("amb-alchemy", "Alchemist / Transmutation ambience", "amb-alchemy", {
     screens: ["alchemist", "transmutation"],
   }),
-  ambience("amb-shop", "Optional shop ambience", "quiet", { screens: ["shop", "trinket-shop", "equipment-shop"] }),
+  ambience("amb-shop", "Optional shop ambience", "quiet", {
+    screens: ["shop", "trinket-shop", "equipment-shop"],
+  }),
   action("block-gain", "Gain Block", "parry", {
     group: "Battle",
     screens: ["battle"],

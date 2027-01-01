@@ -60,17 +60,20 @@ export function ShakingCompanionPanel({
   presentation,
   inactive = false,
   ...props
-}: Omit<ComponentProps<typeof CompanionPanel>, "shaking"> & {
+}: Omit<ComponentProps<typeof CompanionPanel>, "shaking" | "origin"> & {
   presentation: BattlePresentationStore;
   inactive?: boolean;
 }) {
   const shaking = useStore(presentation, (s) => s.companionShaking);
+  const origin = useStore(presentation, (s) =>
+    s.summonOrigin?.companionId === props.companion.id ? s.summonOrigin : null,
+  );
   const cue = useStore(presentation, (s) =>
     !inactive && s.companionActionCue?.companionId === props.companion.id ? s.companionActionCue : null,
   );
   return (
     <CompanionActionMotion cue={cue}>
-      <CompanionPanel {...props} shaking={shaking} />
+      <CompanionPanel {...props} origin={origin} shaking={shaking} />
     </CompanionActionMotion>
   );
 }

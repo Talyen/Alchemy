@@ -13,7 +13,7 @@ import { defaultMeasureVisualCardRect, getCardRotation } from "./scene-geometry"
 import { Surface } from "../../../shared/ui/surface";
 import type { BattleSnapshot } from "@/lib/battle";
 import { getHandCardKey, getPlayableHandCardKeys } from "../playable-hand";
-import { CARD_FLIGHT_Z_INDEX, RESHUFFLE_MOTION } from "@/lib/game-constants";
+import { CARD_FLIGHT_Z_INDEX } from "@/lib/game-constants";
 
 type TransferRefs = Pick<BattleRefs, "handCardRefs" | "battleSceneRef">;
 
@@ -35,8 +35,6 @@ const CardTransferOverlay = memo(function CardTransferOverlay({
   const scaleY = useMotionValue(transfer.fromScale);
   const rotateY = useMotionValue(transfer.rotateY[0]);
   const rotate = useMotionValue(transfer.fromRotation);
-  // Reshuffled cards were not on screen before, so they wait for their art to paint.
-  const opacity = useMotionValue(transfer.kind === "reshuffle" ? 0.01 : 1);
   // Cascades depart right-to-left; insertion order would put each later
   // flight in front of the card that previously covered it in the hand.
   const zIndex = useMotionValue(CARD_FLIGHT_Z_INDEX + handIndex);
@@ -71,7 +69,6 @@ const CardTransferOverlay = memo(function CardTransferOverlay({
     scaleY.set(pose.scaleY);
     rotateY.set(pose.rotateY);
     rotate.set(pose.rotate);
-    if (transfer.kind === "reshuffle" && elapsed >= RESHUFFLE_MOTION.revealMs) opacity.set(1);
   });
   return (
     <motion.div
@@ -93,7 +90,6 @@ const CardTransferOverlay = memo(function CardTransferOverlay({
         rotateY,
         transformStyle: "preserve-3d",
         rotate,
-        opacity,
         transformPerspective: `calc(${CARD_TRANSFER_CONFIG.perspectivePx}px * var(--content-scale, 1))`,
         zIndex,
       }}
@@ -166,7 +162,7 @@ export function CardTransferLayer({
           key={transfer.id}
           transfer={transfer}
           refs={refs}
-          unplayable={transfer.kind !== "reshuffle" && !playableHandCardKeys.has(transfer.handCardKey)}
+          unplayable={!playableHandCardKeys.has(transfer.handCardKey)}
           handIndex={Math.max(
             0,
             playabilityState.hand.findIndex((card, index) => getHandCardKey(card, index) === transfer.handCardKey),

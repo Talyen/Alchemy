@@ -10,11 +10,9 @@ export const generatedSoundAssets = [
     "stereo-bleed.ogg",
     "stereo-bloodboil.ogg",
     "stereo-body.ogg",
-    "stereo-brew.ogg",
     "stereo-cleanse.ogg",
     "stereo-confirm.ogg",
     "stereo-consecration.ogg",
-    "stereo-corruption.ogg",
     "stereo-denied.ogg",
     "stereo-dice.ogg",
     "stereo-dodge.ogg",
@@ -30,10 +28,8 @@ export const generatedSoundAssets = [
     "stereo-library-owl.ogg",
     "stereo-mana.ogg",
     "stereo-map.ogg",
-    "stereo-mix.ogg",
     "stereo-off.ogg",
     "stereo-on.ogg",
-    "stereo-parry.ogg",
     "stereo-pick.ogg",
     "stereo-plate-mail.ogg",
     "stereo-poison.ogg",
@@ -93,7 +89,11 @@ export const generatedSoundAssets = [
     ],
   ]),
   ...assetGroup(
-    { folder: "Sounds/Game Sources/Projects/Alchemy/Sound Effects/approved", settings: {}, targetExtension: ".ogg" },
+    {
+      folder: "Sounds/Game Sources/Projects/Alchemy/Sound Effects/approved",
+      settings: {},
+      targetExtension: ".ogg",
+    },
     ["crystal-bulwark-soft-cast-4ab78de8-0-1600.wav"],
   ),
   ...assetGroup({ folder: "Sounds/Game Sources", settings: {}, targetExtension: ".ogg" }, [
@@ -116,7 +116,11 @@ export const generatedSoundAssets = [
     ["Projects/Alchemy/Sound Effects/combat/attacks/gut_kick_01.wav", "gut-kick.ogg"],
   ]),
   ...assetGroup(
-    { folder: "Sounds/Game Sources/Projects/Alchemy/Sound Effects/approved", settings: {}, targetExtension: ".ogg" },
+    {
+      folder: "Sounds/Game Sources/Projects/Alchemy/Sound Effects/approved",
+      settings: {},
+      targetExtension: ".ogg",
+    },
     [
       "harpsichord-chime-positive-f88163a6-0-1144.wav",
       "magic-ice-whoosh-ice-bloc-debris-01-2eb4176c-0-2352.wav",
@@ -134,9 +138,28 @@ export const generatedSoundAssets = [
     ],
   ),
   ...assetGroup(
-    { folder: "Sounds/Game Sources/Projects/Alchemy/Sound Effects/curated", settings: {}, targetExtension: ".ogg" },
+    {
+      folder: "Sounds/Game Sources/Projects/Alchemy/Sound Effects/curated",
+      settings: {},
+      targetExtension: ".ogg",
+    },
     ["coins-gather-quick.ogg", "swipe.ogg"],
   ),
+  // Layered from the owner's sound library. Kept as OGG so quiet cues are not normalized up.
+  ...assetGroup({ folder: "Sounds/Game Sources/Projects/Alchemy/Sound Effects/layered", settings: {} }, [
+    "block-break.ogg",
+    "block-hold.ogg",
+    "brew-burst.ogg",
+    "brew-gather.ogg",
+    "corruption-burst.ogg",
+    "corruption-gather.ogg",
+    "item-collect.ogg",
+    "level-up.ogg",
+    "loot-land.ogg",
+    "loot-tick.ogg",
+    "transmute-burst.ogg",
+    "transmute-gather.ogg",
+  ]),
 ];
 
 /** Committed sounds without raw sources that remain owned by the sound pipeline. */

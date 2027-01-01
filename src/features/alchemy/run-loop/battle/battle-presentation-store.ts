@@ -20,13 +20,20 @@ import { BOSS_HEALTH_MULTIPLIER, ELITE_HP_MULTIPLIER } from "@/lib/game-constant
 import { readBattle, readRunPhase } from "@/features/alchemy/shared/stores/session/run-reads";
 import { onClearBattlePresentation, onRunTeardown } from "@/features/alchemy/shared/stores/commands/run-lifecycle";
 import type { BattleSnapshot } from "@/lib/battle";
-import type { CardGhost, CardTransfer } from "../../shared/types";
+import type { CardGhost, CardRect, CardTransfer } from "../../shared/types";
 import {
   canonicalizeHiddenHandCardKeys,
   EMPTY_HIDDEN_HAND_KEYS,
   hiddenHandKeysEqual,
   type HiddenHandCardKeys,
 } from "./playable-hand";
+
+/** Where a summoned Companion's card left the hand, in viewport pixels, so the Companion starts from there. */
+export interface SummonOrigin {
+  companionId: string;
+  rect: CardRect;
+  rotation: number;
+}
 
 interface BattlePresentationStateWithActions extends CombatFeedbackState, CombatFeedbackActions {
   manaPresentation: ManaPresentation | null;
@@ -35,6 +42,8 @@ interface BattlePresentationStateWithActions extends CombatFeedbackState, Combat
   setOpeningDrawPending: (pending: boolean) => void;
   displayedBattle: BattleSnapshot | null;
   setDisplayedBattle: (state: BattleSnapshot | null) => void;
+  summonOrigin: SummonOrigin | null;
+  setSummonOrigin: (origin: SummonOrigin | null) => void;
   cardGhosts: CardGhost[];
   cardTransfers: CardTransfer[];
   hiddenHandCardKeys: HiddenHandCardKeys;
@@ -58,6 +67,7 @@ type BattlePresentationState = Pick<
   | "openingDrawPending"
   | "manaPresentation"
   | "displayedBattle"
+  | "summonOrigin"
   | "cardGhosts"
   | "cardTransfers"
   | "hiddenHandCardKeys"
@@ -70,6 +80,7 @@ function createInitialState(): BattlePresentationState & CombatFeedbackState {
     openingDrawPending: false,
     manaPresentation: null,
     displayedBattle: null,
+    summonOrigin: null,
     cardGhosts: [],
     cardTransfers: [],
     hiddenHandCardKeys: EMPTY_HIDDEN_HAND_KEYS,
@@ -176,6 +187,8 @@ export function createBattlePresentationStore(gameSession: GameSession): BattleP
           displayedBattle: displayedBattle === null ? null : copyForPublication(battleSnapshot(displayedBattle)),
         }),
 
+      setSummonOrigin: (summonOrigin) => set({ summonOrigin }),
+
       spawnCardGhost: (ghost) => {
         const id = `ghost-${++ghostIdCounter}`;
         // Departing cards finish independently; cap overlapping ghosts so rapid
@@ -225,7 +238,10 @@ export function createBattlePresentationStore(gameSession: GameSession): BattleP
     // Disposal must be able to reset private state after public actions have
     // been revoked. Capture that cleanup before binding the outward methods.
     reset = actions.resetPresentation;
-    return Object.freeze({ ...deepFreeze(createInitialState()), ...bindSessionCapabilities(gameSession, actions) });
+    return Object.freeze({
+      ...deepFreeze(createInitialState()),
+      ...bindSessionCapabilities(gameSession, actions),
+    });
   });
 
   type State = BattlePresentationPort;

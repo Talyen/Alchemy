@@ -83,7 +83,13 @@ export function FlankingPagination({
 }: PaginationProps & { children: ReactNode }) {
   useGameTranslation();
   const showControls = totalPages > 1;
-  const arrowProps = { page, totalPages, onPageChange, hidden: !showControls, className: "h-11 w-11" };
+  const arrowProps = {
+    page,
+    totalPages,
+    onPageChange,
+    hidden: !showControls,
+    className: "h-11 w-11",
+  };
 
   return (
     <div className={cn("flex w-full items-center justify-center gap-3", className)}>
@@ -110,7 +116,6 @@ export function HamburgerTrigger({
     <ChromeIconButton
       className={cn(className)}
       active={active}
-      data-game-menu
       onClick={(e) => onClick(e.currentTarget.getBoundingClientRect())}
       aria-label={label}
     >

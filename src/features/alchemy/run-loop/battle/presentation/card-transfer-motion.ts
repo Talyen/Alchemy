@@ -7,7 +7,7 @@ const tossEase = cubicBezier(0.4, 0.1, 0.3, 1);
 
 export function getCardTransferPose(transfer: CardTransfer, time: number) {
   const t = Math.min(1, Math.max(0, time));
-  const progress = transfer.kind !== "draw" ? tossEase(t) : 1 - (1 - t) ** 3;
+  const progress = transfer.kind === "discard" ? tossEase(t) : 1 - (1 - t) ** 3;
   // The squared sine joins the direct path with zero added vertical velocity
   // at both ends, avoiding a sudden lift or last-moment change of direction.
   const arcEnvelope = t === 0 || t === 1 ? 0 : Math.sin(Math.PI * progress) ** 2;

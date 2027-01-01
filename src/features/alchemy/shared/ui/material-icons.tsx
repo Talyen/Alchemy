@@ -1,7 +1,7 @@
 import { useGameTranslation } from "@/components/use-game-translation";
 
 import { cn, formatLargeAmount } from "@/lib/utils";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { LOOT_COUNT_IN } from "@/lib/game-constants";
 import { useRollingNumber } from "./use-rolling-number";
 import { materialLabels, type MaterialId } from "@/lib/homestead/types";
@@ -107,7 +107,7 @@ export function ResourcePill({
   showsIncreasePrefix = false,
   fillsAvailableWidth = true,
   size = "md",
-  countInDelayMs,
+  countInDelayMs: requestedDelayMs,
   className,
 }: {
   resource: HomesteadResource;
@@ -120,6 +120,8 @@ export function ResourcePill({
   className?: string | undefined;
 }) {
   const i18n = useGameTranslation();
+  // Fixed for the life of the pill: switching markup after the count would rebuild the icon and blink it.
+  const [countInDelayMs] = useState(requestedDelayMs);
   const countsIn = countInDelayMs !== undefined;
   const shownAmount = useRollingNumber(amount, countsIn ? countInDelayMs + LOOT_COUNT_IN.dropMs : undefined);
   const landed = countsIn && shownAmount === amount;

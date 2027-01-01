@@ -16,10 +16,14 @@ import { animateCardActivation } from "./card-transfer-animations";
 import { getCardRect, getHoverId } from "../../shared/utils";
 import { createCardSoundPlayer, presentCombatTexts } from "./controller-utils";
 import { PLAYABLE_HAND_OPTIONS, getHandCardKey } from "./playable-hand";
-import { runBattleDraw, type DrawPiles } from "./draw-sequence";
+import { runBattleDraw } from "./draw-sequence";
 import { type createBattleSession } from "./battle-session";
 import type { createBattleTransferDeps } from "./battle-transfers";
 import type { AutoplayCardControl, BattleControllerContext } from "./battle-context";
+
+function getHandTilt(index: number, handLength: number): number {
+  return (index - (handLength - 1) / 2) * CARD_ACTIVATION_ROTATION_DEGREES;
+}
 
 export function createBattleCardPlay(
   ctx: BattleControllerContext,
@@ -50,7 +54,6 @@ export function createBattleCardPlay(
     sessionNum: number,
     errorContext: string,
     drawnCardUids: readonly number[],
-    previousPiles?: DrawPiles,
   ) {
     if (!ctx.playback.isCurrent(sessionNum)) return;
     if (!ctx.playback.finishing && !ctx.playback.beginAction(sessionNum)) return;
@@ -63,7 +66,6 @@ export function createBattleCardPlay(
       deps: transferDeps.getDrawSequenceDeps(sessionNum),
       errorContext: `handle ${errorContext} draw sequence`,
       drawnCardUids,
-      ...(previousPiles && { previousPiles }),
       onSettled: () => {
         void getPresentation()
           .waitForCompanionActions()
@@ -95,12 +97,10 @@ export function createBattleCardPlay(
     handLength: number,
     target: "player" | "enemy",
   ) {
-    keepFlightPicture(card.art, ctx.handCardRefs.current[getHandCardKey(card, index)]);
-    const centerOffset = index - (handLength - 1) / 2;
     animateCardActivation(
       card,
       sourceRect,
-      centerOffset * CARD_ACTIVATION_ROTATION_DEGREES,
+      getHandTilt(index, handLength),
       ctx.playerPanelRef,
       ctx.enemyPanelRef,
       ctx.battleSceneRef,
@@ -185,7 +185,15 @@ export function createBattleCardPlay(
     } else {
       getPresentation().telegraphCast("player");
     }
-    animatePlayedCard(card, index, sourceRect, currentState.hand.length, animationTarget);
+    const companionId = played.state.activeCompanion?.id;
+    const summons =
+      companionId !== undefined && companionId !== currentState.activeCompanion?.id && !shouldReduceMotion();
+    // A summoned Companion is the played card itself, so it takes the place of the usual fading copy.
+    getPresentation().setSummonOrigin(
+      summons ? { companionId, rect: sourceRect, rotation: getHandTilt(index, currentState.hand.length) } : null,
+    );
+    keepFlightPicture(card.art, ctx.handCardRefs.current[getHandCardKey(card, index)]);
+    if (!summons) animatePlayedCard(card, index, sourceRect, currentState.hand.length, animationTarget);
     const focalSound = playCardResultSound(
       sessionNum,
       currentState.turn,
@@ -206,7 +214,6 @@ export function createBattleCardPlay(
       sessionNum,
       "play card",
       played.drawnCardUids ?? [],
-      currentState,
     );
     return true;
   }

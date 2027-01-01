@@ -1,10 +1,11 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import {
   captureCardPicture,
   captureCardPictures,
   pictureColor,
   playBrew,
+  warmCeremony,
   type CardPicture,
 } from "@/lib/animation/card-ceremony";
 import { shouldReduceMotion } from "@/lib/animation/animation-prefs";
@@ -13,7 +14,7 @@ import type { BrewOperation } from "@/lib/alchemist/brewing";
 import type { BattleCard } from "@/lib/game-data";
 
 export interface BrewTakeoff {
-  sources: CardPicture[];
+  sources: readonly [CardPicture] | readonly [CardPicture, CardPicture];
   others: CardPicture[];
   colors: string[];
 }
@@ -23,11 +24,13 @@ export function captureBrew(operation: BrewOperation): BrewTakeoff | null {
   const panel = document.querySelector("[data-potion-preparation]");
   if (!panel || shouldReduceMotion() || operation.kind === "strengthen") return null;
   const all = captureCardPictures(panel);
-  const sources =
+  const pictures =
     operation.kind === "combine"
       ? Array.from(panel.querySelectorAll("[data-preparation-slot]")).flatMap((slot) => captureCardPicture(slot) ?? [])
       : all.slice(operation.offerIndex, operation.offerIndex + 1);
-  if (sources.length !== (operation.kind === "combine" ? 2 : 1)) return null;
+  const [first, second] = pictures;
+  if (!first || (operation.kind === "combine" && !second)) return null;
+  const sources = second ? ([first, second] as const) : ([first] as const);
   return {
     sources,
     others: all.filter((picture) => !sources.some((source) => source.image === picture.image)),
@@ -39,6 +42,7 @@ export function captureBrew(operation: BrewOperation): BrewTakeoff | null {
 export function useBrewReveal(takeoff: BrewTakeoff | null, result: BattleCard | null) {
   const ref = useRef<HTMLDivElement>(null);
   const [finished, setFinished] = useState<BrewTakeoff | null>(null);
+  useEffect(() => warmCeremony("brew"), []);
   const revealing = takeoff !== null && result !== null && finished !== takeoff;
   useLayoutEffect(() => {
     if (!revealing || !takeoff || !result) return;
@@ -52,7 +56,7 @@ export function useBrewReveal(takeoff: BrewTakeoff | null, result: BattleCard | 
       others: takeoff.others,
       result: picture,
       colors: takeoff.colors,
-      onBurst: () => playUISound("bond", { volume: 0.7, rate: 1.2 }),
+      onBurst: () => playUISound("brewBurst"),
       onDone: () => setFinished(takeoff),
     });
   }, [revealing, takeoff, result]);

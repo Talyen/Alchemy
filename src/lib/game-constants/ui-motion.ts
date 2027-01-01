@@ -97,34 +97,49 @@ export const COUNT_ROLL_MS = 420;
 export const LOOT_COUNT_IN = { startMs: 240, staggerMs: 150, dropMs: 180, settleMs: 700 } as const;
 /** A removed card burns from the bottom edge up; the screen holds so nothing arrives beneath the flames. */
 export const CARD_BURN_MOTION = { durationMs: 620, holdMs: 420, sparkCount: 34 } as const;
-/** Reveals for a card that has just changed. Any press skips to the end. */
+/** Reveals for a card that has just changed. Any press skips to the end. Each burst meets the end of its gathering sound. */
 export const CARD_CEREMONY = {
   stageScale: 1.22,
-  sparkCount: 54,
-  corruption: { centerMs: 220, burstMs: 740, splitMs: 1000, endMs: 1290 },
-  transmutation: { centerMs: 230, waveEndMs: 800, endMs: 1150 },
-  brew: { swirlMs: 260, burstMs: 800, endMs: 1200 },
+  corruption: { centerMs: 240, burstMs: 1000, splitMs: 1400, endMs: 1900 },
+  transmutation: { centerMs: 240, burstMs: 950, endMs: 1500 },
+  brew: { gatherMs: 280, burstMs: 960, endMs: 1560 },
 } as const;
-/** A shield answers each blocked hit, growing with the damage stopped, and breaks when Block runs out. */
-export const SHIELD_IMPACT = { durationMs: 460, breakMs: 680, matchMs: 150, fullRatio: 0.4 } as const;
-/** A summoned Companion drops into its corner once its played card clears, and hits the ground. */
-export const COMPANION_LANDING = { delayMs: 320, contactMs: 530, endMs: 1420 } as const;
-/** Discards riffle back into the Draw Pile. */
-export const RESHUFFLE_MOTION = { maxCards: 8, revealMs: 60, staggerMs: 34, flightMs: 300, leadMs: 240 } as const;
-/** Gear and Trinkets land in the game menu. Rarer Gear lands harder. */
-export const ITEM_LANDING = {
-  burstMs: 440,
-  pulseMs: 340,
-  /** Keeps the reward screen up until the landing has been seen. */
-  holdMs: 720,
+/** A shield answers each blocked hit, and breaks when Block runs out. */
+export const SHIELD_IMPACT = {
+  durationMs: 540,
+  breakMs: 760,
+  matchMs: 150,
+  fullRatio: 0.4,
+  height: 0.6,
+  canvasRatio: 1.9,
+} as const;
+/** A summoned Companion's card flies out of the hand, hangs over its corner for a beat, then drops. */
+export const COMPANION_LANDING = {
+  flightMs: 360,
+  contactMs: 520,
+  endMs: 1400,
+  hoverPx: 74,
+  hoverScale: 1.2,
+} as const;
+/** Claimed Gear and Trinkets hop where they stand. Rarer Gear hops higher and brighter. */
+export const ITEM_HOP = {
+  durationMs: 620,
+  /** Keeps the reward screen up until the hop has been seen. */
+  holdMs: 640,
   rarity: {
-    basic: { rings: 1, sparks: 8, reach: 34, pulse: 1.35 },
-    astral: { rings: 1, sparks: 18, reach: 58, pulse: 1.6 },
-    unique: { rings: 2, sparks: 30, reach: 84, pulse: 1.85 },
+    basic: { rise: 0.15, glow: 14, bright: 1.25 },
+    astral: { rise: 0.19, glow: 24, bright: 1.4 },
+    unique: { rise: 0.24, glow: 34, bright: 1.6 },
   },
 } as const;
-/** Soft ticks climb while earned amounts count up, holding at the last step. */
-export const COUNT_TICK = { volume: 0.45, rateStep: 0.045, maxRate: 1.55, gapMs: 62, restMs: 500 } as const;
+/** Coins ring out while earned amounts count up, climbing to a ceiling. */
+export const COUNT_TICK = {
+  volume: 0.6,
+  rateStep: 0.03,
+  maxRate: 1.35,
+  gapMs: 62,
+  restMs: 500,
+} as const;
 /** Drafted cards fan out from their stack. */
 export const DRAFT_FAN_MOTION = { startMs: 300, durationMs: 420, staggerMs: 55 } as const;
 /** The hero crosses to the chosen Labyrinth room before the map fades. Mirrors `.labyrinth-hero-travel`. */
@@ -136,7 +151,6 @@ export const TALENT_XP_REPLAY = {
   perLevelMs: 260,
   maxMs: 1600,
   staggerMs: 70,
-  ticksPerLevel: 12,
 } as const;
 export const CARD_ACTIVATION_ROTATION_DEGREES = 4.2;
 
