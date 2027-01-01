@@ -608,7 +608,7 @@ Transmute commits the exact saved preview once. Cards keep their identity and ar
 
 A card action can release one reaction across all its hits, nested effects and full-card repeats. Either copy can release it. Direct attacks from played cards, eligible automatic plays and Companions can trigger attack finishers. Secondary damage repeats, retaliation, delayed pulses and extra ticks cannot initiate an attack finisher. Toxic Shock can trigger on a successful new Stun from any source.
 
-**Setup** counts only the enemy's current stacks. Frostfire needs Burn, and Toxic Shock needs Poison, equal to 5% of the enemy's maximum Health; Venomflash needs Poison equal to 8% (rounded, minimum 1). Elites and bosses are judged by the Health they would have as ordinary enemies, so the requirement does not grow with their extra Health. Shatter and Rupture need only the control. Consecration needs any Bleed.
+**Setup** counts only the enemy's current stacks. Frostfire needs Burn, and Toxic Shock needs Poison, equal to 5% of the enemy's maximum Health; Venomflash needs Poison, and Bloodboil needs Burn, equal to 8% (rounded, minimum 1). Elites and bosses are judged by the Health they would have as ordinary enemies, so the requirement does not grow with their extra Health. Shatter and Rupture need only the control. Consecration needs any Bleed.
 
 **Control bonuses** equal one eighth of the enemy's maximum Health (rounded, minimum 1), including the extra Health of elites and bosses. Freeze prepares separate bonuses for Shatter and Frostfire. Stun prepares Rupture and supplies Toxic Shock's bonus. Extending control does not refresh a spent bonus. Unused bonuses expire when control ends. Finishers preserve control duration.
 
@@ -620,6 +620,7 @@ A card action can release one reaction across all its hits, nested effects and f
 | Toxic Shock  | A new Stun lands on an enemy with enough Poison.                                   | Detonate Poison, deal the control bonus as Poison damage and halve every hit of the enemy's next attack. Utility actions and skipped turns preserve the penalty.                                                                    |
 | Consecration | A Holy attack deals Health damage to an enemy that was already Bleeding.           | Detonate Bleed and gain Block equal to the Health the Holy hit removed, with normal Block rewards.                                                                                                                                  |
 | Venomflash   | A Burn attack deals Health damage to an enemy with enough Poison.                  | Detonate Poison and Burn together, assigning Health loss to Poison first. Deal 25% of the enemy Health lost to scheduled Poison ticks as Burn damage (minimum 1) and Purge one enemy benefit with normal Purge rewards.             |
+| Bloodboil    | A Bleed attack deals Health damage to an enemy with enough Burn.                   | Detonate Burn and restore hero Health equal to the enemy's Bleed, including the Bleed just applied. Bleed stays. The heal uses the Bleed shown, without fight pacing. Rupture takes priority when both are ready.                   |
 
 Venomflash's tick total carries across phases and gaps in Poison. Scheduled ticks on skipped enemy turns count. Haste, extra ticks and detonations do not. Any reaction that detonates Poison clears it.
 

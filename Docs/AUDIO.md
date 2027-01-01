@@ -152,7 +152,7 @@ resolved outcome. Companion turns use their actual damage/healing/status results
 summoning cards retain their arrival cues.
 
 Venomflash keeps the triggering action's ordinary sound selection. Shatter,
-Frostfire, Rupture, Toxic Shock and Consecration have dedicated mixes. A committed reaction
+Frostfire, Rupture, Toxic Shock, Consecration and Bloodboil have dedicated mixes. A committed reaction
 notice selects it by reaction ID, even when the action also triggers a control
 effect. Preparation, localized labels and secondary damage alone never trigger it.
 
@@ -194,7 +194,7 @@ and hardware mix acceptance still requires listening.
 
 ## Selected stereo effects
 
-The 104 shipped effects include 55 original recordings and 49 stereo mixes.
+The 105 shipped effects include 55 original recordings and 50 stereo mixes.
 Multiple actions can share one recording.
 
 - The 48 kHz stereo OGG masters in `assets/sources/Sounds/Game Sources/Projects/Alchemy/Sound Effects/Stereo` preserve the reviewed balance. The optimizer copies them and produces MP3 fallbacks. Review volume matching is for audition only.

@@ -139,12 +139,17 @@ describe("getEnemyStatusChips", () => {
     const state = makeProductionBattleState();
     state.enemyMaxHealth = 60;
     state.enemyStatuses.poison = 1;
+    state.enemyStatuses.burn = 1;
     state.enemyCC = { ...state.enemyCC, freezeSkipTurns: 1, stunSkipTurns: 1 };
     state.reactions = { ...state.reactions, shatterDamage: 8, ruptureDamage: 0 };
     const chips = getEnemyStatusChips(state);
     expect(chips.find((chip) => chip.id === "poison")?.reactions).toEqual([
       { id: "toxicShock", bonus: 8, setup: 3 },
       { id: "venomflash", bonus: 8, setup: 5 },
+    ]);
+    expect(chips.find((chip) => chip.id === "burn")?.reactions).toEqual([
+      { id: "frostfire", bonus: 8, setup: 3 },
+      { id: "bloodboil", bonus: 8, setup: 5 },
     ]);
     expect(chips.find((chip) => chip.id === "frozen")?.reactions).toMatchObject([{ id: "shatter", bonus: 8 }]);
     expect(chips.find((chip) => chip.id === "stunned")?.reactions).toBeUndefined();

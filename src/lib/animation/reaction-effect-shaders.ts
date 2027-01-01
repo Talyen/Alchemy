@@ -243,6 +243,37 @@ void main() {
   outColor = vec4(light + fire(burning * 0.85), max(dim, 0.4 * burning) * inside);
 }`;
 
+/** Blood fills the portrait, comes to the boil and goes over the top in flame. */
+const BLOODBOIL = `
+void main() {
+  vec2 p = scenePoint();
+  float t = uTime, inside = smoothstep(1.0, -1.0, frameDistance(p));
+  float gone = smoothstep(0.34, 0.7, t), heat = smoothstep(0.07, 0.24, t) * (1.0 - gone);
+  float level = mix(-uHalf.y - 30.0, uHalf.y * 0.34, easeOut(t / 0.22)) - gone * 150.0;
+  float surface = level + (noise(vec2(p.x / 46.0 + 3.0, t * 7.0)) - 0.5) * (22.0 + 46.0 * heat) + (noise(vec2(p.x / 17.0, t * 13.0)) - 0.5) * 20.0 * heat;
+  float deep = surface - p.y, pool = smoothstep(-1.5, 1.5, deep) * inside * (1.0 - smoothstep(0.42, 0.74, t));
+  vec2 warp = vec2(fbm(p / 40.0 + vec2(0.0, -t * 5.0)), fbm(p / 40.0 + vec2(7.0, -t * 5.0))) - 0.5;
+  float roll = fbm(p / vec2(62.0, 48.0) + warp * 2.2 + vec2(0.0, -t * 3.4)), height = (p.y + uHalf.y) / (2.0 * uHalf.y);
+  float seam = smoothstep(0.045, 0.0, abs(roll - 0.5)) * smoothstep(0.62, 0.05, height);
+  vec3 light = (vec3(0.85, 0.015, 0.025) * (0.08 + 0.7 * roll * roll) + fire(heat * (0.5 * seam + 0.62 * smoothstep(0.34, 0.0, height + (roll - 0.5) * 0.5))) * 0.75) * pool;
+  light += mix(BLOOD * 1.3, EMBER, heat) * exp(-abs(deep) / 3.2) * inside * (1.0 - gone);
+  for (int i = 0; i < 12; i++) {
+    float n = float(i), age = (t - 0.04 - hash1(n + 20.0) * 0.11) / (0.13 + 0.08 * hash1(n + 2.0)), turn = floor(age), f = fract(age);
+    if (age < 0.0 || t > 0.48) continue;
+    float size = (11.0 + 21.0 * hash1(n * 3.0 + turn)) * sqrt(f);
+    vec2 center = vec2((hash1(n * 7.0 + turn * 3.1) - 0.5) * 1.82 * uHalf.x, mix(level - 90.0 * hash1(n + turn * 5.0), level + 5.0, min(f * 1.3, 1.0)));
+    vec2 q = (p - center) / size;
+    float l = length(q);
+    if (l < 1.0) light += (mix(BLOOD, EMBER, heat) * 1.3 * pow(l, 5.0) + vec3(1.0, 0.75, 0.6) * smoothstep(0.28, 0.0, length(q - vec2(-0.35, 0.4))) * 0.8) * inside * (1.0 - smoothstep(0.86, 1.0, f)) * (1.0 - gone);
+  }
+  float y = p.y - surface, side = smoothstep(uHalf.x + 26.0, uHalf.x - 30.0, abs(p.x) + (noise(vec2(p.y / 30.0 - t * 6.0, 4.0)) - 0.5) * 50.0);
+  float tall = (120.0 + 190.0 * noise(vec2(p.x / 55.0, t * 4.0))) * window(t, 0.14, 0.24, 0.3, 0.66);
+  float body = side * smoothstep(-6.0, 10.0, y) * (1.0 - smoothstep(0.2, 1.0, y / max(tall, 1.0)));
+  float flame = smoothstep(0.4, 0.95, flames(vec2(p.x * 1.2, p.y * 0.7), t * 1.1) * 0.85 + body * 0.42) * body;
+  light += mix(BLOOD * 1.7, vec3(1.25, 0.4, 0.07), smoothstep(0.45, 1.0, flame)) * flame * 1.15;
+  outColor = vec4(light, max(0.94 * pool, 0.4 * flame * inside));
+}`;
+
 export interface ReactionEffectShader {
   fragment: string;
   seconds: number;
@@ -254,6 +285,7 @@ export const REACTION_EFFECT_SHADERS: Record<ReactionId, ReactionEffectShader> =
   frostfire: { fragment: COMMON + FIRE + FROSTFIRE, seconds: 0.85 },
   consecration: { fragment: COMMON + CONSECRATION, seconds: 0.9 },
   venomflash: { fragment: COMMON + FIRE + VENOMFLASH, seconds: 0.88 },
+  bloodboil: { fragment: COMMON + FIRE + BLOODBOIL, seconds: 0.78 },
   toxicShock: { fragment: COMMON + TOXIC_SHOCK, seconds: 0.7 },
 };
 

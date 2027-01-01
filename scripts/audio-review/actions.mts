@@ -280,6 +280,7 @@ export const actions = [
   battleOutcome("rupture", "Rupture triggers", "bleed-tick-soft-impact"),
   battleOutcome("toxicShock", "Toxic Shock triggers", "poison"),
   battleOutcome("consecration", "Consecration triggers", "holy"),
+  battleOutcome("bloodboil", "Bloodboil triggers", "bleed-tick-soft-impact"),
   battleStatus("mana-change", "Mana restoration or loss", "mana", {
     current: "battleEventSounds.manaChange",
     note: "Standalone feedback only; suppressed when the source has a focal cue.",

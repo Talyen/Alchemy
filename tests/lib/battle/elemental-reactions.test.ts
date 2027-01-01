@@ -160,6 +160,42 @@ describe("reaction finishers", () => {
     expectBattleState(result, { enemyStatuses: { poison: 0, burn: 0, thorns: 0 } });
   });
 
+  it("Bloodboil detonates Burn, keeps Bleed and heals the hero for the Bleed on the enemy", () => {
+    const start = base({ ...playerHealth(100, 200), enemyStatuses: { burn: 16, bleed: 10 } });
+    const burn = projectEnemyDotDamage(start, "burn", "remaining-ticks");
+    const texts: CombatTextEvent[] = [];
+    const result = hit(start, "bleed", texts);
+    expect(reactions(texts)).toEqual(["bloodboil"]);
+    expectBattleState(result, {
+      enemyHealth: 200 - 4 - burn,
+      playerHealth: 114,
+      enemyStatuses: { burn: 0, bleed: 14 },
+    });
+    expect(scoreAvailableReactions(makeEffectCard(cardEffect.damage("bleed", 4)), start)).toBe(burn + 14);
+  });
+
+  it("Bloodboil needs Burn worth 8% Health and a wounding Bleed hit, and yields to Rupture", () => {
+    expect(reactionsAfter(base({ enemyStatuses: { burn: 15 } }), "bleed")).toEqual([]);
+    expect(reactionsAfter(base({ enemyStatuses: { burn: 16 } }), "bleed")).toEqual(["bloodboil"]);
+    expect(reactionsAfter(base({ enemyStatuses: { burn: 16 }, enemyMitigation: { block: 50 } }), "bleed")).toEqual([]);
+    const stunned = base({
+      enemyStatuses: { burn: 16 },
+      enemyCC: { stunSkipTurns: 1 },
+      reactions: { ruptureDamage: 10 },
+    });
+    expect(reactionsAfter(stunned, "bleed")).toEqual(["rupture"]);
+  });
+
+  it("Bloodboil heals the exact Bleed shown even when fight pacing scales other healing", () => {
+    const start = base({
+      ...playerHealth(100, 200),
+      appliesFightPacing: true,
+      enemyStatuses: { burn: 16, bleed: 10 },
+    });
+    const result = hit(start, "bleed");
+    expect(result.playerHealth - 100).toBe(result.enemyStatuses.bleed);
+  });
+
   it("limits a multi-hit card to one reaction and leaves unused ingredients available", () => {
     const start = base({
       enemyStatuses: { poison: 24, bleed: 24 },

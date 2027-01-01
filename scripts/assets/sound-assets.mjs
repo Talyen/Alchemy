@@ -8,6 +8,7 @@ export const generatedSoundAssets = [
     "stereo-armor.ogg",
     "stereo-avatar.ogg",
     "stereo-bleed.ogg",
+    "stereo-bloodboil.ogg",
     "stereo-body.ogg",
     "stereo-brew.ogg",
     "stereo-cleanse.ogg",

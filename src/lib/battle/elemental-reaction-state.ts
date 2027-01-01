@@ -6,6 +6,7 @@ import {
   ELITE_HP_MULTIPLIER,
   REACTION_CONFIG,
 } from "../game-constants";
+import type { ReactionId } from "./reaction-definitions";
 import type { BattleSnapshot, BattleState } from "./types";
 
 /** Readiness and earned damage, independent of turn flags. */
@@ -46,17 +47,20 @@ export function getControlReactionBonus(state: BattleSnapshot): number {
   );
 }
 
+type SetupReactionId = keyof typeof REACTION_CONFIG.setupHealthFraction;
+
+export function hasReactionSetup(id: ReactionId): id is SetupReactionId {
+  return id in REACTION_CONFIG.setupHealthFraction;
+}
+
 /** Stacks of the ingredient status this enemy needs before the reaction can trigger. */
-export function getReactionSetupStacks(
-  state: BattleSnapshot,
-  id: keyof typeof REACTION_CONFIG.setupHealthFraction,
-): number {
+export function getReactionSetupStacks(state: BattleSnapshot, id: SetupReactionId): number {
   const { enemyType } = state.currentEnemy;
   const toughness = enemyType === "boss" ? BOSS_HEALTH_MULTIPLIER : enemyType === "elite" ? ELITE_HP_MULTIPLIER : 1;
   return Math.max(1, Math.round((state.enemyMaxHealth / toughness) * REACTION_CONFIG.setupHealthFraction[id]));
 }
 
-const SETUP_STATUS = { frostfire: "burn", toxicShock: "poison", venomflash: "poison" } as const;
+const SETUP_STATUS = { frostfire: "burn", toxicShock: "poison", venomflash: "poison", bloodboil: "burn" } as const;
 
 export function isReactionPrepared(state: BattleSnapshot, id: keyof typeof SETUP_STATUS): boolean {
   return state.enemyStatuses[SETUP_STATUS[id]] >= getReactionSetupStacks(state, id);
