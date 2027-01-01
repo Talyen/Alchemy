@@ -152,7 +152,7 @@ test.describe("Draw/discard animation invariants (1920×1080)", slow, () => {
       await expect(icon).toHaveAttribute("aria-disabled", "false");
     });
 
-    await test.step("discard flips sequentially onto its pile and the next deal stays colored", async () => {
+    await test.step("overlapping discards flip onto their pile and the next deal stays colored", async () => {
       const before = await page.evaluate(() => performance.getEntriesByName("alchemy:battle:draw-end", "mark").length);
       await page.evaluate(() => ((window as unknown as TransferWindow).transferReview.phase = "turn"));
       await battle.endTurn();
@@ -171,7 +171,7 @@ test.describe("Draw/discard animation invariants (1920×1080)", slow, () => {
       expect(review.discardColored).toBe(true);
       expect(review.grayscale).toEqual([]);
       const discard = review.discard!;
-      expect(discard.maximumFlights).toBe(1);
+      expect(discard.maximumFlights).toBeGreaterThan(1);
       expect(discard.backs).toBe(true);
       expect(discard.flips.some((angle) => angle > 0 && angle < 180)).toBe(true);
       expect(discard.flips.at(-1)).toBeCloseTo(180, 0);

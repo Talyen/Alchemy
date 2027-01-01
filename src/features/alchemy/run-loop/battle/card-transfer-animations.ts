@@ -84,16 +84,11 @@ export interface CardTransferAnimationDeps {
   measureHandCardRotation: (cardKey: string) => number | null;
   runCardTransfer: CardTransferRunner;
   playTransferSound: () => void;
+  /** False when the playback that asked for it has ended. */
+  waitForNextCard: (ms: number) => Promise<boolean>;
   setHiddenHandCardKeys: (update: (current: HiddenHandCardKeys) => Iterable<string>) => void;
   setTransferInProgress: (active: boolean) => void;
   stableHandCardDeps: StableHandCardRectDeps;
-}
-
-function transferDuration(kind: "draw" | "discard", count: number) {
-  const speeds = CARD_TRANSFER_CONFIG.batchSpeedMultipliers;
-  const speed =
-    count <= speeds.smallMaxCardCount ? speeds.small : count <= speeds.mediumCardCount ? speeds.medium : speeds.large;
-  return (kind === "draw" ? CARD_TRANSFER_CONFIG.drawDurationSec : CARD_TRANSFER_CONFIG.discardDurationSec) / speed;
 }
 
 export async function animateDiscardedHand(cards: BattleCard[], session: number, deps: CardTransferAnimationDeps) {
@@ -101,17 +96,19 @@ export async function animateDiscardedHand(cards: BattleCard[], session: number,
   const pile = deps.measureDiscardPile();
   if (!pile || pile.width <= 0 || pile.height <= 0) return;
   deps.setTransferInProgress(true);
+  const flights: Array<Promise<void>> = [];
   for (let index = cards.length - 1; index >= 0; index--) {
     if (!deps.isSessionActive(session)) return;
     const card = cards[index]!;
     const cardKey = getHandCardKey(card, index);
     const source = deps.measureHandCard(cardKey);
     if (!source || source.width <= 0 || source.height <= 0) continue;
+    if (flights.length > 0 && !(await deps.waitForNextCard(CARD_TRANSFER_CONFIG.discardStaggerMs))) return;
     const rotation =
       deps.measureHandCardRotation(cardKey) ?? (index - (cards.length - 1) / 2) * HAND_FAN_ROTATION_DEGREES;
     deps.setHiddenHandCardKeys((current) => (current.includes(cardKey) ? current : [...current, cardKey]));
     deps.playTransferSound();
-    await deps.runCardTransfer({
+    const flight = deps.runCardTransfer({
       kind: "discard",
       card,
       handCardKey: cardKey,
@@ -123,9 +120,11 @@ export async function animateDiscardedHand(cards: BattleCard[], session: number,
       fromRotation: rotation,
       toRotation: 0,
       rotateY: [0, 180],
-      duration: transferDuration("discard", cards.length),
+      duration: CARD_TRANSFER_CONFIG.discardDurationSec,
     });
+    flights.push(flight);
   }
+  await Promise.all(flights);
 }
 
 export async function animateDrawnHand(
@@ -136,6 +135,7 @@ export async function animateDrawnHand(
 ) {
   if (!cards.length || shouldReduceMotion() || !deps.isSessionActive(session)) return;
   const pile = deps.measureDrawPile();
+  const flights: Array<Promise<void>> = [];
   for (const card of cards) {
     if (!deps.isSessionActive(session)) return;
     const identityIndex = allHandCards.indexOf(card);
@@ -151,6 +151,7 @@ export async function animateDrawnHand(
     }
     const fallback = centeredRectForSize(pile, pile.width, pile.height);
     const target = await waitForStableHandCardRect(cardKey, fallback, deps.stableHandCardDeps);
+    if (flights.length > 0 && !(await deps.waitForNextCard(CARD_TRANSFER_CONFIG.drawStaggerMs))) return;
     if (!deps.isSessionActive(session)) return;
     if (target === fallback || target.width <= 0 || target.height <= 0) {
       reveal();
@@ -160,7 +161,7 @@ export async function animateDrawnHand(
       deps.measureHandCardRotation(cardKey) ??
       (Math.max(0, index) - (allHandCards.length - 1) / 2) * HAND_FAN_ROTATION_DEGREES;
     deps.playTransferSound();
-    await deps.runCardTransfer(
+    const flight = deps.runCardTransfer(
       {
         kind: "draw",
         card,
@@ -172,11 +173,13 @@ export async function animateDrawnHand(
         fromRotation: 0,
         toRotation: rotation,
         rotateY: [180, 0],
-        duration: transferDuration("draw", cards.length),
+        duration: CARD_TRANSFER_CONFIG.drawDurationSec,
       },
       reveal,
     );
+    flights.push(flight);
   }
+  await Promise.all(flights);
 }
 
 export function animateCardActivation(

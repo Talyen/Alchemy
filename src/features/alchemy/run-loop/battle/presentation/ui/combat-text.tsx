@@ -59,6 +59,7 @@ const animations = {
 const accentAnimations = {
   big: animationFor("impact", COMBAT_TEXT_LIFETIME_MS, "big"),
   crushing: animationFor("impact", COMBAT_TEXT_LIFETIME_MS, "crushing"),
+  record: animationFor("impact", COMBAT_TEXT_LIFETIME_MS, "record"),
   lethal: animationFor("impact", COMBAT_TEXT_LIFETIME_MS, "lethal"),
   reaction: animationFor("announcement", REACTION_TEXT_LIFETIME_MS, "reaction"),
 };

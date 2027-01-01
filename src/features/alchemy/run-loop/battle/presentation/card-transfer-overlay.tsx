@@ -1,5 +1,5 @@
 import { cardBack, discardPile as pileDiscardArt } from "@/lib/game-data";
-import { DISCARD_PILE_TOP_CARD_BOUNDS } from "@/lib/game-constants";
+import { CARD_TRANSFER_CONFIG, DISCARD_PILE_TOP_CARD_BOUNDS, MAX_HAND_SIZE } from "@/lib/game-constants";
 import { memo, useMemo } from "react";
 import { motion, useAnimationFrame, useMotionValue } from "motion/react";
 import { cn } from "@/lib/utils";
@@ -35,6 +35,9 @@ const CardTransferOverlay = memo(function CardTransferOverlay({
   const scaleY = useMotionValue(transfer.fromScale);
   const rotateY = useMotionValue(transfer.rotateY[0]);
   const rotate = useMotionValue(transfer.fromRotation);
+  // Cascades depart right-to-left; insertion order would put each later
+  // flight in front of the card that previously covered it in the hand.
+  const zIndex = useMotionValue(CARD_FLIGHT_Z_INDEX + handIndex);
   useAnimationFrame((elapsed) => {
     let current = transfer;
     if (transfer.kind === "draw") {
@@ -56,7 +59,10 @@ const CardTransferOverlay = memo(function CardTransferOverlay({
     }
     // Follow the live slot even after arrival, until playback hands visibility over.
     // Motion caps frame deltas at 40ms; elapsed time stays aligned with playback timers.
-    const pose = getCardTransferPose(current, reduced ? 1 : elapsed / (transfer.duration * 1000));
+    const time = reduced ? 1 : elapsed / (transfer.duration * 1000);
+    const pose = getCardTransferPose(current, time);
+    // Past halfway the order reverses, so each discard lands on top of the last.
+    if (transfer.kind === "discard" && time >= 0.5) zIndex.set(CARD_FLIGHT_Z_INDEX + 2 * MAX_HAND_SIZE - handIndex);
     x.set(pose.x);
     y.set(pose.y);
     scaleX.set(pose.scaleX);
@@ -84,9 +90,8 @@ const CardTransferOverlay = memo(function CardTransferOverlay({
         rotateY,
         transformStyle: "preserve-3d",
         rotate,
-        // Cascades depart right-to-left; insertion order would put each later
-        // flight in front of the card that previously covered it in the hand.
-        zIndex: CARD_FLIGHT_Z_INDEX + handIndex,
+        transformPerspective: `calc(${CARD_TRANSFER_CONFIG.perspectivePx}px * var(--content-scale, 1))`,
+        zIndex,
       }}
     >
       <Surface

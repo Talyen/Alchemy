@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CombatTextEvent } from "@/lib/battle";
-import type { CombatantHealth } from "@/features/alchemy/run-loop/battle/combat-emphasis";
+import { largestEnemyHit, type CombatantHealth } from "@/features/alchemy/run-loop/battle/combat-emphasis";
 import { prepareCombatFeedback } from "@/features/alchemy/run-loop/battle/combat-feedback-model";
 import { damageText } from "../../../../fixtures/combat-text";
 
@@ -49,5 +49,21 @@ describe("combat emphasis", () => {
     const before = structuredClone(events);
     expect(emphasisOf(events, health(40))).toEqual({});
     expect(events).toEqual(before);
+  });
+
+  it("celebrates only a new best hit on a boss, once there is a mark to beat", () => {
+    const boss = (amounts: number[], bestEnemyHit: number) =>
+      prepare(
+        amounts.map((amount, index) => damageText("enemy", index === 0 ? "physical" : "burn", amount)),
+        { ...health(200), bestEnemyHit },
+      );
+    const emphases = (amounts: number[], best: number) =>
+      boss(amounts, best).bursts[0]!.entries.map((entry) => entry.emphasis);
+    expect(emphases([9], 0)).toEqual([undefined]);
+    expect(emphases([9], 9)).toEqual([undefined]);
+    expect(emphases([10, 12], 9)).toEqual([undefined, "record"]);
+    expect(emphases([4], 2)).toEqual([undefined]);
+    expect(boss([10], 9).impacts.enemyImpactCue?.emphasis).toBe("record");
+    expect(largestEnemyHit(boss([10, 12], 9).bursts, [])).toBe(12);
   });
 });

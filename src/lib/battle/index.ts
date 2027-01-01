@@ -23,6 +23,7 @@ export {
   isStunFreezeBuildupBlocked,
   type ActiveCcKeyword,
 } from "./crowd-control-policy";
+export { getCcBuildupProgress } from "./status-cc";
 export { tickEnemyStatuses, tickPlayerStatuses } from "./status-ticks";
 export type * from "./types/state-types";
 export { battleSnapshot } from "./battle-snapshot";

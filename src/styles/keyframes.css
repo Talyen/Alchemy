@@ -159,6 +159,38 @@
   }
 }
 
+@property --status-buildup {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes statusIconUp {
+  25% {
+    transform: scale(1.32);
+    filter: brightness(1.7);
+  }
+}
+
+@keyframes statusCountUp {
+  0% {
+    transform: translateY(9px) scale(0.6);
+    opacity: 0;
+  }
+  45% {
+    transform: translateY(-4px) scale(1.6);
+    opacity: 1;
+    color: #fff;
+  }
+}
+
+@keyframes statusCountDown {
+  0% {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+}
+
 @keyframes companionEnter {
   from {
     opacity: 0;

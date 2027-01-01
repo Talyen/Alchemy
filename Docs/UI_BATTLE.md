@@ -35,7 +35,8 @@ The top-right battle cluster shows live Gold, the Autoplay and
 Boons toggles, the dev-only Skip Combat control, and Menu. Gold rolls to its new
 amount over `COUNT_ROLL_MS` and briefly highlights on increases; its accessible
 label always states the true amount. End Turn is an outline text button above Discard Pile and commits
-immediately after input gates pass, without confirmation. Dev-only Skip Combat uses a labeled skip-forward
+immediately after input gates pass, without confirmation. With Auto End Turn on (the
+default), a turn ends by itself as soon as nothing in hand can be played. Dev-only Skip Combat uses a labeled skip-forward
 icon and a below-icon tooltip using `horizontalInset={8}` so the wide content inset does not detach its label. End Turn has no tooltip.
 
 The hand's bottom dock stays centered and stationary as the hand grows to seven
@@ -155,6 +156,10 @@ failed outcomes, removals, consumption, expiry, Cleanse, Purge and primary contr
 outcomes retain their feedback. Applied control matches its active chip, not damage
 buildup. Receipts and expiry remain unchanged; the renderer checks live row visibility
 without changing combat math or status values.
+Each status chip shows its amount on the icon's lower-right corner, and the icon and
+number react when it changes. Statuses whose amount carries no rule stay bare. Stun
+and Freeze buildup also fill a ring around the icon that closes as control lands;
+`getCcBuildupProgress` reads the same threshold the rules use.
 Status chips stay opaque through their existing entrance pop, so an entering or
 updated chip never briefly reintroduces its redundant corner feedback.
 Untagged turn and retaliation control notices use that same active-chip check;
@@ -207,7 +212,9 @@ Rare impacts get a stronger tier; everything else keeps the ordinary treatment. 
 direct hit on an enemy is **big** from 20% and **crushing** from 35% of its maximum
 Health, with elite and boss Health divided by its multiplier first. The hero's bars
 are 30% and 50%, because enemy turns routinely take larger shares. The final
-number of a defeat is always **lethal**. Emphasis enlarges the number, holds it at
+number of a defeat is always **lethal**. In a boss fight, a direct hit above every
+earlier one is a **record**, shown in gold; the opening hit only sets the mark and
+small hits never count. Emphasis enlarges the number, holds it at
 contact for 30 to 120 ms, and gives the portrait a matching recoil freeze, contact
 flash, sparks and scene light. Crushing hits add one expanding frame; reactions
 add one per keyword color, slam their name in, then land the bonus as a second
@@ -336,9 +343,10 @@ and prevents that preview from committing a card or Wish choice.
 Draws fly from the bottom-left Draw Pile into measured hand slots and flip from
 back to front. Discards leave right-to-left, flip onto the bottom-right Discard
 Pile, and scale to its top card. Both follow the shallow curved path in
-[transfer motion](../src/features/alchemy/run-loop/battle/presentation/card-transfer-motion.ts),
-with batch-accelerated timing. Flights run sequentially;
-each departure starts its sound. The live card identity follows hand reflow.
+[transfer motion](../src/features/alchemy/run-loop/battle/presentation/card-transfer-motion.ts).
+Flights overlap: each card leaves while the one before it is still turning over, its
+half-turn plays in perspective between hand and pile, and discards land on top of
+one another. Each departure starts its sound. The live card identity follows hand reflow.
 Tuning lives in `CARD_TRANSFER_CONFIG`.
 Library Owl's actual draws use the same flights after the ordinary turn hand,
 while retaining its utility cast cue. Resolved draw identities distinguish those

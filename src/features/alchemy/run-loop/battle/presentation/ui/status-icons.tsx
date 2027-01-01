@@ -1,5 +1,5 @@
 import { useGameTranslation } from "@/components/use-game-translation";
-import { type ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 import { Skull, Sparkles } from "lucide-react";
 import type { KeywordId } from "@/lib/game-data";
 import { keywordDefinitions } from "@/features/alchemy/shared/config/game-data-catalog";
@@ -148,7 +148,16 @@ export function StatusIcon({ chip }: { chip: StatusChip }) {
               value1: i18n.displayText(chip.value),
             }),
       )}
-      icon={<Icon className={cn(STATUS_ICON_CLASS, definition.colorClass)} />}
+      icon={
+        <StatusFace
+          value={chip.value}
+          counted={!phoenix && !hideValue && !chip.hideValue}
+          buildup={chip.buildup}
+          colorClass={definition.colorClass}
+        >
+          <Icon className={cn(STATUS_ICON_CLASS, definition.colorClass)} />
+        </StatusFace>
+      }
       tooltip={
         <StatusTooltip
           labelNode={
@@ -167,6 +176,50 @@ export function StatusIcon({ chip }: { chip: StatusChip }) {
       }
       plasmaColorPair={plasmaColorPair}
     />
+  );
+}
+
+/** The amount sits on the icon, and a ring shows how close buildup is to landing. */
+function StatusFace({
+  value,
+  counted,
+  buildup,
+  colorClass,
+  children,
+}: {
+  value: number;
+  counted: boolean;
+  buildup?: number | undefined;
+  colorClass: string;
+  children: ReactNode;
+}) {
+  const [shown, setShown] = useState({ value, rose: false, token: 0 });
+  if (shown.value !== value) setShown({ value, rose: value > shown.value, token: shown.token + 1 });
+  const changed = shown.token > 0;
+  return (
+    <>
+      {buildup === undefined ? null : (
+        <span
+          aria-hidden="true"
+          data-status-buildup={buildup}
+          className={cn("status-buildup-ring", colorClass)}
+          style={{ "--status-buildup": buildup } as CSSProperties}
+        />
+      )}
+      <span key={`icon-${shown.token}`} className={cn("flex", changed && shown.rose && "status-icon-up")}>
+        {children}
+      </span>
+      {counted ? (
+        <span
+          key={`count-${shown.token}`}
+          aria-hidden="true"
+          data-status-count
+          className={cn("status-count", changed && (shown.rose ? "status-count-up" : "status-count-down"))}
+        >
+          {value}
+        </span>
+      ) : null}
+    </>
   );
 }
 

@@ -86,6 +86,7 @@ export function createBattleTransferDeps(
       measureHandCard: stableHandCardDeps.measureHandCard,
       runCardTransfer,
       playTransferSound,
+      waitForNextCard: (ms) => scope.wait(ms),
       setHiddenHandCardKeys,
       setTransferInProgress,
       stableHandCardDeps,

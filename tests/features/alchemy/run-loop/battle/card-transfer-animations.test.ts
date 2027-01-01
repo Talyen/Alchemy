@@ -17,6 +17,7 @@ function makeDeps(overrides: Partial<CardTransferAnimationDeps> = {}): CardTrans
     measureHandCard: () => handRect,
     runCardTransfer: vi.fn(async () => {}),
     playTransferSound: vi.fn(),
+    waitForNextCard: async () => true,
     setHiddenHandCardKeys: vi.fn(),
     setTransferInProgress: vi.fn(),
     stableHandCardDeps: {
@@ -53,10 +54,28 @@ describe("animateDiscardedHand", () => {
     expect(deps.setHiddenHandCardKeys).toHaveBeenCalledOnce();
   });
 
+  it("launches the next card before the previous one lands", async () => {
+    const landing = deferred<void>();
+    const deps = makeDeps({ runCardTransfer: vi.fn(() => landing.promise) });
+    let finished = false;
+    const pending = animateDiscardedHand(
+      [makeTestCardWithId("slash", { uid: 1 }), makeTestCardWithId("slash", { uid: 2 })],
+      1,
+      deps,
+    ).then(() => {
+      finished = true;
+    });
+    await vi.waitFor(() => expect(deps.runCardTransfer).toHaveBeenCalledTimes(2));
+    expect(finished).toBe(false);
+    landing.resolve();
+    await pending;
+  });
+
   it("stops transferring when the session becomes inactive", async () => {
     let active = true;
     const deps = makeDeps({
       isSessionActive: () => active,
+      waitForNextCard: async () => active,
       runCardTransfer: vi.fn(async () => {
         active = false;
       }),

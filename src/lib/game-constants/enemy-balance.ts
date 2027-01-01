@@ -3,16 +3,16 @@ export const ENEMY_BOSS_HEALTH_SCALE = 0.9;
 
 export const ENEMY_BALANCE_BY_TYPE = {
   normal: {
-    health: { base: 1.8, linear: 0.06, quadratic: 0.009 },
+    health: { base: 1.15, linear: 0.05, quadratic: 0.0072 },
     pressure: { base: 1.5, linear: 0.17, quadratic: -0.0034 },
   },
   elite: {
-    health: { base: 1.75, linear: 0.06, quadratic: 0.006 },
+    health: { base: 1.1, linear: 0.055, quadratic: 0.0047 },
     pressure: { base: 0.9, linear: 0.25, quadratic: -0.005 },
   },
   boss: {
-    health: { base: 1.9, linear: 0.06, quadratic: 0.0045 },
-    pressure: { base: 0.2, linear: 0.24, quadratic: -0.005 },
+    health: { base: 1, linear: 0.07, quadratic: 0.0033 },
+    pressure: { base: 0.05, linear: 0.214, quadratic: -0.0042 },
   },
 } as const;
 

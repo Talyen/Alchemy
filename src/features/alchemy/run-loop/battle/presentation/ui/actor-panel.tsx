@@ -387,13 +387,13 @@ function ActorStatusRow({
 }: Pick<ArtPanelProps, "deathsDoorGraceTurnsRemaining" | "title" | "statuses" | "side" | "deathsDoorActive">) {
   return (
     <div
-      className="mt-2.5 flex min-h-9 items-center gap-1"
+      className="mt-2.5 flex min-h-9 items-center gap-2.5"
       data-testid={`${side}-statuses`}
       data-combat-status-target={side}
     >
       {deathsDoorActive ? <DeathsDoorStatusIcon remainingTurns={deathsDoorGraceTurnsRemaining} /> : null}
       {statuses.map((status) => (
-        <StatusIcon key={`${title}-${status.id}-${status.value}`} chip={status} />
+        <StatusIcon key={`${title}-${status.id}`} chip={status} />
       ))}
     </div>
   );

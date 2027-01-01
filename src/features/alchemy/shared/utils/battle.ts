@@ -1,6 +1,7 @@
 import { text, displayText } from "@/lib/localization/runtime";
 import type { BattleSnapshot, CombatTextEvent, CcState, ReactionId } from "@/lib/battle";
 import {
+  getCcBuildupProgress,
   getControlReactionBonus,
   getReactionSetupStacks,
   isCcControlled,
@@ -220,10 +221,18 @@ function buildPendingEnemyChips(state: BattleSnapshot): StatusChip[] {
   return chips;
 }
 
+function withBuildup(state: BattleSnapshot, target: "player" | "enemy", chips: StatusChip[]): StatusChip[] {
+  return chips.map((chip) =>
+    chip.id === "stun" || chip.id === "freeze"
+      ? { ...chip, buildup: getCcBuildupProgress(state, target, chip.id) }
+      : chip,
+  );
+}
+
 export function getPlayerStatusChips(state: BattleSnapshot | null | undefined): StatusChip[] {
   if (!state) return [];
   return insertAfterBuffTier(
-    buildStatusChips(PLAYER_STATUS_DISPLAY_ORDER, state.playerStatuses, state.playerCC),
+    withBuildup(state, "player", buildStatusChips(PLAYER_STATUS_DISPLAY_ORDER, state.playerStatuses, state.playerCC)),
     buildArmedPlayerChips(state),
   );
 }
@@ -267,7 +276,11 @@ export function getEnemyStatusChips(state: BattleSnapshot | null | undefined): S
         value,
       });
   }
-  const statusChips = buildStatusChips(ENEMY_STATUS_DISPLAY_ORDER, state.enemyStatuses, state.enemyCC);
+  const statusChips = withBuildup(
+    state,
+    "enemy",
+    buildStatusChips(ENEMY_STATUS_DISPLAY_ORDER, state.enemyStatuses, state.enemyCC),
+  );
   const pendingChips = buildPendingEnemyChips(state);
   const ccChips = [...buildActiveCcChips(state.enemyCC), ...buildCcImmunityChip(state.enemyCC)];
   return [...mitigationChips, ...statusChips, ...pendingChips, ...ccChips].map((chip) =>

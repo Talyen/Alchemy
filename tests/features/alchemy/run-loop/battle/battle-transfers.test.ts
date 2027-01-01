@@ -64,23 +64,28 @@ describe("battle transfer lifetime wiring", () => {
     },
   );
 
-  it("sequences flights right to left and waits for the final landing", async () => {
+  it("overlaps flights right to left and waits for the final landing", async () => {
     vi.useFakeTimers();
     using _scopeCleanup = createCleanup(() => vi.useRealTimers());
     const transfers = makeTransfers();
+    const { discardStaggerMs, discardDurationSec, completionBufferMs } = CARD_TRANSFER_CONFIG;
+    const flightMs = discardDurationSec * 1000 + completionBufferMs;
+    const flying = () => transfers.readTransfers().map((item) => item.card.id);
     let finished = false;
     const pending = transfers
       .animateDiscardedHand([makeTestCardWithId("slash", { uid: 1 }), makeTestCardWithId("block", { uid: 2 })], 0)
       .then(() => {
         finished = true;
       });
-    expect(transfers.readTransfers().map((item) => item.card.id)).toEqual(["block"]);
-    await vi.advanceTimersByTimeAsync(619);
-    expect(transfers.readTransfers().map((item) => item.card.id)).toEqual(["block"]);
+    expect(flying()).toEqual(["block"]);
+    await vi.advanceTimersByTimeAsync(discardStaggerMs - 1);
+    expect(flying()).toEqual(["block"]);
     await vi.advanceTimersByTimeAsync(1);
-    expect(transfers.readTransfers().map((item) => item.card.id)).toEqual(["slash"]);
+    expect(flying()).toEqual(["block", "slash"]);
+    await vi.advanceTimersByTimeAsync(flightMs - discardStaggerMs);
+    expect(flying()).toEqual(["slash"]);
     expect(finished).toBe(false);
-    await vi.advanceTimersByTimeAsync(620);
+    await vi.advanceTimersByTimeAsync(discardStaggerMs);
     await pending;
     expect(transfers.readTransfers()).toEqual([]);
     expect(transfers.playback.pendingTimers).toBe(0);

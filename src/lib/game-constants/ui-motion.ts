@@ -66,10 +66,14 @@ export const COMBAT_EMPHASIS_HEALTH_RATIO = {
   enemy: { big: 0.2, crushing: 0.35 },
   player: { big: 0.3, crushing: 0.5 },
 } as const;
+/** A smaller best hit on a boss is not worth celebrating. */
+export const COMBAT_RECORD_MIN_DAMAGE = 6;
 /** Number size, frozen contact time, and sparks for each emphasized impact. */
 export const COMBAT_EMPHASIS = {
   big: { textSize: 1.2, holdMs: 30, sparkCount: 48, sparkSpeed: 1.25, vfxMs: 520 },
   crushing: { textSize: 1.42, holdMs: 80, sparkCount: 76, sparkSpeed: 1.6, vfxMs: 640 },
+  /** The best hit yet on a boss. */
+  record: { textSize: 1.9, holdMs: 80, sparkCount: 84, sparkSpeed: 1.7, vfxMs: 700 },
   lethal: { textSize: 1.42, holdMs: 120, sparkCount: 84, sparkSpeed: 1.7, vfxMs: 700 },
 } as const;
 export const REACTION_IMPACT = {
@@ -112,18 +116,22 @@ export const COMBATANT_STATUS_FROST_OPACITY = 0.75;
 export const COMBATANT_STATUS_FLAKE_COUNT = 12;
 
 export const CARD_TRANSFER_CONFIG = {
-  drawDurationSec: 0.5,
-  discardDurationSec: 0.5,
-  batchSpeedMultipliers: { small: 1, medium: 1.4, large: 1.6, mediumCardCount: 3, smallMaxCardCount: 2 },
-  drawFlipTimes: [0.28, 0.82],
-  discardFlipTimes: [0.4, 0.95],
+  drawDurationSec: 0.44,
+  discardDurationSec: 0.46,
+  /** Each card leaves while the one before it is still turning over. */
+  drawStaggerMs: 95,
+  discardStaggerMs: 80,
+  /** The turn happens over open table, clear of both the hand and the pile. */
+  drawFlipTimes: [0.12, 0.74],
+  discardFlipTimes: [0.14, 0.78],
+  perspectivePx: 900,
   completionBufferMs: 120,
   requiredStableSlotFrames: 2,
   maxSlotStabilizeFrames: 12,
   soundVolume: 0.4,
   stableRectTimeoutMs: 2000,
   rectEpsilonPx: 0.5,
-  arcRatio: 0.1,
+  arcRatio: 0.2,
 } as const;
 
 export const GHOST_TRAVEL_SCALE = 0.74;

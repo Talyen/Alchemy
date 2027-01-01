@@ -787,6 +787,51 @@
     animation: statusChipPop 220ms var(--ease-out-expo) both;
   }
 
+  .status-count {
+    color: #f5f1e8;
+    position: absolute;
+    left: 62%;
+    bottom: calc(-7px * var(--content-scale, 1));
+    font-size: calc(19px * var(--content-scale, 1));
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    -webkit-text-stroke: calc(4px * var(--content-scale, 1)) #0c0a09;
+    paint-order: stroke fill;
+    pointer-events: none;
+  }
+
+  .status-icon-up {
+    animation: statusIconUp 320ms ease-out;
+  }
+
+  .status-count-up {
+    animation: statusCountUp 340ms var(--ease-out-expo);
+  }
+
+  .status-count-down {
+    animation: statusCountDown 280ms ease-out;
+  }
+
+  /* Fills clockwise and closes as Stun or Freeze lands. */
+  .status-buildup-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(40px * var(--content-scale, 1));
+    height: calc(40px * var(--content-scale, 1));
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: conic-gradient(currentColor calc(var(--status-buildup) * 1turn), rgb(255 255 255 / 0.13) 0);
+    mask: radial-gradient(
+      circle,
+      transparent calc(16px * var(--content-scale, 1)),
+      #000 calc(17px * var(--content-scale, 1))
+    );
+    transition: --status-buildup 300ms ease-out;
+    pointer-events: none;
+  }
+
   .companion-enter {
     animation: companionEnter 360ms var(--ease-out-expo) both;
     will-change: transform, opacity;
@@ -1565,7 +1610,8 @@ html.alchemy-disable-animations .hand-card-reaction::after {
   --recoil-duration: 380ms;
 }
 
-.portrait-recoil[data-impact-strength="crushing"] {
+.portrait-recoil[data-impact-strength="crushing"],
+.portrait-recoil[data-impact-strength="record"] {
   --recoil-distance: calc(24px * var(--content-scale, 1));
   --recoil-animation: portraitRecoilCrushing;
   --recoil-duration: 480ms;

@@ -33,19 +33,19 @@ describe("initializeEnemyState", () => {
 
   it("calibrates starting normal Health without changing resource scaling", () => {
     const result = initializeEnemyState(skeleton, 1, []);
-    expect(result.enemyMaxHealth).toBe(54);
+    expect(result.enemyMaxHealth).toBe(35);
     expect(result.roomScalingMultiplier).toBe(1);
   });
 
   it("applies boss HP multiplier and boss regeneration", () => {
     const result = initializeEnemyState(blightTreant, 1, []);
-    expect(result.enemyMaxHealth).toBe(128);
+    expect(result.enemyMaxHealth).toBe(68);
     expect(result.enemyRegeneration).toBe(ENEMY_BOSS_REGENERATION);
   });
 
   it("applies elite HP multiplier and base regeneration", () => {
     const result = initializeEnemyState(mudElemental, 1, []);
-    expect(result.enemyMaxHealth).toBe(79);
+    expect(result.enemyMaxHealth).toBe(50);
     expect(result.enemyRegeneration).toBe(ENEMY_BASE_REGENERATION);
   });
 
@@ -53,7 +53,7 @@ describe("initializeEnemyState", () => {
     const roomMul = 1 + 4 * ROOM_SCALING_INCREMENT;
     const result = initializeEnemyState(skeleton, 5, []);
     expect(result.roomScalingMultiplier).toBe(roomMul);
-    expect(result.enemyMaxHealth).toBe(83);
+    expect(result.enemyMaxHealth).toBe(56);
     const physical = scaleEnemyAbilityDamage(
       { currentEnemy: skeleton, roomScalingMultiplier: roomMul, difficultyModifiers: [] },
       { kind: "damage", damageType: "physical", amount: 6 },
@@ -91,10 +91,10 @@ describe("initializeEnemyState", () => {
   });
 
   it("applies boss Health scaling after progression and content tuning", () => {
-    expect(initializeEnemyState(getEnemy("blood-countess"), 9, []).enemyMaxHealth).toBe(281);
-    expect(initializeEnemyState(getEnemy("frostwarden"), 9, []).enemyMaxHealth).toBe(267);
-    expect(initializeEnemyState(skeleton, 1, []).enemyMaxHealth).toBe(54);
-    expect(initializeEnemyState(getEnemy("will-o-wisp"), 1, []).enemyMaxHealth).toBe(79);
+    expect(initializeEnemyState(getEnemy("blood-countess"), 9, []).enemyMaxHealth).toBe(187);
+    expect(initializeEnemyState(getEnemy("frostwarden"), 9, []).enemyMaxHealth).toBe(177);
+    expect(initializeEnemyState(skeleton, 1, []).enemyMaxHealth).toBe(35);
+    expect(initializeEnemyState(getEnemy("will-o-wisp"), 1, []).enemyMaxHealth).toBe(50);
   });
 
   it("does not mistake inherited object names for enemy tuning", () => {

@@ -191,6 +191,25 @@ describe("getEnemyStatusChips", () => {
   });
 });
 
+describe("Stun and Freeze buildup", () => {
+  it("fills against the Health each side is judged by", () => {
+    const state = makeProductionBattleState();
+    Object.assign(state, { enemyHealth: 40, enemyMaxHealth: 80, playerHealth: 10, playerMaxHealth: 30 });
+    state.enemyStatuses.stun = 5;
+    state.playerStatuses.freeze = 3;
+    expect(getEnemyStatusChips(state)).toMatchObject([{ id: "stun", value: 5, buildup: 0.25 }]);
+    expect(getPlayerStatusChips(state)).toMatchObject([{ id: "freeze", value: 3, buildup: 0.2 }]);
+    state.enemyStatuses.stun = 90;
+    expect(getEnemyStatusChips(state)[0]?.buildup).toBe(1);
+  });
+
+  it("leaves other statuses without a ring", () => {
+    const state = makeProductionBattleState();
+    state.enemyStatuses.burn = 4;
+    expect(getEnemyStatusChips(state)[0]?.buildup).toBeUndefined();
+  });
+});
+
 describe("getCombatImpactVisual", () => {
   it.each(["physical", "burn", "freeze"] as const)("uses the %s keyword palette for damage", (stat) => {
     expect(getCombatImpactVisual({ target: "enemy", kind: "damage", stat, amount: 5 })).toEqual({

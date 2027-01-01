@@ -57,7 +57,7 @@ export interface BattleRefs {
 export type CombatTextLane = "impact" | "benefit" | "setback" | "announcement";
 
 /** Presentation-only rank for the few hits that deserve more than ordinary feedback. */
-export type CombatEmphasis = "big" | "crushing" | "lethal";
+export type CombatEmphasis = "big" | "crushing" | "record" | "lethal";
 
 /** Presentation-only timing, assigned by the feedback owner after aggregation. */
 export interface CombatTextPresentation {
@@ -122,6 +122,8 @@ export interface ReactionHint {
 export type CollectionTab = "heroes" | "cards" | "bestiary" | "trinkets" | "uniques";
 
 export interface StatusChip {
+  /** Share of the way from no buildup to Stunned or Frozen. */
+  buildup?: number;
   description?: string;
   /** Reactions this enemy status can set up, with the numbers for this enemy. */
   reactions?: ReactionHint[];

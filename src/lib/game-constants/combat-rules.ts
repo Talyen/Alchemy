@@ -59,7 +59,7 @@ export const MAX_HAND_SIZE = 7;
 export const MAX_PLAYER_HEALTH = 30;
 export const MAX_HEALTH_PER_TALENT_POINT = 1;
 export const BASE_ENEMY_HEALTH = 30;
-export const BASE_PLAYER_MANA = 4;
+export const BASE_PLAYER_MANA = 3;
 
 export const FIGHT_PACING = {
   evenThreshold: 0.1,

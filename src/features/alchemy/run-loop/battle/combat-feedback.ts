@@ -11,7 +11,7 @@ import { resolveGameDelay, TimerGroup } from "@/lib/animation/game-timer";
 import type { CombatImpactCue, CombatTextBurst, ReactionAnnouncement } from "../../shared/types";
 import { consolidateCombatBursts } from "./combat-feedback-merge";
 import { prepareCombatFeedback } from "./combat-feedback-model";
-import type { CombatantHealth } from "./combat-emphasis";
+import { largestEnemyHit, type CombatantHealth } from "./combat-emphasis";
 import { advanceCombatFeedback, scheduleCombatFeedback, nextCombatFeedbackDeadline } from "./combat-feedback-queue";
 import { playCombatTextSounds } from "./controller-utils";
 import { shouldReduceMotion } from "@/lib/animation/animation-prefs";
@@ -73,10 +73,18 @@ interface CombatFeedbackDeps {
   isCompanionCurrent?: (cue: CompanionActionCue) => boolean;
   /** Health as shown after the action. Without it, every hit keeps the ordinary treatment. */
   readHealth?: () => CombatantHealth;
+  isBossFight?: () => boolean;
 }
 
 /** One owner for feedback resources; the store remains the sole owner of visible state. */
-export function createCombatFeedback({ update, isVisible, now, isCompanionCurrent, readHealth }: CombatFeedbackDeps): {
+export function createCombatFeedback({
+  update,
+  isVisible,
+  now,
+  isCompanionCurrent,
+  readHealth,
+  isBossFight,
+}: CombatFeedbackDeps): {
   actions: CombatFeedbackActions;
   cancel: () => void;
 } {
@@ -91,6 +99,7 @@ export function createCombatFeedback({ update, isVisible, now, isCompanionCurren
   let impactSequence = 0;
   let companionImpactSequence = 0;
   let textPlanRevision = 0;
+  let bestEnemyHit = 0;
   let cancelTextDeadline: (() => void) | undefined;
   const companionPlayback = createCompanionActionPlayback(
     (companionActionCue) =>
@@ -159,7 +168,15 @@ export function createCombatFeedback({ update, isVisible, now, isCompanionCurren
     const sequence = generation;
     const timestamp = now();
     const lifetimeMs = Math.max(COMBAT_TEXT_MIN_LIFETIME_MS, resolveGameDelay(COMBAT_TEXT_LIFETIME_MS));
-    const prepared = prepareCombatFeedback(events, ++actionId, timestamp, lifetimeMs, readHealth?.());
+    const health = readHealth?.();
+    const prepared = prepareCombatFeedback(
+      events,
+      ++actionId,
+      timestamp,
+      lifetimeMs,
+      health && isBossFight?.() ? { ...health, bestEnemyHit } : health,
+    );
+    bestEnemyHit = Math.max(bestEnemyHit, largestEnemyHit(prepared.bursts, prepared.reactions));
     if (prepared.bursts.length === 0 && prepared.reactions.length === 0) return;
     const revision = ++textPlanRevision;
     let dodged: Set<Combatant> | undefined;
@@ -208,6 +225,7 @@ export function createCombatFeedback({ update, isVisible, now, isCompanionCurren
       shakeTimers.clearAll();
       rejectionTimers.clearAll();
       rejecting = false;
+      bestEnemyHit = 0;
       lastImpact.clear();
       cancelCompanionShake = undefined;
       companionPlayback.clear(false);

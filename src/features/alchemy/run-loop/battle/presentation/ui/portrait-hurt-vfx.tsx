@@ -45,7 +45,7 @@ export function PortraitImpactVfx({ pulse, isDead = false, showHealthFlash }: Po
 export function PortraitImpactWave({ pulse }: { pulse: CombatImpactCue | null }) {
   if (!pulse || (!pulse.emphasis && !pulse.reactionColors)) return null;
   const color = pulse.reactionColors?.[0] ?? pulse.colors[0];
-  const rings = pulse.reactionColors ?? (pulse.emphasis === "crushing" ? [color] : []);
+  const rings = pulse.reactionColors ?? (pulse.emphasis === "crushing" || pulse.emphasis === "record" ? [color] : []);
   return (
     <div
       key={pulse.sequence}

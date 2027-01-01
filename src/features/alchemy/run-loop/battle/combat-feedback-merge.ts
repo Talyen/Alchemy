@@ -28,8 +28,8 @@ function combinedEntry(existing: FloatingCombatText, incoming: FloatingCombatTex
 function mergeIntoExisting(bursts: CombatTextBurst[], burst: CombatTextBurst, now: number) {
   const unmatched: FloatingCombatText[] = [];
   for (const entry of burst.entries) {
-    // The killing number keeps its own launch instead of vanishing into an earlier total.
-    if (entry.emphasis === "lethal") {
+    // A killing or best hit keeps its own launch instead of vanishing into an earlier total.
+    if (entry.emphasis === "lethal" || entry.emphasis === "record") {
       unmatched.push(entry);
       continue;
     }

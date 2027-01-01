@@ -22,6 +22,19 @@ describe("StatusIcon", () => {
     await localization.changeLanguage("en");
   });
 
+  it("shows the amount on the icon and hides it for statuses without one", () => {
+    const { container, rerender } = render(<StatusIcon chip={{ id: "burn", value: 4 }} />);
+    const count = () => container.querySelector("[data-status-count]");
+    expect(count()?.textContent).toBe("4");
+    rerender(<StatusIcon chip={{ id: "burn", value: 7 }} />);
+    expect(count()?.textContent).toBe("7");
+    rerender(<StatusIcon chip={{ id: "ccImmunity", value: 2, hideValue: true }} />);
+    expect(count()).toBeNull();
+    expect(container.querySelector("[data-status-buildup]")).toBeNull();
+    rerender(<StatusIcon chip={{ id: "stun", value: 5, buildup: 0.25 }} />);
+    expect(container.querySelector("[data-status-buildup]")?.getAttribute("data-status-buildup")).toBe("0.25");
+  });
+
   it.each(["stun", "freeze"] as const)("describes the full duration of an extended %s", async (status) => {
     const state = patchBattleState({
       ...enemyHealth(100),

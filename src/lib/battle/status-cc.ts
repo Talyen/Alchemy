@@ -12,7 +12,7 @@ import {
   STATUS_CONFIG,
   STUN_THRESHOLD_FRACTION,
 } from "../game-constants";
-import type { BattleState, CcState, CombatTextEvent } from "./types";
+import type { BattleSnapshot, BattleState, CcState, CombatTextEvent } from "./types";
 import { setEnemyStatus, setPlayerStatus } from "./status-state";
 import { addEnemyMitigation } from "./enemy-mitigation-state";
 import { hasEnemyTrait } from "./encounter-trait-state";
@@ -115,6 +115,22 @@ export function resolvePlayerCrowdControlTriggers(state: BattleState, combatText
   return state;
 }
 
+function enemyCcThresholdFraction(state: Pick<BattleState, "talentEffects">, stat: ActiveCcKeyword): number {
+  const reduction =
+    stat === "stun" ? state.talentEffects.stunThresholdReduction : state.talentEffects.freezeThresholdReduction;
+  return Math.max(MIN_CC_THRESHOLD_FRACTION, BASE_THRESHOLD_FRACTIONS[stat] - reduction);
+}
+
+/** Share of the buildup needed to Stun or Freeze a combatant at its current Health, from 0 to 1. */
+export function getCcBuildupProgress(state: BattleSnapshot, target: "player" | "enemy", stat: ActiveCcKeyword): number {
+  const needed =
+    target === "player"
+      ? state.playerMaxHealth * BASE_THRESHOLD_FRACTIONS[stat]
+      : state.enemyHealth * enemyCcThresholdFraction(state, stat);
+  const buildup = target === "player" ? state.playerStatuses[stat] : state.enemyStatuses[stat];
+  return needed > 0 ? Math.min(1, buildup / needed) : 0;
+}
+
 interface EnemyCcTriggerCheckInput {
   state: BattleState;
   eligibility?: BattleState;
@@ -133,12 +149,8 @@ export function tryTriggerEnemyCc({
   combatTexts,
 }: EnemyCcTriggerCheckInput): EnemyCcTriggerResult | null {
   if (getBattleOutcome(state) !== null || isCcControlled(state.enemyCC)) return null;
-  const reduction =
-    stat === "stun"
-      ? eligibility.talentEffects.stunThresholdReduction
-      : eligibility.talentEffects.freezeThresholdReduction;
-  const thresholdFraction = Math.max(MIN_CC_THRESHOLD_FRACTION, BASE_THRESHOLD_FRACTIONS[stat] - reduction);
-  if (preHitHealth <= 0 || state.enemyStatuses[stat] < preHitHealth * thresholdFraction) return null;
+  if (preHitHealth <= 0 || state.enemyStatuses[stat] < preHitHealth * enemyCcThresholdFraction(eligibility, stat))
+    return null;
   const cleared = setEnemyStatus(state, stat, 0);
   if (state.enemyCC.cooldown > 0) return { kind: "immune", state: cleared };
   const extension =

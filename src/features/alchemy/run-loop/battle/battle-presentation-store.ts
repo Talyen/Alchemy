@@ -136,6 +136,7 @@ export function createBattlePresentationStore(gameSession: GameSession): BattleP
           enemy: { scale: battle.enemyMaxHealth / toughness, defeated: enemyHealth <= 0 },
         };
       },
+      isBossFight: () => readBattle(gameSession).battleState.currentEnemy.enemyType === "boss",
       isCompanionCurrent: (cue) => {
         const battle = readBattle(gameSession).battleState;
         return battle.activeCompanion?.id === cue.companionId;
