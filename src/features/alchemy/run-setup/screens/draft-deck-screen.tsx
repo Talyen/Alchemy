@@ -68,7 +68,10 @@ function DraftFan({ stack, onStart, children }: { stack: DOMRect | null; onStart
     const grid = ref.current;
     if (!grid || !stack || shouldReduceMotion()) return;
     const { startMs, durationMs, staggerMs } = DRAFT_FAN_MOTION;
-    const dealt = window.setTimeout(() => onStartRef.current(), startMs);
+    const dealt = window.setTimeout(() => {
+      playUISound("packOpen");
+      onStartRef.current();
+    }, startMs);
     const flights = Array.from(grid.children).map((cell, index, cells) => {
       const rect = cell.getBoundingClientRect();
       const stageScale = cell instanceof HTMLElement && cell.offsetWidth > 0 ? rect.width / cell.offsetWidth : 1;
@@ -76,12 +79,6 @@ function DraftFan({ stack, onStart, children }: { stack: DOMRect | null; onStart
       const y = (stack.top + stack.height / 2 - (rect.top + rect.height / 2)) / stageScale;
       const order = cells.length - 1 - index;
       const delay = startMs + order * staggerMs;
-      playUISound("draftSelect", {
-        volume: 0.5,
-        rate: 1 + order * 0.05,
-        delay: delay / 1000,
-        cooldownMs: 30,
-      });
       return cell.animate(
         [
           {

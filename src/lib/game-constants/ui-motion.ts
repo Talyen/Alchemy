@@ -123,6 +123,8 @@ export const COMPANION_LANDING = {
 /** Claimed Gear and Trinkets hop where they stand. Rarer Gear hops higher and brighter. */
 export const ITEM_HOP = {
   durationMs: 620,
+  /** Share of the hop at which the item touches down. */
+  landAt: 0.64,
   /** Keeps the reward screen up until the hop has been seen. */
   holdMs: 640,
   rarity: {
@@ -131,13 +133,15 @@ export const ITEM_HOP = {
     unique: { rise: 0.24, glow: 34, bright: 1.6 },
   },
 } as const;
-/** Coins ring out while earned amounts count up, climbing to a ceiling. */
+/** Coins shuffle softly while earned amounts count up, rising a little. Each finishes before the next. */
 export const COUNT_TICK = {
   volume: 0.6,
-  rateStep: 0.03,
-  maxRate: 1.35,
-  gapMs: 62,
+  rateStep: 0.015,
+  maxRate: 1.12,
+  gapMs: 110,
   restMs: 500,
+  /** Counting stays silent this long after a Talent level rings. */
+  levelHushMs: 700,
 } as const;
 /** Drafted cards fan out from their stack. */
 export const DRAFT_FAN_MOTION = { startMs: 300, durationMs: 420, staggerMs: 55 } as const;

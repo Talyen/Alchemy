@@ -2,6 +2,8 @@ import { useGameTranslation } from "@/components/use-game-translation";
 
 import { useLayoutEffect, useRef, type ReactNode, type Ref } from "react";
 
+import { playUISound } from "@/lib/audio";
+import { ITEM_HOP } from "@/lib/game-constants";
 import { text } from "@/lib/localization/runtime";
 import { type BattleCard, type TrinketEntry } from "@/lib/game-data";
 import type { GearInstance } from "@/lib/gear";
@@ -90,6 +92,11 @@ function usePurchaseMotion(purchased: boolean, collect: (source: Element | null)
   return frameRef;
 }
 
+/** Paying has its own sound, so a bought item is heard once it lands. */
+function playItemLanding() {
+  playUISound("itemCollect", { volume: 0.8, delay: (ITEM_HOP.durationMs * ITEM_HOP.landAt) / 1000 });
+}
+
 export function PurchasableCardItem({
   card,
   price,
@@ -130,7 +137,10 @@ export function PurchasableGearItem({
   onBuy,
 }: BasePurchasableProps & { instance: GearInstance }) {
   const i18n = useGameTranslation();
-  const frameRef = usePurchaseMotion(purchased, (source) => hopGear(source, instance));
+  const frameRef = usePurchaseMotion(purchased, (source) => {
+    hopGear(source, instance);
+    playItemLanding();
+  });
   return (
     <PurchasableFrame
       frameRef={frameRef}
@@ -163,7 +173,10 @@ export function PurchasableTrinketItem({
   onBuy,
 }: BasePurchasableProps & { trinket: TrinketEntry }) {
   const i18n = useGameTranslation();
-  const frameRef = usePurchaseMotion(purchased, (source) => hopTrinket(source, getTrinketShineColors(trinket.id)));
+  const frameRef = usePurchaseMotion(purchased, (source) => {
+    hopTrinket(source, getTrinketShineColors(trinket.id));
+    playItemLanding();
+  });
   return (
     <PurchasableFrame
       frameRef={frameRef}

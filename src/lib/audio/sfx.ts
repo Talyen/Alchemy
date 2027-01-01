@@ -64,13 +64,26 @@ export function playUISound(event: UISound, { volume = 1, ...options }: PlaySoun
   if (sound) player.play(sound, { ...options, volume: SFX_UI_VOLUME * volume, trackForCleanup: false });
 }
 
+const LEVEL_UP_SOUNDS = ["talentLevel1", "talentLevel2", "talentLevel3", "talentLevel4"] as const;
+let lastLevelUpAt = -Infinity;
+
+/** One chord, higher for each level a bar gains. Only the newest rings, however many bars level together. */
+export function playLevelUp(levelsGained: number) {
+  lastLevelUpAt = performance.now();
+  playUISound(LEVEL_UP_SOUNDS[Math.min(levelsGained, LEVEL_UP_SOUNDS.length) - 1]!, { voice: "level-up" });
+}
+
+function levelUpRings() {
+  return performance.now() - lastLevelUpAt < COUNT_TICK.levelHushMs;
+}
+
 let countStep = 0;
 let lastCountTickAt = -Infinity;
 
 /** One coin of a counting amount. A run of them climbs to a ceiling, then a pause starts it over. */
 export function playCountTick() {
   const now = performance.now();
-  if (now - lastCountTickAt < COUNT_TICK.gapMs) return;
+  if (now - lastCountTickAt < COUNT_TICK.gapMs || levelUpRings()) return;
   countStep = now - lastCountTickAt > COUNT_TICK.restMs ? 0 : countStep + 1;
   lastCountTickAt = now;
   playUISound("lootTick", {
@@ -78,6 +91,10 @@ export function playCountTick() {
     rate: Math.min(COUNT_TICK.maxRate, 1 + countStep * COUNT_TICK.rateStep),
     cooldownMs: 0,
   });
+}
+
+export function playCountLanding() {
+  if (!levelUpRings()) playUISound("lootLand", { volume: 0.7 });
 }
 
 export function playVictory() {

@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
 import { useReducedMotionPreference } from "@/components/ui/use-reduced-motion-preference";
-import { playCountTick, playUISound } from "@/lib/audio";
+import { playCountLanding, playCountTick } from "@/lib/audio";
 import { COUNT_ROLL_MS } from "@/lib/game-constants";
+
+/** Amounts still counting up from zero. The last to finish sounds for all of them. */
+let countsRunning = 0;
 
 /**
  * Counts the displayed number to its new value. Display only: callers keep the real value in accessible names.
@@ -25,6 +28,13 @@ export function useRollingNumber(value: number, countInDelayMs?: number): number
       return;
     }
     const start = performance.now() + delayRef.current;
+    let counting = ticksRef.current;
+    if (counting) countsRunning += 1;
+    const stopCounting = () => {
+      if (!counting) return;
+      counting = false;
+      countsRunning -= 1;
+    };
     let frame = requestAnimationFrame(function roll(now: number) {
       const progress = Math.min(1, Math.max(0, (now - start) / COUNT_ROLL_MS));
       const next = Math.round(from + (value - from) * (1 - (1 - progress) ** 3));
@@ -34,11 +44,15 @@ export function useRollingNumber(value: number, countInDelayMs?: number): number
       if (progress < 1) frame = requestAnimationFrame(roll);
       else {
         delayRef.current = 0;
-        if (ticksRef.current) playUISound("lootLand", { volume: 0.7 });
+        if (counting && countsRunning === 1) playCountLanding();
+        stopCounting();
         ticksRef.current = false;
       }
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      stopCounting();
+    };
   }, [value, reducedMotion]);
 
   return reducedMotion ? value : shown;

@@ -1,4 +1,3 @@
-import { playBattleEvent, playUISound } from "@/lib/audio";
 import { shouldReduceMotion } from "@/lib/animation/animation-prefs";
 import { ITEM_HOP } from "@/lib/game-constants";
 import { gearDefinitions, getAstralShineColors, type GearInstance, type GearRarity } from "@/lib/gear";
@@ -7,7 +6,6 @@ const PLAIN_COLOR = "#f2dfb0";
 
 /** The item crouches, hops and settles where it stands, lit from within while it is in the air. */
 function hop(frame: Element | null, rarity: GearRarity, color: string) {
-  playUISound("itemCollect", { volume: 0.9 });
   // The button alone moves, so a tooltip anchored to its tile holds still.
   const item = frame?.querySelector("button");
   if (!(frame instanceof HTMLElement) || !item || shouldReduceMotion() || typeof item.animate !== "function") return;
@@ -38,7 +36,7 @@ function hop(frame: Element | null, rarity: GearRarity, color: string) {
       {
         transform: pose(0, 1.07, 0.9),
         filter: lit,
-        offset: 0.64,
+        offset: ITEM_HOP.landAt,
         easing: "cubic-bezier(0.2, 0.7, 0.4, 1)",
       },
       {
@@ -55,13 +53,6 @@ function hop(frame: Element | null, rarity: GearRarity, color: string) {
     item.style.removeProperty("transform-origin");
     delete frame.dataset.collecting;
   };
-  if (rarity !== "basic")
-    playBattleEvent("hitWeight", {
-      volume: rarity === "unique" ? 0.6 : 0.35,
-      delay: (ITEM_HOP.durationMs * 0.64) / 1000,
-      trackForCleanup: false,
-    });
-  if (rarity === "unique") playUISound("talentLevel4", { volume: 0.7 });
 }
 
 export function hopGear(frame: Element | null, instance: GearInstance) {

@@ -103,7 +103,8 @@ function createRewardHandlers(
     const commit = claimRunReward(choiceId, gameSession);
     if (!commit) return;
     const releaseClaim = () => finishRewardClaim(gameSession);
-    if (commit.result.selectedReward) sessionFeedback(gameSession).playUISound("talentUnlock");
+    const reward = commit.result.selectedReward;
+    if (reward) sessionFeedback(gameSession).playUISound(reward.rewardType === "card" ? "talentUnlock" : "itemCollect");
     deps.actions.clearCardHover();
     if (commit.runEnded) completeRunVictory(releaseClaim);
     else {

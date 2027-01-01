@@ -9,6 +9,8 @@ export interface PlaySoundOptions {
   rate?: number;
   cooldownMs?: number;
   trackForCleanup?: boolean;
+  /** Cues that share a voice never overlap: a new one ends the last. */
+  voice?: string;
 }
 
 interface SfxSettings {
@@ -50,6 +52,7 @@ type CueState =
   | { phase: "finished" };
 
 interface Cue {
+  voice: string | undefined;
   trackForCleanup: boolean;
   volume: number;
   state: CueState;
@@ -106,10 +109,17 @@ export function createSfxPlayer(deps: SfxPlayerDependencies) {
 
   function play(
     name: string,
-    { volume = 1, delay = 0, rate = 1, cooldownMs = SFX_COOLDOWN_MS, trackForCleanup = true }: PlaySoundOptions = {},
+    {
+      volume = 1,
+      delay = 0,
+      rate = 1,
+      cooldownMs = SFX_COOLDOWN_MS,
+      trackForCleanup = true,
+      voice,
+    }: PlaySoundOptions = {},
   ): void {
     if (deps.readSettings().muted) return;
-    const cue: Cue = { volume, trackForCleanup, state: { phase: "ready" } };
+    const cue: Cue = { voice, volume, trackForCleanup, state: { phase: "ready" } };
     const start = () => {
       // A queued timer must not revive a cancelled cue.
       if (!cues.has(cue)) return;
@@ -130,6 +140,8 @@ export function createSfxPlayer(deps: SfxPlayerDependencies) {
         finish(cue);
         return;
       }
+      if (voice !== undefined)
+        for (const other of cues) if (other.voice === voice && other.state.phase === "playing") finish(other);
       cue.state = { phase: "playing", element };
       // Identity, rather than clock equality, protects a newer play from an
       // older failure, even when two plays occur in the same clock tick.

@@ -2,11 +2,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 import { useReducedMotionPreference } from "@/components/ui/use-reduced-motion-preference";
 import { getTalentKeywordProgress } from "@/features/alchemy/shared/config/game-data-catalog";
-import { playUISound } from "@/lib/audio";
+import { playLevelUp } from "@/lib/audio";
 import { TALENT_XP_REPLAY } from "@/lib/game-constants";
-
-/** One chord, higher for each level a bar gains, so bars that level together stay in tune. */
-const LEVEL_UP_SOUNDS = ["talentLevel1", "talentLevel2", "talentLevel3", "talentLevel4"] as const;
 
 function readProgress(xp: number) {
   const { displayLevel, xpForNext, xpRemaining } = getTalentKeywordProgress(xp, 0);
@@ -56,8 +53,7 @@ export function useTalentXpReplay({
       const nextLevel = progress === 1 ? end.level : Math.floor(reached);
       fill.style.width = `${progress === 1 ? end.percent : (reached - nextLevel) * 100}%`;
       if (nextLevel !== shownLevel) {
-        if (shownLevel !== null && nextLevel > shownLevel)
-          playUISound(LEVEL_UP_SOUNDS[Math.min(nextLevel - start.level, LEVEL_UP_SOUNDS.length) - 1]!);
+        if (shownLevel !== null && nextLevel > shownLevel) playLevelUp(nextLevel - start.level);
         shownLevel = nextLevel;
         setLevel(nextLevel);
       }
