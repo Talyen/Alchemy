@@ -4,8 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const play = vi.fn();
 const dispose = vi.fn();
 const onSupport = vi.fn();
-vi.mock("@/lib/animation/reaction-effect-renderer", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
+vi.mock("@/lib/animation/reaction-effect-renderer", () => ({
   createReactionEffectRenderer: () => ({ play, dispose }),
 }));
 
@@ -52,17 +51,11 @@ describe("ReactionEffect", () => {
     expect(dispose).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps keyword rings only for reactions without an effect of their own", () => {
-    const colors = ["#111111", "#222222"];
-    const { rerender } = render(
-      <PortraitImpactWave drawsReactions pulse={cue({ reactionColors: colors, reactionIds: ["consecration"] })} />,
-    );
-    expect(rings()).toBe(2);
-    rerender(
-      <PortraitImpactWave drawsReactions pulse={cue({ reactionColors: colors, reactionIds: ["toxicShock"] })} />,
-    );
+  it("falls back to keyword rings where reactions cannot be drawn", () => {
+    const pulse = cue({ reactionColors: ["#111111", "#222222"], reactionIds: ["consecration"] });
+    const { rerender } = render(<PortraitImpactWave drawsReactions pulse={pulse} />);
     expect(rings()).toBe(0);
-    rerender(<PortraitImpactWave pulse={cue({ reactionColors: colors, reactionIds: ["toxicShock"] })} />);
+    rerender(<PortraitImpactWave pulse={pulse} />);
     expect(rings()).toBe(2);
   });
 });

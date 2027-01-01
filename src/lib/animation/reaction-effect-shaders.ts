@@ -23,6 +23,7 @@ const vec3 ICE = vec3(0.36, 0.78, 1.0);
 const vec3 EMBER = vec3(1.0, 0.42, 0.08);
 const vec3 STORM = vec3(1.0, 0.82, 0.18);
 const vec3 BLOOD = vec3(0.93, 0.08, 0.1);
+const vec3 RADIANCE = vec3(1.0, 0.86, 0.45);
 const vec3 VENOM = vec3(0.2, 0.85, 0.26);
 
 float hash1(float n) { return fract(sin(n * 91.345 + uSeed) * 47453.5453); }
@@ -74,6 +75,15 @@ float hush(vec2 p, float t) { return 0.72 * window(t, -0.01, 0.01, 0.12, 0.42) *
 vec2 scenePoint() { return gl_FragCoord.xy * uUnitsPerPixel - uCenter; }
 `;
 
+const FIRE = `
+vec3 fire(float x) { x = clamp(x, 0.0, 1.25); return vec3(1.5 * smoothstep(0.0, 0.6, x), 0.95 * x * x, 0.32 * pow(x, 5.0)); }
+float flames(vec2 p, float t) {
+  vec2 q = p / 120.0;
+  q.y -= t * 3.2;
+  return fbm(q * vec2(1.25, 0.8) + vec2(fbm(q + t), fbm(q + 5.2 - t * 0.6)) * 1.7);
+}
+`;
+
 const SHATTER = `
 void main() {
   vec2 p = scenePoint(), a = vec2(-uHalf.x * 1.12, -uHalf.y * 0.72), b = -a, v = b - a;
@@ -101,12 +111,6 @@ void main() {
 
 const FROSTFIRE = `
 const float MEET = 0.09;
-vec3 fire(float x) { x = clamp(x, 0.0, 1.25); return vec3(1.5 * smoothstep(0.0, 0.6, x), 0.95 * x * x, 0.32 * pow(x, 5.0)); }
-float flames(vec2 p, float t) {
-  vec2 q = p / 120.0;
-  q.y -= t * 3.2;
-  return fbm(q * vec2(1.25, 0.8) + vec2(fbm(q + t), fbm(q + 5.2 - t * 0.6)) * 1.7);
-}
 void main() {
   vec2 p = scenePoint(), warp = vec2(fbm(p / 84.0 + uTime), fbm(p / 84.0 + 7.0 - uTime)) - 0.5;
   float t = uTime, since = t - MEET, r = length(p), dim = 0.0;
@@ -174,16 +178,82 @@ void main() {
   outColor = vec4(light, 0.5 * lit * fade * inside);
 }`;
 
+/** A seal drawn in blood on the floor catches light, and the light stands up out of it. */
+const CONSECRATION = `
+const float TAU = 6.2831853;
+float line(float d, float width) { return smoothstep(width, width * 0.3, abs(d)); }
+float seal(vec2 q, float reach) {
+  float r = length(q), a = atan(q.x, q.y);
+  float s = line(r - 1.0, 0.03) + 0.8 * line(r - 0.84, 0.018) + 0.7 * line(r - 0.36, 0.02);
+  s += 0.9 * line(abs(fract(a / TAU * 24.0 + 0.5) - 0.5), 0.1) * step(0.86, r) * step(r, 0.97);
+  for (int i = 0; i < 2; i++) {
+    float quarter = TAU / 4.0, b = a + float(i) * quarter * 0.5;
+    b = mod(b + quarter * 0.5, quarter) - quarter * 0.5;
+    s += 0.85 * line(r * cos(b) - 0.59, 0.016) * step(r, 0.85);
+  }
+  return min(s, 1.5) * smoothstep(0.0, 0.06, reach * 1.08 - abs(a) / 3.14159);
+}
+void main() {
+  vec2 p = scenePoint(), radius = vec2(uHalf.x * 0.9, 60.0);
+  float t = uTime, base = -uHalf.y * 0.78, lit = smoothstep(0.13, 0.2, t), gone = 1.0 - smoothstep(0.38, 0.9, t);
+  float turn = t * 0.5;
+  vec2 q = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * (vec2(p.x, p.y - base) / radius);
+  vec3 light = mix(mix(BLOOD, RADIANCE, lit), vec3(1), 0.4 * lit) * seal(q, easeOut(t / 0.14)) * (1.2 + window(t, 0.14, 0.19, 0.22, 0.4)) * gone;
+  float beam = 0.0, height = 115.0 * easeOut((t - 0.14) / 0.18);
+  for (int i = 0; i < 2; i++) {
+    float rx = radius.x * (i == 0 ? 1.0 : 0.36), u = clamp(abs(p.x) / rx, 0.0, 1.0);
+    float curve = radius.y * (i == 0 ? 1.0 : 0.36) * sqrt(1.0 - u * u);
+    float streak = pow(noise(vec2(p.x / 7.0 + t * 6.0, float(i) * 9.0)), 2.0) * 1.7 + 0.25;
+    for (int face = 0; face < 2; face++) {
+      float up = p.y - base + (face == 0 ? curve : -curve);
+      beam += step(abs(p.x), rx) * smoothstep(-2.0, 6.0, up) * exp(-max(up, 0.0) / max(height, 1.0)) * (0.1 + 0.55 * pow(u, 6.0)) * streak;
+    }
+  }
+  light += RADIANCE * beam * 0.9 * smoothstep(uHalf.y + 125.0, uHalf.y - 60.0, p.y) * lit * gone;
+  float inside = smoothstep(1.0, -1.0, frameDistance(p));
+  outColor = vec4(light, 0.35 * inside * window(t, 0.0, 0.05, 0.14, 0.42));
+}`;
+
+/** Venom blisters swell across the portrait and burst into flame one after another. */
+const VENOMFLASH = `
+void main() {
+  vec2 p = scenePoint();
+  float t = uTime, burning = 0.0, dim = 0.0, inside = smoothstep(1.0, -1.0, frameDistance(p));
+  vec3 light = vec3(0);
+  for (int i = 0; i < 11; i++) {
+    float n = float(i), size = 26.0 + 40.0 * hash1(n + 3.0), starts = n * 0.012, pops = 0.1 + n * 0.022;
+    vec2 center = vec2((hash1(n + 11.0) - 0.5) * 1.72 * uHalf.x, (hash1(n + 31.0) - 0.5) * 1.6 * uHalf.y) * (i < 3 ? 0.45 : 1.0);
+    vec2 q = p - center - vec2(0.0, 34.0 * t);
+    float d = length(q), since = t - pops;
+    if (d > size * 2.7 + 46.0) continue;
+    if (t > starts && since < 0.0) {
+      float radius = size * easeOut((t - starts) / (pops - starts)) * (1.0 + 0.05 * sin(t * 60.0 + n)), l = d / radius;
+      float body = smoothstep(1.0, 0.95, l);
+      light += (VENOM * (pow(l, 5.0) * 0.95 + 0.09) + vec3(0.8, 1.0, 0.8) * smoothstep(0.3, 0.0, length(q / radius - vec2(-0.38, 0.42))) * 0.7) * body;
+      dim = max(dim, 0.45 * body);
+    }
+    if (since > 0.0 && since < 0.55) {
+      vec2 warp = vec2(fbm(q / 26.0 + n + t * 2.0), fbm(q / 26.0 - n - t * 2.0)) - 0.5;
+      float l = length(q + warp * 46.0) / (size * (0.8 + 1.9 * easeOut(since / 0.32)));
+      float flame = smoothstep(0.2 + 1.1 * since, 0.8, flames(q * 1.7 + n * 90.0, t * 1.2) + 0.22 - since * 0.3);
+      burning = max(burning, smoothstep(1.0, 0.25, l) * flame * (1.0 - smoothstep(0.1, 0.42, since)));
+      light += VENOM * exp(-abs(d - size * (1.0 + 1.6 * easeOut(since / 0.2))) / 5.0) * (1.0 - smoothstep(0.0, 0.18, since)) * 0.5;
+    }
+  }
+  outColor = vec4(light + fire(burning * 0.85), max(dim, 0.4 * burning) * inside);
+}`;
+
 export interface ReactionEffectShader {
   fragment: string;
   seconds: number;
 }
 
-/** Consecration and Venomflash keep the keyword rings until their own effects are chosen. */
-export const REACTION_EFFECT_SHADERS: Partial<Record<ReactionId, ReactionEffectShader>> = {
+export const REACTION_EFFECT_SHADERS: Record<ReactionId, ReactionEffectShader> = {
   shatter: { fragment: COMMON + SHATTER, seconds: 0.6 },
   rupture: { fragment: COMMON + RUPTURE, seconds: 0.6 },
-  frostfire: { fragment: COMMON + FROSTFIRE, seconds: 0.85 },
+  frostfire: { fragment: COMMON + FIRE + FROSTFIRE, seconds: 0.85 },
+  consecration: { fragment: COMMON + CONSECRATION, seconds: 0.9 },
+  venomflash: { fragment: COMMON + FIRE + VENOMFLASH, seconds: 0.88 },
   toxicShock: { fragment: COMMON + TOXIC_SHOCK, seconds: 0.7 },
 };
 

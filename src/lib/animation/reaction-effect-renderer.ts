@@ -34,10 +34,6 @@ export interface ReactionEffectRenderer {
   dispose: () => void;
 }
 
-export function hasReactionEffect(id: ReactionId): boolean {
-  return REACTION_EFFECT_SHADERS[id] !== undefined;
-}
-
 /**
  * These shaders would stall the battle on a CPU, so the keyword rings stay there instead.
  * Chromium grants SwiftShader contexts even with `failIfMajorPerformanceCaveat`.
@@ -134,7 +130,7 @@ export function createReactionEffectRenderer(canvas: HTMLCanvasElement): Reactio
     context.blendFunc(context.ONE, context.ONE);
     for (const show of shows) {
       if (now < show.startedAt) continue;
-      const uniform = bindProgram(REACTION_EFFECT_SHADERS[show.id]!.fragment);
+      const uniform = bindProgram(REACTION_EFFECT_SHADERS[show.id].fragment);
       if (!uniform) continue;
       context.uniform1f(uniform("uTime"), (now - show.startedAt) / 1000);
       context.uniform1f(uniform("uSeed"), show.seed);
@@ -180,7 +176,7 @@ export function createReactionEffectRenderer(canvas: HTMLCanvasElement): Reactio
 
   function tick(now: number) {
     frame = null;
-    shows = shows.filter((show) => now - show.startedAt < REACTION_EFFECT_SHADERS[show.id]!.seconds * 1000);
+    shows = shows.filter((show) => now - show.startedAt < REACTION_EFFECT_SHADERS[show.id].seconds * 1000);
     if (shows.length === 0 || context.isContextLost()) {
       shows = [];
       canvas.style.visibility = "hidden";
@@ -235,7 +231,7 @@ export function createReactionEffectRenderer(canvas: HTMLCanvasElement): Reactio
       portrait = nextPortrait;
       resize();
       const now = performance.now();
-      ids.filter(hasReactionEffect).forEach((id, index) => {
+      ids.forEach((id, index) => {
         shows.push({ id, startedAt: now + index * STAGGER_MS, seed: 3.7 + (plays++ % 7) * 1.3 });
       });
       if (frame === null && shows.length > 0) frame = requestAnimationFrame(tick);

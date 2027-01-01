@@ -216,8 +216,7 @@ number of a defeat is always **lethal**. In a boss fight, a direct hit above eve
 earlier one is a **record**, shown in gold; the opening hit only sets the mark and
 small hits never count. Emphasis enlarges the number, holds it at
 contact for 30 to 120 ms, and gives the portrait a matching recoil freeze, contact
-flash, sparks and scene light. Crushing hits add one expanding frame; reactions
-without an effect of their own add one per keyword color. Reactions slam their name in, then land the bonus as a second
+flash, sparks and scene light. Crushing hits add one expanding frame. Reactions slam their name in, then land the bonus as a second
 beat. On a killing blow the number parts along the portrait's cut, and the slice
 starts after the freeze without extending the total death duration. The killing number stays at its launch
 point and never merges into an earlier total. The freeze is
@@ -227,7 +226,7 @@ disabled motion keeps the larger static number and omits the rest.
 [Emphasis ranking](../src/features/alchemy/run-loop/battle/combat-emphasis.ts) works
 on display copies; tuning lives in [motion constants](../src/lib/game-constants/ui-motion.ts).
 
-Shatter, Frostfire, Rupture and Toxic Shock each draw their own effect over the enemy
+Each reaction draws its own effect over the enemy
 portrait through one WebGL canvas
 ([renderer](../src/lib/animation/reaction-effect-renderer.ts),
 [shaders](../src/lib/animation/reaction-effect-shaders.ts)). Simultaneous reactions are

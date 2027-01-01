@@ -1,6 +1,5 @@
 import { HurtSparkBurst } from "./hurt-spark-burst";
 import { COMBAT_EMPHASIS, REACTION_IMPACT } from "@/lib/game-constants";
-import { hasReactionEffect } from "@/lib/animation/reaction-effect-renderer";
 import type { CSSProperties } from "react";
 import type { CombatImpactCue } from "../../../../shared/types";
 
@@ -52,8 +51,8 @@ export function PortraitImpactWave({
 }) {
   if (!pulse || (!pulse.emphasis && !pulse.reactionColors)) return null;
   const color = pulse.reactionColors?.[0] ?? pulse.colors[0];
-  // Reactions with an effect of their own draw it instead of the plain rings.
-  const ownEffect = drawsReactions && (pulse.reactionIds?.every(hasReactionEffect) ?? false);
+  // Reactions draw their own effect; the plain rings stand in where that is unavailable.
+  const ownEffect = drawsReactions && pulse.reactionIds !== undefined;
   const rings = ownEffect
     ? []
     : (pulse.reactionColors ?? (pulse.emphasis === "crushing" || pulse.emphasis === "record" ? [color] : []));
