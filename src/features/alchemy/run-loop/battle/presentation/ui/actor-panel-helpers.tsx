@@ -43,6 +43,13 @@ export function ActorTooltip({
         labyrinthModifiers={activeLabyrinthModifiers ?? []}
         triggerRef={triggerRef}
         visible={visible}
+        // Beside the portrait, so Health and statuses below it stay readable.
+        // Long traits wrap into that gap. At large display sizes it overlaps the enemy's
+        // own artwork rather than flipping over the hero.
+        placement="side-end"
+        horizontalInset={16}
+        maxWidthFraction={0.2}
+        allowFlip={false}
       />
     );
   }

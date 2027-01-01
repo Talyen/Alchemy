@@ -107,7 +107,7 @@ export function ArmoryInventoryMenu({
       {open ? (
         <div ref={panelRef} id={panelId} role="dialog" aria-label={label} className="armory-inventory-menu">
           <div className="mb-3 flex items-center justify-between gap-3 border-b border-border/50 pb-2">
-            <h3 className="text-base font-semibold text-primary">{label}</h3>
+            <h3 className="text-base font-semibold text-gold-pale">{label}</h3>
             <Button
               variant="ghost"
               size="icon"

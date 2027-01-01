@@ -52,6 +52,7 @@ export function ChooserArtTile({
   const { onHoverStart, onHoverEnd, shimmerActive, shimmerToken } = useInteractiveCard(interactionKey, interactionId);
   const hover = useHoverVisible({ onHoverStart, onHoverEnd });
   const tooltipVisible = hover.visible;
+  const labelClassName = disabled ? "text-muted-foreground/60" : accentClassName;
   const trackTooltip = renderTooltip !== undefined;
   usePlasmaInteraction(plasmaColorPair, tooltipVisible && !disabled);
 
@@ -88,8 +89,8 @@ export function ChooserArtTile({
       </Surface>
       {trackTooltip ? renderTooltip(tooltipVisible) : null}
       <div className="pointer-events-none flex items-center justify-center gap-2.5 pt-1 text-center font-sans text-lg font-bold tracking-wide select-none sm:text-xl">
-        <Icon className={cn("shrink-0", accentClassName)} />
-        <span className={accentClassName}>{label}</span>
+        <Icon className={cn("shrink-0", labelClassName)} />
+        <span className={labelClassName}>{label}</span>
       </div>
     </div>
   );

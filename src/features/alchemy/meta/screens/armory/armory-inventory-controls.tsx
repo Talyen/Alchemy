@@ -203,6 +203,7 @@ export function ArmoryInventoryControls({
           <Button
             variant="ghost"
             size="sm"
+            className="w-full tracking-normal normal-case"
             disabled={!filtersActive}
             onClick={() => onFiltersChange({ ...filters, rarities: [], keywords: [] })}
           >

@@ -119,7 +119,7 @@ export function CampfireScreen({
                 />
               </>
             )}
-            <Button className="card-hover-scale" onClick={onContinue}>
+            <Button size="lg" className="card-hover-scale min-w-56" onClick={onContinue}>
               {i18n.displayText(
                 visit.result
                   ? i18n.text("ui.campfire-screen.d1", "Loot")
@@ -146,11 +146,12 @@ export function CampfireScreen({
         ) : (
           <>
             <HealthRestoreMeter displayHealth={playerHealth} maxHealth={maxHealth} progressHealth={playerHealth} />
-            <div className="flex flex-wrap justify-center gap-4">
+            <div className="flex flex-wrap justify-center gap-3">
               <Button
+                size="lg"
                 variant="outline"
                 className={cn(
-                  "card-hover-scale min-w-40 bg-red-950 hover:bg-red-900 active:bg-red-950",
+                  "card-hover-scale min-w-56 bg-red-950 hover:bg-red-900 active:bg-red-950",
                   "hover:border-red-400 hover:text-red-300",
                   keywordDefinitions.health.colorClass,
                   keywordDefinitions.health.borderClass,
@@ -166,7 +167,12 @@ export function CampfireScreen({
                 <Heart aria-hidden="true" className="fill-current" />
                 {i18n.text("ui.campfire-screen.6", "Rest")}
               </Button>
-              <Button variant="outline" className="card-hover-scale min-w-40" onClick={() => setBrewing(true)}>
+              <Button
+                size="lg"
+                variant="outline"
+                className="card-hover-scale min-w-56"
+                onClick={() => setBrewing(true)}
+              >
                 <FlaskConical aria-hidden="true" className="text-primary" />
                 {i18n.text("ui.campfire-screen.8", "Brew Potion")}
               </Button>

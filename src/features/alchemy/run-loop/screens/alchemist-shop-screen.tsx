@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ShineBorder } from "@/components/ui/shine-border";
 import { type BattleCard, potionBrewingArt } from "@/lib/game-data";
 import { hasPotionPair, preparePotionDistillation, type BrewOperation } from "@/lib/alchemist/brewing";
-import { collectionTileWidthClass } from "../../shared/config";
+import { chooserLockedSurfaceClass, collectionTileWidthClass } from "../../shared/config";
 import { ChooserArtTile } from "../../shared/ui/chooser-art-tile";
 import { DisabledTooltip } from "../../shared/ui/tooltips/disabled-tooltip";
 import { useCaptureEscapeCancel } from "../../shared/ui/dialogs/use-modal-escape-dismiss";
@@ -204,7 +204,7 @@ export function AlchemistShopScreen({
                     }
                     accentClassName={s.color}
                     widthClass={collectionTileWidthClass}
-                    surfaceClassName={`aspect-[3/4] has-shine-border ${s.used ? "grayscale opacity-50" : ""}`}
+                    surfaceClassName={`aspect-[3/4] has-shine-border ${disabled ? chooserLockedSurfaceClass : ""}`}
                     disabled={disabled}
                     overlay={
                       <>

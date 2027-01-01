@@ -9,7 +9,7 @@ export const bodyTextClass = "text-lg leading-relaxed text-muted-foreground text
 
 export const controlLabelClass = "text-lg font-semibold text-foreground";
 
-export const controlDescriptionClass = "mt-1 text-lg text-muted-foreground text-balance";
+export const controlDescriptionClass = "mt-1 text-lg font-normal text-muted-foreground text-balance";
 
 export const tooltipHeaderClass = "mb-1 font-sans text-sm font-bold text-foreground sm:text-base";
 

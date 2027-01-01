@@ -310,6 +310,13 @@ export async function extractMessages() {
     const materialTypes = await server.ssrLoadModule("/src/lib/homestead/types.ts");
     for (const [id, label] of Object.entries(materialTypes.materialLabels))
       add(`catalog.material.${id}`, label, "Material name");
+    const destinations = await server.ssrLoadModule("/src/lib/routing/destinations.ts");
+    for (const [id, destination] of Object.entries(destinations.DESTINATIONS))
+      add(
+        `catalog.destination.${id.toLowerCase().replaceAll("_", "-")}`,
+        destinations.destinationLabel(destination),
+        "Destination name under its artwork, and Labyrinth room name",
+      );
     const companions = await server.ssrLoadModule("/src/lib/game-data/cards/companion-turn-description.ts");
     for (const companion of Object.values(data.companionLibrary))
       for (const bond of [0, 1, 2, 3]) {

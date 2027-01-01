@@ -76,13 +76,14 @@ export function ScreenHeaderRow({
 
   return (
     <div className={cn("flex min-h-10 w-full items-center justify-center", className)}>
-      <div className="flex w-full max-w-2xl flex-col items-center">
+      {/* Equal side columns keep the title over its rule; long titles widen the row instead of shifting. */}
+      <div className="flex w-max max-w-full min-w-[min(100%,calc(42*var(--content-rem,1rem)))] flex-col items-center">
         <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center px-3">
           <div className="flex items-center gap-2">
             {i18n.displayText(leadingContent)}
             {chrome?.deckInspection ? <DeckInspectButton {...chrome.deckInspection} /> : null}
           </div>
-          <div className="flex min-w-0 flex-col items-center px-3 text-center">
+          <div className="flex min-w-0 flex-col items-center px-5 text-center">
             <h1 className={cn("text-center font-sans", screenTitleClass)}>{title}</h1>
           </div>
           <div className="flex items-center justify-end gap-2">{i18n.displayText(trailingContent)}</div>

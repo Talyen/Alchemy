@@ -55,8 +55,7 @@ it.each([
   expect(onBuy).toHaveBeenCalledOnce();
 });
 
-it("explains the completed Trinket collection and prevents refreshing the empty shelf", async () => {
-  const onRefresh = vi.fn();
+it("explains the completed Trinket collection and offers no Refresh for the empty shelf", () => {
   render(
     <TrinketShopScreen
       {...shelf}
@@ -64,12 +63,9 @@ it("explains the completed Trinket collection and prevents refreshing the empty 
       items={[]}
       purchasedSlotKeys={[]}
       onBuy={() => false}
-      onRefresh={onRefresh}
+      onRefresh={vi.fn()}
     />,
   );
   expect(screen.getByRole("status").textContent).toContain("All Trinkets have been collected");
-  const refresh = screen.getByRole("button", { name: /Refresh/ });
-  expect(refresh).toHaveProperty("disabled", true);
-  await userEvent.click(refresh);
-  expect(onRefresh).not.toHaveBeenCalled();
+  expect(screen.queryByRole("button", { name: /Refresh/ })).toBeNull();
 });

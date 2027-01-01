@@ -192,7 +192,7 @@ export function GameplayOptionsPanel({ preferences }: { preferences: OptionsPref
           label={i18n.text("ui.options-panels.auto-equip", "Auto Equip")}
           description={i18n.text(
             "ui.options-panels.auto-equip-description",
-            "Equip new Gear and Trinkets in empty slots.",
+            "Equip new Gear and Trinkets in empty slots",
           )}
           checked={values.autoEquip}
           onChange={actions.setAutoEquip}

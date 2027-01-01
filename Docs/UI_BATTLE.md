@@ -530,6 +530,10 @@ to the [small-text baseline](./UI.md#display-sizing).
 Enemy status tooltips also list the reactions that status can set up, using that
 enemy's current numbers.
 
+In battle the enemy portrait tooltip opens beside the artwork (`side-end`), capped at
+20% of the stage width so long traits wrap. It never flips over the hero; at large display
+sizes it overlaps the enemy's own panel instead.
+
 Enemy portrait tooltips show traits only, with no repeated-attack text, ability
 cards, or upcoming-action indicator. `EnemyTraits` renders the same named trait
 sections in Battle hover, Bestiary hover, and the modal. Each subheader pairs a

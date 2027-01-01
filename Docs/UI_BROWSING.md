@@ -221,6 +221,11 @@ eligible instances, inspect the preview and press Mix. With fewer than two,
 activating one of the three fixed offers grants it immediately. Screen and command
 enforce the same choice.
 
+Unavailable chooser tiles, such as locked game modes and brewing services without an
+eligible Potion, mute both the artwork (`chooserLockedSurfaceClass`) and the label.
+When every Trinket is owned, the Trinket Shop replaces its services with one centered
+message instead of a disabled Refresh.
+
 Alchemist keeps shopping separate from Potion Brewing. Its Brew, Mix and Distill
 artwork tiles carry prices and matching label/icon hover borders; each service has
 its own spent state. The service name becomes the main screen heading. Mix shows
