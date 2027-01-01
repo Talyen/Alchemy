@@ -107,7 +107,9 @@ export function emphasizeCombatFeedback(
     const keywords = announced.flatMap((reaction) =>
       reaction.reactionIds.flatMap((id) => [...REACTION_DEFINITIONS[id].keywords]),
     );
-    if (keywords.length > 0)
+    if (keywords.length > 0) {
+      cue.reactionIds = announced.flatMap((reaction) => reaction.reactionIds);
       cue.reactionColors = [...new Set(keywords)].map((keyword) => getKeywordTextShineColors([keyword])[0]!);
+    }
   }
 }

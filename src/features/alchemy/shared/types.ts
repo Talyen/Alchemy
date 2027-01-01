@@ -110,6 +110,7 @@ export interface CombatImpactCue {
   emphasis?: CombatEmphasis;
   /** One color per reacting keyword. */
   reactionColors?: readonly string[];
+  reactionIds?: readonly ReactionId[];
 }
 
 export interface ReactionHint {

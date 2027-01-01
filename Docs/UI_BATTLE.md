@@ -217,7 +217,7 @@ earlier one is a **record**, shown in gold; the opening hit only sets the mark a
 small hits never count. Emphasis enlarges the number, holds it at
 contact for 30 to 120 ms, and gives the portrait a matching recoil freeze, contact
 flash, sparks and scene light. Crushing hits add one expanding frame; reactions
-add one per keyword color, slam their name in, then land the bonus as a second
+without an effect of their own add one per keyword color. Reactions slam their name in, then land the bonus as a second
 beat. On a killing blow the number parts along the portrait's cut, and the slice
 starts after the freeze without extending the total death duration. The killing number stays at its launch
 point and never merges into an earlier total. The freeze is
@@ -226,6 +226,15 @@ sound staying with its cut. Being Critical alone never enlarges a number. Reduce
 disabled motion keeps the larger static number and omits the rest.
 [Emphasis ranking](../src/features/alchemy/run-loop/battle/combat-emphasis.ts) works
 on display copies; tuning lives in [motion constants](../src/lib/game-constants/ui-motion.ts).
+
+Shatter, Frostfire, Rupture and Toxic Shock each draw their own effect over the enemy
+portrait through one WebGL canvas
+([renderer](../src/lib/animation/reaction-effect-renderer.ts),
+[shaders](../src/lib/animation/reaction-effect-shaders.ts)). Simultaneous reactions are
+staggered with their names. The canvas runs no frames between reactions, and each
+battle draws every effect once at thumbnail size on entry, because a driver's first
+draw can stall. Reduced or disabled motion omits the effect. Without hardware WebGL 2 the
+keyword rings play instead.
 
 Critical damage retains ordinary typed color/icon with a brief pale flash and
 gold glow, without changing font size, weight or angle. Reduced/disabled motion

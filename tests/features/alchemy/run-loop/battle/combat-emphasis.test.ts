@@ -35,6 +35,25 @@ describe("combat emphasis", () => {
     expect(emphasisOf([damageText("enemy", "physical", 40)])).toEqual({});
   });
 
+  it("tells the portrait which reactions struck it", () => {
+    const { impacts } = prepare(
+      [
+        {
+          target: "enemy",
+          kind: "notice",
+          signal: "reaction",
+          reactionId: "shatter",
+          text: "Shatter",
+          stat: "physical",
+        },
+        damageText("enemy", "physical", 9),
+      ],
+      health(40),
+    );
+    expect(impacts.enemyImpactCue?.reactionIds).toEqual(["shatter"]);
+    expect(impacts.enemyImpactCue?.reactionColors).toHaveLength(2);
+  });
+
   it("marks only the largest hit of a killing action, however small", () => {
     const { bursts, impacts } = prepare(
       [damageText("enemy", "physical", 1), damageText("enemy", "burn", 2)],

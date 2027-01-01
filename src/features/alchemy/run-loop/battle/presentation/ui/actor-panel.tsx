@@ -2,7 +2,7 @@ import { GameMessage } from "@/components/localization";
 import { useReducedMotionPreference } from "@/components/ui/use-reduced-motion-preference";
 import { useGameTranslation } from "@/components/use-game-translation";
 import type { EnemyDescriptionContext } from "@/lib/battle";
-import { type CSSProperties, type ReactNode, type Ref, useLayoutEffect, useRef } from "react";
+import { type CSSProperties, type ReactNode, type Ref, useLayoutEffect, useRef, useState } from "react";
 
 import { COMBAT_IMPACT_NORMAL_HEALTH_RATIO, COMBAT_IMPACT_HEAVY_HEALTH_RATIO } from "@/lib/game-constants";
 import { Progress } from "@/components/ui/progress";
@@ -28,6 +28,7 @@ import { useHoverVisible } from "../../../../shared/ui/use-hover-visible";
 import { usePlasmaInteraction } from "../../../../shared/ui/use-plasma-source";
 import { PortraitImpactVfx, PortraitImpactWave } from "./portrait-hurt-vfx";
 import { useImpactPulse } from "./use-hurt-pulse";
+import { ReactionEffect } from "./reaction-effect";
 import { SliceDeath } from "./slice-death";
 import { DeathsDoorStatusIcon, StatusIcon } from "./status-icons";
 import { useChangeToken } from "../../../../shared/ui/use-change-token";
@@ -213,7 +214,9 @@ function ActorArtFrame({
         : cardArtImageClass,
     battlePortraitHeightClass,
   );
+  const reducedMotion = useReducedMotionPreference();
   const { pulse, sparksOverflow } = useImpactPulse(impactCue);
+  const [drawsReactions, setDrawsReactions] = useState(false);
   const killingBlow = impactCue?.emphasis === "lethal";
   const recoilRef = useRef<HTMLDivElement>(null);
   const lastRecoilSequence = useRef(0);
@@ -257,7 +260,7 @@ function ActorArtFrame({
 
   return (
     <div className="relative">
-      <PortraitImpactWave pulse={pulse} />
+      <PortraitImpactWave pulse={pulse} drawsReactions={drawsReactions} />
       <div
         ref={recoilRef}
         className="portrait-recoil"
@@ -320,6 +323,7 @@ function ActorArtFrame({
           </Surface>
         </CombatantStatusEffectPresentation>
       </div>
+      {side === "enemy" && !reducedMotion ? <ReactionEffect pulse={pulse} onSupport={setDrawsReactions} /> : null}
     </div>
   );
 }
