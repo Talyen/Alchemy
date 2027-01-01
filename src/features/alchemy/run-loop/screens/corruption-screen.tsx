@@ -307,7 +307,7 @@ export function CorruptionScreen({
 
   return (
     <TitledScreenShell title={i18n.text("ui.corruption-screen.10", "Altar of Corruption")}>
-      <div className="mt-3 flex flex-col items-center gap-6 text-center">
+      <div className="mt-6 flex flex-col items-center gap-6 text-center">
         {result ? (
           <CorruptionResultView result={result} revealChange={selecting} onContinue={handleExit} />
         ) : (

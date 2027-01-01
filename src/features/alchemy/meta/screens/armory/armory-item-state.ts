@@ -102,6 +102,8 @@ export function getArmoryItemInteraction(
     ...targeting,
     action: itemAction,
     incompatible,
+    /** Targeting is active and this item cannot take it. */
+    untargetable: Boolean(instance) && (salvageMode || activeCurrencyId !== null) && targeting.mode === null,
     ariaDisabled: !editable || Boolean(reservedBy) || incompatible,
   };
 }

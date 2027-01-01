@@ -11,7 +11,6 @@ import { cardInteractiveGlowClass, getTileWidthClass, getCardInspectionShineColo
 import { BattleCardButton } from "../../../shared/ui/cards/card-button";
 import { getCardDisplayTitle } from "../../../shared/ui/cards/card-description-ui";
 import { GearTile, TrinketTile } from "../../../shared/ui/collection-art-tiles";
-import { DisabledTooltip } from "../../../shared/ui/tooltips/disabled-tooltip";
 import { flyCardToDeck } from "../../../shared/ui/fly-card-to-deck";
 import { ShopPriceChip } from "./purchasable-shop-tile";
 
@@ -34,6 +33,7 @@ interface MediaControls {
   canPurchase: boolean;
   label: string;
   chip: ReactNode;
+  notice: string | undefined;
 }
 
 function PurchasableFrame({
@@ -53,17 +53,12 @@ function PurchasableFrame({
   const canPurchase = !purchased && canAfford;
   return (
     <div ref={frameRef} className={cn("relative flex flex-col items-center text-center", purchased && "opacity-50")}>
-      <DisabledTooltip
-        show={!purchased && !canAfford}
-        focusable={false}
-        message={i18n.text("ui.purchasable-shop-tile.2", "Not Enough Gold")}
-      >
-        {renderMedia({
-          canPurchase,
-          label: i18n.displayText(i18n.read(() => getShopItemAriaLabel(title, price, purchased, canAfford))),
-          chip: <ShopPriceChip price={price} purchased={purchased} canAfford={canAfford} />,
-        })}
-      </DisabledTooltip>
+      {renderMedia({
+        canPurchase,
+        label: i18n.displayText(i18n.read(() => getShopItemAriaLabel(title, price, purchased, canAfford))),
+        chip: <ShopPriceChip price={price} purchased={purchased} canAfford={canAfford} />,
+        notice: !purchased && !canAfford ? i18n.text("ui.purchasable-shop-tile.2", "Not Enough Gold") : undefined,
+      })}
     </div>
   );
 }
@@ -90,12 +85,13 @@ export function PurchasableCardItem({
       price={price}
       gold={gold}
       purchased={purchased}
-      renderMedia={({ canPurchase, label, chip }) => (
+      renderMedia={({ canPurchase, label, chip, notice }) => (
         <BattleCardButton
           card={card}
           onClick={canPurchase ? onBuy : undefined}
           ariaDisabled={!canPurchase}
           ariaLabel={label}
+          tooltipNotice={notice}
           shineColor={canPurchase ? getCardInspectionShineColors(card) : undefined}
           className={cn(widthClass, canPurchase ? cardInteractiveGlowClass : "cursor-default grayscale")}
         >
@@ -120,7 +116,7 @@ export function PurchasableGearItem({
       price={price}
       gold={gold}
       purchased={purchased}
-      renderMedia={({ canPurchase, label, chip }) => (
+      renderMedia={({ canPurchase, label, chip, notice }) => (
         <GearTile
           instance={instance}
           interactionKey="shop"
@@ -129,6 +125,7 @@ export function PurchasableGearItem({
           ariaDisabled={!canPurchase}
           onClick={canPurchase ? onBuy : undefined}
           ariaLabel={label}
+          notice={notice}
         >
           {chip}
         </GearTile>
@@ -151,7 +148,7 @@ export function PurchasableTrinketItem({
       price={price}
       gold={gold}
       purchased={purchased}
-      renderMedia={({ canPurchase, label, chip }) => (
+      renderMedia={({ canPurchase, label, chip, notice }) => (
         <TrinketTile
           trinket={trinket}
           interactionKey="shop"
@@ -160,6 +157,7 @@ export function PurchasableTrinketItem({
           ariaDisabled={!canPurchase}
           onClick={canPurchase ? onBuy : undefined}
           ariaLabel={label}
+          notice={notice}
         >
           {chip}
         </TrinketTile>

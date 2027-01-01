@@ -36,9 +36,9 @@ it.each([
   for (let step = 0; step < 10 && document.activeElement !== buy; step += 1) await user.tab();
   expect(document.activeElement).toBe(buy);
   expect(buy.getAttribute("aria-disabled")).toBe("true");
-  await waitFor(() =>
-    expect(screen.getAllByRole("tooltip").map((tip) => tip.textContent)).toContain("Not Enough Gold"),
-  );
+  // One tooltip carries both the item's rules and the reason it cannot be bought.
+  await waitFor(() => expect(screen.getByRole("tooltip").textContent).toContain("Not Enough Gold"));
+  expect(screen.getByRole("tooltip").textContent).not.toBe("Not Enough Gold");
   await user.keyboard("{Enter} ");
   await user.click(buy);
   expect(onBuy).not.toHaveBeenCalled();

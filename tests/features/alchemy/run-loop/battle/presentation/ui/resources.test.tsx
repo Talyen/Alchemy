@@ -103,3 +103,13 @@ it("acknowledges opening overflow and keeps its sound when motion is disabled", 
   expect(playUISound).toHaveBeenCalledExactlyOnceWith("error");
   expect(animate).not.toHaveBeenCalled();
 });
+
+it("shows an empty pile as an outline until a card or queued overflow fills it", () => {
+  const art = () => screen.getByTestId("draw-pile").querySelector("img")!;
+  const view = render(<PilePanel label="Draw Pile" type="draw" count={0} />);
+  expect(art().className).toContain("opacity-0");
+  view.rerender(<PilePanel label="Draw Pile" type="draw" count={1} />);
+  expect(art().className).not.toContain("opacity-0");
+  view.rerender(<PilePanel label="Draw Pile" type="draw" count={0} overflowCards={[makeTestCard()]} />);
+  expect(art().className).not.toContain("opacity-0");
+});

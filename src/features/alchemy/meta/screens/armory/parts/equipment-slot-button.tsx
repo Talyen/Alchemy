@@ -12,13 +12,13 @@ import {
 import { cn } from "@/lib/utils";
 import type { CharacterId } from "@/lib/game-data";
 import { memo } from "react";
-import { getPlasmaColorPairForGear } from "../../../../shared/config";
+import { collectionGridTileWidthClass, getPlasmaColorPairForGear } from "../../../../shared/config";
 import { Surface } from "../../../../shared/ui/surface";
 import { GearTooltipContent } from "../../../../shared/ui/tooltips/gear-tooltip-content";
 import { PortaledTooltip } from "../../../../shared/ui/tooltips/portaled-tooltip";
 import { getArmoryItemInteraction, performArmoryItemAction } from "../armory-item-state";
 import type { CraftingResult } from "../crafting-result";
-import { targetingRingClass } from "../targeting-highlight";
+import { targetingRingClass, untargetableClass } from "../targeting-highlight";
 import { CraftingFlash } from "./armory-item-chrome";
 import { ARMORY_GEAR_SLOT_TESTID, armorySlotSurfaceClass, useArmorySlotHover } from "./armory-slot-shell";
 import { GearSlotArt } from "./gear-slot-art";
@@ -85,7 +85,9 @@ export const EquipmentSlotButton = memo(function EquipmentSlotButton({
       data-salvageable={salvageable ? "true" : undefined}
       className={cn(
         "relative",
+        collectionGridTileWidthClass,
         i18n.read(() => targetingRingClass(mode)),
+        target.untargetable && untargetableClass,
       )}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}

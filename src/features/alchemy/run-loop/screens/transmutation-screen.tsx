@@ -225,6 +225,7 @@ export function TransmutationScreen({
             <Button
               ref={continueButtonRef}
               size="lg"
+              className="min-w-56"
               disabled={!resultReady || isProgressSavePending()}
               onClick={() => {
                 if (!resultReady || isProgressSavePending() || continued.current) return;
@@ -251,7 +252,7 @@ export function TransmutationScreen({
                 />
               )}
             />
-            <Button size="lg" variant="outline" disabled={locked} onClick={leave}>
+            <Button size="lg" variant="outline" className="min-w-56" disabled={locked} onClick={leave}>
               {i18n.text("ui.transmutation-screen.5", "Leave")}
             </Button>
           </>
