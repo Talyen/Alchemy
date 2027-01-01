@@ -264,6 +264,7 @@ jobs:
             !/src/assets/boss-idles/
             !/Website/media/
             !/steam/store-page/capsules/
+            !/steam/store-page/clips/
             !/steam/store-page/masters/
             !/steam/store-page/screenshots/
             /assets/sources/README.md
@@ -323,6 +324,7 @@ jobs:
             !/src/assets/boss-idles/
             !/Website/media/
             !/steam/store-page/capsules/
+            !/steam/store-page/clips/
             !/steam/store-page/masters/
             !/steam/store-page/screenshots/
           sparse-checkout-cone-mode: false
@@ -373,6 +375,7 @@ jobs:
             !/src/assets/boss-idles/
             !/Website/media/
             !/steam/store-page/capsules/
+            !/steam/store-page/clips/
             !/steam/store-page/masters/
             !/steam/store-page/screenshots/
           sparse-checkout-cone-mode: false
@@ -412,6 +415,7 @@ jobs:
             !/src/assets/boss-idles/
             !/Website/media/
             !/steam/store-page/capsules/
+            !/steam/store-page/clips/
             !/steam/store-page/masters/
             !/steam/store-page/screenshots/
             !/public/Music/
@@ -473,6 +477,7 @@ jobs:
             !/assets/sources/
             !/Website/media/
             !/steam/store-page/capsules/
+            !/steam/store-page/clips/
             !/steam/store-page/masters/
             !/steam/store-page/screenshots/
           sparse-checkout-cone-mode: false
@@ -534,6 +539,7 @@ jobs:
             !/assets/sources/
             !/Website/media/
             !/steam/store-page/capsules/
+            !/steam/store-page/clips/
             !/steam/store-page/masters/
             !/steam/store-page/screenshots/
           sparse-checkout-cone-mode: false

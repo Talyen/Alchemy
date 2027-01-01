@@ -14,7 +14,7 @@ import { defineScript, UsageError } from "./lib/script-run.mjs";
 import { protectPackageAttempts } from "./lib/build-retention.mjs";
 
 function parseArgs(argv = process.argv.slice(2)) {
-  const { flags, rest } = parseKnownFlags(argv, { "dry-run": {}, help: { short: "h" } });
+  const { flags, rest } = parseKnownFlags(argv, { "dry-run": {}, "sign-in": {}, help: { short: "h" } });
   if (rest.length) throw new UsageError(`Unexpected Steam upload arguments: ${rest.join(", ")}`);
   return flags;
 }
@@ -22,17 +22,18 @@ function parseArgs(argv = process.argv.slice(2)) {
 function main(flags) {
   if (flags.has("help")) {
     console.log(
-      "Usage: node scripts/steam-upload.mjs [--dry-run]\nValidate the selected package and write Steam VDFs. --dry-run (or STEAM_UPLOAD_DRY_RUN=1) prevents uploading, including when credentials are configured.",
+      "Usage: node scripts/steam-upload.mjs [--dry-run] [--sign-in]\nValidate the selected package and write Steam VDFs. --dry-run (or STEAM_UPLOAD_DRY_RUN=1) prevents uploading, including when credentials are configured. --sign-in lets SteamCMD ask for the password and Steam Guard code instead of reading STEAM_PASSWORD.",
     );
     return 0;
   }
   const root = join(dirname(fileURLToPath(import.meta.url)), "..");
   const selected = releaseEdition();
+  const signIn = flags.has("sign-in");
   const requiredKeys = [
     selected.edition === "demo" ? "STEAM_DEMO_APP_ID" : "STEAM_APP_ID",
     selected.edition === "demo" ? "STEAM_DEMO_DEPOT_ID" : "STEAM_DEPOT_ID",
     "STEAM_USERNAME",
-    "STEAM_PASSWORD",
+    ...(signIn ? [] : ["STEAM_PASSWORD"]),
   ];
   const missingKeys = requiredKeys.filter((key) => !process.env[key]?.trim());
   const dryRun =
@@ -124,7 +125,14 @@ function main(flags) {
 
   const result = runStreamCommand(
     "steamcmd",
-    ["+login", process.env.STEAM_USERNAME, process.env.STEAM_PASSWORD, "+run_app_build", appPath, "+quit"],
+    [
+      "+login",
+      process.env.STEAM_USERNAME,
+      ...(signIn ? [] : [process.env.STEAM_PASSWORD]),
+      "+run_app_build",
+      appPath,
+      "+quit",
+    ],
     { cwd: root },
   );
 

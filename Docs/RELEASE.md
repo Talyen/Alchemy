@@ -179,6 +179,10 @@ Review it on GitHub, then publish it there.
 - **SteamCMD** setup and credential handling belong to `release.yml` and
   `scripts/steam-upload.mjs`. Configure Steam Guard for the build account per
   [Valve's SteamCMD / CI guidance](https://partner.steamgames.com/doc/sdk/uploading).
+  To upload by hand, install SteamCMD, unpack the Windows build into the contentroot
+  and set the edition, App ID, depot ID and `STEAM_USERNAME`. Then run
+  `npm run steam:upload -- --sign-in`. SteamCMD asks for the password and Steam Guard
+  code. The upload stays private: it sets no branch live and submits nothing for review.
   Missing credentials fail delivery by default. The repository variable
   `ALLOW_STEAM_DRY_RUN=true` permits validation without uploading for either
   edition when its upload credentials are missing; fully configured uploads
