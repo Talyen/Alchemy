@@ -2564,6 +2564,7 @@
   "ui.options-panels.auto-equip": {"text":"Équipement automatique","sourceHash":"956f44cf6b3e4eee970e79ac2820839aa6ed3381d460dd91f53507a03624e098","reviewed":true},
   "ui.options-panels.auto-equip-description": {"text":"Équiper les nouveaux équipements et bibelots dans les emplacements vides.","sourceHash":"8c51e076d28fe06b07c8d2a7501d0be8803e3a519efaf50d83a1765fae374429","reviewed":true},
   "ui.paged-picker-grid.1": {"text":"Aucun objet ne correspond à votre recherche et à vos filtres.","sourceHash":"e072460e85279aad485c3d6903229bc92a394ec1c9b9c25c86147ec686bbefc6","reviewed":true},
+  "ui.paged-picker-grid.2": {"text":"Aucun objet pour cet emplacement.","sourceHash":"2a9bdab3e12d948259f279fb398140c3fc1dfe74edb70207298c1be93c2a7299","reviewed":true},
   "ui.purchasable-shop-tile.1": {"text":"Acheté","sourceHash":"003fb58619f144941189c745f08cf0f9726027eddd818933bc6f0b70319142d8","reviewed":true},
   "ui.remove-card-panel.d1": {"text":"Retirer","sourceHash":"9e71e32b16d5d2f7531f7fe45b4d0e2c2f76590d2f27daca63c59644afbaa628","reviewed":true},
   "ui.resource-wallet.1": {"text":"Ressources","sourceHash":"b84d60312cada4d0746e1863223de7d6e36ee64f9cd3a6ca4de050c3d1408903","reviewed":true},

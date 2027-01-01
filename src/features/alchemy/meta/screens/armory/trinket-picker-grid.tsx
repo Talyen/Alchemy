@@ -22,6 +22,7 @@ export function TrinketPickerGrid({
   fillerCount,
   pageItems,
   noMatches,
+  hasItems,
   placeholderIndex,
   hiddenArtworkIds,
 }: {
@@ -36,6 +37,7 @@ export function TrinketPickerGrid({
   fillerCount: number;
   pageItems: TrinketEntry[];
   noMatches?: boolean;
+  hasItems?: boolean;
   placeholderIndex?: number | null | undefined;
   hiddenArtworkIds?: ReadonlySet<string> | undefined;
 }) {
@@ -52,6 +54,7 @@ export function TrinketPickerGrid({
   return (
     <ArmoryPagedGrid
       noMatches={noMatches}
+      hasItems={hasItems}
       page={page}
       totalPages={totalPages}
       onPageChange={onPageChange}

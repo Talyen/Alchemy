@@ -47,7 +47,6 @@ export function ConfirmationDialog({
   confirmLabel,
   cancelLabel = gameText("ui.dialogs.default-cancelLabel", "Cancel"),
   tone = "danger",
-  dimBackground = true,
   dismissOnBackdrop = true,
   dismissOnEscape = true,
 
@@ -63,7 +62,6 @@ export function ConfirmationDialog({
   confirmLabel: string;
   cancelLabel?: string;
   tone?: "danger" | "default";
-  dimBackground?: boolean;
   dismissOnBackdrop?: boolean;
   dismissOnEscape?: boolean;
   icon?: ComponentType<{ className?: string }>;
@@ -84,7 +82,6 @@ export function ConfirmationDialog({
       dismissOnEscape={dismissOnEscape}
       dismissOnBackdrop={dismissOnBackdrop}
       zIndex={120}
-      dim={dimBackground}
       className="motion-overlay flex items-center justify-center px-6"
     >
       <ConfirmationDialogPanel

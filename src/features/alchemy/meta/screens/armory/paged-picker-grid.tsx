@@ -27,6 +27,7 @@ export function ArmoryPagedGrid<T>({
   pageItems,
   placeholderIndex,
   noMatches,
+  hasItems = true,
 }: {
   testId: string;
   fillerTestId?: string;
@@ -37,6 +38,8 @@ export function ArmoryPagedGrid<T>({
   fillerCount: number;
   pageItems: T[];
   noMatches?: boolean | undefined;
+  /** False when the slot has nothing to browse, rather than nothing matching the criteria. */
+  hasItems?: boolean | undefined;
   placeholderIndex?: number | null | undefined;
 }) {
   const i18n = useGameTranslation();
@@ -68,7 +71,7 @@ export function ArmoryPagedGrid<T>({
   return (
     <section data-testid={testId} className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="relative w-full">
-        <FadeSlot swapKey={page} className="relative mt-2 w-full overflow-visible">
+        <FadeSlot swapKey={page} className="relative w-full overflow-visible">
           {noMatches ? (
             <div
               data-testid={`${testId}-empty`}
@@ -77,7 +80,9 @@ export function ArmoryPagedGrid<T>({
             >
               <PackageOpen aria-hidden="true" className="h-12 w-12" />
               <p className="text-sm">
-                {i18n.text("ui.paged-picker-grid.1", "No items match your search and filters.")}
+                {hasItems
+                  ? i18n.text("ui.paged-picker-grid.1", "No items match your search and filters.")
+                  : i18n.text("ui.paged-picker-grid.2", "No items for this slot.")}
               </p>
             </div>
           ) : null}

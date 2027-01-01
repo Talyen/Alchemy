@@ -5,6 +5,7 @@ import { Trash2 } from "lucide-react";
 
 import type { BattleCard } from "@/lib/game-data";
 
+import { GoldDisplay } from "../../shared/ui/display-elements";
 import { RemoveCardPanel } from "../../shared/ui/remove-card-panel";
 import { ScreenHeaderRow, ScreenShell } from "../../shared/ui/layout-components";
 import { ServiceButton } from "../shop/ui/service-button";
@@ -51,7 +52,10 @@ export function CardShopScreen({
         <div inert={burning} className="flex h-full min-h-0 w-full items-center justify-center px-5 py-7">
           {/* Bound the two-row fitting area in content units while keeping short-window controls reachable. */}
           <ScreenShell className="h-full max-h-[calc(70*var(--content-rem,1rem))] gap-6 overflow-hidden">
-            <ScreenHeaderRow title={i18n.text("ui.card-shop-screen.1", "Remove Card")} />
+            <ScreenHeaderRow
+              title={i18n.text("ui.card-shop-screen.1", "Remove Card")}
+              trailing={<GoldDisplay gold={pickerGold} />}
+            />
             {removeError && <p role="alert">{i18n.displayText(removeError)}</p>}
             <RemoveCardPanel
               runDeck={pickerDeck}

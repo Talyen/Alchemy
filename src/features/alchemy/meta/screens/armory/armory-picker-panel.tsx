@@ -81,7 +81,7 @@ export function ArmoryPickerPanel({
       className="alchemy-shell relative flex min-h-0 min-w-0 flex-col rounded-shell-dialog border border-border/80 p-4"
     >
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <div className="relative z-20 mb-3 flex min-h-11 w-full flex-wrap items-center justify-between gap-2">
+        <div className="relative z-20 mb-1 flex min-h-11 w-full flex-wrap items-center justify-between gap-2">
           <h2 className={cn("font-sans", sectionTitleClass)}>{i18n.displayText(SLOT_LABELS[selectedSlot])}</h2>
           <div className="flex max-w-full flex-wrap items-center justify-end gap-2">
             <ArmoryInventoryControls
@@ -121,7 +121,8 @@ export function ArmoryPickerPanel({
         {selectedSlot === "trinket" ? (
           <TrinketPickerGrid
             reservedTrinkets={reservedTrinkets}
-            noMatches={totalCount > 0 && matchCount === 0}
+            noMatches={matchCount === 0}
+            hasItems={totalCount > 0}
             equippedTrinkets={equippedTrinkets}
             editable={editable}
             onEquip={actions.onEquipTrinket}
@@ -133,7 +134,8 @@ export function ArmoryPickerPanel({
           <ItemPickerGrid
             reservedGear={reservedGear}
             slot={selectedSlot}
-            noMatches={totalCount > 0 && matchCount === 0}
+            noMatches={matchCount === 0}
+            hasItems={totalCount > 0}
             loadout={loadout}
             loadouts={loadouts}
             inventory={inventory}

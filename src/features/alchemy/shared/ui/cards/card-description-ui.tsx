@@ -40,7 +40,7 @@ function KeywordToken({ keywordId, matchedText }: { keywordId: KeywordId; matche
   const { triggerRef, visible, hoverProps } = useHoverVisible<HTMLSpanElement>();
 
   return (
-    <span ref={triggerRef} className="relative inline-flex items-center" {...hoverProps}>
+    <span ref={triggerRef} className="relative" {...hoverProps}>
       <span className={cn("cursor-help font-semibold", definition.colorClass)}>{matchedText}</span>
       <PortaledTooltip triggerRef={triggerRef} visible={visible}>
         {visible ? (

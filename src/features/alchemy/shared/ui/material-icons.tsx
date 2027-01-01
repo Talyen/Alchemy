@@ -144,7 +144,7 @@ export function ResourcePill({
           ? "w-full"
           : cn(
               "w-auto",
-              large ? "min-w-[calc(160px*var(--content-scale,1))]" : "min-w-[calc(136px*var(--content-scale,1))]",
+              large ? "min-w-[calc(192px*var(--content-scale,1))]" : "min-w-[calc(136px*var(--content-scale,1))]",
             ),
         countsIn && (resource === "gold" ? goldTextColor : matTextColor[resource]),
         className,

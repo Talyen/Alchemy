@@ -58,7 +58,7 @@ export function CurrencyChip({
       <span
         key={countToken}
         className={cn(
-          "absolute top-1.5 left-1.5 text-sm leading-none font-bold text-stone-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]",
+          "currency-count absolute right-1.5 bottom-1.5 text-xl leading-none font-bold text-stone-100 tabular-nums",
           countToken > 0 && "armory-count-feedback",
         )}
       >

@@ -67,7 +67,7 @@ function MysteryKeywordXPGain({ effect }: { effect: Extract<MysteryEffect, { kin
   const keyword = keywordDefinitions[effect.keyword];
   const Icon = keywordIcons[effect.keyword];
   return (
-    <div className="flex min-h-[calc(64px*var(--content-scale,1))] min-w-[calc(160px*var(--content-scale,1))] items-center gap-3.5 rounded-xl border border-border/60 bg-card/65 px-5 py-3 shadow-sm backdrop-blur-sm">
+    <div className="flex min-h-[calc(64px*var(--content-scale,1))] min-w-[calc(192px*var(--content-scale,1))] items-center gap-3.5 rounded-xl border border-border/60 bg-card/65 px-5 py-3 shadow-sm backdrop-blur-sm">
       <Icon aria-hidden="true" className={cn("h-12 w-12 shrink-0", keyword.colorClass)} />
       <div className="flex min-w-0 flex-col text-left leading-tight">
         <span className="text-base font-medium tracking-wide text-muted-foreground uppercase">

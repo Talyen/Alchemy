@@ -160,6 +160,8 @@ Each status chip shows its amount on the icon's lower-right corner, and the icon
 number react when it changes. Statuses whose amount carries no rule stay bare. Stun
 and Freeze buildup also fill a ring around the icon that closes as control lands;
 `getCcBuildupProgress` reads the same threshold the rules use.
+A full row of chips wraps downward: the panel grows below its one-row footprint so
+portraits hold still, and multi-digit counts reserve room before the next icon.
 Status chips stay opaque through their existing entrance pop, so an entering or
 updated chip never briefly reintroduces its redundant corner feedback.
 Untagged turn and retaliation control notices use that same active-chip check;

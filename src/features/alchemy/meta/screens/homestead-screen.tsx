@@ -316,7 +316,6 @@ export function HomesteadScreen({
           )}
           confirmLabel={i18n.text("ui.homestead-screen.5", "Reset")}
           tone="default"
-          dimBackground={false}
           onConfirm={resetHomestead}
           onCancel={() => setShowResetConfirm(false)}
         />

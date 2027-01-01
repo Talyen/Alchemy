@@ -2564,6 +2564,7 @@
   "ui.options-panels.auto-equip": {"text":"自动装备","sourceHash":"ee573946904f5ac740f6952251e2411aaca5ddd979ed379a51456872906c289d","reviewed":true},
   "ui.options-panels.auto-equip-description": {"text":"将新获得的装备和饰品装备到空栏位。","sourceHash":"b1fbb466e9a3e57696667823a07a71676e33362dc0713a1c9b6976bbe067f4f2","reviewed":true},
   "ui.paged-picker-grid.1": {"text":"没有符合搜索与筛选条件的物品。","sourceHash":"e04ecf7ee389429a7bb268db6c30474d6e43d89b1dade8acb72a323f9d79af26","reviewed":true},
+  "ui.paged-picker-grid.2": {"text":"没有适合此槽位的物品。","sourceHash":"643c75a6e050b1f5049ff9394649fe21651a72ab4c89fc9f2d5156c50bb8cd40","reviewed":true},
   "ui.purchasable-shop-tile.1": {"text":"已购买","sourceHash":"db09132c1d79a36e7ab822e8a838c34e1a821acf9cba762b6cc2d62d0bb15dba","reviewed":true},
   "ui.remove-card-panel.d1": {"text":"移除","sourceHash":"40e8788df0169e9bf605e182b0f9d4c6c4eb2dcb96d45c7595d9fbba9b8bdbaa","reviewed":true},
   "ui.resource-wallet.1": {"text":"资源","sourceHash":"dc0e68dad4f0c9a72be9e30c37e7c1ee9b413fd91083343365494355da3830e3","reviewed":true},

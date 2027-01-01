@@ -334,24 +334,31 @@ function ActorStatsPanel(props: ArtPanelProps & { healthToken: number }) {
   const healthPercent = maxHealth > 0 ? (health / maxHealth) * 100 : 0;
   const i18n = useGameTranslation();
   return (
-    <div
-      className={cn(
-        "relative rounded-shell-inner px-5 py-3.5 surface-muted",
-        cardWidthClass,
-        deathsDoorActive && "shadow-deaths-door-glow",
-        isDead && "animate-frame-fade !bg-transparent",
-      )}
-    >
-      {deathsDoorActive ? <StatsDeathDoorBorder /> : null}
-      <div className={cn("relative", isDead && "opacity-0 transition-opacity duration-700")}>
-        <ActorHealthHeader {...props} />
-        <Progress
-          aria-label={i18n.text("ui.actor-panel.2", "{{value0}} health", { value0: title })}
-          value={healthPercent}
-          trail
-          className={cn("mt-1.5 h-3 bg-background/80 [&>div]:bg-destructive", isDead && "[&>div]:bg-destructive/30")}
-        />
-        <ActorStatusRow {...props} />
+    <div className={cn("relative", cardWidthClass)}>
+      {/* Reserves one status row; further rows grow downward without moving the centered portrait. */}
+      <div aria-hidden="true" className="invisible px-5 py-3.5">
+        <p className={cn("font-sans", sectionTitleClass)}>&nbsp;</p>
+        <div className="mt-1.5 h-3" />
+        <div className="mt-2.5 h-9" />
+      </div>
+      <div
+        className={cn(
+          "absolute inset-x-0 top-0 rounded-shell-inner px-5 py-3.5 surface-muted",
+          deathsDoorActive && "shadow-deaths-door-glow",
+          isDead && "animate-frame-fade !bg-transparent",
+        )}
+      >
+        {deathsDoorActive ? <StatsDeathDoorBorder /> : null}
+        <div className={cn("relative", isDead && "opacity-0 transition-opacity duration-700")}>
+          <ActorHealthHeader {...props} />
+          <Progress
+            aria-label={i18n.text("ui.actor-panel.2", "{{value0}} health", { value0: title })}
+            value={healthPercent}
+            trail
+            className={cn("mt-1.5 h-3 bg-background/80 [&>div]:bg-destructive", isDead && "[&>div]:bg-destructive/30")}
+          />
+          <ActorStatusRow {...props} />
+        </div>
       </div>
     </div>
   );
@@ -391,7 +398,7 @@ function ActorStatusRow({
 }: Pick<ArtPanelProps, "deathsDoorGraceTurnsRemaining" | "title" | "statuses" | "side" | "deathsDoorActive">) {
   return (
     <div
-      className="mt-2.5 flex min-h-9 items-center gap-2.5"
+      className="mt-2.5 flex min-h-9 flex-wrap items-center gap-x-2.5 gap-y-2"
       data-testid={`${side}-statuses`}
       data-combat-status-target={side}
     >

@@ -182,7 +182,6 @@ export function TalentsScreen({
         description={i18n.text("ui.talents-screen.4", "This will refund all your talent points.")}
         confirmLabel={i18n.text("ui.talents-screen.5", "Reset")}
         tone="default"
-        dimBackground={false}
         onConfirm={handleReset}
         onCancel={() => setShowResetConfirm(false)}
       />

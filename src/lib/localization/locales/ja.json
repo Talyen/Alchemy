@@ -2564,6 +2564,7 @@
   "ui.options-panels.auto-equip": {"text":"自動装備","sourceHash":"24ebfeeb491dfa4822eca80f4c0b75a3a6711a7430ef391b15a87e8c1b7ff4d6","reviewed":true},
   "ui.options-panels.auto-equip-description": {"text":"新しく入手した装備と装身具を空きスロットに装備します。","sourceHash":"d7dd15cd10fdef2367dfb6bdf30f28c30d3b9d9b3836bb5f93554a8a4aea2d35","reviewed":true},
   "ui.paged-picker-grid.1": {"text":"検索とフィルターに一致するアイテムはありません。","sourceHash":"63248a1d67b5a40e2b9a6af3981a34aa42c90d683e0b5e190aa16b81177a02d4","reviewed":true},
+  "ui.paged-picker-grid.2": {"text":"このスロットに装備できるアイテムはありません。","sourceHash":"dd4c8cc6e1fc457c8149d34dd6fdd9f6920eab2ce446e414c8f9157e9134d448","reviewed":true},
   "ui.purchasable-shop-tile.1": {"text":"購入済み","sourceHash":"d9ef0e9c23497a8fcce78a614dd7cb94ebdddbed5e2b13b20e4c3ffb5cc60301","reviewed":true},
   "ui.remove-card-panel.d1": {"text":"除去","sourceHash":"1998da1e28b112b0f3b3a628c78740329035aa4db6c29871489c775aa0a653bc","reviewed":true},
   "ui.resource-wallet.1": {"text":"資源","sourceHash":"b7bcc3f36e11f7b4bb5594a1adf17583dd86b84cac31d6e6a9211521c15c4086","reviewed":true},

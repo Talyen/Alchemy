@@ -63,14 +63,14 @@ export function ArmoryEquipmentPanel({
       data-testid="armory-left-panel"
       className="alchemy-shell relative flex min-w-0 flex-col items-center rounded-shell-dialog border border-border/80 p-4"
     >
-      <div className="relative flex min-h-10 w-full items-center justify-center">
+      <div className="relative flex min-h-11 w-full items-center justify-center">
         <h2 className={cn("text-center font-sans", sectionTitleClass)}>
           {i18n.text("ui.armory-equipment-panel.1", "Equipment")}
         </h2>
       </div>
       <div
         data-testid="armory-equipment-board"
-        className={cn("mt-2 grid w-full grid-cols-3", collectionGridGapXClass, "gap-y-6")}
+        className={cn("mt-1 grid w-full grid-cols-3", collectionGridGapXClass, "gap-y-6")}
       >
         {EQUIP_SLOTS.map((slot) => {
           if (slot === "trinket") {

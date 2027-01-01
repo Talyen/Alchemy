@@ -102,7 +102,6 @@ export function OptionsScreen({
           </>,
         )}
         confirmLabel={i18n.text("ui.options-screen.3", "Clear Save Data")}
-        dimBackground={false}
         onConfirm={saveData.onConfirmClearSave}
         onCancel={saveData.onCloseClearSaveConfirm}
       />

@@ -52,6 +52,7 @@ export function ItemPickerGrid({
   fillerCount,
   pageItems,
   noMatches,
+  hasItems,
   placeholderIndex,
   hiddenArtworkIds,
 }: {
@@ -75,6 +76,7 @@ export function ItemPickerGrid({
   fillerCount: number;
   pageItems: GearInstance[];
   noMatches?: boolean;
+  hasItems?: boolean;
   placeholderIndex?: number | null | undefined;
   hiddenArtworkIds?: ReadonlySet<string> | undefined;
 }) {
@@ -100,6 +102,7 @@ export function ItemPickerGrid({
   return (
     <ArmoryPagedGrid
       noMatches={noMatches}
+      hasItems={hasItems}
       page={page}
       totalPages={totalPages}
       onPageChange={onPageChange}

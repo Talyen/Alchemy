@@ -2564,6 +2564,7 @@
   "ui.options-panels.auto-equip": {"text":"Автоэкипировка","sourceHash":"8178e927c7013b58e45dbaf3e0451e8cd08bda3d07c7d570600b0b4a2f213410","reviewed":true},
   "ui.options-panels.auto-equip-description": {"text":"Надевать новое снаряжение и талисманы в свободные ячейки.","sourceHash":"f7ce6c3f326ffd026125451a0eee076adfc8597d593c3c25ed947306bacb72db","reviewed":true},
   "ui.paged-picker-grid.1": {"text":"Нет предметов по вашему поиску и фильтрам.","sourceHash":"f2d4a685113f7ee71bd194aa34351bf5af62cf9ea9ad6ab58cefc40756bf3b20","reviewed":true},
+  "ui.paged-picker-grid.2": {"text":"Нет предметов для этой ячейки.","sourceHash":"0fa65fd92f667d4ac5ce2d4f984da861ce66140779c0be8cee871e3e4a1ed837","reviewed":true},
   "ui.purchasable-shop-tile.1": {"text":"Куплено","sourceHash":"c04b7ca0604fefabda22f4fb110b4921773d1a02217cfdf2565ced0f7c5ea559","reviewed":true},
   "ui.remove-card-panel.d1": {"text":"Удалить","sourceHash":"4fe43366a562c91ccdd50297354d9348173d194874d5b13f4ba829204f139c61","reviewed":true},
   "ui.resource-wallet.1": {"text":"Ресурсы","sourceHash":"19dbb8a81e61d0ed0e111ee05118a1f813acb40350f72b6446dd47ec2a5f7fa9","reviewed":true},

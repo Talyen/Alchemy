@@ -2564,6 +2564,7 @@
   "ui.options-panels.auto-equip": {"text":"Automatisch ausrüsten","sourceHash":"d51912c644c7073161953bd9e21cacf8251389e5750033e8c65a0b41cc0e4ac4","reviewed":true},
   "ui.options-panels.auto-equip-description": {"text":"Neue Ausrüstung und Schmuckstücke auf freien Plätzen anlegen.","sourceHash":"bbef0e013201165dc2a3128b2bb47de31c535c8c9629bdbdb90a876a085d49ca","reviewed":true},
   "ui.paged-picker-grid.1": {"text":"Keine Gegenstände entsprechen deiner Suche und deinen Filtern.","sourceHash":"ad8b5e2ff97dfc993fd5f8201baa1cd499d3077fe0cdb0ee2a5dfeae29f30389","reviewed":true},
+  "ui.paged-picker-grid.2": {"text":"Keine Gegenstände für diesen Platz.","sourceHash":"0c55a1394e5e7711e0da048248e6e826b268f098f9a7d73a5bee58d42062c57d","reviewed":true},
   "ui.purchasable-shop-tile.1": {"text":"Gekauft","sourceHash":"dec4a24396a73681c19cbb46dc2ad3fbf8344f1d811f49bc9bb7753f776012f3","reviewed":true},
   "ui.remove-card-panel.d1": {"text":"Entfernen","sourceHash":"a7a49bcdbf825e3f9a86097cab70a3353567bf6de0c39144086bd0a3bf383474","reviewed":true},
   "ui.resource-wallet.1": {"text":"Ressourcen","sourceHash":"e199edd585eeeab6410a4c9f7477973c4990087e1d9190f504eb58cedb69fda9","reviewed":true},

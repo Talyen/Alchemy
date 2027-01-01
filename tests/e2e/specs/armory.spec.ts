@@ -124,4 +124,12 @@ test.describe("Armory browsing", () => {
     await search.fill("unfindable");
     await expect(page.getByText("No items match your search and filters.")).toBeVisible();
   });
+
+  test("says when a slot has nothing to equip", async ({ page }) => {
+    await openArmory(page, [bodyGear]);
+    await selectArmorySlot(page, "main-hand");
+    await expect(page.getByText("No items for this slot.")).toBeVisible();
+    await selectArmorySlot(page, "body");
+    await expect(page.getByText("No items for this slot.")).toHaveCount(0);
+  });
 });

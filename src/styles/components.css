@@ -801,6 +801,12 @@
     pointer-events: none;
   }
 
+  .currency-count {
+    -webkit-text-stroke: calc(4px * var(--content-scale, 1)) #0c0a09;
+    paint-order: stroke fill;
+    pointer-events: none;
+  }
+
   .status-icon-up {
     animation: statusIconUp 320ms ease-out;
   }

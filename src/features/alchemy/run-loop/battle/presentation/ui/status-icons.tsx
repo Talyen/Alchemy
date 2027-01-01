@@ -34,6 +34,7 @@ function StatusChipShell({
   tooltip,
   plasmaColorPair,
   statusId,
+  countDigits = 1,
 }: {
   ariaLabel: string;
   buttonClassName?: string;
@@ -41,12 +42,19 @@ function StatusChipShell({
   tooltip: ReactNode;
   plasmaColorPair?: PlasmaColorPair | null;
   statusId?: StatusChip["id"];
+  /** Longer counts hang past the icon, so the chip reserves their extra digits. */
+  countDigits?: number;
 }) {
   useGameTranslation();
   const { triggerRef, visible, hoverProps } = useHoverVisible<HTMLButtonElement>();
 
   return (
-    <div className="status-chip-pop relative flex items-center justify-center">
+    <div
+      className="status-chip-pop relative flex items-center justify-center"
+      style={
+        countDigits > 1 ? { marginRight: `calc(${(countDigits - 1) * 11}px * var(--content-scale, 1))` } : undefined
+      }
+    >
       <button
         ref={triggerRef}
         type="button"
@@ -114,6 +122,7 @@ export function StatusIcon({ chip }: { chip: StatusChip }) {
   const Icon = special?.icon ?? keywordIcons[kw];
   if (!definition || !Icon) return null;
   const hideValue = Boolean(!haste && special && chip.hideValue);
+  const counted = !phoenix && !hideValue && !chip.hideValue;
   const extendedControl = chip.value > 1 && (chip.id === "stunned" || chip.id === "frozen");
   const description = i18n.read(() =>
     extendedControl
@@ -140,6 +149,7 @@ export function StatusIcon({ chip }: { chip: StatusChip }) {
   return (
     <StatusChipShell
       statusId={chip.id}
+      countDigits={counted ? String(chip.value).length : 1}
       ariaLabel={i18n.displayText(
         phoenix || hideValue
           ? definition.label
@@ -149,12 +159,7 @@ export function StatusIcon({ chip }: { chip: StatusChip }) {
             }),
       )}
       icon={
-        <StatusFace
-          value={chip.value}
-          counted={!phoenix && !hideValue && !chip.hideValue}
-          buildup={chip.buildup}
-          colorClass={definition.colorClass}
-        >
+        <StatusFace value={chip.value} counted={counted} buildup={chip.buildup} colorClass={definition.colorClass}>
           <Icon className={cn(STATUS_ICON_CLASS, definition.colorClass)} />
         </StatusFace>
       }
