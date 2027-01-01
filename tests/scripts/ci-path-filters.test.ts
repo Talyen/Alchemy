@@ -227,7 +227,7 @@ describe("desktop CI artifact flow", () => {
         producer.steps.findIndex((step) => step.run === "npm run smoke:desktop"),
       );
       expect(upload.uses).toMatch(/^actions\/upload-artifact@[a-f0-9]{40}$/u);
-      expect(upload.with).toMatchObject({ "retention-days": 7, "compression-level": 0, "if-no-files-found": "error" });
+      expect(upload.with).toMatchObject({ "retention-days": 1, "compression-level": 0, "if-no-files-found": "error" });
       expect(upload.with?.path).toContain("release-desktop${{ inputs.edition == 'demo' && '-demo' || '' }}/");
       expect(upload.with?.path).toContain("release-notes/${{ github.ref_name }}.md");
       expect(upload.if).toBeUndefined();
@@ -259,6 +259,9 @@ describe("desktop CI artifact flow", () => {
     // Tagging a version must not make unsigned installers public.
     const publish = delivery.steps.find((step) => step.uses?.startsWith("softprops/action-gh-release@"))!;
     expect(publish.with?.draft).toBe(true);
+    // The repository is public: only the free demo may be attached.
+    expect(publish.with?.files).toContain("release-desktop-demo/*.exe");
+    expect(publish.with?.files).not.toContain("release-desktop/");
     expect(stringify(delivery)).not.toContain("github.run_attempt");
     expect(commands("release", "release")).not.toContain("npm run dist:desktop");
   });
