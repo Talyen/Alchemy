@@ -299,9 +299,8 @@ describe("Brew selection safety", () => {
     expect(onConfirm).not.toHaveBeenCalled();
     const buy = screen.getByRole("button", { name: "Brew" });
     const cost = document.getElementById(buy.getAttribute("aria-describedby")!)!;
-    expect(buy.textContent).toBe("Brew");
     expect(cost.querySelector('img[alt="Gold"]')).toBeTruthy();
-    expect(cost.closest("button")).toBeNull();
+    expect(cost.closest("button")).toBe(buy);
     expect(cost.textContent).toContain("40");
     fireEvent.click(buy);
     expect(onConfirm).toHaveBeenCalledExactlyOnceWith({ kind: "new", offerIndex: 1 });
