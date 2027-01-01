@@ -20,7 +20,11 @@ import { afterEach, describe, expect, it } from "vitest";
 function worktreeFixture(prefix = "alchemy-worktree-") {
   const root = mkdtempSync(join(tmpdir(), prefix));
   recoveryRoots.push(root);
-  copyFixtureFiles(root, ["scripts/agent-worktree.mjs", "scripts/lib/worktree-storage.mjs"]);
+  copyFixtureFiles(root, [
+    "scripts/agent-worktree.mjs",
+    "scripts/lib/worktree-storage.mjs",
+    "scripts/lib/workspace-sync.mjs",
+  ]);
   const script = join(root, "scripts/agent-worktree.mjs");
   return { root, script };
 }
@@ -331,6 +335,71 @@ describe("serialized local integration", () => {
         integration: "passed",
         cleanup: "passed",
       });
+    },
+    ciTimeout(20000),
+  );
+
+  it(
+    "updates a clean workspace and warns when shared packages are behind main",
+    () => {
+      const { root, script, taskPath, git, run } = integrationFixture();
+      const lock = (glob: string) =>
+        JSON.stringify({
+          packages: {
+            "": {},
+            "node_modules/glob": { version: glob },
+            "node_modules/other-platform": { version: "1.0.0", optional: true },
+          },
+        });
+      expect(runNode([script, "setup-integration"]).status).toBe(0);
+      writeFileSync(join(root, ".git/info/exclude"), "node_modules\n");
+      mkdirSync(join(root, "node_modules"), { recursive: true });
+      writeFileSync(join(root, "node_modules/.package-lock.json"), lock("14.0.0"));
+      writeFileSync(join(taskPath, "package-lock.json"), lock("15.0.0"));
+      git(["add", "package-lock.json"], taskPath);
+      git(["commit", "-qm", "test: raise glob"], taskPath);
+
+      const result = run(["integrate", "--task", "task", "--keep-worktree"]);
+      expect(result.status, result.stderr).toBe(0);
+      expect(result.stdout).toContain("Main folder updated to main");
+      expect(git(["branch", "--show-current"])).toBe("workspace/main");
+      expect(git(["rev-parse", "HEAD"])).toBe(git(["rev-parse", "main"]));
+      expect(readFileSync(join(root, "task.txt"), "utf8")).toBe("task\n");
+      expect(result.stderr).toContain("glob 14.0.0 (main: 15.0.0)");
+      expect(result.stderr).not.toContain("other-platform");
+      expect(result.stderr).toContain("run npm ci in");
+
+      const created = run(["create", "--task", "next"]);
+      expect(created.status, created.stderr).toBe(0);
+      expect(created.stderr).toContain("glob 14.0.0 (main: 15.0.0)");
+      writeFileSync(join(root, "node_modules/.package-lock.json"), lock("15.0.0"));
+      const current = run(["create", "--task", "later"]);
+      expect(current.status, current.stderr).toBe(0);
+      expect(current.stderr).not.toContain("do not match main");
+    },
+    ciTimeout(20000),
+  );
+
+  it.each(["uncommitted changes", "commits that are not on main", "ignored file"])(
+    "integrates without touching a workspace that has %s",
+    (kind) => {
+      const { root, script, taskPath, git, run } = integrationFixture();
+      expect(runNode([script, "setup-integration"]).status).toBe(0);
+      const saved = join(root, kind === "ignored file" ? "task.txt" : "mine.txt");
+      if (kind === "ignored file") writeFileSync(join(root, ".git/info/exclude"), "task.txt\n");
+      writeFileSync(saved, "mine\n");
+      if (kind === "commits that are not on main") {
+        git(["add", "mine.txt"]);
+        git(["commit", "-qm", "test: workspace work"]);
+      }
+      const before = git(["rev-parse", "HEAD"]);
+      const result = run(["integrate", "--task", "task", "--keep-worktree"]);
+      expect(result.status, result.stderr).toBe(0);
+      expect(result.stdout).toContain("Main folder not updated");
+      if (kind !== "ignored file") expect(result.stdout).toContain(kind);
+      expect(git(["rev-parse", "main"])).toBe(git(["rev-parse", "HEAD"], taskPath));
+      expect(git(["rev-parse", "HEAD"])).toBe(before);
+      expect(readFileSync(saved, "utf8")).toBe("mine\n");
     },
     ciTimeout(20000),
   );

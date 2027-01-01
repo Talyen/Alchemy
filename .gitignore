@@ -40,3 +40,4 @@ release-desktop-demo/
 
 # Python bytecode caches
 __pycache__/
+.env*
