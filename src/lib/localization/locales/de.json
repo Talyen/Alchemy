@@ -2469,7 +2469,6 @@
   "ui.demo-completion-screen.1": {"text":"Die Reise geht weiter","sourceHash":"e0f4d2d42db14c72d109d3878628c0fb9c42f446374e8e8da2bb2791eecddafe","reviewed":true},
   "ui.demo-completion-screen.3": {"text":"Auf Steam wünschen","sourceHash":"c88713bef4cbd0eb356a76e7d15b57a3abdc12e047709d5953193daec1e3a7b0","reviewed":true},
   "ui.destination-choices.d1": {"text":"Boss - Akt {{act}}","sourceHash":"9c097adacfcd6e38dc4b846a0107a255a7c51a44b385340aac5dc9ffcfb1325d","reviewed":true},
-  "ui.difficulty-select-screen.1": {"text":"Abgeschlossen","sourceHash":"e0b3483afac604d1409a2b9145fa2fc01df3661f046bd2bab4bb4b7745eaf86b","reviewed":true},
   "ui.difficulty-select-screen.2": {"text":"Gesperrt","sourceHash":"702650ff15957f31f8b186857ed6860a55eff19c0b9c2a13b8f5e6599a3e0b93","reviewed":true},
   "ui.difficulty-select-screen.msg1": {"text":"{{value0}}% Bonus-EP","sourceHash":"6a8dd6bd04483b24ec750c90d4f867f7ba7d3c6fe94c91adf00edef1f30086c8","reviewed":true},
   "ui.difficulty-select-screen.s1": {"text":"<part0/>Spielen","sourceHash":"7047849d53ed4edf3b9a89e3ccb56c867be4aeed69975dbaec10261b30e8eb32","reviewed":true},

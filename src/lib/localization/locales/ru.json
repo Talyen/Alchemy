@@ -2469,7 +2469,6 @@
   "ui.demo-completion-screen.1": {"text":"Путь продолжается","sourceHash":"b2998e59118881d79f43afb27ca1e65da6f1c265f085d2ca3ccc7b4feeb2b7b9","reviewed":true},
   "ui.demo-completion-screen.3": {"text":"В желаемое в Steam","sourceHash":"8d285b537d8b3c1c06b049c2d2b5fef9cef8878488cc8678f95800bd9f8afb89","reviewed":true},
   "ui.destination-choices.d1": {"text":"Босс — акт {{act}}","sourceHash":"1290264ac088a9394fe8a1f4661b70e619e020509802cc9c8b2d9c9180894141","reviewed":true},
-  "ui.difficulty-select-screen.1": {"text":"Пройдено","sourceHash":"9d93c5d36c195b1e8b620a4686c5b15bf504bc15c124b8aca4edf131d7917f65","reviewed":true},
   "ui.difficulty-select-screen.2": {"text":"Закрыто","sourceHash":"cf3d0917a229f9a4a8fa5e761592bdf4a520a82c2f420f10cc4b512e07b1f480","reviewed":true},
   "ui.difficulty-select-screen.msg1": {"text":"+{{value0}}% опыта","sourceHash":"cbf25f40128aa011a424964f6305e017e0adc1bebc2843b115916ff482f982a1","reviewed":true},
   "ui.difficulty-select-screen.s1": {"text":"<part0/>Играть","sourceHash":"92018a7e6a518c580ae30f540b1f05cc4008cf843f0e18d3781452049a6a1356","reviewed":true},

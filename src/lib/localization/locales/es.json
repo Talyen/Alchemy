@@ -2469,7 +2469,6 @@
   "ui.demo-completion-screen.1": {"text":"El viaje continúa","sourceHash":"bb0893428422da99c7df1a0fe3ccac7ac2b0cc1b15ff425eee17c3decd74f646","reviewed":true},
   "ui.demo-completion-screen.3": {"text":"Añadir a deseados en Steam","sourceHash":"e9143c4323a95dc25001020a1ce82fcfa641d3e5960873c7add054b69b46e1d9","reviewed":true},
   "ui.destination-choices.d1": {"text":"Jefe - Acto {{act}}","sourceHash":"3dc61aa1c45c6ece848ae24ee4abbe54d5effea9df6b629fc9e893d0c66b9a24","reviewed":true},
-  "ui.difficulty-select-screen.1": {"text":"Completado","sourceHash":"beacba4ed3e6d5aada63b4c2a4d3ceaf740dbf97d82b051b87ed6b900be0c215","reviewed":true},
   "ui.difficulty-select-screen.2": {"text":"Bloqueado","sourceHash":"539f1e213bcc8cb755d2460d7be9783124ddf145cc8f83ec74f50854e518878f","reviewed":true},
   "ui.difficulty-select-screen.msg1": {"text":"{{value0}}% de EXP adicional","sourceHash":"cb00e06fdf5f542bc1ab72c3e90307cf164d3a91572116b4bf2032db7cb5d62f","reviewed":true},
   "ui.difficulty-select-screen.s1": {"text":"<part0/>Jugar","sourceHash":"c730058da8b2812b5cdf3599388fe9fc6467a0602bc73934d98995d5499cc63c","reviewed":true},

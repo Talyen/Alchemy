@@ -2469,7 +2469,6 @@
   "ui.demo-completion-screen.1": {"text":"旅程仍在继续","sourceHash":"d61e86b70c2607eb065de907391a17ef5553bc75bd6a2009024eab12f36923ba","reviewed":true},
   "ui.demo-completion-screen.3": {"text":"加入Steam愿望单","sourceHash":"f50c9072c9d8cc01325e9d31fe96c33dc26a1cf0988f79de4c1a7840393f7291","reviewed":true},
   "ui.destination-choices.d1": {"text":"首领 - 第{{act}}幕","sourceHash":"bda6f15ca8e76648c9986596cfe98c601ff53ccb88cb6997c9869e71440bd4f6","reviewed":true},
-  "ui.difficulty-select-screen.1": {"text":"已完成","sourceHash":"6ce7897231ce323d597e70a1178f4aefb5037011bc0916c98182a02ceb4e0353","reviewed":true},
   "ui.difficulty-select-screen.2": {"text":"未解锁","sourceHash":"21f2e84cdffcb8351187c1b457b9b173598eaeea60b5a82eb937c49566fca564","reviewed":true},
   "ui.difficulty-select-screen.msg1": {"text":"额外经验{{value0}}%","sourceHash":"0de6acad76c5b9348658aa649fcf058fd68afce0d31af49e685cf0270ceb38f4","reviewed":true},
   "ui.difficulty-select-screen.s1": {"text":"<part0/>开始","sourceHash":"bbf224b44ec13f6004d4699a10399426c764f21319af984905983d761c99fee7","reviewed":true},

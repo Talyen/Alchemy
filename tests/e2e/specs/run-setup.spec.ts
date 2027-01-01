@@ -13,12 +13,13 @@ test(
     await menu.goToCharacterSelectUnlocked("campaign", { completedDifficulties: { knight: ["difficulty-1"] } });
     await menu.selectCharacterAndContinue("Knight");
     const play = page.getByRole("button", { name: "Play", exact: true });
-    await expect(play).toBeDisabled();
+    const adventurer = page.getByRole("button", { name: "Adventurer" });
+    await expect(adventurer).toHaveAttribute("aria-pressed", "true");
+    await expect(play).toBeEnabled();
     await page.getByRole("button", { name: "Back", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Choose Your Hero" })).toBeVisible();
     await menu.selectCharacterAndContinue("Knight");
-    await page.getByRole("button", { name: "Adventurer" }).click();
-    await expect(play).toBeEnabled();
+    await expect(adventurer).toHaveAttribute("aria-pressed", "true");
     await play.click();
     await new BattlePage(page).waitForOpeningHand();
     await expect.poll(async () => (await readSavedGame(page)).activeRun?.selectedDifficulty).toBe("difficulty-2");

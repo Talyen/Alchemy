@@ -39,8 +39,8 @@ describe("Trinket text shine", () => {
       "color-mix(in srgb, #67e8f9 55%, transparent)",
       "#fb923c",
       "color-mix(in srgb, #fb923c 55%, transparent)",
-      "#15803d",
-      "color-mix(in srgb, #15803d 55%, transparent)",
+      "#16a34a",
+      "color-mix(in srgb, #16a34a 55%, transparent)",
     ]);
   });
 

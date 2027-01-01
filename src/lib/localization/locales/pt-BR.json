@@ -2469,7 +2469,6 @@
   "ui.demo-completion-screen.1": {"text":"A jornada continua","sourceHash":"b0e3662bd4eab76c2259882e7abba8eb315c726a3324e1ff0790ca56917c2a68","reviewed":true},
   "ui.demo-completion-screen.3": {"text":"Adicionar à lista de desejos no Steam","sourceHash":"0f42bb800b1ccf8d063321a7602ba6bc74cee85a2e721c9b11190179fbc9ac49","reviewed":true},
   "ui.destination-choices.d1": {"text":"Chefe - Ato {{act}}","sourceHash":"e3145a4749618543781521b7cddf0888d917f6f055c769a574ca61b3e6d69e96","reviewed":true},
-  "ui.difficulty-select-screen.1": {"text":"Concluído","sourceHash":"a94be7d48654ab13c912584070d5eded49ffc45fa005d719bec735ae3586f57e","reviewed":true},
   "ui.difficulty-select-screen.2": {"text":"Bloqueado","sourceHash":"5e065b08833feab94a9e5963fcee0b904ae59dd8c7dbe3b4531ae048be9a7f27","reviewed":true},
   "ui.difficulty-select-screen.msg1": {"text":"{{value0}}% de EXP extra","sourceHash":"87a71cdb5c54700356709d22b076d102145c5e9f9c9427cf400aa9dac90bea98","reviewed":true},
   "ui.difficulty-select-screen.s1": {"text":"<part0/>Jogar","sourceHash":"93f303c8dd6a79c24e89d654bf57cef5720757a3f0a8eebbdf096c6a52e47e70","reviewed":true},

@@ -126,13 +126,13 @@ const keywordRows = {
   holy: keyword("Holy damage type", ["text-amber-200", "border-amber-200"], ["#fde68a", "#d97706"]),
   poison: keyword(
     "Poison deals damage, then loses 20% of its stacks (at least 1). Yours ticks as you pass to the enemy. The enemy's ticks at turn start.",
-    ["text-green-700", "border-green-700"],
-    ["#15803d", "#14532d"],
+    ["text-green-600", "border-green-600"],
+    ["#16a34a", "#166534"],
   ),
   bleed: keyword(
     "Bleed deals extra damage once, then clears. Yours ticks as you pass to the enemy. The enemy's ticks at turn start.",
-    ["text-red-600", "border-red-600"],
-    ["#dc2626", "#7f1d1d"],
+    ["text-red-500", "border-red-500"],
+    ["#ef4444", "#991b1b"],
   ),
   stun: keyword(
     "Stun builds toward Stunned, which skips a turn. Normally triggers at half the hero's maximum Health or the enemy's Health before the hit.",
@@ -142,18 +142,18 @@ const keywordRows = {
   nature: keyword("Nature damage type", ["text-emerald-600", "border-emerald-600"], ["#059669", "#064e3b"]),
   archery: keyword(
     "Archery cards use ranged attacks with varied damage types",
-    ["text-lime-700", "border-lime-700"],
-    ["#4d7c0f", "#1a2e05"],
+    ["text-lime-600", "border-lime-600"],
+    ["#65a30d", "#3f6212"],
   ),
   companion: keyword(
     "Summon an allied creature; summon cards leave the battle after playing",
-    ["text-amber-900", "border-amber-900"],
-    ["#78350f", "#451a03"],
+    ["text-[#c98a4b]", "border-[#c98a4b]"],
+    ["#c98a4b", "#78350f"],
   ),
   leech: keyword(
     "Leech restores half the damage dealt as Health",
-    ["text-rose-800", "border-rose-800"],
-    ["#9f1239", "#4c0519"],
+    ["text-[#e0457b]", "border-[#e0457b]"],
+    ["#e0457b", "#9f1239"],
   ),
   wish: keyword(
     "Choose a card from a Wish offer, normally three choices; chosen cards are queued when your hand is full",
