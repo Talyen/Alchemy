@@ -253,7 +253,9 @@ export function TransmutationScreen({
                 inert={revealing}
                 data-ceremony={revealing ? "running" : undefined}
                 className={cn(
-                  "reward-choice relative transition-none",
+                  "relative",
+                  // Its fade would dim the card as the reveal hands over.
+                  !reveal && "reward-choice",
                   resultReady && committedHere && !reveal && "reward-choice-selected",
                 )}
               >
