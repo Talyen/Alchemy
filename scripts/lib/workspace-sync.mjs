@@ -53,7 +53,7 @@ export function syncWorkspace(root) {
 }
 
 /** Compare the shared installed packages with the lockfile committed on main. */
-export function stalePackages(root) {
+function stalePackages(root) {
   let installed;
   try {
     installed = JSON.parse(fs.readFileSync(path.join(root, "node_modules/.package-lock.json"), "utf8")).packages;
@@ -80,7 +80,7 @@ export function stalePackages(root) {
   return stale;
 }
 
-export function packageWarning(root) {
+function packageWarning(root) {
   const stale = stalePackages(root);
   if (!stale.length) return null;
   const sameLock = git(root, ["diff", "--quiet", "main", "--", "package-lock.json"]).status === 0;
