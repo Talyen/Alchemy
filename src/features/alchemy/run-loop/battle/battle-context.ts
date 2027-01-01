@@ -71,6 +71,7 @@ export function useBattleControllerContext(
     return () => {
       unsubscribe();
       release();
+      playback.cancel();
     };
   }, [playback, gameSession]);
   const committed = useRef(props);

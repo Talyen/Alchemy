@@ -88,11 +88,11 @@ const pendingTurnStartEffectSchema = z
 const PersistedBattleStateWireSchema = z.looseObject({
   pendingMaterials: MaterialInventorySchema,
   pendingCardBleedLeechHealing: z.number().int().nonnegative().catch(0),
-  deck: savedCardArraySchema("deck").catch([]),
-  hand: savedCardArraySchema("hand").catch([]),
-  pendingHandCards: savedCardArraySchema("pendingHandCards").catch([]),
-  discard: savedCardArraySchema("discard").catch([]),
-  exhausted: savedCardArraySchema("exhausted").catch([]),
+  deck: savedCardArraySchema("deck").catch(() => []),
+  hand: savedCardArraySchema("hand").catch(() => []),
+  pendingHandCards: savedCardArraySchema("pendingHandCards").catch(() => []),
+  discard: savedCardArraySchema("discard").catch(() => []),
+  exhausted: savedCardArraySchema("exhausted").catch(() => []),
   wishOptions: savedCardArraySchema("wishOptions").nullable().catch(null),
   wishQueue: z
     .array(z.unknown())
@@ -103,8 +103,8 @@ const PersistedBattleStateWireSchema = z.looseObject({
       });
       return parsed;
     })
-    .catch([]),
-  queuedDiscardChoices: z.array(z.array(z.number().int().nonnegative())).catch([]),
+    .catch(() => []),
+  queuedDiscardChoices: z.array(z.array(z.number().int().nonnegative())).catch(() => []),
   pendingTurnStartEffects: z
     .array(z.unknown())
     .transform((entries) =>
@@ -113,7 +113,7 @@ const PersistedBattleStateWireSchema = z.looseObject({
         message: "malformed scheduled effect was dropped",
       }),
     )
-    .catch([]),
+    .catch(() => []),
   mana: z.number().catch(battleFallbacks.mana),
   maxMana: z.number().catch(battleFallbacks.maxMana),
   gold: z.number().catch(battleFallbacks.gold),
@@ -125,12 +125,12 @@ const PersistedBattleStateWireSchema = z.looseObject({
   dodgeChanceFromDamage: z.number().nonnegative().lt(Number.MAX_SAFE_INTEGER).catch(0),
   enemyHealth: z.number().catch(battleFallbacks.enemyHealth),
   enemyMaxHealth: z.number().catch(battleFallbacks.enemyMaxHealth),
-  currentEnemy: z.record(z.string(), z.unknown()).catch({}),
+  currentEnemy: z.record(z.string(), z.unknown()).catch(() => ({})),
   lastEnemyAbilityId: z.string().nullable().catch(null),
-  playerStatuses: z.record(z.string(), z.unknown()).catch({}),
-  enemyStatuses: z.record(z.string(), z.unknown()).catch({}),
-  flags: z.record(z.string(), z.unknown()).catch({}),
-  reactions: z.record(z.string(), z.unknown()).catch({}),
+  playerStatuses: z.record(z.string(), z.unknown()).catch(() => ({})),
+  enemyStatuses: z.record(z.string(), z.unknown()).catch(() => ({})),
+  flags: z.record(z.string(), z.unknown()).catch(() => ({})),
+  reactions: z.record(z.string(), z.unknown()).catch(() => ({})),
   uniqueGear: UniqueGearBattleStateSchema,
   encounterBenefits: EncounterRewardTraitArraySchema,
   discoveredCardIds: deduplicatedStringArraySchema(),
@@ -138,7 +138,7 @@ const PersistedBattleStateWireSchema = z.looseObject({
   difficultyModifiers: z
     .array(z.unknown())
     .transform((modifiers) => parseValidEntries(modifiers, difficultyModifierSchema))
-    .catch([]),
+    .catch(() => []),
 });
 
 const BATTLE_CARD_PILES = ["deck", "hand", "pendingHandCards", "discard", "exhausted"] as const;

@@ -13,10 +13,10 @@ import {
 
 export const EncounterCombatTraitArraySchema = savedStringArraySchema()
   .transform((values): EncounterCombatTraitId[] => sanitizeEncounterTraitIds(values, "combat"))
-  .catch([] as EncounterCombatTraitId[]);
+  .catch((): EncounterCombatTraitId[] => []);
 export const EncounterRewardTraitArraySchema = savedStringArraySchema()
   .transform((values): EncounterRewardTraitId[] => sanitizeEncounterTraitIds(values, "reward"))
-  .catch([] as EncounterRewardTraitId[]);
+  .catch((): EncounterRewardTraitId[] => []);
 
 const LabyrinthGridPositionSchema = z.object({
   row: z.number().int(),

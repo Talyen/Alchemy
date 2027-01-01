@@ -42,7 +42,7 @@ export const EnemyTypeSchema = z.enum(ENEMY_TYPE_VALUES);
 export const MaterialIdSchema = z.enum(MATERIAL_IDS);
 
 export const DestinationArraySchema = savedStringArraySchema()
-  .catch([])
+  .catch(() => [])
   .transform((values) => filterValidDestinations(values));
 
 const ENEMY_STATUS_IDS = toNonEmptyTuple(ENEMY_STATUS_DISPLAY_ORDER as EnemyStatusId[], "Enemy status IDs");
@@ -68,7 +68,7 @@ export const CRAFTING_CURRENCY_ZERO_INVENTORY = EMPTY_CRAFTING_CURRENCIES;
 
 export const CraftingCurrencyInventorySchema = z
   .record(z.string(), z.unknown())
-  .catch(CRAFTING_CURRENCY_ZERO_INVENTORY)
+  .catch(() => ({ ...CRAFTING_CURRENCY_ZERO_INVENTORY }))
   .transform((inventory) => normalizeCraftingCurrencies(inventory));
 
 export const MaterialInventorySchema = z
@@ -80,16 +80,19 @@ export const MaterialInventorySchema = z
   )
   .catch(() => emptyInventory());
 
-export const TalentXPSchema = z.preprocess((val) => {
-  if (!val || typeof val !== "object") return {};
-  const result: Record<string, number> = {};
-  for (const [key, xp] of Object.entries(val as Record<string, unknown>)) {
-    if (!Object.hasOwn(keywordDefinitions, key)) continue;
-    const floored = toSafeNonNegativeInt(xp);
-    if (floored !== null) result[key] = floored;
-  }
-  return result;
-}, z.record(z.string(), z.number().int().nonnegative()).catch({}));
+export const TalentXPSchema = z.preprocess(
+  (val) => {
+    if (!val || typeof val !== "object") return {};
+    const result: Record<string, number> = {};
+    for (const [key, xp] of Object.entries(val as Record<string, unknown>)) {
+      if (!Object.hasOwn(keywordDefinitions, key)) continue;
+      const floored = toSafeNonNegativeInt(xp);
+      if (floored !== null) result[key] = floored;
+    }
+    return result;
+  },
+  z.record(z.string(), z.number().int().nonnegative()).catch(() => ({})),
+);
 
 export const UnlockedTalentsSchema = z
   .preprocess(
@@ -103,7 +106,7 @@ export const UnlockedTalentsSchema = z
       }
       return result;
     },
-    z.record(z.string(), z.array(z.string())).catch({}),
+    z.record(z.string(), z.array(z.string())).catch(() => ({})),
   )
   .transform((data) => normalizeUnlockedTalents(data as UnlockedTalents));
 
@@ -123,7 +126,9 @@ function normalizeCompletedDifficulties(data: unknown): Record<CharacterId, Diff
 
 export const CompletedDifficultiesSchema = z.unknown().transform(normalizeCompletedDifficulties);
 
-export const EMPTY_COMPLETED_DIFFICULTIES: Record<CharacterId, DifficultyId[]> = normalizeCompletedDifficulties(null);
+export function createEmptyCompletedDifficulties(): Record<CharacterId, DifficultyId[]> {
+  return normalizeCompletedDifficulties(null);
+}
 
 function normalizeArrayInput(arr: unknown[]): Record<string, number> {
   const result: Record<string, number> = {};

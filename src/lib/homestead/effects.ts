@@ -56,7 +56,8 @@ export function computeHomesteadEffects(
 
   for (const id of Object.keys(bondedCompanions)) {
     if (Object.hasOwn(effects.companionBondLevels, id)) {
-      effects.companionBondLevels[id as keyof typeof effects.companionBondLevels] = bondedCompanions[id]!;
+      const key = id as keyof typeof effects.companionBondLevels;
+      effects.companionBondLevels[key] += bondedCompanions[id]!;
     }
   }
 

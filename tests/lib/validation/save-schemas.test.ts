@@ -99,4 +99,11 @@ it("deduplicateFromSet and deduplicatedSetArraySchema repairs malformed discover
   expect(saved).toEqual(["rogue", null, "knight", "rogue", 42, "unknown", "toString"]);
   expect(deduplicateFromSet(["unknown", "rogue", "unknown", "knight", "rogue"], ids)).toEqual(["rogue", "knight"]);
   expect(deduplicateFromSet([], ids)).toEqual([]);
+
+  const setSchema = deduplicatedSetArraySchema(ids);
+  const firstFallback = setSchema.parse(null);
+  const secondFallback = setSchema.parse(null);
+  expect(firstFallback).not.toBe(secondFallback);
+  firstFallback.push("knight");
+  expect(secondFallback).toEqual([]);
 });

@@ -74,7 +74,7 @@ const MysteryVisitObjectSchema = z.object({
   event: MysteryEventPersistSchema,
   chosenChoice: MysteryChoicePersistSchema.nullable().catch(null),
   cardChoices: savedCardArraySchema("mysteryVisit.cardChoices").nullable().catch(null),
-  grantedGear: GearInstanceArraySchema.catch([]),
+  grantedGear: GearInstanceArraySchema.catch(() => []),
   chosenCardId: z.string().nullable().catch(null),
 });
 
@@ -166,7 +166,7 @@ const ShopObjectSchema = createShopObjectSchema({
 
 const AlchemistObjectSchema = createShopObjectSchema({
   potions: z.array(z.unknown()),
-  brewOffers: savedCardArraySchema("alchemistState.brewOffers").catch([]),
+  brewOffers: savedCardArraySchema("alchemistState.brewOffers").catch(() => []),
   brewUsed: z.boolean().catch(false),
   mixUsed: z.boolean().catch(false),
   distillUsed: z.boolean().catch(false),
@@ -202,16 +202,16 @@ const WildwoodDraftObjectSchema = z.object({
   remainingBossIds: WildwoodBossIdListSchema,
   previousBossId: OptionalWildwoodBossIdSchema,
   currentBossId: OptionalWildwoodBossIdSchema,
-  currentCombatTraitIds: EncounterCombatTraitArraySchema.catch([]),
-  currentRewardTraitIds: EncounterRewardTraitArraySchema.catch([]),
+  currentCombatTraitIds: EncounterCombatTraitArraySchema.catch(() => []),
+  currentRewardTraitIds: EncounterRewardTraitArraySchema.catch(() => []),
 });
 const WildwoodDraftStateSchema = WildwoodDraftObjectSchema.nullable().catch(null);
 
 const PersistedPendingRewardBaseSchema = {
-  companionChoiceIds: savedStringArraySchema().catch([]),
+  companionChoiceIds: savedStringArraySchema().catch(() => []),
   selectedId: z.string().nullable().catch(null),
   gold: z.number().int().nonnegative().catch(0),
-  materials: MaterialInventorySchema.catch(emptyInventory()),
+  materials: MaterialInventorySchema.catch(() => emptyInventory()),
   destinations: DestinationArraySchema,
   selectedBossId: z.string().nullable().catch(null),
   lastVictoryEnemyType: EnemyTypeSchema.nullable().catch(null),
@@ -234,7 +234,10 @@ const PersistedPendingRewardUnionSchema = z.discriminatedUnion("rewardType", [
     rewardType: z.literal("gear"),
     // Empty or repaired choices still carry shared Gold/Materials and bonus
     // cards. Reward restoration decides whether the bundle has value to keep.
-    gearChoices: z.preprocess(normalizeGearInstanceArray, z.array(GearInstanceSchema).catch([])),
+    gearChoices: z.preprocess(
+      normalizeGearInstanceArray,
+      z.array(GearInstanceSchema).catch(() => []),
+    ),
     ...PersistedPendingRewardBaseSchema,
   }),
 ]) satisfies z.ZodType<PersistedPendingReward>;

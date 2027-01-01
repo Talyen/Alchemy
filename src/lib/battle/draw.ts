@@ -250,7 +250,11 @@ export function canDrawKeywordCard(
 export function drawKeywordCard(
   state: BattleState,
   keyword: string,
-  options: { refillFromDiscard?: boolean; combatTexts?: CombatTextEvent[] } = {},
+  options: {
+    refillFromDiscard?: boolean;
+    combatTexts?: CombatTextEvent[];
+    feedback?: CombatTextEvent["feedback"];
+  } = {},
 ): BattleState {
   const ready = deliverPendingHandCards(state);
   const readyRng = getBattleRng(ready);
@@ -282,5 +286,6 @@ export function drawKeywordCard(
       uniqueGear: remapDrawnCardBenefits(ready, [{ previous: deckCard.uid, next: ready.nextCardUid }]),
     },
     options.combatTexts,
+    options.feedback,
   );
 }

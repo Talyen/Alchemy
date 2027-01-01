@@ -63,7 +63,7 @@ export function deduplicateStrings(val: unknown): string[] {
 }
 
 export function deduplicatedStringArraySchema() {
-  return z.preprocess(deduplicateStrings, z.array(z.string())).catch([]);
+  return z.preprocess(deduplicateStrings, z.array(z.string())).catch(() => []);
 }
 
 /** Drop damaged entries without changing the order or multiplicity of valid IDs. */
@@ -105,5 +105,5 @@ export function deduplicatedSetArraySchema<T extends string>(
       (val) => deduplicateFromSet(val, validIds),
       z.array(itemSchema ?? z.custom<T>((val) => typeof val === "string")),
     )
-    .catch([]);
+    .catch(() => []);
 }

@@ -18,7 +18,7 @@ export interface LabyrinthController {
   selectNode: (nodeId: string) => void;
   deselectNode: () => void;
   enterSelectedNode: () => RunRoomEntered | null;
-  descend: () => void;
+  descend: () => boolean;
 }
 export function createLabyrinthController(gameSession: GameSession): LabyrinthController {
   const selectNode = (nodeId: string) => {
@@ -44,7 +44,7 @@ export function createLabyrinthController(gameSession: GameSession): LabyrinthCo
     );
   };
   const enterSelectedNode = () => enterRunRoom({ kind: "labyrinth" }, gameSession);
-  const descend = () => {
+  const descend = () =>
     dispatchRunSessionCommand(
       (draft) => {
         const { labyrinthMap: map, selectedLabyrinthNodeId: nodeId, activeLabyrinthPendingNode } = draft.session;
@@ -54,7 +54,7 @@ export function createLabyrinthController(gameSession: GameSession): LabyrinthCo
           activeLabyrinthPendingNode ||
           !canDescendFromLabyrinthNode(snapshotTransactionValue(map), nodeId)
         )
-          return rejectCommand("Labyrinth descent is unavailable", undefined);
+          return rejectCommand("Labyrinth descent is unavailable", false);
         setLabyrinthMap(
           draft,
           expandBeyondBoss(
@@ -66,11 +66,10 @@ export function createLabyrinthController(gameSession: GameSession): LabyrinthCo
         );
         setSelectedLabyrinthNodeId(draft, null);
 
-        return acceptCommand();
+        return acceptCommand(true);
       },
       undefined,
       gameSession,
     );
-  };
   return bindSessionCapabilities(gameSession, { selectNode, deselectNode, enterSelectedNode, descend });
 }

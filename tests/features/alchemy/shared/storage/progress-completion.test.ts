@@ -530,3 +530,40 @@ it("holds remaining completion feedback when an earlier callback starts another 
   await next;
   expect(events).toEqual(["first", "second", "nested"]);
 });
+
+it("does not mark progress failed when a queued write at the same revision is superseded", async () => {
+  const firstWrite = deferred<{ ok: true }>();
+  const secondWrite = deferred<{ ok: true }>();
+  let writes = 0;
+  await using session = createGameSession({
+    saveBackend: createSaveBackend({
+      write: async () => (++writes === 1 ? firstWrite.promise : secondWrite.promise),
+    }),
+  });
+  const persistence = createSessionPersistence(session);
+  const release = persistence.trackProgress(() => {});
+  using _scopeCleanup = createCleanup(() => {
+    release();
+    firstWrite.resolve({ ok: true });
+    secondWrite.resolve({ ok: true });
+  });
+
+  // Start an in-flight write so the next two writes for the same revision coalesce.
+  dispatchRunSessionCommand((draft) => acceptCommand(setGold(draft, 5)), undefined, session);
+  const inFlight = persistence.write(persistence.snapshot());
+  await Promise.resolve();
+
+  dispatchRunSessionCommand((draft) => acceptCommand(setGold(draft, 10)), undefined, session);
+  const snapshot = persistence.snapshot();
+  const superseded = persistence.write(snapshot);
+  const replacement = persistence.write(snapshot);
+
+  expect(await superseded).toBe("superseded");
+  expect(persistence.readProgress()).toEqual({ kind: "saving", revision: readSessionRevision(session) });
+
+  firstWrite.resolve({ ok: true });
+  expect(await inFlight).toBe("saved");
+  secondWrite.resolve({ ok: true });
+  expect(await replacement).toBe("saved");
+  expect(persistence.readProgress()).toEqual({ kind: "idle" });
+});

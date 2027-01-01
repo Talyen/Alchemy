@@ -182,6 +182,7 @@ export function createReactionEffectRenderer(canvas: HTMLCanvasElement): Reactio
       canvas.style.visibility = "hidden";
       return;
     }
+    if (targets.length === 0) resize();
     drawScene(now);
     drawGlow();
     composite();

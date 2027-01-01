@@ -25,7 +25,6 @@ import {
   setPendingContentSystemType,
   setDestinationState,
 } from "@/features/alchemy/shared/stores/commands/run-session-write-port";
-import { sessionFeedback } from "@/features/alchemy/shared/stores/session/session-capabilities";
 import { readProfileStore } from "@/features/alchemy/shared/stores/session/profile-store";
 import { isGameModeUnlocked } from "@/lib/game-data";
 import { CONTENT_SYSTEMS, type ContentSystemId } from "@/lib/content-systems/types";
@@ -68,7 +67,6 @@ export function createRunResumeNavigation(deps: ContentSystemNavigationDeps, gam
     );
     const screen = readRunResumeScreen(gameSession);
     if (!screen) return;
-    sessionFeedback(gameSession).playUISound("resumeRun");
     // Card hover clears universally on navigation (see run-flow-engine).
     if (screen === ROUTE_SCREENS.DESTINATION && mode === CONTENT_SYSTEMS.CAMPAIGN) {
       dispatchRunSessionCommand(

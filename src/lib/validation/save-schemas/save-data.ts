@@ -22,7 +22,7 @@ import {
   CraftingCurrencyInventorySchema,
   TalentXPSchema,
   UnlockedTalentsSchema,
-  EMPTY_COMPLETED_DIFFICULTIES,
+  createEmptyCompletedDifficulties,
 } from "./schema-enums";
 import { ActiveRunDataSchema } from "./active-run";
 import { GearInstanceArraySchema } from "./gear-schemas";
@@ -111,7 +111,7 @@ const SaveDataObjectSchema = z
     plantedFarms: createTierRecordSchema(farmPlots).catch(() => createEmptyTierRecord(farmPlots)),
     completedResearch: createTierRecordSchema(researchUpgrades).catch(() => createEmptyTierRecord(researchUpgrades)),
     bondedCompanions: createTierRecordSchema(companionTierItems).catch(() => createEmptyTierRecord(companionTierItems)),
-    completedDifficulties: CompletedDifficultiesSchema.catch(EMPTY_COMPLETED_DIFFICULTIES),
+    completedDifficulties: CompletedDifficultiesSchema.catch(createEmptyCompletedDifficulties),
     finishedRunCharacters: deduplicatedSetArraySchema(CHARACTER_IDS, CharacterIdSchema),
     // Single normalizer shared with getCandidateSavedAt (save-versions.ts):
     // fractional timestamps floor instead of resetting to 0, so candidate

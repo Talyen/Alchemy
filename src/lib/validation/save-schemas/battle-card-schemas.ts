@@ -47,7 +47,7 @@ export const BattleCardSchema = z
     definitionVersion: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional().catch(undefined),
     uid: z.number().int().optional().catch(undefined),
     title: z.string().catch(""),
-    descriptionLines: z.array(z.unknown()).catch([]),
+    descriptionLines: z.array(z.unknown()).catch(() => []),
     description: z.unknown().optional(),
     art: z.string().catch(""),
     // -1 marks a corrupt/unparseable cost that survived load repair; runtime
@@ -61,7 +61,7 @@ export const BattleCardSchema = z
       .catch(undefined),
     tags: SavedKeywordArraySchema.optional().catch(undefined),
     baseTitle: z.string().optional().catch(undefined),
-    effects: z.array(z.unknown()).catch([]),
+    effects: z.array(z.unknown()).catch(() => []),
   })
   .transform((saved) => {
     const described = cloneSavedDescriptionLines(saved.descriptionLines);
