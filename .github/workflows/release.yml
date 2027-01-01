@@ -200,11 +200,10 @@ jobs:
       - name: Draft GitHub Release
         uses: softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228 # v3.0.2
         with:
-          # The owner publishes the draft after reviewing the installers.
+          # The owner publishes the draft after reviewing it. This repository is
+          # public, so attach only the free demo; the full game ships on Steam.
           draft: true
           files: |
-            release-desktop/*.exe
-            release-desktop/*.exe.blockmap
             release-desktop-demo/*.exe
             release-desktop-demo/*.exe.blockmap
             release-notes/**

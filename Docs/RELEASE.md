@@ -137,17 +137,17 @@ retrying separate pushes or starting the watcher. A workflow failure after a
 successful push is a published failed release attempt, not an uncommitted local operation.
 
 After package verification and startup smoke pass, release CI retains the complete
-desktop package and versioned release notes for seven days before contacting
+desktop package and versioned release notes for one day before contacting
 Steam. The artifact name includes the tag and producing run attempt. A separate
 publishing job downloads the exact artifact ID exported by the packaging job,
 then uploads to Steam and GitHub. Retrying only the failed publishing job reuses
 that verified package without rebuilding or signing again. Retry within the
-seven-day retention window; an expired artifact requires rerunning packaging.
+one-day retention window; an expired artifact requires rerunning packaging.
 Rerunning all jobs intentionally creates a new package.
 
 The repository is public and these artifacts are not encrypted, so any signed-in
-GitHub user can download both editions, including the full game, during those
-seven days. Resolve this before the first release tag.
+GitHub user can download both editions, including the full game, during that day.
+The owner accepts this and keeps the repository public.
 
 - If a job fails before Steam upload, fix the cause on `main` and use a new
   patch release. Do not move or reuse the published tag.
@@ -163,7 +163,8 @@ seven days. Resolve this before the first release tag.
 
 The release workflow must keep upload and live promotion separate so a failed
 or unreviewed build cannot reach Steam players automatically. The GitHub
-Release is created as a draft with both editions' unsigned installers attached.
+Release is created as a draft with only the demo's unsigned installer attached.
+Never attach the full game: a published release offers it to everyone.
 Review it on GitHub, then publish it there.
 
 ## Steam depot and App ID
