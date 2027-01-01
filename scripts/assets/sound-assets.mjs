@@ -49,7 +49,6 @@ export const generatedSoundAssets = [
     "stereo-turn.ogg",
     "stereo-will-o-wisp.ogg",
     "stereo-wish.ogg",
-    "stereo-wishing-well.ogg",
     "stereo-wolf.ogg",
   ]),
   ...assetGroup({ folder: "Sounds/Game Sources", settings: {}, targetExtension: ".ogg" }, [
@@ -57,7 +56,6 @@ export const generatedSoundAssets = [
     ["Projects/Trinket/Sound Effects/combat/attacks/hit_holy_01.ogg", "fit-hit-holy.ogg"],
     ["Sound Effects/combat/attacks/sword_impact_01.ogg", "fit-hit-piercing.ogg"],
     ["Projects/Trinket/Sound Effects/magic/support/heal_01.wav", "fit-heal.ogg"],
-    ["Sound Effects/magic/elemental/ice/freeze_01.ogg", "fit-control-freeze.ogg"],
     ["Projects/Trinket/Sound Effects/combat/status/stun_01.wav", "fit-control-stun.ogg"],
     ["Projects/Trinket/Sound Effects/outcomes/victory/victory_01.wav", "fit-victory.ogg"],
     ["Sound Effects/Shared Revisions/sound_fit_20261015/body_hit_critical.wav", "fit-hit-critical.ogg"],
@@ -133,7 +131,6 @@ export const generatedSoundAssets = [
       "atmo-eerie-cave-water-drips-emptyness-howling-f2038732-0-12000.wav",
       "lightning-impact-ac84ed8a-0-2000.wav",
       "bow-attack-01-626d2d6d-0-3000.wav",
-      "bow-attack-02-d2ecb917-0-3000.wav",
       "battle-focus-purge-01-ef2ba588-0-1500.wav",
     ],
   ),
@@ -166,6 +163,19 @@ export const generatedSoundAssets = [
     "transmute-burst.ogg",
     "transmute-gather.ogg",
   ]),
+  // Library sounds that stopped while still loud, given a longer ending.
+  ...assetGroup(
+    {
+      folder: "Sounds/Game Sources/Projects/Alchemy/Sound Effects/layered",
+      settings: {},
+      targetExtension: ".ogg",
+    },
+    [
+      ["bow-attack-02.wav", "bow-attack-02-d2ecb917-0-3000.ogg"],
+      ["freeze.ogg", "fit-control-freeze.ogg"],
+      ["wishing-well.ogg", "stereo-wishing-well.ogg"],
+    ],
+  ),
 ];
 
 /** Committed sounds without raw sources that remain owned by the sound pipeline. */
