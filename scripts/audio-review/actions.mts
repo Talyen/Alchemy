@@ -238,6 +238,7 @@ export const actions = [
   }),
   battleOutcome("enemyHit", "Enemy takes an impact", "impact", { priority: "P1" }),
   battleOutcome("playerHit", "Hero takes an impact", "impact", { priority: "P1" }),
+  battleOutcome("hitWeight", "Weight under consecutive hits", "impact"),
   battleOutcome("blockAbsorb", "Block absorbs damage", "parry", { priority: "P1" }),
   battleOutcome("critHit", "Critical hit", "critical", {
     current: "battleEventSounds.hitCritical",
