@@ -92,7 +92,7 @@ export function RemoveCardPanel({
           />
         )}
       />
-      <div className={cn("flex shrink-0 justify-center gap-3", !compact && !fitHeight && "mt-5")}>
+      <div className={cn("flex shrink-0 justify-center gap-3", fitHeight ? "mt-3" : !compact && "mt-5")}>
         {onCancel ? (
           <Button size="lg" variant="outline" onClick={onCancel}>
             {cancelLabel}
@@ -105,7 +105,7 @@ export function RemoveCardPanel({
               ? i18n.text("ui.remove-card-panel.d1", "Remove")
               : i18n.text("ui.remove-card-panel.d2", "Remove Card"),
           )}
-          {removePrice !== undefined && <GoldCost amount={removePrice} affordable={canAfford} />}
+          {removePrice !== undefined && <GoldCost amount={removePrice} className="text-inherit" />}
         </Button>
       </div>
     </div>

@@ -165,7 +165,7 @@ export function TalentsScreen({
             {unspentPoints > 0 ? (
               <p
                 aria-live="polite"
-                className="text-center font-sans text-xl font-normal tracking-normal text-balance text-muted-foreground/60"
+                className="text-center font-sans text-xl font-semibold tracking-normal text-balance text-gold-light"
               >
                 {i18n.text("talents.remaining", "{{count}} Talent Points Remaining", {
                   count: i18n.displayText(unspentPoints),

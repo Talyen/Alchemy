@@ -122,9 +122,8 @@ html:lang(zh-Hans) {
   outline-offset: 3px;
 }
 
+/* Hide only the focus outline. Rings also mark selected tabs and targets, which stay focused after a click. */
 html:not([data-focus-navigation="true"]) :focus {
-  --tw-ring-shadow: 0 0 #0000;
-  --tw-ring-offset-shadow: 0 0 #0000;
   outline: none;
 }
 

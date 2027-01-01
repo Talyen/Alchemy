@@ -139,6 +139,7 @@ Which control to reach for: `Button` owns text/label actions (Play, Back, Confir
 - **Paired actions** — Secondary left and primary right; inline width classes (`min-w-56`, `w-56`)
 - **Equal choices** — `DestinationChoices` and `Surface`, with an accessible tile name
 - **Tabs** — `TabBar`
+- **Inspection headings** — `ScreenHeader`, shared by Deck, pile, Boon and enemy inspection
 - **Chrome icons** — [ChromeIconButton](../src/features/alchemy/shared/ui/chrome-icon-button.tsx) owns header and battle-corner icon buttons, including shared hover, active, and toggle feedback.
 - **Hover / press** — Primary buttons use CSS bloom without scaling; secondary buttons use background feedback and text/border illumination; destructive buttons use background hover and distinct active press feedback. Preserve surface-specific CSS scaling and shared `active:` feedback; do not add parallel Motion hover scaling.
 

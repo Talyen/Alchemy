@@ -3,8 +3,15 @@ import { useGameTranslation } from "@/components/use-game-translation";
 import { memo, useId, useMemo } from "react";
 
 import { chunkIntoRows, keywordDefinitions, talentArt, type KeywordId } from "@/lib/game-data";
+import { ShineBorder } from "@/components/ui/shine-border";
 import { cn } from "@/lib/utils";
-import { cardInteractiveGlowClass, cardSurfaceClass, keywordIcons } from "../../shared/config";
+import {
+  cardInteractiveGlowClass,
+  cardShineFrameClass,
+  cardSurfaceClass,
+  keywordIcons,
+  SHINE_PALETTES,
+} from "../../shared/config";
 
 import { Surface } from "../../shared/ui/surface";
 import { useInteractiveCard } from "../../shared/ui/use-interactive-card";
@@ -71,7 +78,13 @@ const TalentPortraitCard = memo(function TalentPortraitCard({
             cardSurfaceClass,
             "aspect-[3/4] w-[calc(10.26*var(--content-rem,1rem))] max-w-44 border border-border/80 shadow-md",
             cardInteractiveGlowClass,
+            hasUnspent && cardShineFrameClass,
           )}
+          overlay={
+            hasUnspent ? (
+              <ShineBorder shineColor={SHINE_PALETTES.gold} borderWidth={2} duration={8} className="z-20" />
+            ) : undefined
+          }
         >
           {art ? (
             <img
@@ -93,15 +106,9 @@ const TalentPortraitCard = memo(function TalentPortraitCard({
             {i18n.displayText(definition.label)}
           </span>
           {hasUnspent ? (
-            <>
-              <span
-                aria-hidden="true"
-                className="pointer-events-none h-2 w-2 shrink-0 rounded-full bg-red-500/70 select-none"
-              />
-              <span id={unspentDescriptionId} className="sr-only">
-                {i18n.text("ui.talent-overview-grid.2", "Unspent Talent Points")}
-              </span>
-            </>
+            <span id={unspentDescriptionId} className="sr-only">
+              {i18n.text("ui.talent-overview-grid.2", "Unspent Talent Points")}
+            </span>
           ) : null}
         </div>
       </button>

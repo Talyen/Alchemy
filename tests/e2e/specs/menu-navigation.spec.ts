@@ -116,3 +116,14 @@ test("controller-equivalent options and dialog focus", async ({ page }) => {
     await expect(resumed.getByRole("slider", { name: "Music Volume", exact: true })).toHaveValue(String(volume));
   });
 });
+
+test("a clicked tab stays marked as selected while it keeps focus", async ({ page }) => {
+  const menu = new MenuPage(page);
+  await menu.goto();
+  await menu.openOptions();
+  const sound = page.getByRole("button", { name: "Sound", exact: true });
+  await sound.click();
+  await expect(sound).toBeFocused();
+  // A 1px offset plus the 2px ring paints a 3px spread.
+  await expect(sound).toHaveCSS("box-shadow", /0px 0px 0px 3px/);
+});

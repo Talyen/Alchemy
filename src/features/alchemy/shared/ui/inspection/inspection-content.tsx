@@ -12,6 +12,7 @@ import { getCardDisplayTitle } from "../cards/card-description-ui";
 import { CardSelectionGrid } from "../cards/card-selection-grid";
 import { sortInspectionCards } from "./card-inspection-sort";
 import { useDialogFocus } from "../dialogs/use-dialog-focus";
+import { ScreenHeader } from "../layout-components";
 import { ModalOverlayShell } from "../dialogs/modal-overlay-shell";
 
 export function InspectionCardGrid({
@@ -142,10 +143,14 @@ function InspectionPanel({
       onClick={(event) => event.stopPropagation()}
       className="alchemy-shell game-page-scroll relative flex max-h-full w-fit max-w-[min(100%,72rem)] flex-col overflow-y-auto rounded-shell-screen border border-border/80 p-6"
     >
-      <div className="relative mb-3 flex min-h-11 shrink-0 items-center justify-center px-14">
-        <h2 id={titleId} className={header ? "sr-only" : "text-center font-sans text-3xl"}>
-          {title}
-        </h2>
+      <div className="relative mb-5 flex min-h-11 shrink-0 items-center justify-center px-14">
+        {header ? (
+          <h2 id={titleId} className="sr-only">
+            {title}
+          </h2>
+        ) : (
+          <ScreenHeader as="h2" id={titleId} title={title} />
+        )}
         {header}
         <ChromeIconButton
           className="absolute top-0 right-0"

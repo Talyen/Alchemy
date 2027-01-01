@@ -14,6 +14,7 @@ Collection and Homestead center real items in wrapping rows without fillers.
 Reserve two rows and a pagination slot on every tab/page, keeping the complete
 group centered and its header, tabs and pagination stationary. Center shorter
 grids within that area; single-page tabs leave the pagination slot empty.
+Pagination uses arrows alone, without page numbers.
 
 Collection measures available grid width and scaled tile size. Page size is two
 rows times the resolved column count, capped at four columns for Heroes, Cards,

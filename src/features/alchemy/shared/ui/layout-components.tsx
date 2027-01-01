@@ -9,11 +9,23 @@ import { ChromeIconButton } from "./chrome-icon-button";
 import { HamburgerTrigger } from "./navigation";
 import { useOptionalAppScreenChrome } from "@/app/app-screen-chrome-context";
 
-export function ScreenHeader({ title, className }: { title: ReactNode; className?: string }) {
+export function ScreenHeader({
+  title,
+  className,
+  as: Heading = "h1",
+  id,
+}: {
+  title: ReactNode;
+  className?: string;
+  as?: "h1" | "h2";
+  id?: string;
+}) {
   useGameTranslation();
   return (
     <div className={cn("flex flex-col items-center text-center", className)}>
-      <h1 className={cn("font-sans", screenTitleClass)}>{title}</h1>
+      <Heading id={id} className={cn("font-sans", screenTitleClass)}>
+        {title}
+      </Heading>
       <div className="mt-2 h-px w-44 bg-gradient-to-r from-transparent via-gold-pale/75 to-transparent" />
     </div>
   );
