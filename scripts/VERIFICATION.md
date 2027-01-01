@@ -282,7 +282,8 @@ Install hooks with `npm run prepare` (`lefthook`):
   and the full browser and Electron suites; Sunday's run adds battle mutation,
   performance discovery, and entry-export dead code. Release runs all locales, the full
   browser and demo suites, and packaged Windows checks, but not the full Electron
-  suite.
+  suite. `browser-tests.yml` runs
+  [chosen browser specs](../tests/e2e/README.md#selected-tests-in-ci) on demand.
 - **CI checkout & caching:** static/unit jobs use 1-commit checkouts (history
   tests create fixture repos); change detection and releases fetch full history.
   Renderer/package CI jobs exclude `assets/sources/` to match code-only
