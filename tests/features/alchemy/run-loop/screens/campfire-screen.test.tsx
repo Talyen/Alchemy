@@ -24,6 +24,7 @@ vi.mock("@/lib/animation/card-ceremony", () => ({
 }));
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   resetEscapeStackForTests();
 });
 const offers = [cardById["health-potion"]!, cardById["mana-potion"]!, cardById["stoneskin-potion"]!];
@@ -126,6 +127,11 @@ describe("Campfire Rest or Brew", () => {
 });
 
 it("heals after the brewed Potion is revealed", async () => {
+  // jsdom times frames from its own start, which can trail performance.now() on a long-lived worker.
+  vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) =>
+    window.setTimeout(() => frame(performance.now()), 16),
+  );
+  vi.stubGlobal("cancelAnimationFrame", (id: number) => window.clearTimeout(id));
   const p = { ...props(), brewHealing: 15, onBrew: vi.fn(() => offers[0]!) };
   const { rerender } = render(<CampfireScreen {...p} />);
   fireEvent.click(screen.getByRole("button", { name: "Brew Potion" }));
