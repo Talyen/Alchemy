@@ -61,7 +61,7 @@ const fixedDefinitions = {
   ),
   burnBonus: keywordAugment("burn", "Burn Bonus", "Burn damage from this enemy's attacks is increased."),
   freezeBonus: keywordAugment("freeze", "Freeze Bonus", "Freeze damage from this enemy's attacks is increased."),
-  weakenNextAttack: keywordAugment("stun", "Weakened", "The enemy’s next attack deals half damage."),
+  weakenNextAttack: keywordAugment("stun", "Weakened", "The enemy's next attack deals half damage."),
   gutPunchReduction: keywordAugment("stun", "Weakened", "The next enemy hit deals less damage."),
   onAttackBleed: keywordAugment("bleed", "Retaliate", "This enemy takes Bleed damage after its next attack."),
   echo: keywordAugment("holy", "Echo", "Echo repeats an effect at the start of your next turn.", Repeat),

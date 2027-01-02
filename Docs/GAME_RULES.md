@@ -448,7 +448,7 @@ Players keep one unfinished run. The main menu offers Continue when it exists,
 otherwise Play opens the existing mode/hero setup. Continue restores the exact
 activity, including pending battle results, rewards, events, shops, and drafts.
 Menu and meta visits preserve that location. The existing red End Run menu action
-ends the run immediately without confirmation and always shows Journey’s End.
+ends the run immediately without confirmation and always shows Journey's End.
 Continue reveals newly unlocked heroes before Main Menu; when no hero was
 unlocked, Main Menu returns directly (see [run recap UI](./UI_BROWSING.md#run-journey-recap)). Earned progression is kept and
 unclaimed choices are not granted. Normal defeat and victory retain their outcome screens. Drafting is part of the run, not setup
@@ -457,7 +457,7 @@ profile data. A current battle still protects its equipped items during meta vis
 
 ### Run recap
 
-Mode selection is titled **Start a Run**. Death and voluntary endings show **Journey’s End**;
+Mode selection is titled **Start a Run**. Death and voluntary endings show **Journey's End**;
 victory keeps its own title. The ending recap preserves the run deck and Boons for
 ordinary read-only inspection. Its resource row includes Gold earned during the run,
 including committed combat and encounter rewards after multipliers, excluding starting

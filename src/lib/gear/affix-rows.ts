@@ -48,7 +48,7 @@ export const gearAffixRows = [
     ["forgeEveryThreeTurns", "Gain 1 Forge every 3 turns"],
   ),
   offensiveUnique(
-    ["vipers-courtesy", "Viper’s Courtesy", "dodge", "poison"],
+    ["vipers-courtesy", "Viper's Courtesy", "dodge", "poison"],
     ["dodgeReadiesVenomousHit", "After Dodging, the next Physical hit adds half its damage as Poison and Bleed"],
   ),
   offensiveUnique(
@@ -56,7 +56,7 @@ export const gearAffixRows = [
     ["retainStunBuildup", "Stunning an enemy preserves a quarter of its Stun buildup"],
   ),
   offensiveUnique(
-    ["huntsmasters-call", "Huntsmaster’s Call", "archery", "companion"],
+    ["huntsmasters-call", "Huntsmaster's Call", "archery", "companion"],
     ["archeryCritDrawsCompanion", "Archery Critical Hits draw a Companion card"],
   ),
   offensiveUnique(
@@ -69,7 +69,7 @@ export const gearAffixRows = [
   ),
   offensiveUnique(
     ["the-final-spark", "The Final Spark", "mana", "burn"],
-    ["lastManaElementalRepeat", "Once per turn, spend the last Mana to repeat a Burn or Freeze card’s damage"],
+    ["lastManaElementalRepeat", "Once per turn, spend the last Mana to repeat a Burn or Freeze card's damage"],
   ),
   defensiveUnique(
     ["laughing-guard", "Laughing Guard", "block", "dodge"],
@@ -79,7 +79,7 @@ export const gearAffixRows = [
     ],
   ),
   defensiveUnique(
-    ["the-knights-answer", "The Knight’s Answer", "block", "physical"],
+    ["the-knights-answer", "The Knight's Answer", "block", "physical"],
     ["blockReadiesFreePhysical", "Blocking an attack makes the next Physical card free"],
   ),
   offensiveUnique(
@@ -95,15 +95,15 @@ export const gearAffixRows = [
     ["sharedBurnBleedBonuses", "Burn and Bleed share their damage bonuses"],
   ),
   offensiveUnique(
-    ["winters-credit", "Winter’s Credit", "freeze", "mana"],
+    ["winters-credit", "Winter's Credit", "freeze", "mana"],
     ["blockPaysFreezeMana", "Spend 3 Block per missing Mana for Freeze cards\nBlock depletion rewards do not trigger"],
   ),
   offensiveUnique(
-    ["serpents-eye", "Serpent’s Eye", "poison", "archery"],
+    ["serpents-eye", "Serpent's Eye", "poison", "archery"],
     ["poisonedAttacksPierce", "Attacks against Poisoned enemies ignore Armor and cannot be Dodged"],
   ),
   defensiveUnique(
-    ["wildhearts-favor", "Wildheart’s Favor", "dodge", "nature"],
+    ["wildhearts-favor", "Wildheart's Favor", "dodge", "nature"],
     ["dodgeReadiesNatureCrit", "Dodging makes the next Nature card free and guarantees its damage Critically Hits"],
   ),
   offensiveUnique(
@@ -613,7 +613,7 @@ export const gearAffixRows = [
   ),
   defensiveAffix(
     ["burn-on-deaths-door-entry", "Emberwake", "burn", "leech"],
-    ["burnOnDeathsDoorEntry", rollRange(2, 4, 5, 7), "Deal {value} Burn damage when you enter Death’s Door"],
+    ["burnOnDeathsDoorEntry", rollRange(2, 4, 5, 7), "Deal {value} Burn damage when you enter Death's Door"],
   ),
   defensiveAffix(
     ["crit-on-deaths-door", "Lastwatch", "leech", "burn"],
@@ -625,7 +625,7 @@ export const gearAffixRows = [
   ),
   defensiveAffix(
     ["heal-on-deaths-door-survival", "Rekindled", "health", "leech"],
-    ["healOnDeathsDoorSurvival", rollRange(2, 4, 5, 7), "Restore {value} Health when you survive Death’s Door"],
+    ["healOnDeathsDoorSurvival", rollRange(2, 4, 5, 7), "Restore {value} Health when you survive Death's Door"],
   ),
   offensiveAffix(
     ["bleed-tick-vs-poisoned", "Infected", "bleed", "poison"],
@@ -660,7 +660,7 @@ export const gearAffixRows = [
     ],
   ),
   offensiveAffix(
-    ["attack-vs-low-health", "Executioner’s", "physical"],
+    ["attack-vs-low-health", "Executioner's", "physical"],
     [
       "attackBonusVsLowHealth",
       rollRange(2, 3, 3, 4),
@@ -701,7 +701,7 @@ export const gearAffixRows = [
   ),
   defensiveAffix(
     ["block-on-deaths-door-entry", "Deathgrip", "block", "health"],
-    ["blockOnDeathsDoorEntry", rollRange(4, 6, 7, 9), "Gain {value} Block when you enter Death’s Door"],
+    ["blockOnDeathsDoorEntry", rollRange(4, 6, 7, 9), "Gain {value} Block when you enter Death's Door"],
   ),
   offensiveAffix(
     ["purge-on-stun", "Disrupting", "stun", "holy"],
@@ -918,7 +918,7 @@ export const gearAffixRows = [
     ["bleedOnEnemyDodge", "When an enemy Dodges your Bleed attack, apply {value} Bleed", 3],
   ),
   offensiveUnique(
-    ["the-reapers-due", "The Reaper’s Due", "bleed", "leech"],
+    ["the-reapers-due", "The Reaper's Due", "bleed", "leech"],
     ["bleedTickLeechPercent", "Your Bleed ticks Leech for {value}% of the damage they deal", 25],
   ),
   offensiveUnique(
@@ -933,7 +933,7 @@ export const gearAffixRows = [
     ["the-second-dose", "The Second Dose", "consume", "poison"],
     [
       "poisonDecayReductionPerConsumed",
-      "Enemy Poison loses {value} fewer stack per tick for each card you’ve Consumed this combat",
+      "Enemy Poison loses {value} fewer stack per tick for each card you've Consumed this combat",
       1,
     ],
   ),
@@ -950,12 +950,12 @@ export const gearAffixRows = [
     ["turnEndFreezeFromMana", "When you end your turn, deal Freeze damage equal to half your unspent Mana"],
   ),
   defensiveUnique(
-    ["the-pilgrims-vow", "The Pilgrim’s Vow", "holy", "health"],
+    ["the-pilgrims-vow", "The Pilgrim's Vow", "holy", "health"],
     ["holyHitCleanseAtFullHealth", "At full Health, Cleanse a harmful status when your Holy attack damages the enemy"],
   ),
   defensiveUnique(
     ["emberkeeper", "Emberkeeper", "consume", "burn"],
-    ["blockFromEnemyBurnOnConsume", "When you Consume a card, gain Block equal to half the enemy’s Burn"],
+    ["blockFromEnemyBurnOnConsume", "When you Consume a card, gain Block equal to half the enemy's Burn"],
   ),
   offensiveUnique(
     ["paid-in-full", "Paid in Full", "gold", "mana"],

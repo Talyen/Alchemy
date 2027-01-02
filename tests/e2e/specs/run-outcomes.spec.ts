@@ -77,7 +77,7 @@ test.describe("Run Outcomes", () => {
       await page.getByRole("button", { name: "Open game menu", exact: true }).click();
       await expect(page.getByRole("button", { name: "End Run" })).toBeVisible({ timeout: 3000 });
       await page.getByRole("button", { name: "End Run" }).click();
-      await expect(page.getByRole("heading", { name: "Journey’s End" })).toBeVisible({ timeout: 5000 });
+      await expect(page.getByRole("heading", { name: "Journey's End" })).toBeVisible({ timeout: 5000 });
       await page.getByRole("button", { name: "Continue", exact: true }).click();
       await expect(page.getByRole("heading", { name: "Hero Unlocked", exact: true })).toBeVisible();
       await expect(page.getByRole("heading", { name: "Rogue", exact: true })).toBeVisible();
@@ -135,7 +135,7 @@ test.describe("Run Outcomes", () => {
       await expect(battle.endTurnBtn).toBeEnabled({ timeout: 15000 });
 
       await battle.endTurn();
-      await expect(page.getByRole("heading", { name: "Journey’s End" })).toBeVisible({ timeout: 15000 });
+      await expect(page.getByRole("heading", { name: "Journey's End" })).toBeVisible({ timeout: 15000 });
       await expect(page.getByRole("region", { name: "Run journey" })).toHaveCount(0);
       await expect(page.getByText("+42", { exact: true })).toBeVisible();
       await page.getByRole("button", { name: /View Deck/ }).click();

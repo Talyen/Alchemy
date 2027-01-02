@@ -256,8 +256,8 @@ it("identifies named Gear preparations while preserving generic preparation labe
     text: "Everkeen Ready",
   };
   expect(getCombatTextAccessibleLabel(event)).toBe("Everkeen Ready");
-  expect(getCombatTextAccessibleLabel({ ...event, stat: "poison", text: "Viper’s Courtesy Ready" })).toBe(
-    "Viper’s Courtesy Ready",
+  expect(getCombatTextAccessibleLabel({ ...event, stat: "poison", text: "Viper's Courtesy Ready" })).toBe(
+    "Viper's Courtesy Ready",
   );
   expect(getCombatTextAccessibleLabel({ ...event, text: "" })).toBe("Shadowstep prepared");
 });

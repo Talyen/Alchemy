@@ -33,7 +33,7 @@ export const expansionCards: BattleCard[] = [
   effectsCard("reserve", [{ kind: "reserve-mana", amount: 2 }, repeatOverTurns(1, [drawCards(1)])]),
   effectsCard("rekindle", [{ kind: "choose-discard-card", keyword: "burn" }]),
   effectsCard("smiths-kit", [playerStatus("armor", 1), { kind: "draw-keyword-card", keyword: "forge" }], {
-    title: "Smith’s Kit",
+    title: "Smith's Kit",
   }),
   effectsCard("coin-offering", [{ kind: "spend-card-resource", resource: "gold", amount: 2 }, wish(2)]),
   effectsCard("claim-bounty", [damage("physical", 3, { goldOnKill: 3 })]),

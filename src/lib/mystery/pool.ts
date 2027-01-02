@@ -125,7 +125,7 @@ export const mysteryPool: MysteryEvent[] = [
   ev(
     "forgotten-hoard",
     "Forgotten Hoard",
-    "An ancient beast’s scattered bones surround a shield still nestled beneath its massive skeleton.",
+    "An ancient beast's scattered bones surround a shield still nestled beneath its massive skeleton.",
     [
       ["Collect the Bones", [trinket("bone-charm"), mat("iron", 3)]],
       ["Claim the Shield", [gear("kite-shield"), gold()]],
@@ -207,14 +207,14 @@ export const mysteryPool: MysteryEvent[] = [
       ["Fan the Embers", [card("phoenix-companion"), mat("wood", 3)]],
     ],
   ),
-  ev("the-wolf", "The Wolf", "A grey wolf howls beside its den, where a hunter’s cache lies tucked among the roots.", [
+  ev("the-wolf", "The Wolf", "A grey wolf howls beside its den, where a hunter's cache lies tucked among the roots.", [
     ["Answer the Howl", [xp("companion"), card("wolf-companion"), mat("hide", 3)]],
     ["Open the Cache", [xp("companion"), gear("recurve-bow"), mat("food", 3)]],
   ]),
   ev(
     "locked-treatise",
     "The Locked Treatise",
-    "A broken lock exposes a scholar’s cleansing rite, with loose pages scattered across the desk.",
+    "A broken lock exposes a scholar's cleansing rite, with loose pages scattered across the desk.",
     [
       ["Learn the Cleansing Rite", [xp("holy"), card("exorcism")]],
       ["Keep the Loose Pages", [xp("mana"), trinket("tattered-pages")]],
@@ -304,7 +304,7 @@ export const mysteryPool: MysteryEvent[] = [
   ev(
     "drowned-toll",
     "The Drowned Toll",
-    "A coin purse glints beneath the pond’s surface, beside reeds rich with healing sap.",
+    "A coin purse glints beneath the pond's surface, beside reeds rich with healing sap.",
     [
       ["Dredge the Coin Purse", [trinket("wishing-well-coin"), gold(20)]],
       ["Cut the Healing Reeds", [card("health-potion"), mat("herbs", 3)]],
@@ -340,7 +340,7 @@ export const mysteryPool: MysteryEvent[] = [
   ev(
     "patient-scout",
     "The Patient Scout",
-    "A patient wolf waits beside its den, where an old companion’s collar hangs near the entrance.",
+    "A patient wolf waits beside its den, where an old companion's collar hangs near the entrance.",
     [
       ["Earn Its Trust", [xp("companion"), card("wolf-companion")]],
       ["Recover the Collar", [trinket("companions-collar"), mat("hide", 3)]],

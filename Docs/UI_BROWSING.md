@@ -401,7 +401,7 @@ new total, lighting up at every level gained; `TALENT_XP_REPLAY` caps the replay
 staggers the boxes. Continue is available throughout, and reduced motion shows the
 final state. Mystery rewards keep the plain fill.
 
-Journey’s End focuses on earned rewards and progression, without a room trail or
+Journey's End focuses on earned rewards and progression, without a room trail or
 Act/node summary. Deck and Boon inspection retain their normal labels and shared
 overlay behavior. Victory keeps its own title.
 

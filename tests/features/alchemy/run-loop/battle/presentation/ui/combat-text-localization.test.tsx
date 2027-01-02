@@ -38,7 +38,7 @@ const fixedNotices = [
   ["dodge", "Dodge", "Dodge"],
   ["phoenixFeather", "Revived", "Revived"],
   ["playNextCardTwice", "Everkeen Ready", "Everkeen Ready"],
-  ["poison", "Viper’s Courtesy Ready", "Viper’s Courtesy Ready"],
+  ["poison", "Viper's Courtesy Ready", "Viper's Courtesy Ready"],
   ["cleanse", "Nothing to Cleanse", "Nothing to Cleanse"],
   ["deathsDoor", "", "Death's Door"],
   ["companion", "", "Companion"],

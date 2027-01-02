@@ -39,7 +39,7 @@ function renderRunEnd({
   return render(
     <RunEndScreen
       runRecap={runRecap}
-      title="Journey’s End"
+      title="Journey's End"
       subtitle=""
       outcome={outcome}
       characterId="knight"

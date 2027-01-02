@@ -15,7 +15,7 @@ const sharedWeaknesses = {
   frail: trait("frail", "Frail", "Receives 30% more Physical damage.", "negative"),
   corrodible: trait("corrodible", "Corrodible", "Receives 30% more Poison damage.", "negative"),
   lumbering: trait("lumbering", "Lumbering", "Receives 30% more Stun damage.", "negative"),
-  flickering: trait("flickering", "Flickering", "Losing Health reduces its next attack’s damage by 1.", "negative"),
+  flickering: trait("flickering", "Flickering", "Losing Health reduces its next attack's damage by 1.", "negative"),
   selfSacrifice: trait("self-sacrifice", "Self-Sacrifice", "Loses 1 Health after each attack hit.", "negative"),
   reckless: trait("reckless", "Reckless", "Receives 30% more Physical damage.", "negative"),
   faultLines: trait("fault-lines", "Fault Lines", "Receives 30% more Stun damage.", "negative"),
@@ -233,7 +233,7 @@ export const enemyBestiary = [
   normal(
     "winter-wolf",
     ["fangs", "pounce", "frostbolt"],
-    [trait("winter-wolf", "Winter’s Bite", "Attack hits deal 1 additional Freeze damage."), sharedWeaknesses.thawing],
+    [trait("winter-wolf", "Winter's Bite", "Attack hits deal 1 additional Freeze damage."), sharedWeaknesses.thawing],
   ),
   elite(
     "ice-wraith",
@@ -257,7 +257,7 @@ export const enemyBestiary = [
     "brawler",
     ["bash", "pounce", "block"],
     [
-      trait("concussion", "Concussion", "Stun weakens the hero’s next attack by 25%."),
+      trait("concussion", "Concussion", "Stun weakens the hero's next attack by 25%."),
       trait("brawler", "Seeing Stars", "Its next attack deals half damage after recovering from Stun.", "negative"),
     ],
   ),
@@ -282,7 +282,7 @@ export const enemyBestiary = [
     ["bash", "sunder", "shield-bash"],
     [
       trait("stone-titan", "Hardening Blows", "Stun hits grant 1 Armor."),
-      trait("loose-rubble", "Loose Rubble", "Losing Health reduces its next attack’s damage by 1.", "negative"),
+      trait("loose-rubble", "Loose Rubble", "Losing Health reduces its next attack's damage by 1.", "negative"),
     ],
     { art: assetRefs.theStoneTitan },
   ),

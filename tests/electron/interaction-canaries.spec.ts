@@ -304,7 +304,7 @@ test(
       ]);
       fs.rmdirSync(path.join(profile, "save.json.tmp"));
       fs.rmdirSync(path.join(profile, "save-recovery.json.tmp"));
-      const notice = page.getByRole("alert").filter({ hasText: "Couldn’t save" });
+      const notice = page.getByRole("alert").filter({ hasText: "Couldn't save" });
       await expect(notice).toBeVisible();
       await notice.getByRole("button", { name: "Retry", exact: true }).click();
       await expect(notice).toHaveCount(0);

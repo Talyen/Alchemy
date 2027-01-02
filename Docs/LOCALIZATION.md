@@ -29,6 +29,9 @@ first, then translate once after wording settles. Verification rules live in
    locale atomically (hashes, placeholders, tags, plurals), applies the batch,
    regenerates outputs, and runs freshness, font, and export checks.
 
+Use straight apostrophes (`'`) and no em dashes in every language. Extraction and
+translation validation reject curly apostrophes and em dashes.
+
 Useful helpers:
 
 - `npm run i18n:status -- <task-file.json>` checks packet freshness and

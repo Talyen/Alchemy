@@ -222,7 +222,7 @@ export const talentRows = [
   companion(
     ["tame", "Coordinated Strike"],
     "Hand",
-    "When you play a Physical card, your Companion’s next attack deals 1 additional damage",
+    "When you play a Physical card, your Companion's next attack deals 1 additional damage",
     { companionNextAttackOnPhysical: 1 },
   ),
   companion(["loyal", "Pack Reflexes"], "PawPrint", "Dodging gives your Companion a 50% chance to act", {

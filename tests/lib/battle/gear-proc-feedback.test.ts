@@ -193,7 +193,7 @@ describe("visible Gear and encounter procs", () => {
       target: "player",
       kind: "notice",
       stat: "poison",
-      text: "Viper’s Courtesy Ready",
+      text: "Viper's Courtesy Ready",
       signal: "prepared",
     };
     expect(texts).toContainEqual(notice);

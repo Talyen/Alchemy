@@ -73,7 +73,7 @@ it("shows pending acknowledgement, retains displayed progress on failure, and Re
   await act(async () => {
     await lifecycle.drain();
   });
-  expect(screen.getByRole("alert").textContent).toContain("Couldn’t save");
+  expect(screen.getByRole("alert").textContent).toContain("Couldn't save");
   fireEvent.click(screen.getByRole("button", { name: "Buy" }));
   expect(spend).toHaveBeenCalledOnce();
   expect(screen.queryByText(/Could not complete this purchase/)).toBeNull();

@@ -163,7 +163,7 @@ test.describe("Steam demo edition", critical, () => {
       await battle.playFirstCard();
       await battle.menuBtn.click();
       await page.getByTestId("game-menu").getByRole("button", { name: "End Run", exact: true }).click();
-      await expect(page.getByRole("heading", { name: "Journey’s End", exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Journey's End", exact: true })).toBeVisible();
       if (hero !== "Ranger") {
         await page.getByRole("button", { name: "Continue", exact: true }).click();
         await expect(page.getByRole("heading", { name: "Hero Unlocked", exact: true })).toBeVisible();

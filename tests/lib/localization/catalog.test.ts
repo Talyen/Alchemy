@@ -387,3 +387,16 @@ it("derives plural display text from editable forms and rejects missing required
   packet.results.quantity = { forms: { other: "{{count}} Dinge" } };
   expect(() => validateBatch(packet, context, { reviewed: true })).toThrow();
 });
+
+it("rejects em dashes and curly apostrophes in translations", () => {
+  const validate = (suffix: string) =>
+    validateResults({
+      messages,
+      glossary,
+      locale: "de",
+      results: { attack: { ...valid(), text: valid().text + suffix } },
+    });
+  expect(() => validate(" \u2014 Ende")).toThrow("Em dashes");
+  expect(() => validate(" geht\u2019s")).toThrow("straight apostrophe");
+  expect(() => validate(" geht's")).not.toThrow();
+});

@@ -127,7 +127,7 @@ export function teardownRun(gameSession: GameSession): void {
 
 function flushSave(message: string, gameSession: GameSession): void {
   // Immediate fast path: run-end and gear mutations need durability without
-  // waiting for the autosave debounce. Shares the storage owner’s queue (and the
+  // waiting for the autosave debounce. Shares the storage owner's queue (and the
   // snapshot builder) with the debounced autosave, so overlapping writes
   // coalesce.
   let save: UnstampedSaveData;

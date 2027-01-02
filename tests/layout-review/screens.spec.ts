@@ -199,7 +199,7 @@ test("battle and inspection overlays", async () => {
   });
   await click("Open game menu");
   await click("End Run");
-  await expect(page.getByRole("heading", { name: "Journey’s End" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Journey's End" })).toBeVisible();
   await shot("run-end");
 });
 
@@ -594,7 +594,7 @@ test("services crafting and dense recap", async () => {
     ],
   });
   await page.getByRole("button", { name: "End Turn", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Journey’s End" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Journey's End" })).toBeVisible();
   await shot("defeat-dense-recap");
 });
 

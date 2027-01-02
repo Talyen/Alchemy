@@ -440,6 +440,9 @@ export async function extractMessages() {
     if (message.text.includes("\u2014")) {
       issues.push(`${id}: player-facing English message contains em dash (—); rewrite without —`);
     }
+    if (/[\u2018\u2019]/.test(message.text)) {
+      issues.push(`${id}: player-facing English message contains a curly apostrophe; use '`);
+    }
   }
   return { messages: sorted, issues };
 }

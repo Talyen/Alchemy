@@ -32,7 +32,7 @@ the applicable checks pass.
 | Full-game startup after successful demo progress import       | `Your earned demo progress has been imported. Start a new adventure in the full game.` |
 | Import notice action                                          | `Dismiss`                                                                              |
 | Pending local save, either edition                            | `Saving…`                                                                              |
-| Failed local primary and recovery save writes, either edition | `Couldn’t save`                                                                        |
+| Failed local primary and recovery save writes, either edition | `Couldn't save`                                                                        |
 | Failed-save action                                            | `Retry`                                                                                |
 
 Sources: [application identity](../game-edition.mjs), [import notice](../src/App.tsx)

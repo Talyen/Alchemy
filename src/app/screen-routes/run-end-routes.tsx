@@ -11,7 +11,7 @@ import { useRunScreenData } from "@/features/alchemy/shared/stores/react/use-run
 import type { RunEndRouteCtx } from "./route-ctx";
 
 const RUN_END_COPY = {
-  defeat: { title: "Journey’s End", subtitle: "" },
+  defeat: { title: "Journey's End", subtitle: "" },
   victory: {
     title: "Victory",
     subtitle: "The primordial evils have been vanquished. Alchemy is saved.",

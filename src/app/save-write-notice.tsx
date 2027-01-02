@@ -22,7 +22,7 @@ export function SaveWriteNotice({ onRetry = persistence.retryProgress }: { onRet
       <span>
         {i18n.displayText(
           saveFailed
-            ? i18n.text("ui.save-write-notice.d1", "Couldn’t save")
+            ? i18n.text("ui.save-write-notice.d1", "Couldn't save")
             : i18n.text("ui.save-write-notice.d2", "Saving…"),
         )}
       </span>

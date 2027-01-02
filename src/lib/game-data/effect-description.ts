@@ -188,7 +188,7 @@ function createEffectLine(effect: BattleCardEffect, address: CardEffectAddress):
     case "self-damage":
       return ["Take ", amount(), ` ${capitalizeWord(effect.damageType)} damage`];
     case "halve-next-enemy-attack":
-      return ["Weaken the enemy’s next attack by half"];
+      return ["Weaken the enemy's next attack by half"];
     case "weaken-next-hit":
       return ["Weaken the next enemy hit by ", amount()];
     case "next-hit-crit":
@@ -220,7 +220,7 @@ function createEffectLine(effect: BattleCardEffect, address: CardEffectAddress):
     case "remove-enemy-block":
       return ["Remove ", amount(), " enemy Block"];
     case "preserve-enemy-poison":
-      return ["The enemy’s next natural Poison tick keeps all stacks"];
+      return ["The enemy's next natural Poison tick keeps all stacks"];
     case "keep-block":
       return ["Keep all remaining Block next turn"];
     case "prevent-stun-or-freeze":
@@ -266,7 +266,7 @@ function damageLines(
   if (effect.doubleIfEnemyBurning) lines.push(["Doubled against Burning enemies"]);
   if (effect.reduceNextHitOnContact !== undefined)
     lines.push([
-      "On hit, the enemy’s next hit deals ",
+      "On hit, the enemy's next hit deals ",
       value(effect, address, "reduceNextHitOnContact"),
       " less damage",
     ]);

@@ -28,7 +28,7 @@ describe("visible save acknowledgement", () => {
     await act(async () => {
       expect(await saveAlchemySaveData(snapshotSessionSave(defaultGameSession), defaultGameSession)).toBe("failed");
     });
-    expect(screen.getByRole("alert").textContent).toContain("Couldn’t save");
+    expect(screen.getByRole("alert").textContent).toContain("Couldn't save");
     expect(errors).toHaveBeenCalled();
     fail = false;
     await act(async () => {

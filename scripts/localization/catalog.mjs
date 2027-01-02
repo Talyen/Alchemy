@@ -83,6 +83,8 @@ function slotContracts(value) {
 
 export function validateTranslation(message, value) {
   if (typeof value !== "string" || !value.trim()) throw new Error("Empty translation");
+  if (value.includes("\u2014")) throw new Error("Em dashes are not allowed");
+  if (/[\u2018\u2019]/.test(value)) throw new Error("Use a straight apostrophe");
   if (JSON.stringify(parameters(value)) !== JSON.stringify(parameters(message.text)))
     throw new Error("Named parameters differ");
   if (JSON.stringify(tags(value)) !== JSON.stringify(tags(message.text))) throw new Error("Semantic tags differ");

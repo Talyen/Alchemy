@@ -136,10 +136,10 @@ const gearBaseItemCatalog = {
     ["mana", "freeze"],
     salvageBy({ hide: 3, gems: 3 }, { hide: 6, gems: 3 }),
   ),
-  "pilgrims-mantle": bodyArmor("Pilgrim’s Mantle", ["holy", "health"], hideLight),
+  "pilgrims-mantle": bodyArmor("Pilgrim's Mantle", ["holy", "health"], hideLight),
   "ashen-coat": bodyArmor("Ashen Coat", ["consume", "burn"], hideLight),
   "coin-brooch": accessory("Coin Brooch", ["gold"], gemsLight),
-  "falconers-whistle": accessory("Falconer’s Whistle", ["companion", "nature"], woodLight),
+  "falconers-whistle": accessory("Falconer's Whistle", ["companion", "nature"], woodLight),
 } satisfies Record<string, Omit<GearBaseItemDefinition, "id">>;
 
 export type GearBaseItemId = keyof typeof gearBaseItemCatalog;

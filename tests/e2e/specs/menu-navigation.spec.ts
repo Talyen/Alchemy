@@ -38,7 +38,7 @@ test.describe("Menu", () => {
     await expectRunPhase(page, "battle");
     await new BattlePage(page).menuBtn.click();
     await page.getByTestId("game-menu").getByRole("button", { name: "End Run", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Journey’s End" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Journey's End" })).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await page.getByRole("button", { name: "Main Menu" }).click();
     await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();

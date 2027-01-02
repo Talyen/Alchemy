@@ -170,7 +170,7 @@ function applyOnPlayerDodge(state: BattleState, combatTexts: CombatTextEvent[]):
       target: "player",
       kind: "notice",
       stat: "poison",
-      text: "Viper’s Courtesy Ready",
+      text: "Viper's Courtesy Ready",
       signal: "prepared",
     });
   }

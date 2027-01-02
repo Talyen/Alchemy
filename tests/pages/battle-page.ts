@@ -24,7 +24,7 @@ export class BattlePage {
     this.enemyHealthPanel = this.page.getByTestId("enemy-health");
     this.endTurnBtn = this.page.locator("[data-battle-end-turn]");
     this.victoryHeading = this.page.getByRole("heading", { name: "Victory" });
-    this.defeatHeading = this.page.getByRole("heading", { name: "Journey’s End" });
+    this.defeatHeading = this.page.getByRole("heading", { name: "Journey's End" });
     this.menuBtn = this.page.getByRole("button", { name: "Open game menu", exact: true });
     this.autoplayToggle = this.page.getByTestId("autoplay-toggle");
     this.enemyArt = this.page.getByTestId("battle-enemy-art-panel");

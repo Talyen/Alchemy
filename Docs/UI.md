@@ -252,7 +252,7 @@ retarget smoothly while object highlights respond immediately.
 
 Persisted actions acknowledge input immediately with Saving… and `aria-busy`.
 Completion feedback, changed progress values, and onward progression wait for a
-successful local save. Both-slot failure shows Couldn’t save with a reachable Retry
+successful local save. Both-slot failure shows Couldn't save with a reachable Retry
 button; retries preserve the original cost and outcome. Inspection, Collection
 browsing, navigation without progress changes, and sound/display controls remain
 usable. Pending state is transient and requires no new provider or save fields.

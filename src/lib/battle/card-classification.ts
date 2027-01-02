@@ -103,7 +103,7 @@ export function damageOnlyEffects(effects: readonly BattleCardEffect[]): BattleC
   return damage;
 }
 
-// A mixed-target card uses each effect’s recipient and direct combat amount to choose where to fly.
+// A mixed-target card uses each effect's recipient and direct combat amount to choose where to fly.
 const EFFECT_TARGETING = {
   chance: { target: null, amount: "utility" },
   "choose-discard-card": { target: "player", amount: null },

@@ -233,7 +233,7 @@ for (const locale of acceptanceLocales) {
             .getByTestId("game-menu")
             .getByRole("button", { name: label("End Run"), exact: true })
             .click();
-          await expect(localized.getByRole("heading", { name: label("Journey’s End"), exact: true })).toBeVisible();
+          await expect(localized.getByRole("heading", { name: label("Journey's End"), exact: true })).toBeVisible();
           await expect.poll(async () => (await readSavedGame(localized)).activeRun).toBeNull();
         },
         label("Continue"),
