@@ -28,6 +28,17 @@ function hasNewOverflowCard(previous: readonly BattleCard[], next: readonly Batt
   });
 }
 
+/** The draw stack leans the other way, so its top card mirrors the discard bounds. */
+function topCardBounds(type: "draw" | "discard") {
+  const { x, y, width, height } = DISCARD_PILE_TOP_CARD_BOUNDS;
+  return {
+    left: `${(type === "discard" ? x : 1 - x - width) * 100}%`,
+    top: `${y * 100}%`,
+    width: `${width * 100}%`,
+    height: `${height * 100}%`,
+  };
+}
+
 export function PilePanel({
   label,
   count,
@@ -72,6 +83,7 @@ export function PilePanel({
     );
     return () => animation?.cancel();
   }, [overflowCards, openingDrawPending, reducedMotion, type]);
+  const empty = count === 0 && overflowCards.length === 0;
   const art = type === "draw" ? pileDrawArt : pileDiscardArt;
   return (
     <div ref={ref} data-testid={`${type}-pile`} data-count={count} className={cn("relative", pileCardWidthClass)}>
@@ -87,18 +99,26 @@ export function PilePanel({
         }}
       >
         <div className="relative w-full">
-          <img ref={artworkRef} src={art} alt="" decoding="async" className={cn("block w-full", cardArtImageClass)} />
+          <img
+            ref={artworkRef}
+            src={art}
+            alt=""
+            decoding="async"
+            className={cn("block w-full", cardArtImageClass, empty && "opacity-0")}
+          />
+          {empty ? (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute rounded-shell-card border border-dashed border-muted-foreground/40"
+              style={topCardBounds(type)}
+            />
+          ) : null}
           {type === "discard" ? (
             <span
               data-pile-top-card
               aria-hidden="true"
               className="pointer-events-none absolute"
-              style={{
-                left: `${DISCARD_PILE_TOP_CARD_BOUNDS.x * 100}%`,
-                top: `${DISCARD_PILE_TOP_CARD_BOUNDS.y * 100}%`,
-                width: `${DISCARD_PILE_TOP_CARD_BOUNDS.width * 100}%`,
-                height: `${DISCARD_PILE_TOP_CARD_BOUNDS.height * 100}%`,
-              }}
+              style={topCardBounds("discard")}
             />
           ) : null}
         </div>

@@ -137,17 +137,17 @@ retrying separate pushes or starting the watcher. A workflow failure after a
 successful push is a published failed release attempt, not an uncommitted local operation.
 
 After package verification and startup smoke pass, release CI retains the complete
-desktop package and versioned release notes for seven days before contacting
+desktop package and versioned release notes for one day before contacting
 Steam. The artifact name includes the tag and producing run attempt. A separate
 publishing job downloads the exact artifact ID exported by the packaging job,
 then uploads to Steam and GitHub. Retrying only the failed publishing job reuses
 that verified package without rebuilding or signing again. Retry within the
-seven-day retention window; an expired artifact requires rerunning packaging.
+one-day retention window; an expired artifact requires rerunning packaging.
 Rerunning all jobs intentionally creates a new package.
 
 The repository is public and these artifacts are not encrypted, so any signed-in
-GitHub user can download both editions, including the full game, during those
-seven days. Resolve this before the first release tag.
+GitHub user can download both editions, including the full game, during that day.
+The owner accepts this and keeps the repository public.
 
 - If a job fails before Steam upload, fix the cause on `main` and use a new
   patch release. Do not move or reuse the published tag.
@@ -163,7 +163,8 @@ seven days. Resolve this before the first release tag.
 
 The release workflow must keep upload and live promotion separate so a failed
 or unreviewed build cannot reach Steam players automatically. The GitHub
-Release is created as a draft with both editions' unsigned installers attached.
+Release is created as a draft with only the demo's unsigned installer attached.
+Never attach the full game: a published release offers it to everyone.
 Review it on GitHub, then publish it there.
 
 ## Steam depot and App ID
@@ -179,6 +180,10 @@ Review it on GitHub, then publish it there.
 - **SteamCMD** setup and credential handling belong to `release.yml` and
   `scripts/steam-upload.mjs`. Configure Steam Guard for the build account per
   [Valve's SteamCMD / CI guidance](https://partner.steamgames.com/doc/sdk/uploading).
+  To upload by hand, install SteamCMD, unpack the Windows build into the contentroot
+  and set the edition, App ID, depot ID and `STEAM_USERNAME`. Then run
+  `npm run steam:upload -- --sign-in`. SteamCMD asks for the password and Steam Guard
+  code. The upload stays private: it sets no branch live and submits nothing for review.
   Missing credentials fail delivery by default. The repository variable
   `ALLOW_STEAM_DRY_RUN=true` permits validation without uploading for either
   edition when its upload credentials are missing; fully configured uploads

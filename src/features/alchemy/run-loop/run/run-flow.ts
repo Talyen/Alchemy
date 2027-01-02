@@ -99,9 +99,9 @@ function createRewardHandlers(
   completeRunVictory: CompleteRunVictory,
   gameSession: GameSession,
 ) {
-  function finishRewards(choiceId: string | null) {
+  function finishRewards(choiceId: string | null): boolean {
     const commit = claimRunReward(choiceId, gameSession);
-    if (!commit) return;
+    if (!commit) return false;
     const releaseClaim = () => finishRewardClaim(gameSession);
     const reward = commit.result.selectedReward;
     if (reward) sessionFeedback(gameSession).playUISound(reward.rewardType === "card" ? "talentUnlock" : "itemCollect");
@@ -115,6 +115,7 @@ function createRewardHandlers(
       else deps.actions.navigateTo(commit.nextScreen, releaseClaim);
       if (commit.battleStarted) deps.actions.presentBattleStart(commit.battleStarted);
     }
+    return true;
   }
 
   return {

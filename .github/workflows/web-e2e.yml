@@ -14,6 +14,12 @@ on:
       layout-review:
         type: boolean
         default: false
+      specs:
+        type: string
+        default: ""
+      grep:
+        type: string
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -47,6 +53,8 @@ jobs:
         run: ${{ inputs.command }}
         env:
           PLAYWRIGHT_VITE_MODE: preview
+          E2E_SPECS: ${{ inputs.specs }}
+          E2E_GREP: ${{ inputs.grep }}
           CI: true
           PLAYWRIGHT_JSON_OUTPUT_NAME: reports/playwright-results.json
           ALCHEMY_LOCALIZATION_LAYOUT_REVIEW: ${{ inputs.layout-review && '1' || '' }}

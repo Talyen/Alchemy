@@ -168,7 +168,7 @@ export function ScreenDescription({
   return (
     <p
       className={cn(
-        "mx-auto max-w-lg text-center",
+        "mx-auto max-w-xl text-center",
         screenDescriptionClass,
         tone === "danger" ? "text-red-100/75" : "text-muted-foreground",
         className,

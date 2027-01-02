@@ -412,4 +412,19 @@ describe("general-pool ability cards", () => {
     expect(gained.playerStatuses.thorns).toBe(3);
     expect(processCompanionTurnStart(gained, []).playerStatuses.thorns).toBe(6);
   });
+
+  it("acknowledges standalone expansion cards without spurious zero feedback and preserves stronger balm", () => {
+    const balm = cardById["soothing-balm"]!;
+    const resolved = playBattleCardResolved(baseline({ hand: [balm] }), balm.id, 0);
+    expect(resolved.combatTexts).not.toContainEqual(expect.objectContaining({ stat: "effect", amount: 0 }));
+    expect(resolved.state.flags.balmHealing).toBeGreaterThan(0);
+
+    const stronger = baseline({
+      hand: [balm],
+      flags: { balmHealing: resolved.state.flags.balmHealing + 5 },
+    });
+    expect(playBattleCardResolved(stronger, balm.id, 0).state.flags.balmHealing).toBe(
+      resolved.state.flags.balmHealing + 5,
+    );
+  });
 });

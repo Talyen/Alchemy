@@ -32,7 +32,10 @@ it("enters the clicked reachable room immediately and rejects hidden, current an
         calls.push("enter");
         return true;
       }}
-      onDescend={() => calls.push("descend")}
+      onDescend={() => {
+        calls.push("descend");
+        return true;
+      }}
     />,
   );
   for (const id of [map.currentNodeId, "labyrinth-floor-1-n1", "labyrinth-floor-1-n14"])
@@ -59,7 +62,10 @@ it("descends directly from a completed boss, including when it is the current he
         calls.push("enter");
         return true;
       }}
-      onDescend={() => calls.push("descend")}
+      onDescend={() => {
+        calls.push("descend");
+        return true;
+      }}
     />,
   );
   fireEvent.click(screen.getByRole("button", { name: boss.id }));

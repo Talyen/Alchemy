@@ -143,7 +143,7 @@ function InspectionPanel({
       onClick={(event) => event.stopPropagation()}
       className="alchemy-shell game-page-scroll relative flex max-h-full w-fit max-w-[min(100%,72rem)] flex-col overflow-y-auto rounded-shell-screen border border-border/80 p-6"
     >
-      <div className="relative mb-5 flex min-h-11 shrink-0 items-center justify-center px-14">
+      <div className="relative mb-5 flex min-h-11 shrink-0 items-center justify-center px-20">
         {header ? (
           <h2 id={titleId} className="sr-only">
             {title}

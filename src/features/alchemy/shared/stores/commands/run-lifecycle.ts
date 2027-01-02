@@ -79,10 +79,14 @@ export function restoreSessionSave(
       if (!preserve && options?.startAtMenu) setScreen(draft, "menu");
       return acceptCommand({ restored: !preserve, abandoned });
     },
-    { restore: { settings: save } },
+    {
+      restore: { settings: save },
+      afterCommit: ({ abandoned }) => {
+        if (abandoned) afterAbandonRun(gameSession);
+      },
+    },
     gameSession,
   );
-  if (result.abandoned) afterAbandonRun(gameSession);
   return result.restored;
 }
 
@@ -112,10 +116,13 @@ export function teardownRun(gameSession: GameSession): void {
 
       return acceptCommand();
     },
-    undefined,
+    {
+      afterCommit: () => {
+        sessionRuntime(gameSession).lifecycle.teardown();
+      },
+    },
     gameSession,
   );
-  sessionRuntime(gameSession).lifecycle.teardown();
 }
 
 function flushSave(message: string, gameSession: GameSession): void {

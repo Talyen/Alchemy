@@ -64,6 +64,20 @@ are attainable and accurate in the final release build. Check screenshot freshne
 against later gameplay, balance, art, or UI changes; recapture rather than edit
 screenshots to conceal changes. Use the [proposed gallery and suitability review](./review-packet.md#screenshot-order) when finalizing the upload. The earlier Homestead companion-bond screenshot was discussed but not selected.
 
+## Submitted text and gameplay clips
+
+`submitted/` holds the December 21 Steam exports of the full-game and demo store
+text in eight languages, checked against Steamworks that day. They are newer than
+the [draft source](../store-copy.source.json), which has not been reconciled with
+them. Both files use Steam's import format, so keep their field names and line endings.
+
+`clips/` holds the seven 1280 × 720, 60 fps gameplay clips that the full-game text
+places by name, such as `{STEAM_APP_IMAGE}/extras/battle60`.
+
+`references/store-small-large-logo-462x174.png` is a December 21 redesign of the
+small capsule with a larger logo. Check which version Steamworks uses before
+replacing `capsules/store-small-462x174.png`.
+
 ## Publishing decisions and remaining work
 
 - [Store review packet](./review-packet.md) collects the proposed gallery, trailer,

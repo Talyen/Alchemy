@@ -18,7 +18,8 @@ portrait refs. The hand and corner HUD remain fixed.
 
 The hand rests against the bottom viewport edge as a centered fan, with capped
 spacing, responsive card sizing and clearance for rotated artwork. Draw Pile sits beside the hand's left edge and Discard Pile
-beside its right, both with their pile artwork in the bottom corners. Clicking either
+beside its right, both with their pile artwork in the bottom corners. An empty pile
+shows a dashed outline in place of its stack. Clicking either
 opens [pile inspection](#deck-and-pile-inspection). All battle transfer and feedback
 coordinates use the full viewport scene.
 

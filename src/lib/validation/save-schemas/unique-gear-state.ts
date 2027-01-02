@@ -37,7 +37,7 @@ export const UniqueGearBattleStateSchema = z
     returningFlightUids: z
       .array(z.unknown())
       .transform((entries) => parseValidEntries(entries, z.number().int().nonnegative()))
-      .catch([]),
+      .catch(() => []),
     archeryEchoes: z
       .array(z.unknown())
       .transform((entries) =>
@@ -46,6 +46,6 @@ export const UniqueGearBattleStateSchema = z
           message: "malformed Archery echo was dropped",
         }),
       )
-      .catch([]),
+      .catch(() => []),
   })
   .catch(() => ({ ...createUniqueGearBattleState(), archeryEchoes: [] }));

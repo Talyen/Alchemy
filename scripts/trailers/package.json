@@ -5,7 +5,7 @@
   "overrides": {
     "zod": "^4.6.7",
     "@remotion/renderer": {
-      "ws": "8.23.0"
+      "ws": "8.23.4"
     }
   },
   "dependencies": {

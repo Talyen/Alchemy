@@ -1,7 +1,7 @@
 import { useGameTranslation } from "@/components/use-game-translation";
 
 import { FULL_GAME_LOCK_MESSAGE } from "@/lib/game-edition";
-import type { RefObject } from "react";
+import { Fragment, type RefObject } from "react";
 import type { CharacterDefinition } from "@/features/alchemy/shared/config/game-data-catalog";
 import { getPlasmaColorPairForCharacter } from "@/features/alchemy/shared/config";
 
@@ -54,7 +54,17 @@ export function HeroTooltip({
             <>
               <TooltipSubheader>{i18n.text("ui.hero-tooltip.1", "Starting Deck")}</TooltipSubheader>
               <TooltipBody>
-                <p>{character.startingDeck.map((card) => i18n.displayText(card.title)).join(", ")}</p>
+                <p>
+                  {character.startingDeck.map((card, index) => (
+                    // Keep each name whole: a wrapped "Shield / Bash" reads as two cards.
+                    <Fragment key={`${card.id}-${String(index)}`}>
+                      <span className="whitespace-nowrap">
+                        {i18n.displayText(card.title)}
+                        {index < character.startingDeck.length - 1 ? "," : ""}
+                      </span>{" "}
+                    </Fragment>
+                  ))}
+                </p>
               </TooltipBody>
             </>
           ) : (

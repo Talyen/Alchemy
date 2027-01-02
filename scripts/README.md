@@ -268,7 +268,13 @@ workspace receives a new `workspace/main` branch (or an unused numbered variant)
 at the same commit. Only its symbolic HEAD changes; staged, unstaged and untracked
 files and the index are preserved. Unfinished Git operations block setup.
 Setup rolls HEAD back if worktree creation fails and is idempotent after success.
-The original workspace can intentionally lag main. Read current committed source
+After each integration the original workspace fast-forwards to main, but only when
+it is on its `workspace/main` branch with no uncommitted or untracked files, no
+commits of its own and no unfinished Git operation. Otherwise it stays as it is and
+integration prints why, so it can still lag main. `create` and `integrate` also warn
+when the installed `node_modules` there, which every worktree links, differs from
+main's lockfile. Run `npm ci` there by hand once no other session is running checks;
+it is never automatic because reinstalling would break their runs. Read current committed source
 in the dedicated checkout; run task checks in task checkouts and push
 commands in the dedicated main checkout. Releases still need an explicit request.
 The original workspace's `npm run dev` delegates to the checkout owning local

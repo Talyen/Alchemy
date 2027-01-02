@@ -39,6 +39,9 @@ default, so a green local `check` is a handoff gate, not full CI sign-off.
 - **Debugging a specific failure:** Run a targeted `npm run test:unit -- <file>`
   (30-second timeout on the shared Mac; investigate timeouts instead of raising
   the limit). Don't use focused runs to manually chunk a whole suite.
+- **Selected browser tests:** Prefer
+  [running them in CI](./tests/e2e/README.md#selected-tests-in-ci) on your pushed
+  task branch over building locally.
 - **Heavy local runs:** You don't need extra approval to run full units, builds,
   browser/Electron suites, or profiling locally, as long as you use the repo's
   managed npm scripts (not raw CLI flags, watch mode, or `CI=true`). On the

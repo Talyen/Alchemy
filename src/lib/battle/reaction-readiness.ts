@@ -77,8 +77,10 @@ export function getReadyReaction(
       play.resolve({ rng, observer, sampleWishOptions: () => ({ cards: [], deferred: true }) });
       return;
     } catch (error) {
-      if (error instanceof ReactionFound) ready ??= error.id;
-      else if (error instanceof ForkWorld) {
+      if (error instanceof ReactionFound) {
+        if (ready !== undefined && ready !== error.id) return;
+        ready = error.id;
+      } else if (error instanceof ForkWorld) {
         if (worlds + pending.length + error.size > MAX_WORLDS) return;
         for (let choice = 0; choice < error.size; choice++) pending.push([...choices, choice]);
       } else if (error instanceof UnknownWorld) return;

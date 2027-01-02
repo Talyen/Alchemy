@@ -51,7 +51,7 @@ describe("getReadyReaction", () => {
     expect(getReadyReaction(battle([slash], frozen), 3)).toBeUndefined();
   });
 
-  it("requires every random outcome to react", () => {
+  it("requires every random outcome to react with the same reaction", () => {
     const chance = (failureEffects: BattleCardEffect[]): BattleCardEffect => ({
       kind: "chance",
       probability: 0.5,
@@ -60,6 +60,12 @@ describe("getReadyReaction", () => {
     });
     expect(getReadyReaction(battle([chance([])], frozen), 0)).toBeUndefined();
     expect(getReadyReaction(battle([chance([cardEffect.damage("physical", 9)])], frozen), 0)).toBe("shatter");
+    expect(
+      getReadyReaction(
+        battle([chance([cardEffect.damage("burn", 4)])], { ...frozen, enemyStatuses: { poison: 40 } }),
+        0,
+      ),
+    ).toBeUndefined();
   });
 
   it("never reveals a draw, but keeps a reaction that happens first", () => {

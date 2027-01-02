@@ -1,0 +1,36 @@
+name: Selected browser tests
+run-name: "Browser tests: ${{ inputs.specs }} (${{ github.ref_name }})"
+
+# Started by hand on any pushed branch, so focused browser checks and their
+# build need not run on a shared development machine.
+on:
+  workflow_dispatch:
+    inputs:
+      specs:
+        description: Spec names or paths, separated by spaces (for example "run-setup labyrinth")
+        type: string
+        required: true
+      grep:
+        description: Only run tests whose title or tag matches this pattern
+        type: string
+        default: ".*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/web-build.yml
+    with:
+      diagnostics: build-diagnostics-browser-tests
+      acceptance: false
+
+  e2e:
+    needs: build
+    uses: ./.github/workflows/web-e2e.yml
+    with:
+      # The shell reads the selection from the environment; never interpolate it here.
+      command: npm run test:e2e -- $E2E_SPECS --grep "$E2E_GREP"
+      specs: ${{ inputs.specs }}
+      grep: ${{ inputs.grep }}
+      artifact: playwright-report-selected

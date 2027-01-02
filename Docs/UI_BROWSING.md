@@ -239,7 +239,7 @@ dragging an ingredient fills its slot. Empty and filled slots reserve identical 
 bounds, so selections cannot move the centered header or actions. Recipe choices,
 ingredient lists, slots, previews and purchase results share the standard collection
 card size. Brew's Back returns to the service menu even with a selected recipe. Preparation
-buttons show their Gold cost and icon beneath the button. Dragging lifts
+buttons carry their Gold cost and icon inside the button, like other shop services. Dragging lifts
 the mounted card from its original position, without a native ghost or copy;
 releasing outside a slot or cancelling returns it without selecting a Potion.
 Mix keeps its ingredient instances distinct. Mix Back first closes open ingredient
@@ -373,9 +373,9 @@ items match; ordering and sort choices follow [Armory ordering](./ARMORY.md#inve
 
 Crafting-strip, reward, and salvage-preview currency artwork uses 5 content rem so it follows Game Size. The floating pointer attachment matches the strip artwork’s rendered size; it is offset from the hit point, hides for touch and outside the workspace, and never intercepts input. Reward quantities are plain numbers; preview currencies are focusable information groups rather than action buttons.
 
-Selecting an item for salvage immediately ends targeting and clears its cursor and highlights. Confirm, Cancel, and Escape return to browsing. The dialog uses the heading “Salvage,” a wrapping shining item name in “Salvaging [item] will yield:”, a portrait, full-size currency rewards, and an equipped-character warning where applicable. Confirmations focus Cancel, contain keyboard focus, and disable actions during exit.
+Selecting an item for salvage immediately ends targeting and clears its cursor and highlights. Confirm, Cancel, and Escape return to browsing. The dialog uses the heading “Salvage,” a wrapping shining item name in “Salvaging [item] will yield:”, the item art with an arrow to its full-size currency rewards, and an equipped-character warning beneath where applicable. Confirmations focus Cancel, contain keyboard focus, and disable actions during exit.
 
-Crafting consumes one currency per activation. Escape cancels targeting; invalid targets explain their restriction in tooltips and after selection. Success updates the item’s open tooltip in place: new affix lettering writes in, replaced or removed lettering dissolves, and changed affixes carry a New or Modified chip. The item pulses briefly, and counts react only when quantities change. The dismissible corner panel reports rejected crafting and completed salvage.
+Crafting consumes one currency per activation. Escape cancels targeting; invalid targets are faded and desaturated, and explain their restriction in tooltips and after selection. Success updates the item’s open tooltip in place: new affix lettering writes in, replaced or removed lettering dissolves, and changed affixes carry a New or Modified chip. The item pulses briefly, and counts react only when quantities change. The dismissible corner panel reports rejected crafting and completed salvage.
 
 ### Equipment movement animations
 

@@ -82,6 +82,7 @@ export class ProgressCompletion<Presentation = unknown> {
   complete(token: ReturnType<ProgressCompletion["token"]>, outcome: SaveWriteOutcome) {
     if (token.epoch !== this.epoch) return "skipped" as const;
     if (token.checkpointVersion !== this.checkpointVersion) return outcome;
+    if (outcome === "superseded") return outcome;
     if (outcome === "saved") this.acknowledged = Math.max(this.acknowledged, token.revision);
     if (this.state.kind === "idle") return outcome;
     if (this.acknowledged >= this.state.revision) {

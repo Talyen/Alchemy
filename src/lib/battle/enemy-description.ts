@@ -64,12 +64,14 @@ export function getEncounterEnemyAbility(card: EnemyAbilityCard, context: EnemyD
   const description = getCardDescription({ ...presentation, effects });
   // A damage-type alternative can receive different flat difficulty bonuses.
   for (const line of description) {
-    line.parts = line.parts.map((part, index) => {
-      if (typeof part === "string") return part;
+    const parts = [...line.parts];
+    for (let index = 0; index < parts.length; index++) {
+      const part = parts[index];
+      if (!part || typeof part === "string") continue;
       const reference = part.references[0];
-      if (!reference || reference.kind !== "damage" || reference.field !== "amount") return part;
+      if (!reference || reference.kind !== "damage" || reference.field !== "amount") continue;
       const original = getCardEffect(card.effects, reference);
-      if (original?.kind !== "damage") return part;
+      if (original?.kind !== "damage") continue;
       if ((original.damageTypePool?.length ?? 0) > 1) {
         const pool = original.damageTypePool!;
         const damage = (damageType: typeof original.damageType) =>
@@ -77,12 +79,12 @@ export function getEncounterEnemyAbility(card: EnemyAbilityCard, context: EnemyD
         const amounts = pool.map(damage);
         if (amounts.some((amount) => amount !== amounts[0] && !(Number.isNaN(amount) && Number.isNaN(amounts[0])))) {
           // The structured damage line places its type label immediately after its magnitude.
-          line.parts[index + 1] = " damage";
-          return pool.map((type, i) => `${amounts[i]} ${capitalizeWord(type)}`).join(" or ");
+          parts[index] = pool.map((type, i) => `${amounts[i]} ${capitalizeWord(type)}`).join(" or ");
+          if (index + 1 < parts.length) parts[index + 1] = " damage";
         }
       }
-      return part;
-    });
+    }
+    line.parts = parts;
   }
 
   return {

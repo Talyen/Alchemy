@@ -5,19 +5,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { reportPackages, syncWorkspace, UNFINISHED_GIT_STATES } from "./lib/workspace-sync.mjs";
 
 const currentFile = fileURLToPath(import.meta.url);
 let root = path.resolve(path.dirname(currentFile), "..");
 let WORKTREE_ROOT = path.join(root, ".worktrees");
 const UNCACHED_GIT_OPTIONS = ["-c", "core.untrackedCache=false", "-c", "core.fsmonitor=false"];
-const UNFINISHED_GIT_STATES = [
-  "MERGE_HEAD",
-  "CHERRY_PICK_HEAD",
-  "REVERT_HEAD",
-  "BISECT_START",
-  "rebase-merge",
-  "rebase-apply",
-];
 
 function hasTrailerOutput(taskPath) {
   try {
@@ -856,12 +849,18 @@ async function runMain(argv, tracker) {
           }
           git(mainPath, ["merge", "--ff-only", taskHead]);
           reviewBase = mainHead;
+          if (mainPath !== root) {
+            // Main has already advanced, so a workspace that must wait only gets a notice.
+            const workspace = syncWorkspace(root);
+            if (workspace) console.log(workspace.message);
+          }
           break;
         } finally {
           await advanceLock.release();
         }
       }
       console.log(`Integrated ${task} into local main at ${taskHead}; no push performed.`);
+      reportPackages(root);
       if (tracker) tracker.phase = "record integration";
       saveState({
         task,
@@ -964,6 +963,7 @@ async function runMain(argv, tracker) {
       console.log(`  cd "${worktreePath}"`);
       if (linked) {
         console.log("  node_modules linked from root checkout");
+        reportPackages(root);
       } else {
         console.log("  npm ci  # install dependencies before verification");
       }
@@ -1001,6 +1001,7 @@ async function runMain(argv, tracker) {
     console.log(`  cd "${worktreePath}"  # work in isolation`);
     if (linked) {
       console.log("  node_modules linked from root checkout");
+      reportPackages(root);
     } else {
       console.log("  npm ci  # install dependencies before verification");
     }

@@ -225,7 +225,7 @@ function scoreEffect(
       return bleed + Math.min(bleed * effect.amount, Math.max(0, state.playerMaxHealth - state.playerHealth));
     }
     case "heal-after-damage":
-      return (effect.amount - state.flags.balmHealing) * 0.55;
+      return Math.max(0, effect.amount - state.flags.balmHealing) * 0.55;
     case "reserve-mana":
       return (
         Math.max(0, Math.min(effect.amount, manaAfterPayment) - state.flags.reserveMana) *

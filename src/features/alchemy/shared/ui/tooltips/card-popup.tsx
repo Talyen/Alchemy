@@ -18,6 +18,7 @@ export function DetailPopup({
   descriptionNodes,
   newLineIndices,
   card,
+  notice,
   padding,
   ...tooltipProps
 }: {
@@ -29,6 +30,8 @@ export function DetailPopup({
   descriptionNodes?: ReactNode[] | undefined;
   newLineIndices?: ReadonlySet<number> | undefined;
   card?: Pick<BattleCard, "effects" | "description"> | undefined;
+  /** Why the item cannot be used right now; keeps the reason inside the item's own tooltip. */
+  notice?: string | undefined;
   triggerRef: RefObject<HTMLElement | null>;
   visible: boolean;
   padding?: number | undefined;
@@ -55,6 +58,7 @@ export function DetailPopup({
       {descriptionNodes?.map((node, i) => (
         <TooltipBody key={i}>{i18n.displayText(node)}</TooltipBody>
       ))}
+      {notice ? <p className="mt-3 text-sm text-warning">{notice}</p> : null}
     </PortaledTooltip>
   );
 }

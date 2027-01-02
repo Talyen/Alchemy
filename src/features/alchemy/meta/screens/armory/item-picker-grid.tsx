@@ -29,7 +29,7 @@ import { getArmoryItemInteraction, performArmoryItemAction, reservedReasonFor } 
 import type { CraftingResult } from "./crafting-result";
 import { ArmoryPagedGrid } from "./paged-picker-grid";
 import { CraftingFlash, ReservedLock } from "./parts/armory-item-chrome";
-import { targetingRingClass } from "./targeting-highlight";
+import { targetingRingClass, untargetableClass } from "./targeting-highlight";
 
 export function ItemPickerGrid({
   reservedGear,
@@ -153,8 +153,10 @@ export function ItemPickerGrid({
               data-salvageable={salvageable ? "true" : undefined}
               className={cn(
                 "relative",
+                collectionGridTileWidthClass,
                 i18n.read(() => targetingRingClass(mode)),
                 disabled && "opacity-50",
+                target.untargetable && untargetableClass,
               )}
               title={i18n.displayText(
                 disabled ? i18n.text("ui.item-picker-grid.d1", "Incompatible with the current loadout") : undefined,

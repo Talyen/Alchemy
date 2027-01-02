@@ -82,23 +82,22 @@ export function BrewPreparationFrame({
             {i18n.text("ui.brew-potion-panel.6", "Back")}
           </Button>
           {action && (
-            <div className="flex flex-col items-center gap-3">
-              <Button
-                size={buttonSize}
-                ref={action.buttonRef}
-                className={buttonClass}
-                aria-describedby={showPrice ? priceId : undefined}
-                disabled={action.disabled}
-                onClick={action.onClick}
-              >
-                {action.label}
-              </Button>
+            <Button
+              size={buttonSize}
+              ref={action.buttonRef}
+              className={buttonClass}
+              aria-label={action.label}
+              aria-describedby={showPrice ? priceId : undefined}
+              disabled={action.disabled}
+              onClick={action.onClick}
+            >
+              {action.label}
               {showPrice && (
-                <div id={priceId} className="flex h-10 items-center justify-center">
-                  <GoldCost amount={price} affordable={affordable} />
-                </div>
+                <span id={priceId}>
+                  <GoldCost amount={price} className="text-inherit" />
+                </span>
               )}
-            </div>
+            </Button>
           )}
         </div>
         {onContinue && (

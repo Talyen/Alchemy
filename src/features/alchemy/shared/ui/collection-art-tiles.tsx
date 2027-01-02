@@ -41,7 +41,7 @@ type ItemTileProps = Pick<
   | "ariaLabel"
   | "children"
   | "onHoverChange"
-> & { className?: string | undefined; shine?: boolean | undefined };
+> & { className?: string | undefined; shine?: boolean | undefined; notice?: string | undefined };
 
 export interface TrinketTileProps extends ItemTileProps {
   trinket: TrinketEntry;
@@ -59,6 +59,7 @@ export function TrinketTile({
   imageClassName,
   shine = true,
   temporary = false,
+  notice,
   ...tileProps
 }: TrinketTileProps) {
   const i18n = useGameTranslation();
@@ -83,6 +84,7 @@ export function TrinketTile({
           visible={visible}
           triggerRef={triggerRef}
           plasmaColorPair={getPlasmaColorPairForTrinket(trinket)}
+          notice={notice}
         />
       )}
     />
@@ -99,6 +101,7 @@ export function GearTile({
   className,
   shine = true,
   hoverKeywordShine = false,
+  notice,
   ...tileProps
 }: GearTileProps) {
   const i18n = useGameTranslation();
@@ -124,7 +127,13 @@ export function GearTile({
           : undefined
       }
       popup={({ visible, triggerRef }) => (
-        <GearDetailPopup definition={definition} instance={instance} visible={visible} triggerRef={triggerRef} />
+        <GearDetailPopup
+          definition={definition}
+          instance={instance}
+          visible={visible}
+          triggerRef={triggerRef}
+          notice={notice}
+        />
       )}
     />
   );

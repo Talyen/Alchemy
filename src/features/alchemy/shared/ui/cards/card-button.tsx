@@ -57,6 +57,7 @@ interface BattleCardButtonBaseProps {
   suppressTooltip?: boolean | undefined;
 
   tooltipPadding?: number | undefined;
+  tooltipNotice?: string | undefined;
   children?: ReactNode | undefined;
 }
 
@@ -143,6 +144,7 @@ export function BattleCardButton(props: BattleCardButtonProps) {
         triggerRef={wrapperRef}
         descriptionContext={descriptionContext}
         padding={props.tooltipPadding}
+        notice={props.tooltipNotice}
       />
       <Surface
         as="button"
@@ -191,11 +193,13 @@ function CardHoverPopup({
   triggerRef,
   descriptionContext,
   padding,
+  notice,
 }: Pick<BattleCardButtonProps, "card" | "comparisonCard"> & {
   visible: boolean;
   triggerRef: RefObject<HTMLElement | null>;
   descriptionContext: CardDescriptionContext;
   padding?: number | undefined;
+  notice?: string | undefined;
 }) {
   const i18n = useGameTranslation();
   const inspectedCard = useMemo(
@@ -236,6 +240,7 @@ function CardHoverPopup({
       plasmaColorPair={plasmaColorPair}
       {...(padding !== undefined ? { padding } : {})}
       card={inspectedCard}
+      notice={notice}
     />
   );
 }

@@ -2,7 +2,7 @@ import type { EffectHandlers } from "./handler-types";
 import { applyPotionMultiplier } from "../amount-helpers";
 import type { BattleState, CombatTextEvent } from "../types";
 import { addEnemyStatus } from "../status-state";
-import { emitMultiplyText } from "../combat-text-events";
+import { emitEnemyBuildupImmunity, emitMultiplyText } from "../combat-text-events";
 import { UTILITY_HANDLERS } from "./utility-handlers";
 import { tryTriggerEnemyFreeze } from "../damage-status-riders";
 import { resolveStunTrigger } from "../stun-leech-resolution";
@@ -24,13 +24,19 @@ export const STATUS_HANDLERS = {
   "multiply-enemy-status": (state, _card, effect, _potionMult, combatTexts, context) => {
     const current = state.enemyStatuses[effect.status];
     if (current <= 0) return state;
+    const delta = Math.round(current * (effect.factor - 1));
+    if (effect.status === "stun" || effect.status === "freeze") {
+      emitEnemyBuildupImmunity(state, effect.status, delta, combatTexts);
+    }
     // Multiplication adds stacks subject to resistance, but is not another
     // attack eligible for the room's attack buildup bonus.
-    const nextState = addEnemyStatus(state, effect.status, Math.round(current * (effect.factor - 1)), {
+    const nextState = addEnemyStatus(state, effect.status, delta, {
       attackBuildup: false,
       combatTexts,
     });
-    emitMultiplyText(combatTexts, "enemy", effect.status, nextState.enemyStatuses[effect.status] - current, {
+    const added = nextState.enemyStatuses[effect.status] - current;
+    if (added <= 0) return nextState;
+    emitMultiplyText(combatTexts, "enemy", effect.status, added, {
       ...(context?.feedback ? { feedback: context.feedback } : {}),
     });
 

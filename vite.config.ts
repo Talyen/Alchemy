@@ -100,6 +100,8 @@ export default defineConfig(async ({ mode, command, isPreview }) => {
           release: {
             name: resolveSentryRelease(),
           },
+          // Do not add `assets` or `ignore` while package.json overrides glob to 15:
+          // Sentry's filter for them crashes until it supports that version.
           sourcemaps: {
             filesToDeleteAfterUpload: [`${policy.rendererDirectory}/**/*.map`],
           },

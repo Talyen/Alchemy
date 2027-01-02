@@ -117,6 +117,44 @@ describe("steam-upload script", () => {
     expect(result.stderr).not.toContain("ALLOW_STEAM_DRY_RUN");
   });
 
+  it.each([
+    { flags: [], login: ["build-account", "fixture-password"] },
+    { flags: ["--sign-in"], login: ["build-account"] },
+  ])("passes SteamCMD only the credentials it needs with $flags", async ({ flags, login }) => {
+    await ensureFakeWinUnpacked();
+    const source = `import cp from 'node:child_process';
+      import {syncBuiltinESMExports} from 'node:module';
+      cp.spawnSync = (command, args) => {
+        if (command === 'steamcmd') console.log('STEAMCMD ' + JSON.stringify(args));
+        return { status: 0, stdout: '{"removed":false}', stderr: '' };
+      };
+      syncBuiltinESMExports();
+      process.argv = [process.execPath, 'scripts/steam-upload.mjs', ...${JSON.stringify(flags)}];
+      await import('./scripts/steam-upload.mjs');`;
+    const result = runNode(["--input-type=module", "-e", source], {
+      cwd: fixtureRoot,
+      env: {
+        ...process.env,
+        ALCHEMY_EDITION: "full",
+        STEAM_UPLOAD_DRY_RUN: "",
+        ALLOW_STEAM_DRY_RUN: "",
+        STEAM_APP_ID: "42",
+        STEAM_DEPOT_ID: "7",
+        STEAM_USERNAME: "build-account",
+        STEAM_PASSWORD: "fixture-password",
+      },
+    });
+    expect(result.status, result.stderr).toBe(0);
+    const call = result.stdout.split("\n").find((line) => line.startsWith("STEAMCMD "));
+    expect(JSON.parse(call!.slice("STEAMCMD ".length))).toEqual([
+      "+login",
+      ...login,
+      "+run_app_build",
+      join(fixtureRoot, "steam/build/app_build.vdf"),
+      "+quit",
+    ]);
+  });
+
   it.each(["--dry-rnu", "unexpected", "--dry-run=false"])(
     "rejects %s before writing VDFs or launching SteamCMD",
     (argument) => {

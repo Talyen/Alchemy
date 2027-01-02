@@ -1,7 +1,7 @@
 import { GameMessage } from "@/components/localization";
 import { useGameTranslation } from "@/components/use-game-translation";
 import type { RefObject } from "react";
-import { Sparkles } from "lucide-react";
+import { MoveRight, Sparkles } from "lucide-react";
 import { gearDefinitions, type CraftingCurrencyId } from "@/lib/gear";
 import { useHeldWhile } from "../../../shared/ui/use-fade";
 import { ConfirmationDialog } from "../../../shared/ui/dialogs/dialogs";
@@ -55,12 +55,16 @@ export function ArmoryOverlays({
         body={
           heldPending ? (
             <div className="space-y-4">
-              <img
-                src={gearDefinitions[heldPending.instance.definitionId]?.art}
-                alt=""
-                decoding="async"
-                className="mx-auto h-24 w-24 rounded-xl object-contain"
-              />
+              <div className="flex items-center justify-center gap-5">
+                <img
+                  src={gearDefinitions[heldPending.instance.definitionId]?.art}
+                  alt=""
+                  decoding="async"
+                  className="aspect-[3/4] w-32 shrink-0 rounded-xl border border-border/80 object-cover"
+                />
+                <MoveRight aria-hidden="true" className="h-7 w-7 shrink-0 text-muted-foreground" />
+                <SalvageYieldPreview salvageYield={heldPending.yield} />
+              </div>
               {heldCharacterName ? (
                 <p className="text-sm text-warning">
                   <GameMessage
@@ -70,7 +74,6 @@ export function ArmoryOverlays({
                   />
                 </p>
               ) : null}
-              <SalvageYieldPreview salvageYield={heldPending.yield} />
             </div>
           ) : null
         }

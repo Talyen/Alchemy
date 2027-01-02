@@ -25,7 +25,7 @@ export const collectionTileWidthClass = "w-[calc(17.2868*var(--content-rem,1rem)
 export const battleTrinketInspectRowMaxWidthClass =
   "mx-auto w-fit max-w-[min(100%,calc(107.478*var(--content-rem,1rem)))]";
 
-export const collectionGridTileWidthClass = "mx-auto w-full max-w-[calc(17.2868*var(--content-rem,1rem))]";
+export const collectionGridTileWidthClass = "mx-auto block w-full max-w-[calc(17.2868*var(--content-rem,1rem))]";
 export const collectionGridGapXClass = "gap-x-5";
 
 export const collectionShellWidthClass = "max-w-[calc(80*var(--content-rem,1rem))]";

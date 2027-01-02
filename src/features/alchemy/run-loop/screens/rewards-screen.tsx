@@ -55,7 +55,7 @@ function RewardChoiceItems({
 }: {
   rewardState: RewardState;
   disabled: boolean;
-  onClaimReward: (id: string) => void;
+  onClaimReward: (id: string) => boolean | void;
 }) {
   const i18n = useGameTranslation();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -64,9 +64,9 @@ function RewardChoiceItems({
   const choiceElements = useRef(new Map<string, HTMLElement>());
   function claim(id: string) {
     if (disabled) return;
+    if (onClaimReward(id) === false) return;
     setJoinsDeck(collectReward(rewardState, id, choiceElements.current.get(id) ?? null));
     setSelectedId(id);
-    onClaimReward(id);
   }
   function frame(id: string, child: ReactNode) {
     return (
@@ -211,7 +211,7 @@ export function RewardsScreen({
 }: {
   rewardState: RewardState;
   onSkip: () => void;
-  onClaimReward: (id: string) => void;
+  onClaimReward: (id: string) => boolean | void;
   claimInFlight?: boolean;
   rewardMaterials?: Partial<Record<MaterialId, number>>;
 }) {

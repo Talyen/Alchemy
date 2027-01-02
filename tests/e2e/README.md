@@ -13,6 +13,20 @@ For CI tiers and resource coordination, see
 
 ## Running focused checks
 
+### Selected tests in CI
+
+Prefer this to a local build when you need browser results but not a live
+preview. Commit, then push your task branch and choose the specs:
+
+```sh
+git push origin HEAD:refs/heads/agent/<slug>
+gh workflow run browser-tests.yml --ref agent/<slug> -f specs="run-setup labyrinth" -f grep="difficulty"
+gh run list --workflow browser-tests.yml --branch agent/<slug> --limit 1
+```
+
+`specs` matches spec names or paths; `grep` is optional. Delete the remote branch
+when the task lands. The repository is public, so push only work that can be seen.
+
 ### Browser and Electron commands
 
 You can run browser and Electron suites locally without extra approval, using

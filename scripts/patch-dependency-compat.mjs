@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lock = JSON.parse(fs.readFileSync(path.join(root, "package-lock.json"), "utf8"));
 // Matches the `minimatch` override in package.json.
-const MINIMATCH_VERSION = "11.0.31";
+const MINIMATCH_VERSION = "11.0.33";
 const targets = {
   "dir-compare": {
     "4.2.0": [

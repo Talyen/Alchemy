@@ -1,0 +1,215 @@
+{
+  "itemid": "1546074",
+  "languages": {
+    "english": {
+      "app[content][about]": "Your first run starts on Novice difficulty with the Knight. Try playing Block just before Shield Bash. You’ll spend half your Block on the attack and still have some left for the enemy’s turn.\r\n\r\nBring materials back to the Homestead between runs to improve your buildings and strengthen your bond with your companions. Once you unlock the Rogue and Ranger, try Act 1 with a poisoned dagger or a wolf at your side.",
+      "app[content][short_description]": "Play Act 1 of Alchemy’s Campaign for free in this fantasy roguelite deckbuilder. Start with the Knight’s shield, then unlock the Rogue and Ranger. Try all three starting decks and replay the first act as often as you like.",
+      "app[content][sysreqs][windows][min][osversion]": "Windows 10 or 11 (64-bit)",
+      "app[content][sysreqs][windows][min][processor]": "x86-64",
+      "app[content][sysreqs][windows][min][graphics]": "DirectX 11 compatible GPU"
+    },
+    "french": {
+      "app[content][about]": "Votre première partie commence avec le Chevalier en difficulté Novice. Jouez Blocage juste avant Coup de bouclier. Vous consacrez la moitié de votre Blocage à l’attaque et en gardez pour le tour adverse.\r\n\r\nEntre les parties, utilisez vos matériaux pour améliorer le Domaine et resserrer les liens avec vos compagnons. Une fois le Voleur et le Rôdeur débloqués, revenez à l’acte 1 avec une dague empoisonnée ou un loup à vos côtés.",
+      "app[content][short_description]": "Découvrez gratuitement le premier acte de la Campagne d’Alchemy, un roguelite de fantasy où vous construisez votre deck. Commencez avec le Chevalier, puis débloquez le Voleur et le Rôdeur. Rejouez l’acte 1 à volonté.",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "italian": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "german": {
+      "app[content][about]": "Dein erster Lauf beginnt als Ritter auf der Stufe Neuling. Spiele Block direkt vor Schildstoß. So verbrauchst du die Hälfte deines Blocks für den Angriff und hast noch etwas für den gegnerischen Zug übrig.\r\n\r\nMit den Materialien aus deinen Läufen baust du die Heimstatt aus und stärkst deine Bindung zu Begleitern. Schalte Schurke und Waldläufer frei und versuche Akt 1 mit einem Giftdolch oder einem Wolf an deiner Seite.",
+      "app[content][short_description]": "In der kostenlosen Demo von Alchemy kannst du den ersten Akt der Kampagne beliebig oft spielen. Beginne als Ritter und schalte den Schurken und den Waldläufer frei.",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "spanish": {
+      "app[content][about]": "Tu primera partida será con el Caballero en dificultad Principiante. Juega Bloqueo justo antes de Golpe de escudo. Gastarás la mitad del Bloqueo en el ataque y aún te quedará para el turno del enemigo.\r\n\r\nEntre partidas, usa los materiales para mejorar el Hogar y estrechar lazos con tus compañeros. Cuando desbloquees al Pícaro y al Explorador, vuelve al acto 1 con una daga envenenada o un lobo a tu lado.",
+      "app[content][short_description]": "Prueba gratis el primer acto de la Campaña de Alchemy, un roguelite de fantasía y construcción de mazos. Empieza con el Caballero y desbloquea al Pícaro y al Explorador. Puedes repetir el acto 1 tantas veces como quieras.",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "bulgarian": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "czech": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "danish": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "dutch": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "finnish": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "greek": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "hungarian": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "indonesian": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "japanese": {
+      "app[content][about]": "最初のランは難易度「初心者」で騎士を選んで始めます。盾の強打の直前にブロックを使ってみましょう。ブロックの半分を攻撃に使っても、残りの半分で敵のターンに備えられます。\r\n\r\nランの合間には持ち帰った素材で拠点を発展させ、仲間との絆を深めましょう。ローグやレンジャーを解放したら、次は毒の短剣を手に、あるいはオオカミを連れて第一幕に再挑戦できます。",
+      "app[content][short_description]": "ローグライトデッキ構築ゲーム、Alchemyの無料体験版でキャンペーンの第一幕を遊べます。騎士で始めてローグとレンジャーを解放しましょう。第一幕は何度でも遊べます。",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "koreana": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "malay": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "norwegian": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "polish": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "brazilian": {
+      "app[content][about]": "Na primeira jornada, você joga com o Cavaleiro na dificuldade Iniciante. Use Bloqueio antes de Golpe de escudo. Você gasta metade do Bloqueio no ataque e ainda guarda um pouco para o turno do inimigo.\r\n\r\nEntre jornadas, use materiais para melhorar a Propriedade e fortalecer os laços com seus companheiros. Ao desbloquear o Ladino e o Patrulheiro, volte ao ato 1 com uma adaga envenenada ou um lobo ao seu lado.",
+      "app[content][short_description]": "Jogue grátis o primeiro ato da Campanha de Alchemy, um roguelite de fantasia e construção de baralhos. Comece com o Cavaleiro e desbloqueie o Ladino e o Patrulheiro. Você pode repetir o ato 1 quantas vezes quiser.",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "portuguese": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "romanian": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "russian": {
+      "app[content][about]": "Первый забег вы начнёте за Рыцаря на сложности «Новичок». Сыграйте Блок перед Ударом щитом. Половина Блока уйдёт на атаку, а оставшаяся часть защитит вас во время хода врага.\r\n\r\nМежду забегами тратьте материалы на улучшение Поместья и укрепление связи со спутниками. Открыв Разбойника и Следопыта, вернитесь в первый акт с отравленным кинжалом или верным волком.",
+      "app[content][short_description]": "В бесплатной демоверсии карточного рогалика Alchemy доступен первый акт Кампании. Начните за Рыцаря, затем откройте Разбойника и Следопыта. Первый акт можно проходить сколько угодно раз.",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "schinese": {
+      "app[content][about]": "试玩版从新手难度开始。用骑士时，先打出格挡再用盾击，一半格挡用于攻击，剩下的用来抵挡下一击。\r\n\r\n带回材料，升级家园里的建筑，加深与伙伴的羁绊。解锁盗贼和游侠后，带上毒匕首或狼再战第一幕。",
+      "app[content][short_description]": "免费体验奇幻肉鸽卡牌构筑游戏 Alchemy 的战役第一幕。先用骑士，再解锁盗贼和游侠，挑战次数不限。",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "latam": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "swedish": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "thai": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "tchinese": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "turkish": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "ukrainian": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    },
+    "vietnamese": {
+      "app[content][about]": "",
+      "app[content][short_description]": "",
+      "app[content][sysreqs][windows][min][osversion]": "",
+      "app[content][sysreqs][windows][min][processor]": "",
+      "app[content][sysreqs][windows][min][graphics]": ""
+    }
+  }
+}

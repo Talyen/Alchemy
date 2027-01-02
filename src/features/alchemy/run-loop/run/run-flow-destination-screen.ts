@@ -9,11 +9,12 @@ export function createDestinationScreenHandlers(
   advanceToNextDestination: AdvanceToNextDestination,
   gameSession: GameSession,
 ) {
-  function handleDestinationChoice(destination: Destination) {
+  function handleDestinationChoice(destination: Destination): boolean {
     const entry = enterRunRoom({ kind: "campaign", destination }, gameSession);
-    if (!entry) return;
+    if (!entry) return false;
     deps.actions.clearCardHover();
     presentRunRoomEntry(entry, deps.actions, gameSession);
+    return true;
   }
 
   function handleCampfireContinue() {

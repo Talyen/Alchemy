@@ -30,7 +30,7 @@ const RunObtainedItemSchema = z.discriminatedUnion("kind", [RunObtainedGearItemS
 const RunObtainedItemArraySchema = z
   .array(z.unknown())
   .transform((items) => parseValidEntries(items, RunObtainedItemSchema))
-  .catch([]);
+  .catch(() => []);
 
 const RunHistoryEntrySchema = z.object({
   id: z.string().min(1),
@@ -70,12 +70,12 @@ const RunRngStateSchema = z
         shops: z.number().int().nonnegative().catch(0),
         world: z.number().int().nonnegative().catch(0),
       })
-      .catch({ rewards: 0, destinations: 0, events: 0, shops: 0, world: 0 }),
+      .catch(() => ({ rewards: 0, destinations: 0, events: 0, shops: 0, world: 0 })),
   })
   .catch(createFallbackRunRngState);
 
 export const RunProgressSchema = z.object({
-  runHistory: z.array(RunHistoryEntrySchema).catch([]),
+  runHistory: z.array(RunHistoryEntrySchema).catch(() => []),
   runHistoryPartial: z.boolean().catch(true),
   runGoldEarned: z.number().int().nonnegative().nullable().catch(null),
   characterId: CharacterIdSchema,
@@ -103,7 +103,7 @@ export const RunProgressSchema = z.object({
     },
     z.record(z.string(), z.number().int().nonnegative()),
   ),
-  runBoons: savedStringArraySchema().catch([]),
+  runBoons: savedStringArraySchema().catch(() => []),
   encounteredRunEnemyIds: deduplicatedStringArraySchema(),
   selectedDifficulty: DifficultyIdSchema.nullable().catch(null),
   contentSystemType: ContentSystemIdSchema.catch("campaign"),

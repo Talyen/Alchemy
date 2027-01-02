@@ -82,7 +82,7 @@ jobs:
             release-desktop${{ inputs.edition == 'demo' && '-demo' || '' }}/
             release-notes/${{ github.ref_name }}.md
             reports/storage/package-${{ inputs.edition }}.json
-          retention-days: 7
+          retention-days: 1
           compression-level: 0
           if-no-files-found: error
       - name: Retain build failure diagnostics

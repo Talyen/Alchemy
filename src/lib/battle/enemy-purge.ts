@@ -18,8 +18,13 @@ export function applyTurnStartPurge(state: BattleState, combatTexts: CombatTextE
   return applyEnemyPurge(state, 1, combatTexts);
 }
 
-export function applyEnemyPurge(state: BattleState, count: number, combatTexts: CombatTextEvent[]): BattleState {
-  const purged = purgeEnemyBenefits(state, count, combatTexts);
+export function applyEnemyPurge(
+  state: BattleState,
+  count: number,
+  combatTexts: CombatTextEvent[],
+  feedback?: CombatTextEvent["feedback"],
+): BattleState {
+  const purged = purgeEnemyBenefits(state, count, combatTexts, feedback);
   return applyPurgeGearRewards(purged.state, purged.removed, combatTexts);
 }
 
@@ -49,6 +54,7 @@ function purgeEnemyBenefits(
   state: BattleState,
   count: number,
   combatTexts: CombatTextEvent[],
+  feedback?: CombatTextEvent["feedback"],
 ): { state: BattleState; removed: number } {
   let nextState = state;
   const targets = getEnemyPurgeTargets(state, count);
@@ -60,7 +66,14 @@ function purgeEnemyBenefits(
     if (purged === "thorns") {
       nextState = { ...nextState, flags: { ...nextState.flags, legacyEnemyThornsReady: false } };
     }
-    combatTexts.push({ target: "enemy", kind: "notice", stat: purged, text: "Purged", signal: "purge" });
+    combatTexts.push({
+      target: "enemy",
+      kind: "notice",
+      stat: purged,
+      text: "Purged",
+      signal: "purge",
+      ...(feedback ? { feedback } : {}),
+    });
   }
   return { state: nextState, removed: targets.length };
 }

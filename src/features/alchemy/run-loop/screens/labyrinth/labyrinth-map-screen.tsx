@@ -21,7 +21,7 @@ interface Props {
   onNodeSelect: (nodeId: string) => void;
   onNodeDeselect: () => void;
   onNodeEnter: () => boolean;
-  onDescend: () => void;
+  onDescend: () => boolean | void;
 }
 
 export function LabyrinthMapScreen({
@@ -70,9 +70,12 @@ export function LabyrinthMapScreen({
                 // Selection writes synchronously, so entry resolves the clicked room in this same activation.
                 onNodeSelect(id);
                 let entered = false;
-                if (descend) onDescend();
-                else entered = onNodeEnter();
-                playUISound("mapNode");
+                if (descend) {
+                  if (onDescend() !== false) playUISound("mapNode");
+                } else {
+                  entered = onNodeEnter();
+                  if (entered) playUISound("mapNode");
+                }
                 return entered;
               }}
             />

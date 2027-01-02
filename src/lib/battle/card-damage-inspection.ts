@@ -64,10 +64,15 @@ export function inspectBattleCardOutcomes(
   const resolutionCard = { ...card, effects: card.effects.map((effect, index) => copyEffect(effect, String(index))) };
   const baseState = battleSnapshot(snapshot);
   const enemyAbility = side === "enemy" && isEnemyAbilityCard(resolutionCard);
+  const directHandIndex = snapshot.hand.indexOf(card);
+  const handIndex =
+    directHandIndex >= 0
+      ? directHandIndex
+      : card.uid !== undefined
+        ? snapshot.hand.findIndex((candidate) => candidate.uid === card.uid)
+        : -1;
   const play =
-    side === "companion" || enemyAbility
-      ? undefined
-      : prepareInspectedCardPlay(baseState, resolutionCard, snapshot.hand.indexOf(card));
+    side === "companion" || enemyAbility ? undefined : prepareInspectedCardPlay(baseState, resolutionCard, handIndex);
   const resolved = inspectResolutionOutcomes(resolutionCard, (rng, observer) => {
     // Only admission is hypothetical. Production owns payment and every consequence.
     const state = {

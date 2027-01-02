@@ -161,13 +161,14 @@ export class SaveStorage {
     return null;
   }
 
-  private trySerializeSaveSnapshot(data: UnstampedSaveData, context: "" | " during page exit"): string | null {
+  private trySerializeSaveSnapshot(data: SaveWriteInput, context: "" | " during page exit"): string | null {
     try {
+      const snapshot = typeof data === "function" ? data() : data;
       // Slot selection keeps the first candidate on ties. New progress must
       // outrank the loaded save and older writes even if the clock stalls or rewinds.
       const savedAt = Math.max(Math.floor(this.now()), this.lastSavedAt + 1);
       if (!Number.isSafeInteger(savedAt)) throw new Error("Save timestamp exceeds the supported integer range");
-      const payload: SaveData = { ...data, lastSavedAt: savedAt };
+      const payload: SaveData = { ...snapshot, lastSavedAt: savedAt };
       const serialized = JSON.stringify(payload);
       this.lastSavedAt = savedAt;
       return serialized;
@@ -245,7 +246,7 @@ export class SaveStorage {
     // synchronous fast path must not bypass that decision, even during exit.
     if (this.queue.isLoadPending) return this.save(data, validate);
     if (this.writeKeys.length === 0) return "failed";
-    const serialized = this.trySerializeSaveSnapshot(typeof data === "function" ? data() : data, " during page exit");
+    const serialized = this.trySerializeSaveSnapshot(data, " during page exit");
     if (serialized === null) return "failed";
     for (const key of this.writeKeys) {
       const failure =

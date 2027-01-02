@@ -147,4 +147,15 @@ describe("RewardsScreen", () => {
       expect(document.querySelector(".hover-popup-panel[data-visible]")?.textContent).toContain("Deal");
     });
   });
+
+  it("does not select or dim choices when onClaimReward rejects the click", async () => {
+    const user = userEvent.setup();
+    const onClaimReward = vi.fn(() => false);
+    render(<RewardsScreen rewardState={rewardState} onSkip={vi.fn()} onClaimReward={onClaimReward} />);
+
+    await user.click(screen.getByRole("button", { name: /select slash/i }));
+    expect(onClaimReward).toHaveBeenCalledWith("slash");
+    expect(document.querySelector("[data-reward-selected]")).toBeNull();
+    expect(document.querySelector(".reward-choice-dim")).toBeNull();
+  });
 });

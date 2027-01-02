@@ -154,15 +154,15 @@ function useComposedRunController(gameSession: GameSession, presentation: Battle
           handleNodeSelect: labyrinth.selectNode,
           handleNodeDeselect: labyrinth.deselectNode,
           handleNodeEnter: guardProgressAction(gameSession, nodeRouting.handleLabyrinthNodeEnter, false),
-          descend: protectVoid(labyrinth.descend),
+          descend: guardProgressAction(gameSession, labyrinth.descend, false),
         },
         rewards: {
           skip: protectVoid(nav.skipRewards),
-          claimChoice: protectVoid(nav.claimRewardChoice),
+          claimChoice: guardProgressAction(gameSession, nav.claimRewardChoice, false),
         },
         destinations: {
           prepare: protectVoid(nav.prepareDestinationScreen),
-          choose: protectVoid(nav.handleDestinationChoice),
+          choose: guardProgressAction(gameSession, nav.handleDestinationChoice, false),
           continueCampfire: protectVoid(nav.handleCampfireContinue),
           rest: guardProgressAction(gameSession, runActions.restAtCampfire, false),
           brew: guardProgressAction(gameSession, runActions.brewAtCampfire, null),

@@ -28,7 +28,7 @@ export function DestinationScreen({
   currentAct: number;
   destinationIndexInAct: number;
   completedDestinations: readonly Destination[];
-  onChoose: (destination: Destination) => void;
+  onChoose: (destination: Destination) => boolean | void;
   onPrepare?: () => void;
 }) {
   const i18n = useGameTranslation();
@@ -74,8 +74,7 @@ export function DestinationScreen({
           destinationOptions={destinationOptions}
           currentAct={currentAct}
           onChoose={(destination) => {
-            onChoose(destination);
-            playUISound("mapNode");
+            if (onChoose(destination) !== false) playUISound("mapNode");
           }}
           selectedBoss={boss}
         />
