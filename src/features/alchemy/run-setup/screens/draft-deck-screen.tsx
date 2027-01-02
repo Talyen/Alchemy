@@ -166,7 +166,8 @@ export function DraftDeckScreen({ onComplete, draftedCards, draftChoices, onPick
   const choiceElements = useRef(new Map<string, HTMLElement>());
   const [stackRect, setStackRect] = useState<DOMRect | null>(null);
   const [fanned, setFanned] = useState(isComplete);
-  const [landing, setLanding] = useState(false);
+  // Quick picks overlap, so each card in the air stays out of the stack until its own landing.
+  const [inFlight, setInFlight] = useState(0);
   const dealing = isComplete && stackRect !== null && !fanned;
 
   function pick(card: BattleCard, key: string) {
@@ -176,13 +177,15 @@ export function DraftDeckScreen({ onComplete, draftedCards, draftChoices, onPick
       turn: ((round * 7) % 5) * 3.2 - 6.4,
       fades: false,
       onLand: () => {
-        setLanding(false);
+        setInFlight((count) => count - 1);
         playUISound("draftSelect", { volume: 0.8, rate: 0.8 + round * 0.05 });
         stack?.animate([{ scale: "1.1" }, { scale: "1" }], { duration: 180, easing: "ease-out" });
       },
     });
-    setLanding(flying);
-    if (flying && stack) setStackRect(stack.getBoundingClientRect());
+    if (flying && stack) {
+      setInFlight((count) => count + 1);
+      setStackRect(stack.getBoundingClientRect());
+    }
     onPick(card.id);
   }
 
@@ -271,7 +274,7 @@ export function DraftDeckScreen({ onComplete, draftedCards, draftChoices, onPick
         </TitledScreenShell>
       </FadeSlot>
       {(!isComplete || dealing) && (
-        <DraftStack ref={stackRef} cards={landing ? draftedCards.slice(0, -1) : draftedCards} />
+        <DraftStack ref={stackRef} cards={draftedCards.slice(0, Math.max(0, draftedCards.length - inFlight))} />
       )}
     </div>
   );

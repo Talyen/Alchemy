@@ -3,6 +3,7 @@ import type { BattleSnapshot, CombatTextEvent, CcState, ReactionId } from "@/lib
 import {
   getCcBuildupProgress,
   getControlReactionBonus,
+  getReactionBonus,
   getReactionSetupStacks,
   hasReactionSetup,
   isCcControlled,
@@ -260,7 +261,8 @@ function withReactionHints(state: BattleSnapshot, chip: StatusChip): StatusChip 
     ...chip,
     reactions: ids.map((id) => ({
       id,
-      bonus: getControlReactionBonus(state),
+      bonus:
+        id === "venomflash" ? getReactionBonus(state.reactions.naturalPoisonDamage) : getControlReactionBonus(state),
       setup: hasReactionSetup(id) ? getReactionSetupStacks(state, id) : 1,
     })),
   };

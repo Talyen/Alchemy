@@ -56,7 +56,8 @@ export function CampfireScreen({
   const { displayHealth, progressHealth } = useEasedHealth({
     from: restoration?.from ?? playerHealth,
     to: restoration?.to ?? playerHealth,
-    active: restoration?.saved ?? false,
+    // A brew shows its Potion first, then the healing it brought.
+    active: (restoration?.saved ?? false) && !reveal.revealing,
   });
   const restore = getCampfireRestHealth(playerHealth, maxHealth, healFraction, healingBonus) - playerHealth;
   const brewRestore = Math.min(brewHealing, Math.max(0, maxHealth - playerHealth));
@@ -94,11 +95,13 @@ export function CampfireScreen({
                   <SelectableCard card={visit.result} isSelected chrome="shop" onSelect={() => {}} />
                 </div>
                 {brewHealing > 0 && (
-                  <HealthRestoreMeter
-                    displayHealth={displayHealth}
-                    maxHealth={maxHealth}
-                    progressHealth={progressHealth}
-                  />
+                  <div data-ceremony={reveal.rest} className="w-full max-w-lg">
+                    <HealthRestoreMeter
+                      displayHealth={displayHealth}
+                      maxHealth={maxHealth}
+                      progressHealth={progressHealth}
+                    />
+                  </div>
                 )}
               </>
             ) : (

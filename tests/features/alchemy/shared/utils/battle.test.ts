@@ -141,11 +141,12 @@ describe("getEnemyStatusChips", () => {
     state.enemyStatuses.poison = 1;
     state.enemyStatuses.burn = 1;
     state.enemyCC = { ...state.enemyCC, freezeSkipTurns: 1, stunSkipTurns: 1 };
-    state.reactions = { ...state.reactions, shatterDamage: 8, ruptureDamage: 0 };
+    state.reactions = { ...state.reactions, shatterDamage: 8, ruptureDamage: 0, naturalPoisonDamage: 40 };
     const chips = getEnemyStatusChips(state);
     expect(chips.find((chip) => chip.id === "poison")?.reactions).toEqual([
       { id: "toxicShock", bonus: 8, setup: 3 },
-      { id: "venomflash", bonus: 8, setup: 5 },
+      // A quarter of the Health lost to Poison ticks, not the control bonus.
+      { id: "venomflash", bonus: 10, setup: 5 },
     ]);
     expect(chips.find((chip) => chip.id === "burn")?.reactions).toEqual([
       { id: "frostfire", bonus: 8, setup: 3 },

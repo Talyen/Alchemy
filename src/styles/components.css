@@ -2142,7 +2142,6 @@ html.alchemy-disable-animations .gear-affix-row[data-affix-change="removed"] {
   animation: none;
 }
 
-/* Gear and Trinkets landing in the game menu. Placed on the body, above the screen fade. */
 /* A bought item keeps its color until it has landed from its hop. */
 [data-collecting] {
   opacity: 1;

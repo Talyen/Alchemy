@@ -36,7 +36,7 @@ export const REACTION_RULES: Record<ReactionId, Omit<DescriptionMessageValue, "v
   venomflash: {
     id: "battle.reaction.venomflash",
     template:
-      "Hit an enemy that has {{setup}}+ <keyword0>Poison</keyword0> with <keyword1>Burn</keyword1> to deal all its <keyword0>Poison</keyword0> and <keyword1>Burn</keyword1> at once, and Purge 1 benefit.",
+      "Hit an enemy that has {{setup}}+ <keyword0>Poison</keyword0> with <keyword1>Burn</keyword1> to deal all its <keyword0>Poison</keyword0> and <keyword1>Burn</keyword1> at once plus {{bonus}} damage, and Purge 1 benefit.",
     slots: { keyword0: { keywordId: "poison" }, keyword1: { keywordId: "burn" } },
   },
   bloodboil: {

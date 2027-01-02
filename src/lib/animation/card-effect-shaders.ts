@@ -198,7 +198,9 @@ void main() {
     }
     float arms = 0.5 + 0.5 * sin(a * 2.0 + log(r + 0.04) * 4.6 - uTime * 15.0 + fbm(turn(u, uTime * 4.0) * 4.0) * 6.0);
     float body = 0.5 * smoothstep(0.12, 0.8, pull) * (1.0 - 0.3 * smoothstep(0.7, 1.0, pull));
-    float rim = r - body * (1.0 + 0.1 * (noise(vec2(a * 2.0, uTime * 7.0)) - 0.5) + 0.34 * (arms - 0.5) * (1.0 - pull));
+    // Read around a circle, so the ripple meets itself instead of stepping where the angle wraps.
+    float ripple = noise(vec2(cos(a), sin(a)) * 2.0 + vec2(0.0, uTime * 7.0));
+    float rim = r - body * (1.0 + 0.1 * (ripple - 0.5) + 0.34 * (arms - 0.5) * (1.0 - pull));
     float full = smoothstep(0.012, -0.012, rim), depth = clamp(r / max(body, 0.01), 0.0, 1.0);
     vec3 brew = liquid(arms * 0.8 + 0.2 * fbm(u * 6.0 - uTime)) * (0.32 + 0.6 * pow(depth, 2.0) + 0.35 * fbm(u * 7.0 + vec2(0.0, uTime * 3.0)));
     brew += vec3(1.0, 0.98, 0.92) * (bubbles(u, uTime, 9.0) * 0.6 + bubbles(u + 4.0, uTime * 1.4, 15.0) * 0.4) * (0.4 + 0.6 * pull);

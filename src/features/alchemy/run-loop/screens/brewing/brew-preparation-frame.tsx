@@ -93,7 +93,7 @@ export function BrewPreparationFrame({
             >
               {action.label}
               {showPrice && (
-                <span id={priceId}>
+                <span id={priceId} className="inline-flex">
                   <GoldCost amount={price} className="text-inherit" />
                 </span>
               )}

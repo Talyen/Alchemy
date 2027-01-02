@@ -14,6 +14,7 @@ import { type AlchemistState } from "@/lib/active-run-session/shop-session-types
 import { readActivityData } from "@/lib/active-run-session";
 import { tryMixPotionDeck } from "@/lib/alchemist";
 import { strengthenPotion as prepareStrengthenedPotion } from "@/lib/alchemist/brewing";
+import { shouldReduceMotion } from "@/lib/animation/animation-prefs";
 import { ALCHEMIST_POTIONS_OFFERED, MIXED_POTION_CARD_ID } from "@/lib/game-constants";
 import {
   cloneBattleCard,
@@ -69,7 +70,8 @@ export function createAlchemistShopCommands(gameSession: GameSession) {
         }
         return { committed: true, price, value: prepared.potion };
       },
-      "alchemistMix",
+      // Only a Mix plays the reveal, whose burst finishes this gathering sound.
+      service === "mixUsed" && !shouldReduceMotion() ? "alchemistMix" : "brewBurst",
       gameSession,
     ).value;
   }

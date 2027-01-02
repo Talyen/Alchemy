@@ -3,13 +3,18 @@ import { createCorruptionFlowHandlers } from "@/features/alchemy/run-loop/naviga
 import { createGameSession, type GameSession } from "@/features/alchemy/shared/stores/session/game-session";
 import { acceptCommand, dispatchGameplayCommand } from "@/features/alchemy/shared/stores/session/gameplay-command";
 import { readGameplayState } from "@/features/alchemy/shared/stores/session/gameplay-state-reads";
+import type { SessionFeedback } from "@/features/alchemy/shared/stores/session/game-session-types";
+import * as animationPrefs from "@/lib/animation/animation-prefs";
 import { cardById } from "@/lib/game-data";
 
 let session: GameSession;
-afterEach(() => session.dispose());
+afterEach(() => {
+  session.dispose();
+  vi.restoreAllMocks();
+});
 
-function openAltar() {
-  session = createGameSession({ runtimeInputs: { generateRunSeed: () => 123 } });
+function openAltar(feedback: Partial<SessionFeedback> = {}) {
+  session = createGameSession({ runtimeInputs: { generateRunSeed: () => 123 }, feedback });
   dispatchGameplayCommand(
     (draft) => {
       draft.session.activity = { kind: "corruption", data: null };
@@ -49,4 +54,15 @@ it("keeps the altar available when the chosen card no longer exists", () => {
     false,
     true,
   ]);
+});
+
+it.each([
+  { reduced: false, sound: "corrupt" },
+  { reduced: true, sound: "corruptBurst" },
+])("plays $sound when reduced motion is $reduced", ({ reduced, sound }) => {
+  vi.spyOn(animationPrefs, "shouldReduceMotion").mockReturnValue(reduced);
+  const playUISound = vi.fn();
+  const altar = openAltar({ playUISound });
+  altar.handleCorruptCard(0);
+  expect(playUISound).toHaveBeenCalledExactlyOnceWith(sound);
 });

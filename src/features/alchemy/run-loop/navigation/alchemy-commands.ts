@@ -17,6 +17,7 @@ import { tryMixPotionDeck } from "@/lib/alchemist";
 import { getCampfireBrewKind, type BrewOperation } from "@/lib/alchemist/brewing";
 import { getTransmutationOffers, canTransmuteCard, isTransmutationSourceCurrent } from "@/lib/alchemist/transmutation";
 import type { TransmutationSelectionCommand } from "@/lib/active-run-session/alchemy-visits";
+import { shouldReduceMotion } from "@/lib/animation/animation-prefs";
 import { MIXED_POTION_CARD_ID } from "@/lib/game-constants";
 import { cloneBattleCard, type BattleCard } from "@/lib/game-data";
 import { getCampfireBrewHealing } from "@/lib/campfire-heal";
@@ -56,7 +57,7 @@ export function brewAtCampfire(operation: BrewOperation, gameSession: GameSessio
     undefined,
     gameSession,
   );
-  if (brewed) sessionFeedback(gameSession).playUISound("campBrew");
+  if (brewed) sessionFeedback(gameSession).playUISound(shouldReduceMotion() ? "brewBurst" : "campBrew");
   return brewed;
 }
 export function selectTransmutation(selection: TransmutationSelectionCommand, gameSession: GameSession): boolean {

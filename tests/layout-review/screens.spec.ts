@@ -18,6 +18,7 @@ import {
   makeCard,
   makeGoblinBattleState,
   makeStartingDeck,
+  resumeInjectedRun,
   startAtDestination,
   winBattleAndClaimReward,
   waitForLayoutSettled,
@@ -146,6 +147,7 @@ test("run setup and draft", async () => {
     },
     activity: savedActivityFixture("draft-deck"),
   });
+  await resumeInjectedRun(page);
   await expect(page.getByRole("heading", { name: "Draft a Deck" })).toBeVisible();
   await shot("draft-deck");
   await page
@@ -261,6 +263,7 @@ test("reward variants and victory", async () => {
     await shot(`rewards-${rewardType}`);
   }
   await injectBossState(page, process.env.ALCHEMY_EDITION === "demo" ? 1 : 3);
+  await resumeInjectedRun(page);
   await new DestinationPage(page).enterCombat("Boss");
   await winBattleAndClaimReward(page);
   await expect(page.getByRole("heading", { name: "Victory", exact: true })).toBeVisible();
@@ -333,6 +336,7 @@ test("additional pickers tooltips and end states", async () => {
     },
     activity: savedActivityFixture("wildwood-removal"),
   });
+  await resumeInjectedRun(page);
   await expect(page.getByRole("heading", { name: "Refine Your Deck" })).toBeVisible();
   await shot("wildwood-removal");
   const choice = { label: "Take the Scroll", effects: [{ kind: "chooseCard" }] };
@@ -352,6 +356,7 @@ test("additional pickers tooltips and end states", async () => {
       chosenCardId: null,
     }),
   });
+  await resumeInjectedRun(page);
   await expect(page.getByRole("heading", { name: "Choose a Card" })).toBeVisible();
   await shot("mystery-card-picker");
   await injectActiveBattle(page, makeGoblinBattleState({ hand: [makeCard()], deck: deck }), { runDeck: deck });
@@ -488,11 +493,18 @@ test("services crafting and dense recap", async () => {
   );
   await startAtDestination(page, { gold: 9999, runDeck: potions }, { forceDestination: "Alchemist's Shop" });
   await click("Alchemist's Shop");
-  await page.getByRole("button", { name: /^Mix Potion/ }).click();
+  await click("Potion Brewing");
+  await page.getByRole("button", { name: /^Mix/ }).click();
   await shot("alchemist-mix-picker");
-  const picks = page.getByRole("button", { name: /^Select / });
-  await picks.nth(0).click();
-  await picks.nth(1).click();
+  for (const slot of [1, 2]) {
+    const choose = `Choose Potion for slot ${slot}`;
+    await click(choose);
+    await page
+      .getByRole("group", { name: choose })
+      .getByRole("button", { name: /Potion/ })
+      .first()
+      .click();
+  }
   await shot("alchemist-mix-selected");
   await page.getByRole("button", { name: /^Mix(?: ·.*)?$/ }).click();
   await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeVisible();
@@ -556,6 +568,7 @@ test("services crafting and dense recap", async () => {
       lastVictoryContentSystem: "campaign",
     }),
   });
+  await resumeInjectedRun(page);
   await expect(page.getByRole("heading", { name: "Victory", exact: true })).toBeVisible();
   await shot("rewards-companion");
   const battleState = makeGoblinBattleState({
@@ -602,6 +615,7 @@ test("long descriptions and boss inspection", async () => {
   await shot("collection-enemy-inspection");
   await page.keyboard.press("Escape");
   await injectBossState(page, 1);
+  await resumeInjectedRun(page);
   await new DestinationPage(page).enterCombat("Boss");
   await expect(page.getByRole("button", { name: "End Turn", exact: true })).toBeVisible();
   await shot("boss-battle");

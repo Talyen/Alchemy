@@ -14,6 +14,14 @@ vi.mock(
   "@/features/alchemy/shared/ui/cards/card-selection-grid",
   () => import("../../../../helpers/shop-screen-ui-mocks"),
 );
+const playBrew = vi.hoisted(() => vi.fn((_options: { onDone: () => void }) => () => {}));
+vi.mock("@/lib/animation/card-ceremony", () => ({
+  captureCardPicture: () => ({ image: {} }),
+  captureCardPictures: () => [{ image: {} }],
+  pictureColor: () => "#ffffff",
+  playBrew,
+  warmCeremony: vi.fn(),
+}));
 afterEach(() => {
   cleanup();
   resetEscapeStackForTests();
@@ -115,4 +123,30 @@ describe("Campfire Rest or Brew", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Rest$/ }));
     expect(screen.queryByRole("alert")).toBeNull();
   });
+});
+
+it("heals after the brewed Potion is revealed", async () => {
+  const p = { ...props(), brewHealing: 15, onBrew: vi.fn(() => offers[0]!) };
+  const { rerender } = render(<CampfireScreen {...p} />);
+  fireEvent.click(screen.getByRole("button", { name: "Brew Potion" }));
+  fireEvent.click(screen.getByRole("button", { name: "Health Potion" }));
+  rerender(<CampfireScreen {...p} playerHealth={35} visit={{ ...p.visit, completed: true, result: offers[0]! }} />);
+  const meter = () =>
+    screen
+      .getByText(/ \/ 100/)
+      .closest("[data-ceremony]")
+      ?.getAttribute("data-ceremony");
+  expect(playBrew).toHaveBeenCalledOnce();
+  expect(meter()).toBe("running");
+  await act(
+    () =>
+      new Promise<void>((resolve) => {
+        setTimeout(resolve, 60);
+      }),
+  );
+  expect(screen.getByText("20 / 100")).toBeTruthy();
+
+  act(() => playBrew.mock.calls[0]![0].onDone());
+  expect(meter()).toBe("done");
+  await waitFor(() => expect(screen.getByText("35 / 100")).toBeTruthy(), { timeout: 3000 });
 });

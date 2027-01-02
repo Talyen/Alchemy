@@ -2,7 +2,7 @@ import { createCleanup } from "@/lib/cleanup";
 import "../../../../helpers/mock-audio";
 import { initializeShopForTest } from "../../../../helpers/visit-initialization";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { hydrateAlchemistState } from "@/lib/active-run-session/shop-persistence";
 import { snapshotRun } from "@/features/alchemy/shared/stores/commands/run-lifecycle";
 import { parseActiveRun } from "@/lib/validation/parse-active-run";
@@ -250,7 +250,13 @@ describe("alchemist shop actions", () => {
     expect(actions.alchemist.brewPotion(0)).toBeNull();
     expect(actions.alchemist.strengthenPotion(0)).toBeNull();
     expect(commits).toHaveLength(5);
-    expect(playUISound).toHaveBeenCalledWith("alchemistMix");
+    // Only the Mix has a reveal whose burst finishes the gathering sound.
+    expect(vi.mocked(playUISound).mock.calls.map(([sound]) => sound)).toEqual([
+      "brewBurst",
+      "alchemistMix",
+      "brewBurst",
+      "shopRefresh",
+    ]);
   });
 });
 

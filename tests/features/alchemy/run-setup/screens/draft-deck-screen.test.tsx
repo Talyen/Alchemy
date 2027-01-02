@@ -2,6 +2,7 @@ import "../../../../helpers/mock-audio";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DraftDeckScreen } from "@/features/alchemy/run-setup/screens/draft-deck-screen";
+import type { BattleCard } from "@/lib/game-data";
 import { DRAFT_ROUNDS, MOTION_FADE_MS } from "@/lib/game-constants";
 import { resolveGameDelay } from "@/lib/animation/game-timer";
 import { makeTestCard } from "../../../../fixtures/battle";
@@ -87,6 +88,46 @@ describe("DraftDeckScreen", () => {
       expect(screen.getByText("Continue").parentElement?.hasAttribute("inert")).toBe(false);
     } finally {
       localStorage.removeItem("alchemy-disable-animations");
+      Element.prototype.animate = originalAnimate;
+      rect.mockRestore();
+      document.querySelectorAll(".card-to-deck-flight").forEach((copy) => copy.remove());
+    }
+  });
+
+  it("keeps a quick second pick out of the stack until its own landing", async () => {
+    vi.useFakeTimers();
+    const originalAnimate = Element.prototype.animate;
+    const flights: Animation[] = [];
+    Element.prototype.animate = vi.fn(function (this: Element) {
+      const animation = { cancel: vi.fn() } as unknown as Animation;
+      if (this.classList.contains("card-to-deck-flight")) flights.push(animation);
+      return animation;
+    });
+    const rect = vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 140));
+    const stacked = () => screen.getByTestId("draft-stack").querySelectorAll("img").length;
+    const land = (flight: Animation | undefined) =>
+      act(() => flight?.onfinish?.call(flight, new Event("finish") as AnimationPlaybackEvent));
+    try {
+      const [first, second, third] = ["first", "second", "third"].map((id) =>
+        makeTestCard({ id, title: id, art: "card.webp" }),
+      ) as [BattleCard, BattleCard, BattleCard];
+      const props = { onComplete: vi.fn(), onPick: vi.fn() };
+      const { rerender } = render(<DraftDeckScreen {...props} draftedCards={[]} draftChoices={[first]} />);
+      fireEvent.click(screen.getByRole("button", { name: "Select first" }));
+      rerender(<DraftDeckScreen {...props} draftedCards={[first]} draftChoices={[second]} />);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(resolveGameDelay(MOTION_FADE_MS) + 20);
+      });
+      fireEvent.click(screen.getByLabelText("Select second"));
+      rerender(<DraftDeckScreen {...props} draftedCards={[first, second]} draftChoices={[third]} />);
+      expect(flights).toHaveLength(2);
+      expect(stacked()).toBe(0);
+
+      land(flights[0]);
+      expect(stacked()).toBe(1);
+      land(flights[1]);
+      expect(stacked()).toBe(2);
+    } finally {
       Element.prototype.animate = originalAnimate;
       rect.mockRestore();
       document.querySelectorAll(".card-to-deck-flight").forEach((copy) => copy.remove());

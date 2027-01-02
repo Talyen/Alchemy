@@ -109,7 +109,9 @@ export async function captureMatrix(
     }, options.loading ?? false);
     // Allow responsive pickers and route fades to finish before capturing geometry.
     if (!options.loading) {
-      await expect.poll(() => page.locator('[data-artwork-pending="true"]').count(), { timeout: 20_000 }).toBe(0);
+      // The Altar keeps its unopened card picker mounted and waiting.
+      const pending = page.locator('[data-artwork-pending="true"]:not([data-corruption-entry-panel][inert])');
+      await expect.poll(() => pending.count(), { timeout: 20_000 }).toBe(0);
     }
     const readMetadata = () =>
       page.evaluate(() => {

@@ -52,6 +52,7 @@ export {
   createElementalReactionState,
   expireCcReactions,
   getControlReactionBonus,
+  getReactionBonus,
   getReactionSetupStacks,
   hasReactionSetup,
 } from "./elemental-reaction-state";

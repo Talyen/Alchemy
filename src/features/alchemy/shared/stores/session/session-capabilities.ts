@@ -12,6 +12,7 @@ const SAVE_GATED_UI_SOUNDS: ReadonlySet<UISound> = new Set([
   "alchemistMix",
   "talentUnlock",
   "campBrew",
+  "brewBurst",
   "craft",
   "bond",
   "salvage",
