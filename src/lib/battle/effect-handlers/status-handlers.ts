@@ -7,6 +7,11 @@ import { UTILITY_HANDLERS } from "./utility-handlers";
 import { tryTriggerEnemyFreeze } from "../damage-status-riders";
 import { resolveStunTrigger } from "../stun-leech-resolution";
 import { dealDamageToEnemy } from "../damage";
+import {
+  applyElementalReactionDamage,
+  canInitiateElementalReaction,
+  getAttackReactionPayoff,
+} from "../elemental-reactions";
 import type { EnemyStatusId } from "@/lib/game-data";
 
 function resolveEnemyStatusCcTrigger(
@@ -14,14 +19,19 @@ function resolveEnemyStatusCcTrigger(
   nextState: BattleState,
   status: EnemyStatusId,
   combatTexts: CombatTextEvent[],
+  canReact: boolean,
 ): BattleState {
-  if (status === "freeze") return tryTriggerEnemyFreeze(preHitState, nextState, combatTexts);
+  if (status === "freeze") {
+    const frozen = tryTriggerEnemyFreeze(preHitState, nextState, combatTexts);
+    const payoff = canReact ? getAttackReactionPayoff(preHitState, frozen, "freeze", 0, false) : undefined;
+    return payoff ? applyElementalReactionDamage(frozen, payoff, combatTexts) : frozen;
+  }
   if (status === "stun") return resolveStunTrigger(nextState, combatTexts);
   return nextState;
 }
 
 export const STATUS_HANDLERS = {
-  "multiply-enemy-status": (state, _card, effect, _potionMult, combatTexts, context) => {
+  "multiply-enemy-status": (state, card, effect, _potionMult, combatTexts, context) => {
     const current = state.enemyStatuses[effect.status];
     if (current <= 0) return state;
     const delta = Math.round(current * (effect.factor - 1));
@@ -40,7 +50,15 @@ export const STATUS_HANDLERS = {
       ...(context?.feedback ? { feedback: context.feedback } : {}),
     });
 
-    return resolveEnemyStatusCcTrigger(state, nextState, effect.status, combatTexts);
+    // A Freeze attack that doubles its own buildup still Freezes as that attack, so it can release Frostfire.
+    const attacks = card.effects.some((other) => other.kind === "damage" && other.damageType === effect.status);
+    return resolveEnemyStatusCcTrigger(
+      state,
+      nextState,
+      effect.status,
+      combatTexts,
+      attacks && canInitiateElementalReaction(state, context),
+    );
   },
   "cleanse-player-status-to-damage": (state, card, effect, potionMult, combatTexts, context) => {
     const stacks = state.playerStatuses[effect.status];

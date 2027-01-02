@@ -120,7 +120,7 @@ export function useBrewBack(ref: Ref<BrewPotionPanelHandle> | undefined, back: (
   useCaptureEscapeCancel(back);
 }
 
-/** Move focus to Continue once the accepted brew has saved. */
+/** Move focus to Continue once the accepted brew has saved and any reveal has ended. */
 export function useContinueFocus(ready: boolean) {
   const continueRef = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {

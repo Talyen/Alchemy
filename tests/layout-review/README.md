@@ -10,8 +10,8 @@ the compact runner below participates in the shared local test lane.
 
 ```sh
 npm run build:desktop
-node scripts/run-compact.mjs playwright test --config playwright.layout-review.config.ts
-LAYOUT_REVIEW_PASS=stress LAYOUT_REVIEW_STRESS=1 node scripts/run-compact.mjs playwright test --config playwright.layout-review.config.ts --grep 'stress'
+npm exec -- node scripts/run-compact.mjs playwright test --config playwright.layout-review.config.ts
+LAYOUT_REVIEW_PASS=stress LAYOUT_REVIEW_STRESS=1 npm exec -- node scripts/run-compact.mjs playwright test --config playwright.layout-review.config.ts --grep 'stress'
 node tests/layout-review/report.mjs
 ```
 

@@ -112,7 +112,7 @@ export function BrewPreparationFrame({
 
 export function BrewContinueButton({ ready, onContinue }: { ready: boolean; onContinue?: (() => void) | undefined }) {
   const i18n = useGameTranslation();
-  const continueRef = useContinueFocus(onContinue !== undefined);
+  const continueRef = useContinueFocus(ready && onContinue !== undefined);
   return (
     <Button ref={continueRef} size="lg" className="min-w-56" disabled={!ready} onClick={onContinue}>
       {i18n.text("shop.brewing.continue", "Continue")}

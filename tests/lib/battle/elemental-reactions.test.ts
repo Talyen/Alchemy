@@ -9,7 +9,7 @@ import { applyEnemyAbility } from "@/lib/battle/enemy-turn-attack";
 import { resolveSecondaryAction } from "@/lib/battle/action-context";
 import { projectEnemyDotDamage } from "@/lib/battle/dot-resolve";
 import { PersistedBattleStateSchema } from "@/lib/validation/save-schemas/persisted-battle-state";
-import { getEnemyAbilityCard, type DamageType } from "@/lib/game-data";
+import { cardById, getEnemyAbilityCard, type DamageType } from "@/lib/game-data";
 import * as cardEffect from "@/lib/game-data/cards/card-effects";
 import { withBattleState, regressionBattle, makeTestCard, type BattleStatePatch } from "../../fixtures/battle";
 import type { BattleState, CombatTextEvent } from "@/lib/battle";
@@ -312,6 +312,23 @@ describe("reaction finishers", () => {
     expect(result.reactions.shatterDamage).toBe(10);
   });
 });
+it("Cold Snap releases Frostfire when doubling the buildup is what Freezes a Burning enemy", () => {
+  const coldSnap = cardById["cold-snap"]!;
+  const play = (burn: number) => {
+    const texts: CombatTextEvent[] = [];
+    const state = applyCardEffects(base({ enemyStatuses: { burn, freeze: 60 } }), coldSnap, texts, {
+      manaAtStart: 3,
+      origin: "played-card",
+    });
+    expect(state.enemyCC.freezeSkipTurns).toBeGreaterThan(0);
+    return { state, released: reactions(texts) };
+  };
+  const burning = play(40);
+  expect(burning.released).toEqual(["frostfire"]);
+  expect(burning.state.enemyStatuses.burn).toBe(0);
+  expect(play(9).released).toEqual([]);
+});
+
 function reactionsAfter(state: BattleState, type: DamageType) {
   const texts: CombatTextEvent[] = [];
   hit(state, type, texts);

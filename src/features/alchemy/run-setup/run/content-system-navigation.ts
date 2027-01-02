@@ -114,27 +114,27 @@ export function createContentSystemNavigation(deps: ContentSystemNavigationDeps,
     });
   }
 
-  function handleStarterDraftPick(cardId: string) {
+  function handleStarterDraftPick(cardId: string): boolean {
     // Validate outside the command for debuggability; the guards inside are
     // the atomic safety net in case state changed between read and commit.
     if (!readHasActiveRun(gameSession)) {
       logError("[content-system-navigation] handleStarterDraftPick: no active run", "other");
-      return;
+      return false;
     }
     const session = readRunSession(gameSession);
     const run = readActiveRun(gameSession);
     const offered = session.starterDraftChoices ?? [];
     if (run.contentSystemType === CONTENT_SYSTEMS.WILDWOOD || offered.length === 0) {
       logError("[content-system-navigation] handleStarterDraftPick: no starter draft offer", "other");
-      return;
+      return false;
     }
     if (run.runDeck.length >= DRAFT_ROUNDS) {
       logError("[content-system-navigation] handleStarterDraftPick: draft already complete", "other");
-      return;
+      return false;
     }
     if (!offered.some((choice: BattleCard) => choice.id === cardId)) {
       logError(`[content-system-navigation] handleStarterDraftPick: card not offered ${cardId}`, "other");
-      return;
+      return false;
     }
     const picked = dispatchRunSessionCommand(
       (draft) => {
@@ -163,6 +163,7 @@ export function createContentSystemNavigation(deps: ContentSystemNavigationDeps,
       gameSession,
     );
     if (picked) sessionFeedback(gameSession).playUISound("draftSelect");
+    return picked;
   }
 
   function handleStandardDraftComplete() {

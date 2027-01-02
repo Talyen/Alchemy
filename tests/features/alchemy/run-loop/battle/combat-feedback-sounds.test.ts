@@ -155,7 +155,8 @@ describe("directly blocked hits", () => {
     for (let hit = 0; hit < 3; hit += 1) play(1, 1, "slash", wound, false);
     vi.mocked(playBattleEvent).mockClear();
     play(1, 1, "slash", [damageText("enemy", "block", 3)], false);
-    expect(playBattleEvent).not.toHaveBeenCalled();
+    play(1, 1, "slash", [damageText("enemy", "block", 3), ...wound], false);
+    expect(playBattleEvent).not.toHaveBeenCalledWith("hitWeight", expect.anything());
     play(1, 1, "slash", wound, false);
     expect(playBattleEvent).toHaveBeenCalledWith("hitWeight", expect.anything());
   });

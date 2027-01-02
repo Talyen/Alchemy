@@ -176,6 +176,8 @@ function runCeremony({
   };
   const finish = () => {
     if (!stop()) return;
+    // A skipped reveal still answers with the sound of its result.
+    if (!burst) onBurst();
     onDone();
     // The page paints the finished card first, so the copy never leaves a blank frame.
     requestAnimationFrame(() => requestAnimationFrame(remove));

@@ -64,7 +64,7 @@ export function prepareWildwoodBoss(removeIndex: number | undefined, gameSession
   );
 }
 
-export function chooseWildwoodDraftCard(cardId: string, gameSession: GameSession): void {
+export function chooseWildwoodDraftCard(cardId: string, gameSession: GameSession): boolean {
   const picked = dispatchRunSessionCommand(
     (draft) => {
       const state = draft.session.wildwoodDraft;
@@ -91,6 +91,7 @@ export function chooseWildwoodDraftCard(cardId: string, gameSession: GameSession
     gameSession,
   );
   if (picked) sessionFeedback(gameSession).playUISound("draftSelect");
+  return picked;
 }
 export function completeWildwoodDraft(gameSession: GameSession): boolean {
   return dispatchRunSessionCommand(

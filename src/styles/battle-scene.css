@@ -303,6 +303,10 @@ html.alchemy-disable-animations
   pointer-events: none;
 }
 
+.companion-landing {
+  --ring-scale: 1.28;
+}
+
 .companion-landing .portrait-impact-ring {
   border-color: var(--impact-color);
 }

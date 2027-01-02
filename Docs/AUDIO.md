@@ -164,8 +164,8 @@ Block gained and Block absorbed compete. Ties favor damage, healing, then Block,
 with source order retained within a priority. Mana, Gold, Armor, Forge, Thorns,
 Wish and draw are semantic fallbacks; stripping and spending do not add strength.
 A directly blocked hit leaves its sound to `ShieldImpact`, which plays either `blockAbsorb`
-or `blockBreak`, and it gets no `hitWeight` layer. When some damage gets through, the
-wound competes and the Block part does not.
+or `blockBreak`. When some damage gets through, the wound competes and the Block part
+does not. A hit that meets Block never gets a `hitWeight` layer, so at most two sounds play.
 Critical Health-damage metadata selects a typed critical recording for the winning
 damage result. There is no universal metallic critical layer or extra reaction
 sound over a focal cue. Slash/Stab retain weapon criticals; Astral Arrow uses one

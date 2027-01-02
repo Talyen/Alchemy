@@ -18,7 +18,7 @@ describe("DraftDeckScreen", () => {
   it("finishes the final pick before enabling Continue and dispatches completion", async () => {
     vi.useFakeTimers();
     const onComplete = vi.fn();
-    const onPick = vi.fn();
+    const onPick = vi.fn(() => true);
     const drafting = Array.from({ length: DRAFT_ROUNDS - 1 }, (_, index) =>
       makeTestCard({ id: `drafted-${index}`, title: `Drafted ${index}` }),
     );
@@ -67,7 +67,7 @@ describe("DraftDeckScreen", () => {
     Element.prototype.animate = vi.fn(() => animation as unknown as Animation);
     const rect = vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 140));
     try {
-      const props = { onComplete: vi.fn(), onPick: vi.fn() };
+      const props = { onComplete: vi.fn(), onPick: vi.fn(() => true) };
       const drafted = Array.from({ length: DRAFT_ROUNDS }, (_, index) =>
         makeTestCard({ id: `drafted-${index}`, title: `Drafted ${index}`, art: "card.webp" }),
       );
@@ -111,14 +111,20 @@ describe("DraftDeckScreen", () => {
       const [first, second, third] = ["first", "second", "third"].map((id) =>
         makeTestCard({ id, title: id, art: "card.webp" }),
       ) as [BattleCard, BattleCard, BattleCard];
-      const props = { onComplete: vi.fn(), onPick: vi.fn() };
+      const props = { onComplete: vi.fn(), onPick: vi.fn(() => true) };
       const { rerender } = render(<DraftDeckScreen {...props} draftedCards={[]} draftChoices={[first]} />);
+      props.onPick.mockReturnValueOnce(false);
+      fireEvent.click(screen.getByRole("button", { name: "Select first" }));
+      expect(flights).toHaveLength(0);
+
       fireEvent.click(screen.getByRole("button", { name: "Select first" }));
       rerender(<DraftDeckScreen {...props} draftedCards={[first]} draftChoices={[second]} />);
       await act(async () => {
         await vi.advanceTimersByTimeAsync(resolveGameDelay(MOTION_FADE_MS) + 20);
       });
       fireEvent.click(screen.getByLabelText("Select second"));
+      // The first card stays out even before the second pick has saved.
+      expect(stacked()).toBe(0);
       rerender(<DraftDeckScreen {...props} draftedCards={[first, second]} draftChoices={[third]} />);
       expect(flights).toHaveLength(2);
       expect(stacked()).toBe(0);

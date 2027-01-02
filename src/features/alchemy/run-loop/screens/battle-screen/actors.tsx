@@ -43,7 +43,10 @@ export function BattleActors({
   const { playerStatusChips, enemyStatusChips, activeLabyrinthModifiers } = feedback;
   const { playerPanelRef, enemyPanelRef } = refs;
   // A Companion already present when the fight opens or resumes does not land again.
-  const [openingCompanionId] = useState(battleState.activeCompanion?.id);
+  const companionId = battleState.activeCompanion?.id;
+  const [openingCompanionId, setOpeningCompanionId] = useState(companionId);
+  // Once replaced, it lands like any other when it is summoned again.
+  if (openingCompanionId !== undefined && companionId !== openingCompanionId) setOpeningCompanionId(undefined);
   const isPlayerTurn = battleState.turnPhase === "player";
   const enemyDead = battleState.enemyHealth <= 0;
   const isBoss = battleState.currentEnemy.enemyType === "boss";

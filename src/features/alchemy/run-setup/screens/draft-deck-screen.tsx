@@ -154,7 +154,8 @@ interface Props {
   onComplete: () => void;
   draftedCards: BattleCard[];
   draftChoices: BattleCard[];
-  onPick: (cardId: string) => void;
+  /** Returns whether the pick was accepted. */
+  onPick: (cardId: string) => boolean;
 }
 
 export function DraftDeckScreen({ onComplete, draftedCards, draftChoices, onPick }: Props) {
@@ -167,26 +168,28 @@ export function DraftDeckScreen({ onComplete, draftedCards, draftChoices, onPick
   const [stackRect, setStackRect] = useState<DOMRect | null>(null);
   const [fanned, setFanned] = useState(isComplete);
   // Quick picks overlap, so each card in the air stays out of the stack until its own landing.
-  const [inFlight, setInFlight] = useState(0);
+  const [flights, setFlights] = useState({ inFlight: 0, picked: 0 });
+  // A pick takes off before the saved deck grows, so count back from the picks, not the deck.
+  const stackedCount = flights.inFlight > 0 ? flights.picked - flights.inFlight : draftedCards.length;
   const dealing = isComplete && stackRect !== null && !fanned;
 
   function pick(card: BattleCard, key: string) {
+    if (!onPick(card.id)) return;
     const stack = stackRef.current;
     const flying = flyArtwork(choiceElements.current.get(key) ?? null, stack, {
       fill: 1,
       turn: ((round * 7) % 5) * 3.2 - 6.4,
       fades: false,
       onLand: () => {
-        setInFlight((count) => count - 1);
+        setFlights((current) => ({ ...current, inFlight: current.inFlight - 1 }));
         playUISound("draftSelect", { volume: 0.8, rate: 0.8 + round * 0.05 });
         stack?.animate([{ scale: "1.1" }, { scale: "1" }], { duration: 180, easing: "ease-out" });
       },
     });
     if (flying && stack) {
-      setInFlight((count) => count + 1);
+      setFlights((current) => ({ inFlight: current.inFlight + 1, picked: round + 1 }));
       setStackRect(stack.getBoundingClientRect());
     }
-    onPick(card.id);
   }
 
   const plasmaKeywordIds = useMemo(() => {
@@ -273,9 +276,7 @@ export function DraftDeckScreen({ onComplete, draftedCards, draftChoices, onPick
           ) : null}
         </TitledScreenShell>
       </FadeSlot>
-      {(!isComplete || dealing) && (
-        <DraftStack ref={stackRef} cards={draftedCards.slice(0, Math.max(0, draftedCards.length - inFlight))} />
-      )}
+      {(!isComplete || dealing) && <DraftStack ref={stackRef} cards={draftedCards.slice(0, stackedCount)} />}
     </div>
   );
 }

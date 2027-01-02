@@ -78,7 +78,8 @@ export function ShieldImpact({
     // Block and the hit that used it up reach the screen a moment apart, in either order.
     const broken = now - Math.min(ranOutAt.current, hitAt.current) < SHIELD_IMPACT.matchMs;
     if (cue.periodic || !(broken || (landed && !cue.healthLost))) return;
-    if (broken) ranOutAt.current = hitAt.current = -Infinity;
+    // A held hit is settled too, so Block that expires right after it goes quietly.
+    if (broken || block > 0) ranOutAt.current = hitAt.current = -Infinity;
     const strength = cue.healthLost ? 0.5 : clamp01(cue.amount / Math.max(1, maxHealth) / SHIELD_IMPACT.fullRatio);
     playBattleEvent(broken ? "blockBreak" : "blockAbsorb", {
       volume: broken ? 0.9 : 0.6 + 0.4 * strength,

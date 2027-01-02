@@ -46,6 +46,9 @@ describe("ShieldImpact", () => {
     const { rerender } = render(shield(9, null));
     rerender(shield(4, hit(false)));
     expect(played()).toEqual(["blockAbsorb"]);
+    // The last point fading at the turn change is not the hit breaking through.
+    rerender(shield(0, hit(false)));
+    expect(played()).toEqual(["blockAbsorb"]);
   });
 
   it.each([

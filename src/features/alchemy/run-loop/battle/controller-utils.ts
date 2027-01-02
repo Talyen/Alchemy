@@ -68,11 +68,17 @@ export function playResolvedCombatSound(
 
 /** The shield effect alone plays a directly blocked hit, since only it knows whether Block held or broke. */
 function shieldSounds(sound: ReturnType<typeof selectCombatSound>, events: CombatTextEvent[]) {
-  return (
-    sound === "blockAbsorb" &&
-    events.some(
-      (event) => event.kind === "damage" && event.stat === "block" && event.impact !== false && !event.periodic,
-    )
+  return sound === "blockAbsorb" && hitsBlock(events);
+}
+
+function hitsBlock(events: CombatTextEvent[], target?: CombatTextEvent["target"]) {
+  return events.some(
+    (event) =>
+      event.kind === "damage" &&
+      event.stat === "block" &&
+      event.impact !== false &&
+      !event.periodic &&
+      (target === undefined || event.target === target),
   );
 }
 
@@ -92,9 +98,10 @@ export function createCardSoundPlayer() {
     if (!hits) return playResolvedCombatSound(cardId, events, deathsDoor);
     const step = HIT_ESCALATION[Math.min(run.hits, HIT_ESCALATION.length - 1)]!;
     run.hits += 1;
-    // A blocked hit already carries the weight of the shield.
+    // A hit on Block already carries the weight of the shield, even when some of it gets through.
     const wounds = events.some((event) => event.target === "enemy" && lostHealth(event));
-    if (step.weight > 0 && wounds && !deathsDoor) playBattleEvent("hitWeight", { volume: step.weight });
+    if (step.weight > 0 && wounds && !hitsBlock(events, "enemy") && !deathsDoor)
+      playBattleEvent("hitWeight", { volume: step.weight });
     return playResolvedCombatSound(cardId, events, deathsDoor, { rate: step.rate, volume: step.volume });
   };
 }
