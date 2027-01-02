@@ -4,7 +4,10 @@ import type { BattlePresentationStore } from "../../battle/battle-presentation-s
 import { isPlayerDefeated, getBattleCompanionDamageModifiers, getBattleCompanionDescriptionLines } from "@/lib/battle";
 import { BATTLE_ACTOR_TOP, BATTLE_ACTOR_VIEWPORT_OFFSET } from "@/lib/game-constants";
 import { cn } from "@/lib/utils";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { useReducedMotionPreference } from "@/components/ui/use-reduced-motion-preference";
+import { GROUND_IMPACT_SHADER } from "@/lib/animation/card-effect-shaders";
+import { warmEffect } from "@/lib/animation/effect-stage";
 
 import {
   battleActorEnemyCellClass,
@@ -47,6 +50,11 @@ export function BattleActors({
   const [openingCompanionId, setOpeningCompanionId] = useState(companionId);
   // Once replaced, it lands like any other when it is summoned again.
   if (openingCompanionId !== undefined && companionId !== openingCompanionId) setOpeningCompanionId(undefined);
+  const reducedMotion = useReducedMotionPreference();
+  // The first summon's dust has to be ready the moment the card touches down.
+  useEffect(() => {
+    if (!reducedMotion) void warmEffect(GROUND_IMPACT_SHADER);
+  }, [reducedMotion]);
   const isPlayerTurn = battleState.turnPhase === "player";
   const enemyDead = battleState.enemyHealth <= 0;
   const isBoss = battleState.currentEnemy.enemyType === "boss";

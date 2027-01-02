@@ -457,20 +457,6 @@ html.alchemy-disable-animations *::after {
   }
 }
 
-@keyframes portraitImpactRing {
-  from {
-    opacity: 1;
-    scale: 1;
-  }
-  40% {
-    opacity: 0.8;
-  }
-  to {
-    opacity: 0;
-    scale: var(--ring-scale);
-  }
-}
-
 @keyframes rewardChoiceSettle {
   0%,
   100% {

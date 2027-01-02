@@ -1,14 +1,12 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const play = vi.fn();
 const dispose = vi.fn();
-const onSupport = vi.fn();
 vi.mock("@/lib/animation/reaction-effect-renderer", () => ({
   createReactionEffectRenderer: () => ({ play, dispose }),
 }));
 
-import { PortraitImpactWave } from "@/features/alchemy/run-loop/battle/presentation/ui/portrait-hurt-vfx";
 import { ReactionEffect } from "@/features/alchemy/run-loop/battle/presentation/ui/reaction-effect";
 import type { CombatImpactCue } from "@/features/alchemy/shared/types";
 
@@ -21,7 +19,6 @@ const cue = (overrides: Partial<CombatImpactCue> = {}): CombatImpactCue => ({
   recoil: true,
   ...overrides,
 });
-const rings = () => screen.getByTestId("portrait-impact-wave").querySelectorAll(".portrait-impact-ring").length;
 
 describe("ReactionEffect", () => {
   beforeEach(() => {
@@ -32,30 +29,18 @@ describe("ReactionEffect", () => {
 
   it("plays once per reacting impact and releases its renderer", () => {
     const shatter = cue({ reactionIds: ["shatter"] });
-    const { rerender, unmount } = render(<ReactionEffect onSupport={onSupport} pulse={null} />);
-    rerender(<ReactionEffect onSupport={onSupport} pulse={shatter} />);
-    rerender(<ReactionEffect onSupport={onSupport} pulse={{ ...shatter }} />);
+    const { rerender, unmount } = render(<ReactionEffect pulse={null} />);
+    rerender(<ReactionEffect pulse={shatter} />);
+    rerender(<ReactionEffect pulse={{ ...shatter }} />);
     expect(play).toHaveBeenCalledTimes(1);
     expect(play.mock.calls[0]![0]).toEqual(["shatter"]);
 
-    rerender(<ReactionEffect onSupport={onSupport} pulse={cue({ sequence: 2 })} />);
+    rerender(<ReactionEffect pulse={cue({ sequence: 2 })} />);
     expect(play).toHaveBeenCalledTimes(1);
-    rerender(
-      <ReactionEffect onSupport={onSupport} pulse={cue({ sequence: 3, reactionIds: ["frostfire", "rupture"] })} />,
-    );
+    rerender(<ReactionEffect pulse={cue({ sequence: 3, reactionIds: ["frostfire", "rupture"] })} />);
     expect(play).toHaveBeenCalledTimes(2);
 
-    expect(onSupport).toHaveBeenLastCalledWith(true);
     unmount();
-    expect(onSupport).toHaveBeenLastCalledWith(false);
     expect(dispose).toHaveBeenCalledTimes(1);
-  });
-
-  it("falls back to keyword rings where reactions cannot be drawn", () => {
-    const pulse = cue({ reactionColors: ["#111111", "#222222"], reactionIds: ["consecration"] });
-    const { rerender } = render(<PortraitImpactWave drawsReactions pulse={pulse} />);
-    expect(rings()).toBe(0);
-    rerender(<PortraitImpactWave pulse={pulse} />);
-    expect(rings()).toBe(2);
   });
 });

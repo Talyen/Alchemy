@@ -219,7 +219,8 @@ number of a defeat is always **lethal**. In a boss fight, a direct hit above eve
 earlier one is a **record**, shown in gold; the opening hit only sets the mark and
 small hits never count. Emphasis enlarges the number, holds it at
 contact for 30 to 120 ms, and gives the portrait a matching recoil freeze, contact
-flash, sparks and scene light. Crushing hits add one expanding frame. Reactions slam their name in, then land the bonus as a second
+flash, sparks and scene light. Crushing and record hits throw their sparks and light out
+through the side away from the attacker. Reactions slam their name in, then land the bonus as a second
 beat. On a killing blow the number parts along the portrait's cut, and the slice
 starts after the freeze without extending the total death duration. The killing number stays at its launch
 point and never merges into an earlier total. The freeze is
@@ -235,8 +236,8 @@ portrait through one WebGL canvas
 [shaders](../src/lib/animation/reaction-effect-shaders.ts)). Simultaneous reactions are
 staggered with their names. The canvas runs no frames between reactions, and each
 battle draws every effect once at thumbnail size on entry, because a driver's first
-draw can stall. Reduced or disabled motion omits the effect. Without hardware WebGL 2 the
-keyword rings play instead.
+draw can stall. Reduced or disabled motion omits the effect. Without hardware WebGL 2 only
+the colored scene light plays.
 
 Critical damage retains ordinary typed color/icon with a brief pale flash and
 gold glow, without changing font size, weight or angle. Reduced/disabled motion
@@ -313,6 +314,10 @@ transition values belong to [component styles](../src/styles/components.css).
 `battle-presentation-store.ts`, overlays in `presentation/` leaves); every fight
 action presents numbers + shake + sound through `presentCombatTexts` in
 `battle/controller-utils.ts`.
+
+A summoned Companion drops into place: dust and grit roll out low from the card's bottom
+edge and the hero's card dips as it lands. Do not show force as an outline spreading from a
+frame; aim it where the weight or blow goes.
 
 Player lunges occur only for cards with a damage effect; other cards
 play a small brace. Both move the portrait together with its Health/status column,

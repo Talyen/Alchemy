@@ -2,7 +2,7 @@ import { GameMessage } from "@/components/localization";
 import { useReducedMotionPreference } from "@/components/ui/use-reduced-motion-preference";
 import { useGameTranslation } from "@/components/use-game-translation";
 import type { EnemyDescriptionContext } from "@/lib/battle";
-import { type CSSProperties, type ReactNode, type Ref, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, type Ref, useLayoutEffect, useRef } from "react";
 
 import { COMBAT_IMPACT_NORMAL_HEALTH_RATIO, COMBAT_IMPACT_HEAVY_HEALTH_RATIO } from "@/lib/game-constants";
 import { Progress } from "@/components/ui/progress";
@@ -125,6 +125,7 @@ export function ArtPanel(props: ArtPanelProps) {
     <div
       className="relative flex flex-col items-center gap-3"
       style={battleActorSizingStyle as CSSProperties}
+      data-battle-actor={side}
       data-battle-enemy-format={side === "enemy" ? (idleClips?.length ? "animated" : "static") : undefined}
     >
       <CombatantAttackLunge
@@ -222,7 +223,6 @@ function ActorArtFrame({
   );
   const reducedMotion = useReducedMotionPreference();
   const { pulse, sparksOverflow } = useImpactPulse(impactCue);
-  const [drawsReactions, setDrawsReactions] = useState(false);
   const killingBlow = impactCue?.emphasis === "lethal";
   const recoilRef = useRef<HTMLDivElement>(null);
   const lastRecoilSequence = useRef(0);
@@ -266,7 +266,7 @@ function ActorArtFrame({
 
   return (
     <div className="relative">
-      <PortraitImpactWave pulse={pulse} drawsReactions={drawsReactions} />
+      <PortraitImpactWave pulse={pulse} />
       <div
         ref={recoilRef}
         className="portrait-recoil"
@@ -325,7 +325,7 @@ function ActorArtFrame({
               />
             )}
             {artOverlay}
-            <PortraitImpactVfx pulse={pulse} isDead={isDead} />
+            <PortraitImpactVfx pulse={pulse} side={side} isDead={isDead} />
           </Surface>
         </CombatantStatusEffectPresentation>
         <ShieldImpact
@@ -335,7 +335,7 @@ function ActorArtFrame({
           side={side}
         />
       </div>
-      {side === "enemy" && !reducedMotion ? <ReactionEffect pulse={pulse} onSupport={setDrawsReactions} /> : null}
+      {side === "enemy" && !reducedMotion ? <ReactionEffect pulse={pulse} /> : null}
     </div>
   );
 }

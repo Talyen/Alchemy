@@ -3,13 +3,7 @@ import { createReactionEffectRenderer, type ReactionEffectRenderer } from "@/lib
 import type { CombatImpactCue } from "../../../../shared/types";
 
 /** Plays each reaction's own effect over the portrait and the scene around it. */
-export function ReactionEffect({
-  pulse,
-  onSupport,
-}: {
-  pulse: CombatImpactCue | null;
-  onSupport: (supported: boolean) => void;
-}) {
+export function ReactionEffect({ pulse }: { pulse: CombatImpactCue | null }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const renderer = useRef<ReactionEffectRenderer | null>(null);
   const lastSequence = useRef(0);
@@ -18,13 +12,11 @@ export function ReactionEffect({
     const canvas = canvasRef.current;
     if (!canvas) return;
     renderer.current = createReactionEffectRenderer(canvas);
-    onSupport(renderer.current !== null);
     return () => {
-      onSupport(false);
       renderer.current?.dispose();
       renderer.current = null;
     };
-  }, [onSupport]);
+  }, []);
 
   useEffect(() => {
     const portrait = canvasRef.current?.parentElement;

@@ -1,15 +1,17 @@
 import { HurtSparkBurst } from "./hurt-spark-burst";
-import { COMBAT_EMPHASIS, REACTION_IMPACT } from "@/lib/game-constants";
+import { ImpactBurst } from "./impact-burst";
+import { COMBAT_EMPHASIS, IMPACT_BURST, REACTION_IMPACT } from "@/lib/game-constants";
 import type { CSSProperties } from "react";
 import type { CombatImpactCue } from "../../../../shared/types";
 
 export interface PortraitImpactVfxProps {
   pulse: CombatImpactCue | null;
+  side: "player" | "enemy";
   isDead?: boolean;
   showHealthFlash?: boolean;
 }
 
-export function PortraitImpactVfx({ pulse, isDead = false, showHealthFlash }: PortraitImpactVfxProps) {
+export function PortraitImpactVfx({ pulse, side, isDead = false, showHealthFlash }: PortraitImpactVfxProps) {
   if (pulse === null) return null;
 
   const displayFlash = showHealthFlash ?? (!isDead && pulse.healthLost);
@@ -32,30 +34,29 @@ export function PortraitImpactVfx({ pulse, isDead = false, showHealthFlash }: Po
           data-emphasis={pulse.emphasis}
         />
       ) : null}
-      <HurtSparkBurst
-        flashToken={pulse.sequence}
-        colors={pulse.reactionColors ?? pulse.colors}
-        {...(sparks ? { count: sparks.sparkCount, speed: sparks.sparkSpeed } : {})}
-      />
+      {/* A reaction draws its own effect, which should lead. */}
+      {!pulse.reactionColors && (pulse.emphasis === "crushing" || pulse.emphasis === "record") ? (
+        <ImpactBurst
+          token={pulse.sequence}
+          colors={pulse.emphasis === "record" ? IMPACT_BURST.recordColors : pulse.colors}
+          count={COMBAT_EMPHASIS[pulse.emphasis].sparkCount}
+          away={side === "enemy" ? 1 : -1}
+        />
+      ) : (
+        <HurtSparkBurst
+          flashToken={pulse.sequence}
+          colors={pulse.reactionColors ?? pulse.colors}
+          {...(sparks ? { count: sparks.sparkCount, speed: sparks.sparkSpeed } : {})}
+        />
+      )}
     </>
   );
 }
 
-/** Light thrown onto the scene behind the portrait. Reactions send one ring per keyword. */
-export function PortraitImpactWave({
-  pulse,
-  drawsReactions = false,
-}: {
-  pulse: CombatImpactCue | null;
-  drawsReactions?: boolean;
-}) {
+/** Light thrown onto the scene behind the portrait. */
+export function PortraitImpactWave({ pulse }: { pulse: CombatImpactCue | null }) {
   if (!pulse || (!pulse.emphasis && !pulse.reactionColors)) return null;
   const color = pulse.reactionColors?.[0] ?? pulse.colors[0];
-  // Reactions draw their own effect; the plain rings stand in where that is unavailable.
-  const ownEffect = drawsReactions && pulse.reactionIds !== undefined;
-  const rings = ownEffect
-    ? []
-    : (pulse.reactionColors ?? (pulse.emphasis === "crushing" || pulse.emphasis === "record" ? [color] : []));
   return (
     <div
       key={pulse.sequence}
@@ -66,13 +67,6 @@ export function PortraitImpactWave({
       style={{ "--impact-color": color, "--impact-secondary": pulse.reactionColors?.[1] ?? color } as CSSProperties}
     >
       <span className="portrait-impact-bloom" />
-      {rings.map((ring, index) => (
-        <span
-          key={ring}
-          className="portrait-impact-ring rounded-shell-hero"
-          style={{ borderColor: ring, animationDelay: `${index * 90}ms` }}
-        />
-      ))}
     </div>
   );
 }

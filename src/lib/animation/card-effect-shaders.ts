@@ -432,6 +432,56 @@ void main() {
   outColor = o;
 }`;
 
+/** A dropped card drives dust out low to both sides, with heavier grit that arcs and falls. Lengths are card widths. */
+export const GROUND_IMPACT_SHADER = `${COMMON}
+uniform vec2 uGround;
+uniform vec3 uLight;
+uniform float uWidth, uEnd;
+void main() {
+  vec2 q = (point() - uGround) / uWidth;
+  float t = uTime, x = abs(q.x), y = -q.y, side = q.x < 0.0 ? -1.0 : 1.0;
+  float gone = 1.0 - smoothstep(0.22, 1.0, t / uEnd);
+  // The card's weight darkens the ground first.
+  float shadow = 0.6 * exp(-pow(x / 0.62, 4.0) - pow((y + 0.03) / 0.06, 2.0)) * (1.0 - smoothstep(0.1, 0.5, t));
+  vec4 result = vec4(0, 0, 0, shadow);
+
+  // Each side rolls away as a low front that swells at its head and slows.
+  float front = 0.42 + 0.82 * easeOut(t / 0.7), tail = 0.62 * easeOut(t / 0.9);
+  float head = smoothstep(front - 0.5, front - 0.08, x);
+  vec2 flow = vec2(x - 0.9 * easeOut(t / 0.7), y * 1.5 - t * 0.12) * 4.2 + vec2(side * 9.0, 0);
+  flow += curl(flow * 0.8 + t * 0.9) * 1.7;
+  float puff = fbm(flow), billow = fbm(flow * 2.3 + 5.0);
+  float tall = (0.05 + 0.2 * easeOut(t / 0.55) * (0.35 + 0.65 * head)) * (0.55 + 0.95 * puff);
+  float body = smoothstep(front + 0.06, front - 0.16, x + (puff - 0.5) * 0.3) * smoothstep(tail - 0.5, tail + 0.12, x);
+  body *= smoothstep(tall, tall * 0.15, y) * smoothstep(-0.13, -0.03, y + (puff - 0.5) * 0.06);
+  float dust = body * smoothstep(0.2 + 0.42 * (1.0 - gone), 0.72, puff * 0.75 + billow * 0.4) * gone;
+  float lit = clamp(0.35 + 1.5 * (billow - 0.4) + 1.3 * y / max(tall, 0.02) * 0.4, 0.0, 1.0);
+  vec3 color = mix(vec3(0.24, 0.19, 0.15), vec3(0.8, 0.71, 0.58), lit);
+  color = mix(color, color * (0.7 + 0.6 * uLight), 0.14);
+  float cover = clamp(dust * 1.25, 0.0, 0.82);
+  result = vec4(result.rgb * (1.0 - cover) + color * cover, result.a * (1.0 - cover) + cover);
+
+  for (int i = 0; i < 16; i++) {
+    float n = float(i), s = mod(n, 2.0) * 2.0 - 1.0;
+    vec2 from = vec2(s * (0.26 + 0.24 * hash1(n + 2.0)), 0.0);
+    vec2 v = vec2(s * (0.5 + 1.5 * hash1(n + 31.0)), 0.7 + 1.35 * hash1(n + 57.0));
+    vec2 at = from + v * t - vec2(0, 2.9 * t * t);
+    float size = 0.008 + 0.02 * pow(hash1(n + 83.0), 2.5), land = -0.02 - 0.06 * hash1(n + 7.0);
+    if (at.y < land) continue;
+    vec2 d = vec2(q.x, y) - at, speed = vec2(v.x, v.y - 5.8 * t);
+    // Quick pieces smear along their path.
+    vec2 along = normalize(speed);
+    float run = dot(d, along), smear = length(speed) * 0.005;
+    d -= along * clamp(run, -smear, smear);
+    d = turn(d, n * 2.1 + t * (6.0 + 12.0 * hash1(n + 11.0)) * s);
+    float stone = smoothstep(0.004, -0.002, box(d, vec2(size * 1.7, size * (1.2 + 0.5 * hash1(n))), size * 0.45));
+    vec3 face = mix(vec3(0.2, 0.16, 0.13), vec3(0.74, 0.65, 0.53), clamp(0.5 + d.y / size * 0.5, 0.0, 1.0));
+    stone *= 1.0 - smoothstep(0.5, 0.8, t);
+    result = vec4(mix(result.rgb, face, stone), mix(result.a, 1.0, stone));
+  }
+  outColor = result;
+}`;
+
 export const STAGE_BLUR = `#version 300 es
 precision highp float;
 uniform sampler2D uSource;

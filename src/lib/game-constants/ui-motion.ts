@@ -76,6 +76,13 @@ export const COMBAT_EMPHASIS = {
   record: { textSize: 1.9, holdMs: 80, sparkCount: 84, sparkSpeed: 1.7, vfxMs: 700 },
   lethal: { textSize: 1.42, holdMs: 120, sparkCount: 84, sparkSpeed: 1.7, vfxMs: 700 },
 } as const;
+/** Crushing and record hits throw sparks and light out the far side. Margin is a share of the portrait's height. */
+export const IMPACT_BURST = {
+  margin: 0.75,
+  durationMs: 560,
+  maxPixels: 2_000_000,
+  recordColors: ["#ffe7ae", "#ffb52e"],
+} as const;
 export const REACTION_IMPACT = {
   textSize: 1.25,
   sparkCount: 64,
@@ -121,6 +128,9 @@ export const COMPANION_LANDING = {
   endMs: 1400,
   hoverPx: 74,
   hoverScale: 1.2,
+  /** Canvas reach around the card's bottom edge, in card widths. */
+  dust: { wide: 3.1, above: 0.85, below: 0.32, durationMs: 860 },
+  heroDip: { px: 5, durationMs: 380 },
 } as const;
 /** Claimed Gear and Trinkets hop where they stand. Rarer Gear hops higher and brighter. */
 export const ITEM_HOP = {
