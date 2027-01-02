@@ -98,7 +98,7 @@ export function OptionsScreen({
         title={i18n.text("ui.options-screen.2", "Clear Save Data")}
         description={i18n.displayText(
           <>
-            {i18n.text("options.clear-confirm", "Are you sure you wish to clear all Save Data? This cannot be undone")}
+            {i18n.text("options.clear-confirm", "Are you sure you wish to clear all Save Data? This cannot be undone.")}
           </>,
         )}
         confirmLabel={i18n.text("ui.options-screen.3", "Clear Save Data")}

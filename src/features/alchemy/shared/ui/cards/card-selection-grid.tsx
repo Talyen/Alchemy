@@ -79,7 +79,14 @@ export function CardSelectionGrid({
   return (
     <div ref={onContainer} className={cn("relative w-full", fitHeight && "flex min-h-0 flex-1 flex-col")}>
       <GridMeasurement onMeasure={onMeasure} referenceTileWidth={referenceTileWidth} />
-      <div ref={setCardArea} className={cn(fitHeight && "min-h-0 flex-1 gap-y-6 overflow-auto py-3")}>
+      <div
+        ref={setCardArea}
+        className={cn(
+          fitHeight && "min-h-0 flex-1 gap-y-6 overflow-auto py-3",
+          // A lone row sits midway between the header and footer instead of leaving all the slack below it.
+          fitHeight && rowCount === 1 && "flex flex-col justify-center-safe",
+        )}
+      >
         <FadeSlot swapKey={safePage} className="mx-auto flex w-full flex-col gap-y-6" data-testid="card-selection-grid">
           {rows.map((rowItems, rowIndex) => (
             <div key={`row-${rowIndex}`} className="flex justify-center gap-x-4">

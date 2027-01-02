@@ -316,18 +316,19 @@
     text-align: center;
   }
 
+  /* Inline flow keeps the icon beside a wrapped title's first line, or above a word too long to share its line. */
   .talent-node-header {
-    max-width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: calc(0.75 * var(--content-rem, 1rem));
+    display: block;
+    font-size: calc(1.5 * var(--content-rem, 1rem));
+    font-weight: 700;
+    line-height: 1.15;
+    text-wrap: balance;
+    word-spacing: calc(0.35 * var(--content-rem, 1rem));
   }
 
   .talent-node-icon-wrap {
-    display: grid;
-    flex: 0 0 auto;
-    place-items: center;
+    display: inline-block;
+    vertical-align: middle;
     color: var(--talent-readable-accent);
   }
 
@@ -337,11 +338,8 @@
   }
 
   .talent-node-title {
-    min-width: 0;
     color: #f1eee7;
-    font-size: calc(1.5 * var(--content-rem, 1rem));
-    font-weight: 700;
-    line-height: 1.15;
+    word-spacing: normal;
   }
 
   .talent-node-description {

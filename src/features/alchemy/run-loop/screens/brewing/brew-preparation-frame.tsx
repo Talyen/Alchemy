@@ -45,8 +45,6 @@ export function BrewPreparationFrame({
   const priceId = useId();
   const alchemist = variant === "alchemist";
   const showPrice = price > 0 || alchemist;
-  const buttonSize = alchemist ? "lg" : "default";
-  const buttonClass = alchemist ? "min-w-32" : undefined;
   return (
     <div
       data-potion-preparation
@@ -78,14 +76,14 @@ export function BrewPreparationFrame({
           inert={Boolean(onContinue)}
           aria-hidden={onContinue ? true : undefined}
         >
-          <Button size={buttonSize} variant="outline" className={buttonClass} onClick={onBack}>
+          <Button size="lg" variant="outline" className="min-w-32" onClick={onBack}>
             {i18n.text("ui.brew-potion-panel.6", "Back")}
           </Button>
           {action && (
             <Button
-              size={buttonSize}
+              size="lg"
               ref={action.buttonRef}
-              className={buttonClass}
+              className="min-w-32"
               aria-label={action.label}
               aria-describedby={showPrice ? priceId : undefined}
               disabled={action.disabled}

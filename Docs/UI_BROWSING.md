@@ -175,7 +175,7 @@ Shop card removal uses a centered, content-scaled maximum height and standard pa
 gutters. Its fixed available-height card area sits between the header and
 pagination/actions; short windows shrink that area, while tall windows keep the
 footer with the content. It shows two rows when they fit and one otherwise, keeping
-card size readable and the header and actions stationary across pages. Only the
+card size readable, centering a lone row in that area, and the header and actions stationary across pages. Only the
 card area scrolls if even one row cannot fit. The removal header replaces the shop
 header, gold counter, and instruction text; the Remove action retains its gold cost.
 

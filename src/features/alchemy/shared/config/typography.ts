@@ -17,7 +17,7 @@ export const tooltipSubheaderClass = "mt-2.5 mb-1 text-xs font-semibold tracking
 
 export const tooltipBodyClass = "mt-1 space-y-1 text-sm leading-relaxed text-muted-foreground";
 
-export const tooltipBodyLineClass = "text-sm leading-relaxed text-muted-foreground";
+export const tooltipBodyLineClass = "text-sm leading-relaxed text-pretty text-muted-foreground";
 
 export const tooltipChipClass = "text-xs font-semibold";
 

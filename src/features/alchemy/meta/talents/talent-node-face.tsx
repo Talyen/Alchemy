@@ -39,7 +39,7 @@ export function TalentNodeFace({
         <span className="talent-node-header">
           <span className="talent-node-icon-wrap" aria-hidden="true">
             {createElement(getTalentIcon(talent), { className: "talent-node-icon" })}
-          </span>
+          </span>{" "}
           <span className="talent-node-title">{title}</span>
         </span>
         <span className="talent-node-description">

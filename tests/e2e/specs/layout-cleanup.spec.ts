@@ -92,6 +92,10 @@ test("Card Shop removal preserves selection through resize, charges once, and su
   const grid = page.getByTestId("card-selection-grid");
   const next = page.getByRole("button", { name: "Next page" });
   await waitForLayoutSettled(page, cards);
+  // A lone row sits midway between the header and footer.
+  const [row] = await boxes(grid);
+  const [area] = await boxes(grid.locator(".."));
+  expect(Math.abs(row!.y - area!.y - (area!.y + area!.height - row!.y - row!.height))).toBeLessThan(2);
   const controls = () => boxes(heading.or(remove).or(cancel));
   const initialControls = await controls();
   const expectFixedControls = async () => {
