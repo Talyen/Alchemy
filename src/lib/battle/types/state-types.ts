@@ -193,9 +193,14 @@ export interface CompanionActionCue {
   resolution?: {
     id: number;
     texts: CombatTextEvent[];
-    before: Pick<BattleSnapshot, "playerHealth" | "enemyHealth">;
-    after: Pick<BattleSnapshot, "playerHealth" | "enemyHealth">;
+    before: CompanionActionVitals;
+    after: CompanionActionVitals;
   };
+}
+
+/** What a Companion's hit can change on the portraits, held back until the hit lands. */
+export interface CompanionActionVitals extends Pick<BattleSnapshot, "playerHealth" | "enemyHealth"> {
+  enemyBlock: number;
 }
 
 /** Execution-only dependency; never retained in a committed or saved snapshot. */

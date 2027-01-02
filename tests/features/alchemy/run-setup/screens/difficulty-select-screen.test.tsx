@@ -18,13 +18,7 @@ describe("DifficultySelectScreen", () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();
     render(
-      <DifficultySelectScreen
-        characterId="knight"
-        selectedDifficulty={null}
-        completedDifficulties={[]}
-        onSelect={onSelect}
-        onBack={vi.fn()}
-      />,
+      <DifficultySelectScreen characterId="knight" completedDifficulties={[]} onSelect={onSelect} onBack={vi.fn()} />,
     );
 
     const novice = screen.getByRole("button", { name: "Novice" });

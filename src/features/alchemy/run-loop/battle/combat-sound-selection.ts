@@ -51,6 +51,17 @@ const STATUS_SOUNDS: Partial<Record<CombatTextEvent["stat"], BattleSound>> = {
   draw: "drawCards",
 };
 
+/** A direct hit that cost its target Health, rather than one its Block stopped. */
+export function lostHealth(event: CombatTextEvent) {
+  return (
+    event.kind === "damage" &&
+    event.impact !== false &&
+    !event.periodic &&
+    event.stat !== "block" &&
+    (event.healthLost ?? event.amount) > 0
+  );
+}
+
 /** Resolved damage, restored Health and Block compete; Mana, Gold and preparation remain fallbacks. */
 export function selectCombatSound(events: CombatTextEvent[], hasFocalSound: boolean): BattleSound | undefined {
   let controls: Set<BattleSound> | undefined;
@@ -67,6 +78,7 @@ export function selectCombatSound(events: CombatTextEvent[], hasFocalSound: bool
       }
     } else numeric.set(key, { sound, amount, priority, critical });
   }
+  const wounded = new Set(events.filter(lostHealth).map((event) => event.target));
   for (const event of events) {
     if (event.kind === "notice") {
       // Venomflash retains the triggering action's normal sound selection.
@@ -91,8 +103,10 @@ export function selectCombatSound(events: CombatTextEvent[], hasFocalSound: bool
       continue;
     }
     if (event.kind === "damage" && event.impact !== false) {
-      if (event.stat === "block") add("absorbed", "blockAbsorb", event.absorbedDamage ?? event.amount, 2);
-      else {
+      if (event.stat === "block") {
+        // A hit that also gets through sounds like a wound; the shield effect adds the break.
+        if (!wounded.has(event.target)) add("absorbed", "blockAbsorb", event.absorbedDamage ?? event.amount, 2);
+      } else {
         const healthLost = event.healthLost ?? event.amount;
         if (!Number.isFinite(healthLost) || healthLost <= 0) continue;
         const ordinary =

@@ -37,7 +37,11 @@ export function resolveCompanionTurnStart(
 
   const sequence = state.companionActionSequence ?? { current: 0 };
   state = { ...state, companionActionSequence: sequence };
-  const health = (s: BattleState) => ({ playerHealth: s.playerHealth, enemyHealth: s.enemyHealth });
+  const health = (s: BattleState) => ({
+    playerHealth: s.playerHealth,
+    enemyHealth: s.enemyHealth,
+    enemyBlock: s.enemyMitigation.block,
+  });
   const groups: Array<NonNullable<CompanionActionCue["resolution"]>> = [
     { id: ++sequence.current, before: health(state), after: health(state), texts: [] },
   ];

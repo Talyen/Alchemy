@@ -66,7 +66,11 @@ function DraftFan({ stack, onStart, children }: { stack: DOMRect | null; onStart
   const onStartRef = useLatestRef(onStart);
   useLayoutEffect(() => {
     const grid = ref.current;
-    if (!grid || !stack || shouldReduceMotion()) return;
+    if (!grid || !stack) return;
+    if (shouldReduceMotion()) {
+      onStartRef.current();
+      return;
+    }
     const { startMs, durationMs, staggerMs } = DRAFT_FAN_MOTION;
     const dealt = window.setTimeout(() => {
       playUISound("packOpen");

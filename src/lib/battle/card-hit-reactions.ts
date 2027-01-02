@@ -91,6 +91,7 @@ export function applyCardHitReactions(
     nextState = detonateEnemyStatuses(nextState, ["burn"], combatTexts);
   }
   if (effect.detonateAllBleed) {
+    request.onBleedDetonated?.(nextState.enemyStatuses.bleed);
     nextState = detonateEnemyStatuses(nextState, ["bleed"], combatTexts);
   }
   if (isPlayerDefeated(nextState)) return nextState;

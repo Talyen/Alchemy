@@ -3,7 +3,7 @@ import {
   useCompletedDifficulties,
   useFinishedRunCharacters,
 } from "@/features/alchemy/shared/stores/react/use-profile-store";
-import { useDifficultySelectSlice } from "@/features/alchemy/shared/stores/react/use-run-reads";
+import { useSetupCharacterId } from "@/features/alchemy/shared/stores/react/use-run-reads";
 import { useRunScreenData } from "@/features/alchemy/shared/stores/react/use-run-screen-data";
 import type { RunSetupRouteCtx } from "./route-ctx";
 
@@ -23,7 +23,7 @@ function CharacterSelectScreenRoute({ routeCommands, onBack, onOpenGameMenu }: R
 
 function DifficultySelectScreenRoute({ routeCommands, onBack, onOpenGameMenu }: RunSetupRouteCtx) {
   const commands = routeCommands.runSetup;
-  const { characterId, selectedDifficulty } = useDifficultySelectSlice();
+  const characterId = useSetupCharacterId();
   const completedDifficulties = useCompletedDifficulties()[characterId];
 
   return (
@@ -32,7 +32,6 @@ function DifficultySelectScreenRoute({ routeCommands, onBack, onOpenGameMenu }: 
       // the store character changes underneath (e.g. back-navigation).
       key={characterId}
       characterId={characterId}
-      selectedDifficulty={selectedDifficulty}
       completedDifficulties={completedDifficulties}
       onSelect={commands.handleDifficultySelect}
       onBack={onBack ?? commands.handleBackFromDifficultySelect}

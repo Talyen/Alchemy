@@ -7,9 +7,14 @@ import type { CombatImpactCue } from "@/features/alchemy/shared/types";
 import { playBattleEvent } from "@/lib/audio";
 
 vi.mock("@/lib/audio", () => ({ playBattleEvent: vi.fn() }));
+const reducedMotion = vi.hoisted(() => ({ on: false }));
+vi.mock("@/components/ui/use-reduced-motion-preference", () => ({
+  useReducedMotionPreference: () => reducedMotion.on,
+}));
+const stages = vi.hoisted(() => ({ create: vi.fn(), dispose: vi.fn() }));
 vi.mock("@/lib/animation/effect-stage", () => ({
   warmEffect: () => Promise.resolve(),
-  createEffectStage: () => null,
+  createEffectStage: stages.create,
 }));
 
 const hit = (healthLost: boolean): CombatImpactCue => ({
@@ -27,8 +32,15 @@ const shield = (block: number, cue: CombatImpactCue | null) => (
 const played = () => vi.mocked(playBattleEvent).mock.calls.map(([event]) => event);
 
 describe("ShieldImpact", () => {
-  beforeEach(() => vi.mocked(playBattleEvent).mockClear());
-  afterEach(cleanup);
+  beforeEach(() => {
+    vi.clearAllMocks();
+    stages.create.mockReturnValue(null);
+  });
+  afterEach(() => {
+    cleanup();
+    reducedMotion.on = false;
+    vi.restoreAllMocks();
+  });
 
   it("holds while Block remains", () => {
     const { rerender } = render(shield(9, null));
@@ -54,5 +66,34 @@ describe("ShieldImpact", () => {
     cleanup();
     render(shield(0, null)).rerender(shield(0, hit(true)));
     expect(played()).toEqual([]);
+  });
+
+  it("keeps its sounds with reduced motion", () => {
+    reducedMotion.on = true;
+    const { rerender } = render(shield(2, null));
+    rerender(shield(0, hit(true)));
+    expect(played()).toEqual(["blockBreak"]);
+  });
+
+  it("refits the steel when the card has changed size since Block was gained", async () => {
+    stages.create.mockReturnValue({ draw: vi.fn(), dispose: stages.dispose });
+    let height = 200;
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(() => 150);
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(() => height);
+    const card = (block: number, cue: CombatImpactCue | null) => (
+      <div>
+        <div className="combatant-art" />
+        {shield(block, cue)}
+      </div>
+    );
+    const { rerender } = render(card(9, null));
+    await Promise.resolve();
+    expect(stages.create).toHaveBeenCalledTimes(1);
+    rerender(card(8, hit(false)));
+    expect(stages.create).toHaveBeenCalledTimes(1);
+    height = 260;
+    rerender(card(4, { ...hit(false), sequence: 2 }));
+    expect(stages.dispose).toHaveBeenCalledTimes(1);
+    expect(stages.create).toHaveBeenCalledTimes(2);
   });
 });

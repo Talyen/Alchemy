@@ -71,6 +71,7 @@ export type CardHitRequest = Readonly<{
   origin?: CardEffectResolutionContext["origin"];
   feedback?: CombatTextEvent["feedback"];
   onDamageDealt?: ((amount: number) => void) | undefined;
+  onBleedDetonated?: (stacks: number) => void;
 }>;
 
 export type HitRequest =

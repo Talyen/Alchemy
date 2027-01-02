@@ -24,7 +24,7 @@ export interface CombatFeedbackState {
   cardRejection: { cardKey: string; mana: boolean } | null;
   companionShaking: boolean;
   companionActionCue: CompanionPlaybackCue | null;
-  companionHealth: { playerHealth: number; enemyHealth: number } | null;
+  companionVitals: NonNullable<CompanionActionCue["resolution"]>["before"] | null;
   playerImpactCue: CombatImpactCue | null;
   enemyImpactCue: CombatImpactCue | null;
   playerAttackToken: number;
@@ -54,7 +54,7 @@ export function createCombatFeedbackState(): CombatFeedbackState {
     cardRejection: null,
     companionShaking: false,
     companionActionCue: null,
-    companionHealth: null,
+    companionVitals: null,
     playerImpactCue: null,
     enemyImpactCue: null,
     playerAttackToken: 0,
@@ -105,13 +105,13 @@ export function createCombatFeedback({
     (companionActionCue) =>
       update(() => ({
         companionActionCue,
-        companionHealth: companionActionCue?.resolution?.before ?? null,
+        companionVitals: companionActionCue?.resolution?.before ?? null,
       })),
     (cue) => isVisible() && (isCompanionCurrent?.(cue) ?? true),
     (cue) => {
       if (!cue.resolution) return;
       const current = generation;
-      update(() => ({ companionHealth: cue.resolution!.after }));
+      update(() => ({ companionVitals: cue.resolution!.after }));
       if (current !== generation || !isVisible()) return;
       const id = --companionImpactSequence;
       const texts = cue.resolution.texts.map((event) => ({ ...event, companionActionId: id }));

@@ -103,6 +103,7 @@ function projectHit(path: Projection, card: BattleCard, effect: DamageEffect, fr
     const detonated = projectEnemyDotDamage(state, "burn");
     state = { ...setEnemyStatus(state, "burn", 0), enemyHealth: Math.max(0, state.enemyHealth - detonated) };
   }
+  const bleed = state.enemyStatuses.bleed;
   if (selected.detonateAllBleed) {
     const detonated = projectEnemyDotDamage(state, "bleed");
     state = { ...setEnemyStatus(state, "bleed", 0), enemyHealth: Math.max(0, state.enemyHealth - detonated) };
@@ -113,8 +114,7 @@ function projectHit(path: Projection, card: BattleCard, effect: DamageEffect, fr
   if (payoff && state.enemyHealth > 0) {
     const damage = projectReactionDamage(state, payoff);
     score += Math.min(state.enemyHealth, damage) + (payoff.block ?? 0);
-    const healing =
-      payoff.id === "bloodboil" ? Math.min(state.playerMaxHealth - state.playerHealth, state.enemyStatuses.bleed) : 0;
+    const healing = payoff.id === "bloodboil" ? Math.min(state.playerMaxHealth - state.playerHealth, bleed) : 0;
     score += Math.max(0, healing);
     const enemyStatuses = { ...state.enemyStatuses };
     for (const status of REACTION_DETONATIONS[payoff.id]) enemyStatuses[status] = 0;

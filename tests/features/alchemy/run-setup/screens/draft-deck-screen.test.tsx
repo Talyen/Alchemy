@@ -58,4 +58,38 @@ describe("DraftDeckScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(onComplete).toHaveBeenCalledExactlyOnceWith();
   });
+
+  it("offers Continue when motion is reduced partway through the draft", async () => {
+    vi.useFakeTimers();
+    const originalAnimate = Element.prototype.animate;
+    const animation = { cancel: vi.fn(), finished: new Promise(() => {}), addEventListener: vi.fn() };
+    Element.prototype.animate = vi.fn(() => animation as unknown as Animation);
+    const rect = vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 140));
+    try {
+      const props = { onComplete: vi.fn(), onPick: vi.fn() };
+      const drafted = Array.from({ length: DRAFT_ROUNDS }, (_, index) =>
+        makeTestCard({ id: `drafted-${index}`, title: `Drafted ${index}`, art: "card.webp" }),
+      );
+      const last = drafted[DRAFT_ROUNDS - 1]!;
+      const { rerender } = render(
+        <DraftDeckScreen {...props} draftedCards={drafted.slice(0, -1)} draftChoices={[last]} />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: `Select ${last.title}` }));
+      expect(document.querySelector(".card-to-deck-flight")).not.toBeNull();
+
+      localStorage.setItem("alchemy-disable-animations", "true");
+      rerender(<DraftDeckScreen {...props} draftedCards={drafted} draftChoices={[]} />);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(MOTION_FADE_MS * 4);
+      });
+
+      // Artwork never decodes here, so the screen around it stays inert; the button's own row must not.
+      expect(screen.getByText("Continue").parentElement?.hasAttribute("inert")).toBe(false);
+    } finally {
+      localStorage.removeItem("alchemy-disable-animations");
+      Element.prototype.animate = originalAnimate;
+      rect.mockRestore();
+      document.querySelectorAll(".card-to-deck-flight").forEach((copy) => copy.remove());
+    }
+  });
 });

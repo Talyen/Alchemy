@@ -2,7 +2,7 @@ import { playBattleEvent, playCardSound, type PlaySoundOptions } from "@/lib/aud
 import { HIT_ESCALATION } from "@/lib/game-constants";
 import { logError } from "@/lib/error-logger";
 import type { CombatTextEvent } from "@/lib/battle";
-import { selectCombatSound } from "./combat-sound-selection";
+import { lostHealth, selectCombatSound } from "./combat-sound-selection";
 import type { CardRect } from "../../shared/types";
 
 export function logBattleError(context: string, err: unknown): void {
@@ -62,7 +62,18 @@ export function playResolvedCombatSound(
     events.some((event) => event.kind === "status" && event.stat === "thorns" && event.amount > 0)
   )
     sound = "thornsGain";
+  if (shieldSounds(sound, events)) return undefined;
   return sound ? playBattleEvent(sound, ...options) : cardId ? playCardSound(cardId, ...options) : undefined;
+}
+
+/** The shield effect alone plays a directly blocked hit, since only it knows whether Block held or broke. */
+function shieldSounds(sound: ReturnType<typeof selectCombatSound>, events: CombatTextEvent[]) {
+  return (
+    sound === "blockAbsorb" &&
+    events.some(
+      (event) => event.kind === "damage" && event.stat === "block" && event.impact !== false && !event.periodic,
+    )
+  );
 }
 
 /** Played cards that hit the enemy build up within a turn; other cards neither add to nor reset the run. */
@@ -81,7 +92,9 @@ export function createCardSoundPlayer() {
     if (!hits) return playResolvedCombatSound(cardId, events, deathsDoor);
     const step = HIT_ESCALATION[Math.min(run.hits, HIT_ESCALATION.length - 1)]!;
     run.hits += 1;
-    if (step.weight > 0 && !deathsDoor) playBattleEvent("hitWeight", { volume: step.weight });
+    // A blocked hit already carries the weight of the shield.
+    const wounds = events.some((event) => event.target === "enemy" && lostHealth(event));
+    if (step.weight > 0 && wounds && !deathsDoor) playBattleEvent("hitWeight", { volume: step.weight });
     return playResolvedCombatSound(cardId, events, deathsDoor, { rate: step.rate, volume: step.volume });
   };
 }
@@ -105,7 +118,7 @@ export function presentCombatTexts(
 export function playCombatTextSounds(combatTexts: CombatTextEvent[], focalSound?: string) {
   if (focalSound !== undefined) return;
   const sound = selectCombatSound(combatTexts, false);
-  if (sound) playBattleEvent(sound);
+  if (sound && !shieldSounds(sound, combatTexts)) playBattleEvent(sound);
 }
 
 export function centeredRectForSize(centerSource: CardRect, width: number, height: number): CardRect {

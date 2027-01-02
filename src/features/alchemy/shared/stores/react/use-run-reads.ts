@@ -4,7 +4,6 @@ import { isActiveRunActivity } from "@/lib/active-run-session";
 import {
   computeTalentEffects,
   type CharacterId,
-  type DifficultyId,
   type TalentEffectManifest,
   type TalentXP,
   type UnlockedTalents,
@@ -78,11 +77,9 @@ export function useTalentProgressSlice(): { talentXP: TalentXP; unlockedTalents:
   }));
 }
 
-export function useDifficultySelectSlice(): { characterId: CharacterId; selectedDifficulty: DifficultyId | null } {
-  return useShallowRunSelector((state) => ({
-    characterId: state.session.pendingCharacterId ?? state.run.activeRun.characterId,
-    selectedDifficulty: state.run.activeRun.selectedDifficulty,
-  }));
+/** The hero being set up, before any run exists. */
+export function useSetupCharacterId(): CharacterId {
+  return useGameplayStateStore((state) => state.session.pendingCharacterId ?? state.run.activeRun.characterId);
 }
 
 export function useActiveRunCharacterId(): CharacterId {

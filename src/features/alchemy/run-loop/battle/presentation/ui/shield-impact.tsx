@@ -49,21 +49,7 @@ export function ShieldImpact({
     if (!armed || !frame || stage.current) return;
     let current = true;
     void warmEffect(SHIELD_SHADER).then(() => {
-      const art = frame.parentElement?.querySelector<HTMLElement>(".combatant-art");
-      if (!current || !art?.offsetHeight || stage.current) return;
-      const card = {
-        width: art.offsetWidth,
-        height: art.offsetHeight,
-        radius: parseFloat(getComputedStyle(art).borderTopLeftRadius) || 0,
-      };
-      const canvas = document.createElement("canvas");
-      const size = Math.max(card.width, card.height) * SHIELD_IMPACT.canvasRatio;
-      canvas.style.width = canvas.style.height = `${size}px`;
-      canvas.style.translate = `${-facing(side) * SHIELD_IMPACT.awayShift * card.height}px`;
-      const effect = createEffectStage(canvas, { fragment: SHIELD_SHADER, width: size, height: size });
-      stage.current = { effect, size, card };
-      if (effect) frame.replaceChildren(canvas);
-      effect?.draw(shieldUniforms(stage.current, side, 9, false, 0));
+      if (current && !stage.current) stage.current = buildShield(frame, side);
     });
     return () => {
       current = false;
@@ -91,15 +77,22 @@ export function ShieldImpact({
     if (landed) hitAt.current = cue.periodic ? -Infinity : now;
     // Block and the hit that used it up reach the screen a moment apart, in either order.
     const broken = now - Math.min(ranOutAt.current, hitAt.current) < SHIELD_IMPACT.matchMs;
-    if (reducedMotion || cue.periodic || !(broken || (landed && !cue.healthLost))) return;
+    if (cue.periodic || !(broken || (landed && !cue.healthLost))) return;
     if (broken) ranOutAt.current = hitAt.current = -Infinity;
     const strength = cue.healthLost ? 0.5 : clamp01(cue.amount / Math.max(1, maxHealth) / SHIELD_IMPACT.fullRatio);
     playBattleEvent(broken ? "blockBreak" : "blockAbsorb", {
       volume: broken ? 0.9 : 0.6 + 0.4 * strength,
     });
     const frame = frameRef.current;
+    if (reducedMotion || !frame || !stage.current) return;
+    const art = cardArt(frame);
+    // The card resizes with the window, and the steel has to fit it.
+    if (art && (art.offsetWidth !== stage.current.card.width || art.offsetHeight !== stage.current.card.height)) {
+      stage.current.effect?.dispose();
+      stage.current = buildShield(frame, side);
+    }
     const ready = stage.current;
-    if (!frame || !ready?.effect) return;
+    if (!ready?.effect) return;
     const { effect } = ready;
     const duration = broken ? SHIELD_IMPACT.breakMs : SHIELD_IMPACT.durationMs;
     const start = performance.now();
@@ -118,6 +111,29 @@ export function ShieldImpact({
   }, [cue, block, maxHealth, reducedMotion, side]);
 
   return <div ref={frameRef} aria-hidden="true" data-testid="shield-impact" className="shield-impact" />;
+}
+
+function cardArt(frame: HTMLElement) {
+  return frame.parentElement?.querySelector<HTMLElement>(".combatant-art");
+}
+
+function buildShield(frame: HTMLElement, side: "player" | "enemy"): Shield | null {
+  const art = cardArt(frame);
+  if (!art?.offsetHeight) return null;
+  const card = {
+    width: art.offsetWidth,
+    height: art.offsetHeight,
+    radius: parseFloat(getComputedStyle(art).borderTopLeftRadius) || 0,
+  };
+  const canvas = document.createElement("canvas");
+  const size = Math.max(card.width, card.height) * SHIELD_IMPACT.canvasRatio;
+  canvas.style.width = canvas.style.height = `${size}px`;
+  canvas.style.translate = `${-facing(side) * SHIELD_IMPACT.awayShift * card.height}px`;
+  const effect = createEffectStage(canvas, { fragment: SHIELD_SHADER, width: size, height: size });
+  const shield = { effect, size, card };
+  if (effect) frame.replaceChildren(canvas);
+  effect?.draw(shieldUniforms(shield, side, 9, false, 0));
+  return shield;
 }
 
 /** Which way the other combatant stands. */

@@ -134,6 +134,33 @@ describe("one sound selected from committed action results", () => {
   });
 });
 
+describe("directly blocked hits", () => {
+  const blocked = damageText("player", "block", 6);
+
+  it("leaves the sound to the shield effect, which knows whether Block held", () => {
+    playCombatTextSounds([blocked]);
+    expect(playResolvedCombatSound("shield-bash", [damageText("enemy", "block", 6)])).toBeUndefined();
+    expect(playBattleEvent).not.toHaveBeenCalled();
+    expect(playCardSound).not.toHaveBeenCalled();
+  });
+
+  it("sounds like a wound when some damage gets through", () => {
+    playCombatTextSounds([blocked, damageText("player", "physical", 2)]);
+    expect(playBattleEvent).toHaveBeenCalledExactlyOnceWith("playerHit");
+  });
+
+  it("does not add the heavy layer of a later hit under the shield", () => {
+    const play = createCardSoundPlayer();
+    const wound = [damageText("enemy", "physical", 3)];
+    for (let hit = 0; hit < 3; hit += 1) play(1, 1, "slash", wound, false);
+    vi.mocked(playBattleEvent).mockClear();
+    play(1, 1, "slash", [damageText("enemy", "block", 3)], false);
+    expect(playBattleEvent).not.toHaveBeenCalled();
+    play(1, 1, "slash", wound, false);
+    expect(playBattleEvent).toHaveBeenCalledWith("hitWeight", expect.anything());
+  });
+});
+
 it("selects Shatter by stable reaction identity rather than its displayed wording", () => {
   expect(
     selectCombatSound(

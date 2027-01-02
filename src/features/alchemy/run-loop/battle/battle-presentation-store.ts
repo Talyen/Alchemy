@@ -135,7 +135,7 @@ export function createBattlePresentationStore(gameSession: GameSession): BattleP
       readHealth: () => {
         const presentation = store.getState();
         const battle = presentation.displayedBattle ?? readBattle(gameSession).battleState;
-        const enemyHealth = presentation.companionHealth?.enemyHealth ?? battle.enemyHealth;
+        const enemyHealth = presentation.companionVitals?.enemyHealth ?? battle.enemyHealth;
         const toughness =
           battle.currentEnemy.enemyType === "boss"
             ? BOSS_HEALTH_MULTIPLIER

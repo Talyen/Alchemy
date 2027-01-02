@@ -153,14 +153,12 @@ const DifficultyCard = memo(function DifficultyCard({
 
 export function DifficultySelectScreen({
   characterId,
-  selectedDifficulty,
   completedDifficulties,
   onSelect,
   onBack,
   onMenu,
 }: {
   characterId: CharacterId;
-  selectedDifficulty: DifficultyId | null;
   completedDifficulties: DifficultyId[];
   onSelect: (difficultyId: DifficultyId) => void;
   onBack: () => void;
@@ -170,10 +168,8 @@ export function DifficultySelectScreen({
   // Start on the hardest unlocked Difficulty so Play is ready at once.
   const [selectedDifficultyId, setSelectedDifficultyId] = useState<DifficultyId | null>(
     () =>
-      selectedDifficulty ??
       difficultyConfigs[characterId].difficulties.findLast((d) => isDifficultyUnlocked(d.id, completedDifficulties))
-        ?.id ??
-      null,
+        ?.id ?? null,
   );
 
   const config = difficultyConfigs[characterId];

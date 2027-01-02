@@ -137,8 +137,8 @@ describe("independent Companion action playback", () => {
         kind: "attack",
         resolution: {
           id: index + 1,
-          before: { playerHealth: 30, enemyHealth: 54 - index * 2 },
-          after: { playerHealth: 30, enemyHealth: 52 - index * 2 },
+          before: { playerHealth: 30, enemyHealth: 54 - index * 2, enemyBlock: 3 - index * 3 },
+          after: { playerHealth: 30, enemyHealth: 52 - index * 2, enemyBlock: 0 },
           texts: [
             {
               target: "enemy",
@@ -156,17 +156,17 @@ describe("independent Companion action playback", () => {
     void feedback.actions.waitForCompanionActions().then(() => {
       completed = true;
     });
-    expect(state.companionHealth?.enemyHealth).toBe(54);
+    expect(state.companionVitals).toMatchObject({ enemyHealth: 54, enemyBlock: 3 });
     expect(state.floatingCombatBursts).toHaveLength(0);
     vi.advanceTimersByTime(ATTACK_SWING_APEX_MS);
-    expect(state.companionHealth?.enemyHealth).toBe(52);
+    expect(state.companionVitals).toMatchObject({ enemyHealth: 52, enemyBlock: 0 });
     expect(
       state.floatingCombatBursts
         .flatMap((burst) => burst.entries)
         .map((entry) => (entry.kind === "notice" ? null : entry.amount)),
     ).toEqual([2]);
     vi.advanceTimersByTime(ATTACK_LUNGE_DURATION_MS);
-    expect(state.companionHealth?.enemyHealth).toBe(50);
+    expect(state.companionVitals?.enemyHealth).toBe(50);
     expect(
       state.floatingCombatBursts
         .flatMap((burst) => burst.entries)
@@ -176,7 +176,7 @@ describe("independent Companion action playback", () => {
     vi.advanceTimersByTime(ATTACK_LUNGE_DURATION_MS);
     await Promise.resolve();
     expect(completed).toBe(true);
-    expect(state.companionHealth).toBeNull();
+    expect(state.companionVitals).toBeNull();
     feedback.cancel();
   });
   it("cancels pending impact feedback and resolves waiters on replacement", async () => {

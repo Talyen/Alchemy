@@ -20,6 +20,8 @@ export interface ReactionPayoff {
   damage: number;
   /** Consecration pays its hit back as Block instead of dealing bonus damage. */
   block?: number;
+  /** Bleed the same hit already detonated, which Bloodboil still heals for. */
+  spentBleed?: number;
 }
 const STORED_REACTION_KEYS: Partial<Record<ReactionId, ReactionDamageKey>> = {
   shatter: "shatterDamage",
@@ -157,7 +159,9 @@ function resolveElementalReactionDamage(
       next = { ...next, reactions: { ...next.reactions, weakenNextAttack: true } };
       break;
     case "consecration":
-      if (payoff.block && next.playerHealth > 0) next = applyBlockReward(next, payoff.block, texts);
+      // The hit already carries fight pacing, so the Block matches the number on the enemy.
+      if (payoff.block && next.playerHealth > 0)
+        next = applyBlockReward(next, payoff.block, texts, { skipFightPacing: true });
       break;
     case "venomflash":
       next = applyEnemyPurge(next, 1, texts);
@@ -165,7 +169,9 @@ function resolveElementalReactionDamage(
     case "bloodboil":
       // Bleed stacks already carry fight pacing, so the heal matches the number on the enemy.
       if (next.playerHealth > 0)
-        next = applyHealingWithCombatText(next, state.enemyStatuses.bleed, texts, { skipFightPacing: true });
+        next = applyHealingWithCombatText(next, state.enemyStatuses.bleed + (payoff.spentBleed ?? 0), texts, {
+          skipFightPacing: true,
+        });
       break;
   }
   return next;

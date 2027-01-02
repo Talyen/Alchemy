@@ -341,6 +341,7 @@ export function dealDamageToEnemy(
   const afterHalo = haloBonus > 0 ? recordEnemyAbilityActivation(nextState, "cracked-halo") : nextState;
   const afterViper = viper ? { ...afterHalo, uniqueGear: { ...afterHalo.uniqueGear, viperReady: false } } : afterHalo;
   let healthDamage = 0;
+  let spentBleed = 0;
   let result = resolvePlayerHit(
     afterViper,
     {
@@ -359,6 +360,9 @@ export function dealDamageToEnemy(
       onDamageDealt: (amount) => {
         healthDamage = amount;
         context?.onDamageDealt?.(amount);
+      },
+      onBleedDetonated: (stacks) => {
+        spentBleed = stacks;
       },
     },
     combatTexts,
@@ -394,7 +398,10 @@ export function dealDamageToEnemy(
   // The Quench tick keeps its stacks, so Frostfire still detonates all of the Burn.
   if (froze) result = resolvePendingBattleReactions(applyQuenchTongs(result, combatTexts), combatTexts);
   if (payoff) {
-    result = resolvePendingBattleReactions(applyElementalReactionDamage(result, payoff, combatTexts), combatTexts);
+    result = resolvePendingBattleReactions(
+      applyElementalReactionDamage(result, { ...payoff, spentBleed }, combatTexts),
+      combatTexts,
+    );
   }
   return awardArcheryKill(result, card, combatTexts);
 }

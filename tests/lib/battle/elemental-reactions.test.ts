@@ -196,6 +196,27 @@ describe("reaction finishers", () => {
     expect(result.playerHealth - 100).toBe(result.enemyStatuses.bleed);
   });
 
+  it("Bloodboil still heals for Bleed that the same card detonates", () => {
+    const start = base({ ...playerHealth(100, 200), enemyStatuses: { burn: 16, bleed: 10 } });
+    const hemorrhage = makeEffectCard(cardEffect.damage("bleed", 4, { detonateAllBleed: true }));
+    const texts: CombatTextEvent[] = [];
+    const result = applyCardEffects(start, hemorrhage, texts, { manaAtStart: start.mana, origin: "played-card" });
+    expect(reactions(texts)).toEqual(["bloodboil"]);
+    expectBattleState(result, { playerHealth: 114, enemyStatuses: { burn: 0, bleed: 0 } });
+    const burn = projectEnemyDotDamage(start, "burn", "remaining-ticks");
+    expect(scoreAvailableReactions(hemorrhage, start)).toBe(burn + 14);
+  });
+
+  it("Consecration grants the exact hit shown even when fight pacing scales other Block", () => {
+    const start = base({ ...playerHealth(60, 200), appliesFightPacing: true, enemyStatuses: { bleed: 10 } });
+    const texts: CombatTextEvent[] = [];
+    const result = hit(start, "holy", texts, 10);
+    const holy = texts.find((event) => event.kind === "damage" && event.stat === "holy");
+    expect(holy).toBeDefined();
+    expect(result.playerStatuses.block).toBe(holy?.kind === "damage" ? (holy.healthLost ?? holy.amount) : 0);
+    expect(result.playerStatuses.block).toBeGreaterThan(10);
+  });
+
   it("limits a multi-hit card to one reaction and leaves unused ingredients available", () => {
     const start = base({
       enemyStatuses: { poison: 24, bleed: 24 },
