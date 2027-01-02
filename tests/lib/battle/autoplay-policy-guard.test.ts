@@ -26,11 +26,11 @@ describe("autoplay policy", () => {
     expect(getEffectiveDamageScore(card, state)).toBe(2);
   });
 
-  it("values the change in prepared healing when replacing Soothing Balm", () => {
+  it("values only the healing Soothing Balm adds to what is already prepared", () => {
     const card = makeTestCard({ cost: 0, effects: [{ kind: "heal-after-damage", amount: 4 }] });
     const state = patchBattleState({ flags: { balmHealing: 2 } });
     expect(getEffectiveDamageScore(card, state)).toBeCloseTo(2 * 0.55);
-    expect(getEffectiveDamageScore(card, { ...state, flags: { ...state.flags, balmHealing: 6 } })).toBeLessThan(0);
+    expect(getEffectiveDamageScore(card, { ...state, flags: { ...state.flags, balmHealing: 6 } })).toBe(0);
   });
 
   it.each([
