@@ -43,7 +43,8 @@ it("observes a detached cue and releases it through the actual SFX cleanup owner
   expect(document.querySelectorAll("audio")).toHaveLength(0);
   expect(probe().retainedSfx).toBe(1);
   player.stopBattleSounds();
-  expect(probe().retainedSfx).toBe(0);
+  // The cue fades before its source is released.
+  await vi.waitFor(() => expect(probe().retainedSfx).toBe(0));
   expect(() => requireSettledResources(probe())).not.toThrow();
 });
 
