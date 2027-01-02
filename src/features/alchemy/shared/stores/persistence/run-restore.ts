@@ -25,12 +25,13 @@ import {
   setWildwoodDraft,
 } from "../commands/run-session-write-port";
 
+/** Owned stock is withdrawn, but what was bought here stays on the shelf as sold. */
 function repairRestoredTrinketShop(state: TrinketShopState, ownedIds: readonly string[]): TrinketShopState {
   const owned = new Set(ownedIds);
   const repaired = repairShopOfferings(
     state.trinkets,
     state.purchasedSlotKeys,
-    (trinket) => !owned.has(trinket.id),
+    (trinket, index) => !owned.has(trinket.id) || state.purchasedSlotKeys.includes(shopItemSlotKey(trinket.id, index)),
     (trinket, index) => shopItemSlotKey(trinket.id, index),
   );
   const hasUnownedTrinket = trinketLibrary.some((trinket) => !owned.has(trinket.id));
@@ -51,7 +52,9 @@ function repairRestoredEquipmentShop(
     state.gear,
     state.purchasedSlotKeys,
     (instance) =>
-      gearDefinitions[instance.definitionId]?.rarity !== "unique" || !ownedUniques.has(instance.definitionId),
+      state.purchasedSlotKeys.includes(instance.instanceId) ||
+      gearDefinitions[instance.definitionId]?.rarity !== "unique" ||
+      !ownedUniques.has(instance.definitionId),
     (instance) => instance.instanceId,
   );
   return { ...state, gear: repaired.items, purchasedSlotKeys: repaired.purchasedSlotKeys };

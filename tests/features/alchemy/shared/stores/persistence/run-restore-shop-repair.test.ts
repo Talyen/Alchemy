@@ -296,6 +296,33 @@ describe("run restore shop offering repair", () => {
     expect(readActiveRunScreen(defaultGameSession)).toBe("trinket-shop");
   });
 
+  it("keeps Trinkets bought at this shop on the shelf as sold, with its refresh", () => {
+    mutateGearForTest((gear) => {
+      gear.addTrinket(ownedTrinket.id);
+      gear.addTrinket(otherTrinket.id);
+    });
+    const purchasedSlotKeys = [shopItemSlotKey(ownedTrinket.id, 0), shopItemSlotKey(otherTrinket.id, 1)];
+
+    restoreRun(
+      makeActiveRunData({
+        activity: savedActivityFixture("trinket-shop", {
+          trinketIds: [ownedTrinket.id, otherTrinket.id],
+          refreshesLeft: 1,
+          freeRefreshUsed: false,
+          firstPurchaseUsed: true,
+          purchasedSlotKeys,
+        }),
+      }),
+      {},
+      {},
+      defaultGameSession,
+    );
+
+    const shop = readActivityData(readRunSession(defaultGameSession).activity, "trinket-shop");
+    expect(shop.trinkets.map((entry) => entry.id)).toEqual([ownedTrinket.id, otherTrinket.id]);
+    expect(shop).toMatchObject({ purchasedSlotKeys, refreshesLeft: 1 });
+  });
+
   it("leaves an exhausted restored Trinket Shop as a sold-out shelf with zero refreshes", () => {
     mutateGearForTest((gear) => {
       for (const trinket of trinketLibrary) {
@@ -319,13 +346,16 @@ describe("run restore shop offering repair", () => {
     );
 
     const shop = readActivityData(readRunSession(defaultGameSession).activity, "trinket-shop");
-    expect(shop.trinkets).toEqual([]);
-    expect(shop.purchasedSlotKeys).toEqual([]);
+    expect(shop.trinkets.map((entry) => entry.id)).toEqual([ownedTrinket.id]);
+    expect(shop.purchasedSlotKeys).toEqual([shopItemSlotKey(ownedTrinket.id, 0)]);
     expect(shop.refreshesLeft).toBe(0);
     expect(readActiveRunScreen(defaultGameSession)).toBe("trinket-shop");
   });
 
-  it("strips owned unique gear from a restored Gear Shop", () => {
+  it.each([
+    ["withdraws an owned Unique", ["shelf-basic"], ["shelf-basic"]],
+    ["keeps a Unique bought here as sold", ["shelf-wardbreaker"], ["shelf-wardbreaker", "shelf-basic"]],
+  ])("%s when restoring a Gear Shop", (_outcome, purchasedSlotKeys, shelf) => {
     const ownedUnique = { instanceId: "owned-wardbreaker", definitionId: "wardbreaker", affixes: [] };
     const shelfUnique = { instanceId: "shelf-wardbreaker", definitionId: "wardbreaker", affixes: [] };
     const shelfBasic = { instanceId: "shelf-basic", definitionId: "leather-armor-basic", affixes: [] };
@@ -339,7 +369,7 @@ describe("run restore shop offering repair", () => {
           refreshesLeft: 1,
           freeRefreshUsed: false,
           firstPurchaseUsed: true,
-          purchasedSlotKeys: ["shelf-basic", "shelf-wardbreaker"],
+          purchasedSlotKeys,
         }),
       }),
       {},
@@ -348,7 +378,7 @@ describe("run restore shop offering repair", () => {
     );
 
     const shop = readActivityData(readRunSession(defaultGameSession).activity, "equipment-shop");
-    expect(shop.gear.map((item) => item.instanceId)).toEqual(["shelf-basic"]);
-    expect(shop.purchasedSlotKeys).toEqual(["shelf-basic"]);
+    expect(shop.gear.map((item) => item.instanceId)).toEqual(shelf);
+    expect(shop.purchasedSlotKeys).toEqual(purchasedSlotKeys);
   });
 });
