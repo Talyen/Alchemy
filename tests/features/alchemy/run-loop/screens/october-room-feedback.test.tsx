@@ -5,7 +5,10 @@ import { LabyrinthNodeTooltip } from "@/features/alchemy/run-loop/screens/labyri
 import { emptyAlchemyVisit } from "@/lib/active-run-session/alchemy-visits";
 import { enemyById } from "@/lib/game-data";
 import { gridLabyrinthMapFixture } from "../../../../fixtures/labyrinth-map";
+import { installDisabledAnimationsForTests } from "../../../../helpers/animation-test";
 
+// Otherwise Campfire readies its reveal on a timer that can outlive this file.
+installDisabledAnimationsForTests();
 afterEach(cleanup);
 
 it("Hidden Purse acknowledges its Gold after a resumed Rest completion", () => {
