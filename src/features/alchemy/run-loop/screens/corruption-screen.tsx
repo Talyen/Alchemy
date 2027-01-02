@@ -38,7 +38,7 @@ import { SelectableCard } from "../../shared/ui/cards/selectable-card";
 import { ScreenDescription, TitledScreenShell } from "../../shared/ui/layout-components";
 import { ShineAccentButton } from "../../shared/ui/shine-accent-button";
 import { cn } from "@/lib/utils";
-import { useCaptureEscapeCancel } from "../../shared/ui/dialogs/use-modal-escape-dismiss";
+import { useCaptureEscapeCancel, useHoldEscapeDuringReveal } from "../../shared/ui/dialogs/use-modal-escape-dismiss";
 import { useArtworkReady } from "../../shared/ui/use-artwork-ready";
 import { fadePhaseClass, useHeldWhile } from "../../shared/ui/use-fade";
 
@@ -239,6 +239,7 @@ function CorruptionResultView({
 }) {
   const i18n = useGameTranslation();
   const [revealing, setRevealing] = useState(takeoff !== null);
+  useHoldEscapeDuringReveal(revealing);
   const originalRef = useRef<HTMLDivElement>(null);
   const corruptedRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {

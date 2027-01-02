@@ -12,7 +12,7 @@ import type { BattleCard } from "@/lib/game-data";
 import type { AlchemyVisit, TransmutationSelectionCommand } from "@/lib/active-run-session/alchemy-visits";
 import { getTransmutationOffers, canTransmuteCard, isTransmutationSourceCurrent } from "@/lib/alchemist/transmutation";
 import { TitledScreenShell } from "../../shared/ui/layout-components";
-import { useCaptureEscapeCancel } from "../../shared/ui/dialogs/use-modal-escape-dismiss";
+import { useCaptureEscapeCancel, useHoldEscapeDuringReveal } from "../../shared/ui/dialogs/use-modal-escape-dismiss";
 import { SelectableCard } from "../../shared/ui/cards/selectable-card";
 import { CardSelectionGrid } from "../../shared/ui/cards/card-selection-grid";
 import { CardTitle } from "../../shared/ui/cards/card-description-ui";
@@ -146,6 +146,7 @@ export function TransmutationScreen({
 
   // Runs as soon as the result is laid out; its slot stays hidden beneath the reveal.
   const revealRunning = revealing && showResult;
+  useHoldEscapeDuringReveal(revealRunning);
   useLayoutEffect(() => {
     const takeoff = takeoffRef.current;
     if (!revealRunning || !takeoff) return;

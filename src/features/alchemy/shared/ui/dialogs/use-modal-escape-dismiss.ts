@@ -37,3 +37,8 @@ export function useCaptureEscapeCancel(onCancel: (() => void) | undefined) {
     onEscape: onCancel ?? noop,
   });
 }
+
+/** A playing reveal skips on any key; keep Escape from also reaching the menu or Back beneath it. */
+export function useHoldEscapeDuringReveal(revealing: boolean) {
+  useCaptureEscapeCancel(revealing ? noop : undefined);
+}

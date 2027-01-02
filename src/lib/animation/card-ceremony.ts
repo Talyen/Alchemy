@@ -185,6 +185,8 @@ function runCeremony({
   const skip = (event: Event) => {
     event.preventDefault();
     event.stopPropagation();
+    // Still holding the key that confirmed is not a press to skip.
+    if (event instanceof KeyboardEvent && event.repeat) return;
     finish();
   };
   const options = { capture: true, signal: listeners.signal };

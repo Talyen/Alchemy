@@ -12,6 +12,7 @@ import { shouldReduceMotion } from "@/lib/animation/animation-prefs";
 import { playUISound } from "@/lib/audio";
 import type { BrewOperation } from "@/lib/alchemist/brewing";
 import type { BattleCard } from "@/lib/game-data";
+import { useHoldEscapeDuringReveal } from "../../../shared/ui/dialogs/use-modal-escape-dismiss";
 
 export interface BrewTakeoff {
   sources: readonly [CardPicture] | readonly [CardPicture, CardPicture];
@@ -44,6 +45,7 @@ export function useBrewReveal(takeoff: BrewTakeoff | null, result: BattleCard | 
   const [finished, setFinished] = useState<BrewTakeoff | null>(null);
   useEffect(() => warmCeremony("brew"), []);
   const revealing = takeoff !== null && result !== null && finished !== takeoff;
+  useHoldEscapeDuringReveal(revealing);
   useLayoutEffect(() => {
     if (!revealing || !takeoff || !result) return;
     const picture = captureCardPicture(ref.current);

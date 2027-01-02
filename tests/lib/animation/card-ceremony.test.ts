@@ -33,3 +33,21 @@ it.each([
   vi.advanceTimersByTime(CARD_CEREMONY.transmutation.endMs);
   expect(calls).toEqual(["burst", "done"]);
 });
+
+it("plays on while the confirming key is held, then skips on a fresh press", () => {
+  const onDone = vi.fn();
+  playTransmutation({
+    source: picture(),
+    preview: null,
+    result: picture(),
+    colors: [],
+    onBurst: vi.fn(),
+    onDone,
+  });
+  const held = new KeyboardEvent("keydown", { key: "Enter", repeat: true, cancelable: true });
+  window.dispatchEvent(held);
+  expect(held.defaultPrevented).toBe(true);
+  expect(onDone).not.toHaveBeenCalled();
+  window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", cancelable: true }));
+  expect(onDone).toHaveBeenCalledOnce();
+});

@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { resetEscapeStackForTests } from "@/app/escape-stack";
+import { ESCAPE_PRIORITY, pushEscapeHandler, resetEscapeStackForTests } from "@/app/escape-stack";
 import { CampfireScreen } from "@/features/alchemy/run-loop/screens/campfire-screen";
 import { emptyAlchemyVisit } from "@/lib/active-run-session/alchemy-visits";
 import { cardById } from "@/lib/game-data";
@@ -152,7 +152,15 @@ it("heals after the brewed Potion is revealed", async () => {
   );
   expect(screen.getByText("20 / 100")).toBeTruthy();
 
+  // The reveal itself answers Escape by skipping, so the menu beneath must not open too.
+  const openMenu = vi.fn();
+  pushEscapeHandler({ id: "menu", priority: ESCAPE_PRIORITY.APP_MENU, onEscape: openMenu });
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(openMenu).not.toHaveBeenCalled();
+
   act(() => playBrew.mock.calls[0]![0].onDone());
   expect(meter()).toBe("done");
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(openMenu).toHaveBeenCalledOnce();
   await waitFor(() => expect(screen.getByText("35 / 100")).toBeTruthy(), { timeout: 3000 });
 });
